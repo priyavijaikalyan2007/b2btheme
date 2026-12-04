@@ -446,3 +446,33 @@ describe("performance", () =>
         expect(getToasts().map(getToastBody)).toContain("Toast 5");
     });
 });
+
+// ============================================================================
+// TOUCH: A POINTER ON A TOAST HOLDS IT (#181)
+// ============================================================================
+
+describe("pause on a pointer", () =>
+{
+    test("a finger on the toast holds it, and the timer runs on after the finger lifts", () =>
+    {
+        const h = showToast({ message: "Test" });
+        vi.advanceTimersByTime(4000);
+        h.element.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "touch" }));
+        vi.advanceTimersByTime(10000);
+        expect(h.element.classList.contains("pvk-toast-exiting")).toBe(false);
+
+        h.element.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "touch" }));
+        vi.advanceTimersByTime(1100);
+        expect(h.element.classList.contains("pvk-toast-exiting")).toBe(true);
+    });
+
+    test("a mouse on the toast holds it too", () =>
+    {
+        const h = showToast({ message: "Test" });
+        // The timer starts on the next frame.
+        vi.advanceTimersByTime(100);
+        h.element.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+        vi.advanceTimersByTime(10000);
+        expect(h.element.classList.contains("pvk-toast-exiting")).toBe(false);
+    });
+});
