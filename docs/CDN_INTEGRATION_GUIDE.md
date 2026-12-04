@@ -115,7 +115,7 @@ Read `lib.assets` rather than this table — it is generated, this is not.
 
 | Asset | Global | Notes |
 |---|---|---|
-| `dompurify` | `window.DOMPurify` | Served at **3.4.17**. Ribbon needs it for gallery `preview` HTML (§5). See the warning in §6. |
+| `dompurify` | `window.DOMPurify` | Served at **3.5.1**. Ribbon needs it for gallery `preview` HTML (§5). See the warning in §6. |
 | `maxgraph` | `window.maxgraph` | ESM bundled to IIFE; a drop-in for code already reading `window.maxgraph` |
 | `signalr` | `window.signalR` | |
 | `cytoscape` | `window.cytoscape` | |
@@ -282,8 +282,8 @@ Generate them at build time from the manifest and commit the result. Never
 hand-maintain the hash.
 
 ```html
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 ```
 
@@ -493,7 +493,7 @@ known holes, and moving where it is fetched from would not have closed one of
 them.
 
 **Check the version you depend on, not only the host you fetch it from.** This
-origin serves DOMPurify at 3.4.17; if your application pins an older one
+origin serves DOMPurify at 3.5.1; if your application pins an older one
 anywhere else, that pin is the exposure.
 
 ## 7. Using the components from an AI agent

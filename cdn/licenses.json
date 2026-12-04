@@ -259,7 +259,7 @@
       "LICENSE": "sha384-WsFOgLm9W3NCvQJrEJkHSsOtId2eZb8jebP9zNWSdVDd60V4K/IwngQ75n0VaMBm"
     }
   },
-  "dompurify@3.4.17": {
+  "dompurify@3.5.1": {
     "license": "(MPL-2.0 OR Apache-2.0)",
     "files": {
       "LICENSE": "sha384-II9e1ieUDl5AxyiVq3/FflTua1Sr0kMJ25e6imG7rXg7SiAsA2VemsvEqVsLqM7/",

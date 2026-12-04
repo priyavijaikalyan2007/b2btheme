@@ -3752,8 +3752,8 @@ A programmable turn-by-turn conversation UI component for AI agent interactions 
 <script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
         integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
         crossorigin="anonymous"></script>
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 <script src="components/conversation/conversation.js"></script>
 
@@ -12350,8 +12350,8 @@ This component requires external libraries loaded before the component script:
 <!-- DOMPurify, strongly recommended for XSS protection. This origin serves
      it at 3.4.16 with a published hash. Do NOT load 3.2.4, which carries 19
      open advisories including cross-site-scripting bypasses. -->
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 
 <!-- Component CSS + JS -->
@@ -15779,8 +15779,8 @@ A Microsoft Office-style tabbed toolbar for organizing commands and controls int
 **A gallery option with `preview` HTML requires DOMPurify.** The Ribbon inserts that HTML only through `DOMPurify.sanitize()`. Without DOMPurify, a ribbon with a `preview` option throws and names the option. Load it before the Ribbon:
 
 ```html
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 ```
 

@@ -1,9 +1,9 @@
 {
   "current": {
     "dompurify": {
-      "version": "3.4.17",
+      "version": "3.5.1",
       "files": {
-        "/lib/dompurify-3.4.17.js": "sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+        "/lib/dompurify-3.5.1.js": "sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
       }
     },
     "codemirror6": {
@@ -715,6 +715,14 @@
       "retiredOn": "2026-11-13",
       "replacement": "/lib/marked-18.1.3.js",
       "reason": "Upstream bug fixes, before this policy existed (#164)."
+    },
+    {
+      "asset": "dompurify",
+      "version": "3.4.17",
+      "url": "/lib/dompurify-3.4.17.js",
+      "retiredOn": "2026-12-04",
+      "replacement": "/lib/dompurify-3.5.1.js",
+      "reason": "Upgrade to 3.5.1 for GHSA-hrxw-jjj6-2g2j and GHSA-qm7q-q8h9-jg8q."
     }
   ]
 }
