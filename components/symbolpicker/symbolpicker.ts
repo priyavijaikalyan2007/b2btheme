@@ -149,6 +149,10 @@ const CLS = "symbolpicker";
 const POPUP_Z_INDEX = 1050;
 const DEFAULT_COLUMNS = 12;
 const DEFAULT_CELL_SIZE = 32;
+/** The smallest cell a finger can hit (TOUCH_EXPERIENCE.md section 7). */
+const COARSE_CELL_SIZE = 44;
+/** The gap between cells, as $sp-cell-gap sets it. */
+const CELL_GAP = 2;
 const DEFAULT_MAX_RECENT = 20;
 const RECENT_STORAGE_KEY = "symbolpicker-recent";
 const ICON_PREFIX_BI = "bi-";
@@ -1966,9 +1970,34 @@ export class SymbolPicker implements SymbolPickerHandle
     private applyGridStyle(): void
     {
         if (!this.gridEl) { return; }
+        this.gridEl.style.gridTemplateColumns = `repeat(${this.gridColumns()}, ${this.cellSize()}px)`;
+    }
+
+    /** Whether a finger may use the page, as `@media (any-pointer: coarse)` asks in the stylesheets. */
+    private isCoarse(): boolean
+    {
+        return typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: coarse)").matches;
+    }
+
+    /** The cell size: the option's, or 44 px under a coarse pointer (TOUCH_EXPERIENCE.md section 7). */
+    private cellSize(): number
+    {
+        const size = this.opts.cellSize ?? DEFAULT_CELL_SIZE;
+        return this.isCoarse() ? Math.max(size, COARSE_CELL_SIZE) : size;
+    }
+
+    /**
+     * The column count: the option's, or under a coarse pointer as many larger cells as fit the width the option's
+     * columns take. The grid then keeps its width, and the arrow keys move by the columns drawn.
+     */
+    private gridColumns(): number
+    {
         const cols = this.opts.columns ?? DEFAULT_COLUMNS;
         const size = this.opts.cellSize ?? DEFAULT_CELL_SIZE;
-        this.gridEl.style.gridTemplateColumns = `repeat(${cols}, ${size}px)`;
+        const cell = this.cellSize();
+        if (cell === size) { return cols; }
+        const width = cols * (size + CELL_GAP) - CELL_GAP;
+        return Math.max(1, Math.floor((width + CELL_GAP) / (cell + CELL_GAP)));
     }
 
     // ── DOM Building: Preview & Footer ──
@@ -2099,7 +2128,7 @@ export class SymbolPicker implements SymbolPickerHandle
     /** Build the "Recent" section header spanning all columns. */
     private buildRecentHeader(): HTMLElement
     {
-        const cols = this.opts.columns ?? DEFAULT_COLUMNS;
+        const cols = this.gridColumns();
         const header = createElement("div", [`${CLS}-recent-header`], "Recent");
         header.style.gridColumn = `1 / span ${cols}`;
         return header;
@@ -2410,7 +2439,7 @@ export class SymbolPicker implements SymbolPickerHandle
     /** Move grid selection by column/row offset. */
     private moveGridSelection(dCol: number, dRow: number): void
     {
-        const cols = this.opts.columns ?? DEFAULT_COLUMNS;
+        const cols = this.gridColumns();
         const total = this.filteredItems.length;
         if (total === 0) { return; }
         let idx = this.highlightedIndex;

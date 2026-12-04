@@ -1309,3 +1309,53 @@ describe("SymbolPicker press outside", () =>
         vi.useRealTimers();
     });
 });
+
+// ============================================================================
+// TOUCH: 44 PX CELLS UNDER A COARSE POINTER (#181)
+// ============================================================================
+
+describe("SymbolPicker grid under a coarse pointer", () =>
+{
+    // TOUCH_EXPERIENCE.md section 7: a finger needs a 44 px target. Twelve 44 px cells do not fit the panel, so the
+    // grid draws as many as fit the width the twelve 32 px cells take, and the arrow keys move by the columns drawn.
+    function withPointer(coarse: boolean, run: () => void): void
+    {
+        const real = window.matchMedia;
+        window.matchMedia = ((q: string) => ({ matches: coarse && q === "(any-pointer: coarse)", media: q,
+            addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof matchMedia;
+        try { run(); }
+        finally { window.matchMedia = real; }
+    }
+
+    function grid(picker: SymbolPicker): HTMLElement
+    {
+        return picker.getElement()!.querySelector<HTMLElement>(".symbolpicker-grid")!;
+    }
+
+    test("a fine pointer keeps twelve 32 px columns", () => withPointer(false, () =>
+    {
+        const picker = new SymbolPicker({ inline: true, mode: "unicode" });
+        picker.show("test-symbolpicker-container");
+        expect(grid(picker).style.gridTemplateColumns).toBe("repeat(12, 32px)");
+        picker.destroy();
+    }));
+
+    test("a coarse pointer draws eight 44 px columns, and ArrowDown moves by eight", () => withPointer(true, () =>
+    {
+        const picker = new SymbolPicker({ inline: true, mode: "unicode" });
+        picker.show("test-symbolpicker-container");
+        const el = grid(picker);
+        expect(el.style.gridTemplateColumns).toBe("repeat(8, 44px)");
+
+        const cells = (): HTMLElement[] =>
+            Array.from(el.querySelectorAll<HTMLElement>(".symbolpicker-cell:not(.symbolpicker-cell-recent)"));
+        const press = (key: string): boolean =>
+            el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+        press("ArrowRight");
+        const start = cells().findIndex((c) => c.classList.contains("symbolpicker-cell-highlighted"));
+        press("ArrowDown");
+        const next = cells().findIndex((c) => c.classList.contains("symbolpicker-cell-highlighted"));
+        expect(next - start).toBe(8);
+        picker.destroy();
+    }));
+});
