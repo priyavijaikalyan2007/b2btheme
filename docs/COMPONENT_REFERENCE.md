@@ -6367,6 +6367,10 @@ A centered placeholder component shown when a view, list, table, or container ha
 window.createEmptyState
 ```
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the action button and the secondary link are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
 ## Accessibility
 
 - Heading uses native `<h3>`/`<h4>`/`<h5>` for document outline
@@ -7355,6 +7359,11 @@ Each icon in `icons` takes one of:
 - an icon-pack class, such as `"fluent-ui-flag-16-regular"`.
 
 This is the same rule as GraphCanvas and TypeBadge. The keys are `positive`, `positiveActive`, `negative`, `negativeActive`, `star`, `starActive`, `comment`, `report`, `copy` and `copied`. The `…Active` icons show the chosen state. Load the stylesheet that defines a class. Monochrome icons follow the text colour; colour-pack icons keep their palette.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each thumb, star and button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Stars.** A hover over the stars previews the score with a mouse. A tap sets the score, and the preview does not stay after the finger lifts.
 
 ## Accessibility
 
@@ -10245,6 +10254,10 @@ if (tour && !tour.isCompleted()) {
 | `resetProgress()` | Clear completion |
 | `destroy()` | Clean up |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the Previous, Next, Done and Skip buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+
 ## Keyboard
 
 | Key | Action |
@@ -10359,6 +10372,12 @@ drawer.close();
 | `markdown` | `string` | No | Inline markdown |
 | `url` | `string` | No | URL to fetch markdown |
 
+## Pointer and touch
+
+- **The edge** takes a finger 22 px either side under a coarse pointer, and leaves a vertical swipe to the page (`touch-action: pan-y`). A canceled resize puts the width back (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the back and close buttons are 44 px. Hover colors show only on a device with hover.
+- **Scrolling and height.** The body and its code blocks keep their scroll at the end. The drawer sizes with `100dvh`, so its bottom stays above the browser's toolbar on a phone.
+
 ## Keyboard
 
 | Key | Action |
@@ -10454,6 +10473,11 @@ var tooltip = createHelpTooltip(document.getElementById("my-field"), {
 | `getElement()` | Returns icon element |
 | `destroy()` | Remove and clean up |
 
+## Pointer and touch
+
+- **A tap opens the help.** The icon opens its text on a click, so a tap reaches it (`TOUCH_EXPERIENCE.md` rule 4). The hover preview is for a mouse.
+- **Targets.** Under a coarse pointer a finger takes the 44 px around the icon, and the icon keeps its size on the field's corner (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -10532,7 +10556,7 @@ HoverCard is the **informational** sibling of ContextMenu. It yields to ContextM
 | Function | Returns | Description |
 |----------|---------|-------------|
 | `createHoverCard(options?)` | `HoverCardHandle` | Create a reusable hover card instance. |
-| `attachHoverCard(anchor, getContent, options?)` | `() => void` | Wire an element's hover/focus events to a card; returns a detach function. No-ops on touch-primary devices. |
+| `attachHoverCard(anchor, getContent, options?)` | `() => void` | Wire an element's hover and keyboard focus to a card; returns a detach function. A tap opens the card only with `openOnTap`. See **Pointer and touch**. |
 
 ### HoverCardOptions
 
@@ -10550,6 +10574,8 @@ HoverCard is the **informational** sibling of ContextMenu. It yields to ContextM
 | `className` | `string` | — | Extra class on the root element. |
 | `onShow` | `(anchor) => void` | — | Fires when the card becomes visible. |
 | `onHide` | `() => void` | — | Fires when the card hides. |
+
+`attachHoverCard` also takes `shared` (a handle to reuse across many anchors) and `openOnTap` (`boolean`, default `false`: a tap on the anchor pins the card).
 
 ### HoverCardContent (declarative path)
 
@@ -10570,7 +10596,7 @@ Content can also be an `HTMLElement` (appended as-is) or a `string` (placed via 
 
 | Method | Description |
 |--------|-------------|
-| `show(anchor, content)` | Open (after `openDelay`) or update in-place. |
+| `show(anchor, content, opts?)` | Open (after `openDelay`) or update in-place. `{ pinned: true }` opens it at once and closes it on a tap or click outside the card and the anchor. |
 | `hide()` | Close (after `closeDelay`). |
 | `update(content)` | Replace content without moving the card. |
 | `reposition()` | Recompute position against current anchor. |
@@ -10589,13 +10615,22 @@ The card hides on any of:
 - Browser's native `contextmenu` DOM event (yields to ContextMenu, native or ours).
 - Custom `hovercard:yield` event on `document` (opt-in broadcast channel).
 - Anchor element detached from the DOM.
+- A pinned card: a tap or click outside the card and the anchor, or a second tap on an `openOnTap` anchor.
+
+### Pointer and touch
+
+- **The pointer decides, not the device** (`TOUCH_EXPERIENCE.md` section 9, item 6). A mouse or pen hover opens the card, and so does keyboard focus. A laptop with a touch screen gets the card from its mouse.
+- **A tap opens the card only when you ask.** A touch pointer does not hover, so `attachHoverCard` opens nothing on a tap by default, and a tap that focuses the anchor does not open it either. The anchor's own tap action comes first: an ActionItems row selects, a graph node opens.
+- **`openOnTap: true`** makes a tap pin the card, for an anchor with no tap action of its own, such as an information icon or a badge. The card opens at once. A second tap, a tap outside, `Escape`, a scroll or a resize closes it.
+- **Hosts that call `show()` themselves** pin the card with `show(anchor, content, { pinned: true })` from their own tap handler.
+- **Without a tap,** give touch users another way to the details, such as PropertyInspector or visible text (`TOUCH_EXPERIENCE.md` section 8). A long press belongs to ContextMenu, so it never opens the card.
 
 ### Accessibility
 
 - Root: `role="tooltip"`, `aria-live="polite"`.
 - `attachHoverCard` sets/clears `aria-describedby` on the anchor.
 - `pointer-events: none` — card never captures events or participates in the tab order.
-- Keyboard focus on an anchor surfaces the card with identical delay + content as pointer hover.
+- Keyboard focus (`:focus-visible`) on an anchor surfaces the card with identical delay + content as pointer hover.
 - `prefers-reduced-motion: reduce` disables the fade transition.
 
 ### Z-index
@@ -13136,6 +13171,10 @@ palette replaces the theme.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each action button is 44 px (`TOUCH_EXPERIENCE.md` section 7).
+
 
 ---
 
@@ -14541,8 +14580,8 @@ Designed for share dialogs, assignment fields, permission lists, and future Peop
 | `cssClass` | `string` | No | — | Additional CSS class |
 | `metadata` | `Record<string,string>` | No | — | data-* attributes for integration |
 | `onClick` | `(chip) => void` | No | — | Click callback |
-| `onHover` | `(chip, event) => void` | No | — | Mouseenter callback |
-| `onHoverOut` | `(chip, event) => void` | No | — | Mouseleave callback |
+| `onHover` | `(chip, event) => void` | No | — | A mouse or pen moves onto the chip. A tap does not call it. |
+| `onHoverOut` | `(chip, event) => void` | No | — | A mouse or pen moves off the chip. |
 
 ## Size Variants
 
@@ -14569,6 +14608,11 @@ Designed for share dialogs, assignment fields, permission lists, and future Peop
 - Focus-visible outline: `2px solid $blue-600`.
 - Avatar content is `aria-hidden="true"` (decorative).
 - Auto-generated tooltip shows email and role.
+
+## Pointer and touch
+
+- **Hover callbacks.** `onHover` and `onHoverOut` hear a mouse or a pen. A tap does not call them, so a host gives touch users another path to what a hover shows (`TOUCH_EXPERIENCE.md` section 8).
+- **Targets.** Under a coarse pointer a clickable chip is 44 px (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -14709,8 +14753,8 @@ A reusable inline pill element for mentions, issues, documents, tags, and other 
 | `metadata` | `Record<string, string>` | — | `data-*` attributes |
 | `onClick` | `(pill) => void` | — | Click/keyboard activation callback |
 | `onDismiss` | `(pill) => void` | — | Dismiss button callback |
-| `onHover` | `(pill, event) => void` | — | mouseenter callback |
-| `onHoverOut` | `(pill, event) => void` | — | mouseleave callback |
+| `onHover` | `(pill, event) => void` | — | A mouse or pen moves onto the pill. A tap does not call it. |
+| `onHoverOut` | `(pill, event) => void` | — | A mouse or pen moves off the pill. |
 
 ### PillStyleOverrides
 
@@ -14777,6 +14821,11 @@ className: "stie-token-pill pill pill-blue"
 ```
 
 When Pill CSS is loaded alongside STIE CSS, the Pill's custom properties layer on top.
+
+## Pointer and touch
+
+- **Hover callbacks.** `onHover` and `onHoverOut` hear a mouse or a pen. A tap does not call them, so a host gives touch users another path to what a hover shows (`TOUCH_EXPERIENCE.md` section 8).
+- **Targets.** Under a coarse pointer a clickable pill and the dismiss button are 44 px (section 7). Hover colors show only on a device with hover.
 
 ## Accessibility
 
@@ -14906,6 +14955,10 @@ Designed for document headers, toolbar corners, and collaborative editing UIs si
 - Stack: `tabindex="0"` and `role="button"` when expandable.
 - Live region announces expand/collapse state changes.
 - Focus-visible: `2px solid $blue-600` outline on stack.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the avatar stack is 44 px (`TOUCH_EXPERIENCE.md` section 7). A tap on it opens the list, as a click does. Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -15566,6 +15619,11 @@ interface ReasoningAccordionOptions {
 | `setStepStatus(stepId, status)` | Update step status |
 | `setStepContent(stepId, markdown)` | Set/replace step markdown content |
 | `getTotalDuration()` | Sum of all step durations (ms) |
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each step's header is 44 px high, and the expand-all button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** A code block keeps its sideways scroll at the end, and a vertical swipe on it still scrolls the steps.
 
 ## Keyboard
 
@@ -17607,6 +17665,10 @@ through `npm run build:info`, so it belongs in the page template.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each link is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
 
 ---
 
@@ -17800,6 +17862,10 @@ Animated placeholder component that mimics content layout during loading. CSS sh
 ```
 window.createSkeletonLoader
 ```
+
+## Pointer and touch
+
+- **No pointer input.** A skeleton takes no tap, hover or drag, so it has nothing to change on a touch screen.
 
 ## Accessibility
 
@@ -19338,6 +19404,10 @@ Default variant. Displays both the coloured dot and the text label side-by-side.
 - `prefers-reduced-motion` support disables pulse animation
 - `role="status"` and `aria-label` for screen reader compatibility
 - Tooltip support via the title attribute
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer a clickable badge is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
 
 ## Accessibility
 
@@ -21382,6 +21452,12 @@ A transient, non-blocking notification system with stacking, auto-dismiss, progr
 - Keyboard: Escape dismisses focused toast
 - `prefers-reduced-motion` support
 
+## Pointer and touch
+
+- **Holding a toast.** A pointer on a toast pauses its timer, and a finger counts: a pressed toast stays until the finger lifts.
+- **Targets.** Under a coarse pointer the close button and the action button are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Height.** The stack sizes with `100dvh`, so it stays above the browser's toolbar on a phone.
+
 ## Accessibility
 
 - Container: `role="region"`, `aria-label="Notifications"`, `aria-live="polite"`
@@ -22891,6 +22967,10 @@ TypeBadge is in the A2UI catalog (ADR-243), mounted with `mountTypeBadge`. `colo
 window.createTypeBadge(options)
 window.mountTypeBadge(containerId, options)
 ```
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer a clickable badge is 44 px, and a small badge is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
 
 
 ---

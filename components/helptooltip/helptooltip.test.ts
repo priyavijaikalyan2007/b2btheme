@@ -418,3 +418,64 @@ describe("HelpTooltip edge cases", () =>
         handle.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: THE SECOND TAP OPENS THE DRAWER (#181)
+// ============================================================================
+
+describe("HelpTooltip on a touch screen", () =>
+{
+    // A tap sends pointerenter, pointerdown, pointerup and pointerleave, then click. The pointerleave hid the text
+    // the first tap had shown, so the second tap showed it again, and a phone never reached the drawer.
+    test("the first tap shows the text, and the second opens the drawer", () =>
+    {
+        const realMatchMedia = window.matchMedia;
+        window.matchMedia = ((q: string) => ({ matches: q === "(hover: none)", media: q })) as typeof matchMedia;
+        try
+        {
+            const handle = createHelpTooltip(target, defaultOptions({ text: "Tap text", topic: sampleTopic }));
+            const icon = getIcon(target)!;
+            const tap = (): void =>
+            {
+                for (const type of ["pointerenter", "pointerdown", "pointerup", "pointerleave"])
+                {
+                    icon.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch" }));
+                }
+                icon.click();
+            };
+
+            tap();
+            expect(getTooltipPopup()?.textContent).toBe("Tap text");
+            expect(document.querySelector(".helpdrawer-title")).toBeNull();
+
+            tap();
+            expect(document.querySelector(".helpdrawer-title")?.textContent).toContain("Sample Help");
+            expect(getTooltipPopup()).toBeNull();
+            handle.destroy();
+        }
+        finally
+        {
+            window.matchMedia = realMatchMedia;
+        }
+    });
+
+    test("a tap anywhere but the icon hides the text", () =>
+    {
+        const realMatchMedia = window.matchMedia;
+        window.matchMedia = ((q: string) => ({ matches: q === "(hover: none)", media: q })) as typeof matchMedia;
+        try
+        {
+            const handle = createHelpTooltip(target, defaultOptions({ text: "Tap text" }));
+            getIcon(target)!.click();
+            expect(getTooltipPopup()).not.toBeNull();
+
+            container.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch" }));
+            expect(getTooltipPopup()).toBeNull();
+            handle.destroy();
+        }
+        finally
+        {
+            window.matchMedia = realMatchMedia;
+        }
+    });
+});

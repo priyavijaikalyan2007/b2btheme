@@ -90,3 +90,7 @@ TypeBadge is in the A2UI catalog (ADR-243), mounted with `mountTypeBadge`. `colo
 window.createTypeBadge(options)
 window.mountTypeBadge(containerId, options)
 ```
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer a clickable badge is 44 px, and a small badge is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.

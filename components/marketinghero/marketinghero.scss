@@ -142,3 +142,14 @@
         border: 1px solid CanvasText;
     }
 }
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .marketinghero-actions .btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

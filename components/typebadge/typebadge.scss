@@ -123,8 +123,10 @@
 .typebadge-clickable {
     cursor: pointer;
 
-    &:hover {
-        opacity: 0.85;
+    @media (hover: hover) {
+        &:hover {
+            opacity: 0.85;
+        }
     }
 
     &:focus-visible {
@@ -156,6 +158,7 @@
 
     .typebadge-clickable
     {
+        min-width: 44px;
         min-height: 44px;
     }
 }

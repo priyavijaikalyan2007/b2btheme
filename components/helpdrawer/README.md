@@ -83,6 +83,12 @@ drawer.close();
 | `markdown` | `string` | No | Inline markdown |
 | `url` | `string` | No | URL to fetch markdown |
 
+## Pointer and touch
+
+- **The edge** takes a finger 22 px either side under a coarse pointer, and leaves a vertical swipe to the page (`touch-action: pan-y`). A canceled resize puts the width back (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the back and close buttons are 44 px. Hover colors show only on a device with hover.
+- **Scrolling and height.** The body and its code blocks keep their scroll at the end. The drawer sizes with `100dvh`, so its bottom stays above the browser's toolbar on a phone.
+
 ## Keyboard
 
 | Key | Action |

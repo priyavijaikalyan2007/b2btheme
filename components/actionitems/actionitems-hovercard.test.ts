@@ -52,7 +52,7 @@ function hoverFirstRow(): HTMLElement
 {
     const row = document.querySelector<HTMLElement>(".actionitems-item");
     if (!row) { throw new Error("no item row rendered"); }
-    row.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+    row.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
     return row;
 }
 

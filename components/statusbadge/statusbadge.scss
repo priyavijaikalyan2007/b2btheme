@@ -227,14 +227,27 @@
 }
 
 // Subtle opacity reduction on hover
-.statusbadge-clickable:hover {
-    opacity: 0.85;
+@media (hover: hover) {
+    .statusbadge-clickable:hover {
+        opacity: 0.85;
+    }
 }
 
 // Keyboard focus ring for accessibility
 .statusbadge-clickable:focus-visible {
     outline: 2px solid $blue-600;
     outline-offset: 2px;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .statusbadge-clickable {
+        min-width: 44px;
+        min-height: 44px;
+    }
 }
 
 // ============================================================================

@@ -110,9 +110,9 @@ export interface PillOptions
     onClick?: (pill: Pill) => void;
     /** Called when dismiss button is clicked. */
     onDismiss?: (pill: Pill) => void;
-    /** Called on mouseenter. */
+    /** Called when a mouse or pen moves onto the pill. A touch pointer does not hover, so it never calls this. */
     onHover?: (pill: Pill, event: MouseEvent) => void;
-    /** Called on mouseleave. */
+    /** Called when a mouse or pen moves off the pill. */
     onHoverOut?: (pill: Pill, event: MouseEvent) => void;
 }
 
@@ -517,27 +517,32 @@ export class Pill implements PillHandle
         }
     }
 
-    /** mouseenter/mouseleave handlers. */
+    /**
+     * Hover handlers. A tap sends pointerenter and pointerleave at once, and the browser's mouse events after
+     * it, so a touch pointer does not hover (TOUCH_EXPERIENCE.md section 9, item 6).
+     */
     private attachHoverBehaviour(): void
     {
         if (!this.rootEl) { return; }
         if (!this.options.onHover && !this.options.onHoverOut) { return; }
 
-        const enterHandler = (e: Event): void =>
+        const enterHandler = (e: PointerEvent): void =>
         {
-            this.options.onHover?.(this, e as MouseEvent);
+            if (e.pointerType === "touch") { return; }
+            this.options.onHover?.(this, e);
         };
 
-        const leaveHandler = (e: Event): void =>
+        const leaveHandler = (e: PointerEvent): void =>
         {
-            this.options.onHoverOut?.(this, e as MouseEvent);
+            if (e.pointerType === "touch") { return; }
+            this.options.onHoverOut?.(this, e);
         };
 
-        this.rootEl.addEventListener("mouseenter", enterHandler);
-        this.rootEl.addEventListener("mouseleave", leaveHandler);
+        this.rootEl.addEventListener("pointerenter", enterHandler);
+        this.rootEl.addEventListener("pointerleave", leaveHandler);
         this.boundHandlers.push(
-            { el: this.rootEl, event: "mouseenter", fn: enterHandler as EventListener },
-            { el: this.rootEl, event: "mouseleave", fn: leaveHandler as EventListener }
+            { el: this.rootEl, event: "pointerenter", fn: enterHandler as EventListener },
+            { el: this.rootEl, event: "pointerleave", fn: leaveHandler as EventListener }
         );
     }
 }

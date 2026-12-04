@@ -117,6 +117,10 @@ Default variant. Displays both the coloured dot and the text label side-by-side.
 - `role="status"` and `aria-label` for screen reader compatibility
 - Tooltip support via the title attribute
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer a clickable badge is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
 ## Accessibility
 
 - `role="status"` with `aria-label` set to `"Status: {label}"` for screen reader announcements.
