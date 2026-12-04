@@ -672,3 +672,74 @@ describe("surface contract", () =>
         slider.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED DRAG PUTS THE VALUE BACK (#181)
+// ============================================================================
+
+describe("Slider drag on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort. The browser cancels a drag when it takes a
+    // vertical swipe for a scroll, so a finger that scrolls across a slider leaves its value alone (section 6.6).
+    function track(slider: SliderHandle): HTMLElement
+    {
+        const wrap = slider.getElement().querySelector<HTMLElement>(".slider-track-wrap")!;
+        wrap.getBoundingClientRect = () => ({ left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20,
+            x: 0, y: 0, toJSON: () => ({}) });
+        return wrap;
+    }
+
+    function press(el: HTMLElement, type: string, x: number): void
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1,
+            pointerType: "touch", clientX: x, clientY: 10 }));
+    }
+
+    beforeEach(() =>
+    {
+        HTMLElement.prototype.setPointerCapture = vi.fn();
+    });
+
+    test("a canceled drag puts the value back, and onChange hears it", () =>
+    {
+        const onChange = vi.fn();
+        const onSlideEnd = vi.fn();
+        const slider = createDefaultSlider({ value: 50, onChange, onSlideEnd });
+        const wrap = track(slider);
+
+        press(wrap, "pointerdown", 20);
+        press(wrap, "pointermove", 30);
+        expect(slider.getValue()).toBe(30);
+        press(wrap, "pointercancel", 30);
+        expect(slider.getValue()).toBe(50);
+        expect(onChange).toHaveBeenLastCalledWith(50);
+        expect(onSlideEnd).toHaveBeenCalledTimes(1);
+
+        // The canceled drag let go: a later move does nothing.
+        press(wrap, "pointermove", 80);
+        expect(slider.getValue()).toBe(50);
+        slider.destroy();
+    });
+
+    test("a canceled drag in range mode puts both values back", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range", valueLow: 20, valueHigh: 80 });
+        const wrap = track(slider);
+
+        press(wrap, "pointerdown", 90);
+        press(wrap, "pointercancel", 90);
+        expect(slider.getRange()).toEqual({ low: 20, high: 80 });
+        slider.destroy();
+    });
+
+    test("a finished drag keeps its value", () =>
+    {
+        const slider = createDefaultSlider({ value: 50 });
+        const wrap = track(slider);
+
+        press(wrap, "pointerdown", 20);
+        press(wrap, "pointerup", 20);
+        expect(slider.getValue()).toBe(20);
+        slider.destroy();
+    });
+});

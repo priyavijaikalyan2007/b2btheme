@@ -730,10 +730,11 @@ class SliderImpl implements SliderHandle
 
         e.preventDefault();
         const val = this.pointerToSnappedValue(e);
+        const before = { value: this.value, low: this.valueLow, high: this.valueHigh };
 
         this.activeThumb = this.resolveClosestThumb(val);
         this.applyThumbValue(val);
-        this.beginDrag(e);
+        this.beginDrag(e, before);
     }
 
     /** Convert a pointer event to a snapped slider value. */
@@ -746,8 +747,8 @@ class SliderImpl implements SliderHandle
         return clamp(snapped, this.opts.min, this.opts.max);
     }
 
-    /** Attach pointermove/pointerup listeners for drag tracking. */
-    private beginDrag(e: PointerEvent): void
+    /** Attach pointermove/pointerup listeners for drag tracking. `before` holds the values from before the press. */
+    private beginDrag(e: PointerEvent, before: { value: number; low: number; high: number }): void
     {
         const target = e.target as HTMLElement;
         target.setPointerCapture(e.pointerId);
@@ -761,12 +762,27 @@ class SliderImpl implements SliderHandle
         {
             target.removeEventListener("pointermove", onMove);
             target.removeEventListener("pointerup", onUp);
+            target.removeEventListener("pointercancel", onCancel);
             this.activeThumb = null;
             safeCallback(this.opts.onSlideEnd);
         };
 
+        // The browser canceled the drag, when it took a vertical swipe for a scroll or a call arrived: the values
+        // from before the press come back, and onChange hears them (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onCancel = (): void =>
+        {
+            this.value = before.value;
+            this.valueLow = before.low;
+            this.valueHigh = before.high;
+            this.updatePositions();
+            this.fireChange();
+            logDebug("Drag canceled; the value is back");
+            onUp();
+        };
+
         target.addEventListener("pointermove", onMove);
         target.addEventListener("pointerup", onUp);
+        target.addEventListener("pointercancel", onCancel);
 
         safeCallback(this.opts.onSlideStart);
     }

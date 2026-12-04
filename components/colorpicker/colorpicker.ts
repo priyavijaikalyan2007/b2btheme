@@ -1153,18 +1153,8 @@ export class ColorPicker implements ColorPickerHandle
         if (this.isDisabled) { return; }
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
+        this.followDrag(canvas, (ev) => this.updatePaletteFromPointer(ev, canvas));
         this.updatePaletteFromPointer(e, canvas);
-
-        const onMove = (ev: PointerEvent) =>
-            this.updatePaletteFromPointer(ev, canvas);
-        const onUp = () =>
-        {
-            canvas.removeEventListener("pointermove", onMove);
-            canvas.removeEventListener("pointerup", onUp);
-            this.onColorChanged();
-        };
-        canvas.addEventListener("pointermove", onMove);
-        canvas.addEventListener("pointerup", onUp);
     }
 
     /** Update colour from palette pointer position. */
@@ -1205,18 +1195,8 @@ export class ColorPicker implements ColorPickerHandle
         if (this.isDisabled) { return; }
         e.preventDefault();
         canvas.setPointerCapture(e.pointerId);
+        this.followDrag(canvas, (ev) => this.updateHueFromPointer(ev, canvas));
         this.updateHueFromPointer(e, canvas);
-
-        const onMove = (ev: PointerEvent) =>
-            this.updateHueFromPointer(ev, canvas);
-        const onUp = () =>
-        {
-            canvas.removeEventListener("pointermove", onMove);
-            canvas.removeEventListener("pointerup", onUp);
-            this.onColorChanged();
-        };
-        canvas.addEventListener("pointermove", onMove);
-        canvas.addEventListener("pointerup", onUp);
     }
 
     /** Update hue from pointer position on strip. */
@@ -1249,18 +1229,44 @@ export class ColorPicker implements ColorPickerHandle
         if (this.isDisabled) { return; }
         e.preventDefault();
         bar.setPointerCapture(e.pointerId);
+        this.followDrag(bar, (ev) => this.updateOpacityFromPointer(ev, bar));
         this.updateOpacityFromPointer(e, bar);
+    }
 
-        const onMove = (ev: PointerEvent) =>
-            this.updateOpacityFromPointer(ev, bar);
-        const onUp = () =>
+    /**
+     * Follow a drag on the palette, the hue strip or the opacity bar until it ends. Call it before the first update,
+     * so it holds the color from before the press. A lift commits through onChange. A cancel, when the browser takes
+     * the gesture for a scroll or a call arrives, puts the color back and tells onInput only, since nothing was
+     * committed (TOUCH_EXPERIENCE.md section 9, item 5).
+     */
+    private followDrag(target: HTMLElement, onMove: (ev: PointerEvent) => void): void
+    {
+        const before = { hue: this.hue, saturation: this.saturation, lightness: this.lightness, alpha: this.alpha };
+        const end = (): void =>
         {
-            bar.removeEventListener("pointermove", onMove);
-            bar.removeEventListener("pointerup", onUp);
+            target.removeEventListener("pointermove", onMove);
+            target.removeEventListener("pointerup", onUp);
+            target.removeEventListener("pointercancel", onCancel);
+        };
+        const onUp = (): void =>
+        {
+            end();
             this.onColorChanged();
         };
-        bar.addEventListener("pointermove", onMove);
-        bar.addEventListener("pointerup", onUp);
+        const onCancel = (): void =>
+        {
+            end();
+            this.hue = before.hue;
+            this.saturation = before.saturation;
+            this.lightness = before.lightness;
+            this.alpha = before.alpha;
+            this.drawPalette();
+            this.onColorDragged();
+            logDebug("Drag canceled; the color is back");
+        };
+        target.addEventListener("pointermove", onMove);
+        target.addEventListener("pointerup", onUp);
+        target.addEventListener("pointercancel", onCancel);
     }
 
     /** Update alpha from pointer position on opacity bar. */

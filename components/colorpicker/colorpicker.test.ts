@@ -516,3 +516,68 @@ describe("format output", () =>
         picker.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED DRAG PUTS THE COLOR BACK (#181)
+// ============================================================================
+
+describe("ColorPicker drag on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort. Nothing was committed, so onChange hears
+    // nothing, and onInput hears the color from before the press.
+    function surface(selector: string): HTMLElement
+    {
+        const el = container.querySelector<HTMLElement>(selector)!;
+        el.setPointerCapture = vi.fn();
+        el.getBoundingClientRect = () => ({ left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100,
+            x: 0, y: 0, toJSON: () => ({}) });
+        return el;
+    }
+
+    function press(el: HTMLElement, type: string, x: number, y: number): void
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1,
+            pointerType: "touch", clientX: x, clientY: y }));
+    }
+
+    test.each([".colorpicker-palette", ".colorpicker-hue-strip"])(
+        "a canceled drag on %s puts the color back", (selector) =>
+        {
+            const onChange = vi.fn();
+            const onInput = vi.fn();
+            const picker = createColorPicker("test-colorpicker-container",
+                { inline: true, value: "#336699", onChange, onInput });
+            const el = surface(selector);
+
+            press(el, "pointerdown", 10, 10);
+            press(el, "pointermove", 90, 80);
+            expect(picker.getValue()).not.toBe("#336699");
+            press(el, "pointercancel", 90, 80);
+            expect(picker.getValue()).toBe("#336699");
+            expect(onChange).not.toHaveBeenCalled();
+            expect(onInput).toHaveBeenLastCalledWith("#336699", 1);
+
+            // The canceled drag let go: a later move does nothing.
+            press(el, "pointermove", 50, 50);
+            expect(picker.getValue()).toBe("#336699");
+            picker.destroy();
+        });
+
+    test("a canceled drag on the opacity bar puts the opacity back, and a finished one commits", () =>
+    {
+        const onChange = vi.fn();
+        const picker = createColorPicker("test-colorpicker-container",
+            { inline: true, value: "#336699", showOpacity: true, onChange });
+        const bar = surface(".colorpicker-opacity-bar");
+
+        press(bar, "pointerdown", 20, 5);
+        press(bar, "pointercancel", 20, 5);
+        expect(picker.getValueWithAlpha()).toBe("rgba(51, 102, 153, 1)");
+        expect(onChange).not.toHaveBeenCalled();
+
+        press(bar, "pointerdown", 20, 5);
+        press(bar, "pointerup", 20, 5);
+        expect(onChange).toHaveBeenCalledTimes(1);
+        picker.destroy();
+    });
+});
