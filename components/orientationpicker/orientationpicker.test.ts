@@ -635,7 +635,7 @@ describe("click-outside closes", () =>
     {
         const picker = createOrientationPicker(defaultOptions());
         picker.show();
-        document.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
         const root = container.querySelector(".orientationpicker");
         expect(root?.classList.contains("orientationpicker--open")).toBe(false);
         picker.destroy();

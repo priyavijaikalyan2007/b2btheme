@@ -1285,3 +1285,27 @@ describe("surface contract", () =>
         picker.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A PRESS OUTSIDE CLOSES THE POPUP FOR EVERY POINTER (#181)
+// ============================================================================
+
+describe("SymbolPicker press outside", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 1: Pointer Events. The popup closed on a mousedown outside, which a
+    // pointer press dispatched alone does not send, as on iOS for a tap outside.
+    test("a pointer press outside closes the popup", () =>
+    {
+        vi.useFakeTimers();
+        const picker = new SymbolPicker({ inline: false, mode: "unicode" });
+        picker.show("test-symbolpicker-container");
+        picker.open();
+        // The picker listens for a press outside once the press that opened it is over.
+        vi.runAllTimers();
+        expect(picker.isOpen()).toBe(true);
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(picker.isOpen()).toBe(false);
+        picker.destroy();
+        vi.useRealTimers();
+    });
+});

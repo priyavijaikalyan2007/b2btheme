@@ -670,13 +670,13 @@ export function createSpacingPicker(
 
     function addGlobalListeners(): void
     {
-        document.addEventListener("mousedown", boundDocClick, true);
+        document.addEventListener("pointerdown", boundDocClick, true);
         document.addEventListener("keydown", boundDocKey, true);
     }
 
     function removeGlobalListeners(): void
     {
-        document.removeEventListener("mousedown", boundDocClick, true);
+        document.removeEventListener("pointerdown", boundDocClick, true);
         document.removeEventListener("keydown", boundDocKey, true);
     }
 
