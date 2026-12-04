@@ -499,7 +499,7 @@ git clean -fd cdn/lib-retained cdn/licenses
 
 | Asset | Its version comes from | Version today | Address |
 |---|---|---|---|
-| `dompurify` | `dompurify` | 3.4.17 | `/lib/dompurify-3.4.17.js` |
+| `dompurify` | `dompurify` | 3.5.1 | `/lib/dompurify-3.5.1.js` |
 | `codemirror6` | `@codemirror/view` (bundle of 28) | 6.43.15 | `/lib/codemirror6-6.43.15.js` |
 | `maxgraph` | `@maxgraph/core` | 0.22.0 | `/lib/maxgraph-0.22.0.js` |
 | `a2ui-runtime` | `@a2ui/web_core` (bundle of 14) | 0.15.0 | `/lib/a2ui-runtime-0.15.0.js` |
