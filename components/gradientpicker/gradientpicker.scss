@@ -43,8 +43,10 @@
         cursor: not-allowed;
         pointer-events: auto;
 
-        &:hover {
-            border-color: var(--theme-border-color);
+        @media (hover: hover) {
+            &:hover {
+                border-color: var(--theme-border-color);
+            }
         }
     }
 
@@ -90,8 +92,10 @@
     color: var(--theme-text-primary);
     transition: border-color 150ms ease;
 
-    &:hover {
-        border-color: var(--theme-text-muted);
+    @media (hover: hover) {
+        &:hover {
+            border-color: var(--theme-text-muted);
+        }
     }
 
     &:focus-visible {
@@ -179,9 +183,11 @@
     flex-shrink: 0;
     transition: color 150ms ease, background-color 150ms ease;
 
-    &:hover {
-        color: var(--theme-text-primary);
-        background: var(--theme-active-bg);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+            background: var(--theme-active-bg);
+        }
     }
 
     &:focus-visible {
@@ -235,6 +241,9 @@
     height: 20px;
     margin-bottom: $sp-10;
     cursor: pointer;
+    // A vertical swipe across the track still scrolls the page (TOUCH_EXPERIENCE.md section 9, the touch-action
+    // table).
+    touch-action: pan-y;
 }
 
 .gradientpicker-handle {
@@ -248,9 +257,13 @@
     transform: translateX(-50%) rotate(45deg);
     transition: box-shadow 150ms ease;
     z-index: 1;
+    // A drag handle: the drag starts at once.
+    touch-action: none;
 
-    &:hover {
-        box-shadow: 0 0 0 1px var(--theme-text-muted);
+    @media (hover: hover) {
+        &:hover {
+            box-shadow: 0 0 0 1px var(--theme-text-muted);
+        }
     }
 
     &:focus-visible {
@@ -305,8 +318,10 @@
         z-index: 0;
     }
 
-    &:hover {
-        box-shadow: 0 0 0 2px var(--theme-text-muted);
+    @media (hover: hover) {
+        &:hover {
+            box-shadow: 0 0 0 2px var(--theme-text-muted);
+        }
     }
 
     &:focus-visible {
@@ -407,8 +422,10 @@
     padding: 0;
     transition: transform 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        transform: scale(1.15);
+    @media (hover: hover) {
+        &:hover {
+            transform: scale(1.15);
+        }
     }
 
     &:focus-visible {
@@ -604,4 +621,51 @@
     font-size: $font-size-xs;
     color: var(--theme-text-muted);
     margin-left: $sp-2;
+}
+
+// ============================================================================
+// STOP REMOVE BUTTON
+// ============================================================================
+
+.gradientpicker-stop-remove {
+    margin-left: auto;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .gradientpicker-trigger,
+    .gradientpicker-add,
+    .gradientpicker-reverse,
+    .gradientpicker-clear,
+    .gradientpicker-stop-swatch,
+    .gradientpicker-stop-remove,
+    .gradientpicker-preset {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .gradientpicker-stop-position,
+    .gradientpicker-type {
+        min-height: 44px;
+    }
+
+    // A tap on the track adds a stop, so the track is 44 px high.
+    .gradientpicker-track {
+        height: 44px;
+    }
+
+    // The handle keeps its size in the middle of the taller track, and a finger takes the 44 px around it.
+    .gradientpicker-handle {
+        top: 50%;
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .gradientpicker-handle::after {
+        content: "";
+        position: absolute;
+        inset: -16px;
+    }
 }
