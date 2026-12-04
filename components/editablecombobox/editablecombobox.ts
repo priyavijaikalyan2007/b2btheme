@@ -697,12 +697,10 @@ export class EditableComboBox implements EditableComboBoxHandle
         const icon = createElement("i", ["bi", "bi-chevron-down", "combobox-chevron"]);
         btn.appendChild(icon);
 
-        btn.addEventListener("mousedown", (e) =>
-        {
-            // Prevent the input from losing focus when clicking the toggle
-            e.preventDefault();
-            this.onToggleClick();
-        });
+        // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        btn.addEventListener("pointerdown", (e) => e.preventDefault());
+        btn.addEventListener("click", () => this.onToggleClick());
 
         return btn;
     }
@@ -832,10 +830,11 @@ export class EditableComboBox implements EditableComboBoxHandle
             const matchFragment = highlightMatch(item.label, searchText);
             li.appendChild(matchFragment);
 
-            // Click handler
-            li.addEventListener("mousedown", (e) =>
+            // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+            // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+            li.addEventListener("pointerdown", (e) => e.preventDefault());
+            li.addEventListener("click", () =>
             {
-                e.preventDefault();
                 if (!item.disabled)
                 {
                     this.selectItem(item);

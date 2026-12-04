@@ -764,9 +764,11 @@ export class TimezonePicker implements TimezonePickerHandle
 
         const icon = createElement("i", ["bi", "bi-chevron-down"]);
         toggleBtn.appendChild(icon);
-        toggleBtn.addEventListener("mousedown", (e) =>
+        // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        toggleBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+        toggleBtn.addEventListener("click", () =>
         {
-            e.preventDefault();
             if (!this.options.disabled)
             {
                 this.toggleDropdown();
@@ -1013,11 +1015,10 @@ export class TimezonePicker implements TimezonePickerHandle
             setAttr(option, "aria-selected", "false");
         }
 
-        option.addEventListener("mousedown", (e) =>
-        {
-            e.preventDefault();
-            this.selectTimezone(tz);
-        });
+        // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        option.addEventListener("pointerdown", (e) => e.preventDefault());
+        option.addEventListener("click", () => this.selectTimezone(tz));
 
         return option;
     }

@@ -341,7 +341,7 @@ describe("filtering by typing", () =>
 
 describe("item selection", () =>
 {
-    test("mousedownItem_SelectsAndClosesDropdown", () =>
+    test("clickItem_SelectsAndClosesDropdown", () =>
     {
         const onSelect = vi.fn();
         const combo = new EditableComboBox(
@@ -350,26 +350,22 @@ describe("item selection", () =>
         combo.open();
 
         const opts = getOptions();
-        // Items bind to mousedown, not click
-        opts[1].dispatchEvent(
-            new MouseEvent("mousedown", { bubbles: true, cancelable: true })
-        );
+        // An item chooses on the click, on the up event (TOUCH_EXPERIENCE.md section 9, item 2).
+        opts[1].click();
 
         expect(onSelect).toHaveBeenCalledOnce();
         expect(onSelect.mock.calls[0][0].label).toBe("Banana");
         expect(isDropdownVisible()).toBe(false);
     });
 
-    test("mousedownItem_SetsInputToLabel", () =>
+    test("clickItem_SetsInputToLabel", () =>
     {
         const combo = new EditableComboBox(
             "test-combo-container", defaultOpts()
         );
         combo.open();
         const opts = getOptions();
-        opts[2].dispatchEvent(
-            new MouseEvent("mousedown", { bubbles: true, cancelable: true })
-        );
+        opts[2].click();
         expect(getInput()!.value).toBe("Cherry");
     });
 });
@@ -554,9 +550,7 @@ describe("handle methods", () =>
         );
         combo.open();
         const opts = getOptions();
-        opts[0].dispatchEvent(
-            new MouseEvent("mousedown", { bubbles: true, cancelable: true })
-        );
+        opts[0].click();
         expect(combo.getValue()).toBe("Apple");
     });
 
@@ -719,9 +713,37 @@ describe("disabled items", () =>
         const disabledOpt = opts.find(
             (o) => o.textContent?.trim() === "Unavailable"
         );
-        disabledOpt?.dispatchEvent(
-            new MouseEvent("mousedown", { bubbles: true, cancelable: true })
-        );
+        disabledOpt!.click();
         expect(onSelect).not.toHaveBeenCalled();
+    });
+});
+
+// ============================================================================
+// TOUCH: CHOOSE ON THE UP EVENT (#181)
+// ============================================================================
+
+describe("EditableComboBox press and click", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6: a press keeps focus in the input and chooses nothing,
+    // so a press that slides off an option, or a finger that scrolls the list, leaves the value alone.
+    test("a press on an option or the toggle is canceled and chooses nothing, and the click chooses", () =>
+    {
+        const onSelect = vi.fn();
+        const combo = new EditableComboBox("test-combo-container", defaultOpts({ onSelect }));
+        combo.open();
+
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        getOptions()[1].dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+        expect(onSelect).not.toHaveBeenCalled();
+        expect(isDropdownVisible()).toBe(true);
+
+        const togglePress = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        document.querySelector(".combobox-toggle")!.dispatchEvent(togglePress);
+        expect(togglePress.defaultPrevented).toBe(true);
+        expect(isDropdownVisible()).toBe(true);
+
+        getOptions()[1].click();
+        expect(onSelect).toHaveBeenCalledOnce();
     });
 });

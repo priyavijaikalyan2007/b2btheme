@@ -909,11 +909,10 @@ export class MultiselectCombo implements MultiselectComboHandle
         ]);
         btn.appendChild(icon);
 
-        btn.addEventListener("mousedown", (e) =>
-        {
-            e.preventDefault();
-            this.onToggleClick();
-        });
+        // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        btn.addEventListener("pointerdown", (e) => e.preventDefault());
+        btn.addEventListener("click", () => this.onToggleClick());
 
         return btn;
     }
@@ -2037,7 +2036,9 @@ export class MultiselectCombo implements MultiselectComboHandle
 
         const target = e.target as HTMLElement;
 
-        if (target.closest(".multiselectcombo-chip-remove"))
+        // The chevron toggles the list on its own click. Handled here as well, it opened the list and closed it
+        // again (#250).
+        if (target.closest(".multiselectcombo-chip-remove") || target.closest(".multiselectcombo-toggle"))
         {
             return;
         }

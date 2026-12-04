@@ -554,3 +554,57 @@ describe("MultiselectCombo surface contract", () =>
         combo.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: THE CHEVRON ACTS ON CLICK (#181, #250)
+// ============================================================================
+
+describe("MultiselectCombo chevron", () =>
+{
+    function chevron(): HTMLElement
+    {
+        return container.querySelector<HTMLElement>(".multiselectcombo-toggle")!;
+    }
+
+    function expanded(): string | null | undefined
+    {
+        return document.querySelector("[aria-expanded]")?.getAttribute("aria-expanded");
+    }
+
+    /** What a browser sends for a mouse click: the press, the release, then the click. */
+    function mouseClick(el: HTMLElement): void
+    {
+        for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"])
+        {
+            const Ctor = type.startsWith("pointer") ? PointerEvent : MouseEvent;
+            el.dispatchEvent(new Ctor(type, { bubbles: true, cancelable: true }));
+        }
+        el.click();
+    }
+
+    // #250: the chevron opened the list on mousedown, and its click, bubbling to the input area, closed it.
+    test("a click on the chevron opens the list, and a second click closes it", () =>
+    {
+        const combo = new MultiselectCombo({ items: MOCK_ITEMS });
+        combo.show("test-multiselect");
+
+        mouseClick(chevron());
+        expect(expanded()).toBe("true");
+        mouseClick(chevron());
+        expect(expanded()).toBe("false");
+        combo.destroy();
+    });
+
+    // TOUCH_EXPERIENCE.md section 9, item 2: the press keeps focus where it is, and the click on the up event acts.
+    test("a press alone does not open the list, and the press is canceled to keep focus", () =>
+    {
+        const combo = new MultiselectCombo({ items: MOCK_ITEMS });
+        combo.show("test-multiselect");
+
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        chevron().dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+        expect(expanded()).toBe("false");
+        combo.destroy();
+    });
+});

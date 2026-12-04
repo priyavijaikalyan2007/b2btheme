@@ -1033,9 +1033,11 @@ export class DurationPicker implements DurationPickerHandle
         const icon = createElement("i", ["bi", "bi-hourglass-split"]);
         toggleBtn.appendChild(icon);
 
-        toggleBtn.addEventListener("mousedown", (e) =>
+        // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        toggleBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+        toggleBtn.addEventListener("click", () =>
         {
-            e.preventDefault();
             if (this.options.disabled)
             {
                 return;
