@@ -161,6 +161,16 @@ class HelpTooltip implements HelpTooltipHandle
     private tooltipEl: HTMLElement | null = null;
     private hoverTimer: ReturnType<typeof setTimeout> | null = null;
 
+    /**
+     * A tap anywhere but the icon hides the text. A tap shows it and no hover moves away to hide it, and it is
+     * fixed, so a scroll would leave it behind its icon (#245).
+     */
+    private readonly onOutsideDown = (e: PointerEvent): void =>
+    {
+        if (this.iconEl.contains(e.target as Node)) { return; }
+        this.hideTooltip();
+    };
+
     constructor(target: HTMLElement, options: HelpTooltipOptions)
     {
         instanceCounter++;
@@ -261,8 +271,8 @@ class HelpTooltip implements HelpTooltipHandle
 
     private attachIconEvents(icon: HTMLElement): void
     {
-        icon.addEventListener("pointerenter", () => this.onPointerEnter());
-        icon.addEventListener("pointerleave", () => this.onPointerLeave());
+        icon.addEventListener("pointerenter", (e) => this.onPointerEnter(e));
+        icon.addEventListener("pointerleave", (e) => this.onPointerLeave(e));
         icon.addEventListener("click", (e) => this.onIconClick(e));
         icon.addEventListener("keydown", (e) => this.onIconKeyDown(e));
     }
@@ -271,9 +281,11 @@ class HelpTooltip implements HelpTooltipHandle
     // PRIVATE: HOVER TOOLTIP
     // ====================================================================
 
-    private onPointerEnter(): void
+    // A tap is not a hover (TOUCH_EXPERIENCE.md section 9, item 6). A tap sends pointerleave before its click, and
+    // hiding the text there made the second tap show it again rather than open the drawer (#245).
+    private onPointerEnter(e: PointerEvent): void
     {
-        if (!this.text) { return; }
+        if (!this.text || e.pointerType === "touch") { return; }
 
         this.clearHoverTimer();
         this.hoverTimer = setTimeout(() =>
@@ -282,8 +294,9 @@ class HelpTooltip implements HelpTooltipHandle
         }, HOVER_DELAY_MS);
     }
 
-    private onPointerLeave(): void
+    private onPointerLeave(e: PointerEvent): void
     {
+        if (e.pointerType === "touch") { return; }
         this.clearHoverTimer();
         this.hideTooltip();
     }
@@ -297,6 +310,7 @@ class HelpTooltip implements HelpTooltipHandle
         this.tooltipEl = createElement("div", "helptooltip-popup");
         this.tooltipEl.textContent = this.text;
         document.body.appendChild(this.tooltipEl);
+        document.addEventListener("pointerdown", this.onOutsideDown, true);
 
         this.positionTooltip();
     }
@@ -330,6 +344,7 @@ class HelpTooltip implements HelpTooltipHandle
         {
             this.tooltipEl.parentNode?.removeChild(this.tooltipEl);
             this.tooltipEl = null;
+            document.removeEventListener("pointerdown", this.onOutsideDown, true);
         }
     }
 
