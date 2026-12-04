@@ -276,7 +276,7 @@ its `packages`:
 "licenses": {
   "dompurify": {
     "license": "(MPL-2.0 OR Apache-2.0)",
-    "files": ["/licenses/dompurify%403.4.17/LICENSE", "/licenses/dompurify%403.4.17/LICENSE-MPL"]
+    "files": ["/licenses/dompurify%403.5.1/LICENSE", "/licenses/dompurify%403.5.1/LICENSE-MPL"]
   }
 }
 ```
@@ -303,7 +303,7 @@ read.
 
 | Asset | Version | Note |
 |---|---|---|
-| `dompurify` | 3.4.17 | **Not the 3.2.4 the apps pin** — that version carries 19 open advisories including XSS bypasses. Required by Ribbon gallery `preview` HTML, which throws without it (2026-11-10, ADR-258) |
+| `dompurify` | 3.5.1 | **Not the 3.2.4 the apps pin** — that version carries 19 open advisories including XSS bypasses. Required by Ribbon gallery `preview` HTML, which throws without it (2026-11-10, ADR-258) |
 | `maxgraph` | 0.22.0 | ESM bundled to IIFE; 240 inputs, zero externals |
 | `signalr` | 8.0.0 | |
 | `cytoscape` | 3.26.0 | Was missing from the original request |
