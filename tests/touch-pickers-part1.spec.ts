@@ -11,7 +11,9 @@
  *     renamed class fails instead of passing with nothing measured;
  *   - each drag surface declares the touch-action the section 9 table gives it;
  *   - GradientPicker removes a stop with its Remove button, and a secondary click on a stop leaves it;
- *   - a press that slides off an EditableComboBox option chooses nothing (section 9, item 2);
+ *   - a tap on an EditableComboBox option chooses it, and a mouse press that slides off one chooses nothing
+ *     (section 9, item 2). With a touch screen Playwright's mouse arrives as a touch, so the mouse checks run in
+ *     a context without one;
  *   - a click on MultiselectCombo's chevron opens its list (#250).
  */
 
@@ -96,14 +98,11 @@ test("each drag surface declares its touch-action", async ({ page }) =>
     expect(await touchAction("#gp-demo-inline .gradientpicker-handle")).toBe("none");
 });
 
-test("GradientPicker: Remove takes the selected stop, and a secondary click leaves it", async ({ page }) =>
+test("GradientPicker: Remove takes the selected stop", async ({ page }) =>
 {
     await page.goto("/demo/components/gradientpicker.html");
     const handles = page.locator("#gp-demo-inline .gradientpicker-handle");
     const before = await handles.count();
-
-    await handles.nth(0).click({ button: "right" });
-    await expect(handles).toHaveCount(before);
 
     await page.locator("#gp-demo-inline .gradientpicker-add").first().tap();
     await expect(handles).toHaveCount(before + 1);
@@ -111,24 +110,50 @@ test("GradientPicker: Remove takes the selected stop, and a secondary click leav
     await expect(handles).toHaveCount(before);
 });
 
-test("EditableComboBox: a press that slides off an option chooses nothing, and a tap chooses", async ({ page }) =>
+test("EditableComboBox: a tap on an option chooses it", async ({ page }) =>
 {
     await page.goto("/demo/components/editablecombobox.html");
     const input = page.locator("#demo-combo-basic .combobox-input");
-    await page.locator("#demo-combo-basic .combobox-toggle").click();
+    await page.locator("#demo-combo-basic .combobox-toggle").tap();
     const option = page.locator(".combobox-listbox:visible .combobox-item").nth(1);
     const label = (await option.textContent())!.trim();
-    const box = (await option.boundingBox())!;
-
-    await page.mouse.move(box.x + 10, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box.x + 10, box.y - 200);
-    await page.mouse.up();
-    await expect(input).not.toHaveValue(label);
-
-    await page.locator("#demo-combo-basic .combobox-toggle").click();
-    await page.locator(".combobox-listbox:visible .combobox-item").nth(1).tap();
+    await option.tap();
     await expect(input).toHaveValue(label);
+});
+
+// With a touch screen, Playwright's mouse arrives as a touch, which sends no mousedown. These two need a mouse.
+test.describe("with a mouse", () =>
+{
+    test.use({ hasTouch: false });
+
+    test("GradientPicker: a secondary click on a stop leaves it", async ({ page }) =>
+    {
+        await page.goto("/demo/components/gradientpicker.html");
+        const handles = page.locator("#gp-demo-inline .gradientpicker-handle");
+        const before = await handles.count();
+        await page.locator("#gp-demo-inline .gradientpicker-add").first().click();
+        await expect(handles).toHaveCount(before + 1);
+
+        await handles.nth(1).click({ button: "right" });
+        await expect(handles).toHaveCount(before + 1);
+    });
+
+    test("EditableComboBox: a press that slides off an option chooses nothing", async ({ page }) =>
+    {
+        await page.goto("/demo/components/editablecombobox.html");
+        const input = page.locator("#demo-combo-basic .combobox-input");
+        await page.locator("#demo-combo-basic .combobox-toggle").click();
+        const option = page.locator(".combobox-listbox:visible .combobox-item").nth(1);
+        const label = (await option.textContent())!.trim();
+        const box = (await option.boundingBox())!;
+
+        await page.mouse.move(box.x + 10, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(box.x + 10, box.y - 200);
+        await page.mouse.up();
+        await expect(input).not.toHaveValue(label);
+        await expect(input).toHaveValue("");
+    });
 });
 
 test("MultiselectCombo: a click on the chevron opens the list (#250)", async ({ page }) =>
