@@ -496,9 +496,8 @@ describe("compact", () =>
         const picker = new TimezonePicker("test-timezonepicker-container", { compact: true, onChange });
 
         button().click();
-        // An option chooses on mousedown, so the input keeps focus.
-        container.querySelector("[data-tz='Asia/Tokyo']")!
-            .dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        // An option chooses on the click, on the up event (TOUCH_EXPERIENCE.md section 9, item 2).
+        container.querySelector<HTMLElement>("[data-tz='Asia/Tokyo']")!.click();
 
         expect(onChange).toHaveBeenCalledWith("Asia/Tokyo");
         expect(button().querySelector(".timezonepicker-compact-city")!.textContent).toBe("Tokyo");
@@ -526,6 +525,31 @@ describe("compact", () =>
 
         expect(container.querySelector(".timezonepicker-compact-button")).toBeNull();
         expect(container.querySelector(".timezonepicker-input")).not.toBeNull();
+        picker.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: CHOOSE ON THE UP EVENT (#181)
+// ============================================================================
+
+describe("TimezonePicker press and click", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6: a press keeps focus and chooses nothing.
+    test("a press on an option is canceled and chooses nothing, and the click chooses", () =>
+    {
+        const onChange = vi.fn();
+        const picker = new TimezonePicker("test-timezonepicker-container", { compact: true, onChange });
+        container.querySelector<HTMLElement>(".timezonepicker-compact-button")!.click();
+        const tokyo = container.querySelector<HTMLElement>("[data-tz='Asia/Tokyo']")!;
+
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        tokyo.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+        expect(onChange).not.toHaveBeenCalled();
+
+        tokyo.click();
+        expect(onChange).toHaveBeenCalledWith("Asia/Tokyo");
         picker.destroy();
     });
 });

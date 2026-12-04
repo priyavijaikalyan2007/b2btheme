@@ -120,6 +120,12 @@ A multi-select combo box that allows users to choose multiple items from a filte
 - Full keyboard navigation
 - `prefers-reduced-motion` support
 
+## Pointer and touch
+
+- **The chevron** opens and closes the list on the click, on the up event, and keeps focus where it is (`TOUCH_EXPERIENCE.md` section 9, item 2).
+- **Targets.** Under a coarse pointer the chevron and each chip's remove button are 44 px, and the input area, the filter, Select all and each option 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |

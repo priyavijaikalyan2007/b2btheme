@@ -293,6 +293,16 @@ The owner made these decisions on 18 November 2026, after #226 merged.
 - **The tab menu is an option.** It needs ContextMenu to draw it and GestureRecognizer for the long press. No app page loads gesturerecognizer.js, and two pages with TabbedPanel do not load contextmenu.js. So `tabMenu: true` turns the menu on, and TabbedPanel then throws at creation when either script is missing. Without the option nothing changes.
 - **TabbedPanel gets a close and a tab menu in part 1.** A middle click closes a closable tab, through `onTabClose` as a close button does today. A long press or a secondary click opens a menu with Close, Close others and Close to the right, for closable tabs only. Moving a tab waits for its own issue, because it needs an order option and a callback.
 
+### Decisions for the pickers family
+
+The owner made these decisions on 4 December 2026.
+
+- **Three pull requests.** Each says "Part N of 3 of #181".
+  1. Drags and choosing: Slider, AnglePicker, ColorPicker, GradientPicker, EditableComboBox, TimezonePicker, DurationPicker and MultiselectCombo.
+  2. Popups: the 14 pickers that close their popup on a `mousedown` on the document, and FontDropdown.
+  3. The other six: DatePicker, TimePicker, ToolColorPicker, PeoplePicker, ExplorerPicker and Tagger.
+- **GradientPicker gets a Remove button.** The stop editor shows it beside the swatch and the position, disabled at `minStops`. A secondary click on a stop no longer removes it, so the browser's own menu shows. `Delete` and `Backspace` still remove the selected stop.
+
 ---
 
 ## 7. Ratchets (step 4)

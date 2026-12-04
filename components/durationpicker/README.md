@@ -61,6 +61,11 @@ A duration/interval picker with configurable unit patterns and ISO 8601 support.
 
 Accepts ISO 8601 (`PT4H30M`) or shorthand (`4h 30m`).
 
+## Pointer and touch
+
+- **The toggle** opens the dropdown on the click, on the up event, and keeps focus in the input (`TOUCH_EXPERIENCE.md` section 9, item 2).
+- **Targets.** Under a coarse pointer the toggle, the help button, the spinner arrows and the clear button are 44 px, and the input 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Dependencies
 
 - Bootstrap 5 CSS, Bootstrap Icons, Enterprise Theme CSS

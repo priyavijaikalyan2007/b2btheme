@@ -496,6 +496,7 @@ export class GradientPicker implements GradientPickerHandle
     private stopEditorEl: HTMLElement | null = null;
     private stopSwatchBtn: HTMLElement | null = null;
     private stopPositionInput: HTMLInputElement | null = null;
+    private stopRemoveBtn: HTMLButtonElement | null = null;
     private typeSelect: HTMLSelectElement | null = null;
     private angleContainer: HTMLElement | null = null;
     private radialContainer: HTMLElement | null = null;
@@ -689,6 +690,7 @@ export class GradientPicker implements GradientPickerHandle
         this.isDisabled = false;
         this.rootEl?.classList.remove("gradientpicker-disabled");
         this.rootEl?.removeAttribute("aria-disabled");
+        this.updateStopEditor();
     }
 
     /** Disable the component. Closes popup if open. */
@@ -698,6 +700,7 @@ export class GradientPicker implements GradientPickerHandle
         this.close();
         this.rootEl?.classList.add("gradientpicker-disabled");
         this.rootEl?.setAttribute("aria-disabled", "true");
+        this.updateStopEditor();
     }
 
     /** Get root DOM element. */
@@ -1113,20 +1116,17 @@ export class GradientPicker implements GradientPickerHandle
         return handle;
     }
 
-    /** Add pointer and context menu listeners to a stop handle. */
+    /**
+     * Add pointer listeners to a stop handle. A secondary click no longer removes the stop: it belongs to a context
+     * menu, and a finger has no secondary click (TOUCH_EXPERIENCE.md rules 3 and 4). The stop editor's Remove
+     * button, Delete and Backspace remove it.
+     */
     private addHandleListeners(handle: HTMLElement, index: number): void
     {
         handle.addEventListener("pointerdown", (e) =>
         {
             e.stopPropagation();
             this.startHandleDrag(e, index);
-        });
-
-        handle.addEventListener("contextmenu", (e) =>
-        {
-            e.preventDefault();
-            e.stopPropagation();
-            this.removeStop(index);
         });
 
         handle.addEventListener("dblclick", (e) =>
@@ -1153,15 +1153,37 @@ export class GradientPicker implements GradientPickerHandle
 
         const handle = e.currentTarget as HTMLElement;
         handle.setPointerCapture(e.pointerId);
+        const startPosition = this.gradientValue.stops[index].position;
 
         const onMove = (ev: PointerEvent) => this.handleDragMove(ev);
-        const onUp = (ev: PointerEvent) =>
+        const end = (): void =>
         {
-            this.handleDragEnd(ev, handle, onMove, onUp);
+            handle.removeEventListener("pointermove", onMove);
+            handle.removeEventListener("pointerup", onUp);
+            handle.removeEventListener("pointercancel", onCancel);
+        };
+        const onUp = (): void =>
+        {
+            end();
+            this.handleDragEnd();
+        };
+        // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the stop goes back
+        // to where it was, onChange hears nothing, and no color picker opens (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onCancel = (): void =>
+        {
+            end();
+            this.dragMoved = false;
+            this.gradientValue.stops[this.selectedStopIndex].position = startPosition;
+            this.updateHandlePositions();
+            this.updatePreviewBar();
+            this.updateStopEditor();
+            this.emitInput();
+            logDebug("Drag canceled; the stop is back");
         };
 
         handle.addEventListener("pointermove", onMove);
         handle.addEventListener("pointerup", onUp);
+        handle.addEventListener("pointercancel", onCancel);
 
         // Mark selected visually without full rebuild (which destroys handles)
         this.updateHandleSelection();
@@ -1188,15 +1210,8 @@ export class GradientPicker implements GradientPickerHandle
     }
 
     /** Finalise drag and re-sort stops. */
-    private handleDragEnd(
-        _e: PointerEvent,
-        handle: HTMLElement,
-        onMove: (ev: PointerEvent) => void,
-        onUp: (ev: PointerEvent) => void
-    ): void
+    private handleDragEnd(): void
     {
-        handle.removeEventListener("pointermove", onMove);
-        handle.removeEventListener("pointerup", onUp);
         const wasClick = !this.dragMoved;
         this.dragMoved = false;
         this.sortStopsAndUpdateIndex();
@@ -1367,11 +1382,26 @@ export class GradientPicker implements GradientPickerHandle
 
         this.stopSwatchBtn = this.buildStopSwatchButton();
         const posLabel = this.buildPositionLabel();
+        this.stopRemoveBtn = this.buildStopRemoveButton();
 
         this.stopEditorEl.appendChild(this.stopSwatchBtn);
         this.stopEditorEl.appendChild(posLabel);
+        this.stopEditorEl.appendChild(this.stopRemoveBtn);
 
         return this.stopEditorEl;
+    }
+
+    /**
+     * Build the button that removes the selected stop. It is the visible path to a removal, for a finger and for a
+     * mouse alike (TOUCH_EXPERIENCE.md rule 4). It is disabled at the minimum number of stops.
+     */
+    private buildStopRemoveButton(): HTMLButtonElement
+    {
+        const btn = createElement("button", "gradientpicker-stop-remove btn btn-sm") as HTMLButtonElement;
+        setAttr(btn, { type: "button", title: "Remove stop", "aria-label": "Remove the selected stop" });
+        btn.appendChild(createElement("i", "bi bi-trash"));
+        btn.addEventListener("click", () => this.removeStop(this.selectedStopIndex));
+        return btn;
     }
 
     /** Build the colour swatch button for the stop editor. */
@@ -2268,6 +2298,11 @@ export class GradientPicker implements GradientPickerHandle
         }
 
         this.updatePositionInput(stop);
+
+        if (this.stopRemoveBtn)
+        {
+            this.stopRemoveBtn.disabled = this.isDisabled || this.gradientValue.stops.length <= this.minStops;
+        }
     }
 
     /** Update the position input value. */

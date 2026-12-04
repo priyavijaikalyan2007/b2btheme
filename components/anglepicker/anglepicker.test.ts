@@ -488,3 +488,36 @@ describe("destroy", () =>
         probe.restore();
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED DRAG PUTS THE ANGLE BACK (#181)
+// ============================================================================
+
+describe("AnglePicker drag on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled drag puts the angle back, and onChange hears it", () =>
+    {
+        const onChange = vi.fn();
+        const picker = createAnglePicker("test-anglepicker-container", { value: 45, onChange });
+        const dial = container.querySelector<SVGElement>("svg.anglepicker-dial")!;
+        dial.setPointerCapture = vi.fn();
+        dial.releasePointerCapture = vi.fn();
+        dial.getBoundingClientRect = () => ({ left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100,
+            x: 0, y: 0, toJSON: () => ({}) });
+        const press = (type: string, x: number, y: number): boolean => dial.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: x, clientY: y }));
+
+        press("pointerdown", 50, 100);
+        press("pointermove", 0, 50);
+        expect(picker.getValue()).not.toBe(45);
+        press("pointercancel", 0, 50);
+        expect(picker.getValue()).toBe(45);
+        expect(onChange).toHaveBeenLastCalledWith(45);
+
+        // The canceled drag let go: a later move does nothing.
+        press("pointermove", 100, 50);
+        expect(picker.getValue()).toBe(45);
+        picker.destroy();
+    });
+});

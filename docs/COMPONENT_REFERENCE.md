@@ -731,6 +731,11 @@ var picker = createAnglePicker("toolbar-angle", {
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down and remove from DOM |
 
+## Pointer and touch
+
+- **The dial** takes every direction of a drag (`touch-action: none`). A canceled drag puts the angle back, and `onChange` hears it (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the dropdown's button is 44 px, and the number field 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 ### Dial Focused
@@ -2796,6 +2801,11 @@ createColorPicker(containerId, options?)  // Create, show, and return
 ```
 window.createColorPicker
 ```
+
+## Pointer and touch
+
+- **Drags.** The palette takes every direction (`touch-action: none`). A vertical swipe across the opacity bar, and a sideways one across the hue strip, scroll the page. A canceled drag puts the color back. `onInput` hears it, and `onChange` hears nothing, since nothing was committed (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the button, each swatch, the copy button, the tabs and the fields are 44 px. The hue strip is 44 px wide, and the opacity bar keeps its height while a finger takes the 44 px around it (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard Accessibility
 
@@ -5707,6 +5717,11 @@ A duration/interval picker with configurable unit patterns and ISO 8601 support.
 
 Accepts ISO 8601 (`PT4H30M`) or shorthand (`4h 30m`).
 
+## Pointer and touch
+
+- **The toggle** opens the dropdown on the click, on the up event, and keeps focus in the input (`TOUCH_EXPERIENCE.md` section 9, item 2).
+- **Targets.** Under a coarse pointer the toggle, the help button, the spinner arrows and the clear button are 44 px, and the input 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Dependencies
 
 - Bootstrap 5 CSS, Bootstrap Icons, Enterprise Theme CSS
@@ -6259,6 +6274,12 @@ const combo = createEditableComboBox("my-combo", {
 | `enable()` | `void` | Enable the component |
 | `disable()` | `void` | Disable the component |
 | `destroy()` | `void` | Remove from DOM and clean up |
+
+## Pointer and touch
+
+- **Choosing.** An option is chosen on the click, on the up event. A press keeps focus in the input, so a press that slides off an option, or a finger that scrolls the list, chooses nothing (`TOUCH_EXPERIENCE.md` section 9, item 2, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle is 44 px, and the input and each option 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard Interactions
 
@@ -9320,6 +9341,12 @@ var def = diagramEngine.getShapeFill(shapeId);
 gradient.fromGradientDefinition(def);
 ```
 
+## Pointer and touch
+
+- **Removing a stop.** Select it, then press the stop editor's **Remove** button, or `Delete` or `Backspace`. Remove is disabled at `minStops`. A secondary click on a stop no longer removes it (`TOUCH_EXPERIENCE.md` rules 3 and 4).
+- **Drags.** A vertical swipe across the track scrolls the page, and a handle's drag starts at once. A canceled drag puts the stop back. `onChange` hears nothing, and no color picker opens (section 9, item 5).
+- **Targets.** Under a coarse pointer the buttons, swatches and presets are 44 px, and the track 44 px high. A handle keeps its size, and a finger takes the 44 px around it (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Accessibility
 
 | Context | Key | Action |
@@ -9339,7 +9366,7 @@ gradient.fromGradientDefinition(def);
 | Click on bar (empty area) | Add new stop at click position with interpolated colour |
 | Click on handle | Select the stop for editing |
 | Drag handle | Reposition stop (clamped 0-1, cannot pass adjacent stops) |
-| Right-click handle | Remove stop (if above minStops) |
+| **Remove** button in the stop editor | Remove the selected stop. Disabled at `minStops`. |
 | Double-click handle | Open ColorPicker for that stop |
 | Delete/Backspace on selected | Remove selected stop (if above minStops) |
 
@@ -13603,6 +13630,12 @@ A multi-select combo box that allows users to choose multiple items from a filte
 - Dropdown positioning (above/below based on viewport)
 - Full keyboard navigation
 - `prefers-reduced-motion` support
+
+## Pointer and touch
+
+- **The chevron** opens and closes the list on the click, on the up event, and keeps focus where it is (`TOUCH_EXPERIENCE.md` section 9, item 2).
+- **Targets.** Under a coarse pointer the chevron and each chip's remove button are 44 px, and the input area, the filter, Select all and each option 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard
 
@@ -17967,6 +18000,11 @@ A range input component with single-value and dual-thumb range modes, optional t
 | `getElement()` | `HTMLElement` | Root DOM element |
 | `destroy()` | `void` | Remove from DOM and clean up |
 
+## Pointer and touch
+
+- **Scrolling past a slider.** A vertical swipe across a horizontal slider scrolls the page (`touch-action: pan-y`), and a sideways swipe across a vertical one does too (`pan-x`). When the browser takes a drag for a scroll, or a call arrives, the drag is canceled and the values from before the press come back. `onChange` hears them, and `onSlideEnd` fires (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer each thumb is 44 px, and the track is 44 px high, so a tap on it sets the value there (section 6.6). Hover colors show only on a device with hover.
+
 ## Keyboard Interactions
 
 | Key | Action |
@@ -21347,6 +21385,12 @@ searchTimezones("kol");
 ```
 
 It returns the matching zones, each by its current IANA name, with its UTC offset now. The zones whose city starts with the query come first.
+
+## Pointer and touch
+
+- **Choosing.** A zone is chosen on the click, on the up event. A press keeps focus in the input, so a finger that scrolls the list chooses nothing (`TOUCH_EXPERIENCE.md` section 9, item 2, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle and the help button are 44 px, and the fields, the compact button and each zone 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard Shortcuts
 

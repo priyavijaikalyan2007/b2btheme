@@ -39,9 +39,11 @@
     color: var(--theme-text-secondary);
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        color: var(--theme-primary-text);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -77,6 +79,8 @@
 
 .timezonepicker-list {
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     flex: 1;
     max-height: 16rem;
 }
@@ -105,10 +109,12 @@
     cursor: pointer;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -117,8 +123,10 @@
     color: var(--theme-text-on-primary);
     font-weight: $font-weight-semibold;
 
-    &:hover {
-        background-color: var(--theme-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-primary);
+        }
     }
 }
 
@@ -168,9 +176,11 @@
     line-height: 1;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        color: var(--theme-primary-text);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -260,7 +270,16 @@
 
 // A finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7).
 @media (any-pointer: coarse) {
-    .timezonepicker-compact-button {
+    .timezonepicker-compact-button,
+    .timezonepicker-input,
+    .timezonepicker-search,
+    .timezonepicker-option {
+        min-height: 44px;
+    }
+
+    .timezonepicker-toggle,
+    .timezonepicker-help-icon {
+        min-width: 44px;
         min-height: 44px;
     }
 }
