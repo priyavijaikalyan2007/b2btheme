@@ -90,6 +90,12 @@ searchTimezones("kol");
 
 It returns the matching zones, each by its current IANA name, with its UTC offset now. The zones whose city starts with the query come first.
 
+## Pointer and touch
+
+- **Choosing.** A zone is chosen on the click, on the up event. A press keeps focus in the input, so a finger that scrolls the list chooses nothing (`TOUCH_EXPERIENCE.md` section 9, item 2, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle and the help button are 44 px, and the fields, the compact button and each zone 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard Shortcuts
 
 | Key | Action |

@@ -87,6 +87,11 @@ A range input component with single-value and dual-thumb range modes, optional t
 | `getElement()` | `HTMLElement` | Root DOM element |
 | `destroy()` | `void` | Remove from DOM and clean up |
 
+## Pointer and touch
+
+- **Scrolling past a slider.** A vertical swipe across a horizontal slider scrolls the page (`touch-action: pan-y`), and a sideways swipe across a vertical one does too (`pan-x`). When the browser takes a drag for a scroll, or a call arrives, the drag is canceled and the values from before the press come back. `onChange` hears them, and `onSlideEnd` fires (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer each thumb is 44 px, and the track is 44 px high, so a tap on it sets the value there (section 6.6). Hover colors show only on a device with hover.
+
 ## Keyboard Interactions
 
 | Key | Action |

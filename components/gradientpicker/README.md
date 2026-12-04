@@ -218,6 +218,12 @@ var def = diagramEngine.getShapeFill(shapeId);
 gradient.fromGradientDefinition(def);
 ```
 
+## Pointer and touch
+
+- **Removing a stop.** Select it, then press the stop editor's **Remove** button, or `Delete` or `Backspace`. Remove is disabled at `minStops`. A secondary click on a stop no longer removes it (`TOUCH_EXPERIENCE.md` rules 3 and 4).
+- **Drags.** A vertical swipe across the track scrolls the page, and a handle's drag starts at once. A canceled drag puts the stop back. `onChange` hears nothing, and no color picker opens (section 9, item 5).
+- **Targets.** Under a coarse pointer the buttons, swatches and presets are 44 px, and the track 44 px high. A handle keeps its size, and a finger takes the 44 px around it (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Accessibility
 
 | Context | Key | Action |
@@ -240,8 +246,6 @@ gradient.fromGradientDefinition(def);
 | **Remove** button in the stop editor | Remove the selected stop. Disabled at `minStops`. |
 | Double-click handle | Open ColorPicker for that stop |
 | Delete/Backspace on selected | Remove selected stop (if above minStops) |
-
-A secondary click (right-click) on a handle no longer removes the stop. It belongs to a context menu, and a finger has no secondary click (`TOUCH_EXPERIENCE.md` rules 3 and 4). The browser shows its own menu.
 
 ## Default Presets
 
