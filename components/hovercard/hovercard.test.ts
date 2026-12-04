@@ -558,7 +558,13 @@ describe("dismissal triggers", () =>
 
 describe("attachHoverCard", () =>
 {
-    test("mouseenter opens the card; mouseleave hides it; aria-describedby is wired", () =>
+    function point(el: Element, type: string, pointerType = "mouse"): void
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: type !== "pointerenter" && type !== "pointerleave",
+            pointerType }));
+    }
+
+    test("a mouse hover opens the card; leaving hides it; aria-describedby is wired", () =>
     {
         vi.useFakeTimers();
         const shared = createHoverCard({ openDelay: 0, closeDelay: 0 });
@@ -566,12 +572,12 @@ describe("attachHoverCard", () =>
         const content: HoverCardContent = { title: "hi" };
         const detach = attachHoverCard(anchor, () => content, { shared });
 
-        anchor.dispatchEvent(new MouseEvent("mouseenter"));
+        point(anchor, "pointerenter");
         vi.advanceTimersByTime(5);
         expect(shared.isOpen()).toBe(true);
         expect(anchor.getAttribute("aria-describedby")).toBe(shared.getElement().id);
 
-        anchor.dispatchEvent(new MouseEvent("mouseleave"));
+        point(anchor, "pointerleave");
         vi.advanceTimersByTime(5);
         expect(shared.isOpen()).toBe(false);
         expect(anchor.getAttribute("aria-describedby")).toBeNull();
@@ -586,7 +592,7 @@ describe("attachHoverCard", () =>
         const shared = createHoverCard({ openDelay: 0 });
         const anchor = makeAnchor();
         attachHoverCard(anchor, () => null, { shared });
-        anchor.dispatchEvent(new MouseEvent("mouseenter"));
+        point(anchor, "pointerenter");
         vi.advanceTimersByTime(5);
         expect(shared.isOpen()).toBe(false);
         shared.destroy();
@@ -598,34 +604,145 @@ describe("attachHoverCard", () =>
         const anchor = makeAnchor();
         const detach = attachHoverCard(anchor, () => ({ title: "x" }), { openDelay: 0 });
         detach();
-        anchor.dispatchEvent(new MouseEvent("mouseenter"));
+        point(anchor, "pointerenter");
         vi.advanceTimersByTime(5);
         expect(document.querySelector(".hovercard-open")).toBeNull();
     });
 
-    test("touch-primary device (matchMedia '(hover: none)') no-ops", () =>
+    test("keyboard focus opens the card, and leaving focus hides it", () =>
     {
-        const originalMatchMedia = window.matchMedia;
-        window.matchMedia = ((q: string) => ({
-            matches: q === "(hover: none)",
-            media: q,
-            onchange: null,
-            addListener: () => {},
-            removeListener: () => {},
-            addEventListener: () => {},
-            removeEventListener: () => {},
-            dispatchEvent: () => false,
-        })) as unknown as typeof window.matchMedia;
+        vi.useFakeTimers();
+        const shared = createHoverCard({ openDelay: 0, closeDelay: 0 });
+        const anchor = makeAnchor();
+        anchor.tabIndex = 0;
+        attachHoverCard(anchor, () => ({ title: "x" }), { shared });
 
-        try
+        anchor.focus();
+        vi.advanceTimersByTime(5);
+        expect(shared.isOpen()).toBe(true);
+        anchor.blur();
+        vi.advanceTimersByTime(5);
+        expect(shared.isOpen()).toBe(false);
+        shared.destroy();
+    });
+
+    test("focus the browser does not show as keyboard focus leaves the card closed", () =>
+    {
+        vi.useFakeTimers();
+        const shared = createHoverCard({ openDelay: 0 });
+        const anchor = makeAnchor();
+        anchor.tabIndex = 0;
+        // A tap focuses the anchor, and the browser then reports no :focus-visible. jsdom reports it for
+        // every focus, so the test answers for the browser.
+        const matches = anchor.matches.bind(anchor);
+        anchor.matches = (sel: string): boolean => sel === ":focus-visible" ? false : matches(sel);
+        attachHoverCard(anchor, () => ({ title: "x" }), { shared });
+
+        anchor.focus();
+        vi.advanceTimersByTime(5);
+        expect(shared.isOpen()).toBe(false);
+        shared.destroy();
+    });
+
+    // TOUCH_EXPERIENCE.md rule 4 and section 8: a hover has a tap alternative, and the host turns it on.
+    describe("on a touch screen", () =>
+    {
+        function tap(el: Element): void
         {
-            const detach = attachHoverCard(makeAnchor(), () => ({ title: "x" }));
-            detach();
-            expect(document.querySelector(".hovercard")).toBeNull();
+            point(el, "pointerenter", "touch");
+            point(el, "pointerdown", "touch");
+            point(el, "pointerup", "touch");
+            point(el, "pointerleave", "touch");
+            el.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         }
-        finally
+
+        test("a tap does not open the card without openOnTap, since the anchor's own tap comes first", () =>
         {
-            window.matchMedia = originalMatchMedia;
-        }
+            vi.useFakeTimers();
+            const shared = createHoverCard({ openDelay: 0 });
+            const anchor = makeAnchor();
+            attachHoverCard(anchor, () => ({ title: "x" }), { shared });
+
+            tap(anchor);
+            vi.advanceTimersByTime(500);
+            expect(shared.isOpen()).toBe(false);
+            shared.destroy();
+        });
+
+        test("with openOnTap, a tap pins the card at once and a second tap closes it", () =>
+        {
+            vi.useFakeTimers();
+            const shared = createHoverCard({ openDelay: 250, closeDelay: 100 });
+            const anchor = makeAnchor();
+            attachHoverCard(anchor, () => ({ title: "x" }), { shared, openOnTap: true });
+
+            tap(anchor);
+            expect(shared.isOpen()).toBe(true);
+            expect(anchor.getAttribute("aria-describedby")).toBe(shared.getElement().id);
+
+            tap(anchor);
+            vi.advanceTimersByTime(100);
+            expect(shared.isOpen()).toBe(false);
+            expect(anchor.getAttribute("aria-describedby")).toBeNull();
+            shared.destroy();
+        });
+
+        test("a pinned card closes on a tap outside, and a tap on the card keeps it", () =>
+        {
+            const shared = createHoverCard({ openDelay: 0 });
+            const anchor = makeAnchor();
+            const outside = makeAnchor(400, 400);
+            attachHoverCard(anchor, () => ({ title: "x" }), { shared, openOnTap: true });
+
+            tap(anchor);
+            point(shared.getElement(), "pointerdown", "touch");
+            expect(shared.isOpen()).toBe(true);
+            point(outside, "pointerdown", "touch");
+            expect(shared.isOpen()).toBe(false);
+            shared.destroy();
+        });
+
+        test("with openOnTap, a mouse click and a key press still leave the card to the hover", () =>
+        {
+            vi.useFakeTimers();
+            const shared = createHoverCard({ openDelay: 0 });
+            const anchor = makeAnchor();
+            attachHoverCard(anchor, () => ({ title: "x" }), { shared, openOnTap: true });
+
+            point(anchor, "pointerdown", "mouse");
+            anchor.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            anchor.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            vi.advanceTimersByTime(5);
+            expect(shared.isOpen()).toBe(false);
+            shared.destroy();
+        });
+    });
+});
+
+describe("show with pinned", () =>
+{
+    test("opens at once, ignores the open delay, and closes on a pointer down outside", () =>
+    {
+        const hc = createHoverCard({ openDelay: 1000 });
+        const anchor = makeAnchor();
+        hc.show(anchor, { title: "x" }, { pinned: true });
+        expect(hc.isOpen()).toBe(true);
+
+        anchor.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(hc.isOpen()).toBe(true);
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(hc.isOpen()).toBe(false);
+        hc.destroy();
+    });
+
+    test("a card shown without pinned ignores a pointer down outside", () =>
+    {
+        vi.useFakeTimers();
+        const hc = createHoverCard({ openDelay: 0 });
+        hc.show(makeAnchor(), { title: "x" });
+        vi.advanceTimersByTime(5);
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(hc.isOpen()).toBe(true);
+        hc.destroy();
     });
 });

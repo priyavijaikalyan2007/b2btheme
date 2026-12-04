@@ -181,11 +181,22 @@ export interface HoverCardOptions
     onHide?: () => void;
 }
 
+/** How show() opens the card. */
+export interface HoverCardShowOptions
+{
+    /**
+     * Open at once, and close on a tap or click outside the card and the anchor, as well as on Escape, a
+     * scroll and a resize. For a card a person opened with a tap, since no hover will move away to close it
+     * (TOUCH_EXPERIENCE.md section 8). Default: false.
+     */
+    pinned?: boolean;
+}
+
 /** Public handle returned by createHoverCard. */
 export interface HoverCardHandle
 {
     /** Show or update the card anchored to `anchor` with `content`. */
-    show(anchor: HoverCardAnchor, content: HoverCardInput): void;
+    show(anchor: HoverCardAnchor, content: HoverCardInput, opts?: HoverCardShowOptions): void;
     /** Hide the card (after closeDelay). */
     hide(): void;
     /** Replace content without moving the card. */
@@ -224,17 +235,6 @@ function setAttr(el: HTMLElement, attrs: Record<string, string>): void
     {
         el.setAttribute(k, v);
     }
-}
-
-/** Detect touch-primary devices where pointer-hover is unreliable. */
-function isHoverCoarse(): boolean
-{
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function")
-    {
-        return false;
-    }
-
-    return window.matchMedia("(hover: none)").matches;
 }
 
 /** Truncate long strings with a single-ellipsis tail. Returns original if short. */
@@ -711,6 +711,8 @@ interface CardState
     anchor: HoverCardAnchor | null;
     content: HoverCardInput | null;
     open: boolean;
+    /** Opened by a tap, so it waits for a tap outside rather than a hover away. */
+    pinned: boolean;
     destroyed: boolean;
     openTimer: number;
     closeTimer: number;
@@ -730,6 +732,7 @@ function buildState(options: HoverCardOptions | undefined): CardState
         anchor: null,
         content: null,
         open: false,
+        pinned: false,
         destroyed: false,
         openTimer: 0,
         closeTimer: 0,
@@ -794,7 +797,7 @@ export function createHoverCard(options?: HoverCardOptions): HoverCardHandle
     logDebug("created", state.id);
 
     return {
-        show: (anchor, content) => showCard(state, anchor, content),
+        show: (anchor, content, opts) => showCard(state, anchor, content, opts?.pinned ?? false),
         hide: () => hideCard(state, "api"),
         update: (content) => updateCard(state, content),
         reposition: () => repositionCard(state),
@@ -873,7 +876,7 @@ function normalizeCssSize(value: number | string): string
  * Show or update the card. If already open for a different anchor, the card
  * updates in place (no close/reopen flash).
  */
-function showCard(state: CardState, anchor: HoverCardAnchor, content: HoverCardInput): void
+function showCard(state: CardState, anchor: HoverCardAnchor, content: HoverCardInput, pinned: boolean): void
 {
     if (state.destroyed)
     {
@@ -883,6 +886,7 @@ function showCard(state: CardState, anchor: HoverCardAnchor, content: HoverCardI
 
     state.anchor = anchor;
     state.content = content;
+    state.pinned = pinned;
 
     if (state.closeTimer)
     {
@@ -893,12 +897,22 @@ function showCard(state: CardState, anchor: HoverCardAnchor, content: HoverCardI
     if (state.open)
     {
         renderAndPosition(state);
+        // The listeners hold the anchor and whether the card is pinned, and both can change here.
+        attachOpenListeners(state);
         return;
     }
 
     if (state.openTimer)
     {
         clearTimeout(state.openTimer);
+        state.openTimer = 0;
+    }
+
+    // A tap asked for the card, so it opens at once rather than after a hover delay.
+    if (pinned)
+    {
+        openNow(state);
+        return;
     }
 
     const delay = state.options.openDelay;
@@ -1019,6 +1033,7 @@ function closeNow(state: CardState, reason: string): void
     state.rootEl.classList.remove("hovercard-open");
     state.rootEl.style.visibility = "hidden";
     state.open = false;
+    state.pinned = false;
     stopAnchorWatch(state);
     detachOpenListeners(state);
     state.options.onHide?.();
@@ -1114,6 +1129,18 @@ function attachOpenListeners(state: CardState): void
     addTracked(state.listeners, document, "keydown", onKey, {});
     addTracked(state.listeners, window, "resize", onResize, { passive: true });
 
+    if (state.pinned)
+    {
+        const onOutside = (ev: Event): void =>
+        {
+            const target = ev.target as Node | null;
+            const anchorEl = state.anchor instanceof Element ? state.anchor : null;
+            if (target && (state.rootEl?.contains(target) || anchorEl?.contains(target))) { return; }
+            hideCard(state, "outside", true);
+        };
+        addTracked(state.listeners, document, "pointerdown", onOutside, { capture: true });
+    }
+
     if (state.anchor instanceof Element)
     {
         for (const target of scrollAncestors(state.anchor))
@@ -1204,15 +1231,20 @@ export interface AttachHoverCardOptions extends HoverCardOptions
 {
     /** Reuse an existing handle across many anchors (recommended for large graphs). */
     shared?: HoverCardHandle;
+    /**
+     * A tap on the anchor opens the card pinned, and a second tap closes it. For an anchor with no tap action
+     * of its own, such as an information icon or a badge. Without it a tap never opens the card, because the
+     * anchor's own tap action comes first (TOUCH_EXPERIENCE.md rule 4). Default: false.
+     */
+    openOnTap?: boolean;
 }
 
 // ⚓ attachHoverCard
 /**
- * Wire an anchor element to a HoverCard via mouseenter / mouseleave / focusin /
- * focusout. Returns a detach() function that cleans up listeners and, if the
- * handle was owned internally, destroys it.
- *
- * Touch-primary devices are no-opped per §4.7 (hover: none).
+ * Wire an anchor element to a HoverCard. A mouse or pen hover opens the card, and so does keyboard focus.
+ * A touch pointer opens it only with openOnTap. The pointer decides, not the device, so a laptop with a
+ * touch screen gets the card from its mouse (TOUCH_EXPERIENCE.md section 9, item 6). Returns a detach()
+ * function that cleans up listeners and, if the handle was owned internally, destroys it.
  */
 export function attachHoverCard(
     anchor: HTMLElement,
@@ -1220,27 +1252,54 @@ export function attachHoverCard(
     options?: AttachHoverCardOptions
 ): () => void
 {
-    if (isHoverCoarse())
-    {
-        return () => { /* no-op */ };
-    }
-
     const owned = !options?.shared;
     const handle = options?.shared ?? createHoverCard(options);
+    // The pointer that pressed the anchor last, so a click can tell a tap from a mouse click and a key.
+    let downType = "";
 
-    const onEnter = (): void => openOnAnchor(handle, anchor, getContent);
-    const onLeave = (): void => closeOnAnchor(handle, anchor);
+    const onEnter = (e: Event): void =>
+    {
+        if ((e as PointerEvent).pointerType === "touch") { return; }
+        openOnAnchor(handle, anchor, getContent);
+    };
+    const onLeave = (e: Event): void =>
+    {
+        if ((e as PointerEvent).pointerType === "touch") { return; }
+        closeOnAnchor(handle, anchor);
+    };
+    // A tap focuses the anchor too. Only focus the browser shows as keyboard focus opens the card.
+    const onFocus = (): void =>
+    {
+        if (!anchor.matches(":focus-visible")) { return; }
+        openOnAnchor(handle, anchor, getContent);
+    };
+    const onBlur = (): void => closeOnAnchor(handle, anchor);
+    const onDown = (e: Event): void => { downType = (e as PointerEvent).pointerType; };
+    const onClick = (): void =>
+    {
+        const tapped = downType === "touch";
+        downType = "";
+        if (!tapped) { return; }
+        if (handle.isOpen() && anchor.getAttribute("aria-describedby") === handle.getElement().id)
+        {
+            closeOnAnchor(handle, anchor);
+            return;
+        }
+        openOnAnchor(handle, anchor, getContent, true);
+    };
 
-    const types: Array<keyof HTMLElementEventMap> = ["mouseenter", "mouseleave", "focusin", "focusout"];
     const listeners: Array<[string, EventListener]> = [
-        ["mouseenter", onEnter], ["mouseleave", onLeave],
-        ["focusin", onEnter],    ["focusout", onLeave],
+        ["pointerenter", onEnter], ["pointerleave", onLeave],
+        ["focusin", onFocus],      ["focusout", onBlur],
     ];
+    if (options?.openOnTap)
+    {
+        listeners.push(["pointerdown", onDown], ["click", onClick]);
+    }
     for (const [type, fn] of listeners)
     {
         anchor.addEventListener(type, fn);
     }
-    void types;
 
     return () => detachAnchorListeners(anchor, listeners, handle, owned);
 }
@@ -1249,13 +1308,14 @@ export function attachHoverCard(
 function openOnAnchor(
     handle: HoverCardHandle,
     anchor: HTMLElement,
-    getContent: () => HoverCardInput | null
+    getContent: () => HoverCardInput | null,
+    pinned = false
 ): void
 {
     const content = getContent();
     if (content == null) { return; }
 
-    handle.show(anchor, content);
+    handle.show(anchor, content, { pinned });
     setAttr(anchor, { "aria-describedby": handle.getElement().id });
 }
 
