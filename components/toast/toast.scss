@@ -21,7 +21,9 @@
     flex-direction: column;
     pointer-events: none;
     padding: 1rem;
-    max-height: 100vh;
+    // The dynamic height keeps the stack above the browser's toolbar on a phone (TOUCH_EXPERIENCE.md section 9,
+    // item 17).
+    max-height: 100dvh;
     overflow: hidden;
 }
 
@@ -167,8 +169,10 @@
     line-height: 1;
     transition: color 150ms ease;
 
-    &:hover {
-        color: var(--theme-text-secondary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-secondary);
+        }
     }
 
     &:focus-visible {
@@ -243,5 +247,17 @@
     .pvk-toast-entering,
     .pvk-toast-exiting {
         transform: none !important;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .pvk-toast-close,
+    .pvk-toast-action {
+        min-width: 44px;
+        min-height: 44px;
     }
 }

@@ -145,3 +145,14 @@
         transition: none;
     }
 }
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .guidedtour-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

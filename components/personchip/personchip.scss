@@ -36,11 +36,14 @@
     transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 150ms ease;
 }
 
-.personchip:hover
+@media (hover: hover)
 {
-    background-color: var(--theme-hover-bg);
-    border-color: var(--theme-border-color);
-    box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    .personchip:hover
+    {
+        background-color: var(--theme-hover-bg);
+        border-color: var(--theme-border-color);
+        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 }
 
 // ============================================================================
@@ -240,10 +243,13 @@
     background: none;
 }
 
-.personchip-avatar-only:hover
+@media (hover: hover)
 {
-    background: none;
-    border-color: transparent;
+    .personchip-avatar-only:hover
+    {
+        background: none;
+        border-color: transparent;
+    }
 }
 
 // ============================================================================
@@ -255,5 +261,18 @@
     .personchip
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse)
+{
+    .personchip-clickable
+    {
+        min-width: 44px;
+        min-height: 44px;
     }
 }

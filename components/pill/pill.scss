@@ -173,10 +173,12 @@
     line-height: 1;
     transition: opacity 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        opacity: 1;
-        background-color: rgba(var(--theme-text-primary-rgb), 0.08);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            opacity: 1;
+            background-color: rgba(var(--theme-text-primary-rgb), 0.08);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -195,9 +197,11 @@
     user-select: none;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        filter: brightness(0.95);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            filter: brightness(0.95);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:active {
@@ -245,7 +249,8 @@
 
 @media (pointer: coarse)
 {
-    .pill-dismiss
+    .pill-dismiss,
+    .pill-clickable
     {
         min-width: 44px;
         min-height: 44px;

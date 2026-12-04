@@ -132,9 +132,11 @@
         color: var(--theme-primary);
     }
 
-    &:hover {
-        color: var(--theme-text-primary);
-        text-decoration: underline;
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+            text-decoration: underline;
+        }
     }
 
     &:focus-visible {
@@ -177,4 +179,19 @@
     margin: 0;
     padding: 0;
     list-style: none;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .sitefooter-links a,
+    .sitefooter-legallinks a,
+    .sitefooter-links button,
+    .sitefooter-legallinks button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
 }
