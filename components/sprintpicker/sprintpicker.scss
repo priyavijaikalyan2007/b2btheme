@@ -400,8 +400,12 @@
     }
 
     .sprintpicker-input,
-    .sprintpicker-list-item,
-    .sprintpicker-calendar-day {
+    .sprintpicker-list-item {
         min-height: 44px;
+    }
+
+    // A day is a table cell, where min-height does nothing and a height is the least it takes.
+    .sprintpicker-calendar-day {
+        height: 44px;
     }
 }

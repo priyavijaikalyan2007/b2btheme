@@ -45,6 +45,8 @@ const PAGES: Array<{ name: string; open?: string; both: string[]; tall: string[]
         both: [".periodpicker-toggle", ".periodpicker-nav-btn"], tall: [".periodpicker-input", ".periodpicker-cell"] },
     { name: "sprintpicker", open: "#demo-sprintpicker-list .sprintpicker-toggle",
         both: [".sprintpicker-toggle"], tall: [".sprintpicker-input", ".sprintpicker-list-item"] },
+    { name: "sprintpicker", open: "#demo-sprintpicker-calendar .sprintpicker-toggle",
+        both: [".sprintpicker-calendar-nav"], tall: [".sprintpicker-calendar-day"] },
     { name: "layoutpicker", open: "#demo-default .layoutpicker-trigger", both: [".layoutpicker-trigger"],
         tall: [".layoutpicker-item"] },
     { name: "symbolpicker", open: "#symbolpicker-demo-popup .symbolpicker-trigger",
@@ -59,7 +61,7 @@ const PAGES: Array<{ name: string; open?: string; both: string[]; tall: string[]
 
 for (const p of PAGES)
 {
-    test(`${p.name}: each target is 44px under a coarse pointer`, async ({ page }) =>
+    test(`${p.name} (${p.open ?? "as drawn"}): each target is 44px under a coarse pointer`, async ({ page }) =>
     {
         await page.goto(`/demo/components/${p.name}.html`);
         expect(await page.evaluate(() => matchMedia("(any-pointer: coarse)").matches)).toBe(true);
