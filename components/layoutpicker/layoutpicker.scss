@@ -373,7 +373,9 @@ $lp-dropdown-shadow:  $shadow-md;
 // ============================================================================
 
 @media (any-pointer: coarse) {
-    .layoutpicker-trigger {
+    // The Ribbon's compact trigger too, as the Ribbon's own controls are 44 px under a coarse pointer.
+    .layoutpicker-trigger,
+    .layoutpicker--ribbon .layoutpicker-trigger {
         min-width: 44px;
         min-height: 44px;
     }
