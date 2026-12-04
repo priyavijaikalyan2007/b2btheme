@@ -111,6 +111,18 @@
         </div>
 
         <div class="demo-section">
+            <h2>Open on a tap</h2>
+            <p class="text-muted">
+                On a touch screen a tap opens a card only when the host asks, because an anchor's own tap comes
+                first. This button has no tap action of its own, so it passes <code>openOnTap: true</code>. A tap
+                pins the card, and a second tap or a tap outside closes it. A mouse still opens it on hover.
+            </p>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="demo-tap-info">
+                <i class="bi bi-info-circle"></i> Retention
+            </button>
+        </div>
+
+        <div class="demo-section">
             <h2>GraphCanvas integration</h2>
             <p class="text-muted">
                 GraphCanvas adopts HoverCard automatically when both components are
@@ -195,6 +207,12 @@
                 attachHoverCard(el, function() { return contents[id]; }, { shared: shared });
             }
         });
+
+        // --- Open on a tap ------------------------------------------------
+        attachHoverCard(document.getElementById("demo-tap-info"), function() {
+            return { title: "Retention", subtitle: "policy",
+                     description: "Deleted items stay in the bin for 30 days, then go for good." };
+        }, { shared: shared, openOnTap: true });
 
         // --- GraphCanvas integration -----------------------------------
         if (typeof createGraphCanvas === "function")
