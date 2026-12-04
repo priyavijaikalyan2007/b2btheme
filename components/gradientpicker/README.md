@@ -237,9 +237,11 @@ gradient.fromGradientDefinition(def);
 | Click on bar (empty area) | Add new stop at click position with interpolated colour |
 | Click on handle | Select the stop for editing |
 | Drag handle | Reposition stop (clamped 0-1, cannot pass adjacent stops) |
-| Right-click handle | Remove stop (if above minStops) |
+| **Remove** button in the stop editor | Remove the selected stop. Disabled at `minStops`. |
 | Double-click handle | Open ColorPicker for that stop |
 | Delete/Backspace on selected | Remove selected stop (if above minStops) |
+
+A secondary click (right-click) on a handle no longer removes the stop. It belongs to a context menu, and a finger has no secondary click (`TOUCH_EXPERIENCE.md` rules 3 and 4). The browser shows its own menu.
 
 ## Default Presets
 

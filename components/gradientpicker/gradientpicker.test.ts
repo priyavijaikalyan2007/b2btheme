@@ -1145,3 +1145,97 @@ describe("ARIA live region", () =>
         picker.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED DRAG, AND A VISIBLE REMOVE (#181)
+// ============================================================================
+
+describe("GradientPicker on a touch screen", () =>
+{
+    let container: HTMLElement;
+
+    beforeEach(() =>
+    {
+        container = makeContainer();
+        HTMLElement.prototype.setPointerCapture = vi.fn();
+    });
+
+    afterEach(() =>
+    {
+        removeContainer();
+    });
+
+    function handles(): HTMLElement[]
+    {
+        return Array.from(container.querySelectorAll<HTMLElement>(".gradientpicker-handle"));
+    }
+
+    function removeButton(): HTMLButtonElement
+    {
+        return container.querySelector<HTMLButtonElement>(".gradientpicker-stop-remove")!;
+    }
+
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled drag puts the stop back, onChange hears nothing, and no color picker opens", () =>
+    {
+        const onChange = vi.fn();
+        const picker = createGradientPicker(CONTAINER_ID, { mode: "inline", onChange,
+            value: { type: "linear", angle: 90, stops: makeStops(["#FF0000", "#00FF00", "#0000FF"]) } });
+        container.querySelector<HTMLElement>(".gradientpicker-track")!.getBoundingClientRect = () =>
+            ({ left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20, x: 0, y: 0, toJSON: () => ({}) });
+        const middle = handles()[1];
+        const press = (type: string, x: number): boolean => middle.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: x }));
+
+        press("pointerdown", 50);
+        press("pointermove", 30);
+        expect(picker.getStops()[1].position).toBeCloseTo(0.3);
+        press("pointercancel", 30);
+        expect(picker.getStops()[1].position).toBe(0.5);
+        expect(onChange).not.toHaveBeenCalled();
+        expect(container.querySelector<HTMLElement>(".gradientpicker-colorpicker")!.style.display).toBe("none");
+
+        // The canceled drag let go: a later move does nothing.
+        press("pointermove", 70);
+        expect(picker.getStops()[1].position).toBe(0.5);
+        picker.destroy();
+    });
+
+    // TOUCH_EXPERIENCE.md rules 3 and 4: the secondary click belongs to a context menu, and a removal has a
+    // visible path.
+    test("a secondary click on a stop leaves it, and the Remove button removes the selected stop", () =>
+    {
+        const onChange = vi.fn();
+        const picker = createGradientPicker(CONTAINER_ID, { mode: "inline", onChange,
+            value: { type: "linear", angle: 90, stops: makeStops(["#FF0000", "#00FF00", "#0000FF"]) } });
+
+        const menu = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 });
+        handles()[1].dispatchEvent(menu);
+        expect(picker.getStops()).toHaveLength(3);
+        expect(menu.defaultPrevented).toBe(false);
+
+        handles()[1].dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1 }));
+        handles()[1].dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1 }));
+        removeButton().click();
+        expect(picker.getStops().map((s) => s.color)).toEqual(["#FF0000", "#0000FF"]);
+        expect(onChange).toHaveBeenCalledTimes(1);
+        picker.destroy();
+    });
+
+    test("the Remove button is disabled at the minimum number of stops, and while the picker is disabled", () =>
+    {
+        const picker = createGradientPicker(CONTAINER_ID, { mode: "inline",
+            value: { type: "linear", angle: 90, stops: makeStops(["#FF0000", "#00FF00", "#0000FF"]) } });
+        expect(removeButton().disabled).toBe(false);
+
+        picker.disable();
+        expect(removeButton().disabled).toBe(true);
+        picker.enable();
+        expect(removeButton().disabled).toBe(false);
+
+        removeButton().click();
+        expect(picker.getStops()).toHaveLength(2);
+        expect(removeButton().disabled).toBe(true);
+        picker.destroy();
+    });
+});

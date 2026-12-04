@@ -27,7 +27,7 @@ toolbar (Edge tab, Shape tab), and any app requiring gradient configuration.
 |---|-------------|
 | F1 | Support **linear** and **radial** gradient types |
 | F2 | Configurable **gradient stops** — each with position (0–1), colour (hex/rgba), and alpha (0–1) |
-| F3 | **Draggable stop handles** on a gradient preview bar — click to add, drag to reposition, right-click or delete key to remove |
+| F3 | **Draggable stop handles** on a gradient preview bar — click to add, drag to reposition, the stop editor's Remove button or the delete key to remove |
 | F4 | Clicking a stop's colour swatch opens the full **ColorPicker** with `showOpacity: true` for per-stop alpha editing |
 | F5 | **Angle control** for linear gradients via embedded **AnglePicker** (dropdown mode) |
 | F6 | **Centre point** and **radius** controls for radial gradients |
@@ -366,8 +366,10 @@ When a stop handle is selected (clicked):
 | Click on bar (empty area) | Add new stop at click position with interpolated colour |
 | Click on handle | Select the stop for editing |
 | Drag handle | Reposition stop (clamped to 0–1, cannot pass adjacent stops) |
-| Right-click handle | Remove stop (if above minStops) |
+| **Remove** button in the stop editor | Remove the selected stop. Disabled at `minStops`. |
 | Delete/Backspace on selected | Remove selected stop (if above minStops) |
+
+**The owner, 4 December 2026:** a right-click on a handle no longer removes the stop (#181). `TOUCH_EXPERIENCE.md` rule 3 gives the secondary click to a context menu, and rule 4 asks for a visible path a finger can take. The stop editor's **Remove** button is that path.
 | Double-click handle | Open ColorPicker for that stop |
 
 ### 6.2 Keyboard Navigation
@@ -666,7 +668,7 @@ const DEFAULT_PRESETS: GradientPreset[] = [
 7. Build the selected stop editor (colour swatch + position input)
 8. Compose ColorPicker for stop colour editing (with alpha)
 9. Wire `onInput`/`onChange` between ColorPicker and stop state
-10. Implement remove stop (right-click, delete key)
+10. Implement remove stop (the stop editor's Remove button, delete key)
 
 ### Phase 3: Gradient Type + Controls
 
