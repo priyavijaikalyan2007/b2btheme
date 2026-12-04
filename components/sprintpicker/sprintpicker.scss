@@ -36,8 +36,10 @@
     border-color: var(--theme-input-border);
     color: var(--theme-text-secondary);
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -84,10 +86,12 @@
     font-size: $font-size-sm;
     transition: box-shadow 150ms ease, border-color 150ms ease;
 
-    &:hover {
-        color: var(--theme-primary-text);
-        border-color: var(--theme-primary);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+            border-color: var(--theme-primary);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -98,6 +102,8 @@
 .sprintpicker-list {
     max-height: 280px;
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     padding: $padding-y-sm 0;
 }
 
@@ -112,10 +118,12 @@
     border-left: 3px solid transparent;
     transition: box-shadow 150ms ease;
 
-    &:hover:not(.sprintpicker-list-item-selected) {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover:not(.sprintpicker-list-item-selected) {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus {
@@ -189,10 +197,12 @@
     line-height: 1;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        color: var(--theme-primary-text);
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -237,9 +247,11 @@
     border: none;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        font-weight: $font-weight-semibold;
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            font-weight: $font-weight-semibold;
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus {
@@ -373,4 +385,23 @@
 .sprintpicker-disabled {
     opacity: 0.65;
     pointer-events: none;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .sprintpicker-toggle,
+    .sprintpicker-view-toggle,
+    .sprintpicker-calendar-nav {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .sprintpicker-input,
+    .sprintpicker-list-item,
+    .sprintpicker-calendar-day {
+        min-height: 44px;
+    }
 }
