@@ -77,8 +77,8 @@ A reusable inline pill element for mentions, issues, documents, tags, and other 
 | `metadata` | `Record<string, string>` | — | `data-*` attributes |
 | `onClick` | `(pill) => void` | — | Click/keyboard activation callback |
 | `onDismiss` | `(pill) => void` | — | Dismiss button callback |
-| `onHover` | `(pill, event) => void` | — | mouseenter callback |
-| `onHoverOut` | `(pill, event) => void` | — | mouseleave callback |
+| `onHover` | `(pill, event) => void` | — | A mouse or pen moves onto the pill. A tap does not call it. |
+| `onHoverOut` | `(pill, event) => void` | — | A mouse or pen moves off the pill. |
 
 ### PillStyleOverrides
 
@@ -145,6 +145,11 @@ className: "stie-token-pill pill pill-blue"
 ```
 
 When Pill CSS is loaded alongside STIE CSS, the Pill's custom properties layer on top.
+
+## Pointer and touch
+
+- **Hover callbacks.** `onHover` and `onHoverOut` hear a mouse or a pen. A tap does not call them, so a host gives touch users another path to what a hover shows (`TOUCH_EXPERIENCE.md` section 8).
+- **Targets.** Under a coarse pointer a clickable pill and the dismiss button are 44 px (section 7). Hover colors show only on a device with hover.
 
 ## Accessibility
 

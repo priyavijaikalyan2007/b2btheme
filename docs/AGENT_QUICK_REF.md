@@ -1007,7 +1007,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/hovercard/hovercard.css`
 - JS: `components/hovercard/hovercard.js`
 - Globals: `attachHoverCard()`, `createHoverCard()`
-- Exports: `interface HoverCardContent`, `type HoverCardInput`, `type HoverCardAnchor`, `interface HoverCardOptions`, `interface HoverCardHandle`, `function renderCardContent`, `interface PositionResult`, `function resolveAnchorRect`, `function computePosition`, `function createHoverCard`, `interface AttachHoverCardOptions`, `function attachHoverCard`
+- Exports: `interface HoverCardContent`, `type HoverCardInput`, `type HoverCardAnchor`, `interface HoverCardOptions`, `interface HoverCardShowOptions`, `interface HoverCardHandle`, `function renderCardContent`, `interface PositionResult`, `function resolveAnchorRect`, `function computePosition`, `function createHoverCard`, `interface AttachHoverCardOptions`, `function attachHoverCard`
 
 ### inlinetoolbar
 

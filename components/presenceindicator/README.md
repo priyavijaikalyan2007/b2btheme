@@ -104,6 +104,10 @@ Designed for document headers, toolbar corners, and collaborative editing UIs si
 - Live region announces expand/collapse state changes.
 - Focus-visible: `2px solid $blue-600` outline on stack.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the avatar stack is 44 px (`TOUCH_EXPERIENCE.md` section 7). A tap on it opens the list, as a click does. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |

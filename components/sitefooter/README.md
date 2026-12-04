@@ -205,3 +205,7 @@ through `npm run build:info`, so it belongs in the page template.
   the Sass. It declares no component palette, so check `[13]` does not apply.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each link is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.

@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **HelpTooltip's second tap on a phone opens the drawer** (#245). A tap sends `pointerleave` before its click, and that hid the text the first tap had shown, so the second tap showed it again and a phone never reached the full help. A tap anywhere but the icon now hides the text.
 - **A Ribbon menu's submenu opens on a tap** (#241). It opened only on hover or `ArrowRight`, so a finger reached it only through the browser's emulated mouse events. A click or a tap opens it at once. Ribbon's menu-bar triggers and NavRail's collapsed flyout now hover from pointer events.
 - **Toolbar's split arrow and grip take a 44 px target on a touch screen** (#242). They were 30 px wide and 12 by 32 px. The grip's dots stay a thin strip.
 - **AppLauncher, UserMenu, TenantSwitcher and NotificationCenter close on a tap outside** (#181, part 2 of 3). Each closed from a `mousedown` on the document, and Safari on iOS sends none for a tap on blank space, so the popup stayed open. They listen for `pointerdown` now.
@@ -122,6 +123,13 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
   The build refuses a bump that skips this, and refuses a served file that changes bytes under the same URL. See `CDN_CONTRACT.md` "Bumping a version". DOMPurify 3.4.16, a2ui-runtime 0.14.0 and marked 18.0.12 were removed before this existed, and are listed as retired.
 
 ### Changed
+- **HoverCard decides by pointer, not by device, and opens on a tap only when the host asks** (#181). `attachHoverCard` did nothing on a device without hover, and on a laptop with a touch screen a tap opened the card only sometimes. Now a mouse or pen hover opens it on any device, and so does keyboard focus. A tap does not, because the anchor's own tap comes first. **`openOnTap: true`** makes a tap pin the card, and `show()` takes `{ pinned: true }`. A pinned card opens at once and closes on a second tap, a tap outside, `Escape`, a scroll or a resize.
+- **Pill's and PersonChip's `onHover` and `onHoverOut` hear a mouse or a pen, not a tap** (#181). A tap sent the browser's mouse events after it, so `onHover` fired on a tap and `onHoverOut` waited for the next tap elsewhere. Toast's timer pauses for any pointer, so a finger on a toast holds it while pressed.
+- **Status, help and feedback on a touch screen** (#181): Toast, EmptyState, SkeletonLoader, StatusBadge, Pill, PersonChip, PresenceIndicator, TypeBadge, HoverCard, HelpTooltip, HelpDrawer, GuidedTour, Feedback, ReasoningAccordion, MarketingHero and SiteFooter.
+  - Under a coarse pointer each button, clickable badge, chip and link is 44 px. HelpTooltip's icon keeps its size, and a finger takes the 44 px around it.
+  - Hover colors show only on a device with hover. Feedback's star preview does not stay after a tap.
+  - HelpDrawer's body and code blocks keep their scroll at the end. HelpDrawer and Toast's stack use `100dvh`.
+  - HelpDrawer's edge takes a finger 22 px either side and leaves a vertical swipe to the page. A canceled drag puts the width back.
 - **A tap outside FormDialog or ShareDialog closes it only when nothing is unsaved** (#181), as `TOUCH_EXPERIENCE.md` section 6.1 asks. **Before, a tap beside a phone's keyboard closed a half-filled form and lost it.** With unsaved changes the tap now does nothing, and FormDialog with `warnOnDirty` asks first. A clean dialog closes as before. **Cancel**, `Escape` and `closeOnBackdrop: false` do not change.
 - **Dialogs and forms on a touch screen** (#181): FormDialog, ConfirmDialog, ErrorDialog, ProgressModal, DynamicFormSwitcher, PropertyInspector, ShareDialog, FileUpload, Stepper, AuthCard and MaskedEntry.
   - Under a coarse pointer each button, field, tab and row is 44 px, Bootstrap's buttons and fields in them too.
