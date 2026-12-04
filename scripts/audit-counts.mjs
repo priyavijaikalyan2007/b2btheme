@@ -769,13 +769,15 @@ export const BASELINES = {
     // the shell) lowered hover rules 350 -> 317. Dialogs and forms lowered
     // three: hover rules 317 -> 301, drags without pointercancel 19 -> 17, and
     // drags without touch-action 21 -> 19 (FormDialog's divider and
-    // PropertyInspector's edge).
-    touchHoverRules: 301,
+    // PropertyInspector's edge). Status, help and feedback lowered three:
+    // hover rules 301 -> 281, and HelpDrawer's edge took drags without
+    // pointercancel 17 -> 16 and drags without touch-action 19 -> 18.
+    touchHoverRules: 281,
     touchMousedownOnly: 21,
-    touchDragNoCancel: 17,
+    touchDragNoCancel: 16,
     touchContextmenuOnly: 7,
     touchHtmlDrag: 6,
-    touchDragNoTouchAction: 19,
+    touchDragNoTouchAction: 18,
     // #234. A shared mixin writes its :hover rule into every component that
     // includes it, where the per-component count cannot see it. hover-glow did,
     // in six components. Zero, and it stays zero.
