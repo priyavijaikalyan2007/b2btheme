@@ -115,6 +115,8 @@
 .vte-table-container {
     flex: 1;
     overflow: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     position: relative;
 }
 
@@ -487,6 +489,31 @@
     .vte-resize-handle--row
     {
         height: 16px;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse)
+{
+    // A table cell takes its height as the least it draws.
+    .vte-cell
+    {
+        height: 44px;
+    }
+
+    .vte-row-number
+    {
+        min-width: 44px;
+    }
+
+    .vte-toolbar-btn,
+    .vte-pagination-btn
+    {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
