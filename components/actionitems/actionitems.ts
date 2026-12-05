@@ -245,7 +245,6 @@ export interface ActionItemTag
     color?: string;
 }
 
-/** A single action item with full metadata. */
 /** One move, by a drag or Ctrl+Shift+Up and Down: what undoMove receives. */
 export interface ActionItemMove
 {
@@ -261,6 +260,7 @@ export interface ActionItemMove
     toStatus: ActionItemStatus;
 }
 
+/** A single action item with full metadata. */
 export interface ActionItem
 {
     /** Unique immutable identifier. */
