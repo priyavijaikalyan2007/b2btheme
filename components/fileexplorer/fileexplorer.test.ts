@@ -1169,3 +1169,59 @@ describe("FileExplorer context menu without a secondary click", () =>
         vi.useRealTimers();
     });
 });
+
+// ============================================================================
+// TOUCH: THE DIVIDER LETS GO, AND A CANCEL PUTS THE WIDTH BACK (#181, #258)
+// ============================================================================
+
+describe("FileExplorer divider", () =>
+{
+    function divider(fe: FileExplorer): { div: HTMLElement; pane: () => string }
+    {
+        const root = fe.getElement()!;
+        const div = root.querySelector<HTMLElement>(".fileexplorer-divider")!;
+        const tree = root.querySelector<HTMLElement>(".fileexplorer-tree-pane")!;
+        Object.defineProperty(tree, "offsetWidth", { value: 250, configurable: true });
+        // As in Chromium: releasing a pointer that holds no capture throws.
+        let captured = -1;
+        div.setPointerCapture = (id: number): void => { captured = id; };
+        div.hasPointerCapture = (id: number): boolean => id === captured;
+        div.releasePointerCapture = (id: number): void =>
+        {
+            if (id !== captured) { throw new Error("No active pointer with the given id is found."); }
+            captured = -1;
+        };
+        return { div, pane: () => tree.style.width };
+    }
+    const press = (el: EventTarget, type: string, x: number, pointerId = 7): boolean =>
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, clientX: x }));
+
+    test("after the release, the pane stops following the pointer (#258)", () =>
+    {
+        const fe = mountExplorer({ showTreePane: true });
+        const { div, pane } = divider(fe);
+
+        press(div, "pointerdown", 100);
+        press(document, "pointermove", 140);
+        expect(pane()).toBe("290px");
+        press(document, "pointerup", 140);
+        press(document, "pointermove", 200);
+        expect(pane()).toBe("290px");
+        fe.destroy();
+    });
+
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled drag puts the width back", () =>
+    {
+        const fe = mountExplorer({ showTreePane: true });
+        const { div, pane } = divider(fe);
+
+        press(div, "pointerdown", 100);
+        press(document, "pointermove", 140);
+        press(document, "pointercancel", 140);
+        expect(pane()).toBe("250px");
+        press(document, "pointermove", 200);
+        expect(pane()).toBe("250px");
+        fe.destroy();
+    });
+});

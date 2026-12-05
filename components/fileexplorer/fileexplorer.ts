@@ -1109,12 +1109,29 @@ export class FileExplorer implements FileExplorerHandle
             this.treeContainer.style.width = newW + "px";
         };
 
-        const onUp = (): void =>
+        // The listeners go first, then the pointer the event names is released. It released pointer 0, which a
+        // mouse is not, so the call threw and the pane went on following the mouse (#258).
+        const end = (e: PointerEvent): void =>
         {
-            divider.releasePointerCapture(0);
             document.removeEventListener(
                 "pointermove", onMove as EventListener);
-            document.removeEventListener("pointerup", onUp);
+            document.removeEventListener("pointerup", onUp as EventListener);
+            document.removeEventListener("pointercancel", onCancel as EventListener);
+            if (divider.hasPointerCapture(e.pointerId))
+            {
+                divider.releasePointerCapture(e.pointerId);
+            }
+        };
+
+        const onUp = (e: PointerEvent): void => end(e);
+
+        // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the width goes
+        // back (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onCancel = (e: PointerEvent): void =>
+        {
+            end(e);
+            if (this.treeContainer) { this.treeContainer.style.width = startWidth + "px"; }
+            logDebug("Divider drag canceled; the width is back");
         };
 
         divider.addEventListener("pointerdown", (e: PointerEvent) =>
@@ -1126,7 +1143,8 @@ export class FileExplorer implements FileExplorerHandle
             divider.setPointerCapture(e.pointerId);
             document.addEventListener(
                 "pointermove", onMove as EventListener);
-            document.addEventListener("pointerup", onUp);
+            document.addEventListener("pointerup", onUp as EventListener);
+            document.addEventListener("pointercancel", onCancel as EventListener);
         });
     }
 

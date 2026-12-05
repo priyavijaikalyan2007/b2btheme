@@ -903,3 +903,25 @@
         height: auto;
     }
 }
+
+// ============================================================================
+// TOUCH: drag surfaces (TOUCH_EXPERIENCE.md section 9, the touch-action table, and section 6.4)
+// ============================================================================
+
+// The divider between side-by-side panes: a vertical swipe still scrolls, and a finger takes the 44 px around it.
+.fileexplorer-divider {
+    touch-action: pan-y;
+}
+
+@media (any-pointer: coarse) {
+    .fileexplorer-divider::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 44px;
+        transform: translateX(-50%);
+        z-index: 1;
+    }
+}
