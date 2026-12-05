@@ -1225,3 +1225,92 @@ describe("FileExplorer divider", () =>
         fe.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: MOVING WITHOUT A DRAG (#181)
+// ============================================================================
+
+describe("FileExplorer moves without a drag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4 and section 8: a Move to command reaches what a drag does, and Undo follows a
+    // move that changes saved data.
+    function explorer(extra?: Partial<FileExplorerOptions>): FileExplorer
+    {
+        const fe = mountExplorer({ showTreePane: false, roots: [], onDrop: vi.fn(), ...extra });
+        fe.setItems([
+            { id: "a1", name: "Item", type: "file" },
+            { id: "d1", name: "Projects", type: "folder" },
+            { id: "d2", name: "Archive", type: "folder", readOnly: true },
+        ]);
+        return fe;
+    }
+    const more = (fe: FileExplorer, id: string): HTMLElement =>
+        fe.getElement()!.querySelector<HTMLElement>(`[data-id='${id}'] .fileexplorer-item-more`)!;
+    const dialog = (): HTMLElement | null => document.querySelector(".fileexplorer-moveto");
+
+    afterEach(() =>
+    {
+        document.querySelectorAll(".fileexplorer-moveto-backdrop, .pvk-toast-container").forEach((n) => n.remove());
+    });
+
+    test("with onDrop and no menu items, an item's More button opens a menu with Move to", () =>
+    {
+        const onDrop = vi.fn();
+        const onContextMenuAction = vi.fn();
+        const fe = explorer({ onDrop, onContextMenuAction });
+        more(fe, "a1").click();
+        const items = Array.from(fe.getElement()!.querySelectorAll<HTMLElement>(".fileexplorer-context-item"));
+        expect(items.map((b) => b.textContent)).toEqual(["Move to…"]);
+        items[0].click();
+
+        const options = Array.from(dialog()!.querySelectorAll<HTMLElement>(".fileexplorer-moveto-option"));
+        expect(options.map((o) => o.textContent)).toEqual(["Projects"]);
+        options[0].click();
+        expect(onDrop).toHaveBeenCalledWith(expect.objectContaining({ id: "d1" }), ["a1"]);
+        expect(onContextMenuAction).not.toHaveBeenCalled();
+        expect(dialog()).toBeNull();
+        fe.destroy();
+    });
+
+    test("Escape closes Move to without a move", () =>
+    {
+        const onDrop = vi.fn();
+        const fe = explorer({ onDrop });
+        more(fe, "a1").click();
+        fe.getElement()!.querySelector<HTMLElement>(".fileexplorer-context-item")!.click();
+        (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent("keydown",
+            { key: "Escape", bubbles: true, cancelable: true }));
+        expect(dialog()).toBeNull();
+        expect(onDrop).not.toHaveBeenCalled();
+        fe.destroy();
+    });
+
+    test("undoMove without toast.js throws at creation", () =>
+    {
+        const real = window.showToast;
+        delete window.showToast;
+        try
+        {
+            expect(() => new FileExplorer(makeOptions({ onDrop: vi.fn(), undoMove: () => Promise.resolve(true) })))
+                .toThrow(/Toast/);
+        }
+        finally
+        {
+            window.showToast = real;
+        }
+    });
+
+    test("with undoMove, a move shows a Toast whose Undo hands the move back", async () =>
+    {
+        await import("../toast/toast");
+        const undoMove = vi.fn(() => Promise.resolve(true));
+        const fe = explorer({ undoMove });
+        more(fe, "a1").click();
+        fe.getElement()!.querySelector<HTMLElement>(".fileexplorer-context-item")!.click();
+        dialog()!.querySelector<HTMLElement>(".fileexplorer-moveto-option")!.click();
+
+        document.querySelector<HTMLElement>(".pvk-toast-action")!.click();
+        expect(undoMove).toHaveBeenCalledWith({ target: expect.objectContaining({ id: "d1" }), ids: ["a1"] });
+        fe.destroy();
+    });
+});
