@@ -303,6 +303,7 @@ Footer aggregate rows can be configured per-table or per-column. They are non-ed
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press, and selects the pressed cell first. Load `components/gesturerecognizer/gesturerecognizer.js` before `visualtableeditor.js`, or the editor throws at creation.
 - **Targets.** Under a coarse pointer cells are 44 px high, and the row numbers and the buttons 44 px (section 7). Hover colors show only on a device with hover.
 - **Scrolling.** The table keeps its scroll at the end.
+- **Resizing.** A column edge declares `touch-action: pan-y` and a row edge `pan-x`, and a finger takes the 44 px around each. A canceled resize puts the size back, and no callback hears of it (section 9, item 5).
 
 ## Keyboard Shortcuts
 

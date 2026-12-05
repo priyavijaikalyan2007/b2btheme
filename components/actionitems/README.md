@@ -118,11 +118,18 @@ const list = createActionItems({
 | `onDueDateChange` | `(itemId: string, dueDate?: string) => void` | Fired when due date changes |
 | `onSelectionChange` | `(selectedIds: string[]) => void` | Fired on selection changes |
 | `onTagChange` | `(itemId: string, tags: ActionItemTag[]) => void` | Fired on tag add/remove |
-| `onItemReorder` | `(itemId, newOrder, newParentId?) => void` | Fired when an item is reordered via drag-and-drop |
+| `onItemReorder` | `(itemId, newOrder, newParentId?) => void` | Fired when an item is reordered by a drag or `Ctrl+Shift+Up` and `Down` |
+| `undoMove` | `(move) => Promise<boolean>` | After a move, a Toast offers Undo and calls this. When it resolves true, the list puts the item's order and status back. Needs `toast.js`, and throws at creation without it. |
 | `onBulkStatusChange` | `(itemIds: string[], newStatus) => void` | Fired on bulk status change |
 | `onBulkDelete` | `(itemIds: string[]) => void` | Fired on bulk delete request |
 | `onBulkAssign` | `(itemIds: string[], currentAssignee?) => void` | Fired on bulk assign request |
 | `onExport` | `(format, items: ActionItem[]) => void` | Fired on export request |
+
+## Pointer and touch
+
+- **The drag handle** shows under a coarse pointer, which cannot hover to reveal it, and is 44 px. It declares `touch-action: none`, so the drag starts at once. A canceled drag moves nothing (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Moving without a drag.** `Ctrl+Shift+Up` and `Down` move the focused item before or after its sibling, by the order a drop computes, so only the moved item's order changes.
+- **Undo.** With `undoMove`, each move by a drag or a key shows a Toast with **Undo**. Load `components/toast/toast.js` first, or the list throws at creation.
 
 ## Keyboard Shortcuts
 

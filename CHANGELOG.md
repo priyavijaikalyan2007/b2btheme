@@ -13,6 +13,10 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **FileExplorer's tree pane stops following the mouse after the divider is released** (#258). The release called `releasePointerCapture(0)`, which threw, so the listeners never came off.
+- **VisualTableEditor's column resize follows the whole drag, and row resize handles show** (#259). Each move drew the whole table again and ended the drag's capture after the first move, and the column-handle clean-up removed the row handles too.
+- **ActionItems' Ctrl+Shift+Up and Down change one item's order** (#260). They swapped two orders and reported one, so a host that saved what it heard got a tie.
+- **DataGrid's README gives `enableColumnReorder`'s real default, `true`** (#261).
 - **Escape in TreeView's context menu gives focus back to the node** (#255). The handler read the node to refocus after the dismiss had cleared it, so focus fell to the page.
 - **FileExplorer's demo menu opens** (#256). Its items wrote icons as `"bi bi-…"`, had no `action`, and used a separator item the type does not have, so the menu threw.
 - **On a phone a second tap hides DatePicker's and TimePicker's help** (#253). A tap sends `pointerleave` before its click, and the help buttons hid the help there, so the click always showed it again.
@@ -42,6 +46,11 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
   - A bump of a package inside a bundle, such as `@codemirror/lint`, would have frozen old bytes under the same URL as the new ones. `lib:deprecate` now refuses it and names the package to bump, and the build refuses a URL that is both current and deprecated.
 
 ### Added
+- **Moving items without a drag, and Undo** (#181, part 2 of 4 of the grids).
+  - **Move to:** TreeView, TreeGrid and FileExplorer add a **Move to** item to the context menu. It opens a list of the places the item may go, and calls the callback a drop calls.
+  - **Keys:** `Ctrl+Shift+Up` and `Down` move a TreeView or TreeGrid row among its siblings. `Ctrl+Shift+Left` and `Right` move DataGrid's focused column.
+  - **`undoMove(move)`** on TreeView, TreeGrid, FileExplorer and ActionItems shows a Toast with **Undo** after each move. It needs `toast.js`, and throws at creation without it.
+- **A canceled drag puts things back** (#181) in DataGrid's, TreeGrid's and VisualTableEditor's resizes, FileExplorer's divider and ActionItems' drag handle. Each drag surface declares its `touch-action`, and a finger takes the 44 px around a column edge. ActionItems' handle is no longer an HTML drag source.
 - **A More button and keys open the context menu in TreeGrid, TreeView, FileExplorer and VisualTableEditor** (#181, part 1 of 3 of the grids). The menus opened only on a right-click, so a phone and a keyboard could not reach their commands.
   - Each row or item has a **More** button, which a coarse pointer always shows and a mouse shows on hover, focus or selection. VisualTableEditor's acts on the cell selection, so it sits in the toolbar.
   - `Shift+F10` and the Menu key open the menu for the focused row. FileExplorer's menu now takes focus and moves with the arrow keys, and closes on a tap outside on iOS.

@@ -161,15 +161,19 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `onEditCancel` | `(node, column)` | Cell edit cancelled |
 | `onContextMenuAction` | `(actionId, node)` | Context menu action clicked |
 | `onDragValidate` | `(sources[], target, position) => boolean` | Validate drop operation |
-| `onDrop` | `(sources[], target, position)` | Rows dropped |
+| `onDrop` | `(sources[], target, position)` | Rows dropped, or moved by Move to or a key |
+| `undoMove` | `(move) => Promise<boolean>` | After a move by a drag, Move to or a key, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
 
 ## Pointer and touch
 
-- **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A coarse pointer always shows the More button. A mouse shows it on the row's hover, focus or selection.
+- **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A row has a More button when the host has menu items or the row may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treegrid.js`, or the grid throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
 - **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
+- **Moving without a drag.** With `enableDragDrop` and `onDrop`, a row that may move has **Move to** in its menu, which lists the parent rows the host accepts. `Ctrl+Shift+Up` and `Down` move the focused row before or after its sibling. Both call `onDrop` and the `drop` channel as a drop does, after `onDragValidate` (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the grid throws at creation.
+- **Drags.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
 
 ## Keyboard Navigation
 

@@ -915,3 +915,78 @@ describe("surface contract (B6)", () =>
         grid.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED COLUMN RESIZE PUTS THE WIDTH BACK (#181)
+// ============================================================================
+
+describe("DataGrid column resize on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled resize puts the width back, and onColumnResize hears nothing", () =>
+    {
+        const onColumnResize = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onColumnResize,
+            columns: [{ id: "name", label: "Name", width: 150 }, { id: "amount", label: "Amount" }] }), "test-grid");
+        const handle = document.querySelector<HTMLElement>("[data-col-id='name'] .datagrid-resize-handle")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const header = document.querySelector<HTMLElement>(".datagrid-header [data-col-id='name']")
+            ?? document.querySelector<HTMLElement>("[data-col-id='name']")!;
+        const fire = (type: string, x: number): boolean => handle.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: x }));
+
+        fire("pointerdown", 100);
+        fire("pointermove", 160);
+        expect(header.style.width).toBe("210px");
+        fire("pointercancel", 160);
+        expect(header.style.width).toBe("150px");
+        expect(onColumnResize).not.toHaveBeenCalled();
+
+        fire("pointerdown", 100);
+        fire("pointermove", 120);
+        fire("pointerup", 120);
+        expect(onColumnResize).toHaveBeenCalledWith("name", 170);
+        grid.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: MOVING A COLUMN WITHOUT A DRAG (#181)
+// ============================================================================
+
+describe("DataGrid column moves from the keyboard", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4 and section 8: keys reach what a drag of a header does.
+    const press = (key: string): boolean => container.querySelector(".datagrid-scroll-container")!.dispatchEvent(
+        new KeyboardEvent("keydown", { key, ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+    const headerIds = (): string[] => getHeaderCells().map((c) => c.getAttribute("data-col-id") ?? "");
+
+    test("Ctrl+Shift+Right and Left move the focused column, onColumnReorder hears it, and focus follows", () =>
+    {
+        const onColumnReorder = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onColumnReorder }), "test-grid");
+        expect(headerIds()).toEqual(["name", "status", "amount"]);
+
+        press("ArrowRight");
+        expect(headerIds()).toEqual(["status", "name", "amount"]);
+        expect(onColumnReorder).toHaveBeenLastCalledWith("name", 1);
+        expect(container.querySelector(".datagrid-cell-focused")?.getAttribute("data-col-id")).toBe("name");
+
+        press("ArrowLeft");
+        expect(headerIds()).toEqual(["name", "status", "amount"]);
+        press("ArrowLeft");
+        expect(onColumnReorder).toHaveBeenCalledTimes(2);
+        grid.destroy();
+    });
+
+    test("with enableColumnReorder: false, the keys move nothing", () =>
+    {
+        const onColumnReorder = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onColumnReorder, enableColumnReorder: false }), "test-grid");
+        press("ArrowRight");
+        expect(headerIds()).toEqual(["name", "status", "amount"]);
+        expect(onColumnReorder).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+});

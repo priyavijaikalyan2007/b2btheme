@@ -761,8 +761,11 @@ describe("ActionItems surface contract (B7)", () =>
         handle.getElement().dispatchEvent(new KeyboardEvent("keydown",
             { key: "ArrowDown", ctrlKey: true, shiftKey: true, bubbles: true }));
 
-        expect(legacy).toHaveBeenCalledWith("i1", 2, undefined);
-        expect(seen).toEqual([{ itemId: "i1", newOrder: 2, newParentId: null }]);
+        // #260: the item goes after i2 by the order a drop computes, (2 + 3) / 2. Swapping orders gave it 2 and
+        // moved i2 to 1 without reporting i2.
+        expect(legacy).toHaveBeenCalledWith("i1", 2.5, undefined);
+        expect(seen).toEqual([{ itemId: "i1", newOrder: 2.5, newParentId: null }]);
+        expect(handle.getItems().find((i) => i.id === "i2")?.order).toBe(2);
         handle.destroy();
     });
 
@@ -1003,6 +1006,108 @@ describe("ActionItems surface contract (B7)", () =>
         expect(() => handle.setState({ selection: "ai-1" })).toThrow(/selection/);
         expect(() => handle.setState({ filter: ["x"] })).toThrow(/filter/);
         expect(() => handle.setState({ showArchived: "yes" })).toThrow(/showArchived/);
+        handle.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: A CANCELED DRAG MOVES NOTHING (#181)
+// ============================================================================
+
+describe("ActionItems drag on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled drag moves nothing and leaves no copy, and the handle is no HTML drag source", () =>
+    {
+        const onItemReorder = vi.fn();
+        const handle = createHandle({ onItemReorder });
+        const grip = container.querySelector<HTMLElement>(".actionitems-drag-handle")!;
+        expect(grip.hasAttribute("draggable")).toBe(false);
+        grip.setPointerCapture = vi.fn();
+        grip.releasePointerCapture = vi.fn();
+        grip.hasPointerCapture = () => true;
+        const fire = (type: string, y: number): boolean => grip.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: 10, clientY: y }));
+
+        fire("pointerdown", 10);
+        fire("pointermove", 80);
+        expect(document.querySelector(".actionitems-drag-clone")).not.toBeNull();
+        fire("pointercancel", 80);
+        expect(document.querySelector(".actionitems-drag-clone")).toBeNull();
+        expect(onItemReorder).not.toHaveBeenCalled();
+
+        // The canceled drag let go: a later move draws no copy.
+        fire("pointermove", 120);
+        expect(document.querySelector(".actionitems-drag-clone")).toBeNull();
+        handle.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: UNDO AFTER A MOVE (#181)
+// ============================================================================
+
+describe("ActionItems undo after a move", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4: an Undo action in a Toast after a move changes saved data. Toast keeps its
+    // container for the page, so each test takes the newest Undo.
+    const lastUndo = (): HTMLElement =>
+    {
+        const all = document.querySelectorAll<HTMLElement>(".pvk-toast-action");
+        return all[all.length - 1];
+    };
+
+    const moveDown = (handle: ActionItemsHandle): void =>
+    {
+        container.querySelector<HTMLElement>("[data-id='i1']")!.click();
+        handle.getElement().dispatchEvent(new KeyboardEvent("keydown",
+            { key: "ArrowDown", ctrlKey: true, shiftKey: true, bubbles: true }));
+    };
+
+    test("undoMove without toast.js throws at creation", () =>
+    {
+        const real = window.showToast;
+        delete window.showToast;
+        try
+        {
+            expect(() => createActionItems(container, { undoMove: () => Promise.resolve(true) })).toThrow(/Toast/);
+        }
+        finally
+        {
+            window.showToast = real;
+        }
+    });
+
+    test("a move shows a Toast, and Undo puts the order back when the host resolves true", async () =>
+    {
+        await import("../toast/toast");
+        const undoMove = vi.fn(() => Promise.resolve(true));
+        const handle = createActionItems(container, {
+            items: [fullItem("i1", "One", "not-started"), fullItem("i2", "Two", "not-started")],
+            undoMove,
+        });
+        moveDown(handle);
+        expect(handle.getItems().find((i) => i.id === "i1")?.order).toBe(2.5);
+
+        lastUndo().click();
+        expect(undoMove).toHaveBeenCalledWith({ itemId: "i1", fromOrder: 1, toOrder: 2.5,
+            fromStatus: "not-started", toStatus: "not-started" });
+        await Promise.resolve();
+        expect(handle.getItems().find((i) => i.id === "i1")?.order).toBe(1);
+        handle.destroy();
+    });
+
+    test("when the host resolves false, the order stays where the move put it", async () =>
+    {
+        await import("../toast/toast");
+        const handle = createActionItems(container, {
+            items: [fullItem("i1", "One", "not-started"), fullItem("i2", "Two", "not-started")],
+            undoMove: () => Promise.resolve(false),
+        });
+        moveDown(handle);
+        lastUndo().click();
+        await Promise.resolve();
+        expect(handle.getItems().find((i) => i.id === "i1")?.order).toBe(2.5);
         handle.destroy();
     });
 });

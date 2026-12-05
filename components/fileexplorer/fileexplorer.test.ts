@@ -1169,3 +1169,148 @@ describe("FileExplorer context menu without a secondary click", () =>
         vi.useRealTimers();
     });
 });
+
+// ============================================================================
+// TOUCH: THE DIVIDER LETS GO, AND A CANCEL PUTS THE WIDTH BACK (#181, #258)
+// ============================================================================
+
+describe("FileExplorer divider", () =>
+{
+    function divider(fe: FileExplorer): { div: HTMLElement; pane: () => string }
+    {
+        const root = fe.getElement()!;
+        const div = root.querySelector<HTMLElement>(".fileexplorer-divider")!;
+        const tree = root.querySelector<HTMLElement>(".fileexplorer-tree-pane")!;
+        Object.defineProperty(tree, "offsetWidth", { value: 250, configurable: true });
+        // As in Chromium: releasing a pointer that holds no capture throws.
+        let captured = -1;
+        div.setPointerCapture = (id: number): void => { captured = id; };
+        div.hasPointerCapture = (id: number): boolean => id === captured;
+        div.releasePointerCapture = (id: number): void =>
+        {
+            if (id !== captured) { throw new Error("No active pointer with the given id is found."); }
+            captured = -1;
+        };
+        return { div, pane: () => tree.style.width };
+    }
+    const press = (el: EventTarget, type: string, x: number, pointerId = 7): boolean =>
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId, clientX: x }));
+
+    test("after the release, the pane stops following the pointer (#258)", () =>
+    {
+        const fe = mountExplorer({ showTreePane: true });
+        const { div, pane } = divider(fe);
+
+        press(div, "pointerdown", 100);
+        press(document, "pointermove", 140);
+        expect(pane()).toBe("290px");
+        press(document, "pointerup", 140);
+        press(document, "pointermove", 200);
+        expect(pane()).toBe("290px");
+        fe.destroy();
+    });
+
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled drag puts the width back", () =>
+    {
+        const fe = mountExplorer({ showTreePane: true });
+        const { div, pane } = divider(fe);
+
+        press(div, "pointerdown", 100);
+        press(document, "pointermove", 140);
+        press(document, "pointercancel", 140);
+        expect(pane()).toBe("250px");
+        press(document, "pointermove", 200);
+        expect(pane()).toBe("250px");
+        fe.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: MOVING WITHOUT A DRAG (#181)
+// ============================================================================
+
+describe("FileExplorer moves without a drag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4 and section 8: a Move to command reaches what a drag does, and Undo follows a
+    // move that changes saved data.
+    function explorer(extra?: Partial<FileExplorerOptions>): FileExplorer
+    {
+        const fe = mountExplorer({ showTreePane: false, roots: [], onDrop: vi.fn(), ...extra });
+        fe.setItems([
+            { id: "a1", name: "Item", type: "file" },
+            { id: "d1", name: "Projects", type: "folder" },
+            { id: "d2", name: "Archive", type: "folder", readOnly: true },
+        ]);
+        return fe;
+    }
+    const more = (fe: FileExplorer, id: string): HTMLElement =>
+        fe.getElement()!.querySelector<HTMLElement>(`[data-id='${id}'] .fileexplorer-item-more`)!;
+    const dialog = (): HTMLElement | null => document.querySelector(".fileexplorer-moveto");
+
+    afterEach(() =>
+    {
+        document.querySelectorAll(".fileexplorer-moveto-backdrop, .pvk-toast-container").forEach((n) => n.remove());
+    });
+
+    test("with onDrop and no menu items, an item's More button opens a menu with Move to", () =>
+    {
+        const onDrop = vi.fn();
+        const onContextMenuAction = vi.fn();
+        const fe = explorer({ onDrop, onContextMenuAction });
+        more(fe, "a1").click();
+        const items = Array.from(fe.getElement()!.querySelectorAll<HTMLElement>(".fileexplorer-context-item"));
+        expect(items.map((b) => b.textContent)).toEqual(["Move to…"]);
+        items[0].click();
+
+        const options = Array.from(dialog()!.querySelectorAll<HTMLElement>(".fileexplorer-moveto-option"));
+        expect(options.map((o) => o.textContent)).toEqual(["Projects"]);
+        options[0].click();
+        expect(onDrop).toHaveBeenCalledWith(expect.objectContaining({ id: "d1" }), ["a1"]);
+        expect(onContextMenuAction).not.toHaveBeenCalled();
+        expect(dialog()).toBeNull();
+        fe.destroy();
+    });
+
+    test("Escape closes Move to without a move", () =>
+    {
+        const onDrop = vi.fn();
+        const fe = explorer({ onDrop });
+        more(fe, "a1").click();
+        fe.getElement()!.querySelector<HTMLElement>(".fileexplorer-context-item")!.click();
+        (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent("keydown",
+            { key: "Escape", bubbles: true, cancelable: true }));
+        expect(dialog()).toBeNull();
+        expect(onDrop).not.toHaveBeenCalled();
+        fe.destroy();
+    });
+
+    test("undoMove without toast.js throws at creation", () =>
+    {
+        const real = window.showToast;
+        delete window.showToast;
+        try
+        {
+            expect(() => new FileExplorer(makeOptions({ onDrop: vi.fn(), undoMove: () => Promise.resolve(true) })))
+                .toThrow(/Toast/);
+        }
+        finally
+        {
+            window.showToast = real;
+        }
+    });
+
+    test("with undoMove, a move shows a Toast whose Undo hands the move back", async () =>
+    {
+        await import("../toast/toast");
+        const undoMove = vi.fn(() => Promise.resolve(true));
+        const fe = explorer({ undoMove });
+        more(fe, "a1").click();
+        fe.getElement()!.querySelector<HTMLElement>(".fileexplorer-context-item")!.click();
+        dialog()!.querySelector<HTMLElement>(".fileexplorer-moveto-option")!.click();
+
+        document.querySelector<HTMLElement>(".pvk-toast-action")!.click();
+        expect(undoMove).toHaveBeenCalledWith({ target: expect.objectContaining({ id: "d1" }), ids: ["a1"] });
+        fe.destroy();
+    });
+});

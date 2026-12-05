@@ -785,13 +785,18 @@ export const BASELINES = {
     // rule that a GestureRecognizer user handles pointercancel: FileExplorer,
     // TreeGrid and VisualTableEditor now take a long press from it.
     // VisualTableEditor's resize drag still has no pointercancel, and part 2
-    // of the grids handles the drags of all three.
+    // of the grids handles the drags of all three. Part 2 of 4 of the grids
+    // lowered three: drags without pointercancel 9 -> 7 (ActionItems and
+    // DataGrid; the resize drags of TreeGrid, VisualTableEditor and
+    // FileExplorer's divider handle it now too), HTML drag sources 6 -> 5
+    // (ActionItems' handle lost draggable), and drags without touch-action
+    // 16 -> 11.
     touchHoverRules: 136,
     touchMousedownOnly: 2,
-    touchDragNoCancel: 9,
+    touchDragNoCancel: 7,
     touchContextmenuOnly: 2,
-    touchHtmlDrag: 6,
-    touchDragNoTouchAction: 16,
+    touchHtmlDrag: 5,
+    touchDragNoTouchAction: 11,
     // #234. A shared mixin writes its :hover rule into every component that
     // includes it, where the per-component count cannot see it. hover-glow did,
     // in six components. Zero, and it stays zero.

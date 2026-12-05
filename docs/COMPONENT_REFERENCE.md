@@ -262,11 +262,18 @@ const list = createActionItems({
 | `onDueDateChange` | `(itemId: string, dueDate?: string) => void` | Fired when due date changes |
 | `onSelectionChange` | `(selectedIds: string[]) => void` | Fired on selection changes |
 | `onTagChange` | `(itemId: string, tags: ActionItemTag[]) => void` | Fired on tag add/remove |
-| `onItemReorder` | `(itemId, newOrder, newParentId?) => void` | Fired when an item is reordered via drag-and-drop |
+| `onItemReorder` | `(itemId, newOrder, newParentId?) => void` | Fired when an item is reordered by a drag or `Ctrl+Shift+Up` and `Down` |
+| `undoMove` | `(move) => Promise<boolean>` | After a move, a Toast offers Undo and calls this. When it resolves true, the list puts the item's order and status back. Needs `toast.js`, and throws at creation without it. |
 | `onBulkStatusChange` | `(itemIds: string[], newStatus) => void` | Fired on bulk status change |
 | `onBulkDelete` | `(itemIds: string[]) => void` | Fired on bulk delete request |
 | `onBulkAssign` | `(itemIds: string[], currentAssignee?) => void` | Fired on bulk assign request |
 | `onExport` | `(format, items: ActionItem[]) => void` | Fired on export request |
+
+## Pointer and touch
+
+- **The drag handle** shows under a coarse pointer, which cannot hover to reveal it, and is 44 px. It declares `touch-action: none`, so the drag starts at once. A canceled drag moves nothing (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Moving without a drag.** `Ctrl+Shift+Up` and `Down` move the focused item before or after its sibling, by the order a drop computes, so only the moved item's order changes.
+- **Undo.** With `undoMove`, each move by a drag or a key shows a Toast with **Undo**. Load `components/toast/toast.js` first, or the list throws at creation.
 
 ## Keyboard Shortcuts
 
@@ -4481,7 +4488,7 @@ High-performance flat data table with sorting, filtering, pagination, column res
 | `showFooter` | `boolean` | `false` | Show footer aggregation row |
 | `striped` | `boolean` | `true` | Alternating row backgrounds |
 | `dense` | `boolean` | `false` | Compact row height (24px vs 32px) |
-| `enableColumnReorder` | `boolean` | `false` | Allow drag-and-drop column reorder |
+| `enableColumnReorder` | `boolean` | `true` | Allow column reorder by a header drag and by `Ctrl+Shift+Left` and `Right`. Only `false` turns it off. |
 | `externalSort` | `boolean` | `false` | Disable built-in sorting (emit events only) |
 | `externalFilter` | `boolean` | `false` | Disable built-in filtering (emit events only) |
 | `height` | `string` | `"400px"` | Scroll container height |
@@ -4587,6 +4594,11 @@ High-performance flat data table with sorting, filtering, pagination, column res
 - **CSV export** — RFC 4180 compliant. Downloads filtered/sorted visible data.
 - **Dense mode** — Compact 24px rows for high-density data display.
 - **Row striping** — Alternating backgrounds for readability (enabled by default).
+
+## Pointer and touch
+
+- **Moving a column without a drag.** `Ctrl+Shift+Left` and `Right` move the focused cell's column one place, as a header drag does, so `onColumnReorder` hears it. Focus stays on the moved column (`TOUCH_EXPERIENCE.md` section 6.4 and section 8).
+- **Resizing.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
 
 ## Keyboard
 
@@ -7579,7 +7591,8 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `onBreadcrumbNavigate` | `(segmentId) => void` | -- | Breadcrumb click callback (flat mode) |
 | `onContextMenuAction` | `(actionId, node) => void` | -- | Context menu action callback |
 | `onDragStart` | `(nodes) => void` | -- | Drag start callback |
-| `onDrop` | `(target, ids) => void` | -- | Drop on folder callback |
+| `onDrop` | `(target, ids) => void` | -- | Drop on folder callback, and Move to |
+| `undoMove` | `(move) => Promise<boolean>` | -- | After a move by a drag or Move to, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(target, dataTransfer) => void` | -- | External drop callback |
 
 ## Over A2UI (#68)
@@ -7641,11 +7654,14 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 
 ## Pointer and touch
 
-- **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
+- **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` or `onDrop` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
 - **In the menu.** The first item takes focus. The arrow keys, `Home` and `End` move, and `Escape` closes the menu and gives focus back. A press outside closes it for a mouse, a pen and a finger alike.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `fileexplorer.js`, or the explorer throws at creation.
 - **Targets.** Under a coarse pointer rows, tree items, breadcrumbs and menu items are 44 px high, and the buttons and the More button 44 px (section 7). Hover colors show only on a device with hover.
 - **Scrolling.** The tree and the listing keep their scroll at the end.
+- **Moving without a drag.** With `onDrop`, the menu ends with **Move to**, which lists the folders the selection may go into: not one of the items, not inside one, not where they are, and not read-only. It calls `onDrop(target, ids)` as a drop does (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move by a drag or Move to shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the explorer throws at creation.
+- **The divider** declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled drag puts the width back (section 9, item 5).
 
 ## Keyboard
 
@@ -22411,15 +22427,19 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `onEditCancel` | `(node, column)` | Cell edit cancelled |
 | `onContextMenuAction` | `(actionId, node)` | Context menu action clicked |
 | `onDragValidate` | `(sources[], target, position) => boolean` | Validate drop operation |
-| `onDrop` | `(sources[], target, position)` | Rows dropped |
+| `onDrop` | `(sources[], target, position)` | Rows dropped, or moved by Move to or a key |
+| `undoMove` | `(move) => Promise<boolean>` | After a move by a drag, Move to or a key, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
 
 ## Pointer and touch
 
-- **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A coarse pointer always shows the More button. A mouse shows it on the row's hover, focus or selection.
+- **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A row has a More button when the host has menu items or the row may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treegrid.js`, or the grid throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
 - **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
+- **Moving without a drag.** With `enableDragDrop` and `onDrop`, a row that may move has **Move to** in its menu, which lists the parent rows the host accepts. `Ctrl+Shift+Up` and `Down` move the focused row before or after its sibling. Both call `onDrop` and the `drop` channel as a drop does, after `onDragValidate` (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the grid throws at creation.
+- **Drags.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
 
 ## Keyboard Navigation
 
@@ -22866,7 +22886,8 @@ A highly configurable, generic tree view component for representing multi-tree s
 | `onRename` | `(node, newLabel) => Promise<boolean> \| boolean` | Inline rename handler |
 | `onStarToggle` | `(node, starred)` | Star state toggled |
 | `onDragValidate` | `(sources[], target, position) => boolean` | Validate drop |
-| `onDrop` | `(sources[], target, position)` | Nodes dropped |
+| `onDrop` | `(sources[], target, position)` | Nodes dropped, or moved by Move to or a key |
+| `undoMove` | `(move) => Promise<boolean>` | After a move by a drag, Move to or a key, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onContextMenuAction` | `(actionId, node)` | Context menu action clicked |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
@@ -22937,10 +22958,12 @@ When loaded via `<script>` tag:
 
 ## Pointer and touch
 
-- **Opening the context menu.** A secondary click, a node's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A node has a More button when its kind has menu items. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection. `Escape` gives focus back to the node.
+- **Opening the context menu.** A secondary click, a node's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A node has a More button when its kind has menu items, or when it may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection. `Escape` gives focus back to the node.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treeview.js`, or the tree throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
 - **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the star, the toolbar buttons and the menu items are 44 px (section 7). Hover colors show only on a device with hover.
 - **Scrolling.** The list is a scrollable collection (`touch-action: pan-x pan-y`) and keeps its scroll at the end.
+- **Moving without a drag.** With `enableDragDrop` and `onDrop`, a node that may move has **Move to** in its menu. It lists the parents that accept a drop, other than the node, the nodes below it and its current parent. `Ctrl+Shift+Up` and `Down` move the focused node before or after its sibling, in the order the tree shows. Both call `onDrop` as a drop does, after `onDragValidate` (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move by a drag, Move to or a key shows a Toast with **Undo**, which hands the move back. The host undoes its save and draws the tree again. Load `components/toast/toast.js` first, or the tree throws at creation.
 
 ## Keyboard Navigation
 
@@ -23656,6 +23679,7 @@ Footer aggregate rows can be configured per-table or per-column. They are non-ed
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press, and selects the pressed cell first. Load `components/gesturerecognizer/gesturerecognizer.js` before `visualtableeditor.js`, or the editor throws at creation.
 - **Targets.** Under a coarse pointer cells are 44 px high, and the row numbers and the buttons 44 px (section 7). Hover colors show only on a device with hover.
 - **Scrolling.** The table keeps its scroll at the end.
+- **Resizing.** A column edge declares `touch-action: pan-y` and a row edge `pan-x`, and a finger takes the 44 px around each. A canceled resize puts the size back, and no callback hears of it (section 9, item 5).
 
 ## Keyboard Shortcuts
 

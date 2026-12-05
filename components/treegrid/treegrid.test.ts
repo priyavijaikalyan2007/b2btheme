@@ -799,3 +799,129 @@ describe("TreeGrid context menu without a secondary click", () =>
         }
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED COLUMN RESIZE PUTS THE WIDTH BACK (#181)
+// ============================================================================
+
+describe("TreeGrid column resize on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled resize puts the width back, and onColumnResize hears nothing", () =>
+    {
+        const onColumnResize = vi.fn();
+        const grid = createTreeGrid(makeOptions({ onColumnResize,
+            columns: [makeColumn({ id: "name", label: "Name", width: 150 }),
+                makeColumn({ id: "size", label: "Size" })] }));
+        const cell = container.querySelector<HTMLElement>(".treegrid-header-cell[data-column-id='name']")!;
+        const handle = cell.querySelector<HTMLElement>(".treegrid-resize-handle")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const width = (): string =>
+            container.querySelector<HTMLElement>(".treegrid-header-cell[data-column-id='name']")!.style.width;
+        const fire = (type: string, x: number): boolean => handle.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: x }));
+        const before = width();
+
+        fire("pointerdown", 100);
+        fire("pointermove", 160);
+        expect(width()).not.toBe(before);
+        fire("pointercancel", 160);
+        expect(width()).toBe(before);
+        expect(onColumnResize).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: MOVING WITHOUT A DRAG (#181)
+// ============================================================================
+
+describe("TreeGrid moves without a drag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4 and section 8: a Move to command and keys reach what a drag does, and Undo
+    // follows a move that changes saved data.
+    const moveOptions = (extra?: Partial<TreeGridOptions>): TreeGridOptions => makeOptions({
+        enableContextMenu: true, enableDragDrop: true, onDrop: vi.fn(),
+        nodes: [
+            makeNode({ id: "n1", label: "Root", expanded: true, children: [
+                makeNode({ id: "n1-1", label: "Child 1" }), makeNode({ id: "n1-2", label: "Child 2" })] }),
+            makeNode({ id: "n2", label: "Folder", children: [] }),
+        ],
+        ...extra,
+    });
+    const rowEl = (id: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treegrid-row[data-node-id="${id}"]`)!;
+    const dialog = (): HTMLElement | null => document.querySelector(".treegrid-moveto");
+
+    beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+    afterEach(() =>
+    {
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+        document.querySelectorAll(".treegrid-moveto-backdrop, .pvk-toast-container").forEach((n) => n.remove());
+    });
+
+    test("Ctrl+Shift+Down moves a row after the sibling below it, and the drop channel hears it", () =>
+    {
+        const onDrop = vi.fn();
+        const heard: unknown[] = [];
+        const grid = createTreeGrid(moveOptions({ onDrop }));
+        grid.on("drop", (p) => heard.push(p));
+        const cell = rowEl("n1-1").querySelector<HTMLElement>(".treegrid-cell")!;
+        cell.click();
+        cell.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", ctrlKey: true, shiftKey: true,
+            bubbles: true, cancelable: true }));
+
+        expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "n1-1" })],
+            expect.objectContaining({ id: "n1-2" }), "after");
+        expect(heard).toEqual([{ sourceIds: ["n1-1"], targetId: "n1-2", position: "after" }]);
+        grid.destroy();
+    });
+
+    test("a row that may move has a More button, and Move to moves it inside another parent", () =>
+    {
+        const onDrop = vi.fn();
+        const grid = createTreeGrid(moveOptions({ onDrop, contextMenuItems: [] }));
+        rowEl("n1-1").querySelector<HTMLElement>(".treegrid-row-more")!.click();
+        Array.from(document.querySelectorAll<HTMLElement>(".treegrid-context-item"))
+            .find((b) => b.textContent?.includes("Move to"))!.click();
+
+        const options = Array.from(dialog()!.querySelectorAll<HTMLElement>(".treegrid-moveto-option"));
+        expect(options.map((o) => o.textContent)).toEqual(["Folder"]);
+        options[0].click();
+        expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "n1-1" })],
+            expect.objectContaining({ id: "n2" }), "inside");
+        expect(dialog()).toBeNull();
+        grid.destroy();
+    });
+
+    test("undoMove without toast.js throws at creation", () =>
+    {
+        const real = window.showToast;
+        delete window.showToast;
+        try
+        {
+            expect(() => createTreeGrid(moveOptions({ undoMove: () => Promise.resolve(true) }))).toThrow(/Toast/);
+        }
+        finally
+        {
+            window.showToast = real;
+        }
+    });
+
+    test("with undoMove, a move shows a Toast whose Undo hands the move back", async () =>
+    {
+        await import("../toast/toast");
+        const undoMove = vi.fn(() => Promise.resolve(true));
+        const grid = createTreeGrid(moveOptions({ undoMove }));
+        const cell = rowEl("n1-1").querySelector<HTMLElement>(".treegrid-cell")!;
+        cell.click();
+        cell.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", ctrlKey: true, shiftKey: true,
+            bubbles: true, cancelable: true }));
+
+        document.querySelector<HTMLElement>(".pvk-toast-action")!.click();
+        expect(undoMove).toHaveBeenCalledWith(expect.objectContaining({ position: "after",
+            sources: [expect.objectContaining({ id: "n1-1" })], target: expect.objectContaining({ id: "n1-2" }) }));
+        grid.destroy();
+    });
+});

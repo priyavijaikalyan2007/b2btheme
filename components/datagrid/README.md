@@ -45,7 +45,7 @@ High-performance flat data table with sorting, filtering, pagination, column res
 | `showFooter` | `boolean` | `false` | Show footer aggregation row |
 | `striped` | `boolean` | `true` | Alternating row backgrounds |
 | `dense` | `boolean` | `false` | Compact row height (24px vs 32px) |
-| `enableColumnReorder` | `boolean` | `false` | Allow drag-and-drop column reorder |
+| `enableColumnReorder` | `boolean` | `true` | Allow column reorder by a header drag and by `Ctrl+Shift+Left` and `Right`. Only `false` turns it off. |
 | `externalSort` | `boolean` | `false` | Disable built-in sorting (emit events only) |
 | `externalFilter` | `boolean` | `false` | Disable built-in filtering (emit events only) |
 | `height` | `string` | `"400px"` | Scroll container height |
@@ -151,6 +151,11 @@ High-performance flat data table with sorting, filtering, pagination, column res
 - **CSV export** — RFC 4180 compliant. Downloads filtered/sorted visible data.
 - **Dense mode** — Compact 24px rows for high-density data display.
 - **Row striping** — Alternating backgrounds for readability (enabled by default).
+
+## Pointer and touch
+
+- **Moving a column without a drag.** `Ctrl+Shift+Left` and `Right` move the focused cell's column one place, as a header drag does, so `onColumnReorder` hears it. Focus stays on the moved column (`TOUCH_EXPERIENCE.md` section 6.4 and section 8).
+- **Resizing.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
 
 ## Keyboard
 

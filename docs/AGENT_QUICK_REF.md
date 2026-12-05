@@ -615,7 +615,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/actionitems/actionitems.css`
 - JS: `components/actionitems/actionitems.js`
 - Globals: `createActionItems()`
-- Exports: `interface ActionItemPerson`, `type ActionItemPriority`, `type ActionItemStatus`, `interface ActionItemTag`, `interface ActionItem`, `interface ActionItemHoverCardContent`, `type ActionItemHoverRenderResult`, `type ActionItemHoverCardMode`, `type SortOption`, `type ActionItemsCollapseState`, `interface ActionItemFilter`, `interface ActionItemsOptions`, `interface ActionItemsHandle`, `class ActionItems`, `function createActionItems`
+- Exports: `interface ActionItemPerson`, `type ActionItemPriority`, `type ActionItemStatus`, `interface ActionItemTag`, `interface ActionItemMove`, `interface ActionItem`, `interface ActionItemHoverCardContent`, `type ActionItemHoverRenderResult`, `type ActionItemHoverCardMode`, `type SortOption`, `type ActionItemsCollapseState`, `interface ActionItemFilter`, `interface ActionItemsOptions`, `interface ActionItemsHandle`, `class ActionItems`, `function createActionItems`
 
 ### activityfeed
 
@@ -888,7 +888,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/fileexplorer/fileexplorer.css`
 - JS: `components/fileexplorer/fileexplorer.js`
 - Globals: `createFileExplorer()`
-- Exports: `interface FileNode`, `interface FileContextMenuItem`, `interface BreadcrumbSegment`, `interface FileExplorerColumn`, `interface FileExplorerOptions`, `interface FileExplorerHandle`, `class FileExplorer`, `function createFileExplorer`
+- Exports: `interface FileNode`, `interface FileMove`, `interface FileContextMenuItem`, `interface BreadcrumbSegment`, `interface FileExplorerColumn`, `interface FileExplorerOptions`, `interface FileExplorerHandle`, `class FileExplorer`, `function createFileExplorer`
 
 ### fileupload
 
@@ -1476,14 +1476,14 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/treegrid/treegrid.css`
 - JS: `components/treegrid/treegrid.js`
 - Globals: `createTreeGrid()`
-- Exports: `type TreeGridSelectionMode`, `type TreeGridSortDirection`, `type DropPosition`, `type TreeGridEditorType`, `interface TreeGridColumn`, `interface TreeGridNode`, `interface TreeGridContextMenuItem`, `interface TreeGridOptions`, `interface TreeGridHandle`, `class TreeGrid`, `function createTreeGrid`
+- Exports: `type TreeGridSelectionMode`, `type TreeGridSortDirection`, `type DropPosition`, `interface TreeGridMove`, `type TreeGridEditorType`, `interface TreeGridColumn`, `interface TreeGridNode`, `interface TreeGridContextMenuItem`, `interface TreeGridOptions`, `interface TreeGridHandle`, `class TreeGrid`, `function createTreeGrid`
 
 ### treeview
 
 - CSS: `components/treeview/treeview.css`
 - JS: `components/treeview/treeview.js`
 - Globals: `createTreeView()`
-- Exports: `type TreeNodeKind`, `type TreeSortMode`, `type TreeViewCollapseState`, `type TreeSelectionMode`, `type DropPosition`, `interface TreeNodeTypeDescriptor`, `interface TreeBadge`, `interface TreeNode`, `interface TreeToolbarAction`, `interface TreeContextMenuItem`, `interface TreeViewOptions`, `interface TreeViewHandle`, `class TreeView`, `function createTreeView`
+- Exports: `type TreeNodeKind`, `type TreeSortMode`, `type TreeViewCollapseState`, `type TreeSelectionMode`, `type DropPosition`, `interface TreeMove`, `interface TreeNodeTypeDescriptor`, `interface TreeBadge`, `interface TreeNode`, `interface TreeToolbarAction`, `interface TreeContextMenuItem`, `interface TreeViewOptions`, `interface TreeViewHandle`, `class TreeView`, `function createTreeView`
 
 ### typebadge
 

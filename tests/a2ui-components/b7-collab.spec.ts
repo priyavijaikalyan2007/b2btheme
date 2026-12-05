@@ -312,7 +312,9 @@ test.describe("B7 collaboration and AI under @a2ui/lit", () =>
             await page.locator(".actionitems").focus();
             await page.keyboard.press("Control+Shift+ArrowDown");
 
-            await sent(page, [["moved", { itemId: "i1", newOrder: 2, newParentId: null }]]);
+            // #260: the item goes after i2 by the order a drop computes, (2 + 3) / 2. Swapping orders gave it 2
+            // and moved i2 to 1 without reporting i2.
+            await sent(page, [["moved", { itemId: "i1", newOrder: 2.5, newParentId: null }]]);
             await expect(page.locator(".actionitems-section").first().locator(".actionitems-item").first())
                 .toHaveAttribute("data-id", "i2");
         });

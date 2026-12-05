@@ -31,6 +31,17 @@ export type TreeGridSortDirection = "asc" | "desc";
  */
 export type DropPosition = "before" | "inside" | "after";
 
+/** One move, by a drag, Move to or a key: what onDrop heard, and what undoMove receives. */
+export interface TreeGridMove
+{
+    /** The nodes that moved. */
+    sources: TreeGridNode[];
+    /** The node they moved next to or into. */
+    target: TreeGridNode;
+    /** Where they went relative to the target. */
+    position: DropPosition;
+}
+
 /**
  * Editor type for inline editing.
  */
@@ -170,7 +181,14 @@ export interface TreeGridOptions
     onEditCancel?: (node: TreeGridNode, column: TreeGridColumn) => void;
     onContextMenuAction?: (actionId: string, node: TreeGridNode) => void;
     onDragValidate?: (sources: TreeGridNode[], target: TreeGridNode, position: DropPosition) => boolean;
+    /** A drop, and a move by Move to or Ctrl+Shift+Up and Down. */
     onDrop?: (sources: TreeGridNode[], target: TreeGridNode, position: DropPosition) => void;
+    /**
+     * Undoes a move. When set, the grid shows a Toast with Undo after each move by a drag, Move to or a key, and calls
+     * this on a tap. Resolve true when the move was undone; the host then draws the grid again, as after a drop. It
+     * needs toast.js, and the grid throws at creation without it (TOUCH_EXPERIENCE.md section 6.4).
+     */
+    undoMove?: (move: TreeGridMove) => Promise<boolean>;
     onExternalDrop?: (dataTransfer: DataTransfer, target: TreeGridNode, position: DropPosition) => void;
     onRefreshComplete?: () => void;
 
@@ -262,6 +280,8 @@ function logTrace(...a: unknown[]): void
 void [logInfo, logWarn, logError, logDebug, logTrace];
 
 const DEFAULT_ROW_HEIGHT = 32;
+/** The action id of the built-in Move to item, which the grid handles and onContextMenuAction never hears. */
+const MOVE_TO_ACTION = "__treegrid-move-to__";
 /** The row height a finger needs (TOUCH_EXPERIENCE.md section 7). */
 const COARSE_ROW_HEIGHT = 44;
 const DEFAULT_TREE_COL_WIDTH = 300;
@@ -591,6 +611,8 @@ export class TreeGrid implements TreeGridHandle
     private lastBodyPointerType = "";
     /** The long press on a row, when longPressMenu is on. */
     private rowGestures: { destroy(): void } | null = null;
+    /** The open Move to dialog, or null. */
+    private moveDialogEl: HTMLElement | null = null;
     private columnPickerEl: HTMLElement | null = null;
 
     // Row tracking
@@ -631,6 +653,7 @@ export class TreeGrid implements TreeGridHandle
     private resizeCell: HTMLElement | null = null;
     private boundOnResizeMove: ((e: PointerEvent) => void) | null = null;
     private boundOnResizeEnd: ((e: PointerEvent) => void) | null = null;
+    private boundOnResizeCancel: ((e: PointerEvent) => void) | null = null;
 
     // Column reorder state
     private reorderSourceId: string | null = null;
@@ -656,6 +679,12 @@ export class TreeGrid implements TreeGridHandle
         if (options.longPressMenu)
         {
             requireGestureRecognizer();
+        }
+
+        if (options.undoMove && typeof window.showToast !== "function")
+        {
+            throw new Error(`${LOG_PREFIX} undoMove needs Toast to offer Undo. Load `
+                + "components/toast/toast.js before treegrid.js, or leave undoMove off.");
         }
 
         this.options = this.deepCopyOptions(options);
@@ -966,6 +995,7 @@ export class TreeGrid implements TreeGridHandle
         }
         this.dismissColumnPicker();
         this.dismissContextMenu();
+        this.closeMoveDialog();
         this.rowGestures?.destroy();
         this.rowGestures = null;
         if (this.rootEl && this.containerEl)
@@ -1200,7 +1230,7 @@ export class TreeGrid implements TreeGridHandle
         {
             row.appendChild(cell);
         }
-        if (this.hasRowMenu())
+        if (this.hasRowMenu(node))
         {
             row.appendChild(this.buildRowMoreButton(node.id));
         }
@@ -1222,10 +1252,11 @@ export class TreeGrid implements TreeGridHandle
         return coarse ? COARSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT;
     }
 
-    /** Whether a row has a context menu to open. */
-    private hasRowMenu(): boolean
+    /** Whether a row has a context menu to open: the host's items, or Move to for a row that may move. */
+    private hasRowMenu(node: TreeGridNode): boolean
     {
-        return !!this.options.enableContextMenu && (this.options.contextMenuItems?.length ?? 0) > 0;
+        return !!this.options.enableContextMenu
+            && ((this.options.contextMenuItems?.length ?? 0) > 0 || this.canMoveNode(node));
     }
 
     /**
@@ -2033,6 +2064,15 @@ export class TreeGrid implements TreeGridHandle
             e.preventDefault();
             this.openMenuForFocusedRow();
         }
+        else if (e.ctrlKey && e.shiftKey && !e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown"))
+        {
+            e.preventDefault();
+            const entry = this.getVisibleNodes()[this.focusCoord.row];
+            if (entry)
+            {
+                this.moveAmongSiblings(entry.node, e.key === "ArrowUp" ? -1 : 1);
+            }
+        }
     }
 
     /** Opens the context menu for the focused row, under the row, from Shift+F10 or the Menu key. */
@@ -2040,7 +2080,7 @@ export class TreeGrid implements TreeGridHandle
     {
         const entry = this.getVisibleNodes()[this.focusCoord.row];
         const row = entry ? this.rowMap.get(entry.node.id) : undefined;
-        if (!entry || !row || !this.hasRowMenu())
+        if (!entry || !row || !this.hasRowMenu(entry.node))
         {
             return;
         }
@@ -3116,9 +3156,11 @@ export class TreeGrid implements TreeGridHandle
 
         handle.setPointerCapture(e.pointerId);
         this.boundOnResizeMove = (ev: PointerEvent) => this.onResizeMove(ev);
-        this.boundOnResizeEnd = (ev: PointerEvent) => this.onResizeEnd(ev);
+        this.boundOnResizeEnd = (ev: PointerEvent) => this.onResizeEnd(ev, false);
+        this.boundOnResizeCancel = (ev: PointerEvent) => this.onResizeEnd(ev, true);
         handle.addEventListener("pointermove", this.boundOnResizeMove);
         handle.addEventListener("pointerup", this.boundOnResizeEnd);
+        handle.addEventListener("pointercancel", this.boundOnResizeCancel);
 
         logInfo(`Resize start: column=${colId}, width=${this.resizeStartWidth}`);
     }
@@ -3251,7 +3293,7 @@ export class TreeGrid implements TreeGridHandle
     /**
      * Ends a column resize operation.
      */
-    private onResizeEnd(e: PointerEvent): void
+    private onResizeEnd(e: PointerEvent, canceled: boolean): void
     {
         const handle = e.target as HTMLElement;
         handle.releasePointerCapture(e.pointerId);
@@ -3262,6 +3304,10 @@ export class TreeGrid implements TreeGridHandle
         if (this.boundOnResizeEnd)
         {
             handle.removeEventListener("pointerup", this.boundOnResizeEnd);
+        }
+        if (this.boundOnResizeCancel)
+        {
+            handle.removeEventListener("pointercancel", this.boundOnResizeCancel);
         }
 
         if (this.rootEl)
@@ -3281,9 +3327,20 @@ export class TreeGrid implements TreeGridHandle
         this.resizeCell = null;
         this.boundOnResizeMove = null;
         this.boundOnResizeEnd = null;
+        this.boundOnResizeCancel = null;
 
         if (!colId)
         {
+            return;
+        }
+
+        // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the width goes back,
+        // and onColumnResize hears nothing (TOUCH_EXPERIENCE.md section 9, item 5).
+        if (canceled)
+        {
+            this.setColumnWidth(colId, this.resizeStartWidth);
+            this.updateColumnStyles();
+            logDebug(`Resize canceled: column=${colId}, the width is back`);
             return;
         }
 
@@ -4275,11 +4332,7 @@ export class TreeGrid implements TreeGridHandle
                 }
             }
 
-            if (this.options.onDrop)
-            {
-                this.options.onDrop([source], target, pos);
-            }
-            this.emitChannel("drop", () => ({ sourceIds: [source.id], targetId: target.id, position: pos }));
+            this.commitMove([source], target, pos);
 
             logInfo(`DnD: ${sourceId} -> ${pos} ${targetId}`);
             return;
@@ -4338,6 +4391,213 @@ export class TreeGrid implements TreeGridHandle
         }
     }
 
+    // ── Moving without a drag (TOUCH_EXPERIENCE.md section 6.4 and section 8) ──
+
+    /** Whether a node may move: the drag is on, the host hears drops, and the node lets itself drag. */
+    private canMoveNode(node: TreeGridNode): boolean
+    {
+        return !!this.options.enableDragDrop && !!this.options.onDrop && node.draggable !== false;
+    }
+
+    /** The Move to item, after a separator when the host has items, for a node that may move. */
+    private moveMenuItems(node: TreeGridNode): TreeGridContextMenuItem[]
+    {
+        if (!this.canMoveNode(node))
+        {
+            return [];
+        }
+        const item: TreeGridContextMenuItem = { id: MOVE_TO_ACTION, label: "Move to\u2026", icon: "bi-folder-symlink" };
+        return (this.options.contextMenuItems?.length ?? 0) > 0
+            ? [{ id: `${MOVE_TO_ACTION}-sep`, label: "", separator: true }, item] : [item];
+    }
+
+    /** Whether the host lets these nodes go to a target at a position, as a drop asks. */
+    private allowsMove(sources: TreeGridNode[], target: TreeGridNode, position: DropPosition): boolean
+    {
+        return !this.options.onDragValidate || this.options.onDragValidate(sources, target, position);
+    }
+
+    /**
+     * Hands a move to the host by the callback and the channel a drop uses, then offers Undo when undoMove is set.
+     * Every move comes here: a drop, Move to and a key.
+     */
+    private commitMove(sources: TreeGridNode[], target: TreeGridNode, position: DropPosition): void
+    {
+        if (this.options.onDrop)
+        {
+            this.options.onDrop(sources, target, position);
+        }
+        this.emitChannel("drop", () => ({ sourceIds: sources.map((n) => n.id), targetId: target.id, position }));
+        this.offerUndo({ sources, target, position });
+    }
+
+    /** Shows a Toast with Undo for a move, when the host passed undoMove. */
+    private offerUndo(move: TreeGridMove): void
+    {
+        const undo = this.options.undoMove;
+        if (!undo)
+        {
+            return;
+        }
+        const what = move.sources.length === 1 ? `\u201c${move.sources[0].label}\u201d` : `${move.sources.length} rows`;
+        window.showToast!({
+            message: `Moved ${what}`,
+            actionLabel: "Undo",
+            onAction: () =>
+            {
+                undo(move).then(
+                    (ok) => logInfo(ok ? "Move undone" : "The host did not undo the move"),
+                    (err: unknown) => logError("undoMove failed", err));
+            },
+        });
+    }
+
+    /** Moves a row before the sibling above it or after the one below it, in the order the grid shows. */
+    private moveAmongSiblings(node: TreeGridNode, step: -1 | 1): void
+    {
+        if (!this.canMoveNode(node))
+        {
+            return;
+        }
+        const parent = this.parentMap.get(node.id);
+        const siblings = this.getVisibleNodes().map((v) => v.node)
+            .filter((n) => this.parentMap.get(n.id) === parent);
+        const neighbor = siblings[siblings.indexOf(node) + step];
+        const position: DropPosition = step < 0 ? "before" : "after";
+        if (!neighbor || !this.allowsMove([node], neighbor, position))
+        {
+            return;
+        }
+        this.commitMove([node], neighbor, position);
+    }
+
+    /**
+     * The places a row may move into: parent rows, other than itself, the rows below it and the parent it is in now,
+     * that the host accepts.
+     */
+    private moveTargets(node: TreeGridNode): { node: TreeGridNode; depth: number }[]
+    {
+        const out: { node: TreeGridNode; depth: number }[] = [];
+        const current = this.parentMap.get(node.id);
+        const walk = (list: TreeGridNode[], depth: number): void =>
+        {
+            for (const n of list)
+            {
+                if (n.id === node.id || this.isAncestorOf(node.id, n.id))
+                {
+                    continue;
+                }
+                if (n.id !== current && isNodeParent(n) && this.allowsMove([node], n, "inside"))
+                {
+                    out.push({ node: n, depth });
+                }
+                walk(n.children ?? [], depth + 1);
+            }
+        };
+        walk(this.roots, 0);
+        return out;
+    }
+
+    /**
+     * Opens the Move to dialog: the places the row may go, as an indented list. Arrow keys move, Enter or a tap
+     * chooses, and Escape or a tap outside cancels. Focus goes back to where it was.
+     */
+    private openMoveDialog(node: TreeGridNode): void
+    {
+        this.closeMoveDialog();
+        const returnFocus = this.contextMenuReturnFocus ?? (document.activeElement as HTMLElement | null);
+        const backdrop = createElement("div", ["treegrid-moveto-backdrop"]);
+        const dialog = createElement("div", ["treegrid-moveto"]);
+        const titleId = `treegrid-${this.instanceId}-moveto-title`;
+        setAttr(dialog, "role", "dialog");
+        setAttr(dialog, "aria-modal", "true");
+        setAttr(dialog, "aria-labelledby", titleId);
+        const title = createElement("div", ["treegrid-moveto-title"], `Move \u201c${node.label}\u201d to`);
+        title.id = titleId;
+        dialog.appendChild(title);
+
+        const list = createElement("div", ["treegrid-moveto-list"]);
+        setAttr(list, "data-dui-region", "treegrid:moveto-list");
+        setAttr(list, "role", "listbox");
+        setAttr(list, "aria-labelledby", titleId);
+        const targets = this.moveTargets(node);
+        for (const t of targets)
+        {
+            const opt = createElement("button", ["treegrid-moveto-option"]);
+            setAttr(opt, "type", "button");
+            setAttr(opt, "role", "option");
+            opt.style.paddingLeft = `${8 + t.depth * (this.options.indentPx ?? 20)}px`;
+            if (t.node.icon)
+            {
+                opt.appendChild(createElement("i", [t.node.icon]));
+            }
+            opt.appendChild(createElement("span", ["treegrid-moveto-label"], t.node.label));
+            opt.addEventListener("click", () =>
+            {
+                this.closeMoveDialog();
+                this.commitMove([node], t.node, "inside");
+                returnFocus?.focus();
+            });
+            list.appendChild(opt);
+        }
+        if (targets.length === 0)
+        {
+            list.appendChild(createElement("div", ["treegrid-moveto-empty"], "There is no other place to move it to."));
+        }
+        dialog.appendChild(list);
+
+        const footer = createElement("div", ["treegrid-moveto-footer"]);
+        const cancel = createElement("button", ["btn", "btn-sm", "btn-outline-secondary", "treegrid-moveto-cancel"],
+            "Cancel");
+        setAttr(cancel, "type", "button");
+        const back = (): void =>
+        {
+            this.closeMoveDialog();
+            returnFocus?.focus();
+        };
+        cancel.addEventListener("click", back);
+        footer.appendChild(cancel);
+        dialog.appendChild(footer);
+
+        dialog.addEventListener("keydown", (e) =>
+        {
+            logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
+            const opts = Array.from(list.querySelectorAll<HTMLElement>(".treegrid-moveto-option"));
+            const at = opts.indexOf(document.activeElement as HTMLElement);
+            if (e.key === "Escape")
+            {
+                e.preventDefault();
+                e.stopPropagation();
+                back();
+            }
+            else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && opts.length > 0)
+            {
+                e.preventDefault();
+                const next = at < 0 ? 0 : (at + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+                opts[next].focus();
+            }
+        });
+        backdrop.addEventListener("pointerdown", (e) =>
+        {
+            if (e.target === backdrop)
+            {
+                back();
+            }
+        });
+
+        backdrop.appendChild(dialog);
+        document.body.appendChild(backdrop);
+        this.moveDialogEl = backdrop;
+        (list.querySelector<HTMLElement>(".treegrid-moveto-option") ?? cancel).focus();
+    }
+
+    /** Removes the Move to dialog, if open. */
+    private closeMoveDialog(): void
+    {
+        this.moveDialogEl?.remove();
+        this.moveDialogEl = null;
+    }
+
     /** The node id of the row that holds an event target, or null. */
     private rowNodeIdAt(target: EventTarget | null): string | null
     {
@@ -4379,8 +4639,9 @@ export class TreeGrid implements TreeGridHandle
     {
         this.dismissContextMenu();
 
-        const items = this.options.contextMenuItems;
-        if (!items || items.length === 0)
+        const node = this.nodeMap.get(nodeId);
+        const items = [...(this.options.contextMenuItems ?? []), ...(node ? this.moveMenuItems(node) : [])];
+        if (items.length === 0)
         {
             return;
         }
@@ -4472,6 +4733,15 @@ export class TreeGrid implements TreeGridHandle
     private onContextMenuAction(actionId: string, nodeId: string): void
     {
         this.dismissContextMenu();
+        if (actionId === MOVE_TO_ACTION)
+        {
+            const moving = this.nodeMap.get(nodeId);
+            if (moving)
+            {
+                this.openMoveDialog(moving);
+            }
+            return;
+        }
         const node = this.nodeMap.get(nodeId);
         if (node && this.options.onContextMenuAction)
         {
