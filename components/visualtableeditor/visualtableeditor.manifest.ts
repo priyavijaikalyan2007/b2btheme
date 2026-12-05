@@ -49,6 +49,8 @@ export const VISUALTABLEEDITOR_MANIFEST: CapabilityManifest =
     // How this component appears to agent protocols (ADR-219, ADR-222, readiness step 2 B6).
     protocol: {
         hostOnly: {
+            longPressMenu: "It needs gesturerecognizer.js on the page, which only the host can load. "
+                + "Without it the component throws when it is created.",
             onCellChange: "Fires per cell; the two-way value already carries the table.",
             onStyleChange: "Fires per style change; the two-way value already carries the table.",
             onStructureChange: "Fires per row or column change; the two-way value already carries the table.",

@@ -120,6 +120,8 @@ export const FILEEXPLORER_MANIFEST: CapabilityManifest =
             onLoadChildren: { request: "loadChildren", concurrency: "queue" },
         },
         hostOnly: {
+            longPressMenu: "It needs gesturerecognizer.js on the page, which only the host can load. "
+                + "Without it the component throws when it is created.",
             contextMenuItems: "Each item runs host code on the selected files; an agent cannot supply it.",
             onMove: "Declared but never called by the explorer: a drag ends in onDrop, which moves items in host "
                 + "code.",

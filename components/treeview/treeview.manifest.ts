@@ -68,6 +68,8 @@ export const TREEVIEW_MANIFEST: CapabilityManifest =
             onSearchAsync: { request: "search" },
         },
         hostOnly: {
+            longPressMenu: "It needs gesturerecognizer.js on the page, which only the host can load. "
+                + "Without it the component throws when it is created.",
             onSelect: "Per-node selection changes; the selection channel already reports the selected nodes.",
             onToggle: "Expand and collapse are view state, restored through the expanded state key.",
             onRename: "Returns an accept-or-reject decision synchronously with the edit; an agent round trip cannot.",
