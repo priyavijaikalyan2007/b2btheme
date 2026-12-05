@@ -316,6 +316,8 @@
     var dndTree = createTreeView({
         containerId: "demo-tv-dnd",
         enableDragDrop: true,
+        // A task that may move has a More button whose menu offers Move to, and Ctrl+Shift+Up and Down move it.
+        enableContextMenu: true,
         roots: [
             { id: "inbox", label: "Inbox", kind: "folder", expanded: true, children: [
                 { id: "task1", label: "Review PR #42", kind: "task", icon: "bi-check2-square" },

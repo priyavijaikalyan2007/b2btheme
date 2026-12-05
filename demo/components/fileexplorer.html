@@ -182,6 +182,11 @@
             onDelete: function(files) {
                 console.log("[Demo] Delete:", files.map(function(f) { return f.name; }));
                 return Promise.resolve(true);
+            },
+            // A drop, and the menu's Move to, land here.
+            onDrop: function(target, ids) {
+                document.getElementById("fe-demo-output").textContent =
+                    "Move " + ids.join(", ") + " to " + target.name;
             }
         });
 
