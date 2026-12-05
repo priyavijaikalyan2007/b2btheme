@@ -631,6 +631,7 @@ export class TreeGrid implements TreeGridHandle
     private resizeCell: HTMLElement | null = null;
     private boundOnResizeMove: ((e: PointerEvent) => void) | null = null;
     private boundOnResizeEnd: ((e: PointerEvent) => void) | null = null;
+    private boundOnResizeCancel: ((e: PointerEvent) => void) | null = null;
 
     // Column reorder state
     private reorderSourceId: string | null = null;
@@ -3116,9 +3117,11 @@ export class TreeGrid implements TreeGridHandle
 
         handle.setPointerCapture(e.pointerId);
         this.boundOnResizeMove = (ev: PointerEvent) => this.onResizeMove(ev);
-        this.boundOnResizeEnd = (ev: PointerEvent) => this.onResizeEnd(ev);
+        this.boundOnResizeEnd = (ev: PointerEvent) => this.onResizeEnd(ev, false);
+        this.boundOnResizeCancel = (ev: PointerEvent) => this.onResizeEnd(ev, true);
         handle.addEventListener("pointermove", this.boundOnResizeMove);
         handle.addEventListener("pointerup", this.boundOnResizeEnd);
+        handle.addEventListener("pointercancel", this.boundOnResizeCancel);
 
         logInfo(`Resize start: column=${colId}, width=${this.resizeStartWidth}`);
     }
@@ -3251,7 +3254,7 @@ export class TreeGrid implements TreeGridHandle
     /**
      * Ends a column resize operation.
      */
-    private onResizeEnd(e: PointerEvent): void
+    private onResizeEnd(e: PointerEvent, canceled: boolean): void
     {
         const handle = e.target as HTMLElement;
         handle.releasePointerCapture(e.pointerId);
@@ -3262,6 +3265,10 @@ export class TreeGrid implements TreeGridHandle
         if (this.boundOnResizeEnd)
         {
             handle.removeEventListener("pointerup", this.boundOnResizeEnd);
+        }
+        if (this.boundOnResizeCancel)
+        {
+            handle.removeEventListener("pointercancel", this.boundOnResizeCancel);
         }
 
         if (this.rootEl)
@@ -3281,9 +3288,20 @@ export class TreeGrid implements TreeGridHandle
         this.resizeCell = null;
         this.boundOnResizeMove = null;
         this.boundOnResizeEnd = null;
+        this.boundOnResizeCancel = null;
 
         if (!colId)
         {
+            return;
+        }
+
+        // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the width goes back,
+        // and onColumnResize hears nothing (TOUCH_EXPERIENCE.md section 9, item 5).
+        if (canceled)
+        {
+            this.setColumnWidth(colId, this.resizeStartWidth);
+            this.updateColumnStyles();
+            logDebug(`Resize canceled: column=${colId}, the width is back`);
             return;
         }
 

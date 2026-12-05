@@ -2386,16 +2386,33 @@ export class DataGrid implements DataGridHandle
             this.updateAllColumnWidths();
         };
 
-        const onUp = (ue: PointerEvent) =>
+        const end = (ev: PointerEvent): void =>
         {
-            handle.releasePointerCapture(ue.pointerId);
+            handle.releasePointerCapture(ev.pointerId);
             handle.removeEventListener("pointermove", onMove);
             handle.removeEventListener("pointerup", onUp);
+            handle.removeEventListener("pointercancel", onCancel);
+        };
+
+        const onUp = (ue: PointerEvent) =>
+        {
+            end(ue);
             this.options.onColumnResize?.(col.id, col.width || DEFAULT_COL_WIDTH);
+        };
+
+        // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the width goes back,
+        // and onColumnResize hears nothing (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onCancel = (ce: PointerEvent) =>
+        {
+            end(ce);
+            col.width = startWidth;
+            this.updateAllColumnWidths();
+            logDebug("Column resize canceled; the width is back");
         };
 
         handle.addEventListener("pointermove", onMove);
         handle.addEventListener("pointerup", onUp);
+        handle.addEventListener("pointercancel", onCancel);
     }
 
     private clampWidth(col: DataGridColumn, w: number): number

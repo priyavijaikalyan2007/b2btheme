@@ -2705,7 +2705,6 @@ export class ActionItems implements ActionItemsHandle
         setAttr(handle, "tabindex", "-1");
         setAttr(handle, "aria-label", "Drag to reorder");
         setAttr(handle, "title", "Drag to reorder");
-        setAttr(handle, "draggable", "true");
 
         this.attachDragHandlers(handle, itemId);
 
@@ -3920,17 +3919,50 @@ export class ActionItems implements ActionItemsHandle
             this.handleDragMove(ev as PointerEvent);
         };
 
+        const detach = (pe: PointerEvent): void =>
+        {
+            if (handle.hasPointerCapture(pe.pointerId))
+            {
+                handle.releasePointerCapture(pe.pointerId);
+            }
+            handle.removeEventListener("pointermove", moveHandler);
+            handle.removeEventListener("pointerup", upHandler);
+            handle.removeEventListener("pointercancel", cancelHandler);
+        };
+
         const upHandler = (ev: Event) =>
         {
             const pe = ev as PointerEvent;
             this.handleDragEnd(pe);
-            handle.releasePointerCapture(pe.pointerId);
-            handle.removeEventListener("pointermove", moveHandler);
-            handle.removeEventListener("pointerup", upHandler);
+            detach(pe);
+        };
+
+        // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: nothing moves, and
+        // the list looks as it did (TOUCH_EXPERIENCE.md section 9, item 5).
+        const cancelHandler = (ev: Event) =>
+        {
+            this.handleDragCancel();
+            detach(ev as PointerEvent);
         };
 
         handle.addEventListener("pointermove", moveHandler);
         handle.addEventListener("pointerup", upHandler);
+        handle.addEventListener("pointercancel", cancelHandler);
+    }
+
+    /** Ends a canceled drag: the copy and the drop marks go, the row looks as it did, and nothing moves. */
+    private handleDragCancel(): void
+    {
+        if (!this.dragState)
+        {
+            return;
+        }
+
+        this.clearDropIndicators();
+        this.removeDragClone();
+        this.restoreSourceOpacity();
+        this.dragState = null;
+        logDebug("Drag canceled; nothing moved");
     }
 
     /**

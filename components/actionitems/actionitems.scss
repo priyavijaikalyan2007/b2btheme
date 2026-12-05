@@ -933,3 +933,20 @@ $ai-tag-font-size: $font-size-2xs;
         transition: none;
     }
 }
+
+// ============================================================================
+// TOUCH: drag surfaces (TOUCH_EXPERIENCE.md section 9, the touch-action table, and section 6.4)
+// ============================================================================
+
+// A drag handle: the drag starts at once. A coarse pointer cannot hover, so the handle shows and is 44 px.
+.actionitems-drag-handle {
+    touch-action: none;
+}
+
+@media (any-pointer: coarse) {
+    .actionitems-drag-handle {
+        opacity: 1;
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

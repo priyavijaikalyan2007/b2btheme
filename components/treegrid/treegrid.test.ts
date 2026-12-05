@@ -799,3 +799,35 @@ describe("TreeGrid context menu without a secondary click", () =>
         }
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED COLUMN RESIZE PUTS THE WIDTH BACK (#181)
+// ============================================================================
+
+describe("TreeGrid column resize on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled resize puts the width back, and onColumnResize hears nothing", () =>
+    {
+        const onColumnResize = vi.fn();
+        const grid = createTreeGrid(makeOptions({ onColumnResize,
+            columns: [makeColumn({ id: "name", label: "Name", width: 150 }), makeColumn({ id: "size", label: "Size" })] }));
+        const cell = container.querySelector<HTMLElement>(".treegrid-header-cell[data-column-id='name']")!;
+        const handle = cell.querySelector<HTMLElement>(".treegrid-resize-handle")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const width = (): string => container.querySelector<HTMLElement>(".treegrid-header-cell[data-column-id='name']")!
+            .style.width;
+        const fire = (type: string, x: number): boolean => handle.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: x }));
+        const before = width();
+
+        fire("pointerdown", 100);
+        fire("pointermove", 160);
+        expect(width()).not.toBe(before);
+        fire("pointercancel", 160);
+        expect(width()).toBe(before);
+        expect(onColumnResize).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+});

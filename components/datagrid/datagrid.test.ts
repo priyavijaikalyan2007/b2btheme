@@ -915,3 +915,38 @@ describe("surface contract (B6)", () =>
         grid.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED COLUMN RESIZE PUTS THE WIDTH BACK (#181)
+// ============================================================================
+
+describe("DataGrid column resize on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled resize puts the width back, and onColumnResize hears nothing", () =>
+    {
+        const onColumnResize = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onColumnResize,
+            columns: [{ id: "name", label: "Name", width: 150 }, { id: "amount", label: "Amount" }] }), "test-grid");
+        const handle = document.querySelector<HTMLElement>("[data-col-id='name'] .datagrid-resize-handle")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const header = document.querySelector<HTMLElement>(".datagrid-header [data-col-id='name']")
+            ?? document.querySelector<HTMLElement>("[data-col-id='name']")!;
+        const fire = (type: string, x: number): boolean => handle.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: x }));
+
+        fire("pointerdown", 100);
+        fire("pointermove", 160);
+        expect(header.style.width).toBe("210px");
+        fire("pointercancel", 160);
+        expect(header.style.width).toBe("150px");
+        expect(onColumnResize).not.toHaveBeenCalled();
+
+        fire("pointerdown", 100);
+        fire("pointermove", 120);
+        fire("pointerup", 120);
+        expect(onColumnResize).toHaveBeenCalledWith("name", 170);
+        grid.destroy();
+    });
+});

@@ -1006,3 +1006,36 @@ describe("ActionItems surface contract (B7)", () =>
         handle.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED DRAG MOVES NOTHING (#181)
+// ============================================================================
+
+describe("ActionItems drag on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled drag moves nothing and leaves no copy, and the handle is no HTML drag source", () =>
+    {
+        const onItemReorder = vi.fn();
+        const handle = createHandle({ onItemReorder });
+        const grip = container.querySelector<HTMLElement>(".actionitems-drag-handle")!;
+        expect(grip.hasAttribute("draggable")).toBe(false);
+        grip.setPointerCapture = vi.fn();
+        grip.releasePointerCapture = vi.fn();
+        grip.hasPointerCapture = () => true;
+        const fire = (type: string, y: number): boolean => grip.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: 10, clientY: y }));
+
+        fire("pointerdown", 10);
+        fire("pointermove", 80);
+        expect(document.querySelector(".actionitems-drag-clone")).not.toBeNull();
+        fire("pointercancel", 80);
+        expect(document.querySelector(".actionitems-drag-clone")).toBeNull();
+        expect(onItemReorder).not.toHaveBeenCalled();
+
+        // The canceled drag let go: a later move draws no copy.
+        fire("pointermove", 120);
+        expect(document.querySelector(".actionitems-drag-clone")).toBeNull();
+        handle.destroy();
+    });
+});
