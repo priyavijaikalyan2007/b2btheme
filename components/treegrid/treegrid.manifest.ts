@@ -68,6 +68,8 @@ export const TREEGRID_MANIFEST: CapabilityManifest =
             onLoadChildren: { request: "loadChildren", concurrency: "queue" },
         },
         hostOnly: {
+            undoMove: "Undoing a move means undoing the host's save, which only the host can reach. "
+                + "It also needs toast.js on the page, and the grid throws when it is created without it.",
             longPressMenu: "It needs gesturerecognizer.js on the page, which only the host can load. "
                 + "Without it the component throws when it is created.",
             "nodes[].data": "Column values keyed by column id, shown as text; typed as an open record, so no schema "
@@ -91,7 +93,7 @@ export const TREEGRID_MANIFEST: CapabilityManifest =
         },
     },
 
-    regions: ["treegrid:body"],
+    regions: ["treegrid:body", "treegrid:moveto-list"],
 
     // weight.js is overwritten by the build from the compiled bundle size.
     weight: { js: 48200, mountCost: "moderate", holdsResources: false },
