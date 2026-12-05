@@ -3174,7 +3174,10 @@ function buildToolbarItems(state: InternalState): EditorToolbarItem[]
         { id: "sep4", icon: "", tooltip: "", type: "separator" },
         // The full context menu for the selection, for a finger and a mouse without a secondary click
         // (TOUCH_EXPERIENCE.md section 8).
-        { id: "more", icon: "three-dots", tooltip: "More actions", type: "button", onClick: () => openMenuFromToolbar(state) },
+        {
+            id: "more", icon: "three-dots", tooltip: "More actions", type: "button",
+            onClick: () => openMenuFromToolbar(state),
+        },
     ];
 }
 
@@ -4452,7 +4455,8 @@ export function createVisualTableEditor(options: VisualTableEditorOptions): Visu
         // The long press comes from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). An editor that asks
         // for it without the script fails here, at creation, and not at the first long press.
         throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
-            + "components/gesturerecognizer/gesturerecognizer.js before visualtableeditor.js, or leave longPressMenu off.");
+            + "components/gesturerecognizer/gesturerecognizer.js before visualtableeditor.js, "
+            + "or leave longPressMenu off.");
     }
 
     const container = resolveContainer(options.container);
