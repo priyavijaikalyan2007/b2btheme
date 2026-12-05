@@ -420,6 +420,13 @@ export interface VisualTableEditorOptions
     /** Show the formatting toolbar in edit mode. Default: true. */
     showToolbar?: boolean;
 
+    /**
+     * A touch long press on a cell opens the context menu, as a secondary click does (TOUCH_EXPERIENCE.md rule 3).
+     * It needs gesturerecognizer.js, and the editor throws at creation without it. Without it, the toolbar's More
+     * button, Shift+F10 and the Menu key still open the menu. Default: false.
+     */
+    longPressMenu?: boolean;
+
     /** Show row numbers in a gutter column. Default: false. */
     showRowNumbers?: boolean;
 
@@ -595,6 +602,12 @@ interface InternalState
     boundHandlers: Record<string, EventListener>;
     toolbarHandle: DisposableHandle | null;
     contextMenuHandle: DisposableHandle | null;
+    /** A key opened the open menu, so the contextmenu event the browser may send after the key is not a second one. */
+    menuFromKey: boolean;
+    /** The pointer that pressed the table last, so a touch contextmenu event can yield to the long press. */
+    lastPointerType: string;
+    /** The long press on a cell, when longPressMenu is on. */
+    cellGestures: { destroy(): void } | null;
     mergedCells: Map<string, { row: number; col: number }>;
 }
 
@@ -2385,6 +2398,13 @@ function handleNavigationKeyDown(state: InternalState, event: KeyboardEvent): vo
 {
     const ctrlOrMeta = event.ctrlKey || event.metaKey;
 
+    if ((event.key === "F10" && event.shiftKey && !ctrlOrMeta && !event.altKey) || event.key === "ContextMenu")
+    {
+        event.preventDefault();
+        openMenuFromKey(state);
+        return;
+    }
+
     if (handleCtrlShortcuts(state, event, ctrlOrMeta))
     {
         return;
@@ -3151,7 +3171,23 @@ function buildToolbarItems(state: InternalState): EditorToolbarItem[]
         ...structGroup,
         { id: "sep3", icon: "", tooltip: "", type: "separator" },
         ...mergeGroup,
+        { id: "sep4", icon: "", tooltip: "", type: "separator" },
+        // The full context menu for the selection, for a finger and a mouse without a secondary click
+        // (TOUCH_EXPERIENCE.md section 8).
+        { id: "more", icon: "three-dots", tooltip: "More actions", type: "button", onClick: () => openMenuFromToolbar(state) },
     ];
+}
+
+/** Opens the context menu under the toolbar's More button. */
+function openMenuFromToolbar(state: InternalState): void
+{
+    const btn = state.toolbarEl?.querySelector("[data-item-id='more']");
+    const r = (btn ?? state.toolbarEl)?.getBoundingClientRect();
+
+    if (r)
+    {
+        openEditorMenu(state, r.left, r.bottom, false);
+    }
 }
 
 /** Build text formatting toolbar items. */
@@ -3355,11 +3391,19 @@ function unmergeSelectionCells(state: InternalState): void
 // CONTEXT MENU INTEGRATION (via ContextMenu window global)
 // ============================================================================
 
-/** Show the context menu at a position. */
+/** Show the context menu at the pointer. */
 function showContextMenu(state: InternalState, event: MouseEvent): void
 {
     event.preventDefault();
+    openEditorMenu(state, event.clientX, event.clientY, false);
+}
 
+/**
+ * Opens the context menu for the selection at a viewport point. Every way in comes here: a secondary click, the
+ * toolbar's More button, a key and a long press.
+ */
+function openEditorMenu(state: InternalState, x: number, y: number, fromKey: boolean): void
+{
     const win = window;
     const createContextMenu = win["createContextMenu"] as Function | undefined;
 
@@ -3371,11 +3415,28 @@ function showContextMenu(state: InternalState, event: MouseEvent): void
 
     const items = buildContextMenuItems(state);
 
+    state.menuFromKey = fromKey;
     state.contextMenuHandle = createContextMenu({
         items,
-        x: event.clientX,
-        y: event.clientY,
+        x,
+        y,
+        onClose: () => { state.menuFromKey = false; },
     });
+}
+
+/** Opens the menu under the selection's first cell, from Shift+F10 or the Menu key. */
+function openMenuFromKey(state: InternalState): void
+{
+    const range = state.selections[0];
+    const cell = range
+        ? state.tableContainerEl?.querySelector(`.vte-cell[data-row="${range.startRow}"][data-col="${range.startCol}"]`)
+        : null;
+    const r = (cell ?? state.tableContainerEl)?.getBoundingClientRect();
+
+    if (r)
+    {
+        openEditorMenu(state, r.left + 8, cell ? r.bottom : r.top + 8, true);
+    }
 }
 
 /** Build context menu items. */
@@ -4150,7 +4211,11 @@ function bindEvents(state: InternalState): void
         logTrace("keydown handler:", { key: ke.key.length > 1 ? ke.key : "(char)", ctrl: ke.ctrlKey });
         handleKeyDown(state, ke);
     };
-    const resizeDown = (e: Event) => onResizeHandlePointerDown(state, e as PointerEvent);
+    const resizeDown = (e: Event) =>
+    {
+        state.lastPointerType = (e as PointerEvent).pointerType;
+        onResizeHandlePointerDown(state, e as PointerEvent);
+    };
 
     state.tableContainerEl.addEventListener("click", tableClick);
     state.tableContainerEl.addEventListener("dblclick", tableDblClick);
@@ -4167,6 +4232,32 @@ function bindEvents(state: InternalState): void
     };
 
     setAttr(state.tableContainerEl as HTMLElement, { tabindex: "0" });
+
+    if (state.options.longPressMenu)
+    {
+        state.cellGestures = window.createGestureRecognizer!(state.tableContainerEl as HTMLElement, {
+            accept: (e: PointerEvent) =>
+                e.pointerType === "touch" && state.mode === "edit" && !!(e.target as Element).closest?.(".vte-cell"),
+            onLongPress: (g) => openMenuOnCell(state, (g.event.target as Element).closest(".vte-cell"), g.x, g.y),
+        });
+    }
+}
+
+/**
+ * A long press on a cell outside the selection selects the cell first, as a tap would, then opens the menu there.
+ * A long press sends no click, so nothing else would select it.
+ */
+function openMenuOnCell(state: InternalState, cell: Element | null, x: number, y: number): void
+{
+    const row = parseInt(cell?.getAttribute("data-row") ?? "-1", 10);
+    const col = parseInt(cell?.getAttribute("data-col") ?? "-1", 10);
+
+    if (row >= 0 && col >= 0 && !isCellSelected(state, row, col))
+    {
+        setSelectionInternal(state, { startRow: row, startCol: col, endRow: row, endCol: col });
+    }
+
+    openEditorMenu(state, x, y, false);
 }
 
 /** Unbind all event listeners. */
@@ -4183,6 +4274,8 @@ function unbindEvents(state: InternalState): void
     }
 
     state.boundHandlers = {};
+    state.cellGestures?.destroy();
+    state.cellGestures = null;
 }
 
 /** Handle click on the table. */
@@ -4284,6 +4377,15 @@ function onTableContextMenu(state: InternalState, event: MouseEvent): void
         return;
     }
 
+    // A key opened the menu, and the browser sent its contextmenu event after the key. With longPressMenu on, a touch
+    // opens the menu by the long press, and the contextmenu event some browsers also send for it is ignored, so one
+    // menu opens (TOUCH_EXPERIENCE.md section 9, item 8).
+    if (state.menuFromKey || (state.options.longPressMenu && state.lastPointerType === "touch"))
+    {
+        event.preventDefault();
+        return;
+    }
+
     const target = event.target as HTMLElement;
     const cell = target.closest(".vte-cell") as HTMLElement | null;
 
@@ -4345,6 +4447,14 @@ function onResizeHandlePointerDown(state: InternalState, event: PointerEvent): v
 /** Create a VisualTableEditor instance. */
 export function createVisualTableEditor(options: VisualTableEditorOptions): VisualTableEditor
 {
+    if (options.longPressMenu && typeof window.createGestureRecognizer !== "function")
+    {
+        // The long press comes from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). An editor that asks
+        // for it without the script fails here, at creation, and not at the first long press.
+        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before visualtableeditor.js, or leave longPressMenu off.");
+    }
+
     const container = resolveContainer(options.container);
 
     if (!container)
@@ -4418,6 +4528,7 @@ function initializeState(
         ...createDefaultResizeState(),
         boundHandlers: {},
         toolbarHandle: null, contextMenuHandle: null,
+        menuFromKey: false, lastPointerType: "", cellGestures: null,
         mergedCells: new Map(),
     };
 }
