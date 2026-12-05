@@ -175,7 +175,9 @@ export const FILEEXPLORER_MANIFEST: CapabilityManifest =
     regions: [
         "fileexplorer:tree-pane",
         "fileexplorer:breadcrumbs",
-        "fileexplorer:listing",, "fileexplorer:moveto-list"],
+        "fileexplorer:listing",
+        "fileexplorer:moveto-list",
+    ],
 
     // weight.js is overwritten by the build from the compiled bundle size.
     weight: { js: 37407, mountCost: "moderate", holdsResources: false },
