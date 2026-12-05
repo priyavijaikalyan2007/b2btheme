@@ -38,8 +38,10 @@
     border-color: var(--theme-input-border);
     color: var(--theme-text-secondary);
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -114,10 +116,12 @@
     line-height: 1;
     transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        color: var(--theme-primary-text);
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -154,10 +158,12 @@
     color: var(--theme-text-muted);
     transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        color: var(--theme-text-secondary);
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-secondary);
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -219,8 +225,10 @@
     font-size: $font-size-sm;
     line-height: 1;
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -258,8 +266,10 @@
     border-color: var(--theme-input-border);
     color: var(--theme-text-secondary);
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -290,6 +300,8 @@
 
 .timepicker-tz-list {
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     flex: 1;
     max-height: 15rem;
 }
@@ -309,9 +321,11 @@
     color: var(--theme-text-primary);
     cursor: pointer;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+        }
     }
 }
 
@@ -320,8 +334,10 @@
     color: var(--theme-text-on-primary);
     font-weight: $font-weight-semibold;
 
-    &:hover {
-        background-color: var(--theme-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-primary);
+        }
     }
 }
 
@@ -404,6 +420,28 @@
     .timepicker-spinner-value
     {
         min-width: 44px;
+        min-height: 44px;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .timepicker-toggle,
+    .timepicker-help-icon,
+    .timepicker-now-btn,
+    .timepicker-tz-toggle,
+    .timepicker-spinner-ampm {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .timepicker-input,
+    .timepicker-tz-input,
+    .timepicker-tz-search,
+    .timepicker-tz-option {
         min-height: 44px;
     }
 }

@@ -116,6 +116,11 @@ interface PersonData {
 | `focus()` | `void` | Focus the input |
 | `destroy()` | `void` | Cleanup |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each chip's remove button and the clear button are 44 px, and the input area and each person 44 px high, in every size (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard Navigation
 
 | Key | Dropdown Closed | Dropdown Open |

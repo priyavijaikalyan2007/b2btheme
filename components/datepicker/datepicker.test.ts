@@ -709,3 +709,46 @@ describe("week numbers", () =>
         expect(weekCells.length).toBe(0);
     });
 });
+
+// ============================================================================
+// TOUCH: A SECOND TAP HIDES THE HELP (#181)
+// ============================================================================
+
+describe("DatePicker help on a touch screen", () =>
+{
+    // A tap sends pointerenter, pointerdown, pointerup and pointerleave, then click. The hover handlers showed and
+    // hid the help before the click, so the click always showed it again and a second tap could not hide it.
+    test("the first tap shows the help, and the second hides it", () =>
+    {
+        const picker = createDatePicker("test-date-container", defaultOpts());
+        const icon = container.querySelector<HTMLElement>(".datepicker-help-icon")!;
+        const tip = container.querySelector<HTMLElement>(".datepicker-help-tooltip")!;
+        const tap = (): void =>
+        {
+            for (const type of ["pointerenter", "pointerdown", "pointerup", "pointerleave"])
+            {
+                icon.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch" }));
+            }
+            icon.click();
+        };
+
+        tap();
+        expect(tip.classList.contains("datepicker-help-tooltip-visible")).toBe(true);
+        tap();
+        expect(tip.classList.contains("datepicker-help-tooltip-visible")).toBe(false);
+        picker.destroy();
+    });
+
+    test("a mouse hover still shows the help, and leaving hides it", () =>
+    {
+        const picker = createDatePicker("test-date-container", defaultOpts());
+        const icon = container.querySelector<HTMLElement>(".datepicker-help-icon")!;
+        const tip = container.querySelector<HTMLElement>(".datepicker-help-tooltip")!;
+
+        icon.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+        expect(tip.classList.contains("datepicker-help-tooltip-visible")).toBe(true);
+        icon.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+        expect(tip.classList.contains("datepicker-help-tooltip-visible")).toBe(false);
+        picker.destroy();
+    });
+});

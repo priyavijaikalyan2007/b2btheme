@@ -1257,12 +1257,16 @@ export class TimePicker implements TimePickerHandle
             e.stopPropagation();
             this.toggleHelpTooltip();
         });
-        helpBtn.addEventListener("pointerenter", () =>
+        // A tap is not a hover (TOUCH_EXPERIENCE.md section 9, item 6). A tap sends pointerleave before its click,
+        // so hiding the help there made the click show it again, and a second tap could not hide it (#253).
+        helpBtn.addEventListener("pointerenter", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.showHelpTooltip();
         });
-        helpBtn.addEventListener("pointerleave", () =>
+        helpBtn.addEventListener("pointerleave", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.hideHelpTooltip();
         });
     }

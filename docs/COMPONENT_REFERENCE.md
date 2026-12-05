@@ -4681,6 +4681,11 @@ A calendar date picker with day, month, and year navigation views.
 | `setMaxDate(date)` | `void` | Set maximum date |
 | `destroy()` | `void` | Remove from DOM |
 
+## Pointer and touch
+
+- **Help.** A tap on the help button shows the format help, and a second tap hides it. A mouse hover shows it too (`TOUCH_EXPERIENCE.md` section 9, item 6, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle, the help button, the arrows, each day and the Today button are 44 px, and the input, each month and each year 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Interactions
 
 | Key | Day View |
@@ -6749,6 +6754,12 @@ interface ExplorerPickerSelection
 - **Accessibility** with ARIA roles, live region announcements
 - **Dark mode** with lightness-clamped ontology colours
 - **Reduced motion** support
+
+## Pointer and touch
+
+- **Choosing.** A tap selects an item, and **Confirm** chooses it. A double-click or double tap does both at once, as a shortcut (`TOUCH_EXPERIENCE.md` rule 4). A tap on a folder's arrow opens it.
+- **Targets.** Under a coarse pointer the arrows, the clear button, Cancel and Confirm are 44 px, and the search, each row, each result, each breadcrumb and Load more 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The body keeps its scroll at the end.
 
 ## Keyboard Shortcuts
 
@@ -14325,6 +14336,11 @@ interface PersonData {
 | `focus()` | `void` | Focus the input |
 | `destroy()` | `void` | Cleanup |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each chip's remove button and the clear button are 44 px, and the input area and each person 44 px high, in every size (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard Navigation
 
 | Key | Dropdown Closed | Dropdown Open |
@@ -20578,6 +20594,11 @@ Combined freeform and controlled-vocabulary tag input with autocomplete, colored
 - **`hash`**: All chips get a deterministic colour based on a DJB2 hash of the tag value, mapped to a 12-colour palette.
 - **`none`**: All chips use neutral grey styling with no colour accent.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each tag's remove button is 44 px, and the field, each suggestion and the create row 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The suggestion list keeps its scroll at the end.
+
 ## Keyboard Interaction
 
 | Key | Action |
@@ -21372,6 +21393,12 @@ interface TimeValue {
 | `open()` / `close()` | `void` | Toggle dropdown |
 | `enable()` / `disable()` | `void` | Toggle state |
 | `destroy()` | `void` | Remove from DOM |
+
+## Pointer and touch
+
+- **Help.** A tap on the help button shows the format help, and a second tap hides it. A mouse hover shows it too (`TOUCH_EXPERIENCE.md` section 9, item 6, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle, the help button, the spinner arrows and values, the AM/PM switch, the Now button and the time zone toggle are 44 px, and the fields and each zone 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The zone list keeps its scroll at the end.
 
 ## Dependencies
 
@@ -22186,6 +22213,10 @@ Each tool renders a distinct 24x36px SVG icon:
 | Pencil | Hexagonal body, eraser at top, sharpened point at bottom |
 | Highlighter | Wide flat tip, thick body with grip section |
 | Brush | Round bristles at bottom, thin wooden handle with ferrule |
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each swatch is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 

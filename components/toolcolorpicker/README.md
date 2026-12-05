@@ -107,6 +107,10 @@ Each tool renders a distinct 24x36px SVG icon:
 | Highlighter | Wide flat tip, thick body with grip section |
 | Brush | Round bristles at bottom, thin wooden handle with ferrule |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each swatch is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |

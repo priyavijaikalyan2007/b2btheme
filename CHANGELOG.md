@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **On a phone a second tap hides DatePicker's and TimePicker's help** (#253). A tap sends `pointerleave` before its click, and the help buttons hid the help there, so the click always showed it again.
 - **A click on MultiselectCombo's chevron opens its list** (#250). The chevron opened the list on `mousedown`, and its click, bubbling to the input area, closed it again. Only a click elsewhere on the field opened it.
 - **HelpTooltip's second tap on a phone opens the drawer** (#245). A tap sends `pointerleave` before its click, and that hid the text the first tap had shown, so the second tap showed it again and a phone never reached the full help. A tap anywhere but the icon now hides the text.
 - **A Ribbon menu's submenu opens on a tap** (#241). It opened only on hover or `ArrowRight`, so a finger reached it only through the browser's emulated mouse events. A click or a tap opens it at once. Ribbon's menu-bar triggers and NavRail's collapsed flyout now hover from pointer events.
@@ -124,6 +125,10 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
   The build refuses a bump that skips this, and refuses a served file that changes bytes under the same URL. See `CDN_CONTRACT.md` "Bumping a version". DOMPurify 3.4.16, a2ui-runtime 0.14.0 and marked 18.0.12 were removed before this existed, and are listed as retired.
 
 ### Changed
+- **Pickers part 3 on a touch screen** (#181, part 3 of 3 of the pickers): DatePicker, TimePicker, ToolColorPicker, PeoplePicker, ExplorerPicker and Tagger.
+  - Under a coarse pointer each button, field, chip remove, row and swatch is 44 px.
+  - Hover colors show only on a device with hover.
+  - The option lists, the dropdowns and ExplorerPicker's body keep their scroll at the end.
 - **15 pickers close their popup on a tap outside on iOS** (#181, part 2 of 3 of the pickers). CronPicker, PeriodPicker, SprintPicker, LayoutPicker, SymbolPicker, OrientationPicker, SizesPicker, MarginsPicker, ColumnsPicker, SpacingPicker, the four line pickers and FontDropdown closed their popup on a `mousedown` on the page. iOS sends no `mousedown` for a tap outside, so the popup stayed open. They now listen for `pointerdown`. LayoutPicker's extra `touchstart` listener went.
 - **SymbolPicker draws 44 px cells under a coarse pointer** (#181). The grid draws as many columns as fit the width its usual columns take, eight by default, and the arrow keys move by the columns drawn. A fine pointer keeps `columns` and `cellSize` as they are.
 - **Pickers part 2 on a touch screen** (#181): the 15 above.

@@ -766,3 +766,46 @@ describe("typed input", () =>
         picker.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A SECOND TAP HIDES THE HELP (#181)
+// ============================================================================
+
+describe("TimePicker help on a touch screen", () =>
+{
+    // A tap sends pointerenter, pointerdown, pointerup and pointerleave, then click. The hover handlers showed and
+    // hid the help before the click, so the click always showed it again and a second tap could not hide it.
+    test("the first tap shows the help, and the second hides it", () =>
+    {
+        const picker = createTimePicker("test-time-container", defaultOpts());
+        const icon = container.querySelector<HTMLElement>(".timepicker-help-icon")!;
+        const tip = container.querySelector<HTMLElement>(".timepicker-help-tooltip")!;
+        const tap = (): void =>
+        {
+            for (const type of ["pointerenter", "pointerdown", "pointerup", "pointerleave"])
+            {
+                icon.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch" }));
+            }
+            icon.click();
+        };
+
+        tap();
+        expect(tip.classList.contains("timepicker-help-tooltip-visible")).toBe(true);
+        tap();
+        expect(tip.classList.contains("timepicker-help-tooltip-visible")).toBe(false);
+        picker.destroy();
+    });
+
+    test("a mouse hover still shows the help, and leaving hides it", () =>
+    {
+        const picker = createTimePicker("test-time-container", defaultOpts());
+        const icon = container.querySelector<HTMLElement>(".timepicker-help-icon")!;
+        const tip = container.querySelector<HTMLElement>(".timepicker-help-tooltip")!;
+
+        icon.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
+        expect(tip.classList.contains("timepicker-help-tooltip-visible")).toBe(true);
+        icon.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse" }));
+        expect(tip.classList.contains("timepicker-help-tooltip-visible")).toBe(false);
+        picker.destroy();
+    });
+});

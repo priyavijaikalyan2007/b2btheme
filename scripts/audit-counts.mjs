@@ -779,7 +779,8 @@ export const BASELINES = {
     // without touch-action 18 -> 16 (ColorPicker, GradientPicker). Part 2
     // lowered two: hover rules 247 -> 200, and mousedown-only components
     // 17 -> 2 (the 15 popups that closed on a mousedown on the document).
-    touchHoverRules: 200,
+    // Part 3 lowered hover rules 200 -> 166.
+    touchHoverRules: 166,
     touchMousedownOnly: 2,
     touchDragNoCancel: 12,
     touchContextmenuOnly: 6,
