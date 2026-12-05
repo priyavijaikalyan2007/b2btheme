@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **On a phone a second tap hides DatePicker's and TimePicker's help** (#253). A tap sends `pointerleave` before its click, and the help buttons hid the help there, so the click always showed it again.
 - **A click on MultiselectCombo's chevron opens its list** (#250). The chevron opened the list on `mousedown`, and its click, bubbling to the input area, closed it again. Only a click elsewhere on the field opened it.
 - **HelpTooltip's second tap on a phone opens the drawer** (#245). A tap sends `pointerleave` before its click, and that hid the text the first tap had shown, so the second tap showed it again and a phone never reached the full help. A tap anywhere but the icon now hides the text.
 - **A Ribbon menu's submenu opens on a tap** (#241). It opened only on hover or `ArrowRight`, so a finger reached it only through the browser's emulated mouse events. A click or a tap opens it at once. Ribbon's menu-bar triggers and NavRail's collapsed flyout now hover from pointer events.
@@ -124,6 +125,10 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
   The build refuses a bump that skips this, and refuses a served file that changes bytes under the same URL. See `CDN_CONTRACT.md` "Bumping a version". DOMPurify 3.4.16, a2ui-runtime 0.14.0 and marked 18.0.12 were removed before this existed, and are listed as retired.
 
 ### Changed
+- **Pickers part 3 on a touch screen** (#181, part 3 of 3 of the pickers): DatePicker, TimePicker, ToolColorPicker, PeoplePicker, ExplorerPicker and Tagger.
+  - Under a coarse pointer each button, field, chip remove, row and swatch is 44 px.
+  - Hover colors show only on a device with hover.
+  - The option lists, the dropdowns and ExplorerPicker's body keep their scroll at the end.
 - **GradientPicker: a Remove button for the selected stop, and a secondary click no longer removes it** (#181). A right-click on a stop removed it, and a finger had no way to remove a stop without a keyboard (`TOUCH_EXPERIENCE.md` rules 3 and 4). The stop editor's **Remove** button is disabled at `minStops`. `Delete` and `Backspace` still work.
 - **Pickers choose on the click, on the up event** (#181). EditableComboBox and TimezonePicker chose an option on `mousedown`, so a press that slid off an option still chose it. They, DurationPicker's toggle and MultiselectCombo's chevron now keep focus in the input by canceling `pointerdown`, and act on the click.
 - **A canceled drag puts the value back** (#181) in Slider, AnglePicker, ColorPicker and GradientPicker. The browser cancels a drag when it takes the gesture for a scroll or a call arrives. Slider and AnglePicker tell `onChange`. ColorPicker tells `onInput` only, and GradientPicker neither, since nothing was committed.
