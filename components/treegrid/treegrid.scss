@@ -110,9 +110,11 @@ $tg-z-context-menu: 1050;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 }
 
-.treegrid-row:hover {
-    background-color: var(--theme-hover-bg);
-    box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+@media (hover: hover) {
+    .treegrid-row:hover {
+        background-color: var(--theme-hover-bg);
+        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 }
 
 // ============================================================================
@@ -180,8 +182,10 @@ $tg-z-context-menu: 1050;
     font-size: $font-size-xs;
     outline: none;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
     }
 }
 
@@ -220,8 +224,10 @@ $tg-z-context-menu: 1050;
 .treegrid-row-selected {
     background-color: var(--theme-selected-bg);
 
-    &:hover {
-        background-color: rgba(var(--theme-primary-rgb), 0.15);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba(var(--theme-primary-rgb), 0.15);
+        }
     }
 }
 
@@ -268,9 +274,11 @@ $tg-z-context-menu: 1050;
         background-color: var(--theme-border-color);
     }
 
-    &:hover::after {
-        width: 2px;
-        background-color: var(--theme-primary);
+    @media (hover: hover) {
+        &:hover::after {
+            width: 2px;
+            background-color: var(--theme-primary);
+        }
     }
 }
 
@@ -403,20 +411,66 @@ select.treegrid-editor {
     outline: none;
     gap: $sp-8;
 
-    &:hover,
     &:focus {
         background-color: var(--theme-hover-bg);
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &[disabled] {
         color: var(--theme-text-muted);
         cursor: not-allowed;
 
-        &:hover,
         &:focus {
             background-color: transparent;
             border-radius: $border-radius-sm;
         }
+
+        @media (hover: hover) {
+            &:hover {
+                background-color: transparent;
+                border-radius: $border-radius-sm;
+            }
+        }
+    }
+}
+
+// The More button at the end of a row opens its context menu (TOUCH_EXPERIENCE.md section 8). It sticks to the right
+// edge of the body, so a wide grid that scrolls sideways keeps it in reach. A mouse sees it on the row's hover,
+// focus or selection, and a coarse pointer always.
+.treegrid-row-more {
+    position: sticky;
+    right: 0;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    padding: 0 $sp-8;
+    border: none;
+    background-color: inherit;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    visibility: hidden;
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-primary);
+        outline-offset: -2px;
+    }
+}
+
+.treegrid-row:focus-within .treegrid-row-more,
+.treegrid-row-selected .treegrid-row-more {
+    visibility: visible;
+}
+
+@media (hover: hover) {
+    .treegrid-row:hover .treegrid-row-more {
+        visibility: visible;
     }
 }
 
@@ -508,11 +562,18 @@ select.treegrid-editor {
     font-size: $font-size-sm;
     outline: none;
 
-    &:hover,
     &:focus {
         color: var(--theme-text-primary);
         background-color: var(--theme-active-bg);
         border-radius: $border-radius;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+            background-color: var(--theme-active-bg);
+            border-radius: $border-radius;
+        }
     }
 }
 
@@ -537,9 +598,11 @@ select.treegrid-editor {
     white-space: nowrap;
     color: var(--theme-text-primary);
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+        }
     }
 
     input[type="checkbox"] {
@@ -570,8 +633,41 @@ select.treegrid-editor {
         min-height: 44px;
     }
 
+
     .treegrid-resize-handle
     {
         width: 16px;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+// The same query the code reads when it sizes virtual rows (rowHeightPx), so the two agree.
+@media (any-pointer: coarse)
+{
+    .treegrid-row,
+    .treegrid-cell
+    {
+        height: 44px;
+    }
+
+    .treegrid-row-more
+    {
+        visibility: visible;
+        min-width: 44px;
+    }
+
+    .treegrid-context-item,
+    .treegrid-column-picker-item
+    {
+        min-height: 44px;
+    }
+
+    .treegrid-column-picker-btn
+    {
+        min-width: 44px;
+        min-height: 44px;
     }
 }

@@ -303,6 +303,24 @@ The owner made these decisions on 4 December 2026.
   3. The other six: DatePicker, TimePicker, ToolColorPicker, PeoplePicker, ExplorerPicker and Tagger.
 - **GradientPicker gets a Remove button.** The stop editor shows it beside the swatch and the position, disabled at `minStops`. A secondary click on a stop no longer removes it, so the browser's own menu shows. `Delete` and `Backspace` still remove the selected stop.
 
+### Decisions for the grids, trees and lists family
+
+The owner made these decisions on 4 December 2026.
+
+- **Three pull requests.** Each says "Part N of 3 of #181".
+  1. Context menus: FileExplorer, TreeGrid, TreeView and VisualTableEditor.
+  2. Moving: DataGrid, FileExplorer, TreeGrid, TreeView, ActionItems and VisualTableEditor.
+  3. Selection and the rest: the checkbox column for DataGrid and TreeGrid, PermissionMatrix, AuditLogViewer, LogConsole and RelationshipManager.
+- **A More button and keys open the context menu.**
+  - Each row gets a More button. It is always shown under a coarse pointer, and shown on hover, focus or selection with a mouse.
+  - `Shift` + `F10` and the Menu key open the menu too.
+  - A long press is an opt-in option. It needs `gesturerecognizer.js`, and the component throws at creation without it, as TabbedPanel's `tabMenu` does.
+- **Items move without a drag, and by a touch drag.**
+  - A "Move to" command in the context menu lists the places the item may go, and calls the callback a drop calls.
+  - Keys move rows and DataGrid's columns.
+  - The drags also move to Pointer Events, so a long press lifts a row on touch.
+- **An optional undo callback.** When a host passes one, the component shows a Toast with Undo after a move, and calls it on a tap.
+
 ---
 
 ## 7. Ratchets (step 4)
