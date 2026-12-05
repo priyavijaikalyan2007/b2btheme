@@ -246,6 +246,21 @@ export interface ActionItemTag
 }
 
 /** A single action item with full metadata. */
+/** One move, by a drag or Ctrl+Shift+Up and Down: what undoMove receives. */
+export interface ActionItemMove
+{
+    /** The item that moved. */
+    itemId: string;
+    /** Its order before the move. */
+    fromOrder: number;
+    /** Its order after the move. */
+    toOrder: number;
+    /** Its status before the move. A drop into another section changes it. */
+    fromStatus: ActionItemStatus;
+    /** Its status after the move. */
+    toStatus: ActionItemStatus;
+}
+
 export interface ActionItem
 {
     /** Unique immutable identifier. */
@@ -475,6 +490,13 @@ export interface ActionItemsOptions
         newOrder: number,
         newParentId?: string
     ) => void;
+
+    /**
+     * Undoes a move. When set, the list shows a Toast with Undo after each move by a drag or Ctrl+Shift+Up and Down,
+     * and calls this on a tap. Resolve true when the host undid its save; the list then puts the item's order and
+     * status back. It needs toast.js, and the list throws at creation without it (TOUCH_EXPERIENCE.md section 6.4).
+     */
+    undoMove?: (move: ActionItemMove) => Promise<boolean>;
 
     /** Fired on bulk status change. */
     onBulkStatusChange?: (
@@ -1823,6 +1845,12 @@ export class ActionItems implements ActionItemsHandle
      */
     constructor(opts: ActionItemsOptions)
     {
+        if (opts.undoMove && typeof window.showToast !== "function")
+        {
+            throw new Error(`${LOG_PREFIX} undoMove needs Toast to offer Undo. Load `
+                + "components/toast/toast.js before actionitems.js, or leave undoMove off.");
+        }
+
         this.options = {
             mode: "full",
             groupByStatus: true,
@@ -4309,6 +4337,9 @@ export class ActionItems implements ActionItemsHandle
             return;
         }
 
+        const fromOrder = draggedItem.order;
+        const fromStatus = draggedItem.status;
+
         if (target.sectionStatus && target.sectionStatus !== draggedItem.status)
         {
             const oldStatus = draggedItem.status;
@@ -4324,8 +4355,45 @@ export class ActionItems implements ActionItemsHandle
         draggedItem.updatedAt = nowISO();
 
         this.fireItemReorder(draggedItem.id, newOrder, draggedItem.parentId);
+        this.offerUndo({ itemId: draggedItem.id, fromOrder, toOrder: newOrder, fromStatus,
+            toStatus: draggedItem.status });
 
         logInfo("Reordered item:", draggedItem.id, "to order:", newOrder);
+    }
+
+    /**
+     * Shows a Toast with Undo for a move, when the host passed undoMove. When the host resolves true, the item's
+     * order and status go back and the list draws again.
+     */
+    private offerUndo(move: ActionItemMove): void
+    {
+        const undo = this.options.undoMove;
+        if (!undo)
+        {
+            return;
+        }
+        const item = this.findItem(move.itemId);
+        window.showToast!({
+            message: item ? `Moved \u201c${item.content}\u201d` : "Moved an item",
+            actionLabel: "Undo",
+            onAction: () =>
+            {
+                undo(move).then((ok) =>
+                {
+                    const back = this.findItem(move.itemId);
+                    if (!ok || !back)
+                    {
+                        logInfo("The host did not undo the move");
+                        return;
+                    }
+                    back.order = move.fromOrder;
+                    back.status = move.fromStatus;
+                    back.updatedAt = nowISO();
+                    this.render();
+                    logInfo("Move undone:", move.itemId);
+                }, (err: unknown) => logError("undoMove failed", err));
+            },
+        });
     }
 
     /**
@@ -4783,14 +4851,17 @@ export class ActionItems implements ActionItemsHandle
             return;
         }
 
+        // Before the sibling above, or after the one below, by the order a drop computes. Swapping the two orders
+        // changed the sibling too and reported only the item, so a host that saved it got a tie (#260).
         const target = siblings[targetIdx];
-        const tempOrder = item.order;
+        const fromOrder = item.order;
 
-        item.order = target.order;
-        target.order = tempOrder;
+        item.order = this.calculateDropOrder(target, direction < 0);
         item.updatedAt = nowISO();
 
         this.fireItemReorder(item.id, item.order, item.parentId);
+        this.offerUndo({ itemId: item.id, fromOrder, toOrder: item.order, fromStatus: item.status,
+            toStatus: item.status });
         this.render();
     }
 
