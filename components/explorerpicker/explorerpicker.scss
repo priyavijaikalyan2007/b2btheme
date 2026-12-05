@@ -85,9 +85,12 @@
     justify-content: center;
     flex-shrink: 0;
 
-    &:hover
+    @media (hover: hover)
     {
-        color: var(--theme-text-primary);
+        &:hover
+        {
+            color: var(--theme-text-primary);
+        }
     }
 }
 
@@ -99,6 +102,8 @@
 {
     flex: 1;
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     overflow-x: hidden;
     min-height: 0;
 }
@@ -129,9 +134,12 @@
     user-select: none;
     @include chrome-transition(background-color, color);
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -153,9 +161,12 @@
     cursor: pointer;
     @include hover-glow();
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -218,9 +229,12 @@
     min-height: 32px;
     @include hover-glow();
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -228,9 +242,12 @@
 {
     background-color: var(--theme-selected-bg);
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-selected-bg);
+        &:hover
+        {
+            background-color: var(--theme-selected-bg);
+        }
     }
 }
 
@@ -277,9 +294,12 @@
     height: 20px;
     flex-shrink: 0;
 
-    &:hover
+    @media (hover: hover)
     {
-        color: var(--theme-text-primary);
+        &:hover
+        {
+            color: var(--theme-text-primary);
+        }
     }
 }
 
@@ -376,9 +396,12 @@
     cursor: pointer;
     @include hover-glow();
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -414,9 +437,12 @@
     cursor: pointer;
     font-size: $font-size-sm;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -442,10 +468,13 @@
     cursor: pointer;
     color: var(--theme-text-secondary);
 
-    &:hover
+    @media (hover: hover)
     {
-        color: var(--theme-primary);
-        text-decoration: underline;
+        &:hover
+        {
+            color: var(--theme-primary);
+            text-decoration: underline;
+        }
     }
 
     &:last-child
@@ -455,10 +484,13 @@
         cursor: default;
         text-decoration: none;
 
-        &:hover
+        @media (hover: hover)
         {
-            color: var(--theme-text-primary);
-            text-decoration: none;
+            &:hover
+            {
+                color: var(--theme-text-primary);
+                text-decoration: none;
+            }
         }
     }
 }
@@ -565,9 +597,12 @@
     font-size: inherit;
     text-decoration: underline;
 
-    &:hover
+    @media (hover: hover)
     {
-        color: var(--theme-primary-hover);
+        &:hover
+        {
+            color: var(--theme-primary-hover);
+        }
     }
 }
 
@@ -626,5 +661,29 @@
     .explorerpicker-checkbox
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .explorerpicker-search-clear,
+    .explorerpicker-toggle,
+    .explorerpicker-btn-cancel,
+    .explorerpicker-btn-confirm {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .explorerpicker-search-input,
+    .explorerpicker-section-header,
+    .explorerpicker-quick-item,
+    .explorerpicker-node-row,
+    .explorerpicker-result-item,
+    .explorerpicker-load-more,
+    .explorerpicker-crumb {
+        min-height: 44px;
     }
 }

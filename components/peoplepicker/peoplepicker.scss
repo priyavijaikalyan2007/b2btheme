@@ -93,10 +93,13 @@
     transition: color 0.15s ease, box-shadow 150ms ease;
 }
 
-.peoplepicker-chip-remove:hover
+@media (hover: hover)
 {
-    color: var(--theme-text-primary);
-    box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    .peoplepicker-chip-remove:hover
+    {
+        color: var(--theme-text-primary);
+        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 }
 
 .peoplepicker-chip-remove:focus-visible
@@ -198,9 +201,12 @@
     transition: color 0.15s ease;
 }
 
-.peoplepicker-single-clear:hover
+@media (hover: hover)
 {
-    color: var(--theme-text-primary);
+    .peoplepicker-single-clear:hover
+    {
+        color: var(--theme-text-primary);
+    }
 }
 
 .peoplepicker-single-clear:focus-visible
@@ -219,6 +225,8 @@
     z-index: 2050;
     max-height: 300px;
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     background-color: var(--theme-surface-bg);
     border: 1px solid var(--theme-border-color);
     border-radius: $border-radius-lg;
@@ -259,10 +267,13 @@
     transition: background-color 0.1s ease, box-shadow 150ms ease;
 }
 
-.peoplepicker-row:hover
+@media (hover: hover)
 {
-    background-color: var(--theme-hover-bg);
-    box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    .peoplepicker-row:hover
+    {
+        background-color: var(--theme-hover-bg);
+        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 }
 
 .peoplepicker-row-highlighted
@@ -413,5 +424,23 @@
     .peoplepicker-spinner
     {
         animation: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .peoplepicker-chip-remove,
+    .peoplepicker-single-clear {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    // Two classes outrank the size variants' own heights.
+    .peoplepicker .peoplepicker-input-area,
+    .peoplepicker .peoplepicker-row {
+        min-height: 44px;
     }
 }
