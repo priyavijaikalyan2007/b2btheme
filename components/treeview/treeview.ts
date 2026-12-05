@@ -231,6 +231,13 @@ export interface TreeViewOptions
     /** Enable right-click context menu. Default: false. */
     enableContextMenu?: boolean;
 
+    /**
+     * A touch long press on a node opens its context menu, as a secondary click does (TOUCH_EXPERIENCE.md rule 3).
+     * It needs gesturerecognizer.js, and the tree throws at creation without it. Without it, each node's More
+     * button, Shift+F10 and the Menu key still open the menu. Default: false.
+     */
+    longPressMenu?: boolean;
+
     /** Per-level indent in pixels. Default: 20. */
     indentPx?: number;
 
@@ -306,7 +313,8 @@ export interface TreeViewOptions
 
     // -- Virtual scrolling options
 
-    /** Row height in pixels for virtual scrolling. Default: 28. */
+    /** Row height in pixels for virtual scrolling. Default: 28, or 44 under a coarse pointer, as the stylesheet
+     *  draws rows there. */
     rowHeight?: number;
 
     /** Enable virtual scrolling explicitly.
@@ -394,6 +402,9 @@ const Z_INDEX_CONTEXT_MENU = 1050;
 /** Default row height for virtual scrolling in pixels. */
 const DEFAULT_ROW_HEIGHT = 28;
 
+/** The row height a finger needs (TOUCH_EXPERIENCE.md section 7). */
+const COARSE_ROW_HEIGHT = 44;
+
 /** Default buffer rows above/below viewport for virtual scrolling. */
 const DEFAULT_SCROLL_BUFFER = 50;
 
@@ -421,6 +432,7 @@ const DEFAULT_KEY_BINDINGS: Record<string, string> = {
     "delete": "Delete",
     "home": "Home",
     "end": "End",
+    "openMenu": "Shift+F10",
 };
 
 /**
@@ -502,6 +514,21 @@ function createElement(
 /**
  * Sets an attribute on an HTML element.
  */
+/**
+ * The long-press menu takes its long press from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). A tree
+ * that asks for it without the script fails here, at creation, and not at the first long press.
+ *
+ * @throws When gesturerecognizer.js is not loaded.
+ */
+function requireGestureRecognizer(): void
+{
+    if (typeof window.createGestureRecognizer !== "function")
+    {
+        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before treeview.js, or leave longPressMenu off.");
+    }
+}
+
 function setAttr(el: HTMLElement, name: string, value: string): void
 {
     el.setAttribute(name, value);
@@ -864,10 +891,24 @@ export class TreeView implements TreeViewHandle
     private readonly boundOnDocumentKeydown: (e: KeyboardEvent) => void;
     private readonly boundOnContextMenu: (e: MouseEvent) => void;
 
+    /** A key opened the open menu, so the contextmenu event the browser may send after the key is not a second one. */
+    private contextMenuFromKey = false;
+
+    /** The pointer that pressed the tree last, so a touch contextmenu event can yield to the long press. */
+    private lastPointerType = "";
+
+    /** The long press on a node, when longPressMenu is on. */
+    private nodeGestures: { destroy(): void } | null = null;
+
     constructor(options: TreeViewOptions)
     {
         instanceCounter += 1;
         this.instanceId = `treeview-${instanceCounter}`;
+
+        if (options.longPressMenu)
+        {
+            requireGestureRecognizer();
+        }
 
         this.options = { ...options };
         this.roots = [...options.roots];
@@ -1146,12 +1187,7 @@ export class TreeView implements TreeViewHandle
             "keydown", this.boundOnDocumentKeydown, true
         );
 
-        if (this.options.enableContextMenu)
-        {
-            this.rootEl.addEventListener(
-                "contextmenu", this.boundOnContextMenu
-            );
-        }
+        this.attachMenuListeners();
 
         logInfo("Rendered", this.instanceId);
     }
@@ -1288,6 +1324,8 @@ export class TreeView implements TreeViewHandle
 
         this.destroyed = true;
         this.dismissContextMenu();
+        this.nodeGestures?.destroy();
+        this.nodeGestures = null;
 
         document.removeEventListener(
             "click", this.boundOnDocumentClick, true
@@ -1353,12 +1391,7 @@ export class TreeView implements TreeViewHandle
         this.containerEl.appendChild(this.rootEl);
 
         // Re-attach context menu listener
-        if (this.options.enableContextMenu && this.rootEl)
-        {
-            this.rootEl.addEventListener(
-                "contextmenu", this.boundOnContextMenu
-            );
-        }
+        this.attachMenuListeners();
 
         // Restore scroll
         if (this.listContainerEl)
@@ -1819,7 +1852,7 @@ export class TreeView implements TreeViewHandle
      */
     private buildVirtualViewport(visibleCount: number): HTMLElement
     {
-        const rowHeight = this.options.rowHeight || DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
         const viewport = createElement("div", [
             "treeview-virtual-viewport"
         ]);
@@ -1881,7 +1914,7 @@ export class TreeView implements TreeViewHandle
         }
 
         const visible = this.getVisibleNodes();
-        const rowHeight = this.options.rowHeight || DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
         const buffer = this.options.scrollBuffer || DEFAULT_SCROLL_BUFFER;
 
         // Update total height in case visible count changed
@@ -1913,7 +1946,7 @@ export class TreeView implements TreeViewHandle
 
         const vs = this.virtualState;
         const visible = this.getVisibleNodes();
-        const rowHeight = this.options.rowHeight || DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
 
         // Collect rows leaving the window → return to pool
         this.recycleOutOfRangeRows(newStart, newEnd);
@@ -1987,7 +2020,7 @@ export class TreeView implements TreeViewHandle
 
         const vs = this.virtualState;
         const visible = this.getVisibleNodes();
-        const rowHeight = this.options.rowHeight || DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
 
         for (let i = newStart; i < newEnd; i++)
         {
@@ -2464,7 +2497,7 @@ export class TreeView implements TreeViewHandle
             return;
         }
 
-        const rowHeight = this.options.rowHeight || DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
         const viewH = this.listContainerEl.clientHeight;
 
         this.listContainerEl.scrollTop =
@@ -2632,10 +2665,113 @@ export class TreeView implements TreeViewHandle
             row.appendChild(this.buildNodeStarEl(node));
         }
 
+        if (this.hasNodeMenu(node))
+        {
+            row.appendChild(this.buildNodeMoreButton(node));
+        }
+
         this.attachRowListeners(row, node);
         this.nodeRowMap.set(node.id, row);
 
         return row;
+    }
+
+    /** Whether a node has a context menu to open. */
+    private hasNodeMenu(node: TreeNode): boolean
+    {
+        return !!this.options.enableContextMenu && !node.disabled
+            && (this.typeMap.get(node.kind)?.contextMenuItems?.length ?? 0) > 0;
+    }
+
+    /**
+     * The More button at the end of a row opens the node's context menu, so a finger and a mouse reach the commands
+     * without a secondary click (TOUCH_EXPERIENCE.md section 8). It is out of the tab order: a key opens the menu for
+     * the focused node.
+     */
+    private buildNodeMoreButton(node: TreeNode): HTMLElement
+    {
+        const btn = createElement("button", ["treeview-node-more"]);
+        setAttr(btn, "type", "button");
+        setAttr(btn, "tabindex", "-1");
+        setAttr(btn, "aria-label", "More actions");
+        setAttr(btn, "aria-haspopup", "menu");
+        btn.appendChild(createElement("i", ["bi", "bi-three-dots"]));
+        btn.addEventListener("click", (e) =>
+        {
+            e.stopPropagation();
+            const r = btn.getBoundingClientRect();
+            this.openNodeMenu(node, r.left, r.bottom, false);
+        });
+        return btn;
+    }
+
+    /**
+     * The row height for virtual scrolling: the rowHeight option, or 44 px under a coarse pointer, as the stylesheet
+     * draws rows there (TOUCH_EXPERIENCE.md section 7), or 28 px.
+     */
+    private rowHeightPx(): number
+    {
+        if (this.options.rowHeight)
+        {
+            return this.options.rowHeight;
+        }
+        const coarse = typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: coarse)").matches;
+        return coarse ? COARSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT;
+    }
+
+    /**
+     * Attaches the context menu's listeners to the root, which a re-render replaces: the secondary click, and the long
+     * press when longPressMenu is on.
+     */
+    private attachMenuListeners(): void
+    {
+        if (!this.options.enableContextMenu || !this.rootEl)
+        {
+            return;
+        }
+        const root = this.rootEl;
+        root.addEventListener("contextmenu", this.boundOnContextMenu);
+        root.addEventListener("pointerdown", (e) =>
+        {
+            this.lastPointerType = e.pointerType;
+        });
+        this.nodeGestures?.destroy();
+        this.nodeGestures = null;
+        if (this.options.longPressMenu)
+        {
+            this.nodeGestures = window.createGestureRecognizer!(root, {
+                accept: (e: PointerEvent) => e.pointerType === "touch" && this.menuNodeAt(e.target) !== null,
+                onLongPress: (g) =>
+                {
+                    const node = this.menuNodeAt(g.event.target);
+                    if (node)
+                    {
+                        this.openNodeMenu(node, g.x, g.y, false);
+                    }
+                },
+            });
+        }
+    }
+
+    /** The enabled node whose row holds an event target, or null. */
+    private menuNodeAt(target: EventTarget | null): TreeNode | null
+    {
+        const row = (target as Element | null)?.closest?.(".treeview-node-row");
+        const id = row?.getAttribute("data-node-id");
+        const node = id ? this.nodeMap.get(id) : undefined;
+        return node && !node.disabled ? node : null;
+    }
+
+    /**
+     * Selects and focuses a node, then opens its context menu at a point. Every way in comes here: a secondary click,
+     * the More button, a key and a long press.
+     */
+    private openNodeMenu(node: TreeNode, x: number, y: number, fromKey: boolean): void
+    {
+        this.singleSelect(node.id);
+        this.setFocus(node.id);
+        this.showContextMenu(node, x, y);
+        this.contextMenuFromKey = fromKey;
     }
 
     /**
@@ -3443,6 +3579,18 @@ export class TreeView implements TreeViewHandle
         e: KeyboardEvent, node: TreeNode
     ): void
     {
+        if (this.matchesKeyCombo(e, "openMenu") || e.key === "ContextMenu")
+        {
+            e.preventDefault();
+            const row = this.nodeRowMap.get(node.id);
+            if (row && this.hasNodeMenu(node))
+            {
+                const r = row.getBoundingClientRect();
+                this.openNodeMenu(node, r.left + 16, r.bottom, true);
+            }
+            return;
+        }
+
         if (this.dispatchNavKey(e, node))
         {
             return;
@@ -3898,11 +4046,16 @@ export class TreeView implements TreeViewHandle
             return;
         }
 
-        // Focus and select the node
-        this.singleSelect(nodeId);
-        this.setFocus(nodeId);
+        // A key opened the menu, and the browser sent its contextmenu event after the key. With longPressMenu on, a
+        // touch opens the menu by the long press, and the contextmenu event some browsers also send for it is
+        // ignored, so one menu opens (TOUCH_EXPERIENCE.md section 9, item 8).
+        const open = this.contextMenuEl && this.contextMenuEl.style.display !== "none";
+        if ((this.contextMenuFromKey && open) || (this.options.longPressMenu && this.lastPointerType === "touch"))
+        {
+            return;
+        }
 
-        this.showContextMenu(node, e.clientX, e.clientY);
+        this.openNodeMenu(node, e.clientX, e.clientY, false);
     }
 
     /**
@@ -4141,16 +4294,20 @@ export class TreeView implements TreeViewHandle
                 break;
 
             case "Escape":
+            {
                 e.preventDefault();
                 e.stopPropagation();
+                // Read the node before the dismiss clears it, or focus fell to the page (#255).
+                const nodeId = this.contextMenuNodeId;
                 this.dismissContextMenu();
 
                 // Restore focus to the node that triggered the menu
-                if (this.contextMenuNodeId)
+                if (nodeId)
                 {
-                    this.setFocus(this.contextMenuNodeId);
+                    this.setFocus(nodeId);
                 }
                 break;
+            }
         }
     }
 
@@ -4167,6 +4324,7 @@ export class TreeView implements TreeViewHandle
 
         this.contextMenuNodeId = null;
         this.contextMenuFocusedIndex = -1;
+        this.contextMenuFromKey = false;
     }
 
     /**

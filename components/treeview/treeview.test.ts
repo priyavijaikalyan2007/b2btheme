@@ -902,3 +902,105 @@ describe("ADR-128 default group actions", () =>
     });
 
 });
+
+// ============================================================================
+// TOUCH: THE CONTEXT MENU WITHOUT A SECONDARY CLICK (#181)
+// ============================================================================
+
+describe("TreeView context menu without a secondary click", () =>
+{
+    // TOUCH_EXPERIENCE.md rule 3 and section 8: a long press and a secondary click open the menu, and a visible More
+    // button opens the same menu. Section 9, item 8: one menu opens for a touch.
+    const menuOpts = (extra?: Partial<TreeViewOptions>): TreeViewOptions => defaultOpts({
+        enableContextMenu: true,
+        nodeTypes: {
+            folder: { kind: "folder", icon: "bi-folder", isParent: true },
+            leaf: { kind: "leaf", icon: "bi-file-earmark", contextMenuItems: [{ id: "open", label: "Open" }] },
+        },
+        ...extra,
+    });
+    const row = (id: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treeview-node-row[data-node-id="${id}"]`)!;
+    const menuOpen = (): boolean =>
+        container.querySelector<HTMLElement>(".treeview-context-menu")?.style.display === "block";
+
+    beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+    afterEach(() => { delete (Element.prototype as Partial<Element>).scrollIntoView; });
+
+    test("Escape gives focus back to the node that opened the menu", () =>
+    {
+        const tree = createTreeView(menuOpts());
+        row("file-4").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+        expect(menuOpen()).toBe(true);
+
+        pressKey(document.activeElement as HTMLElement, "Escape");
+        expect(menuOpen()).toBe(false);
+        expect(document.activeElement).toBe(row("file-4"));
+        tree.destroy();
+    });
+
+    test("a node with menu items has a More button, and one without has none", () =>
+    {
+        const tree = createTreeView(menuOpts());
+        expect(row("file-4").querySelector(".treeview-node-more")).not.toBeNull();
+        expect(row("folder-1").querySelector(".treeview-node-more")).toBeNull();
+        tree.destroy();
+    });
+
+    test("the More button opens the node's menu", () =>
+    {
+        const onContextMenuAction = vi.fn();
+        const tree = createTreeView(menuOpts({ onContextMenuAction }));
+        row("file-4").querySelector<HTMLElement>(".treeview-node-more")!.click();
+        expect(menuOpen()).toBe(true);
+        container.querySelector<HTMLElement>(".treeview-context-menu [role='menuitem']")!.click();
+        expect(onContextMenuAction).toHaveBeenCalledWith("open", expect.objectContaining({ id: "file-4" }));
+        tree.destroy();
+    });
+
+    test.each([{ key: "F10", shiftKey: true }, { key: "ContextMenu", shiftKey: false }])(
+        "$key opens the menu for the focused node, once", ({ key, shiftKey }) =>
+        {
+            const tree = createTreeView(menuOpts());
+            row("file-4").click();
+            pressKey(row("file-4"), key, { shiftKey });
+            expect(menuOpen()).toBe(true);
+
+            // The contextmenu event a browser sends after the key keeps the one menu, on the same node.
+            row("file-4").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+            expect(container.querySelectorAll(".treeview-context-menu [role='menuitem']")).toHaveLength(1);
+            tree.destroy();
+        });
+
+    test("longPressMenu without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+        try
+        {
+            expect(() => createTreeView(menuOpts({ longPressMenu: true }))).toThrow(/GestureRecognizer/);
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("with longPressMenu, a long press opens the menu, and the touch contextmenu event opens none", async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        vi.useFakeTimers();
+        const tree = createTreeView(menuOpts({ longPressMenu: true }));
+        const target = row("file-4");
+        target.setPointerCapture = vi.fn();
+
+        target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch",
+            clientX: 100, clientY: 100, isPrimary: true, button: 0 }));
+        target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+        expect(menuOpen()).toBe(false);
+        vi.advanceTimersByTime(600);
+        expect(menuOpen()).toBe(true);
+        tree.destroy();
+        vi.useRealTimers();
+    });
+});
