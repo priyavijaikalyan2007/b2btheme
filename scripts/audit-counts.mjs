@@ -779,11 +779,17 @@ export const BASELINES = {
     // without touch-action 18 -> 16 (ColorPicker, GradientPicker). Part 2
     // lowered two: hover rules 247 -> 200, and mousedown-only components
     // 17 -> 2 (the 15 popups that closed on a mousedown on the document).
-    // Part 3 lowered hover rules 200 -> 166.
-    touchHoverRules: 166,
+    // Part 3 lowered hover rules 200 -> 166. Part 1 of 3 of the grids lowered
+    // three: hover rules 166 -> 136, contextmenu without a long press 6 -> 2,
+    // and drags without pointercancel 12 -> 9. The last moved by this measure's
+    // rule that a GestureRecognizer user handles pointercancel: FileExplorer,
+    // TreeGrid and VisualTableEditor now take a long press from it.
+    // VisualTableEditor's resize drag still has no pointercancel, and part 2
+    // of the grids handles the drags of all three.
+    touchHoverRules: 136,
     touchMousedownOnly: 2,
-    touchDragNoCancel: 12,
-    touchContextmenuOnly: 6,
+    touchDragNoCancel: 9,
+    touchContextmenuOnly: 2,
     touchHtmlDrag: 6,
     touchDragNoTouchAction: 16,
     // #234. A shared mixin writes its :hover rule into every component that

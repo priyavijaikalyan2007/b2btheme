@@ -78,8 +78,10 @@
     font-size: $font-size-base;
     line-height: 1;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+        }
     }
 
     &:focus {
@@ -146,6 +148,8 @@
 .fileexplorer-tree-pane {
     flex-shrink: 0;
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     overflow-x: hidden;
     background-color: var(--theme-surface-bg);
     border-right: $border-width solid var(--theme-border-subtle);
@@ -167,9 +171,11 @@
     white-space: nowrap;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -223,8 +229,10 @@
     cursor: col-resize;
     position: relative;
 
-    &:hover {
-        background-color: var(--theme-border-color);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-border-color);
+        }
     }
 
     &:active {
@@ -267,9 +275,11 @@
     text-decoration: none;
     cursor: pointer;
 
-    &:hover {
-        color: var(--theme-primary-text);
-        text-decoration: underline;
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+            text-decoration: underline;
+        }
     }
 }
 
@@ -294,6 +304,8 @@
 .fileexplorer-listing {
     flex: 1;
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     overflow-x: hidden;
 
     &:focus {
@@ -342,6 +354,7 @@
 }
 
 .fileexplorer-grid-item {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -358,9 +371,11 @@
 
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus {
@@ -413,9 +428,11 @@
     user-select: none;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus {
@@ -461,8 +478,10 @@
     user-select: none;
     white-space: nowrap;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+        }
     }
 }
 
@@ -480,9 +499,11 @@
     border-bottom: $border-width solid var(--theme-hover-bg);
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus {
@@ -598,8 +619,10 @@
     text-decoration: none;
     cursor: pointer;
 
-    &:hover {
-        text-decoration: underline;
+    @media (hover: hover) {
+        &:hover {
+            text-decoration: underline;
+        }
     }
 }
 
@@ -632,8 +655,10 @@
     cursor: pointer;
     text-align: left;
 
-    &:hover:not(:disabled) {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:disabled {
@@ -796,5 +821,85 @@
     .fileexplorer-skeleton-bar,
     .fileexplorer-skeleton-card {
         animation: none;
+    }
+}
+
+// ============================================================================
+// MORE BUTTON
+// ============================================================================
+
+// The More button on an item opens its context menu (TOUCH_EXPERIENCE.md section 8). It ends a row, and sits in the
+// top corner of a grid card. A mouse sees it on the item's hover, focus or selection, and a coarse pointer always.
+.fileexplorer-item-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 0 $sp-6;
+    border: none;
+    background: none;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    visibility: hidden;
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-primary);
+        outline-offset: -2px;
+    }
+}
+
+.fileexplorer-grid-item .fileexplorer-item-more {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.fileexplorer-list-row:focus .fileexplorer-item-more,
+.fileexplorer-detail-row:focus .fileexplorer-item-more,
+.fileexplorer-grid-item:focus .fileexplorer-item-more,
+.fileexplorer-list-row-selected .fileexplorer-item-more,
+.fileexplorer-detail-row-selected .fileexplorer-item-more,
+.fileexplorer-grid-item-selected .fileexplorer-item-more {
+    visibility: visible;
+}
+
+@media (hover: hover) {
+    .fileexplorer-list-row:hover .fileexplorer-item-more,
+    .fileexplorer-detail-row:hover .fileexplorer-item-more,
+    .fileexplorer-grid-item:hover .fileexplorer-item-more {
+        visibility: visible;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .fileexplorer-item-more {
+        visibility: visible;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .fileexplorer-toolbar-btn,
+    .fileexplorer-tree-chevron,
+    .fileexplorer-breadcrumb-home {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .fileexplorer-list-row,
+    .fileexplorer-detail-row,
+    .fileexplorer-tree-item,
+    .fileexplorer-breadcrumb-item,
+    .fileexplorer-context-item,
+    .fileexplorer-sort-select {
+        min-height: 44px;
+    }
+
+    .fileexplorer-detail-row {
+        height: auto;
     }
 }

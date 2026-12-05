@@ -26650,7 +26650,7 @@
               ]
             },
             "rowHeight": {
-              "description": "Row height in pixels for virtual scrolling (sets each virtual row's height) and scrollToNode; normal\nrows keep the stylesheet height. Default 32.",
+              "description": "Row height in pixels for virtual scrolling (sets each virtual row's height) and scrollToNode; normal\nrows keep the stylesheet height. Default 32, or 44 under a coarse pointer, as the stylesheet draws rows.",
               "anyOf": [
                 {
                   "type": "number"
@@ -27098,7 +27098,7 @@
               ]
             },
             "rowHeight": {
-              "description": "Row height in pixels for virtual scrolling. Default: 28.",
+              "description": "Row height in pixels for virtual scrolling. Default: 28, or 44 under a coarse pointer, as the stylesheet\ndraws rows there.",
               "anyOf": [
                 {
                   "type": "number"

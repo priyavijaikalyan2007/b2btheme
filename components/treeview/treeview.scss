@@ -111,6 +111,11 @@ $tv-z-context-menu: 1050;
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
+    // A scrollable collection: the browser scrolls, and a long press waits for the finger to stay (section 9, the
+    // touch-action table).
+    touch-action: pan-x pan-y;
 }
 
 .treeview-list {
@@ -176,17 +181,20 @@ $tv-z-context-menu: 1050;
 // ============================================================================
 // 7. NODE STATES (hover / selected / focused / disabled / loading / dragging)
 // ============================================================================
-
-.treeview-node-row:hover {
-    background-color: var(--theme-hover-bg);
-    box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+@media (hover: hover) {
+    .treeview-node-row:hover {
+        background-color: var(--theme-hover-bg);
+        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 }
 
 .treeview-node-selected {
     background-color: var(--theme-selected-bg);
 
-    &:hover {
-        background-color: rgba(var(--theme-primary-rgb), 0.18);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba(var(--theme-primary-rgb), 0.18);
+        }
     }
 }
 
@@ -233,8 +241,10 @@ $tv-z-context-menu: 1050;
     font-size: $font-size-xs;
     outline: none;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
     }
 
     i {
@@ -320,12 +330,16 @@ $tv-z-context-menu: 1050;
     opacity: 0;
     transition: opacity 150ms ease;
 
-    &:hover {
-        color: var(--theme-warning-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-warning-text);
+        }
     }
 
-    .treeview-node-row:hover & {
-        opacity: 1;
+    @media (hover: hover) {
+        .treeview-node-row:hover & {
+            opacity: 1;
+        }
     }
 }
 
@@ -346,8 +360,10 @@ $tv-z-context-menu: 1050;
     flex-shrink: 0;
     opacity: 0;
 
-    .treeview-node-row:hover & {
-        opacity: 1;
+    @media (hover: hover) {
+        .treeview-node-row:hover & {
+            opacity: 1;
+        }
     }
 }
 
@@ -426,20 +442,64 @@ $tv-z-context-menu: 1050;
     outline: none;
     gap: $sp-8;
 
-    &:hover,
     &:focus {
         background-color: var(--theme-hover-bg);
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &[disabled] {
         color: var(--theme-text-muted);
         cursor: not-allowed;
 
-        &:hover,
         &:focus {
             background-color: transparent;
             border-radius: $border-radius-sm;
         }
+
+        @media (hover: hover) {
+            &:hover {
+                background-color: transparent;
+                border-radius: $border-radius-sm;
+            }
+        }
+    }
+}
+
+// The More button at the end of a row opens the node's context menu (TOUCH_EXPERIENCE.md section 8). A mouse sees it
+// on the row's hover, focus or selection, and a coarse pointer always.
+.treeview-node-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 0 $sp-6;
+    border: none;
+    background: none;
+    color: var(--theme-text-secondary);
+    cursor: pointer;
+    visibility: hidden;
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-primary);
+        outline-offset: -2px;
+    }
+}
+
+.treeview-node-row:focus .treeview-node-more,
+.treeview-node-row:focus-within .treeview-node-more,
+.treeview-node-row.treeview-node-selected .treeview-node-more {
+    visibility: visible;
+}
+
+@media (hover: hover) {
+    .treeview-node-row:hover .treeview-node-more {
+        visibility: visible;
     }
 }
 
@@ -539,5 +599,35 @@ $tv-z-context-menu: 1050;
 @media (prefers-reduced-motion: reduce) {
     .treeview-node-star {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+// The same query the code reads when it sizes virtual rows (rowHeightPx), so the two agree.
+@media (any-pointer: coarse) {
+    .treeview-node-row {
+        height: 44px;
+    }
+
+    // The row's padding takes four pixels, so the button sets its own height.
+    .treeview-node-more {
+        visibility: visible;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .treeview-node-toggle,
+    .treeview-toolbar-btn,
+    .treeview-node-star {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .treeview-search-input,
+    .treeview-context-item {
+        min-height: 44px;
     }
 }

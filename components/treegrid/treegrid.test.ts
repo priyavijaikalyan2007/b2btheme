@@ -678,3 +678,124 @@ describe("surface contract (B6)", () =>
         expect(heard).not.toHaveBeenCalled();
     });
 });
+
+// ============================================================================
+// TOUCH: THE CONTEXT MENU WITHOUT A SECONDARY CLICK (#181)
+// ============================================================================
+
+describe("TreeGrid context menu without a secondary click", () =>
+{
+    // TOUCH_EXPERIENCE.md rule 3 and section 8: a long press and a secondary click open the menu, and a visible More
+    // button opens the same menu. Section 9, item 8: one menu opens for a touch.
+    const menuOptions = (extra?: Partial<TreeGridOptions>): TreeGridOptions => makeOptions({
+        enableContextMenu: true,
+        contextMenuItems: [{ id: "rename", label: "Rename" }],
+        ...extra,
+    });
+    const rowEl = (nodeId: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treegrid-row[data-node-id="${nodeId}"]`)!;
+    const menu = (): HTMLElement | null => document.querySelector(".treegrid-context-menu");
+    const more = (id: string): HTMLElement => rowEl(id).querySelector<HTMLElement>(".treegrid-row-more")!;
+
+    beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+    afterEach(() => { delete (Element.prototype as Partial<Element>).scrollIntoView; });
+
+    test("each row has a More button only when the menu has items", () =>
+    {
+        const grid = createTreeGrid(menuOptions());
+        expect(more("n2")).not.toBeNull();
+        expect(more("n2").getAttribute("aria-haspopup")).toBe("menu");
+        grid.destroy();
+
+        const plain = createTreeGrid(makeOptions());
+        expect(rowEl("n2").querySelector(".treegrid-row-more")).toBeNull();
+        plain.destroy();
+    });
+
+    test("the More button opens the menu for its row and leaves the selection alone", () =>
+    {
+        const onContextMenuAction = vi.fn();
+        const grid = createTreeGrid(menuOptions({ onContextMenuAction }));
+
+        more("n2").click();
+        expect(menu()).not.toBeNull();
+        expect(rowEl("n2").classList.contains("treegrid-row-selected")).toBe(false);
+        (document.querySelector(".treegrid-context-item") as HTMLElement).click();
+        expect(onContextMenuAction).toHaveBeenCalledWith("rename", expect.objectContaining({ id: "n2" }));
+        grid.destroy();
+    });
+
+    test.each([{ key: "F10", shiftKey: true }, { key: "ContextMenu", shiftKey: false }])(
+        "$key opens the menu for the focused row, and Escape gives focus back to it", ({ key, shiftKey }) =>
+        {
+            const onContextMenuAction = vi.fn();
+            const grid = createTreeGrid(menuOptions({ onContextMenuAction }));
+            const cell = rowEl("n2").querySelector<HTMLElement>(".treegrid-cell")!;
+            cell.click();
+            cell.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+
+            expect(menu()).not.toBeNull();
+            const item = document.querySelector<HTMLElement>(".treegrid-context-item")!;
+            expect(document.activeElement).toBe(item);
+            item.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            expect(menu()).toBeNull();
+            expect(document.activeElement).toBe(cell);
+
+            // The contextmenu event a browser sends after the key does not open a second menu.
+            cell.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+            cell.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+            expect(document.querySelectorAll(".treegrid-context-menu")).toHaveLength(1);
+            grid.destroy();
+        });
+
+    test("longPressMenu without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+        try
+        {
+            expect(() => createTreeGrid(menuOptions({ longPressMenu: true }))).toThrow(/GestureRecognizer/);
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("with longPressMenu, a long press opens one menu, and the touch contextmenu event opens none", async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        vi.useFakeTimers();
+        const grid = createTreeGrid(menuOptions({ longPressMenu: true }));
+        const cell = rowEl("n2").querySelector<HTMLElement>(".treegrid-cell")!;
+        cell.setPointerCapture = vi.fn();
+        cell.hasPointerCapture = () => false;
+
+        cell.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch",
+            clientX: 100, clientY: 100, isPrimary: true, button: 0 }));
+        cell.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+        expect(menu()).toBeNull();
+        vi.advanceTimersByTime(600);
+        expect(document.querySelectorAll(".treegrid-context-menu")).toHaveLength(1);
+        grid.destroy();
+        vi.useRealTimers();
+    });
+
+    test("under a coarse pointer, virtual rows are 44 px", () =>
+    {
+        const real = window.matchMedia;
+        window.matchMedia = ((q: string) => ({ matches: q === "(any-pointer: coarse)", media: q,
+            addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof matchMedia;
+        try
+        {
+            const grid = createTreeGrid(makeOptions({ virtualScrolling: "enabled" }));
+            const row = container.querySelector<HTMLElement>(".treegrid-row")!;
+            expect(row.style.height).toBe("44px");
+            grid.destroy();
+        }
+        finally
+        {
+            window.matchMedia = real;
+        }
+    });
+});

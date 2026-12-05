@@ -117,6 +117,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `selectable` | `"single" \| "multi"` | `"multi"` | Selection mode |
 | `multiSelect` | `boolean` | -- | Sugar for `selectable: "multi"` |
 | `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic) |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `height` | `string` | `"500px"` | Explorer height |
 | `showStatusLine` | `boolean` | `true` | Show status line |
 | `sortField` | `string` | `"name"` | Initial sort field |
@@ -198,6 +199,14 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 - **`none`**: No visual grouping
 - **Custom function**: `(items) => Array<{ label: string; items: FileNode[] }>`
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
+- **In the menu.** The first item takes focus. The arrow keys, `Home` and `End` move, and `Escape` closes the menu and gives focus back. A press outside closes it for a mouse, a pen and a finger alike.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `fileexplorer.js`, or the explorer throws at creation.
+- **Targets.** Under a coarse pointer rows, tree items, breadcrumbs and menu items are 44 px high, and the buttons and the More button 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The tree and the listing keep their scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -205,6 +214,7 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 | **ArrowDown/Up** | Navigate items |
 | **Enter** | Open file or navigate folder |
 | **F2** | Start inline rename (guarded by `readOnly`/`isSystem`) |
+| **Shift+F10**, Menu key | Open the context menu for the focused item (the `openMenu` key binding) |
 | **Delete** | Delete selected items (filters out `readOnly`/`isSystem`) |
 | **Escape** | Cancel rename, close menu, deselect |
 | **Backspace** | Navigate to parent (tree) or fire `onBreadcrumbNavigate` (flat) |

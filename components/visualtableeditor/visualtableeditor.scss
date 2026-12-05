@@ -115,6 +115,8 @@
 .vte-table-container {
     flex: 1;
     overflow: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     position: relative;
 }
 
@@ -165,8 +167,10 @@
     outline: none;
     transition: box-shadow 150ms ease;
 
-    &:hover:not(.vte-cell--editing):not(.vte-cell--selected) {
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover:not(.vte-cell--editing):not(.vte-cell--selected) {
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -196,10 +200,11 @@
 // ============================================================================
 // ROW HOVER
 // ============================================================================
-
-.vte-table tr:not(.vte-header-row):not(.vte-footer-row):hover .vte-row-number {
-    color: var(--theme-text-secondary);
-    box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+@media (hover: hover) {
+    .vte-table tr:not(.vte-header-row):not(.vte-footer-row):hover .vte-row-number {
+        color: var(--theme-text-secondary);
+        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 }
 
 // ============================================================================
@@ -252,9 +257,14 @@
         border-radius: $border-radius-sm;
     }
 
-    &:hover::after,
     &:active::after {
         background-color: var(--theme-primary);
+    }
+
+    @media (hover: hover) {
+        &:hover::after {
+            background-color: var(--theme-primary);
+        }
     }
 }
 
@@ -387,9 +397,14 @@
         background-color: var(--theme-border-color);
     }
 
-    .vte-resize-handle:hover::after,
     .vte-resize-handle:active::after {
         background-color: var(--theme-primary);
+    }
+
+    @media (hover: hover) {
+        .vte-resize-handle:hover::after {
+            background-color: var(--theme-primary);
+        }
     }
 }
 
@@ -474,6 +489,31 @@
     .vte-resize-handle--row
     {
         height: 16px;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse)
+{
+    // A table cell takes its height as the least it draws.
+    .vte-cell
+    {
+        height: 44px;
+    }
+
+    .vte-row-number
+    {
+        min-width: 44px;
+    }
+
+    .vte-toolbar-btn,
+    .vte-pagination-btn
+    {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 

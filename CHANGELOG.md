@@ -13,6 +13,8 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **Escape in TreeView's context menu gives focus back to the node** (#255). The handler read the node to refocus after the dismiss had cleared it, so focus fell to the page.
+- **FileExplorer's demo menu opens** (#256). Its items wrote icons as `"bi bi-…"`, had no `action`, and used a separator item the type does not have, so the menu threw.
 - **On a phone a second tap hides DatePicker's and TimePicker's help** (#253). A tap sends `pointerleave` before its click, and the help buttons hid the help there, so the click always showed it again.
 - **A click on MultiselectCombo's chevron opens its list** (#250). The chevron opened the list on `mousedown`, and its click, bubbling to the input area, closed it again. Only a click elsewhere on the field opened it.
 - **HelpTooltip's second tap on a phone opens the drawer** (#245). A tap sends `pointerleave` before its click, and that hid the text the first tap had shown, so the second tap showed it again and a phone never reached the full help. A tap anywhere but the icon now hides the text.
@@ -40,6 +42,11 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
   - A bump of a package inside a bundle, such as `@codemirror/lint`, would have frozen old bytes under the same URL as the new ones. `lib:deprecate` now refuses it and names the package to bump, and the build refuses a URL that is both current and deprecated.
 
 ### Added
+- **A More button and keys open the context menu in TreeGrid, TreeView, FileExplorer and VisualTableEditor** (#181, part 1 of 3 of the grids). The menus opened only on a right-click, so a phone and a keyboard could not reach their commands.
+  - Each row or item has a **More** button, which a coarse pointer always shows and a mouse shows on hover, focus or selection. VisualTableEditor's acts on the cell selection, so it sits in the toolbar.
+  - `Shift+F10` and the Menu key open the menu for the focused row. FileExplorer's menu now takes focus and moves with the arrow keys, and closes on a tap outside on iOS.
+  - **`longPressMenu: true`** opens the menu on a touch long press. It needs `gesturerecognizer.js`, and the component throws at creation without it.
+  - Under a coarse pointer rows are 44 px high, and TreeGrid's and TreeView's virtual scrolling size rows the same way unless `rowHeight` is set.
 - **The shell dividers and drags work on a touch screen** (#181, part 1 of 3). SplitLayout, StackLayout, Sidebar, TabbedPanel, Toolbar and RibbonBuilder:
   - A drag that the browser cancels, because it took the gesture for a scroll or a call arrived, now changes nothing. A panel goes back where it was, a size goes back to what it was, and a Toolbar that the drag undocked docks again (`TOUCH_EXPERIENCE.md` section 9, item 5).
   - Each divider takes a finger 22 CSS pixels either side of its middle, and its line stays thin. A swipe across a divider still scrolls the page (`touch-action: pan-y` or `pan-x`). The floating title bars and the Toolbar grip take the touch at once, so a drag there is no longer a page scroll.

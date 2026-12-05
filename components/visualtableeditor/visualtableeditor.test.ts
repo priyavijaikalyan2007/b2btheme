@@ -2065,3 +2065,85 @@ describe("presetDarkMode", () =>
         wrapper.remove();
     });
 });
+
+// ============================================================================
+// TOUCH: THE CONTEXT MENU WITHOUT A SECONDARY CLICK (#181)
+// ============================================================================
+
+describe("VisualTableEditor context menu without a secondary click", () =>
+{
+    // TOUCH_EXPERIENCE.md rule 3 and section 8: a long press and a secondary click open the menu, and a visible More
+    // button opens the same menu. Section 9, item 8: one menu opens for a touch. The real ContextMenu and
+    // InlineToolbar draw it.
+    beforeEach(async () =>
+    {
+        await import("../contextmenu/contextmenu");
+        await import("../inlinetoolbar/inlinetoolbar");
+    });
+
+    afterEach(() =>
+    {
+        document.querySelectorAll(".contextmenu, .contextmenu-backdrop").forEach((n) => n.remove());
+    });
+
+    const menus = (): number => document.querySelectorAll(".contextmenu").length;
+
+    test.each([{ key: "F10", shiftKey: true }, { key: "ContextMenu", shiftKey: false }])(
+        "$key opens the menu for the selection, once", ({ key, shiftKey }) =>
+        {
+            const editor = createSampleEditor();
+            clickCell(1, 0);
+            pressKey(key, { shiftKey });
+            expect(menus()).toBe(1);
+
+            // The contextmenu event a browser sends after the key does not open a second menu.
+            container.querySelector(`[data-row="1"][data-col="0"]`)!
+                .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+            expect(menus()).toBe(1);
+            editor.destroy();
+        });
+
+    test("the toolbar's More button opens the menu", () =>
+    {
+        const editor = createSampleEditor();
+        clickCell(1, 0);
+        const more = getToolbar()!.querySelector<HTMLElement>("[data-item-id='more']")!;
+        expect(more.getAttribute("aria-label") ?? more.getAttribute("title")).toMatch(/More actions/);
+        more.click();
+        expect(menus()).toBe(1);
+        editor.destroy();
+    });
+
+    test("longPressMenu without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+        try
+        {
+            expect(() => createSampleEditor({ longPressMenu: true })).toThrow(/GestureRecognizer/);
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("with longPressMenu, a long press selects the cell and opens one menu, and the touch contextmenu opens none",
+        async () =>
+        {
+            await import("../gesturerecognizer/gesturerecognizer");
+            const editor = createSampleEditor({ longPressMenu: true });
+            clickCell(1, 0);
+            const cell = container.querySelector<HTMLElement>(`[data-row="2"][data-col="1"]`)!;
+            cell.setPointerCapture = vi.fn();
+
+            cell.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch",
+                clientX: 100, clientY: 100, isPrimary: true, button: 0 }));
+            cell.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+            expect(menus()).toBe(0);
+            vi.advanceTimersByTime(600);
+            expect(menus()).toBe(1);
+            expect(editor.getSelection()[0]).toMatchObject({ startRow: 2, startCol: 1 });
+            editor.destroy();
+        });
+});

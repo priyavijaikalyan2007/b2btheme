@@ -129,6 +129,12 @@ export interface TreeGridOptions
     showColumnPicker?: boolean;
     /** The right-click menu items, used when enableContextMenu is true; no menu opens when empty. Default none. */
     contextMenuItems?: TreeGridContextMenuItem[];
+    /**
+     * A touch long press on a row opens the context menu, as a secondary click does (TOUCH_EXPERIENCE.md rule 3).
+     * It needs gesturerecognizer.js, and the grid throws at creation without it. Without it, each row's More button,
+     * Shift+F10 and the Menu key still open the menu. Default false.
+     */
+    longPressMenu?: boolean;
     /** Indent in pixels per tree level in the tree column. Default 20. */
     indentPx?: number;
     /** Zebra-stripes alternate rows. Rows are striped at render unless false; re-striping after expand/collapse
@@ -137,7 +143,7 @@ export interface TreeGridOptions
     /** Not applied yet; the header is always sticky (treegrid.scss). */
     stickyHeader?: boolean;
     /** Row height in pixels for virtual scrolling (sets each virtual row's height) and scrollToNode; normal
-     *  rows keep the stylesheet height. Default 32. */
+     *  rows keep the stylesheet height. Default 32, or 44 under a coarse pointer, as the stylesheet draws rows. */
     rowHeight?: number;
     /** CSS height of the grid root, such as "400px". Default "100%". */
     height?: string;
@@ -256,6 +262,8 @@ function logTrace(...a: unknown[]): void
 void [logInfo, logWarn, logError, logDebug, logTrace];
 
 const DEFAULT_ROW_HEIGHT = 32;
+/** The row height a finger needs (TOUCH_EXPERIENCE.md section 7). */
+const COARSE_ROW_HEIGHT = 44;
 const DEFAULT_TREE_COL_WIDTH = 300;
 const DEFAULT_TREE_COL_MIN_WIDTH = 120;
 const DEFAULT_COL_WIDTH = 180;
@@ -283,11 +291,27 @@ const DEFAULT_KEY_BINDINGS: Record<string, string> = {
     "end": "End",
     "delete": "Delete",
     "selectAll": "Ctrl+a",
+    "openMenu": "Shift+F10",
 };
 
 // ============================================================================
 // S2: DOM Helpers
 // ============================================================================
+
+/**
+ * The long-press menu takes its long press from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). A grid
+ * that asks for it without the script fails here, at creation, and not at the first long press.
+ *
+ * @throws When gesturerecognizer.js is not loaded.
+ */
+function requireGestureRecognizer(): void
+{
+    if (typeof window.createGestureRecognizer !== "function")
+    {
+        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before treegrid.js, or leave longPressMenu off.");
+    }
+}
 
 /**
  * Creates an HTML element with optional CSS classes and text content.
@@ -559,6 +583,14 @@ export class TreeGrid implements TreeGridHandle
     private headerEl: HTMLElement | null = null;
     private bodyEl: HTMLElement | null = null;
     private contextMenuEl: HTMLElement | null = null;
+    /** Where focus goes back when the menu closes on Escape: the More button, or what had focus when it opened. */
+    private contextMenuReturnFocus: HTMLElement | null = null;
+    /** A key opened the open menu, so the contextmenu event the browser may send after the key is not a second one. */
+    private contextMenuFromKey = false;
+    /** The pointer that pressed the body last, so a touch contextmenu event can yield to the long press. */
+    private lastBodyPointerType = "";
+    /** The long press on a row, when longPressMenu is on. */
+    private rowGestures: { destroy(): void } | null = null;
     private columnPickerEl: HTMLElement | null = null;
 
     // Row tracking
@@ -620,6 +652,11 @@ export class TreeGrid implements TreeGridHandle
         instanceCounter++;
         logInfo(`Creating instance #${instanceCounter}`);
         this.instanceId = instanceCounter;
+
+        if (options.longPressMenu)
+        {
+            requireGestureRecognizer();
+        }
 
         this.options = this.deepCopyOptions(options);
         this.columns = this.deepCopyColumns(options.columns);
@@ -929,6 +966,8 @@ export class TreeGrid implements TreeGridHandle
         }
         this.dismissColumnPicker();
         this.dismissContextMenu();
+        this.rowGestures?.destroy();
+        this.rowGestures = null;
         if (this.rootEl && this.containerEl)
         {
             this.containerEl.removeChild(this.rootEl);
@@ -1161,8 +1200,54 @@ export class TreeGrid implements TreeGridHandle
         {
             row.appendChild(cell);
         }
+        if (this.hasRowMenu())
+        {
+            row.appendChild(this.buildRowMoreButton(node.id));
+        }
         this.rowMap.set(node.id, row);
         return row;
+    }
+
+    /**
+     * The row height for virtual scrolling and scrollToNode: the rowHeight option, or 44 px under a coarse pointer, as
+     * the stylesheet draws rows there (TOUCH_EXPERIENCE.md section 7), or 32 px.
+     */
+    private rowHeightPx(): number
+    {
+        if (this.options.rowHeight !== undefined)
+        {
+            return this.options.rowHeight;
+        }
+        const coarse = typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: coarse)").matches;
+        return coarse ? COARSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT;
+    }
+
+    /** Whether a row has a context menu to open. */
+    private hasRowMenu(): boolean
+    {
+        return !!this.options.enableContextMenu && (this.options.contextMenuItems?.length ?? 0) > 0;
+    }
+
+    /**
+     * The More button at the end of a row opens its context menu, so a finger and a mouse reach the commands
+     * without a secondary click (TOUCH_EXPERIENCE.md section 8). It is out of the tab order: a key opens the
+     * menu for the focused row.
+     */
+    private buildRowMoreButton(nodeId: string): HTMLElement
+    {
+        const btn = createElement("button", ["treegrid-row-more"]);
+        setAttr(btn, "type", "button");
+        setAttr(btn, "tabindex", "-1");
+        setAttr(btn, "aria-label", "More actions");
+        setAttr(btn, "aria-haspopup", "menu");
+        btn.appendChild(createElement("i", ["bi", "bi-three-dots"]));
+        btn.addEventListener("click", (e) =>
+        {
+            e.stopPropagation();
+            const r = btn.getBoundingClientRect();
+            this.openContextMenu(nodeId, r.left, r.bottom, btn, false);
+        });
+        return btn;
     }
 
     /**
@@ -1943,6 +2028,24 @@ export class TreeGrid implements TreeGridHandle
             e.preventDefault();
             this.selectAllNodes();
         }
+        else if (this.matchesKeyCombo(e, "openMenu") || e.key === "ContextMenu")
+        {
+            e.preventDefault();
+            this.openMenuForFocusedRow();
+        }
+    }
+
+    /** Opens the context menu for the focused row, under the row, from Shift+F10 or the Menu key. */
+    private openMenuForFocusedRow(): void
+    {
+        const entry = this.getVisibleNodes()[this.focusCoord.row];
+        const row = entry ? this.rowMap.get(entry.node.id) : undefined;
+        if (!entry || !row || !this.hasRowMenu())
+        {
+            return;
+        }
+        const r = row.getBoundingClientRect();
+        this.openContextMenu(entry.node.id, r.left + 16, r.bottom, document.activeElement as HTMLElement | null, true);
     }
 
     /**
@@ -2920,6 +3023,7 @@ export class TreeGrid implements TreeGridHandle
         }
 
         this.contextMenuEl = null;
+        this.contextMenuFromKey = false;
     }
 
     /**
@@ -3649,7 +3753,7 @@ export class TreeGrid implements TreeGridHandle
             return;
         }
 
-        const rowHeight = this.options.rowHeight ?? DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
         const totalHeight = visible.length * rowHeight;
 
         const viewport = createElement("div", ["treegrid-virtual-viewport"]);
@@ -3692,7 +3796,7 @@ export class TreeGrid implements TreeGridHandle
         }
         this.virtualState.scrollPending = false;
 
-        const rowHeight = this.options.rowHeight ?? DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
         const buffer = this.options.scrollBuffer ?? DEFAULT_SCROLL_BUFFER;
         const scrollTop = this.bodyEl.scrollTop;
         const clientHeight = this.bodyEl.clientHeight;
@@ -3724,7 +3828,7 @@ export class TreeGrid implements TreeGridHandle
         }
 
         const vs = this.virtualState;
-        const rowHeight = this.options.rowHeight ?? DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
         const totalCount = visible.length;
         const visibleCols = getVisibleColumns(this.columns);
         const expectedCellCount = 1 + visibleCols.length; // tree cell + data cells
@@ -4209,29 +4313,70 @@ export class TreeGrid implements TreeGridHandle
         {
             return;
         }
-        this.bodyEl.addEventListener("contextmenu", (e) =>
+        const body = this.bodyEl;
+        body.addEventListener("pointerdown", (e) =>
+        {
+            this.lastBodyPointerType = e.pointerType;
+        });
+        body.addEventListener("contextmenu", (e) =>
         {
             this.onContextMenu(e);
         });
+        if (this.options.longPressMenu)
+        {
+            this.rowGestures = window.createGestureRecognizer!(body, {
+                accept: (e: PointerEvent) => e.pointerType === "touch" && this.rowNodeIdAt(e.target) !== null,
+                onLongPress: (g) =>
+                {
+                    const nodeId = this.rowNodeIdAt(g.event.target);
+                    if (nodeId)
+                    {
+                        this.openContextMenu(nodeId, g.x, g.y, document.activeElement as HTMLElement | null, false);
+                    }
+                },
+            });
+        }
+    }
+
+    /** The node id of the row that holds an event target, or null. */
+    private rowNodeIdAt(target: EventTarget | null): string | null
+    {
+        const row = (target as Element | null)?.closest?.(".treegrid-row");
+        return row?.getAttribute("data-node-id") ?? null;
     }
 
     /**
-     * Handles right-click context menu on a row.
+     * Handles a secondary click on a row. With longPressMenu on, a touch opens the menu by the long press, and the
+     * contextmenu event some browsers also send for a long press is ignored, so one menu opens (TOUCH_EXPERIENCE.md
+     * section 9, item 8). A key that opened the menu may be followed by a contextmenu event, which is ignored too.
      */
     private onContextMenu(e: MouseEvent): void
     {
-        const row = (e.target as HTMLElement).closest(".treegrid-row") as HTMLElement;
-        if (!row)
-        {
-            return;
-        }
-        const nodeId = row.getAttribute("data-node-id");
+        const nodeId = this.rowNodeIdAt(e.target);
         if (!nodeId)
         {
             return;
         }
 
         e.preventDefault();
+        if (this.contextMenuFromKey && this.contextMenuEl)
+        {
+            return;
+        }
+        if (this.options.longPressMenu && this.lastBodyPointerType === "touch")
+        {
+            return;
+        }
+        this.openContextMenu(nodeId, e.clientX, e.clientY, document.activeElement as HTMLElement | null, false);
+    }
+
+    /**
+     * Opens the context menu for a node at a point, kept inside the viewport. Every way in comes here: a secondary
+     * click, the More button, a key and a long press. Escape gives focus back to `returnFocus`.
+     */
+    private openContextMenu(nodeId: string, x: number, y: number, returnFocus: HTMLElement | null,
+        fromKey: boolean): void
+    {
         this.dismissContextMenu();
 
         const items = this.options.contextMenuItems;
@@ -4242,10 +4387,15 @@ export class TreeGrid implements TreeGridHandle
 
         const menu = this.buildContextMenu(items, nodeId);
         menu.style.position = "fixed";
-        menu.style.left = `${e.clientX}px`;
-        menu.style.top = `${e.clientY}px`;
+        menu.style.left = `${x}px`;
+        menu.style.top = `${y}px`;
         document.body.appendChild(menu);
+        const r = menu.getBoundingClientRect();
+        menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - r.width - 4))}px`;
+        menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - r.height - 4))}px`;
         this.contextMenuEl = menu;
+        this.contextMenuReturnFocus = returnFocus;
+        this.contextMenuFromKey = fromKey;
 
         // Focus first item
         const firstItem = menu.querySelector(".treegrid-context-item:not([disabled])") as HTMLElement;
@@ -4377,9 +4527,13 @@ export class TreeGrid implements TreeGridHandle
                 }
                 break;
             case "Escape":
+            {
                 e.preventDefault();
+                const back = this.contextMenuReturnFocus;
                 this.dismissContextMenu();
+                back?.focus();
                 break;
+            }
             case "Enter":
                 e.preventDefault();
                 if (current && current.classList.contains("treegrid-context-item"))
@@ -4830,7 +4984,7 @@ export class TreeGrid implements TreeGridHandle
         {
             return;
         }
-        const rowHeight = this.options.rowHeight ?? DEFAULT_ROW_HEIGHT;
+        const rowHeight = this.rowHeightPx();
         const targetTop = idx * rowHeight;
         this.bodyEl.scrollTop = targetTop;
     }

@@ -90,10 +90,11 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `enableDragDrop` | `boolean` | `false` | Enable drag-and-drop row reordering |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
 | `contextMenuItems` | `TreeGridContextMenuItem[]` | `[]` | Context menu item definitions |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in tree column (pixels) |
 | `rowStriping` | `boolean` | `false` | Alternate row background colors |
 | `stickyHeader` | `boolean` | `true` | Fix header row during vertical scroll |
-| `rowHeight` | `number` | `32` | Fixed row height in pixels (required for virtual scrolling) |
+| `rowHeight` | `number` | `32`, or `44` under a coarse pointer | Fixed row height in pixels (required for virtual scrolling) |
 | `height` | `string` | `"100%"` | Component height CSS value |
 | `width` | `string` | `"100%"` | Component width CSS value |
 | `cssClass` | `string` | — | Additional CSS class on root element |
@@ -164,6 +165,12 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A coarse pointer always shows the More button. A mouse shows it on the row's hover, focus or selection.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treegrid.js`, or the grid throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Navigation
 
 | Key | Action |
@@ -177,6 +184,7 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `Space` | Toggle row selection in tree column |
 | `Enter` | Activate row (tree column) / start editing (data column) |
 | `F2` | Start inline edit on focused cell |
+| `Shift+F10`, Menu key | Open the context menu for the focused row (the `openMenu` key binding) |
 | `Escape` | Cancel inline edit / close context menu |
 | `Tab` | Commit edit and move to next editable cell |
 | `Shift+Tab` | Commit edit and move to previous editable cell |

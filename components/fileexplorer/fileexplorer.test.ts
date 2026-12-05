@@ -1055,3 +1055,117 @@ describe("navigate and breadcrumb channels, and rejected edits (#68)", () =>
         fe.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: THE CONTEXT MENU WITHOUT A SECONDARY CLICK (#181)
+// ============================================================================
+
+describe("FileExplorer context menu without a secondary click", () =>
+{
+    // TOUCH_EXPERIENCE.md rule 3 and section 8: a long press and a secondary click open the menu, and a visible More
+    // button opens the same menu. Section 9, item 1: a press outside closes it for every pointer.
+    function explorer(extra?: Partial<FileExplorerOptions>, action = vi.fn()): FileExplorer
+    {
+        const fe = mountExplorer({ showTreePane: false, contextMenuItems: [
+            { id: "copy", label: "Copy", action },
+            { id: "move", label: "Move", action: vi.fn() },
+        ], ...extra });
+        fe.setItems([{ id: "a1", name: "Item", type: "file" }, { id: "a2", name: "Other", type: "file" }]);
+        return fe;
+    }
+    const item = (fe: FileExplorer, id: string): HTMLElement =>
+        fe.getElement()!.querySelector<HTMLElement>(`[data-id='${id}']`)!;
+    const menu = (fe: FileExplorer): HTMLElement | null =>
+        fe.getElement()!.querySelector<HTMLElement>(".fileexplorer-context-menu");
+
+    test("the More button selects its item and opens the menu, which takes focus", () =>
+    {
+        const action = vi.fn();
+        const fe = explorer({}, action);
+        item(fe, "a2").querySelector<HTMLElement>(".fileexplorer-item-more")!.click();
+
+        expect(menu(fe)).not.toBeNull();
+        expect(fe.getSelectedFiles().map((f) => f.id)).toEqual(["a2"]);
+        expect(document.activeElement?.classList.contains("fileexplorer-context-item")).toBe(true);
+        (document.activeElement as HTMLElement).click();
+        expect(action).toHaveBeenCalledWith([expect.objectContaining({ id: "a2" })]);
+        fe.destroy();
+    });
+
+    test("without menu items, an item has no More button", () =>
+    {
+        const fe = mountExplorer({ showTreePane: false });
+        fe.setItems([{ id: "a1", name: "Item", type: "file" }]);
+        expect(item(fe, "a1").querySelector(".fileexplorer-item-more")).toBeNull();
+        fe.destroy();
+    });
+
+    test.each([{ key: "F10", shiftKey: true }, { key: "ContextMenu", shiftKey: false }])(
+        "$key opens the menu for the focused item, arrows move, and Escape gives focus back", ({ key, shiftKey }) =>
+        {
+            const fe = explorer();
+            const a1 = item(fe, "a1");
+            a1.focus();
+            a1.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+            expect(menu(fe)).not.toBeNull();
+
+            const items = Array.from(menu(fe)!.querySelectorAll<HTMLElement>(".fileexplorer-context-item"));
+            expect(document.activeElement).toBe(items[0]);
+            items[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+            expect(document.activeElement).toBe(items[1]);
+
+            // The contextmenu event a browser sends after the key does not open a second menu.
+            a1.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+            expect(fe.getElement()!.querySelectorAll(".fileexplorer-context-menu")).toHaveLength(1);
+
+            menu(fe)!.querySelector<HTMLElement>(".fileexplorer-context-item")!
+                .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+            expect(menu(fe)).toBeNull();
+            expect(document.activeElement).toBe(a1);
+            fe.destroy();
+        });
+
+    test("a pointer press outside closes the menu", () =>
+    {
+        vi.useFakeTimers();
+        const fe = explorer();
+        item(fe, "a1").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+        vi.runAllTimers();
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(menu(fe)).toBeNull();
+        fe.destroy();
+        vi.useRealTimers();
+    });
+
+    test("longPressMenu without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+        try
+        {
+            expect(() => new FileExplorer(makeOptions({ longPressMenu: true }))).toThrow(/GestureRecognizer/);
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("with longPressMenu, a long press opens the menu, and the touch contextmenu event opens none", async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        vi.useFakeTimers();
+        const fe = explorer({ longPressMenu: true });
+        const target = item(fe, "a1");
+        target.setPointerCapture = vi.fn();
+
+        target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch",
+            clientX: 100, clientY: 100, isPrimary: true, button: 0 }));
+        target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+        expect(menu(fe)).toBeNull();
+        vi.advanceTimersByTime(600);
+        expect(menu(fe)).not.toBeNull();
+        fe.destroy();
+        vi.useRealTimers();
+    });
+});

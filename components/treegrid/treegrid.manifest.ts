@@ -68,6 +68,8 @@ export const TREEGRID_MANIFEST: CapabilityManifest =
             onLoadChildren: { request: "loadChildren", concurrency: "queue" },
         },
         hostOnly: {
+            longPressMenu: "It needs gesturerecognizer.js on the page, which only the host can load. "
+                + "Without it the component throws when it is created.",
             "nodes[].data": "Column values keyed by column id, shown as text; typed as an open record, so no schema "
                 + "checks the values.",
             "columns[].comparator": "A sort function; the default comparison applies over A2UI.",
