@@ -77,6 +77,7 @@ function createVisualTableEditor(options: VisualTableEditorOptions): VisualTable
 | `data` | `VisualTableData` | — | Initial table data (empty 3x3 if omitted) |
 | `pageSize` | `number` | `0` | Rows per page (0 = auto-paginate at 500) |
 | `showToolbar` | `boolean` | `true` | Show formatting toolbar in edit mode |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `showRowNumbers` | `boolean` | `false` | Show row number gutter column |
 | `resizableColumns` | `boolean` | `true` | Allow column resize by dragging |
 | `resizableRows` | `boolean` | `false` | Allow row resize by dragging |
@@ -296,6 +297,13 @@ Aggregates are **unit-aware**: only computed when all numeric cells share the sa
 
 Footer aggregate rows can be configured per-table or per-column. They are non-editable and recompute automatically on cell value changes.
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, the toolbar's **More** button, `Shift+F10` or the Menu key opens it, in edit mode (`TOUCH_EXPERIENCE.md` rule 3 and section 8). The menu acts on the cell selection, so its More button sits in the toolbar rather than on each row.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press, and selects the pressed cell first. Load `components/gesturerecognizer/gesturerecognizer.js` before `visualtableeditor.js`, or the editor throws at creation.
+- **Targets.** Under a coarse pointer cells are 44 px high, and the row numbers and the buttons 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The table keeps its scroll at the end.
+
 ## Keyboard Shortcuts
 
 | Key | Action |
@@ -305,6 +313,7 @@ Footer aggregate rows can be configured per-table or per-column. They are non-ed
 | Ctrl+Click | Toggle cell in non-contiguous selection |
 | Tab / Shift+Tab | Next / previous cell |
 | Enter / F2 | Begin editing selected cell |
+| Shift+F10 / Menu key | Open the context menu for the selection |
 | Escape | Cancel editing / clear selection |
 | Delete / Backspace | Clear selected cell(s) |
 | Ctrl+B / I / U | Toggle bold / italic / underline |

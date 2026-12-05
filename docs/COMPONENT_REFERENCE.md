@@ -7557,6 +7557,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `selectable` | `"single" \| "multi"` | `"multi"` | Selection mode |
 | `multiSelect` | `boolean` | -- | Sugar for `selectable: "multi"` |
 | `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic) |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `height` | `string` | `"500px"` | Explorer height |
 | `showStatusLine` | `boolean` | `true` | Show status line |
 | `sortField` | `string` | `"name"` | Initial sort field |
@@ -7638,6 +7639,14 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 - **`none`**: No visual grouping
 - **Custom function**: `(items) => Array<{ label: string; items: FileNode[] }>`
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
+- **In the menu.** The first item takes focus. The arrow keys, `Home` and `End` move, and `Escape` closes the menu and gives focus back. A press outside closes it for a mouse, a pen and a finger alike.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `fileexplorer.js`, or the explorer throws at creation.
+- **Targets.** Under a coarse pointer rows, tree items, breadcrumbs and menu items are 44 px high, and the buttons and the More button 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The tree and the listing keep their scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -7645,6 +7654,7 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 | **ArrowDown/Up** | Navigate items |
 | **Enter** | Open file or navigate folder |
 | **F2** | Start inline rename (guarded by `readOnly`/`isSystem`) |
+| **Shift+F10**, Menu key | Open the context menu for the focused item (the `openMenu` key binding) |
 | **Delete** | Delete selected items (filters out `readOnly`/`isSystem`) |
 | **Escape** | Cancel rename, close menu, deselect |
 | **Backspace** | Navigate to parent (tree) or fire `onBreadcrumbNavigate` (flat) |
@@ -22330,10 +22340,11 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `enableDragDrop` | `boolean` | `false` | Enable drag-and-drop row reordering |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
 | `contextMenuItems` | `TreeGridContextMenuItem[]` | `[]` | Context menu item definitions |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in tree column (pixels) |
 | `rowStriping` | `boolean` | `false` | Alternate row background colors |
 | `stickyHeader` | `boolean` | `true` | Fix header row during vertical scroll |
-| `rowHeight` | `number` | `32` | Fixed row height in pixels (required for virtual scrolling) |
+| `rowHeight` | `number` | `32`, or `44` under a coarse pointer | Fixed row height in pixels (required for virtual scrolling) |
 | `height` | `string` | `"100%"` | Component height CSS value |
 | `width` | `string` | `"100%"` | Component width CSS value |
 | `cssClass` | `string` | — | Additional CSS class on root element |
@@ -22404,6 +22415,12 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A coarse pointer always shows the More button. A mouse shows it on the row's hover, focus or selection.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treegrid.js`, or the grid throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Navigation
 
 | Key | Action |
@@ -22417,6 +22434,7 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `Space` | Toggle row selection in tree column |
 | `Enter` | Activate row (tree column) / start editing (data column) |
 | `F2` | Start inline edit on focused cell |
+| `Shift+F10`, Menu key | Open the context menu for the focused row (the `openMenu` key binding) |
 | `Escape` | Cancel inline edit / close context menu |
 | `Tab` | Commit edit and move to next editable cell |
 | `Shift+Tab` | Commit edit and move to previous editable cell |
@@ -22825,12 +22843,13 @@ A highly configurable, generic tree view component for representing multi-tree s
 | `enableDragDrop` | `boolean` | `false` | Enable drag and drop |
 | `enableInlineRename` | `boolean` | `false` | Enable F2 inline rename |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in pixels |
 | `height` | `string` | `"100%"` | Component height CSS value |
 | `width` | `string` | `"100%"` | Component width CSS value |
 | `cssClass` | `string` | — | Additional CSS class on root element |
 | `emptyMessage` | `string` | `"No items to display"` | Message shown when tree is empty |
-| `rowHeight` | `number` | `28` | Fixed row height in pixels (required for virtual scrolling) |
+| `rowHeight` | `number` | `28`, or `44` under a coarse pointer | Fixed row height in pixels (required for virtual scrolling) |
 | `virtualScrolling` | `"auto" \| "enabled" \| "disabled"` | `"auto"` | Virtual scrolling mode. "auto" enables above 5000 visible nodes |
 | `scrollBuffer` | `number` | `50` | Number of rows rendered above/below viewport in virtual mode |
 | `searchAsyncThreshold` | `number` | `5000` | Node count above which async/chunked search is used |
@@ -22916,6 +22935,13 @@ When loaded via `<script>` tag:
 
 - `window.createTreeView` — Factory function
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, a node's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A node has a More button when its kind has menu items. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection. `Escape` gives focus back to the node.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treeview.js`, or the tree throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the star, the toolbar buttons and the menu items are 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list is a scrollable collection (`touch-action: pan-x pan-y`) and keeps its scroll at the end.
+
 ## Keyboard Navigation
 
 | Key | Action |
@@ -22929,6 +22955,7 @@ When loaded via `<script>` tag:
 | `Space` | Toggle selection |
 | `Enter` | Activate node (fires onActivate) |
 | `F2` | Start inline rename (when enabled) |
+| `Shift+F10`, Menu key | Open the context menu for the focused node (the `openMenu` key binding) |
 | `*` | Expand all siblings |
 | `Ctrl+A` | Select all visible nodes (multi-select mode) |
 | `Escape` | Close context menu / cancel rename |
@@ -23403,6 +23430,7 @@ function createVisualTableEditor(options: VisualTableEditorOptions): VisualTable
 | `data` | `VisualTableData` | — | Initial table data (empty 3x3 if omitted) |
 | `pageSize` | `number` | `0` | Rows per page (0 = auto-paginate at 500) |
 | `showToolbar` | `boolean` | `true` | Show formatting toolbar in edit mode |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `showRowNumbers` | `boolean` | `false` | Show row number gutter column |
 | `resizableColumns` | `boolean` | `true` | Allow column resize by dragging |
 | `resizableRows` | `boolean` | `false` | Allow row resize by dragging |
@@ -23622,6 +23650,13 @@ Aggregates are **unit-aware**: only computed when all numeric cells share the sa
 
 Footer aggregate rows can be configured per-table or per-column. They are non-editable and recompute automatically on cell value changes.
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, the toolbar's **More** button, `Shift+F10` or the Menu key opens it, in edit mode (`TOUCH_EXPERIENCE.md` rule 3 and section 8). The menu acts on the cell selection, so its More button sits in the toolbar rather than on each row.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press, and selects the pressed cell first. Load `components/gesturerecognizer/gesturerecognizer.js` before `visualtableeditor.js`, or the editor throws at creation.
+- **Targets.** Under a coarse pointer cells are 44 px high, and the row numbers and the buttons 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The table keeps its scroll at the end.
+
 ## Keyboard Shortcuts
 
 | Key | Action |
@@ -23631,6 +23666,7 @@ Footer aggregate rows can be configured per-table or per-column. They are non-ed
 | Ctrl+Click | Toggle cell in non-contiguous selection |
 | Tab / Shift+Tab | Next / previous cell |
 | Enter / F2 | Begin editing selected cell |
+| Shift+F10 / Menu key | Open the context menu for the selection |
 | Escape | Cancel editing / clear selection |
 | Delete / Backspace | Clear selected cell(s) |
 | Ctrl+B / I / U | Toggle bold / italic / underline |
