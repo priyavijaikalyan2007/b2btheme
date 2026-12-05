@@ -139,7 +139,8 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `onBreadcrumbNavigate` | `(segmentId) => void` | -- | Breadcrumb click callback (flat mode) |
 | `onContextMenuAction` | `(actionId, node) => void` | -- | Context menu action callback |
 | `onDragStart` | `(nodes) => void` | -- | Drag start callback |
-| `onDrop` | `(target, ids) => void` | -- | Drop on folder callback |
+| `onDrop` | `(target, ids) => void` | -- | Drop on folder callback, and Move to |
+| `undoMove` | `(move) => Promise<boolean>` | -- | After a move by a drag or Move to, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(target, dataTransfer) => void` | -- | External drop callback |
 
 ## Over A2UI (#68)
@@ -201,11 +202,14 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 
 ## Pointer and touch
 
-- **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
+- **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` or `onDrop` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
 - **In the menu.** The first item takes focus. The arrow keys, `Home` and `End` move, and `Escape` closes the menu and gives focus back. A press outside closes it for a mouse, a pen and a finger alike.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `fileexplorer.js`, or the explorer throws at creation.
 - **Targets.** Under a coarse pointer rows, tree items, breadcrumbs and menu items are 44 px high, and the buttons and the More button 44 px (section 7). Hover colors show only on a device with hover.
 - **Scrolling.** The tree and the listing keep their scroll at the end.
+- **Moving without a drag.** With `onDrop`, the menu ends with **Move to**, which lists the folders the selection may go into: not one of the items, not inside one, not where they are, and not read-only. It calls `onDrop(target, ids)` as a drop does (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move by a drag or Move to shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the explorer throws at creation.
+- **The divider** declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled drag puts the width back (section 9, item 5).
 
 ## Keyboard
 
