@@ -115,6 +115,12 @@ export interface FileExplorerOptions
     /** Right-click menu items, or a function returning them for the node clicked. */
     contextMenuItems?: FileContextMenuItem[]
         | ((node: FileNode | null) => FileContextMenuItem[]);
+    /**
+     * A touch long press on an item opens the context menu, as a secondary click does (TOUCH_EXPERIENCE.md rule 3).
+     * It needs gesturerecognizer.js, and the explorer throws at creation without it. Without it, each item's More
+     * button, Shift+F10 and the Menu key still open the menu. Default: false.
+     */
+    longPressMenu?: boolean;
     /** CSS height of the component. Default: "500px". */
     height?: string;
     /** Additional CSS class(es) on the root. */
@@ -226,6 +232,7 @@ const DEFAULT_KEY_BINDINGS: Record<string, string> = {
     "delete": "Delete",
     "escape": "Escape",
     "selectAll": "Ctrl+a",
+    "openMenu": "Shift+F10",
 };
 
 type SortField = "name" | "modified" | "size" | "type";
@@ -276,6 +283,21 @@ function createElement(
     if (classes.length > 0) { el.classList.add(...classes); }
     if (text) { el.textContent = text; }
     return el;
+}
+
+/**
+ * The long-press menu takes its long press from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). An
+ * explorer that asks for it without the script fails here, at creation, and not at the first long press.
+ *
+ * @throws When gesturerecognizer.js is not loaded.
+ */
+function requireGestureRecognizer(): void
+{
+    if (typeof window.createGestureRecognizer !== "function")
+    {
+        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before fileexplorer.js, or leave longPressMenu off.");
+    }
 }
 
 function setAttr(el: HTMLElement, name: string, value: string): void
@@ -464,9 +486,23 @@ export class FileExplorer implements FileExplorerHandle
     private boundContentKeydown: ((e: KeyboardEvent) => void) | null = null;
     private boundContentContext: ((e: MouseEvent) => void) | null = null;
     private boundDocClick: ((e: MouseEvent) => void) | null = null;
+    /** Where focus goes back when the menu closes on Escape: the More button, or what had focus when it opened. */
+    private contextMenuReturnFocus: HTMLElement | null = null;
+    /** A key opened the open menu, so the contextmenu event the browser may send after the key is not a second one. */
+    private contextMenuFromKey = false;
+    /** The pointer that pressed the listing last, so a touch contextmenu event can yield to the long press. */
+    private lastPointerType = "";
+    private boundContentPointerDown: ((e: PointerEvent) => void) | null = null;
+    /** The long press on an item, when longPressMenu is on. */
+    private itemGestures: { destroy(): void } | null = null;
 
     constructor(options: FileExplorerOptions)
     {
+        if (options.longPressMenu)
+        {
+            requireGestureRecognizer();
+        }
+
         // multiSelect sugar
         if (options.multiSelect && !options.selectable)
         {
@@ -1822,6 +1858,10 @@ export class FileExplorer implements FileExplorerHandle
         card.appendChild(name);
 
         this.attachDragListeners(card, node);
+        if (this.opts.contextMenuItems)
+        {
+            card.appendChild(this.buildItemMoreButton());
+        }
         return card;
     }
 
@@ -1903,6 +1943,10 @@ export class FileExplorer implements FileExplorerHandle
         }
 
         this.attachDragListeners(row, node);
+        if (this.opts.contextMenuItems)
+        {
+            row.appendChild(this.buildItemMoreButton());
+        }
         return row;
     }
 
@@ -2023,6 +2067,10 @@ export class FileExplorer implements FileExplorerHandle
         }
 
         this.attachDragListeners(row, node);
+        if (this.opts.contextMenuItems)
+        {
+            row.appendChild(this.buildItemMoreButton());
+        }
         return row;
     }
 
@@ -2435,8 +2483,12 @@ export class FileExplorer implements FileExplorerHandle
         this.contextMenu.style.left = x + "px";
         this.contextMenu.style.top = y + "px";
         this.root!.appendChild(this.contextMenu);
+        this.keepMenuInView(this.contextMenu, x, y);
+        this.contextMenu.addEventListener("keydown", (e) => this.onContextMenuKeydown(e));
+        this.contextMenu.querySelector<HTMLElement>(".fileexplorer-context-item:not([disabled])")?.focus();
 
-        // Click outside to close
+        // A press outside closes, for a mouse, a pen and a finger alike: iOS sends no mousedown for a tap
+        // (TOUCH_EXPERIENCE.md section 9, item 1).
         setTimeout(() =>
         {
             this.boundDocClick = (e: MouseEvent) =>
@@ -2447,8 +2499,44 @@ export class FileExplorer implements FileExplorerHandle
                     this.closeContextMenu();
                 }
             };
-            document.addEventListener("mousedown", this.boundDocClick);
+            document.addEventListener("pointerdown", this.boundDocClick);
         }, 0);
+    }
+
+    /** Moves the menu, placed at (x, y) in the root, back inside the viewport when it runs past an edge. */
+    private keepMenuInView(menu: HTMLElement, x: number, y: number): void
+    {
+        const r = menu.getBoundingClientRect();
+        const over = Math.max(0, r.right - window.innerWidth + 4);
+        const under = Math.max(0, r.bottom - window.innerHeight + 4);
+        menu.style.left = (x - over) + "px";
+        menu.style.top = (y - under) + "px";
+    }
+
+    /** Arrow keys, Home and End move through the menu. Escape closes it and gives focus back. */
+    private onContextMenuKeydown(e: KeyboardEvent): void
+    {
+        logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
+        const items = Array.from(this.contextMenu?.querySelectorAll<HTMLElement>(
+            ".fileexplorer-context-item:not([disabled])") ?? []);
+        const at = items.indexOf(document.activeElement as HTMLElement);
+        const go = (i: number): void => { e.preventDefault(); items[(i + items.length) % items.length]?.focus(); };
+        switch (e.key)
+        {
+            case "ArrowDown": go(at + 1); break;
+            case "ArrowUp": go(at - 1); break;
+            case "Home": go(0); break;
+            case "End": go(items.length - 1); break;
+            case "Escape":
+            {
+                e.preventDefault();
+                e.stopPropagation();
+                const back = this.contextMenuReturnFocus;
+                this.closeContextMenu();
+                back?.focus();
+                break;
+            }
+        }
     }
 
     private closeContextMenu(): void
@@ -2460,9 +2548,10 @@ export class FileExplorer implements FileExplorerHandle
         }
         if (this.boundDocClick)
         {
-            document.removeEventListener("mousedown", this.boundDocClick);
+            document.removeEventListener("pointerdown", this.boundDocClick);
             this.boundDocClick = null;
         }
+        this.contextMenuFromKey = false;
     }
 
     // ====================================================================
@@ -2595,6 +2684,25 @@ export class FileExplorer implements FileExplorerHandle
             "keydown", this.boundContentKeydown);
         this.listingEl.addEventListener(
             "contextmenu", this.boundContentContext);
+
+        const listing = this.listingEl;
+        this.boundContentPointerDown = (e) => { this.lastPointerType = e.pointerType; };
+        listing.addEventListener("pointerdown", this.boundContentPointerDown);
+        if (this.opts.longPressMenu)
+        {
+            this.itemGestures = window.createGestureRecognizer!(listing, {
+                accept: (e: PointerEvent) =>
+                    e.pointerType === "touch" && this.findItemElement(e.target as HTMLElement) !== null,
+                onLongPress: (g) =>
+                {
+                    const item = this.findItemElement(g.event.target as HTMLElement);
+                    if (item)
+                    {
+                        this.openItemMenu(item, g.x, g.y, document.activeElement as HTMLElement | null, false);
+                    }
+                },
+            });
+        }
     }
 
     private detachListeners(): void
@@ -2621,7 +2729,13 @@ export class FileExplorer implements FileExplorerHandle
                 this.listingEl.removeEventListener(
                     "contextmenu", this.boundContentContext);
             }
+            if (this.boundContentPointerDown)
+            {
+                this.listingEl.removeEventListener("pointerdown", this.boundContentPointerDown);
+            }
         }
+        this.itemGestures?.destroy();
+        this.itemGestures = null;
         this.closeContextMenu();
     }
 
@@ -2697,6 +2811,7 @@ export class FileExplorer implements FileExplorerHandle
     private onContentKeydown(e: KeyboardEvent): void
     {
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
+        if (this.handleKeyMenu(e)) { return; }
         if (this.handleKeyOpen(e)) { return; }
         if (this.handleKeyRename(e)) { return; }
         if (this.handleKeyDelete(e)) { return; }
@@ -2820,26 +2935,83 @@ export class FileExplorer implements FileExplorerHandle
         }
     }
 
+    /**
+     * Handles a secondary click. With longPressMenu on, a touch opens the menu by the long press, and the contextmenu
+     * event some browsers also send for it is ignored, so one menu opens (TOUCH_EXPERIENCE.md section 9, item 8). A
+     * key that opened the menu may be followed by a contextmenu event, which is ignored too.
+     */
     private onContentContext(e: MouseEvent): void
     {
         e.preventDefault();
-        const target = this.findItemElement(e.target as HTMLElement);
-        if (target)
+        if ((this.contextMenuFromKey && this.contextMenu)
+            || (this.opts.longPressMenu && this.lastPointerType === "touch"))
         {
-            const id = target.getAttribute("data-id");
-            if (id && !this.selection.has(id))
-            {
-                this.selection.clear();
-                this.selection.add(id);
-                this.lastClickedId = id;
-                this.updateSelectionVisuals();
-                this.renderStatusLine();
-            }
+            return;
+        }
+        const target = this.findItemElement(e.target as HTMLElement);
+        this.openItemMenu(target, e.clientX, e.clientY, document.activeElement as HTMLElement | null, false);
+    }
+
+    /**
+     * Selects an item, unless it is already in the selection, and opens the context menu at a viewport point. Every
+     * way in comes here: a secondary click, the More button, a key and a long press. With no item, the menu acts on
+     * the selection as it is.
+     */
+    private openItemMenu(item: HTMLElement | null, x: number, y: number, returnFocus: HTMLElement | null,
+        fromKey: boolean): void
+    {
+        const id = item?.getAttribute("data-id");
+        if (id && !this.selection.has(id))
+        {
+            this.selection.clear();
+            this.selection.add(id);
+            this.lastClickedId = id;
+            this.updateSelectionVisuals();
+            this.renderStatusLine();
         }
 
         const rect = this.root!.getBoundingClientRect();
-        this.showContextMenu(
-            e.clientX - rect.left, e.clientY - rect.top);
+        this.showContextMenu(x - rect.left, y - rect.top);
+        this.contextMenuReturnFocus = returnFocus;
+        this.contextMenuFromKey = fromKey;
+    }
+
+    /**
+     * The More button on an item opens its context menu, so a finger and a mouse reach the commands without a
+     * secondary click (TOUCH_EXPERIENCE.md section 8). It is out of the tab order: a key opens the menu for the
+     * focused item.
+     */
+    private buildItemMoreButton(): HTMLElement
+    {
+        const btn = createElement("button", ["fileexplorer-item-more"]);
+        setAttr(btn, "type", "button");
+        setAttr(btn, "tabindex", "-1");
+        setAttr(btn, "aria-label", "More actions");
+        setAttr(btn, "aria-haspopup", "menu");
+        btn.appendChild(createElement("i", ["bi", "bi-three-dots"]));
+        btn.addEventListener("click", (e) =>
+        {
+            e.stopPropagation();
+            const r = btn.getBoundingClientRect();
+            this.openItemMenu(this.findItemElement(btn), r.left, r.bottom, btn, false);
+        });
+        btn.addEventListener("dblclick", (e) => e.stopPropagation());
+        return btn;
+    }
+
+    /** Opens the context menu for the focused item, or the first selected one, from Shift+F10 or the Menu key. */
+    private handleKeyMenu(e: KeyboardEvent): boolean
+    {
+        if (!this.matchesKeyCombo(e, "openMenu") && e.key !== "ContextMenu") { return false; }
+        e.preventDefault();
+        if (!this.opts.contextMenuItems) { return true; }
+        const focused = this.findItemElement(document.activeElement as HTMLElement);
+        const first = this.listingEl?.querySelector<HTMLElement>("[data-id][aria-selected='true']") ?? null;
+        const item = focused ?? first;
+        const r = (item ?? this.listingEl!).getBoundingClientRect();
+        this.openItemMenu(item, r.left + 16, item ? r.bottom : r.top + 16,
+            document.activeElement as HTMLElement | null, true);
+        return true;
     }
 
     /** Find the closest item element from an event target. */
