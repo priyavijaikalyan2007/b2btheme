@@ -950,3 +950,43 @@ describe("DataGrid column resize on touch", () =>
         grid.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: MOVING A COLUMN WITHOUT A DRAG (#181)
+// ============================================================================
+
+describe("DataGrid column moves from the keyboard", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4 and section 8: keys reach what a drag of a header does.
+    const press = (key: string): boolean => container.querySelector(".datagrid-scroll-container")!.dispatchEvent(
+        new KeyboardEvent("keydown", { key, ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true }));
+    const headerIds = (): string[] => getHeaderCells().map((c) => c.getAttribute("data-col-id") ?? "");
+
+    test("Ctrl+Shift+Right and Left move the focused column, onColumnReorder hears it, and focus follows", () =>
+    {
+        const onColumnReorder = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onColumnReorder }), "test-grid");
+        expect(headerIds()).toEqual(["name", "status", "amount"]);
+
+        press("ArrowRight");
+        expect(headerIds()).toEqual(["status", "name", "amount"]);
+        expect(onColumnReorder).toHaveBeenLastCalledWith("name", 1);
+        expect(container.querySelector(".datagrid-cell-focused")?.getAttribute("data-col-id")).toBe("name");
+
+        press("ArrowLeft");
+        expect(headerIds()).toEqual(["name", "status", "amount"]);
+        press("ArrowLeft");
+        expect(onColumnReorder).toHaveBeenCalledTimes(2);
+        grid.destroy();
+    });
+
+    test("with enableColumnReorder: false, the keys move nothing", () =>
+    {
+        const onColumnReorder = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onColumnReorder, enableColumnReorder: false }), "test-grid");
+        press("ArrowRight");
+        expect(headerIds()).toEqual(["name", "status", "amount"]);
+        expect(onColumnReorder).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+});

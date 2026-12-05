@@ -2564,8 +2564,36 @@ export class DataGrid implements DataGridHandle
         if (target.closest(".datagrid-filter-cell")) { return; }
         if (target.closest(".datagrid-pagination")) { return; }
 
+        if (e.ctrlKey && e.shiftKey && !e.altKey && (e.key === "ArrowLeft" || e.key === "ArrowRight"))
+        {
+            e.preventDefault();
+            this.moveFocusedColumn(e.key === "ArrowLeft" ? -1 : 1);
+            return;
+        }
         if (this.handleKeydownNav(e)) { return; }
         if (this.handleKeydownActions(e)) { return; }
+    }
+
+    /**
+     * Moves the focused cell's column one place left or right, as a drag of its header does, from Ctrl+Shift+Left
+     * and Right (TOUCH_EXPERIENCE.md section 6.4 and section 8). Focus stays on the moved column.
+     */
+    private moveFocusedColumn(step: -1 | 1): void
+    {
+        if (this.options.enableColumnReorder === false)
+        {
+            return;
+        }
+        const cols = this.getVisibleColumns();
+        const col = cols[this.focusedCol];
+        const neighbor = cols[this.focusedCol + step];
+        if (!col || !neighbor || col.id === "__rownum__" || neighbor.id === "__rownum__")
+        {
+            return;
+        }
+        this.reorderColumn(col.id, neighbor.id);
+        this.focusedCol = this.getVisibleColumns().findIndex((c) => c.id === col.id);
+        this.applyFocusToCell();
     }
 
     private handleKeydownNav(e: KeyboardEvent): boolean
