@@ -2985,6 +2985,11 @@ var picker = createColumnsPicker({
 | `destroy()` | Remove from DOM and clean up |
 | `getElement()` | Get the root DOM element |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px, and each preset and the custom link 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -4412,6 +4417,11 @@ Six-field extended format: `second minute hour day-of-month month day-of-week`
 - **Human-readable description** generated live from the expression
 - **Presets** for common schedules with custom preset support
 - **Accessible** with ARIA roles on all interactive elements
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger, each mode button and each value chip are 44 px, and the fields 44 px high (section 7). Hover colors show only on a device with hover.
 
 ## Dependencies
 
@@ -8299,6 +8309,12 @@ The component ships with 17 web-safe fonts when no custom `fonts` array is provi
 
 Arial, Calibri, Cambria, Comic Sans MS, Consolas, Courier New, Georgia, Helvetica, Impact, JetBrains Mono, Lucida Console, Open Sans, Palatino, Tahoma, Times New Roman, Trebuchet MS, Verdana.
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger, the search and each font are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The font list keeps its scroll at the end.
+
 ## Keyboard Interactions
 
 | Key | Closed | Open |
@@ -11365,6 +11381,13 @@ var picker = createLayoutPicker({
 });
 ```
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **No touch listener.** It also closed on `touchstart`, which ran its handler a second time for each tap. That listener went.
+- **Targets.** Under a coarse pointer the trigger is 44 px, the Ribbon's compact one too, and each layout 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The panel keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -11518,6 +11541,12 @@ var startPicker = createLineEndingPicker("start-picker", {
 startPicker.setMode("end");
 ```
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger and each option are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -11594,6 +11623,12 @@ var picker = createLineShapePicker("my-shape-picker", {
 | `disable()` | `void` | Disable the picker |
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down component |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger and each option are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard
 
@@ -11686,6 +11721,12 @@ var picker = createLineTypePicker("my-type-picker", {
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down component |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger and each option are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -11754,6 +11795,12 @@ var picker = createLineWidthPicker("my-width-picker", {
 | `disable()` | `void` | Disable the picker |
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down component |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger and each option are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard
 
@@ -12387,6 +12434,12 @@ var picker = createMarginsPicker({
     }
 });
 ```
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px, and each preset and the custom link 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard Navigation
 
@@ -14138,6 +14191,11 @@ var picker = createOrientationPicker({
 | `destroy()` | `void` | Tear down and remove from DOM |
 | `getElement()` | `HTMLElement` | Root DOM element |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px and each option 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Context | Action |
@@ -14423,6 +14481,11 @@ interface PeriodValue {
 | `setMode(mode)` | `void` | Switch start/end mode |
 | `setYear(year)` | `void` | Navigate to year |
 | `destroy()` | `void` | Clean up DOM and listeners |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the toggle and the year buttons are 44 px, and the input and each period 44 px high (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -17833,6 +17896,12 @@ interface SizePreset {
 }
 ```
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px, and each size and the custom link 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -18388,6 +18457,11 @@ var picker = createSpacingPicker({
 | `hide()` | Close the dropdown |
 | `destroy()` | Remove from DOM and clean up |
 | `getElement()` | Get the root DOM element |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px, and each preset and the custom link 44 px high (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -19118,6 +19192,12 @@ interface SprintValue {
 | `getSprintAtDate(date)` | `SprintInfo \| null` | Find sprint containing date |
 | `getSprints()` | `SprintInfo[]` | Get all computed sprints |
 | `destroy()` | `void` | Clean up DOM and listeners |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the toggle, the view switch and the month buttons are 44 px, and the input, each sprint and each day 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The sprint list keeps its scroll at the end.
 
 ## Keyboard
 
@@ -20009,6 +20089,13 @@ A custom category's `char` may also be a full Font Awesome class, such as `"fa-b
 
 - Cross-origin stylesheets (e.g., CDN fonts without CORS headers) may not be scannable due to browser security restrictions. The picker handles this gracefully and skips inaccessible sheets.
 - Discovery runs synchronously at construction time. Stylesheets loaded after the picker is created will not be included unless the cache is cleared.
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **The grid.** Under a coarse pointer each symbol is a 44 px cell, and the grid draws as many columns as fit the width its usual columns take, eight by default. The arrow keys move by the columns drawn. A fine pointer keeps `columns` and `cellSize` as they are.
+- **Targets.** Under a coarse pointer the trigger, the category buttons and the insert button are 44 px, and the tabs, the search and the category list 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The panel and the grid keep their scroll at the end, and the category strip its sideways scroll.
 
 ## Keyboard Interactions
 

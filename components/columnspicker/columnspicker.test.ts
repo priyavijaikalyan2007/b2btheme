@@ -628,7 +628,7 @@ describe("click-outside closes", () =>
     {
         const picker = createColumnsPicker(defaultOpts());
         picker.show();
-        document.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
         const panel = document.body.querySelector(".columnspicker-panel") as HTMLElement;
         expect(panel?.style.display).toBe("none");
         picker.destroy();

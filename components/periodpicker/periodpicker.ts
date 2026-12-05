@@ -485,7 +485,7 @@ export class PeriodPicker implements PeriodPickerHandle
     /** Removes all DOM elements and event listeners. */
     public destroy(): void
     {
-        document.removeEventListener("mousedown", this.boundOnDocumentClick);
+        document.removeEventListener("pointerdown", this.boundOnDocumentClick);
         if (this.dropdownEl && this.dropdownEl.parentNode)
         {
             this.dropdownEl.parentNode.removeChild(this.dropdownEl);
@@ -527,7 +527,7 @@ export class PeriodPicker implements PeriodPickerHandle
         this.buildDropdown();
 
         container.appendChild(this.wrapperEl);
-        document.addEventListener("mousedown", this.boundOnDocumentClick);
+        document.addEventListener("pointerdown", this.boundOnDocumentClick);
     }
 
     private applySizeClass(): void

@@ -62,11 +62,14 @@ $lp-dropdown-shadow:  $shadow-md;
     touch-action: manipulation;
     transition: border-color $lp-transition, box-shadow $lp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-border-color);
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius;
+        &:hover
+        {
+            border-color: var(--theme-border-color);
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius;
+        }
     }
 
     &:focus-visible
@@ -190,10 +193,17 @@ $lp-dropdown-shadow:  $shadow-md;
     touch-action: manipulation;
     transition: background-color $lp-transition;
 
-    &:hover,
     &.layoutpicker-item--focused
     {
         background-color: var(--theme-hover-bg);
+    }
+
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible
@@ -266,9 +276,12 @@ $lp-dropdown-shadow:  $shadow-md;
         opacity: 1;
     }
 
-    .layoutpicker-item:hover &
+    @media (hover: hover)
     {
-        opacity: 0.9;
+        .layoutpicker-item:hover &
+        {
+            opacity: 0.9;
+        }
     }
 }
 
@@ -352,5 +365,22 @@ $lp-dropdown-shadow:  $shadow-md;
     .layoutpicker *
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    // The Ribbon's compact trigger too, as the Ribbon's own controls are 44 px under a coarse pointer.
+    .layoutpicker-trigger,
+    .layoutpicker--ribbon .layoutpicker-trigger {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .layoutpicker-item {
+        min-height: 44px;
     }
 }

@@ -104,6 +104,11 @@ Six-field extended format: `second minute hour day-of-month month day-of-week`
 - **Presets** for common schedules with custom preset support
 - **Accessible** with ARIA roles on all interactive elements
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger, each mode button and each value chip are 44 px, and the fields 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Dependencies
 
 - Bootstrap CSS (form-control, form-select, btn)

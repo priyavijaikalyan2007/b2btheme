@@ -776,10 +776,12 @@ export const BASELINES = {
     // components 21 -> 17, drags without pointercancel 16 -> 12 (Slider,
     // AnglePicker, ColorPicker, GradientPicker), contextmenu without a long
     // press 7 -> 6 (GradientPicker's secondary-click delete went), and drags
-    // without touch-action 18 -> 16 (ColorPicker, GradientPicker). Part 3
-    // lowered hover rules by 34 more.
-    touchHoverRules: 213,
-    touchMousedownOnly: 17,
+    // without touch-action 18 -> 16 (ColorPicker, GradientPicker). Part 2
+    // lowered two: hover rules 247 -> 200, and mousedown-only components
+    // 17 -> 2 (the 15 popups that closed on a mousedown on the document).
+    // Part 3 lowered hover rules 200 -> 166.
+    touchHoverRules: 166,
+    touchMousedownOnly: 2,
     touchDragNoCancel: 12,
     touchContextmenuOnly: 6,
     touchHtmlDrag: 6,

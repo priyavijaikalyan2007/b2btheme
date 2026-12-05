@@ -678,7 +678,7 @@ export function createLayoutPicker(
     let panelEl: HTMLElement | null = null;
 
     // Bound handlers
-    const boundDocClick = (e: MouseEvent | TouchEvent): void => onDocumentClick(e);
+    const boundDocClick = (e: PointerEvent): void => onDocumentClick(e);
     const boundDocKey = (e: KeyboardEvent): void => onDocumentKey(e);
 
     // Register custom algorithms from options
@@ -1104,7 +1104,7 @@ export function createLayoutPicker(
         }
     }
 
-    function onDocumentClick(e: MouseEvent | TouchEvent): void
+    function onDocumentClick(e: PointerEvent): void
     {
         if (!isOpen) { return; }
 
@@ -1179,15 +1179,15 @@ export function createLayoutPicker(
 
     function addGlobalListeners(): void
     {
-        document.addEventListener("mousedown", boundDocClick, true);
-        document.addEventListener("touchstart", boundDocClick, true);
+        // A pointer press anywhere outside closes the panel, for a mouse, a pen and a finger alike
+        // (TOUCH_EXPERIENCE.md section 9, item 1).
+        document.addEventListener("pointerdown", boundDocClick, true);
         document.addEventListener("keydown", boundDocKey, true);
     }
 
     function removeGlobalListeners(): void
     {
-        document.removeEventListener("mousedown", boundDocClick, true);
-        document.removeEventListener("touchstart", boundDocClick, true);
+        document.removeEventListener("pointerdown", boundDocClick, true);
         document.removeEventListener("keydown", boundDocKey, true);
     }
 

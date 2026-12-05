@@ -642,7 +642,7 @@ describe("click-outside closes", () =>
     {
         const picker = createSpacingPicker(defaultOpts());
         picker.show();
-        document.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
         const panel = document.body.querySelector(".spacingpicker-panel") as HTMLElement;
         expect(panel?.style.display).toBe("none");
         picker.destroy();

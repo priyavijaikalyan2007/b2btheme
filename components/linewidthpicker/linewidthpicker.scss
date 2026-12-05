@@ -59,10 +59,13 @@ $lwp-preview-width:      60px;
     gap: 8px;
     transition: border-color $lwp-transition, box-shadow $lwp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-border-color);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover
+        {
+            border-color: var(--theme-border-color);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible
@@ -133,6 +136,8 @@ $lwp-preview-width:      60px;
 .linewidthpicker-list
 {
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     overflow-x: hidden;
     margin: 0;
     padding: $sp-4 0;
@@ -157,11 +162,14 @@ $lwp-preview-width:      60px;
     font-size: $font-size-base;
     transition: background-color $lwp-transition, box-shadow $lwp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -263,5 +271,16 @@ $lwp-preview-width:      60px;
     .linewidthpicker.linewidthpicker *
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .linewidthpicker-trigger,
+    .linewidthpicker-item {
+        min-height: 44px;
     }
 }
