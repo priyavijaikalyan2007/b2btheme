@@ -612,10 +612,11 @@ $tv-z-context-menu: 1050;
         height: 44px;
     }
 
+    // The row's padding takes four pixels, so the button sets its own height.
     .treeview-node-more {
         visibility: visible;
         min-width: 44px;
-        align-self: stretch;
+        min-height: 44px;
     }
 
     .treeview-node-toggle,

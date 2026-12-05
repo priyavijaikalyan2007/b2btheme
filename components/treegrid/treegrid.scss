@@ -653,10 +653,12 @@ select.treegrid-editor {
         height: 44px;
     }
 
+    // The row's border takes a pixel, so the button sets its own height.
     .treegrid-row-more
     {
         visibility: visible;
         min-width: 44px;
+        min-height: 44px;
     }
 
     .treegrid-context-item,
