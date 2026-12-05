@@ -134,12 +134,22 @@
             }
         ];
 
+        // Each item takes the icon name alone (the component adds the bi class), an action, and separatorAfter to
+        // draw a line below it.
+        function logAction(name)
+        {
+            return function(files)
+            {
+                document.getElementById("fe-demo-output").textContent =
+                    name + ": " + files.map(function(f) { return f.name; }).join(", ");
+            };
+        }
         var contextItems = [
-            { id: "open", label: "Open", icon: "bi bi-folder2-open", shortcut: "Enter" },
-            { id: "rename", label: "Rename", icon: "bi bi-pencil", shortcut: "F2" },
-            { id: "sep1", separator: true },
-            { id: "download", label: "Download", icon: "bi bi-download" },
-            { id: "delete", label: "Delete", icon: "bi bi-trash", shortcut: "Del" }
+            { id: "open", label: "Open", icon: "bi-folder2-open", shortcut: "Enter", action: logAction("Open") },
+            { id: "rename", label: "Rename", icon: "bi-pencil", shortcut: "F2", action: logAction("Rename"),
+              separatorAfter: true },
+            { id: "download", label: "Download", icon: "bi-download", action: logAction("Download") },
+            { id: "delete", label: "Delete", icon: "bi-trash", shortcut: "Del", action: logAction("Delete") }
         ];
 
         // 1. Full-featured detail view
