@@ -1162,7 +1162,7 @@ export class FontDropdown implements FontDropdownHandle
     private addGlobalListeners(): void
     {
         document.addEventListener(
-            "mousedown", this.boundDocClick, true
+            "pointerdown", this.boundDocClick, true
         );
         document.addEventListener(
             "keydown", this.boundDocKey, true
@@ -1172,7 +1172,7 @@ export class FontDropdown implements FontDropdownHandle
     private removeGlobalListeners(): void
     {
         document.removeEventListener(
-            "mousedown", this.boundDocClick, true
+            "pointerdown", this.boundDocClick, true
         );
         document.removeEventListener(
             "keydown", this.boundDocKey, true

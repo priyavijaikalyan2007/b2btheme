@@ -1886,7 +1886,7 @@ export class CronPicker implements CronPickerHandle
             }
         };
 
-        document.addEventListener("mousedown", this.boundOnDocClick);
+        document.addEventListener("pointerdown", this.boundOnDocClick);
         document.addEventListener("keydown", this.boundOnDocKeydown);
     }
 
@@ -1897,7 +1897,7 @@ export class CronPicker implements CronPickerHandle
     {
         if (this.boundOnDocClick)
         {
-            document.removeEventListener("mousedown", this.boundOnDocClick);
+            document.removeEventListener("pointerdown", this.boundOnDocClick);
             this.boundOnDocClick = null;
         }
         if (this.boundOnDocKeydown)

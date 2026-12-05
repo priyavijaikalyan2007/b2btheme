@@ -107,11 +107,13 @@
     line-height: $line-height-lg;
     transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius;
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius;
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:disabled {
@@ -125,9 +127,11 @@
     color: var(--theme-text-on-primary);
     border-color: var(--theme-primary);
 
-    &:hover {
-        background-color: var(--theme-primary);
-        color: var(--theme-text-on-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-primary);
+            color: var(--theme-text-on-primary);
+        }
     }
 }
 
@@ -165,11 +169,13 @@
     line-height: 1;
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
-        border-color: var(--theme-text-muted);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+            border-color: var(--theme-text-muted);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:disabled {
@@ -184,9 +190,11 @@
     border-color: var(--theme-primary);
     font-weight: $font-weight-semibold;
 
-    &:hover {
-        background-color: var(--theme-primary);
-        border-color: var(--theme-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-primary);
+            border-color: var(--theme-primary);
+        }
     }
 }
 
@@ -295,11 +303,13 @@
     width: 100%;
     transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius;
-        border-color: var(--theme-text-muted);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius;
+            border-color: var(--theme-text-muted);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:disabled {
@@ -352,5 +362,23 @@
 .cronpicker-invalid {
     .cronpicker-raw-input {
         border-color: $danger;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .cronpicker-trigger,
+    .cronpicker-mode-btn,
+    .cronpicker-value-chip {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .cronpicker .form-control,
+    .cronpicker .form-select {
+        min-height: 44px;
     }
 }

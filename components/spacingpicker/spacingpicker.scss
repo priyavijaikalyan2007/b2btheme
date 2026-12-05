@@ -55,11 +55,14 @@ $sp-thumb-size:     40px;
     user-select: none;
     transition: border-color $sp-transition, box-shadow $sp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-border-color);
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius;
+        &:hover
+        {
+            border-color: var(--theme-border-color);
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius;
+        }
     }
 
     &:focus-visible
@@ -112,10 +115,17 @@ $sp-thumb-size:     40px;
     user-select: none;
     transition: background-color $sp-transition;
 
-    &:hover,
     &.spacingpicker-item--focused
     {
         background-color: var(--theme-hover-bg);
+    }
+
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &.spacingpicker-item--selected
@@ -150,9 +160,12 @@ $sp-thumb-size:     40px;
     user-select: none;
     transition: background-color $sp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -191,5 +204,21 @@ $sp-thumb-size:     40px;
     .spacingpicker *
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .spacingpicker-trigger {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .spacingpicker-item,
+    .spacingpicker-custom {
+        min-height: 44px;
     }
 }

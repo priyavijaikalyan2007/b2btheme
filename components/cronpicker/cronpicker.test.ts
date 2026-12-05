@@ -484,7 +484,7 @@ describe("dropdown mode", () =>
         ) as HTMLButtonElement;
         trigger?.click();
         document.dispatchEvent(
-            new MouseEvent("mousedown", { bubbles: true })
+            new PointerEvent("pointerdown", { bubbles: true })
         );
         const popup = document.querySelector(
             ".cronpicker-popup--open"

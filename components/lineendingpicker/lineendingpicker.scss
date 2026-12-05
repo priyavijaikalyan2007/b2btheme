@@ -56,9 +56,12 @@ $lep-transition:         150ms ease;
     gap: 8px;
     transition: border-color $lep-transition, box-shadow $lep-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-border-color);
+        &:hover
+        {
+            border-color: var(--theme-border-color);
+        }
     }
 
     &:focus-visible
@@ -123,6 +126,8 @@ $lep-transition:         150ms ease;
 .lineendingpicker-list
 {
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     overflow-x: hidden;
     margin: 0;
     padding: $sp-4 0;
@@ -147,10 +152,13 @@ $lep-transition:         150ms ease;
     font-size: $font-size-base;
     transition: background-color $lep-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+        }
     }
 }
 
@@ -288,5 +296,16 @@ $lep-transition:         150ms ease;
     .lineendingpicker.lineendingpicker *
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .lineendingpicker-trigger,
+    .lineendingpicker-item {
+        min-height: 44px;
     }
 }

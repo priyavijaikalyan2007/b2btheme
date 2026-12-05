@@ -498,3 +498,24 @@ describe("edge cases", () =>
         expect(sp.getValue()!.date).toEqual(new Date(2026, 0, 5));
     });
 });
+
+// ============================================================================
+// TOUCH: A PRESS OUTSIDE CLOSES THE POPUP FOR EVERY POINTER (#181)
+// ============================================================================
+
+describe("SprintPicker press outside", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 1: Pointer Events. The popup closed on a mousedown outside, which a
+    // pointer press dispatched alone does not send, as on iOS for a tap outside.
+    test("a pointer press outside closes the popup", () =>
+    {
+        const sp = new SprintPicker("test-sprintpicker", { anchorDate: ANCHOR });
+        const expanded = (): Element | null => document.querySelector("[aria-expanded='true']");
+
+        sp.open();
+        expect(expanded()).not.toBeNull();
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(expanded()).toBeNull();
+        sp.destroy();
+    });
+});

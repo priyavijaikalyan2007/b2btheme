@@ -642,8 +642,8 @@ describe("click-outside closes", () =>
     {
         const picker = createMarginsPicker(makeOpts());
         picker.show();
-        // Dispatch mousedown on document body (outside the picker)
-        document.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        // Dispatch pointerdown on document body (outside the picker)
+        document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
         const el = picker.getElement();
         expect(el.classList.contains("marginspicker--open")).toBe(false);
         picker.destroy();

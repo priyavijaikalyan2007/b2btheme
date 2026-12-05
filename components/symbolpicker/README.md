@@ -188,6 +188,13 @@ A custom category's `char` may also be a full Font Awesome class, such as `"fa-b
 - Cross-origin stylesheets (e.g., CDN fonts without CORS headers) may not be scannable due to browser security restrictions. The picker handles this gracefully and skips inaccessible sheets.
 - Discovery runs synchronously at construction time. Stylesheets loaded after the picker is created will not be included unless the cache is cleared.
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **The grid.** Under a coarse pointer each symbol is a 44 px cell, and the grid draws as many columns as fit the width its usual columns take, eight by default. The arrow keys move by the columns drawn. A fine pointer keeps `columns` and `cellSize` as they are.
+- **Targets.** Under a coarse pointer the trigger, the category buttons and the insert button are 44 px, and the tabs, the search and the category list 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The panel and the grid keep their scroll at the end, and the category strip its sideways scroll.
+
 ## Keyboard Interactions
 
 | Key | Action |

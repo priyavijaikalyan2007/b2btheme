@@ -56,9 +56,12 @@ $lsp-transition:         150ms ease;
     gap: 8px;
     transition: border-color $lsp-transition, box-shadow $lsp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-border-color);
+        &:hover
+        {
+            border-color: var(--theme-border-color);
+        }
     }
 
     &:focus-visible
@@ -123,6 +126,8 @@ $lsp-transition:         150ms ease;
 .lineshapepicker-list
 {
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     overflow-x: hidden;
     margin: 0;
     padding: $sp-4 0;
@@ -147,10 +152,13 @@ $lsp-transition:         150ms ease;
     font-size: $font-size-base;
     transition: background-color $lsp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+        }
     }
 }
 
@@ -261,5 +269,16 @@ $lsp-transition:         150ms ease;
     .lineshapepicker.lineshapepicker *
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .lineshapepicker-trigger,
+    .lineshapepicker-item {
+        min-height: 44px;
     }
 }
