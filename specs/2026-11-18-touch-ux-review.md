@@ -321,6 +321,17 @@ The owner made these decisions on 4 December 2026.
   - The drags also move to Pointer Events, so a long press lifts a row on touch.
 - **An optional undo callback.** When a host passes one, the component shows a Toast with Undo after a move, and calls it on a tap.
 
+The owner settled the details on 5 December 2026, before part 2:
+
+- **Four pull requests, not three.** Part 2 became too large for one review, so it splits. Each says "Part N of 4 of #181".
+  1. Context menus (merged as #257).
+  2. Drags that a cancel puts back, `touch-action` on each drag surface, keyboard moves, Move to, and undo.
+  3. The touch drag: `touchDrag`.
+  4. Selection and the rest.
+- **`touchDrag: true` turns on the long-press drag** where the component's drag is already on. It needs `gesturerecognizer.js` and throws at creation without it. `longPressMenu` stays its own option. When both are on they share one long press: a finger that moves after the lift drags, and one that lifts without moving opens the menu (`TOUCH_EXPERIENCE.md` section 6.4).
+- **Move to is a built-in list.** The component opens a small dialog of its own that lists the places the item may go as an indented tree, and calls the callback a drop calls. The host loads no new script.
+- **Undo is a callback and a Toast.** A host passes `undoMove(move)`, which returns a Promise of whether it undid the move. After each move, by drag, Move to or key, the component shows a Toast with Undo. On a tap it calls `undoMove`, and puts its own view back when that resolves true. It throws at creation without `toast.js` when `undoMove` is set.
+
 ---
 
 ## 7. Ratchets (step 4)

@@ -39,6 +39,19 @@ export type TreeSelectionMode = "single" | "multi" | "none";
 /** Drop position relative to a target node. */
 export type DropPosition = "before" | "inside" | "after";
 
+/** One move, by a drag, Move to or a key: what onDrop heard, and what undoMove receives. */
+export interface TreeMove
+{
+    /** The nodes that moved. */
+    sources: TreeNode[];
+
+    /** The node they moved next to or into. */
+    target: TreeNode;
+
+    /** Where they went relative to the target. */
+    position: DropPosition;
+}
+
 /**
  * Describes the behaviour and appearance of a node kind.
  * Registered via options.nodeTypes.
@@ -281,10 +294,17 @@ export interface TreeViewOptions
         sources: TreeNode[], target: TreeNode, position: DropPosition
     ) => boolean;
 
-    /** Fired when nodes are dropped onto a target. */
+    /** Fired when nodes are dropped onto a target, and when Move to or Ctrl+Shift+Up and Down move one. */
     onDrop?: (
         sources: TreeNode[], target: TreeNode, position: DropPosition
     ) => void;
+
+    /**
+     * Undoes a move. When set, the tree shows a Toast with Undo after each move by a drag, Move to or a key, and
+     * calls this on a tap. Resolve true when the move was undone; the host then draws the tree again, as after a
+     * drop. It needs toast.js, and the tree throws at creation without it (TOUCH_EXPERIENCE.md section 6.4).
+     */
+    undoMove?: (move: TreeMove) => Promise<boolean>;
 
     /** Fired when external content is dropped onto the tree. */
     onExternalDrop?: (
@@ -391,6 +411,9 @@ const DND_MIME = "application/x-treeview";
 
 /** Default indent per level in pixels. */
 const DEFAULT_INDENT = 20;
+
+/** The action id of the built-in Move to item, which the tree handles and onContextMenuAction never hears. */
+const MOVE_TO_ACTION = "__treeview-move-to__";
 
 /** Default search debounce in milliseconds. */
 const DEFAULT_SEARCH_DEBOUNCE = 300;
@@ -900,6 +923,9 @@ export class TreeView implements TreeViewHandle
     /** The long press on a node, when longPressMenu is on. */
     private nodeGestures: { destroy(): void } | null = null;
 
+    /** The open Move to dialog, or null. */
+    private moveDialogEl: HTMLElement | null = null;
+
     constructor(options: TreeViewOptions)
     {
         instanceCounter += 1;
@@ -908,6 +934,12 @@ export class TreeView implements TreeViewHandle
         if (options.longPressMenu)
         {
             requireGestureRecognizer();
+        }
+
+        if (options.undoMove && typeof window.showToast !== "function")
+        {
+            throw new Error(`${LOG_PREFIX} undoMove needs Toast to offer Undo. Load `
+                + "components/toast/toast.js before treeview.js, or leave undoMove off.");
         }
 
         this.options = { ...options };
@@ -1324,6 +1356,7 @@ export class TreeView implements TreeViewHandle
 
         this.destroyed = true;
         this.dismissContextMenu();
+        this.closeMoveDialog();
         this.nodeGestures?.destroy();
         this.nodeGestures = null;
 
@@ -2680,7 +2713,7 @@ export class TreeView implements TreeViewHandle
     private hasNodeMenu(node: TreeNode): boolean
     {
         return !!this.options.enableContextMenu && !node.disabled
-            && (this.typeMap.get(node.kind)?.contextMenuItems?.length ?? 0) > 0;
+            && ((this.typeMap.get(node.kind)?.contextMenuItems?.length ?? 0) > 0 || this.canMoveNode(node));
     }
 
     /**
@@ -2751,6 +2784,219 @@ export class TreeView implements TreeViewHandle
                 },
             });
         }
+    }
+
+    // ── Moving without a drag (TOUCH_EXPERIENCE.md section 6.4 and section 8) ──
+
+    /** Whether a node may move: the drag is on, its kind lets it drag, and it is enabled. */
+    private canMoveNode(node: TreeNode): boolean
+    {
+        return !!this.options.enableDragDrop && !!this.options.onDrop && !node.disabled
+            && this.typeMap.get(node.kind)?.draggable !== false;
+    }
+
+    /** The Move to item, after a separator when the kind has items of its own, for a node that may move. */
+    private moveMenuItems(node: TreeNode): TreeContextMenuItem[]
+    {
+        if (!this.canMoveNode(node))
+        {
+            return [];
+        }
+        const own = (this.typeMap.get(node.kind)?.contextMenuItems?.length ?? 0) > 0;
+        const item: TreeContextMenuItem = { id: MOVE_TO_ACTION, label: "Move to\u2026", icon: "bi-folder-symlink" };
+        return own ? [{ id: `${MOVE_TO_ACTION}-sep`, label: "", separator: true }, item] : [item];
+    }
+
+    /** Whether the host lets these nodes go to a target at a position, as a drop asks. */
+    private allowsMove(sources: TreeNode[], target: TreeNode, position: DropPosition): boolean
+    {
+        return !this.options.onDragValidate || this.options.onDragValidate(sources, target, position);
+    }
+
+    /**
+     * Hands a move to the host by the callback a drop calls, then offers Undo when undoMove is set. Every move comes
+     * here: a drop, Move to and a key.
+     */
+    private commitMove(sources: TreeNode[], target: TreeNode, position: DropPosition): void
+    {
+        if (!this.options.onDrop)
+        {
+            return;
+        }
+        this.options.onDrop(sources, target, position);
+        this.offerUndo({ sources, target, position });
+    }
+
+    /** Shows a Toast with Undo for a move, when the host passed undoMove. */
+    private offerUndo(move: TreeMove): void
+    {
+        const undo = this.options.undoMove;
+        if (!undo)
+        {
+            return;
+        }
+        const what = move.sources.length === 1 ? `\u201c${move.sources[0].label}\u201d` : `${move.sources.length} items`;
+        window.showToast!({
+            message: `Moved ${what}`,
+            actionLabel: "Undo",
+            onAction: () =>
+            {
+                undo(move).then(
+                    (ok) => logInfo(ok ? "Move undone" : "The host did not undo the move"),
+                    (err: unknown) => logError("undoMove failed", err));
+            },
+        });
+    }
+
+    /**
+     * Moves a node before the sibling above it or after the one below it, in the order the tree shows, from
+     * Ctrl+Shift+Up and Down.
+     */
+    private moveAmongSiblings(node: TreeNode, step: -1 | 1): void
+    {
+        if (!this.canMoveNode(node))
+        {
+            return;
+        }
+        const parent = this.parentMap.get(node.id) ?? "";
+        const siblings = this.getVisibleNodes().map((v) => v.node)
+            .filter((n) => (this.parentMap.get(n.id) ?? "") === parent);
+        const neighbor = siblings[siblings.indexOf(node) + step];
+        const position: DropPosition = step < 0 ? "before" : "after";
+        if (!neighbor || !this.allowsMove([node], neighbor, position))
+        {
+            return;
+        }
+        this.commitMove([node], neighbor, position);
+        this.setFocus(node.id);
+    }
+
+    /**
+     * The places a node may move into: parents that accept a drop, other than itself, the nodes below it, and the
+     * parent it is in now.
+     */
+    private moveTargets(node: TreeNode): { node: TreeNode; depth: number }[]
+    {
+        const out: { node: TreeNode; depth: number }[] = [];
+        const current = this.parentMap.get(node.id);
+        const walk = (list: TreeNode[], depth: number): void =>
+        {
+            for (const n of list)
+            {
+                if (n.id === node.id || this.isAncestorOf(node.id, n.id))
+                {
+                    continue;
+                }
+                if (n.id !== current && this.isNodeParent(n) && this.typeMap.get(n.kind)?.droppable !== false
+                    && !n.disabled && this.allowsMove([node], n, "inside"))
+                {
+                    out.push({ node: n, depth });
+                }
+                walk(n.children ?? [], depth + 1);
+            }
+        };
+        walk(this.roots, 0);
+        return out;
+    }
+
+    /**
+     * Opens the Move to dialog: the places the node may go, as an indented list. Arrow keys move, Enter or a tap
+     * chooses, and Escape or a tap outside cancels. Focus goes back to the node.
+     */
+    private openMoveDialog(node: TreeNode): void
+    {
+        this.closeMoveDialog();
+        const backdrop = createElement("div", ["treeview-moveto-backdrop"]);
+        const dialog = createElement("div", ["treeview-moveto"]);
+        const titleId = `${this.instanceId}-moveto-title`;
+        setAttr(dialog, "role", "dialog");
+        setAttr(dialog, "aria-modal", "true");
+        setAttr(dialog, "aria-labelledby", titleId);
+        const title = createElement("div", ["treeview-moveto-title"], `Move \u201c${node.label}\u201d to`);
+        title.id = titleId;
+        dialog.appendChild(title);
+
+        const list = createElement("div", ["treeview-moveto-list"]);
+        setAttr(list, "data-dui-region", "treeview:moveto-list");
+        setAttr(list, "role", "listbox");
+        setAttr(list, "aria-labelledby", titleId);
+        const targets = this.moveTargets(node);
+        for (const t of targets)
+        {
+            const opt = createElement("button", ["treeview-moveto-option"]);
+            setAttr(opt, "type", "button");
+            setAttr(opt, "role", "option");
+            opt.style.paddingLeft = `${8 + t.depth * (this.options.indentPx || DEFAULT_INDENT)}px`;
+            const icon = t.node.icon || this.typeMap.get(t.node.kind)?.icon;
+            if (icon)
+            {
+                opt.appendChild(createElement("i", ["bi", icon]));
+            }
+            opt.appendChild(createElement("span", ["treeview-moveto-label"], t.node.label));
+            opt.addEventListener("click", () =>
+            {
+                this.closeMoveDialog();
+                this.commitMove([node], t.node, "inside");
+                this.setFocus(node.id);
+            });
+            list.appendChild(opt);
+        }
+        if (targets.length === 0)
+        {
+            list.appendChild(createElement("div", ["treeview-moveto-empty"], "There is no other place to move it to."));
+        }
+        dialog.appendChild(list);
+
+        const footer = createElement("div", ["treeview-moveto-footer"]);
+        const cancel = createElement("button", ["btn", "btn-sm", "btn-outline-secondary", "treeview-moveto-cancel"],
+            "Cancel");
+        setAttr(cancel, "type", "button");
+        const back = (): void =>
+        {
+            this.closeMoveDialog();
+            this.setFocus(node.id);
+        };
+        cancel.addEventListener("click", back);
+        footer.appendChild(cancel);
+        dialog.appendChild(footer);
+
+        dialog.addEventListener("keydown", (e) =>
+        {
+            logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
+            const opts = Array.from(list.querySelectorAll<HTMLElement>(".treeview-moveto-option"));
+            const at = opts.indexOf(document.activeElement as HTMLElement);
+            if (e.key === "Escape")
+            {
+                e.preventDefault();
+                e.stopPropagation();
+                back();
+            }
+            else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && opts.length > 0)
+            {
+                e.preventDefault();
+                const next = at < 0 ? 0 : (at + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+                opts[next].focus();
+            }
+        });
+        backdrop.addEventListener("pointerdown", (e) =>
+        {
+            if (e.target === backdrop)
+            {
+                back();
+            }
+        });
+
+        backdrop.appendChild(dialog);
+        document.body.appendChild(backdrop);
+        this.moveDialogEl = backdrop;
+        (list.querySelector<HTMLElement>(".treeview-moveto-option") ?? cancel).focus();
+    }
+
+    /** Removes the Move to dialog, if open. */
+    private closeMoveDialog(): void
+    {
+        this.moveDialogEl?.remove();
+        this.moveDialogEl = null;
     }
 
     /** The enabled node whose row holds an event target, or null. */
@@ -3579,6 +3825,13 @@ export class TreeView implements TreeViewHandle
         e: KeyboardEvent, node: TreeNode
     ): void
     {
+        if (e.ctrlKey && e.shiftKey && !e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown"))
+        {
+            e.preventDefault();
+            this.moveAmongSiblings(node, e.key === "ArrowUp" ? -1 : 1);
+            return;
+        }
+
         if (this.matchesKeyCombo(e, "openMenu") || e.key === "ContextMenu")
         {
             e.preventDefault();
@@ -4074,8 +4327,10 @@ export class TreeView implements TreeViewHandle
         this.contextMenuNodeId = node.id;
         this.contextMenuFocusedIndex = -1;
 
-        const items =
-            this.typeMap.get(node.kind)?.contextMenuItems || [];
+        const items = [
+            ...(this.typeMap.get(node.kind)?.contextMenuItems || []),
+            ...this.moveMenuItems(node),
+        ];
 
         if (items.length === 0)
         {
@@ -4167,6 +4422,13 @@ export class TreeView implements TreeViewHandle
         {
             e.preventDefault();
             e.stopPropagation();
+
+            if (item.id === MOVE_TO_ACTION)
+            {
+                this.dismissContextMenu();
+                this.openMoveDialog(node);
+                return;
+            }
 
             if (!item.disabled && this.options.onContextMenuAction)
             {
@@ -4636,7 +4898,7 @@ export class TreeView implements TreeViewHandle
 
                 if (sourceNodes.length > 0 && this.options.onDrop)
                 {
-                    this.options.onDrop(sourceNodes, targetNode, position);
+                    this.commitMove(sourceNodes, targetNode, position);
                     logInfo("Dropped",
                         sourceNodes.length, "node(s) onto",
                         targetNode.label, "position:", position

@@ -1004,3 +1004,117 @@ describe("TreeView context menu without a secondary click", () =>
         vi.useRealTimers();
     });
 });
+
+// ============================================================================
+// TOUCH: MOVING WITHOUT A DRAG (#181)
+// ============================================================================
+
+describe("TreeView moves without a drag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4 and section 8: a Move to command and keys reach what a drag does, and Undo
+    // follows a move that changes saved data.
+    const moveOpts = (extra?: Partial<TreeViewOptions>): TreeViewOptions => defaultOpts({
+        enableContextMenu: true, enableDragDrop: true, onDrop: vi.fn(), ...extra,
+    });
+    const row = (id: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treeview-node-row[data-node-id="${id}"]`)!;
+    const dialog = (): HTMLElement | null => document.querySelector(".treeview-moveto");
+
+    beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+    afterEach(() =>
+    {
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+        document.querySelectorAll(".treeview-moveto-backdrop, .pvk-toast-container").forEach((n) => n.remove());
+    });
+
+    // The tree sorts by name by default, so Notes.txt (file-2) shows above Report.pdf (file-1). The keys follow the
+    // order the tree shows.
+    test("Ctrl+Shift+Up moves a node before the sibling shown above it, and Ctrl+Shift+Down at the end does nothing",
+        () =>
+        {
+            const onDrop = vi.fn();
+            const tree = createTreeView(moveOpts({ onDrop }));
+            tree.expandNode("folder-1");
+            row("file-1").click();
+
+            pressKey(row("file-1"), "ArrowDown", { ctrlKey: true, shiftKey: true });
+            expect(onDrop).not.toHaveBeenCalled();
+            pressKey(row("file-1"), "ArrowUp", { ctrlKey: true, shiftKey: true });
+            expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "file-1" })],
+                expect.objectContaining({ id: "file-2" }), "before");
+            tree.destroy();
+        });
+
+    test("Move to lists the other folders, and choosing one moves the node inside it", () =>
+    {
+        const onDrop = vi.fn();
+        const onContextMenuAction = vi.fn();
+        const tree = createTreeView(moveOpts({ onDrop, onContextMenuAction }));
+        tree.expandNode("folder-1");
+        row("file-1").querySelector<HTMLElement>(".treeview-node-more")!.click();
+        const moveTo = Array.from(container.querySelectorAll<HTMLElement>(".treeview-context-item"))
+            .find((b) => b.textContent?.includes("Move to"))!;
+        moveTo.click();
+
+        expect(dialog()).not.toBeNull();
+        const options = Array.from(dialog()!.querySelectorAll<HTMLElement>(".treeview-moveto-option"));
+        expect(options.map((o) => o.textContent)).toEqual(["Images"]);
+        expect(document.activeElement).toBe(options[0]);
+        options[0].click();
+        expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "file-1" })],
+            expect.objectContaining({ id: "folder-2" }), "inside");
+        expect(onContextMenuAction).not.toHaveBeenCalled();
+        expect(dialog()).toBeNull();
+        tree.destroy();
+    });
+
+    test("Escape closes Move to without a move, and gives focus back to the node", () =>
+    {
+        const onDrop = vi.fn();
+        const tree = createTreeView(moveOpts({ onDrop }));
+        tree.expandNode("folder-1");
+        row("file-1").querySelector<HTMLElement>(".treeview-node-more")!.click();
+        Array.from(container.querySelectorAll<HTMLElement>(".treeview-context-item"))
+            .find((b) => b.textContent?.includes("Move to"))!.click();
+
+        pressKey(document.activeElement as HTMLElement, "Escape");
+        expect(dialog()).toBeNull();
+        expect(onDrop).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(row("file-1"));
+        tree.destroy();
+    });
+
+    test("undoMove without toast.js throws at creation", () =>
+    {
+        const real = window.showToast;
+        delete window.showToast;
+        try
+        {
+            expect(() => createTreeView(moveOpts({ undoMove: () => Promise.resolve(true) }))).toThrow(/Toast/);
+        }
+        finally
+        {
+            window.showToast = real;
+        }
+    });
+
+    test("with undoMove, a move shows a Toast whose Undo hands the move back", async () =>
+    {
+        await import("../toast/toast");
+        const undoMove = vi.fn(() => Promise.resolve(true));
+        const tree = createTreeView(moveOpts({ undoMove }));
+        tree.expandNode("folder-1");
+        row("file-1").click();
+        pressKey(row("file-1"), "ArrowUp", { ctrlKey: true, shiftKey: true });
+
+        const action = document.querySelector<HTMLElement>(".pvk-toast-action")!;
+        expect(action.textContent).toBe("Undo");
+        action.click();
+        expect(undoMove).toHaveBeenCalledWith(expect.objectContaining({
+            sources: [expect.objectContaining({ id: "file-1" })],
+            target: expect.objectContaining({ id: "file-2" }),
+            position: "before",
+        }));
+        tree.destroy();
+    });
+});
