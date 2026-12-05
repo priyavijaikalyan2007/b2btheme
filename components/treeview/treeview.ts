@@ -2835,7 +2835,8 @@ export class TreeView implements TreeViewHandle
         {
             return;
         }
-        const what = move.sources.length === 1 ? `\u201c${move.sources[0].label}\u201d` : `${move.sources.length} items`;
+        const what = move.sources.length === 1
+            ? `\u201c${move.sources[0].label}\u201d` : `${move.sources.length} items`;
         window.showToast!({
             message: `Moved ${what}`,
             actionLabel: "Undo",

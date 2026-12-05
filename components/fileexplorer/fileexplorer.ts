@@ -3315,7 +3315,8 @@ export class FileExplorer implements FileExplorerHandle
         }
         if (targets.length === 0)
         {
-            list.appendChild(createElement("div", ["fileexplorer-moveto-empty"], "There is no other folder to move to."));
+            list.appendChild(createElement("div", ["fileexplorer-moveto-empty"],
+                "There is no other folder to move to."));
         }
         dialog.appendChild(list);
 
