@@ -2147,3 +2147,82 @@ describe("VisualTableEditor context menu without a secondary click", () =>
             editor.destroy();
         });
 });
+
+// ============================================================================
+// TOUCH: A CANCELED RESIZE PUTS THE SIZE BACK (#181)
+// ============================================================================
+
+describe("VisualTableEditor resize on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    function fire(el: HTMLElement, type: string, x: number, y: number): void
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+            clientX: x, clientY: y }));
+    }
+
+    test("a canceled column resize puts the width back, and onStructureChange hears nothing", () =>
+    {
+        const onStructureChange = vi.fn();
+        const editor = createSampleEditor({ resizableColumns: true, onStructureChange });
+        const handle = container.querySelector<HTMLElement>(".vte-resize-handle[data-col-index='0']")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+
+        fire(handle, "pointerdown", 100, 10);
+        fire(handle, "pointermove", 160, 10);
+        expect(editor.getData().columns[0].width).toBe(210);
+        fire(handle, "pointercancel", 160, 10);
+        expect(editor.getData().columns[0].width).toBe(150);
+        expect(onStructureChange).not.toHaveBeenCalled();
+        editor.destroy();
+    });
+
+    test("a canceled row resize puts the height back, and onStructureChange hears nothing", () =>
+    {
+        const onStructureChange = vi.fn();
+        const editor = createSampleEditor({ resizableRows: true, onStructureChange });
+        const handle = container.querySelector<HTMLElement>(".vte-resize-handle--row")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const before = editor.getData().rows[0].height;
+
+        fire(handle, "pointerdown", 10, 100);
+        fire(handle, "pointermove", 10, 160);
+        expect(editor.getData().rows[0].height).not.toBe(before);
+        fire(handle, "pointercancel", 10, 160);
+        expect(editor.getData().rows[0].height).toBe(before);
+        expect(onStructureChange).not.toHaveBeenCalled();
+        editor.destroy();
+    });
+});
+
+describe("VisualTableEditor resize handles (#259)", () =>
+{
+    test("each move of a column resize keeps the dragged handle in the table, and the handles survive the drag", () =>
+    {
+        const editor = createSampleEditor({ resizableColumns: true });
+        const handle = container.querySelector<HTMLElement>(".vte-resize-handle[data-col-index='0']")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const fire = (type: string, x: number): boolean => handle.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse", clientX: x, clientY: 10 }));
+
+        fire("pointerdown", 100);
+        fire("pointermove", 120);
+        expect(container.contains(handle)).toBe(true);
+        fire("pointermove", 190);
+        expect(editor.getData().columns[0].width).toBe(240);
+        fire("pointerup", 190);
+        expect(container.querySelectorAll(".vte-resize-handle:not(.vte-resize-handle--row)").length).toBe(3);
+        editor.destroy();
+    });
+
+    test("with resizableRows, each row has a handle in edit mode", () =>
+    {
+        const editor = createSampleEditor({ resizableRows: true });
+        expect(container.querySelectorAll(".vte-resize-handle--row").length)
+            .toBe(container.querySelectorAll("tbody tr").length);
+        editor.destroy();
+    });
+});

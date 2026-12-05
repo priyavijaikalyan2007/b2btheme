@@ -1276,6 +1276,8 @@ function renderTable(state: InternalState): void
     renderFooterRows(state, table);
     state.tableContainerEl.appendChild(table);
     state.tableEl = table;
+    // Clearing the container took the column handles with it, so each render draws them again (#259).
+    renderColumnResizeHandles(state);
 }
 
 /** Apply table-level attributes. */
@@ -1933,7 +1935,8 @@ function removeExistingResizeHandles(state: InternalState): void
         return;
     }
 
-    const existing = state.tableContainerEl.querySelectorAll(".vte-resize-handle");
+    // Column handles only. Row handles share the class, and went with them (#259).
+    const existing = state.tableContainerEl.querySelectorAll(".vte-resize-handle:not(.vte-resize-handle--row)");
 
     for (let i = existing.length - 1; i >= 0; i--)
     {
@@ -2851,12 +2854,26 @@ function handleResizePointerDown(
     const onUp = (e: Event) =>
     {
         const pe = e as PointerEvent;
+        handle.removeEventListener("pointercancel", onCancel);
         handleResizePointerUp(state, handle, onMove, onUp);
         handle.releasePointerCapture(pe.pointerId);
+    };
+    // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the width goes back,
+    // and no callback hears of it (TOUCH_EXPERIENCE.md section 9, item 5).
+    const onCancel = (): void =>
+    {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+        handle.removeEventListener("pointercancel", onCancel);
+        state.data.columns[colIdx].width = state.resizeStartWidth;
+        state.resizingCol = -1;
+        renderAll(state);
+        logDebug("Column resize canceled; the width is back");
     };
 
     handle.addEventListener("pointermove", onMove);
     handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
 }
 
 /** Handle pointermove during column resize. */
@@ -2874,7 +2891,34 @@ function handleResizePointerMove(state: InternalState, event: PointerEvent): voi
     const newWidth = clamp(state.resizeStartWidth + delta, minW, maxW);
 
     col.width = newWidth;
-    renderAll(state);
+    // In place: a full render would take the dragged handle out of the document and end its capture (#259).
+    applyColumnWidthInPlace(state, state.resizingCol);
+}
+
+/** Sets one column's width on its `<col>`, and moves the column handles to the new edges. */
+function applyColumnWidthInPlace(state: InternalState, colIdx: number): void
+{
+    const gutter = shouldShowRowNumbers(state) ? 1 : 0;
+    const colEl = state.tableEl?.querySelectorAll("colgroup > col")[colIdx + gutter] as HTMLElement | undefined;
+
+    if (colEl)
+    {
+        colEl.style.width = (state.data.columns[colIdx].width || DEFAULT_COL_WIDTH) + "px";
+    }
+
+    const handles = state.tableContainerEl?.querySelectorAll<HTMLElement>(
+        ".vte-resize-handle:not(.vte-resize-handle--row)") ?? [];
+
+    for (const handle of handles)
+    {
+        const i = parseInt(handle.getAttribute("data-col-index") || "-1", 10);
+
+        if (i >= 0)
+        {
+            const width = state.data.columns[i].width || DEFAULT_COL_WIDTH;
+            handle.style.left = (computeColumnLeftOffset(state, i) + width - 2) + "px";
+        }
+    }
 }
 
 /** Handle pointerup to finish column resize. */
@@ -2902,6 +2946,7 @@ function handleResizePointerUp(
     state.resizingCol = -1;
     handle.removeEventListener("pointermove", onMove);
     handle.removeEventListener("pointerup", onUp);
+    renderAll(state);
     notifyChange(state);
 }
 
@@ -2918,6 +2963,8 @@ function handleRowResizePointerDown(
     state.resizeStartY = event.clientY;
     const row = state.data.rows[rowIdx];
     state.resizeStartHeight = row.height || MIN_ROW_HEIGHT;
+    // The row's own height, which may be unset, is what a canceled drag puts back.
+    const heightBefore = row.height;
 
     const onMove = (e: Event): void =>
     {
@@ -2928,12 +2975,25 @@ function handleRowResizePointerDown(
     const onUp = (e: Event) =>
     {
         const pe = e as PointerEvent;
+        handle.removeEventListener("pointercancel", onCancel);
         handleRowResizePointerEnd(state, handle, onMove, onUp);
         handle.releasePointerCapture(pe.pointerId);
+    };
+    // A canceled drag puts the height back, and no callback hears of it (TOUCH_EXPERIENCE.md section 9, item 5).
+    const onCancel = (): void =>
+    {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+        handle.removeEventListener("pointercancel", onCancel);
+        state.data.rows[rowIdx].height = heightBefore;
+        state.resizingRow = -1;
+        renderAll(state);
+        logDebug("Row resize canceled; the height is back");
     };
 
     handle.addEventListener("pointermove", onMove);
     handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
 }
 
 /** Handle pointermove during row resize. */
@@ -2947,7 +3007,13 @@ function handleRowResizePointerMove(state: InternalState, event: PointerEvent): 
     const delta = event.clientY - state.resizeStartY;
     const newHeight = Math.max(MIN_ROW_HEIGHT, state.resizeStartHeight + delta);
     state.data.rows[state.resizingRow].height = newHeight;
-    renderAll(state);
+    // In place: a full render would take the dragged handle out of the document and end its capture (#259).
+    const tr = state.tableEl?.querySelector<HTMLElement>(`tr[data-row-index="${state.resizingRow}"]`);
+
+    if (tr)
+    {
+        tr.style.height = newHeight + "px";
+    }
 }
 
 /** Handle pointerup for row resize. */
@@ -2973,6 +3039,7 @@ function handleRowResizePointerEnd(
     state.resizingRow = -1;
     handle.removeEventListener("pointermove", onMove);
     handle.removeEventListener("pointerup", onUp);
+    renderAll(state);
     notifyChange(state);
 }
 

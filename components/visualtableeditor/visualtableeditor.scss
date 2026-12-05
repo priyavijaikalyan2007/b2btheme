@@ -541,3 +541,42 @@
 {
     background-color: var(--vte-alt-row-dark, var(--theme-surface-sunken-bg));
 }
+
+// ============================================================================
+// TOUCH: drag surfaces (TOUCH_EXPERIENCE.md section 9, the touch-action table, and section 6.4)
+// ============================================================================
+
+// A column edge: a vertical swipe still scrolls the page, and a finger takes the 44 px around the edge. The visible
+// line is the handle's ::after, so the hit area is its ::before.
+.vte-resize-handle {
+    touch-action: pan-y;
+}
+
+@media (any-pointer: coarse) {
+    .vte-resize-handle::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+        width: 44px;
+        transform: translateX(-50%);
+    }
+}
+
+// A row edge: a sideways swipe still scrolls, and the hit area runs across the edge.
+.vte-resize-handle--row {
+    touch-action: pan-x;
+}
+
+@media (any-pointer: coarse) {
+    .vte-resize-handle--row::before {
+        top: 50%;
+        bottom: auto;
+        left: 0;
+        right: 0;
+        width: auto;
+        height: 44px;
+        transform: translateY(-50%);
+    }
+}
