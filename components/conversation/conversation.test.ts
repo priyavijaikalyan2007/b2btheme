@@ -661,6 +661,34 @@ describe("vditorCdn", () =>
 
         conv.destroy();
     });
+
+    test("assistantPreview_FollowsThePagesVditorScript_SoItsChunksMatchItsHashes", () =>
+    {
+        let captured: Record<string, unknown> | null = null;
+        const tag = document.createElement("script");
+        tag.src = "https://static.example.test/lib/vditor-integrity-3.11.2.js";
+        document.head.appendChild(tag);
+        (window as unknown as Record<string, unknown>)["Vditor"] = {
+            preview: (target: HTMLElement, md: string, opts: Record<string, unknown>) =>
+            {
+                captured = opts;
+                target.textContent = md;
+            },
+        };
+
+        try
+        {
+            const conv = createConversation(defaultOptions(), container);
+            conv.addAssistantMessage("Hello");
+            expect((captured as unknown as Record<string, unknown>).cdn)
+                .toBe("https://static.example.test/lib/vditor-3.11.2");
+            conv.destroy();
+        }
+        finally
+        {
+            tag.remove();
+        }
+    });
 });
 
 // ============================================================================
