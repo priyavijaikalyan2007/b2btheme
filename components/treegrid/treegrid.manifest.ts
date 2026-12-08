@@ -70,6 +70,8 @@ export const TREEGRID_MANIFEST: CapabilityManifest =
         hostOnly: {
             undoMove: "Undoing a move means undoing the host's save, which only the host can reach. "
                 + "It also needs toast.js on the page, and the grid throws when it is created without it.",
+            touchDrag: "It needs gesturerecognizer.js on the page, which only the host can load, "
+                + "and the grid throws when it is created without it.",
             longPressMenu: "It needs gesturerecognizer.js on the page, which only the host can load. "
                 + "Without it the component throws when it is created.",
             "nodes[].data": "Column values keyed by column id, shown as text; typed as an open record, so no schema "

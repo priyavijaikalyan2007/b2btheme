@@ -114,3 +114,46 @@ test.describe("TreeView", () =>
         await expect(page.locator(".gesture-lift-ghost")).toHaveCount(0);
     });
 });
+
+test.describe("TreeGrid", () =>
+{
+    const row = (page: Page, id: string): Locator =>
+        page.locator(`#treegrid-demo-tasks .treegrid-row[data-node-id='${id}']`);
+
+    test("a long press lifts a task, and a finger that moves drops it inside another", async ({ page }) =>
+    {
+        const logged: string[] = [];
+        page.on("console", (m) => logged.push(m.text()));
+        await page.goto("/demo/components/treegrid.html");
+        const finger = await Finger.on(page);
+        const from = await centre(row(page, "t1a"));
+        const to = await centre(row(page, "t2"));
+
+        await finger.down(from.x, from.y);
+        await page.waitForTimeout(700);
+        await expect(row(page, "t1a")).toHaveClass(/treegrid-row-lifted/);
+        await finger.moveTo(from.x, from.y, to.x, to.y);
+        await expect(row(page, "t2")).toHaveClass(/treegrid-drop-inside/);
+        await expect(page.locator(".gesture-lift-ghost")).toHaveText("Auth endpoints");
+        await finger.up();
+
+        // The target sits near the bottom of the grid's body, so the drag scrolls it while the finger rests there,
+        // and the row under the finger may show its lower quarter by the lift. Any position on it is the drop.
+        await expect.poll(() => logged.some((l) => /\[TreeGrid\] Dropped: Auth endpoints -> \w+ Frontend UI/.test(l)))
+            .toBe(true);
+        await expect(page.locator(".gesture-lift-ghost")).toHaveCount(0);
+    });
+
+    test("a lift that lets go without moving opens the menu", async ({ page }) =>
+    {
+        await page.goto("/demo/components/treegrid.html");
+        const finger = await Finger.on(page);
+        const at = await centre(row(page, "t1a"));
+
+        await finger.down(at.x, at.y);
+        await page.waitForTimeout(700);
+        await finger.up();
+
+        await expect(page.locator(".treegrid-context-menu:visible")).toHaveCount(1);
+    });
+});

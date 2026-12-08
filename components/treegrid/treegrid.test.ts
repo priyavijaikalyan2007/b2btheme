@@ -925,3 +925,129 @@ describe("TreeGrid moves without a drag", () =>
         grid.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: THE LONG-PRESS DRAG (#181)
+// ============================================================================
+
+describe("TreeGrid touchDrag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4. jsdom has no layout, so each test gives the target row a box and says which
+    // element is under the finger.
+    const dragOptions = (extra?: Partial<TreeGridOptions>): TreeGridOptions => makeOptions({
+        enableDragDrop: true, onDrop: vi.fn(), touchDrag: true,
+        nodes: [
+            makeNode({ id: "n1", label: "Root", expanded: true, children: [
+                makeNode({ id: "n1-1", label: "Child 1" }), makeNode({ id: "n1-2", label: "Child 2" })] }),
+            makeNode({ id: "n2", label: "Folder", children: [] }),
+        ],
+        ...extra,
+    });
+    const rowEl = (id: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treegrid-row[data-node-id="${id}"]`)!;
+    const touch = (el: Element, type: string, x: number, y: number): void =>
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch",
+            clientX: x, clientY: y, isPrimary: true, button: 0 }));
+    };
+    const press = (el: HTMLElement): void =>
+    {
+        touch(el, "pointerdown", 100, 100);
+        vi.advanceTimersByTime(600);
+    };
+    /** Puts a row under the finger, 40 pixels high from y = 200. */
+    const under = (el: HTMLElement): void =>
+    {
+        el.getBoundingClientRect = () => ({ top: 200, bottom: 240, height: 40, left: 0, right: 300, width: 300,
+            x: 0, y: 200, toJSON: () => ({}) });
+        document.elementFromPoint = vi.fn(() => el);
+    };
+
+    beforeEach(async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        Element.prototype.scrollIntoView = vi.fn();
+        // The recognizer captures the pointer on the grid's body, which jsdom cannot do.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => true);
+        vi.useFakeTimers();
+    });
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+        delete (Element.prototype as Partial<Element>).setPointerCapture;
+        delete (Element.prototype as Partial<Element>).releasePointerCapture;
+        delete (Element.prototype as Partial<Element>).hasPointerCapture;
+        delete (document as Partial<Document>).elementFromPoint;
+        document.querySelectorAll(".gesture-lift-ghost").forEach((n) => n.remove());
+    });
+
+    test("touchDrag without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createLiftDrag;
+        delete window.createLiftDrag;
+        try
+        {
+            expect(() => createTreeGrid(dragOptions())).toThrow(/touchDrag needs GestureRecognizer/);
+        }
+        finally
+        {
+            window.createLiftDrag = real;
+        }
+    });
+
+    test("a long press lifts the row, and a finger that moves drops it where the mouse would", () =>
+    {
+        const onDrop = vi.fn();
+        const heard: unknown[] = [];
+        const grid = createTreeGrid(dragOptions({ onDrop }));
+        grid.on("drop", (p) => heard.push(p));
+        const source = rowEl("n1-2");
+
+        press(source);
+        expect(source.classList.contains("treegrid-row-lifted")).toBe(true);
+        under(rowEl("n2"));
+        touch(source, "pointermove", 100, 220);
+        expect(rowEl("n2").classList.contains("treegrid-drop-inside")).toBe(true);
+        touch(source, "pointerup", 100, 220);
+
+        expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "n1-2" })],
+            expect.objectContaining({ id: "n2" }), "inside");
+        expect(heard).toEqual([{ sourceIds: ["n1-2"], targetId: "n2", position: "inside" }]);
+        expect(container.querySelector(".treegrid-row-lifted, .treegrid-drop-inside")).toBeNull();
+        grid.destroy();
+    });
+
+    test("a drop onto a row below itself is refused, as a mouse drop is", () =>
+    {
+        const onDrop = vi.fn();
+        const grid = createTreeGrid(dragOptions({ onDrop }));
+        const source = rowEl("n1");
+
+        press(source);
+        expect(source.classList.contains("treegrid-row-lifted")).toBe(true);
+        under(rowEl("n1-1"));
+        touch(source, "pointermove", 100, 220);
+        expect(rowEl("n1-1").classList.contains("treegrid-drop-inside")).toBe(false);
+        touch(source, "pointerup", 100, 220);
+        expect(onDrop).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+
+    test("with longPressMenu too, a lift that lets go without moving opens the menu and drops nothing", () =>
+    {
+        const onDrop = vi.fn();
+        const grid = createTreeGrid(dragOptions({ onDrop, enableContextMenu: true, longPressMenu: true,
+            contextMenuItems: [{ id: "open", label: "Open" }] }));
+        const source = rowEl("n1-2");
+
+        press(source);
+        expect(document.querySelector(".treegrid-context-menu")).toBeNull();
+        touch(source, "pointerup", 100, 100);
+        expect(document.querySelector(".treegrid-context-menu")).not.toBeNull();
+        expect(onDrop).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+});

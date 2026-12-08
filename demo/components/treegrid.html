@@ -70,6 +70,8 @@
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../dist/components/themetoggle/themetoggle.js"></script>
     <script src="../shared/demo-shell.js"></script>
+    <!-- The long press for the tasks grid's touchDrag and longPressMenu. -->
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
     <script src="../../dist/components/treegrid/treegrid.js"></script>
 
     <script>
@@ -88,6 +90,10 @@
             enableDragDrop: true,
             enableColumnReorder: true,
             enableContextMenu: true,
+            // On a touch screen, a long press lifts a row, and a finger that moves drags it. A lift that lets go
+            // without moving opens the menu.
+            touchDrag: true,
+            longPressMenu: true,
             showColumnPicker: true,
             contextMenuItems: [
                 { id: "add-task", label: "Add Sub-Task", icon: "bi-plus-circle" },
