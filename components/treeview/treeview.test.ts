@@ -1118,3 +1118,155 @@ describe("TreeView moves without a drag", () =>
         tree.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: THE LONG-PRESS DRAG (#181)
+// ============================================================================
+
+describe("TreeView touchDrag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4: a long press lifts a row, a finger that then moves drags it, and a lift that
+    // lets go without moving opens the menu when longPressMenu is on too. jsdom has no layout, so each test gives
+    // the target row a box and says which element is under the finger.
+    const dragOpts = (extra?: Partial<TreeViewOptions>): TreeViewOptions => defaultOpts({
+        enableDragDrop: true, onDrop: vi.fn(), touchDrag: true,
+        roots: sampleRoots().map((r) => ({ ...r, expanded: true })), ...extra,
+    });
+    const row = (id: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treeview-node-row[data-node-id="${id}"]`)!;
+    const touch = (el: Element, type: string, x: number, y: number): void =>
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch",
+            clientX: x, clientY: y, isPrimary: true, button: 0 }));
+    };
+    /** Holds a finger on a row past the long-press time. */
+    const press = (el: HTMLElement): void =>
+    {
+        touch(el, "pointerdown", 100, 100);
+        vi.advanceTimersByTime(600);
+    };
+    /** Puts a row under the finger, 30 pixels high from y = 200. */
+    const under = (el: HTMLElement): void =>
+    {
+        el.getBoundingClientRect = () => ({ top: 200, bottom: 230, height: 30, left: 0, right: 300, width: 300,
+            x: 0, y: 200, toJSON: () => ({}) });
+        document.elementFromPoint = vi.fn(() => el);
+    };
+
+    beforeEach(async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        Element.prototype.scrollIntoView = vi.fn();
+        // The recognizer captures the pointer on the tree's root, which jsdom cannot do.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => true);
+        vi.useFakeTimers();
+    });
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+        delete (Element.prototype as Partial<Element>).setPointerCapture;
+        delete (Element.prototype as Partial<Element>).releasePointerCapture;
+        delete (Element.prototype as Partial<Element>).hasPointerCapture;
+        delete (document as Partial<Document>).elementFromPoint;
+        document.querySelectorAll(".treeview-touch-ghost").forEach((n) => n.remove());
+    });
+
+    test("touchDrag without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+        try
+        {
+            expect(() => createTreeView(dragOpts())).toThrow(/touchDrag needs GestureRecognizer/);
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("a long press lifts the row, and a finger that moves drops it where the mouse would", () =>
+    {
+        const onDrop = vi.fn();
+        const tree = createTreeView(dragOpts({ onDrop }));
+        const source = row("file-4");
+
+        press(source);
+        expect(source.classList.contains("treeview-node-lifted")).toBe(true);
+
+        const target = row("folder-2");
+        under(target);
+        touch(source, "pointermove", 100, 215);
+        expect(target.classList.contains("treeview-drop-inside")).toBe(true);
+        expect(document.querySelector(".treeview-touch-ghost")?.textContent).toBe("README.md");
+
+        touch(source, "pointerup", 100, 215);
+        expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "file-4" })],
+            expect.objectContaining({ id: "folder-2" }), "inside");
+        expect(container.querySelector(".treeview-node-lifted")).toBeNull();
+        expect(document.querySelector(".treeview-touch-ghost")).toBeNull();
+        tree.destroy();
+    });
+
+    test("a drop the mouse would refuse is refused: onto itself, below itself, or against onDragValidate", () =>
+    {
+        const onDrop = vi.fn();
+        const tree = createTreeView(dragOpts({ onDrop, onDragValidate: () => false }));
+        const source = row("file-1");
+
+        press(source);
+        expect(source.classList.contains("treeview-node-lifted")).toBe(true);
+        under(row("folder-2"));
+        touch(source, "pointermove", 100, 215);
+        touch(source, "pointerup", 100, 215);
+        expect(onDrop).not.toHaveBeenCalled();
+        tree.destroy();
+    });
+
+    test("a cancel puts everything back and drops nothing", () =>
+    {
+        const onDrop = vi.fn();
+        const tree = createTreeView(dragOpts({ onDrop }));
+        const source = row("file-4");
+
+        press(source);
+        under(row("folder-2"));
+        touch(source, "pointermove", 100, 215);
+        expect(row("folder-2").classList.contains("treeview-drop-inside")).toBe(true);
+        touch(source, "pointercancel", 100, 215);
+        expect(onDrop).not.toHaveBeenCalled();
+        expect(container.querySelector(".treeview-node-lifted, .treeview-drop-inside")).toBeNull();
+        tree.destroy();
+    });
+
+    test("with longPressMenu too, a lift that lets go without moving opens the menu and drops nothing", () =>
+    {
+        const onDrop = vi.fn();
+        const tree = createTreeView(dragOpts({ onDrop, enableContextMenu: true, longPressMenu: true,
+            nodeTypes: { folder: { kind: "folder", icon: "bi-folder", isParent: true },
+                leaf: { kind: "leaf", icon: "bi-file-earmark", contextMenuItems: [{ id: "open", label: "Open" }] } } }));
+        const source = row("file-4");
+
+        press(source);
+        expect(container.querySelector<HTMLElement>(".treeview-context-menu")?.style.display).not.toBe("block");
+        touch(source, "pointerup", 100, 100);
+        expect(container.querySelector<HTMLElement>(".treeview-context-menu")?.style.display).toBe("block");
+        expect(onDrop).not.toHaveBeenCalled();
+        tree.destroy();
+    });
+
+    test("a row is draggable for a mouse and not for a finger, so the browser's own drag does not start", () =>
+    {
+        const tree = createTreeView(dragOpts());
+        const source = row("file-4");
+
+        source.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "touch", clientX: 100 }));
+        expect(source.getAttribute("draggable")).toBe("false");
+        source.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse", clientX: 100 }));
+        expect(source.getAttribute("draggable")).toBe("true");
+        tree.destroy();
+    });
+});

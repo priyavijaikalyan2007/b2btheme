@@ -251,6 +251,14 @@ export interface TreeViewOptions
      */
     longPressMenu?: boolean;
 
+    /**
+     * A touch long press lifts a node, and a finger that then moves drags it, as a mouse drag does
+     * (TOUCH_EXPERIENCE.md section 6.4). It applies where enableDragDrop and onDrop are on, and a mouse keeps the
+     * HTML drag. With longPressMenu on too, one long press serves both: a finger that lets go without moving opens
+     * the menu. It needs gesturerecognizer.js, and the tree throws at creation without it. Default: false.
+     */
+    touchDrag?: boolean;
+
     /** Per-level indent in pixels. Default: 20. */
     indentPx?: number;
 
@@ -538,19 +546,24 @@ function createElement(
  * Sets an attribute on an HTML element.
  */
 /**
- * The long-press menu takes its long press from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). A tree
- * that asks for it without the script fails here, at creation, and not at the first long press.
+ * The long-press menu and the touch drag take their long press from GestureRecognizer (TOUCH_EXPERIENCE.md
+ * section 9, item 3). A tree that asks for one without the script fails here, at creation, and not at the first
+ * long press.
  *
+ * @param option - The option that needs it.
  * @throws When gesturerecognizer.js is not loaded.
  */
-function requireGestureRecognizer(): void
+function requireGestureRecognizer(option: string): void
 {
     if (typeof window.createGestureRecognizer !== "function")
     {
-        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
-            + "components/gesturerecognizer/gesturerecognizer.js before treeview.js, or leave longPressMenu off.");
+        throw new Error(`${LOG_PREFIX} ${option} needs GestureRecognizer. Load `
+            + `components/gesturerecognizer/gesturerecognizer.js before treeview.js, or leave ${option} off.`);
     }
 }
+
+/** A touch drag this close to the list's top or bottom scrolls it (TOUCH_EXPERIENCE.md section 6.4 and 7). */
+const AUTO_SCROLL_ZONE = 48;
 
 function setAttr(el: HTMLElement, name: string, value: string): void
 {
@@ -920,8 +933,21 @@ export class TreeView implements TreeViewHandle
     /** The pointer that pressed the tree last, so a touch contextmenu event can yield to the long press. */
     private lastPointerType = "";
 
-    /** The long press on a node, when longPressMenu is on. */
+    /** The long press on a node, when longPressMenu or touchDrag is on. */
     private nodeGestures: { destroy(): void } | null = null;
+
+    /**
+     * The nodes a long press lifted for a touch drag, and where the finger is. `moved` turns true when the finger
+     * moves after the lift; a lift that lets go without moving is not a drop.
+     */
+    private touchLift: { node: TreeNode; sources: TreeNode[]; moved: boolean; x: number; y: number;
+        ghost: HTMLElement | null; scrollFrame: number } | null = null;
+
+    /** Holds the page still while a node is lifted, so the finger drags the node and not the list. */
+    private readonly boundBlockTouchScroll = (e: TouchEvent): void =>
+    {
+        if (this.touchLift) { e.preventDefault(); }
+    };
 
     /** The open Move to dialog, or null. */
     private moveDialogEl: HTMLElement | null = null;
@@ -933,7 +959,11 @@ export class TreeView implements TreeViewHandle
 
         if (options.longPressMenu)
         {
-            requireGestureRecognizer();
+            requireGestureRecognizer("longPressMenu");
+        }
+        if (options.touchDrag)
+        {
+            requireGestureRecognizer("touchDrag");
         }
 
         if (options.undoMove && typeof window.showToast !== "function")
@@ -1220,6 +1250,7 @@ export class TreeView implements TreeViewHandle
         );
 
         this.attachMenuListeners();
+        this.attachNodeGestures();
 
         logInfo("Rendered", this.instanceId);
     }
@@ -1357,6 +1388,7 @@ export class TreeView implements TreeViewHandle
         this.destroyed = true;
         this.dismissContextMenu();
         this.closeMoveDialog();
+        this.endTouchLift();
         this.nodeGestures?.destroy();
         this.nodeGestures = null;
 
@@ -1425,6 +1457,7 @@ export class TreeView implements TreeViewHandle
 
         // Re-attach context menu listener
         this.attachMenuListeners();
+        this.attachNodeGestures();
 
         // Restore scroll
         if (this.listContainerEl)
@@ -1460,6 +1493,11 @@ export class TreeView implements TreeViewHandle
     private buildRoot(): HTMLElement
     {
         const root = createElement("div", ["treeview"]);
+        if (this.options.touchDrag)
+        {
+            // A long press lifts a row, so the browser's own callout and text selection must not answer it.
+            root.classList.add("treeview-touch-drag");
+        }
         setAttr(root, "data-treeview-id", this.instanceId);
 
         if (this.options.cssClass)
@@ -2752,10 +2790,7 @@ export class TreeView implements TreeViewHandle
         return coarse ? COARSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT;
     }
 
-    /**
-     * Attaches the context menu's listeners to the root, which a re-render replaces: the secondary click, and the long
-     * press when longPressMenu is on.
-     */
+    /** Attaches the context menu's listeners to the root, which a re-render replaces: the secondary click. */
     private attachMenuListeners(): void
     {
         if (!this.options.enableContextMenu || !this.rootEl)
@@ -2768,22 +2803,220 @@ export class TreeView implements TreeViewHandle
         {
             this.lastPointerType = e.pointerType;
         });
+    }
+
+    // ── The long press: the menu, and the touch drag (TOUCH_EXPERIENCE.md section 6.4) ──
+
+    /**
+     * Attaches the long press to the root, which a re-render replaces. With longPressMenu it opens the menu. With
+     * touchDrag it lifts a node that may move, and a finger that then moves drags it. With both, a lifted node that
+     * the finger lets go of without moving opens the menu.
+     */
+    private attachNodeGestures(): void
+    {
         this.nodeGestures?.destroy();
         this.nodeGestures = null;
-        if (this.options.longPressMenu)
+        const root = this.rootEl;
+        const menu = !!this.options.enableContextMenu && !!this.options.longPressMenu;
+        const drag = !!this.options.touchDrag && !!this.options.enableDragDrop && !!this.options.onDrop;
+        if (!root || (!menu && !drag))
         {
-            this.nodeGestures = window.createGestureRecognizer!(root, {
-                accept: (e: PointerEvent) => e.pointerType === "touch" && this.menuNodeAt(e.target) !== null,
-                onLongPress: (g) =>
-                {
-                    const node = this.menuNodeAt(g.event.target);
-                    if (node)
-                    {
-                        this.openNodeMenu(node, g.x, g.y, false);
-                    }
-                },
-            });
+            return;
         }
+        if (drag)
+        {
+            // A finger drags through the long press below. Mobile browsers also start their own HTML drag on a long
+            // press of a draggable row, which would cancel this one, so a row is draggable for a mouse only.
+            root.addEventListener("pointerdown", (e) =>
+            {
+                const row = (e.target as Element | null)?.closest?.(".treeview-node-row");
+                if (row?.hasAttribute("draggable"))
+                {
+                    row.setAttribute("draggable", e.pointerType === "touch" ? "false" : "true");
+                }
+            }, true);
+        }
+        this.nodeGestures = window.createGestureRecognizer!(root, {
+            accept: (e: PointerEvent) => e.pointerType === "touch" && this.menuNodeAt(e.target) !== null,
+            onLongPress: (g) =>
+            {
+                const node = this.menuNodeAt(g.event.target);
+                if (node && drag && this.canMoveNode(node))
+                {
+                    this.liftNodes(node, g.x, g.y);
+                }
+                else if (node && menu)
+                {
+                    this.openNodeMenu(node, g.x, g.y, false);
+                }
+            },
+            onDragStart: (g) =>
+            {
+                if (this.touchLift && g.afterLongPress)
+                {
+                    this.touchLift.moved = true;
+                    this.followTouch(g.x, g.y);
+                }
+            },
+            onDragMove: (g) =>
+            {
+                if (this.touchLift?.moved)
+                {
+                    this.followTouch(g.x, g.y);
+                }
+            },
+            onDragEnd: (g) =>
+            {
+                if (this.touchLift?.moved)
+                {
+                    this.dropTouch(g.x, g.y);
+                }
+            },
+            onDragCancel: () => this.endTouchLift(),
+            onRelease: (g) =>
+            {
+                const lift = this.touchLift;
+                if (!lift)
+                {
+                    return;
+                }
+                this.endTouchLift();
+                if (!lift.moved && menu)
+                {
+                    this.openNodeMenu(lift.node, g.x, g.y, false);
+                }
+            },
+        });
+    }
+
+    /** Lifts a node, or the selection it belongs to, at the long press (section 6.4: the lifted state at 500 ms). */
+    private liftNodes(node: TreeNode, x: number, y: number): void
+    {
+        const sources = this.selectedIds.has(node.id) && this.selectedIds.size > 1
+            ? Array.from(this.selectedIds).map((id) => this.nodeMap.get(id)).filter((n): n is TreeNode => !!n)
+            : [node];
+        this.touchLift = { node, sources, moved: false, x, y, ghost: null, scrollFrame: 0 };
+        for (const source of sources)
+        {
+            this.nodeRowMap.get(source.id)?.classList.add("treeview-node-lifted");
+        }
+        document.addEventListener("touchmove", this.boundBlockTouchScroll, { passive: false });
+        logInfo("Lifted for a touch drag:", sources.length, "node(s)");
+    }
+
+    /** Moves the label under the finger, marks the drop target there, and scrolls near an edge. */
+    private followTouch(x: number, y: number): void
+    {
+        const lift = this.touchLift;
+        if (!lift)
+        {
+            return;
+        }
+        lift.x = x;
+        lift.y = y;
+        if (!lift.ghost)
+        {
+            lift.ghost = createElement("div", ["treeview-touch-ghost"],
+                lift.sources.length === 1 ? lift.sources[0].label : `${lift.sources.length} items`);
+            lift.ghost.setAttribute("aria-hidden", "true");
+            document.body.appendChild(lift.ghost);
+        }
+        lift.ghost.style.left = `${x}px`;
+        lift.ghost.style.top = `${y}px`;
+        this.markTouchTarget();
+        if (!lift.scrollFrame)
+        {
+            this.scrollNearEdge();
+        }
+    }
+
+    /** Marks the drop target under the finger, by the same position and checks as a mouse drop. */
+    private markTouchTarget(): void
+    {
+        const lift = this.touchLift;
+        this.clearDropIndicators();
+        if (!lift)
+        {
+            return;
+        }
+        const row = document.elementFromPoint(lift.x, lift.y)?.closest<HTMLElement>(".treeview-node-row");
+        const id = row && this.rootEl?.contains(row) ? row.getAttribute("data-node-id") : null;
+        const node = id ? this.nodeMap.get(id) : undefined;
+        if (!row || !node)
+        {
+            return;
+        }
+        const position = this.dropPositionAt(row, node, lift.y);
+        if (this.dropAllowed(lift.sources, node, position))
+        {
+            this.currentDropTarget = row;
+            this.currentDropPosition = position;
+            row.classList.add(`treeview-drop-${position}`);
+        }
+    }
+
+    /** Scrolls the list while the finger stays within the zone at its top or bottom, faster nearer the edge. */
+    private scrollNearEdge(): void
+    {
+        const lift = this.touchLift;
+        const list = this.listContainerEl;
+        if (!lift || !list)
+        {
+            return;
+        }
+        const r = list.getBoundingClientRect();
+        const into = lift.y < r.top + AUTO_SCROLL_ZONE ? lift.y - (r.top + AUTO_SCROLL_ZONE)
+            : lift.y > r.bottom - AUTO_SCROLL_ZONE ? lift.y - (r.bottom - AUTO_SCROLL_ZONE) : 0;
+        if (into === 0 || !lift.moved)
+        {
+            lift.scrollFrame = 0;
+            return;
+        }
+        list.scrollTop += Math.sign(into) * Math.max(1, Math.round(Math.abs(into) / 4));
+        this.markTouchTarget();
+        lift.scrollFrame = requestAnimationFrame(() => this.scrollNearEdge());
+    }
+
+    /** Drops the lifted nodes on the marked target, through the commit a mouse drop uses. */
+    private dropTouch(x: number, y: number): void
+    {
+        const lift = this.touchLift;
+        if (!lift)
+        {
+            return;
+        }
+        lift.x = x;
+        lift.y = y;
+        this.markTouchTarget();
+        const id = this.currentDropTarget?.getAttribute("data-node-id");
+        const target = id ? this.nodeMap.get(id) : undefined;
+        const position = this.currentDropPosition;
+        this.endTouchLift();
+        if (target && position)
+        {
+            this.commitMove(lift.sources, target, position);
+            logInfo("Touch drop:", lift.sources.length, "node(s) onto", target.label, position);
+        }
+    }
+
+    /** Puts everything back after a lift: a drop, a cancel, or a finger that let go without moving. */
+    private endTouchLift(): void
+    {
+        const lift = this.touchLift;
+        if (!lift)
+        {
+            return;
+        }
+        this.touchLift = null;
+        if (lift.scrollFrame)
+        {
+            cancelAnimationFrame(lift.scrollFrame);
+        }
+        lift.ghost?.remove();
+        this.rootEl?.querySelectorAll(".treeview-node-lifted")
+            .forEach((el) => el.classList.remove("treeview-node-lifted"));
+        this.clearDropIndicators();
+        document.removeEventListener("touchmove", this.boundBlockTouchScroll);
     }
 
     // ── Moving without a drag (TOUCH_EXPERIENCE.md section 6.4 and section 8) ──
@@ -4303,8 +4536,10 @@ export class TreeView implements TreeViewHandle
         // A key opened the menu, and the browser sent its contextmenu event after the key. With longPressMenu on, a
         // touch opens the menu by the long press, and the contextmenu event some browsers also send for it is
         // ignored, so one menu opens (TOUCH_EXPERIENCE.md section 9, item 8).
+        // With touchDrag, the long press on a node that may move lifts it, and opens no menu on its own either.
         const open = this.contextMenuEl && this.contextMenuEl.style.display !== "none";
-        if ((this.contextMenuFromKey && open) || (this.options.longPressMenu && this.lastPointerType === "touch"))
+        const pressOwnsTouch = this.options.longPressMenu || (this.options.touchDrag && this.canMoveNode(node));
+        if ((this.contextMenuFromKey && open) || (pressOwnsTouch && this.lastPointerType === "touch"))
         {
             return;
         }
@@ -4732,94 +4967,12 @@ export class TreeView implements TreeViewHandle
             return;
         }
 
-        // Check if this node accepts drops
-        const desc = this.typeMap.get(node.kind);
-        const isParentNode = this.isNodeParent(node);
+        const position = this.dropPositionAt(row, node, e.clientY);
 
-        // Determine drop position from mouse Y in row thirds
-        const rect = row.getBoundingClientRect();
-        const relY = e.clientY - rect.top;
-        const third = rect.height / 3;
-
-        let position: DropPosition;
-        if (relY < third)
-        {
-            position = "before";
-        }
-        else if (relY > third * 2 || !isParentNode)
-        {
-            position = isParentNode ? "after" : "before";
-        }
-        else
-        {
-            position = "inside";
-        }
-
-        // For parent nodes that accept drops, default to "inside"
-        if (isParentNode && (desc?.droppable !== false))
-        {
-            // Keep calculated position
-        }
-        else if (!isParentNode)
-        {
-            // Leaf nodes: only before/after
-            position = relY < rect.height / 2 ? "before" : "after";
-        }
-
-        // Validate drop
+        // An external drop (files, URLs) is the host's to judge in onExternalDrop.
         const hasTreeData = e.dataTransfer.types.includes(DND_MIME);
-        let isValid = true;
-
-        if (hasTreeData && this.options.onDragValidate)
-        {
-            const sourceNodes: TreeNode[] = [];
-            for (const id of this.dragSourceIds)
-            {
-                const srcNode = this.nodeMap.get(id);
-                if (srcNode)
-                {
-                    sourceNodes.push(srcNode);
-                }
-            }
-
-            // Don't allow dropping onto self or descendants
-            for (const src of sourceNodes)
-            {
-                if (src.id === node.id ||
-                    this.isAncestorOf(src.id, node.id))
-                {
-                    isValid = false;
-                    break;
-                }
-            }
-
-            if (isValid)
-            {
-                isValid = this.options.onDragValidate(
-                    sourceNodes, node, position
-                );
-            }
-        }
-        else if (hasTreeData)
-        {
-            // Default validation: don't drop on self or descendants
-            for (const id of this.dragSourceIds)
-            {
-                if (id === node.id)
-                {
-                    isValid = false;
-                    break;
-                }
-
-                const srcNode = this.nodeMap.get(id);
-                if (srcNode &&
-                    this.isAncestorOf(srcNode.id, node.id))
-                {
-                    isValid = false;
-                    break;
-                }
-            }
-        }
+        const sources = this.dragSourceIds.map((id) => this.nodeMap.get(id)).filter((n): n is TreeNode => !!n);
+        const isValid = !hasTreeData || this.dropAllowed(sources, node, position);
 
         if (isValid)
         {
@@ -4833,6 +4986,33 @@ export class TreeView implements TreeViewHandle
 
             row.classList.add(`treeview-drop-${position}`);
         }
+    }
+
+    /**
+     * Where a drop on a row lands, from the pointer's height on it: the top third is before, the middle inside a
+     * parent, and the bottom third after. A leaf takes before or after, by halves. The mouse and the touch drag share
+     * it.
+     */
+    private dropPositionAt(row: HTMLElement, node: TreeNode, clientY: number): DropPosition
+    {
+        const rect = row.getBoundingClientRect();
+        const relY = clientY - rect.top;
+        if (!this.isNodeParent(node))
+        {
+            return relY < rect.height / 2 ? "before" : "after";
+        }
+        const third = rect.height / 3;
+        return relY < third ? "before" : relY > third * 2 ? "after" : "inside";
+    }
+
+    /** Whether these nodes may drop there: not on themselves or below themselves, and as onDragValidate allows. */
+    private dropAllowed(sources: TreeNode[], node: TreeNode, position: DropPosition): boolean
+    {
+        if (sources.some((src) => src.id === node.id || this.isAncestorOf(src.id, node.id)))
+        {
+            return false;
+        }
+        return this.allowsMove(sources, node, position);
     }
 
     /**
