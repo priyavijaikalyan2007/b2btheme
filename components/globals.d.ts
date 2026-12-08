@@ -108,7 +108,7 @@ import type { FlowLayout, createFlowLayout } from "./flowlayout/flowlayout";
 import type { FontDropdown, createFontDropdown } from "./fontdropdown/fontdropdown";
 import type { FormDialog, FormDialogOptions, createFormDialog } from "./formdialog/formdialog";
 import type { Gauge, createBarGauge, createGauge, createRingGauge, createTileGauge } from "./gauge/gauge";
-import type { createGestureRecognizer } from "./gesturerecognizer/gesturerecognizer";
+import type { createGestureRecognizer, createLiftDrag } from "./gesturerecognizer/gesturerecognizer";
 import type { createExpressionBuilder } from "./expressionbuilder/expressionbuilder";
 import type { GradientPicker, createGradientPicker } from "./gradientpicker/gradientpicker";
 import type { GraphCanvas, GraphCanvasOptions, createGraphCanvas } from "./graphcanvas/graphcanvas";
@@ -509,6 +509,9 @@ declare global
 
         /** Published by the GestureRecognizer component. */
         createGestureRecognizer?: typeof createGestureRecognizer;
+
+        /** Published by the GestureRecognizer component: the long-press drag (TOUCH_EXPERIENCE.md section 6.4). */
+        createLiftDrag?: typeof createLiftDrag;
 
         /** Published by the GradientPicker component. */
         createGradientPicker?: typeof createGradientPicker;

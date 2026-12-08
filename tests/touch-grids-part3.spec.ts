@@ -72,11 +72,11 @@ test.describe("TreeView", () =>
         await expect(row(page, "task1")).toHaveClass(/treeview-node-lifted/);
         await finger.moveTo(from.x, from.y, to.x, to.y);
         await expect(row(page, "done")).toHaveClass(/treeview-drop-inside/);
-        await expect(page.locator(".treeview-touch-ghost")).toHaveText("Review PR #42");
+        await expect(page.locator(".gesture-lift-ghost")).toHaveText("Review PR #42");
         await finger.up();
 
         await expect(page.locator("#demo-tv-dnd-output")).toHaveText("Review PR #42 → Done (inside)");
-        await expect(page.locator(".treeview-touch-ghost")).toHaveCount(0);
+        await expect(page.locator(".gesture-lift-ghost")).toHaveCount(0);
         expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
     });
 
@@ -111,6 +111,6 @@ test.describe("TreeView", () =>
         await finger.up();
 
         await expect(page.locator("#demo-tv-dnd-output")).toHaveText(before ?? "");
-        await expect(page.locator(".treeview-touch-ghost")).toHaveCount(0);
+        await expect(page.locator(".gesture-lift-ghost")).toHaveCount(0);
     });
 });

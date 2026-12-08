@@ -660,7 +660,256 @@ export function createGestureRecognizer(
 }
 
 // ============================================================================
+// THE LONG-PRESS DRAG
+// ============================================================================
+
+/**
+ * What a component gives `createLiftDrag`: how to find, lift, mark and drop its own items. The drag itself, the label
+ * under the finger, the held page, the scroll near an edge and the cancel are the same in every component.
+ */
+export interface LiftDragOptions<T>
+{
+    /** The item a touch at this target would lift, or null when the target holds none. */
+    itemAt(target: EventTarget | null): T | null;
+    /** Whether a long press lifts the item. When it does not, the long press opens the menu, if `onMenu` is set. */
+    canLift(item: T): boolean;
+    /** The items that move with it, such as a selection it belongs to. Default: the item alone. */
+    sourcesOf?(item: T): T[];
+    /** The text of the label that follows the finger. */
+    labelOf(sources: T[]): string;
+    /** Shows the lifted state on the items, or clears it. The lift shows at the long press, before any move. */
+    setLifted(sources: T[], lifted: boolean): void;
+    /** Marks the drop target under a point, or none. It runs on each move, and again after each scroll step. */
+    mark(x: number, y: number, sources: T[]): void;
+    /** Clears the mark. */
+    clearMark(): void;
+    /** Drops the items on the target `mark` just marked at the lift point. The mark is cleared after it returns. */
+    drop(sources: T[]): void;
+    /**
+     * Opens the item's menu. With it, a long press on an item that cannot lift opens the menu at once, and a lift
+     * that lets go without moving opens it on the release (TOUCH_EXPERIENCE.md section 6.4). Omit for no menu.
+     */
+    onMenu?(item: T, x: number, y: number): void;
+    /** The element that scrolls while the finger is within the zone at its edge. Read at each step. */
+    scrollElement?(): HTMLElement | null;
+    /** The axis that scrolls: `"y"` for a list, `"x"` for a header row. Default: `"y"`. */
+    axis?: "x" | "y";
+    /**
+     * A selector for the HTML drag sources inside the root. They stay draggable for a mouse, and are not for a touch,
+     * because mobile browsers start their own drag on a long press, which would cancel this one.
+     */
+    draggableSelector?: string;
+}
+
+/** What `createLiftDrag` returns. */
+export interface LiftDragHandle
+{
+    /** True while items are lifted. */
+    readonly lifted: boolean;
+    /** Puts back a lift in progress, with no drop. */
+    cancel(): void;
+    /** Removes the listeners, after putting back a lift in progress. Safe to call more than once. */
+    destroy(): void;
+}
+
+/**
+ * The long-press drag of TOUCH_EXPERIENCE.md section 6.4, for a touch: a long press lifts an item, and a finger that
+ * then moves drags it. While items are lifted the page holds still, a label follows above the finger, and the
+ * scroll element scrolls near its edge. A drop or a lift that lets go without moving ends with no click from the
+ * browser. A cancel puts everything back. A mouse and a pen are left to the component.
+ *
+ * @param root - The element whose items lift. A re-render that replaces it needs a new drag.
+ * @param options - The component's items, mark and drop.
+ */
+export function createLiftDrag<T>(root: HTMLElement, options: LiftDragOptions<T>): LiftDragHandle
+{
+    const axis = options.axis ?? "y";
+    let lift: { item: T; sources: T[]; moved: boolean; x: number; y: number; ghost: HTMLElement | null;
+        frame: number } | null = null;
+
+    // While items are lifted, the finger drags them and not the page.
+    const holdPage = (e: TouchEvent): void =>
+    {
+        if (lift) { e.preventDefault(); }
+    };
+
+    // The browser sends a click after a touch ends. After a lift it would close the menu the lift opened, or act
+    // on the item the drop landed on. A canceled touch sends none, so touchcancel only removes this.
+    const endLiftingTouch = (e: TouchEvent): void =>
+    {
+        if (e.type === "touchend") { e.preventDefault(); }
+        document.removeEventListener("touchend", endLiftingTouch);
+        document.removeEventListener("touchcancel", endLiftingTouch);
+    };
+
+    const onPointerDown = (e: PointerEvent): void =>
+    {
+        const source = options.draggableSelector
+            ? (e.target as Element | null)?.closest?.(options.draggableSelector) : null;
+
+        if (source?.hasAttribute("draggable"))
+        {
+            source.setAttribute("draggable", e.pointerType === "touch" ? "false" : "true");
+        }
+    };
+
+    function liftAt(item: T, x: number, y: number): void
+    {
+        const sources = options.sourcesOf ? options.sourcesOf(item) : [item];
+
+        lift = { item, sources, moved: false, x, y, ghost: null, frame: 0 };
+        options.setLifted(sources, true);
+        document.addEventListener("touchmove", holdPage, { passive: false });
+        document.addEventListener("touchend", endLiftingTouch, { passive: false });
+        document.addEventListener("touchcancel", endLiftingTouch);
+        logInfo("Lifted", sources.length, "item(s)");
+    }
+
+    function follow(x: number, y: number): void
+    {
+        if (!lift) { return; }
+
+        lift.x = x;
+        lift.y = y;
+
+        if (!lift.ghost)
+        {
+            const ghost = document.createElement("div");
+
+            ghost.className = "gesture-lift-ghost";
+            ghost.setAttribute("aria-hidden", "true");
+            ghost.textContent = options.labelOf(lift.sources);
+            // Above the finger, so the finger does not hide it. Themed through the same variables as a menu.
+            ghost.style.cssText = "position:fixed;z-index:1080;pointer-events:none;max-width:60vw;overflow:hidden;"
+                + "white-space:nowrap;text-overflow:ellipsis;padding:4px 8px;font-size:0.875rem;"
+                + "background-color:var(--theme-surface-bg);color:var(--theme-text-primary);"
+                + "border:1px solid var(--theme-border-color);border-radius:6px;box-shadow:var(--theme-shadow-md);"
+                + "transform:translate(-50%, calc(-100% - 24px));";
+            document.body.appendChild(ghost);
+            lift.ghost = ghost;
+        }
+
+        lift.ghost.style.left = `${x}px`;
+        lift.ghost.style.top = `${y}px`;
+        options.mark(x, y, lift.sources);
+
+        if (!lift.frame) { scrollNearEdge(); }
+    }
+
+    // Scrolls while the finger stays within the zone at the start or end of the scroll element, faster nearer it.
+    function scrollNearEdge(): void
+    {
+        const el = options.scrollElement?.();
+
+        if (!lift || !lift.moved || !el)
+        {
+            if (lift) { lift.frame = 0; }
+            return;
+        }
+
+        const r = el.getBoundingClientRect();
+        const at = axis === "x" ? lift.x : lift.y;
+        const start = (axis === "x" ? r.left : r.top) + GESTURE_THRESHOLDS.autoScrollZone;
+        const end = (axis === "x" ? r.right : r.bottom) - GESTURE_THRESHOLDS.autoScrollZone;
+        const into = at < start ? at - start : at > end ? at - end : 0;
+
+        if (into === 0)
+        {
+            lift.frame = 0;
+            return;
+        }
+
+        const step = Math.sign(into) * Math.max(1, Math.round(Math.abs(into) / 4));
+
+        if (axis === "x") { el.scrollLeft += step; }
+        else { el.scrollTop += step; }
+
+        options.mark(lift.x, lift.y, lift.sources);
+        lift.frame = requestAnimationFrame(scrollNearEdge);
+    }
+
+    function putBack(): void
+    {
+        const l = lift;
+
+        if (!l) { return; }
+
+        lift = null;
+
+        if (l.frame) { cancelAnimationFrame(l.frame); }
+
+        l.ghost?.remove();
+        options.setLifted(l.sources, false);
+        options.clearMark();
+        document.removeEventListener("touchmove", holdPage);
+    }
+
+    root.addEventListener("pointerdown", onPointerDown, true);
+
+    const recognizer = createGestureRecognizer(root, {
+        accept: (e) => e.pointerType === "touch" && options.itemAt(e.target) !== null,
+        onLongPress: (g) =>
+        {
+            const item = options.itemAt(g.event.target);
+
+            if (item !== null && options.canLift(item)) { liftAt(item, g.x, g.y); }
+            else if (item !== null) { options.onMenu?.(item, g.x, g.y); }
+        },
+        onDragStart: (g) =>
+        {
+            if (lift && g.afterLongPress)
+            {
+                lift.moved = true;
+                follow(g.x, g.y);
+            }
+        },
+        onDragMove: (g) =>
+        {
+            if (lift?.moved) { follow(g.x, g.y); }
+        },
+        onDragEnd: (g) =>
+        {
+            if (!lift?.moved) { return; }
+
+            const sources = lift.sources;
+
+            options.mark(g.x, g.y, sources);
+            options.drop(sources);
+            putBack();
+            logInfo("Dropped", sources.length, "item(s)");
+        },
+        onDragCancel: () => putBack(),
+        onRelease: (g) =>
+        {
+            const l = lift;
+
+            if (!l) { return; }
+
+            putBack();
+
+            if (!l.moved) { options.onMenu?.(l.item, g.x, g.y); }
+        },
+    });
+
+    return {
+        get lifted(): boolean { return lift !== null; },
+        cancel(): void
+        {
+            recognizer.cancel();
+            putBack();
+        },
+        destroy(): void
+        {
+            putBack();
+            recognizer.destroy();
+            root.removeEventListener("pointerdown", onPointerDown, true);
+        },
+    };
+}
+
+// ============================================================================
 // GLOBAL EXPORTS
 // ============================================================================
 
 window.createGestureRecognizer = createGestureRecognizer;
+window.createLiftDrag = createLiftDrag;

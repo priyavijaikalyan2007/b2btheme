@@ -1171,7 +1171,7 @@ describe("TreeView touchDrag", () =>
         delete (Element.prototype as Partial<Element>).releasePointerCapture;
         delete (Element.prototype as Partial<Element>).hasPointerCapture;
         delete (document as Partial<Document>).elementFromPoint;
-        document.querySelectorAll(".treeview-touch-ghost").forEach((n) => n.remove());
+        document.querySelectorAll(".gesture-lift-ghost").forEach((n) => n.remove());
     });
 
     test("touchDrag without gesturerecognizer.js throws at creation", () =>
@@ -1201,13 +1201,13 @@ describe("TreeView touchDrag", () =>
         under(target);
         touch(source, "pointermove", 100, 215);
         expect(target.classList.contains("treeview-drop-inside")).toBe(true);
-        expect(document.querySelector(".treeview-touch-ghost")?.textContent).toBe("README.md");
+        expect(document.querySelector(".gesture-lift-ghost")?.textContent).toBe("README.md");
 
         touch(source, "pointerup", 100, 215);
         expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "file-4" })],
             expect.objectContaining({ id: "folder-2" }), "inside");
         expect(container.querySelector(".treeview-node-lifted")).toBeNull();
-        expect(document.querySelector(".treeview-touch-ghost")).toBeNull();
+        expect(document.querySelector(".gesture-lift-ghost")).toBeNull();
         tree.destroy();
     });
 

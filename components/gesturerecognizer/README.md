@@ -100,6 +100,39 @@ A cancel keeps the last position. The `pointercancel` event's own position is no
 | `cancel()` | Cancels the gesture in progress, with `onDragCancel` then `onRelease`, or with `onTwoFingerCancel` |
 | `destroy()` | Removes the listeners and the timer. Safe to call more than once. |
 
+### `createLiftDrag(root, options)`
+
+The long-press drag of `TOUCH_EXPERIENCE.md` section 6.4, for a finger, built on the recognizer. A long press lifts an item, and a finger that then moves drags it. TreeView's `touchDrag` uses it, and the other grids follow. A mouse and a pen are left to the component, which keeps its own drag for them.
+
+It does the parts that are the same everywhere:
+
+- The lifted state shows at the long press, before the finger moves.
+- A label with `labelOf(sources)` follows above the finger, so the finger does not hide it.
+- While items are lifted, the page holds still, so the finger drags the items and not the page.
+- Within 48 pixels of the scroll element's edge, the element scrolls, faster nearer the edge, and `mark` runs again after each step.
+- The lifting touch ends with no click from the browser, which would otherwise close a menu the lift opened or act on the drop target.
+- A `pointercancel` puts everything back, with no drop.
+- Elements matching `draggableSelector` stay draggable for a mouse and not for a finger. Mobile browsers start their own drag on a long press of a draggable element, which would cancel this one.
+
+The component supplies what is its own:
+
+| Option | Description |
+| :--- | :--- |
+| `itemAt(target)` | The item a touch at this target would lift, or `null` |
+| `canLift(item)` | Whether a long press lifts it. When it does not, the long press opens the menu, if `onMenu` is set. |
+| `sourcesOf(item)` | The items that move with it, such as its selection. Default: the item alone. |
+| `labelOf(sources)` | The label's text |
+| `setLifted(sources, lifted)` | Shows or clears the lifted state |
+| `mark(x, y, sources)` | Marks the drop target under a point, or none |
+| `clearMark()` | Clears the mark |
+| `drop(sources)` | Drops on the target `mark` just marked at the lift point. The mark is cleared after it returns. |
+| `onMenu(item, x, y)` | Optional. A long press on an item that cannot lift, or a lift that lets go without moving, opens the menu. |
+| `scrollElement()` | Optional. The element that scrolls near its edge. |
+| `axis` | `"y"` for a list, `"x"` for a header row. Default: `"y"`. |
+| `draggableSelector` | Optional. The HTML drag sources inside `root`. |
+
+It returns `{ lifted, cancel(), destroy() }`. `destroy()` puts back a lift in progress first. A re-render that replaces `root` needs a new drag.
+
 ### `GESTURE_THRESHOLDS`
 
 The values of `TOUCH_EXPERIENCE.md` section 7. A component reads them from here and defines none of its own.
