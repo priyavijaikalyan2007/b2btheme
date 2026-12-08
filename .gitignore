@@ -17,6 +17,8 @@ __pycache__/
 # ...except the A2UI and MCP Apps demo posters, which the README shows (#30, #19)
 !docs/media/a2ui/*.png
 !docs/media/mcp/*.png
+# ...and a deprecated asset's own images, which cdn/lib-retained/ serves for 60 days (#263)
+!cdn/lib-retained/**/*.png
 
 # Repo Index & Metrics
 local/
@@ -100,6 +102,9 @@ out
 # Nuxt.js build / generate output
 .nuxt
 dist
+# A deprecated tree asset keeps its own dist/ under cdn/lib-retained/ for 60 days, and the deploy serves it from
+# there, so those files must be committed (#263).
+!cdn/lib-retained/**/dist
 
 # Gatsby files
 .cache/
