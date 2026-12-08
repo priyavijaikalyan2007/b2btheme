@@ -128,7 +128,7 @@ Read `lib.assets` rather than this table — it is generated, this is not.
 
 If you use `createMarkdownEditor`, **there is nothing to configure**. The
 component points vditor at this origin's mirror of its full dependency tree
-(`/lib/vditor-3.11.2/`), so vditor's markdown engine, icons, language pack and
+(`/lib/vditor-3.11.3/`), so vditor's markdown engine, icons, language pack and
 optional renderers no longer come from `unpkg.com`.
 
 The one caveat worth knowing: those chunks are injected by vditor itself and

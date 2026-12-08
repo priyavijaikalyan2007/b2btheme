@@ -11,6 +11,12 @@
       "LICENSE": "sha384-qNFgAHaKjSeDVWHk0FBFHm29mAn+737x2Gbp+9TNXjXzpm7hSLlkHAnCRb15wg8b"
     }
   },
+  "@braintree/sanitize-url@7.1.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-qh8foCvxmUS+2MXRmw8twTZyJIizXgRkvXuxglwagPBhYHm4Fc9gqcV5mtatuXCX"
+    }
+  },
   "@codemirror/autocomplete@6.20.4": {
     "license": "MIT",
     "files": {
@@ -107,6 +113,12 @@
       "LICENSE.txt": "sha384-Or7VAD6R0Ftu5RYAk5uAO3Tedf4Hg3mAt4kdNACpj3p3k14j3+ja8GRzmJ4C9Hp0"
     }
   },
+  "@iconify/utils@3.1.8": {
+    "license": "MIT",
+    "files": {
+      "license.txt": "sha384-/ofIjObrxlgW9dT/XIMg8yfYsj7SyOUNzJWBcfUnPUh4FwivRqEgQVr3ArVBRPOU"
+    }
+  },
   "@lezer/common@1.5.3": {
     "license": "MIT",
     "files": {
@@ -185,6 +197,12 @@
       "LICENSE": "sha384-FpFtzV8m58dpDyvTpZ8htCgBPTjkNp1plYQuZckY7SU0rnDgCYZJgZrAs69bWKU+"
     }
   },
+  "@mermaid-js/parser@1.2.1": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-jrktMX2/wupIhxbly2WkMEterfU4/pFbvpgXpsIjw+9vCY89Y540WsH17p6jw6no"
+    }
+  },
   "@microsoft/signalr@8.0.0": {
     "license": "MIT",
     "files": {
@@ -216,6 +234,12 @@
       "LICENSE": "sha384-LuA/O5Wq5fr3WuqoS5CvPTOKDAaHZrp6ZauNoM9pJo0A5CGHEXeI2B1tVV+npmO4"
     }
   },
+  "@upsetjs/venn.js@2.0.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-b5H17XsjONf3LNRJTgPW2Us1/hPgaGmqD9zrv0HF4fHSq/fZ6epN1Bsdmbp1R2Gj"
+    }
+  },
   "antlr4@4.13.1": {
     "license": "BSD-3-Clause",
     "files": {
@@ -241,16 +265,268 @@
       "LICENSE.md": "sha384-OkVNKEzJVHeD+74l3M5PpGUZo41MILTzZ1HFy8WjsWiTBQKiieUUB7mWw69IBHFS"
     }
   },
+  "cose-base@1.0.3": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-sdTneZwbmDrCUqf3ulxVDq0smcouUCqADX1720zUBF9xEvbrtILqfkWui1PgnY5G"
+    }
+  },
+  "cose-base@2.2.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-sdTneZwbmDrCUqf3ulxVDq0smcouUCqADX1720zUBF9xEvbrtILqfkWui1PgnY5G"
+    }
+  },
   "crelt@1.0.7": {
     "license": "MIT",
     "files": {
       "LICENSE": "sha384-Nse1J0x7d3qwB2Rq1urRkqd60DLMWh7BpUPvfDgW4qJWHmOpLlNGuf5zpv3GCgEd"
     }
   },
+  "cytoscape-cose-bilkent@4.1.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-Uma/0XoUapBYkEtsKsYGH6HZ2USJXYOmRO/EhnC7+wbcRBWrt1GXGkCzxX6f6mQf"
+    }
+  },
+  "cytoscape-fcose@2.2.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-/axXADxRYuIHfbj37oTPQCHzgssDtrZSrxanS1zjKJZmKKjnjnLzVin54QgzRXK1"
+    }
+  },
   "cytoscape@3.26.0": {
     "license": "MIT",
     "files": {
       "LICENSE": "sha384-zrR94qBMBYHayx2mGfvOM5UomuIDGrD8E6cGt1ndbx48FypMaF+KsRQvAgHiqqsC"
+    }
+  },
+  "cytoscape@3.35.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-ogya2FUdP2TLy3LW3NOd95GAcEk1Y4qQaoibijMrKIya6tG+DMgLmd1QzfwuHM8K"
+    }
+  },
+  "d3-array@2.12.1": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "sha384-10jXiA09XOPO6ii18H7ks3C4zf1y993MTXvdVVePyNDzfkXYMWhQNXGe6GHiliTz"
+    }
+  },
+  "d3-array@3.2.5": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-axis@3.0.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-brush@3.0.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-chord@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-color@3.1.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-contour@4.0.3": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-w+YMRVpyxPDtG/vr0ZkS903DM5mrsIAxDvZsyvPFX1i7Fw8V76wR2Wn8v8X+Oddy"
+    }
+  },
+  "d3-delaunay@6.0.6": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-yK3jm+UHGm/x4q6MAstHuOM9Zwfw+Gk6PNFLAIudTBKHJNfbISDL+PS20afaiQWK"
+    }
+  },
+  "d3-dispatch@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-drag@3.0.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-dsv@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-5C80ZXKpSrjTv7R3QDHu9HPE8x3XlVJG5z3Ua2LrqYMvDwbTrZuTgVat9l6MXNs0"
+    }
+  },
+  "d3-ease@3.0.2": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "sha384-zeNpX2YuvC02t16r8VAo8NSz1BNL20kWoyzwR27FS1rPTWMHoSUx97MtviBLGBzh"
+    }
+  },
+  "d3-fetch@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-BrFZggw9jQYgqxj4R8oRAh9EJklKrfBUSUQRuBQBdHgBo4SwZETA2YnuQYqAYESc"
+    }
+  },
+  "d3-force@3.0.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-format@3.1.3": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-geo@3.1.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-cemn0NBRgI3Xsyz96nZJDByXrmR7wuuBrescrM/nplKkNuffyvIim2zYRmrCAybR"
+    }
+  },
+  "d3-hierarchy@3.1.3": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-interpolate@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-path@1.0.9": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "sha384-FMVgyB9anoCyjAucJVZMSR7hChk5XqSOgqvbaU+Pybihso/951w0OQrQaMlhJEdk"
+    }
+  },
+  "d3-path@3.1.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-PDXUfTmO9UNEMui+bnL+BDuTJ0TjYiaVLbEQmUbiSFaySUVGrPD+dQNUAxfRwnJx"
+    }
+  },
+  "d3-polygon@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-quadtree@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-random@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-sankey@0.12.3": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "sha384-lkcE/Pknb39DA4l6WzitI9g8UEhmiGS+xTG/3di9mEjs/lA7ylOY8sdaklGqAmNL"
+    }
+  },
+  "d3-scale-chromatic@3.1.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-JJGoq23/BMM4mwF/gFs31/SBaDZ9H+2/Ek5mmmdUWzalXkwJ5uurgh2EwKQr5QZJ"
+    }
+  },
+  "d3-scale@4.0.3": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-selection@3.0.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-shape@1.3.7": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "sha384-egKsfZknMH60H6lWDY3yuc1h0m6FFhYs7hV5+k9LkuC2ItaC7XPgT/NsURAoyrNT"
+    }
+  },
+  "d3-shape@3.2.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-time-format@4.1.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-time@3.1.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-timer@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-transition@3.0.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3-zoom@3.0.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "d3@7.9.2": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
+    }
+  },
+  "dagre-d3-es@7.0.14": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.md": "sha384-wEP7EH7poD8miq8vUUg+YqD/40lAZ79G9q0HI98EDipNUMlMbeZmquyCsWUha7si"
+    }
+  },
+  "dayjs@1.11.23": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-6LwsyLRstcWQq9v+lIGTXmGazeVSn3p3E3HA/GaagCIUMKmC/xtByRscCOuCNxmX"
     }
   },
   "diff-match-patch@1.0.5": {
@@ -266,6 +542,13 @@
       "LICENSE-MPL": "sha384-m9HqVkzbVdcSnUlv/HEUIkMOdpyVFRFBRcAv/ucPmo4Th4y5ATdTfxBvFFZ+k4xe"
     }
   },
+  "es-toolkit@1.53.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-3/17viMuuZyOMV4b0dsnIvTXXFaTM6znCJcwty2hh770wAoxGgWeXWrYo1E4rNpE",
+      "NOTICE": "sha384-YoxA8jRg3Kc1caXWwwIh2xvz5XBYDF/+DrZfFPZ5uuGxPfxv2tSpAlpxV+wDHbIN"
+    }
+  },
   "eventsource-parser@3.1.1": {
     "license": "MIT",
     "files": {
@@ -276,6 +559,19 @@
     "license": "MIT",
     "files": {
       "LICENSE": "sha384-8PrFFS5wUE0KlGZjDTZMzUxOVBvJaf/NN3UplccYKi81OzMKYE0aEwCTxZpjLURC"
+    }
+  },
+  "fastdom@1.0.12": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.txt": "sha384-V9sHoa7agQN8iX4tmrxp7f1zDtRgrnWsQZmN8UxWWIjOLcgMQZ2oDYDz0I52jnVW"
+    },
+    "source": "https://registry.npmjs.org/fastdom/-/fastdom-1.0.12.tgz, README.md, section License; the package and its repository ship no license file"
+  },
+  "internmap@1.0.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-h2+EhGE2nihq1fBnYYOoc4sI+O/2wc5CeTmFnbKDre/1txR5onJFt6x6heJfx1cd"
     }
   },
   "jose@6.2.15": {
@@ -296,6 +592,25 @@
       "LICENSE": "sha384-8/FKNbIH5mozwy+sV5pgpgutNbMMGyLRBrS03uW5zky5crMM84tQVBEjiOEkDuqL"
     }
   },
+  "khroma@2.1.0": {
+    "license": "MIT",
+    "files": {
+      "license": "sha384-4IJqNJUGnrVqLdsH3XbMJToAIIk8RSsojzeXVtpperYl/kkOFnoALGpt6KiDhKe2"
+    },
+    "licenseFrom": "its license file, which is The MIT License (MIT); package.json 2.1.0 has no license field"
+  },
+  "layout-base@1.0.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-bSnLDf8xbeTNVQByR2oZYfM0KmLtC8IO5hGIy46pDFZ2dW0RFLNrhrqlNRrYw7UK"
+    }
+  },
+  "layout-base@2.0.1": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-bSnLDf8xbeTNVQByR2oZYfM0KmLtC8IO5hGIy46pDFZ2dW0RFLNrhrqlNRrYw7UK"
+    }
+  },
   "lit-element@4.2.2": {
     "license": "BSD-3-Clause",
     "files": {
@@ -314,10 +629,28 @@
       "LICENSE": "sha384-awmuQe15DKS501PRGSEbvTWo4ZVZaWxu37ZqYkt+0uKUubanA8EpxBglXeMXugfR"
     }
   },
+  "lodash-es@4.18.1": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-05KYugTOjyNrwg3EDsoNXxSe/NaWuyTrNrBXPggvfkmdKcgogXVGOhO/PNGDaT36"
+    }
+  },
+  "marked@16.4.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.md": "sha384-61EZB/aHzoKVT71zYfgKtxFiu+RWPSi9UH34kVJPMyzaTcFdbvH0liFiUwpiBNqY"
+    }
+  },
   "marked@18.1.3": {
     "license": "MIT",
     "files": {
       "LICENSE": "sha384-61EZB/aHzoKVT71zYfgKtxFiu+RWPSi9UH34kVJPMyzaTcFdbvH0liFiUwpiBNqY"
+    }
+  },
+  "mermaid@11.17.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-FCnkWxNcDqSeMyGV7DzhA4eWHiIbf8mNLMrlPTH+aJ/u2mGjKQSvwo10hu5IH0DC"
     }
   },
   "pkce-challenge@5.0.1": {
@@ -330,6 +663,12 @@
     "license": "MIT",
     "files": {
       "LICENSE": "sha384-AhdoUL3nFksN6m9JG/p+3qTMtFIzipY6/hVaSTIIQXXbEtWGXR4efV29vlXBQChV"
+    }
+  },
+  "roughjs@4.6.6": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-QZ87aOxxFPPgpOKJaDoWOxJu8ldVZEwC15c2Z9J+P4m3txLfHZuOtBEB2keNHDSk"
     }
   },
   "signal-polyfill@0.2.2": {
@@ -350,6 +689,24 @@
       "LICENSE": "sha384-QyT+53fHlMSIMSvYFrI6lERn+hj7impsM8wkgtBqyAQA9Xw79nV6AUsESycc7vzS"
     }
   },
+  "stylis@4.4.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-ErjaiO6fEspZXPc+wFzVq3fPtcBy0fgBtmRjwJTGrNkT8lcit5FFIUV7FQXp0D5s"
+    }
+  },
+  "ts-dedent@2.3.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-eZsMvvgTT5kqY6gg9cn2yip3v5zMrMFsHUvSoLAO+nvbGpXNweCYtGuZWPn55h8M"
+    }
+  },
+  "uuid@14.0.3": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.md": "sha384-Lin6/pSP5rbArqzBqEH0stOehBlzYiXRcrtBw9de1gqJBKQSz2lG7stI3o0uv19q"
+    }
+  },
   "validate-color@2.2.4": {
     "license": "MIT",
     "files": {
@@ -357,6 +714,12 @@
     }
   },
   "vditor@3.11.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-9RGuiRjVnT/hfhqZZiogaeBFUP8zskBQ6up4B8uTZyQNg5KWFXU0NKIVdUbqu8Or"
+    }
+  },
+  "vditor@3.11.3": {
     "license": "MIT",
     "files": {
       "LICENSE": "sha384-9RGuiRjVnT/hfhqZZiogaeBFUP8zskBQ6up4B8uTZyQNg5KWFXU0NKIVdUbqu8Or"

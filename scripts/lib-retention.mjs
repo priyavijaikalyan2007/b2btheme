@@ -267,6 +267,7 @@ export function noticeData(record, assets, today, generated)
             [asset, { version: a.version, url: a.url }])),
         deprecated: record.deprecated.map((e) => ({
             asset: e.asset, version: e.version, url: e.url, integrity: e.integrity, packages: e.packages,
+            ...(e.otherVersions ? { otherVersions: e.otherVersions } : {}),
             deprecatedOn: e.deprecatedOn, retireAfter: e.retireAfter,
             daysRemaining: daysUntil(today, e.retireAfter),
             replacement: e.replacement, reason: e.reason,

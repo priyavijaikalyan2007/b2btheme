@@ -9,10 +9,10 @@ A Bootstrap 5-themed Markdown editor wrapper around [Vditor](https://github.com/
 This component requires external libraries loaded before the component script:
 
 ```html
-<!-- Vditor (>= 3.8.13 required for security fixes; 3.11.2 recommended) -->
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<!-- Vditor (>= 3.8.13 required for security fixes; 3.11.3 recommended) -->
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
 
 <!-- DOMPurify, strongly recommended for XSS protection. This origin serves
@@ -32,18 +32,22 @@ This component requires external libraries loaded before the component script:
 **The tag above is the entry point, not the whole library.** Vditor lazily
 injects script tags for its markdown engine, its icon set, its language
 pack and every optional renderer. Its built-in default for those is
-`https://unpkg.com/vditor@3.11.2`, hardcoded.
+`https://unpkg.com/vditor@3.11.3`, hardcoded.
 
 This component does not leave that at the default. It sets Vditor's `cdn`
-option to `<origin>/lib/vditor-3.11.2`, where `<origin>` is read from the
-`src` of the `markdowneditor.js` tag itself. So the whole tree comes from
-wherever you loaded the component from.
+option to the tree of the vditor script on the page: a page that loads
+`/lib/vditor-integrity-<version>.js` or `/lib/vditor-<version>/dist/index.min.js`
+gets `/lib/vditor-<version>` on that script's origin. So the engine, its
+chunks and vditor-integrity's hashes stay on one version, even while a page
+still pins an older release. A page that loads vditor from somewhere else
+gets `<origin>/lib/vditor-3.11.3`, where `<origin>` is read from the `src` of
+the `markdowneditor.js` tag itself.
 
 **That has one consequence worth knowing before you self-host.** If you
 serve `markdowneditor.js` from your own origin, as the snippet above does,
-Vditor will look for its chunks under `/lib/vditor-3.11.2/` on *your*
+Vditor will look for its chunks under `/lib/vditor-3.11.3/` on *your*
 origin. Either load `markdowneditor.js` from `https://static.knobby.io`,
-or mirror `/lib/vditor-3.11.2/` alongside it. The component will not
+or mirror `/lib/vditor-3.11.3/` alongside it. The component will not
 silently reach for a public CDN to cover the gap.
 
 With the tag above, the chunks Vditor adds carry no `integrity` attribute.
@@ -52,8 +56,8 @@ chunk checked too, load Vditor's `vditor-integrity` entry in place of the
 tree's entry. It holds a hash for every chunk and adds it to each tag:
 
 ```html
-<script src="https://static.knobby.io/lib/vditor-integrity-3.11.2.js"
-        integrity="sha384-bVs+HxsNugl+IJwcSL4cX9K+U0+KViSkI0lGbVt2e8TXahI5cJk7ATZRPOHbAB7o"
+<script src="https://static.knobby.io/lib/vditor-integrity-3.11.3.js"
+        integrity="sha384-1PJy3Y5ZEA3WByCqNs9cfinQtRRmAHrQXy64E4P6oSalI1FCiPD7mp+NLCHm3IgA"
         crossorigin="anonymous"></script>
 ```
 

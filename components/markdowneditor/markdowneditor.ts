@@ -146,12 +146,13 @@ const LOG_PREFIX = "[MarkdownEditor]";
  * static.knobby.io, a local build, or a fork — rather than hardcoding one
  * domain into a component other people deploy.
  *
- * Pinned to the version this component was built against. A Vditor upgrade
- * must bump BOTH this constant and the vendored tree in
- * `scripts/vendor-closure.mjs`, or the editor silently fetches a mismatched
- * engine.
+ * Pinned to the version this component was built against, for a page that
+ * loads vditor from somewhere other than this library's /lib/. A page that
+ * loads it from /lib/ gets that script's own tree (vditorTreeOfPage). A
+ * Vditor upgrade must bump BOTH this constant and the vendored tree in
+ * `scripts/vendor-closure.mjs`.
  */
-const VDITOR_VERSION = "3.11.2";
+const VDITOR_VERSION = "3.11.3";
 
 const VDITOR_CDN = ((): string =>
 {
@@ -171,6 +172,36 @@ const VDITOR_CDN = ((): string =>
         return `/lib/vditor-${VDITOR_VERSION}`;
     }
 })();
+
+/**
+ * The vditor tree the page's own vditor script came from: `<origin>[/prefix]/lib/vditor-<version>` for a script at
+ * `/lib/vditor-integrity-<version>.js` or `/lib/vditor-<version>/dist/index.min.js`, or null when no script is.
+ *
+ * The page pins its vditor script by URL and hash, while this component's script changes on deploy. Taking the tree
+ * from the script keeps the engine, its chunks and vditor-integrity's hash table on one version through an upgrade's
+ * 60 days, whichever version the page is on. The last match wins, as the last one loaded defines window.Vditor.
+ */
+function vditorTreeOfPage(): string | null
+{
+    let tree: string | null = null;
+
+    for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]")))
+    {
+        const url = new URL(script.src, document.baseURI);
+        const m = /^(.*\/lib\/vditor-)(?:integrity-(\d+\.\d+\.\d+)\.js|(\d+\.\d+\.\d+)\/dist\/index(?:\.min)?\.js)$/
+            .exec(url.pathname);
+
+        if (m) { tree = `${url.origin}${m[1]}${m[2] ?? m[3]}`; }
+    }
+
+    return tree;
+}
+
+/** The `cdn` option for a new Vditor: the page's tree, or this library's own when the page loaded vditor elsewhere. */
+function vditorCdn(): string
+{
+    return vditorTreeOfPage() ?? VDITOR_CDN;
+}
 
 const _lu = (typeof window.createLogUtility === "function")
     ? window.createLogUtility().getLogger(LOG_PREFIX.slice(1, -1))
@@ -659,7 +690,7 @@ export class MarkdownEditor implements MarkdownEditorHandle
         {
             VditorClass.preview(this.previewArea, this.displayValue, {
                 // As in the editor: preview() fetches lute and its renderers too.
-                cdn: VDITOR_CDN,
+                cdn: vditorCdn(),
                 mode: isDark ? "dark" : "light",
                 hljs: {
                     enable: true,
@@ -1025,7 +1056,7 @@ export class MarkdownEditor implements MarkdownEditorHandle
         {
             VditorClass.preview(this.previewArea, markdown, {
                 // As in the editor: preview() fetches lute and its renderers too.
-                cdn: VDITOR_CDN,
+                cdn: vditorCdn(),
                 mode: isDark ? "dark" : "light",
                 hljs: {
                     enable: true,
@@ -1323,11 +1354,11 @@ export class MarkdownEditor implements MarkdownEditorHandle
             // third-party code arriving on a page that may be showing an
             // admin session, from an origin nobody here controls.
             //
-            // VDITOR_CDN points at this library's own mirror of the full
-            // tree (ADR-149). A consumer that must override it can still
-            // pass `cdn` through `vditorOptions`, which Object.assign()s
-            // over these defaults below.
-            cdn: VDITOR_CDN,
+            // vditorCdn() points at this library's own mirror of the full
+            // tree (ADR-149), at the version the page's vditor script is. A
+            // consumer that must override it can still pass `cdn` through
+            // `vditorOptions`, which Object.assign()s over these defaults below.
+            cdn: vditorCdn(),
             icon: "ant",
             toolbar: this.resolveToolbar(),
             tab: "\t",

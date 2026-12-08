@@ -33,8 +33,8 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 import { GATED_DIR, GATES } from "./gated.mjs";
-import { LICENSES_DIR, LICENSES_INDEX, applyPlan, licenseKey, licensePlan, licensesField, readIndex,
-    readLicenseSource, sameSource, treeProblems, unrecordedProblems } from "./lib-licenses.mjs";
+import { LICENSES_DIR, LICENSES_INDEX, applyPlan, licenseKey, licensePlan, licensesField, otherLicensesField,
+    readIndex, readLicenseSource, sameSource, treeProblems, unrecordedProblems } from "./lib-licenses.mjs";
 import { RETAINED_DIR, currentProblems, noticeData, readRecord, recordCurrent, retainedPath, retainedProblems,
     sriOf, todayUtc, writeRecord } from "./lib-retention.mjs";
 import { hashTable, patchEntry } from "./vditor-integrity.mjs";
@@ -241,7 +241,7 @@ const ASSETS = [
         kind: "tree",
         assetType: "script",
         global: "Vditor",
-        version: "3.11.2",
+        version: "3.11.3",
         pkg: "vditor",
         entry: "dist/index.min.js",
         include: [
@@ -250,6 +250,24 @@ const ASSETS = [
         // Installed here and bundled into dist/index.min.js, so it is
         // audited like any package.
         members: ["diff-match-patch"],
+        /*
+         * Files built here in place of vditor's prebuilt ones, by the same
+         * esbuild path and closure check as a `bundle` asset. The packages
+         * each one pulls in join this tree's `packages`, so audit:vendor
+         * and the licence texts cover them.
+         *
+         * Mermaid: vditor 3.11.2 shipped Mermaid 11.6.0, whose architecture
+         * diagrams ran script from a note (GHSA-8gwm-58g9-j8pw), and every
+         * Mermaid release bundles a DOMPurify with advisories (11.17.2 has
+         * 3.4.12). This build takes Mermaid from node_modules, where the
+         * override in package.json holds its DOMPurify to the copy we serve.
+         * vditor loads the file from its usual path and calls
+         * mermaid.initialize and mermaid.render, which Mermaid 11 keeps.
+         */
+        rebuild: [
+            { to: "dist/js/mermaid/mermaid.min.js", members: ["mermaid", "dompurify"],
+                entry: 'import mermaid from "mermaid";\nglobalThis.mermaid = mermaid;' },
+        ],
         /*
          * The libraries vditor ships prebuilt under dist/js and injects when a
          * note needs them. They are not installed here, so `packages` (and
@@ -290,17 +308,17 @@ const ASSETS = [
                 marker: "markmap-view v0.14.3" },
             { name: "mathjax", version: "3.1.2", file: "dist/js/mathjax/tex-svg-full.js",
                 marker: "MathJax={version:\"3.1.2\"" },
-            { name: "mermaid", version: "11.6.0", file: "dist/js/mermaid/mermaid.min.js",
-                marker: "{name:\"mermaid\",version:\"11.6.0\"" },
             { name: "plantuml-encoder", version: null, file: "dist/js/plantuml/plantuml-encoder.min.js",
                 sha256: "42c936291042379a95657ec1fbcfb622f425d40a9cef6dea575b41090695a2aa",
                 note: "its modules match the 1.2.6 release, but its bytes match no release" },
+            { name: "wavedrom", version: "3.6.2", file: "dist/js/wavedrom/wavedrom.min.js",
+                marker: "/*! wavedrom 3.6.2 " },
             { name: "smiles-drawer", version: "2.1.7", file: "dist/js/smiles-drawer/smiles-drawer.min.js",
                 sha256: "955285fac52a7017b3c3658e2cb84bef7f1f76732f3f7cd565d1bb0903232dc2" },
         ],
         // vditor's own language packs and icon sets.
         ownDirs: ["dist/js/i18n", "dist/js/icons"],
-        note: "whole dist tree; set vditor's `cdn` option to /lib/vditor-3.11.2",
+        note: "whole dist tree; set vditor's `cdn` option to /lib/vditor-3.11.3",
     },
     {
         // Vditor's stylesheet as its own SRI-hashed asset, so the A2UI adapter
@@ -311,7 +329,7 @@ const ASSETS = [
         name: "vditor-css",
         kind: "tree",
         assetType: "stylesheet",
-        version: "3.11.2",
+        version: "3.11.3",
         pkg: "vditor",
         entry: "index.css",
         include: [
@@ -332,7 +350,7 @@ const ASSETS = [
         global: "Vditor",
         pkg: "vditor",
         members: ["diff-match-patch"],
-        note: "vditor's entry with a hash for every chunk it loads; set vditor's `cdn` option to /lib/vditor-3.11.2",
+        note: "vditor's entry with a hash for every chunk it loads; set vditor's `cdn` option to /lib/vditor-3.11.3",
     },
     {
         name: "bootstrap",
@@ -523,7 +541,8 @@ export function bundledOf(asset, baseDir)
         if (!proved) { problems.push(`${b.name}: ${b.file} no longer carries ${b.sha256 ? "its hash" : b.marker}`); }
     }
 
-    const declared = new Set([...asset.ownDirs, ...asset.bundled.map((b) => dirname(b.file))]);
+    const declared = new Set([...asset.ownDirs, ...asset.bundled.map((b) => dirname(b.file)),
+        ...(asset.rebuild ?? []).map((r) => dirname(r.to))]);
     const dirs = readdirSync(join(baseDir, "dist/js")).map((d) => `dist/js/${d}`)
         .filter((d) => statSync(join(baseDir, d)).isDirectory());
 
@@ -625,7 +644,12 @@ function applyRetention(built, outDir, recording, moved)
     return record;
 }
 
-/** Bundle an ESM package to a self-contained IIFE; assert the closure. */
+/**
+ * Bundle an ESM package to a self-contained IIFE; assert the closure.
+ *
+ * `asset.otherVersions: true` lets a package appear at more than one version, as Mermaid's closure needs. The copy
+ * npm hoisted to node_modules/<name> is the one in `packages`, and the rest go in `otherVersions`.
+ */
 async function bundleAsset(asset, outFile)
 {
     const result = await build({
@@ -676,6 +700,7 @@ async function bundleAsset(asset, outFile)
     // them, and a list maintained by hand answers for the half somebody
     // remembered. scripts/vendor-audit.mjs reads this set.
     const packages = new Map();
+    const versions = new Map();
     const roots = [];
 
     for (const inputPath of Object.keys(result.metafile.inputs))
@@ -684,6 +709,22 @@ async function bundleAsset(asset, outFile)
         if (!found) { continue; }
 
         const seen = packages.get(found.name);
+
+        if (!roots.some((r) => r.root === found.root))
+        {
+            roots.push({ key: licenseKey(found.name, found.version), root: found.root });
+        }
+
+        if (asset.otherVersions)
+        {
+            if (!versions.has(found.name)) { versions.set(found.name, new Set()); }
+            versions.get(found.name).add(found.version);
+            if (found.root === `node_modules/${found.name}` || seen === undefined)
+            {
+                packages.set(found.name, found.version);
+            }
+            continue;
+        }
 
         // Two versions of one name inside a single hashed file is a real
         // change in what this origin serves. Let it break.
@@ -696,8 +737,12 @@ async function bundleAsset(asset, outFile)
         }
 
         packages.set(found.name, found.version);
-        roots.push({ key: licenseKey(found.name, found.version), root: found.root });
     }
+
+    const otherVersions = Object.fromEntries([...versions]
+        .map(([name, all]) => [name, [...all].filter((v) => v !== packages.get(name)).sort()])
+        .filter(([, others]) => others.length > 0)
+        .sort((a, b) => a[0].localeCompare(b[0])));
 
     // A declared member that was not bundled means the pin list check
     // [28] holds is a list of packages this artifact does not contain.
@@ -718,6 +763,7 @@ async function bundleAsset(asset, outFile)
             Object.values(result.metafile.outputs)[0].inputs).length,
         packages: Object.fromEntries([...packages].sort(
             (a, b) => a[0].localeCompare(b[0]))),
+        otherVersions,
         roots,
     };
 }
@@ -751,8 +797,10 @@ function applyLicenses(roots, record, recording)
         current.set(key, sources[0].source);
     }
 
-    const deprecated = new Set(record.deprecated.flatMap((entry) =>
-        Object.entries(entry.packages).map(([name, version]) => licenseKey(name, version))));
+    const deprecated = new Set(record.deprecated.flatMap((entry) => [
+        ...Object.entries(entry.packages).map(([name, version]) => licenseKey(name, version)),
+        ...Object.entries(entry.otherVersions ?? {}).flatMap(([name, vs]) => vs.map((v) => licenseKey(name, v))),
+    ]));
     let index = readIndex();
     const plan = licensePlan(index, current, deprecated);
     const problems = [...plan.problems, ...(recording ? [] : unrecordedProblems(plan))];
@@ -878,6 +926,29 @@ async function main()
         {
             const baseDir = join(outDir, `${asset.name}-${version}`);
             const entryFile = copyTree(asset, baseDir);
+            const otherVersions = {};
+
+            for (const r of asset.rebuild ?? [])
+            {
+                const built = await bundleAsset({ name: `${asset.name} ${r.to}`, entry: r.entry, members: r.members,
+                    otherVersions: true }, join(baseDir, r.to));
+
+                for (const [name, v] of Object.entries(built.packages))
+                {
+                    // One manifest entry cannot report two versions of one package.
+                    if (packages[name] !== undefined && packages[name] !== v)
+                    {
+                        throw new Error(`[vendor-closure] ${asset.name} holds ${name} at ${packages[name]} `
+                            + `and, in ${r.to}, at ${v}.`);
+                    }
+                    packages[name] = v;
+                }
+                Object.assign(otherVersions, built.otherVersions);
+                built.roots.forEach(({ key, root }) => noteRoot(key, root));
+                console.log(`  ${asset.name.padEnd(12)} ${r.to}: ${built.inputs} inputs, `
+                    + `${Object.keys(built.packages).length} packages, 0 external`);
+            }
+
             const bytes = readFileSync(entryFile);
             const bundled = bundledOf(asset, baseDir);
 
@@ -892,6 +963,7 @@ async function main()
                 type: asset.assetType ?? "stylesheet",
                 ...(asset.global ? { global: asset.global } : {}),
                 packages,
+                ...(Object.keys(otherVersions).length > 0 ? { otherVersions } : {}),
                 ...(bundled ? { bundled } : {}),
                 bytes: bytes.length,
                 // Honest: the stylesheet is hashed, the fonts it pulls are not.
@@ -930,12 +1002,16 @@ async function main()
 
             for (const member of asset.members ?? []) { packages[member] = versionOf(member); }
 
+            // The entry hashes the whole tree and loads from it, so it reports what the tree holds.
+            packages = { ...built.packages, ...packages };
+
             manifest.assets[asset.name] = {
                 version,
                 url: `/lib/${fileName}`,
                 integrity: sriOf(bytes),
                 global: asset.global,
                 packages,
+                ...(built.otherVersions ? { otherVersions: built.otherVersions } : {}),
                 ...(built.bundled ? { bundled: built.bundled } : {}),
                 bytes: bytes.length,
                 cdn: `/lib/${tree.name}-${built.version}`,
@@ -999,10 +1075,15 @@ async function main()
         const notice = noticeData(record, manifest.assets, todayUtc(), generated);
         const index = applyLicenses(licenseRoots, record, recording);
 
-        for (const asset of Object.values(manifest.assets)) { asset.licenses = licensesField(asset.packages, index); }
+        for (const asset of Object.values(manifest.assets))
+        {
+            asset.licenses = licensesField(asset.packages, index);
+            if (asset.otherVersions) { asset.otherLicenses = otherLicensesField(asset.otherVersions, index); }
+        }
 
-        manifest.deprecated = notice.deprecated.map((entry) =>
-            ({ ...entry, licenses: licensesField(entry.packages, index) }));
+        manifest.deprecated = notice.deprecated.map((entry) => ({ ...entry,
+            licenses: licensesField(entry.packages, index),
+            ...(entry.otherVersions ? { otherLicenses: otherLicensesField(entry.otherVersions, index) } : {}) }));
         manifest.retired = notice.retired;
     }
 

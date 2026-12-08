@@ -254,6 +254,33 @@ describe("vditorCdn", () =>
         editor.destroy();
     });
 
+    test("PageVditorScript_SetsCdnToThatTree_SoEngineChunksAndHashesStayOnOneVersion", () =>
+    {
+        // A page pins its vditor script by URL and hash, and this component's script changes on deploy. Through an
+        // upgrade's 60 days a page on vditor-integrity-3.11.2.js must keep getting 3.11.2's chunks, or each one
+        // misses the hash table its entry carries.
+        const lastOptions = capturePreview();
+        const tag = document.createElement("script");
+        tag.src = "https://static.example.test/lib/vditor-integrity-3.11.2.js";
+        document.head.appendChild(tag);
+
+        try
+        {
+            const editor = new MarkdownEditor(container, makeOptions({ mode: "display" }));
+            expect(lastOptions()?.cdn).toBe("https://static.example.test/lib/vditor-3.11.2");
+            editor.destroy();
+
+            tag.src = "https://static.example.test/dist/lib/vditor-3.11.3/dist/index.min.js";
+            const next = new MarkdownEditor(container, makeOptions({ mode: "display" }));
+            expect(lastOptions()?.cdn).toBe("https://static.example.test/dist/lib/vditor-3.11.3");
+            next.destroy();
+        }
+        finally
+        {
+            tag.remove();
+        }
+    });
+
     test("PreviewTab_PreviewSetsCdnToThisOrigin_NotUnpkg", () =>
     {
         const lastOptions = capturePreview();
