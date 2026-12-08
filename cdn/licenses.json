@@ -240,6 +240,13 @@
       "LICENSE": "sha384-b5H17XsjONf3LNRJTgPW2Us1/hPgaGmqD9zrv0HF4fHSq/fZ6epN1Bsdmbp1R2Gj"
     }
   },
+  "abcjs@5.10.3": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.md": "sha384-KMAS7+HhXG+EkELEnPYyghKfJQ4+gN64z/AMv0ENcpmTD6jFFyrrMZ7Bj/5uym44"
+    },
+    "source": "https://registry.npmjs.org/abcjs/-/abcjs-5.10.3.tgz"
+  },
   "antlr4@4.13.1": {
     "license": "BSD-3-Clause",
     "files": {
@@ -542,6 +549,14 @@
       "LICENSE-MPL": "sha384-m9HqVkzbVdcSnUlv/HEUIkMOdpyVFRFBRcAv/ucPmo4Th4y5ATdTfxBvFFZ+k4xe"
     }
   },
+  "echarts@5.5.1": {
+    "license": "Apache-2.0",
+    "files": {
+      "LICENSE": "sha384-wY9du5C3iVv5O+jVA/gHJUN/HJa61cxqdrooiRzlXnJuRGhumJuLbqtqexsFVF2g",
+      "NOTICE": "sha384-/BUHLwWS8odDyd2SheBVGjOr9m3NWaKY0rlu0lh6V+cbSFq0kM4CFZg/9U8YTbcx"
+    },
+    "source": "https://registry.npmjs.org/echarts/-/echarts-5.5.1.tgz"
+  },
   "es-toolkit@1.53.2": {
     "license": "MIT",
     "files": {
@@ -568,6 +583,34 @@
     },
     "source": "https://registry.npmjs.org/fastdom/-/fastdom-1.0.12.tgz, README.md, section License; the package and its repository ship no license file"
   },
+  "flowchart.js@1.14.1": {
+    "license": "MIT",
+    "files": {
+      "license": "sha384-BMhIOYhlekLGLv09kOXY5yAz6JykzVKlTMP8/6cC2Y2DnAxV5BHya+kX/A5o0gOj"
+    },
+    "source": "https://registry.npmjs.org/flowchart.js/-/flowchart.js-1.14.1.tgz"
+  },
+  "highlight.js@11.7.0": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "sha384-PdMCsAZNy5AH7gGEL6XVxHEXIrtvn5oA704FTocp7whxdzCQ+AuammKPDLS1ubFV"
+    },
+    "source": "https://registry.npmjs.org/highlight.js/-/highlight.js-11.7.0.tgz"
+  },
+  "highlightjs-sap-abap@0.2.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-0PGfK23B0zowLeQ0T2UpLIQOfictC3bkVAi43CPJ+XSR5ijpsnAZYcMyDHtZ/kJr"
+    },
+    "source": "https://registry.npmjs.org/highlightjs-sap-abap/-/highlightjs-sap-abap-0.2.0.tgz"
+  },
+  "highlightjs-solidity@2.0.5": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-Rwp20mhwFHjoDG4z1XcyQwQJbqMOoLe/yME5bpACCcRMk3wf5+zMUJrFoWJPueYG"
+    },
+    "source": "https://registry.npmjs.org/highlightjs-solidity/-/highlightjs-solidity-2.0.5.tgz"
+  },
   "internmap@1.0.1": {
     "license": "ISC",
     "files": {
@@ -579,6 +622,13 @@
     "files": {
       "LICENSE.md": "sha384-OTUdf/iqRZkusCv2tUiNJUGPcyvPy82w7BDkd1wCQQDCY36naHQqXPyPQQNSANcE"
     }
+  },
+  "katex@0.16.9": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-8/FKNbIH5mozwy+sV5pgpgutNbMMGyLRBrS03uW5zky5crMM84tQVBEjiOEkDuqL"
+    },
+    "source": "https://registry.npmjs.org/katex/-/katex-0.16.9.tgz"
   },
   "katex@0.19.0": {
     "license": "MIT",
@@ -635,6 +685,13 @@
       "LICENSE": "sha384-05KYugTOjyNrwg3EDsoNXxSe/NaWuyTrNrBXPggvfkmdKcgogXVGOhO/PNGDaT36"
     }
   },
+  "lute@1.7.6": {
+    "license": "MulanPSL-2.0",
+    "files": {
+      "LICENSE": "sha384-LX3x28gBfkt7/OAOqqecwJO2oYhawIJv8+ZprNvP80GRxXvlhz9R8CIlQr8WJ4Z/"
+    },
+    "source": "https://raw.githubusercontent.com/88250/lute/v1.7.6/LICENSE"
+  },
   "marked@16.4.2": {
     "license": "MIT",
     "files": {
@@ -647,6 +704,27 @@
       "LICENSE": "sha384-61EZB/aHzoKVT71zYfgKtxFiu+RWPSi9UH34kVJPMyzaTcFdbvH0liFiUwpiBNqY"
     }
   },
+  "markmap-lib@0.14.3": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-zwjb2UMizG1zjGrmzrSePSKn+NjztyMhCH/AKUq0rFKL6UfUduAgfpe/IMpALCo7"
+    },
+    "source": "https://registry.npmjs.org/markmap-lib/-/markmap-lib-0.14.3.tgz"
+  },
+  "markmap-view@0.14.3": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-zwjb2UMizG1zjGrmzrSePSKn+NjztyMhCH/AKUq0rFKL6UfUduAgfpe/IMpALCo7"
+    },
+    "source": "https://registry.npmjs.org/markmap-view/-/markmap-view-0.14.3.tgz"
+  },
+  "mathjax@3.1.2": {
+    "license": "Apache-2.0",
+    "files": {
+      "LICENSE": "sha384-II9e1ieUDl5AxyiVq3/FflTua1Sr0kMJ25e6imG7rXg7SiAsA2VemsvEqVsLqM7/"
+    },
+    "source": "https://registry.npmjs.org/mathjax/-/mathjax-3.1.2.tgz"
+  },
   "mermaid@11.17.2": {
     "license": "MIT",
     "files": {
@@ -658,6 +736,13 @@
     "files": {
       "LICENSE": "sha384-qqG6gqX8URVtCyfKY0okCo5EtPT6lUD0w57ORCksFYyqYHK//hhMSpCwsryskXQx"
     }
+  },
+  "plantuml-encoder@1.2.6": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-RUUGKKxTaBx0jNdU3yo3KUFbLgT6uDv5weodfStKIB0bcCsZJ11Al6eyvhrce8Za"
+    },
+    "source": "https://registry.npmjs.org/plantuml-encoder/-/plantuml-encoder-1.2.6.tgz"
   },
   "redos-detector@6.1.4": {
     "license": "MIT",
@@ -682,6 +767,13 @@
     "files": {
       "LICENSE": "sha384-kVwxQ7q/Dqbzbvt76yMTkkSXdAUZnDEh4Z3C+bEnGL7NWM5TgyH8YqnyO3g0I9ir"
     }
+  },
+  "smiles-drawer@2.1.7": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.md": "sha384-ttgaiPXSTnkvyFPmFxfLcoCvWZDHM35UUovsjbEIqwfly94pN/5j+H39RkjFgUJG"
+    },
+    "source": "https://registry.npmjs.org/smiles-drawer/-/smiles-drawer-2.1.7.tgz"
   },
   "style-mod@4.1.4": {
     "license": "MIT",
@@ -725,11 +817,25 @@
       "LICENSE": "sha384-9RGuiRjVnT/hfhqZZiogaeBFUP8zskBQ6up4B8uTZyQNg5KWFXU0NKIVdUbqu8Or"
     }
   },
+  "viz.js@2.1.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-JkwH8GObk1ojH1YYn4BG0vTA9xh73jElw9xDtsYRCQwnBYHcNtkzDiePeCKGpNIJ"
+    },
+    "source": "https://registry.npmjs.org/viz.js/-/viz.js-2.1.2.tgz"
+  },
   "w3c-keyname@2.2.8": {
     "license": "MIT",
     "files": {
       "LICENSE": "sha384-DOK9fl5dDyDCogNNdOXElLVSywsESz6ta6PhNuHtdtG+Mg2Fh+B3FL1JBbNObRWe"
     }
+  },
+  "wavedrom@3.6.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-bnXSXaJbtRkd+0Azth4lFB+94B2SJ3x2bO4XWw0oh+Kel1MYzG+HP48ok6pKAd2V"
+    },
+    "source": "https://registry.npmjs.org/wavedrom/-/wavedrom-3.6.2.tgz"
   },
   "zod-to-json-schema@3.25.2": {
     "license": "ISC",

@@ -33,8 +33,9 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 import { GATED_DIR, GATES } from "./gated.mjs";
-import { LICENSES_DIR, LICENSES_INDEX, applyPlan, licenseKey, licensePlan, licensesField, otherLicensesField,
-    readIndex, readLicenseSource, sameSource, treeProblems, unrecordedProblems } from "./lib-licenses.mjs";
+import { LICENSES_DIR, LICENSES_INDEX, applyPlan, bundledKeys, licenseKey, licensePlan, licensesField,
+    otherLicensesField, readIndex, readLicenseSource, sameSource, treeProblems, unrecordedProblems }
+    from "./lib-licenses.mjs";
 import { RETAINED_DIR, currentProblems, noticeData, readRecord, recordCurrent, retainedPath, retainedProblems,
     sriOf, todayUtc, writeRecord } from "./lib-retention.mjs";
 import { hashTable, patchEntry } from "./vditor-integrity.mjs";
@@ -56,7 +57,7 @@ const LICENSES_OUT = "dist/licenses";
  * `npm audit` covers them — a vendored library with a known CVE becomes our
  * problem the moment we serve it.
  */
-const ASSETS = [
+export const ASSETS = [
     {
         name: "dompurify",
         kind: "copy",
@@ -301,7 +302,8 @@ const ASSETS = [
             { name: "katex", version: "0.16.9", file: "dist/js/katex/katex.min.js",
                 marker: "version:\"0.16.9\",render:" },
             { name: "lute", version: "1.7.6", file: "dist/js/lute/lute.min.js",
-                source: "https://github.com/88250/lute", marker: "{k:\"Version\",v:new $String(\"1.7.6\")}" },
+                source: "https://github.com/88250/lute", license: "MulanPSL-2.0",
+                marker: "{k:\"Version\",v:new $String(\"1.7.6\")}" },
             { name: "markmap-lib", version: "0.14.3", file: "dist/js/markmap/markmap.min.js",
                 marker: "markmap-lib v0.14.3" },
             { name: "markmap-view", version: "0.14.3", file: "dist/js/markmap/markmap.min.js",
@@ -310,6 +312,7 @@ const ASSETS = [
                 marker: "MathJax={version:\"3.1.2\"" },
             { name: "plantuml-encoder", version: null, file: "dist/js/plantuml/plantuml-encoder.min.js",
                 sha256: "42c936291042379a95657ec1fbcfb622f425d40a9cef6dea575b41090695a2aa",
+                licenseVersion: "1.2.6",
                 note: "its modules match the 1.2.6 release, but its bytes match no release" },
             { name: "wavedrom", version: "3.6.2", file: "dist/js/wavedrom/wavedrom.min.js",
                 marker: "/*! wavedrom 3.6.2 " },
@@ -557,10 +560,11 @@ export function bundledOf(asset, baseDir)
             + `Update \`bundled\` in scripts/vendor-closure.mjs:\n  ${problems.join("\n  ")}`);
     }
 
-    return Object.fromEntries(asset.bundled.map(({ name, version, file, source, note }) => [name, {
+    return Object.fromEntries(asset.bundled.map(({ name, version, file, source, licenseVersion, note }) => [name, {
         version,
         url: `/lib/${asset.name}-${asset.version}/${file}`,
         ...(source ? { source } : {}),
+        ...(licenseVersion ? { licenseVersion } : {}),
         ...(note ? { note } : {}),
     }]));
 }
@@ -778,7 +782,7 @@ async function bundleAsset(asset, outFile)
  * @param {boolean} recording - True for `--record`.
  * @returns {object} The index, as committed after this run.
  */
-function applyLicenses(roots, record, recording)
+function applyLicenses(roots, record, recording, bundled)
 {
     const current = new Map();
 
@@ -800,9 +804,10 @@ function applyLicenses(roots, record, recording)
     const deprecated = new Set(record.deprecated.flatMap((entry) => [
         ...Object.entries(entry.packages).map(([name, version]) => licenseKey(name, version)),
         ...Object.entries(entry.otherVersions ?? {}).flatMap(([name, vs]) => vs.map((v) => licenseKey(name, v))),
+        ...Object.entries(entry.bundled ?? {}).map(([name, version]) => licenseKey(name, version)),
     ]));
     let index = readIndex();
-    const plan = licensePlan(index, current, deprecated);
+    const plan = licensePlan(index, current, deprecated, bundled);
     const problems = [...plan.problems, ...(recording ? [] : unrecordedProblems(plan))];
 
     if (problems.length > 0) { throw new Error(`[vendor-closure] ${problems.join("\n  ")}`); }
@@ -1073,12 +1078,21 @@ async function main()
     if (record)
     {
         const notice = noticeData(record, manifest.assets, todayUtc(), generated);
-        const index = applyLicenses(licenseRoots, record, recording);
+        const bundled = new Set(Object.values(manifest.assets)
+            .flatMap((a) => (a.bundled ? bundledKeys(a.bundled) : [])));
+        const index = applyLicenses(licenseRoots, record, recording, bundled);
 
         for (const asset of Object.values(manifest.assets))
         {
             asset.licenses = licensesField(asset.packages, index);
             if (asset.otherVersions) { asset.otherLicenses = otherLicensesField(asset.otherVersions, index); }
+
+            // The same form as an asset's `licenses`, for each library the file bundles prebuilt. The tree and
+            // vditor-integrity share one `bundled` object, so both carry it.
+            for (const [name, b] of Object.entries(asset.bundled ?? {}))
+            {
+                b.licenses = licensesField({ [name]: b.licenseVersion ?? b.version }, index);
+            }
         }
 
         manifest.deprecated = notice.deprecated.map((entry) => ({ ...entry,

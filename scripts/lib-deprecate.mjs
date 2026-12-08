@@ -86,6 +86,9 @@ export async function deprecate(asset, { fetchImpl, today, reason, next, root = 
     const entry = {
         asset, version: current.version, url: live.url, integrity: live.integrity, files: current.files,
         packages: live.packages, ...(live.otherVersions ? { otherVersions: live.otherVersions } : {}),
+        // The bundled libraries' license texts serve as long as the old files do.
+        ...(live.bundled ? { bundled: Object.fromEntries(Object.entries(live.bundled)
+            .map(([name, b]) => [name, b.licenseVersion ?? b.version])) } : {}),
         deprecatedOn: today, retireAfter: addDays(today, RETAIN_DAYS),
         replacement: null, reason,
     };
