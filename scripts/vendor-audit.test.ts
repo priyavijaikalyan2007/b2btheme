@@ -11,7 +11,7 @@
 
 import { describe, expect, test } from "vitest";
 
-import { auditAsset, auditDeprecated, installedVersions, servedHits } from "./vendor-audit.mjs";
+import { auditAsset, auditDeprecated, auditUnits, installedVersions, servedHits } from "./vendor-audit.mjs";
 
 const SERVED = new Map([["dompurify", "3.4.17"], ["codemirror", "6.0.1"]]);
 
@@ -226,10 +226,41 @@ describe("auditDeprecated", () =>
         await expect(auditDeprecated([ENTRY], fetchWith({}, 503), [], "2026-12-01")).rejects.toThrow(/returned 503/);
     });
 
+    test("a deprecated entry's second copies are asked about too, and a finding still names the real version",
+        async () =>
+        {
+            calls.length = 0;
+            const tree = { asset: "vditor", version: "3.11.3", packages: { "d3-array": "3.2.5" },
+                otherVersions: { "d3-array": ["2.12.1"] } };
+            const result = await auditDeprecated([tree], fetchWith({ "d3-array": [ADVISORY] }), [], "2026-12-01");
+
+            expect(calls.map((c) => (c as { body: unknown }).body))
+                .toEqual([{ "d3-array": ["3.2.5"] }, { "d3-array": ["2.12.1"] }]);
+            expect(result.failures[1]).toMatch(
+                /d3-array@2\.12\.1 .* in deprecated vditor 3\.11\.3 \(other versions\)\. .*lib:retire -- vditor@3\.11\.3`/);
+        });
+
     test("no deprecated version means no request", async () =>
     {
         calls.length = 0;
         expect(await auditDeprecated([], fetchWith({}), [], "2026-12-01")).toEqual({ failures: [], used: new Set() });
         expect(calls).toEqual([]);
+    });
+});
+
+describe("auditUnits", () =>
+{
+    test("one unit per version: packages first, then each depth of otherVersions under its own label", () =>
+    {
+        expect(auditUnits("vditor", { a: "3.0.0", b: "1.0.0" }, { a: ["1.0.0", "2.0.0"], b: ["0.9.0"] })).toEqual([
+            ["vditor", new Map([["a", "3.0.0"], ["b", "1.0.0"]])],
+            ["vditor (other versions 1)", new Map([["a", "1.0.0"], ["b", "0.9.0"]])],
+            ["vditor (other versions 2)", new Map([["a", "2.0.0"]])],
+        ]);
+    });
+
+    test("an asset with no second copies is one unit, as before", () =>
+    {
+        expect(auditUnits("dompurify", { dompurify: "3.5.1" })).toEqual([["dompurify", new Map([["dompurify", "3.5.1"]])]]);
     });
 });

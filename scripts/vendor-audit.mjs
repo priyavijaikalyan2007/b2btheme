@@ -97,17 +97,40 @@ const DECISIONS = "agentknowledge/decisions.yaml";
 const LOCKFILE = "package-lock.json";
 
 /**
+ * One audit unit per version of each package an asset holds. A unit is one Map of name to version, so the second
+ * copies in `otherVersions` (Mermaid's closure holds two d3-arrays) form units of their own, labelled after the asset.
+ *
+ * @param {string} label - The asset's name, or its name and version.
+ * @param {Object<string, string>} packages - The asset's `packages`.
+ * @param {Object<string, string[]>} [otherVersions] - The asset's `otherVersions`.
+ * @returns {Array<[string, Map<string, string>]>}
+ */
+export function auditUnits(label, packages, otherVersions = {})
+{
+    const units = [[label, new Map(Object.entries(packages))]];
+    const depth = Math.max(0, ...Object.values(otherVersions).map((vs) => vs.length));
+
+    for (let i = 0; i < depth; i++)
+    {
+        units.push([`${label} (other versions${depth > 1 ? ` ${i + 1}` : ""})`, new Map(Object.entries(otherVersions)
+            .filter(([, vs]) => vs.length > i).map(([name, vs]) => [name, vs[i]]))]);
+    }
+
+    return units;
+}
+
+/**
  * The packages each asset serves, with the version it records.
  *
  * @param {string} manifestPath A lib-manifest.json.
- * @returns {Map<string, Map<string, string>>} Asset name to (package name to version).
+ * @returns {Map<string, Map<string, string>>} Audit unit to (package name to version).
  */
 function manifestAssets(manifestPath)
 {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
 
-    return new Map(Object.entries(manifest.assets ?? {}).map(([assetName, asset]) =>
-        [assetName, new Map(Object.entries(asset.packages ?? {}))]));
+    return new Map(Object.entries(manifest.assets ?? {}).flatMap(([assetName, asset]) =>
+        auditUnits(assetName, asset.packages ?? {}, asset.otherVersions)));
 }
 
 /**
@@ -439,7 +462,10 @@ export async function auditDeprecated(entries, fetchImpl, exceptions, today)
     const failures = [];
     const used = new Set();
 
-    for (const entry of entries)
+    const units = entries.flatMap((entry) => auditUnits(entry.version, entry.packages, entry.otherVersions)
+        .map(([label, packages]) => ({ ...entry, label, packages: Object.fromEntries(packages) })));
+
+    for (const entry of units)
     {
         const body = Object.fromEntries(Object.entries(entry.packages).map(([name, version]) => [name, [version]]));
         const response = await fetchImpl(BULK_ADVISORIES, { method: "POST",
@@ -459,7 +485,7 @@ export async function auditDeprecated(entries, fetchImpl, exceptions, today)
             {
                 const ghsa = advisory.url.slice(advisory.url.lastIndexOf("/") + 1);
                 const finding = `${name}@${version} [${advisory.severity}] ${ghsa} in deprecated ${entry.asset} `
-                    + `${entry.version}`;
+                    + `${entry.label}`;
                 const exception = findException(exceptions, { advisory: ghsa }, name, version);
 
                 if (!exception)

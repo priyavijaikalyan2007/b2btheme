@@ -20,6 +20,9 @@
  * committed while its version is current, and it stays until no asset
  * names that version. A package that ships no license file (SignalR 8.0.0
  * on npm) has a text saved by hand, and its entry names where it came from.
+ * A package whose package.json gives no SPDX expression (khroma 2.1.0) has
+ * the expression recorded by hand, and its entry's `licenseFrom` says what
+ * it was read from.
  *
  * Pure, except the functions marked as reading or writing files.
  */
@@ -55,20 +58,17 @@ export function licenseUrl(key, file)
  * Reads files. The SPDX expression and license files of one installed package.
  *
  * @param {string} root - The package's directory, such as node_modules/@a2ui/web_core/node_modules/zod.
- * @returns {{license: string, files: Object<string, Buffer>}} No files when the package ships none.
+ * @returns {{license: string|null, files: Object<string, Buffer>}} No files when the package ships none, and a
+ *     null license when its package.json gives no SPDX string, which licensePlan accepts only from a hand entry.
  */
 export function readLicenseSource(root)
 {
     const { license } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
-    if (typeof license !== "string")
-    {
-        throw new Error(`[lib-licenses] ${root}/package.json has no SPDX "license" string.`);
-    }
-
     const names = readdirSync(root).filter((name) => LICENSE_FILE.test(name)).sort();
 
-    return { license, files: Object.fromEntries(names.map((name) => [name, readFileSync(join(root, name))])) };
+    return { license: typeof license === "string" ? license : null,
+        files: Object.fromEntries(names.map((name) => [name, readFileSync(join(root, name))])) };
 }
 
 /** The index entry for a source: its SPDX expression and each file's hash. */
@@ -104,6 +104,15 @@ export function licensePlan(index, current, deprecated)
         const entry = index[key];
         const shipsFiles = Object.keys(source.files).length > 0;
 
+        if (source.license === null && !entry?.licenseFrom)
+        {
+            problems.push(`${key}'s package.json has no SPDX "license" string. Read the license its files give, and `
+                + `add an entry to ${LICENSES_INDEX} by hand: that SPDX expression, each file's sha384, and `
+                + "`licenseFrom`, saying what the expression was read from. Copy the files to "
+                + `${LICENSES_DIR}/${key}/.`);
+            continue;
+        }
+
         if (!entry)
         {
             if (shipsFiles) { add.set(key, source); }
@@ -116,7 +125,12 @@ export function licensePlan(index, current, deprecated)
             continue;
         }
 
-        if (entry.license !== source.license)
+        if (source.license !== null && entry.licenseFrom)
+        {
+            problems.push(`${key}: its package.json now gives "${source.license}", so its \`licenseFrom\` in `
+                + `${LICENSES_INDEX} is out of date. Remove it.`);
+        }
+        else if (source.license !== null && entry.license !== source.license)
         {
             problems.push(`${key}: ${LICENSES_INDEX} records "${entry.license}", but its package.json says `
                 + `"${source.license}".`);
@@ -215,6 +229,20 @@ export function licensesField(packages, index)
 
         return [name, { license: entry.license, files: Object.keys(entry.files).map((file) => licenseUrl(key, file)) }];
     }));
+}
+
+/**
+ * The manifest's `otherLicenses` field: the license of each second copy an asset holds, keyed by name, then version.
+ *
+ * @param {Object<string, string[]>} otherVersions - Package name to the versions beside the one in `packages`.
+ * @param {object} index - cdn/licenses.json, after every gate has passed.
+ * @returns {Object<string, Object<string, {license: string, files: string[]}>>}
+ */
+export function otherLicensesField(otherVersions, index)
+{
+    return Object.fromEntries(Object.entries(otherVersions).map(([name, versions]) =>
+        [name, Object.fromEntries(versions.map((version) =>
+            [version, licensesField({ [name]: version }, index)[name]]))]));
 }
 
 /** Reads files. The index, as committed. */

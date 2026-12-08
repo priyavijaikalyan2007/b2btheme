@@ -85,7 +85,8 @@ export async function deprecate(asset, { fetchImpl, today, reason, next, root = 
 
     const entry = {
         asset, version: current.version, url: live.url, integrity: live.integrity, files: current.files,
-        packages: live.packages, deprecatedOn: today, retireAfter: addDays(today, RETAIN_DAYS),
+        packages: live.packages, ...(live.otherVersions ? { otherVersions: live.otherVersions } : {}),
+        deprecatedOn: today, retireAfter: addDays(today, RETAIN_DAYS),
         replacement: null, reason,
     };
 

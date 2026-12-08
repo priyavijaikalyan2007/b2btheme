@@ -63,10 +63,10 @@ test.describe("B5 editors and forms under @a2ui/lit", () =>
 
         await expect.poll(() => actions(page)).toEqual([expect.objectContaining({ name: "save",
             context: { p: expect.stringContaining("# Notes") } })]);
-        await expect(page.locator('head link[href$="/lib/vditor-css-3.11.2/index.css"]'))
+        await expect(page.locator('head link[href$="/lib/vditor-css-3.11.3/index.css"]'))
             .toHaveAttribute("integrity", /^sha384-/);
         // The adapter loads the Vditor entry that hashes its chunks, so lute arrives checked too.
-        await expect(page.locator('head script[src$="/lib/vditor-integrity-3.11.2.js"]'))
+        await expect(page.locator('head script[src$="/lib/vditor-integrity-3.11.3.js"]'))
             .toHaveAttribute("integrity", /^sha384-/);
         await expect(page.locator("#vditorLuteScript")).toHaveAttribute("integrity", /^sha384-/);
         await expect(page.locator("#vditorLuteScript")).toHaveAttribute("crossorigin", "anonymous");
