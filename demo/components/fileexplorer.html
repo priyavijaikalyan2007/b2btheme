@@ -82,6 +82,8 @@
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../dist/components/themetoggle/themetoggle.js"></script>
     <script src="../shared/demo-shell.js"></script>
+    <!-- The long press for the full explorer's touchDrag and longPressMenu. -->
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
     <script src="../../dist/components/fileexplorer/fileexplorer.js"></script>
 
     <script>
@@ -163,6 +165,10 @@
             showStatusLine: true,
             selectable: "multi",
             contextMenuItems: contextItems,
+            // On a touch screen, a long press lifts an item, and a finger that moves drags it onto a folder. A lift
+            // that lets go without moving opens the menu.
+            touchDrag: true,
+            longPressMenu: true,
             onNavigate: function(folder) {
                 document.getElementById("fe-demo-output").textContent =
                     "Navigate: " + folder.name;

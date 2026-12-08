@@ -803,6 +803,25 @@ describe("createLiftDrag", () =>
         d.destroy();
     });
 
+    test("start runs once, at the first move after the lift, and not for a lift that lets go", () =>
+    {
+        const start = vi.fn();
+        const d = drag({ start });
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        touch("pointerup", 100, 100);
+        expect(start).not.toHaveBeenCalled();
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        touch("pointermove", 100, 140);
+        touch("pointermove", 100, 160);
+        expect(start).toHaveBeenCalledTimes(1);
+        expect(start).toHaveBeenCalledWith(["a"]);
+        d.destroy();
+    });
+
     test("a lift that lets go without moving opens the menu and drops nothing", () =>
     {
         const onMenu = vi.fn();

@@ -679,6 +679,8 @@ export interface LiftDragOptions<T>
     labelOf(sources: T[]): string;
     /** Shows the lifted state on the items, or clears it. The lift shows at the long press, before any move. */
     setLifted(sources: T[], lifted: boolean): void;
+    /** The drag starts: the finger moved after the lift. A lift that lets go without moving never starts one. */
+    start?(sources: T[]): void;
     /** Marks the drop target under a point, or none. It runs on each move, and again after each scroll step. */
     mark(x: number, y: number, sources: T[]): void;
     /** Clears the mark. */
@@ -860,6 +862,7 @@ export function createLiftDrag<T>(root: HTMLElement, options: LiftDragOptions<T>
             if (lift && g.afterLongPress)
             {
                 lift.moved = true;
+                options.start?.(lift.sources);
                 follow(g.x, g.y);
             }
         },

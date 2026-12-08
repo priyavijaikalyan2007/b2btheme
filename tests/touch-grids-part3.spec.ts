@@ -157,3 +157,40 @@ test.describe("TreeGrid", () =>
         await expect(page.locator(".treegrid-context-menu:visible")).toHaveCount(1);
     });
 });
+
+test.describe("FileExplorer", () =>
+{
+    const item = (page: Page, id: string): Locator =>
+        page.locator(`#fe-demo-full .fileexplorer-listing [data-id='${id}']`);
+
+    test("a long press lifts a folder, and a finger that moves drops it into another", async ({ page }) =>
+    {
+        await page.goto("/demo/components/fileexplorer.html");
+        const finger = await Finger.on(page);
+        const from = await centre(item(page, "images"));
+        const to = await centre(item(page, "docs"));
+
+        await finger.down(from.x, from.y);
+        await page.waitForTimeout(700);
+        await expect(item(page, "images")).toHaveClass(/fileexplorer-lifted/);
+        await finger.moveTo(from.x, from.y, to.x, to.y);
+        await expect(item(page, "docs")).toHaveClass(/fileexplorer-drop-target/);
+        await finger.up();
+
+        await expect(page.locator("#fe-demo-output")).toHaveText("Move images to Documents");
+        await expect(page.locator(".gesture-lift-ghost")).toHaveCount(0);
+    });
+
+    test("a lift that lets go without moving opens the menu", async ({ page }) =>
+    {
+        await page.goto("/demo/components/fileexplorer.html");
+        const finger = await Finger.on(page);
+        const at = await centre(item(page, "images"));
+
+        await finger.down(at.x, at.y);
+        await page.waitForTimeout(700);
+        await finger.up();
+
+        await expect(page.locator(".fileexplorer-context-menu:visible")).toHaveCount(1);
+    });
+});

@@ -123,6 +123,7 @@ The component supplies what is its own:
 | `sourcesOf(item)` | The items that move with it, such as its selection. Default: the item alone. |
 | `labelOf(sources)` | The label's text |
 | `setLifted(sources, lifted)` | Shows or clears the lifted state |
+| `start(sources)` | Optional. The drag starts: the finger moved after the lift. A lift that lets go never starts one. |
 | `mark(x, y, sources)` | Marks the drop target under a point, or none |
 | `clearMark()` | Clears the mark |
 | `drop(sources)` | Drops on the target `mark` just marked at the lift point. The mark is cleared after it returns. |
