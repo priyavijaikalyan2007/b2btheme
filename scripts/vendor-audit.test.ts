@@ -236,8 +236,8 @@ describe("auditDeprecated", () =>
 
             expect(calls.map((c) => (c as { body: unknown }).body))
                 .toEqual([{ "d3-array": ["3.2.5"] }, { "d3-array": ["2.12.1"] }]);
-            expect(result.failures[1]).toMatch(
-                /d3-array@2\.12\.1 .* in deprecated vditor 3\.11\.3 \(other versions\)\. .*lib:retire -- vditor@3\.11\.3`/);
+            expect(result.failures[1]).toContain("d3-array@2.12.1 [critical] GHSA-cg2g-xh64-v4q7 in deprecated vditor "
+                + "3.11.3 (other versions). Retire it now with `npm run lib:retire -- vditor@3.11.3`");
         });
 
     test("no deprecated version means no request", async () =>

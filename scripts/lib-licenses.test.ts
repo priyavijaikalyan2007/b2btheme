@@ -112,8 +112,10 @@ describe("licensePlan", () =>
     {
         const bare = { license: null, files: MIT.files };
 
-        expect(licensePlan({}, new Map([["khroma@2.1.0", bare]]), new Set()).problems.join("\n"))
-            .toMatch(/khroma@2\.1\.0's package.json has no SPDX "license" string.*`licenseFrom`/);
+        const missing = licensePlan({}, new Map([["khroma@2.1.0", bare]]), new Set()).problems.join("\n");
+
+        expect(missing).toContain("khroma@2.1.0's package.json has no SPDX \"license\" string");
+        expect(missing).toContain("`licenseFrom`");
 
         const recorded = { "khroma@2.1.0": { ...entryOf(MIT),
             licenseFrom: "its license file, The MIT License (MIT)" } };
