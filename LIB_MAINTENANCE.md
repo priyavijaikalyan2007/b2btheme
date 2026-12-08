@@ -507,9 +507,9 @@ git clean -fd cdn/lib-retained cdn/licenses
 | `signalr` | `@microsoft/signalr` | 8.0.0 | `/lib/signalr-8.0.0.js` |
 | `cytoscape` | `cytoscape` | 3.26.0 | `/lib/cytoscape-3.26.0.js` |
 | `chart.js` | `chart.js` | 4.5.1 | `/lib/chart.js-4.5.1.js` |
-| `vditor` | `vditor` | 3.11.2 | `/lib/vditor-3.11.2/` (419 files) |
-| `vditor-css` | `vditor` | 3.11.2 | `/lib/vditor-css-3.11.2/index.css` |
-| `vditor-integrity` | `vditor` | 3.11.2 | `/lib/vditor-integrity-3.11.2.js` |
+| `vditor` | `vditor` (and `mermaid`, built into the tree) | 3.11.3 | `/lib/vditor-3.11.3/` (421 files) |
+| `vditor-css` | `vditor` | 3.11.3 | `/lib/vditor-css-3.11.3/index.css` |
+| `vditor-integrity` | `vditor` | 3.11.3 | `/lib/vditor-integrity-3.11.3.js` |
 | `bootstrap` | `bootstrap` | 5.3.8 | `/lib/bootstrap-5.3.8.js` |
 | `marked` | `marked` | 18.1.3 | `/lib/marked-18.1.3.js` |
 | `katex` | `katex` | 0.19.1 | `/lib/katex-0.19.1.js` |
@@ -525,7 +525,7 @@ Some packages make more than one asset:
 
 When one of those packages moves, deprecate all of its assets in one `lib:deprecate` command.
 
-A vditor deprecation is large. It freezes 419 files, about 22 MB, for 60 days. That is allowed, but tell the owner before you do it.
+A vditor deprecation is large. It freezes about 420 files, about 22 MB, for 60 days. That is allowed, but tell the owner before you do it.
 
 ---
 

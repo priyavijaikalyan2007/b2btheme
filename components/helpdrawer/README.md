@@ -10,9 +10,9 @@ HelpDrawer is a **singleton** component — one per page. It slides in from the 
 
 ```html
 <!-- Vditor CDN (required for markdown rendering) -->
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
 
 <!-- HelpDrawer -->

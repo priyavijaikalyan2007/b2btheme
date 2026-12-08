@@ -266,9 +266,9 @@ at 3.4.16 with a published hash, strongly recommended).
 **Usage (script tag):**
 
 ```html
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
 <script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
         integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
@@ -525,9 +525,9 @@ at 3.4.16 with a published hash, recommended). Does **not** require Bootstrap JS
 **Usage (script tag):**
 
 ```html
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
 <script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
         integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
