@@ -46,6 +46,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
   - A bump of a package inside a bundle, such as `@codemirror/lint`, would have frozen old bytes under the same URL as the new ones. `lib:deprecate` now refuses it and names the package to bump, and the build refuses a URL that is both current and deprecated.
 
 ### Added
+- **License texts for the libraries vditor bundles** (apps team request 1, `specs/bugreports/2026-12-05-lib-bundled-licences-and-nested-libraries.md`). Each entry in the manifest's `bundled` now carries `licenses`, in the same form as an asset's, and the 15 texts serve under `/licenses/`. `npm run lib:bundled-licenses` saves them once, from each release's npm tarball, or from Lute's repository at tag `v1.7.6`, and names that `source`. The build fails when a bundled library has no text, and keeps a deprecated tree's texts for its 60 days. `plantuml-encoder` (`version: null`) carries the 1.2.6 text, with `licenseVersion: "1.2.6"`.
 - **Moving items without a drag, and Undo** (#181, part 2 of 4 of the grids).
   - **Move to:** TreeView, TreeGrid and FileExplorer add a **Move to** item to the context menu. It opens a list of the places the item may go, and calls the callback a drop calls.
   - **Keys:** `Ctrl+Shift+Up` and `Down` move a TreeView or TreeGrid row among its siblings. `Ctrl+Shift+Left` and `Right` move DataGrid's focused column.
