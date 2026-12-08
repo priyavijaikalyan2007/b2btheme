@@ -949,6 +949,20 @@ export class TreeView implements TreeViewHandle
         if (this.touchLift) { e.preventDefault(); }
     };
 
+    /**
+     * Ends the lifting touch with no click. The browser sends a click after a touch ends, which would close the menu a
+     * lift just opened, or act on the row a drop landed on. A canceled touch sends none, so it only removes this.
+     */
+    private readonly boundEndLiftingTouch = (e: TouchEvent): void =>
+    {
+        if (e.type === "touchend")
+        {
+            e.preventDefault();
+        }
+        document.removeEventListener("touchend", this.boundEndLiftingTouch);
+        document.removeEventListener("touchcancel", this.boundEndLiftingTouch);
+    };
+
     /** The open Move to dialog, or null. */
     private moveDialogEl: HTMLElement | null = null;
 
@@ -2901,6 +2915,8 @@ export class TreeView implements TreeViewHandle
             this.nodeRowMap.get(source.id)?.classList.add("treeview-node-lifted");
         }
         document.addEventListener("touchmove", this.boundBlockTouchScroll, { passive: false });
+        document.addEventListener("touchend", this.boundEndLiftingTouch, { passive: false });
+        document.addEventListener("touchcancel", this.boundEndLiftingTouch);
         logInfo("Lifted for a touch drag:", sources.length, "node(s)");
     }
 

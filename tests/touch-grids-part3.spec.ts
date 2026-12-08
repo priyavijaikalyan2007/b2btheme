@@ -1,0 +1,116 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/**
+ * ⚓ TESTS: grids, trees and lists on a touch screen, part 3 of 4: the long-press drag, `touchDrag` (#181)
+ *
+ * jsdom has no layout and no touch input, so these send real touch events through the Chrome DevTools Protocol
+ * (TOUCH_EXPERIENCE.md section 6.4):
+ *   - a long press lifts the item, a finger that moves drags it, and the lift drops it through the host's callback,
+ *     with the page held still;
+ *   - with longPressMenu on too, a lift that lets go without moving opens the menu and drops nothing;
+ *   - a quick swipe is still a scroll, not a drag.
+ */
+
+import { expect, test, type CDPSession, type Locator, type Page } from "@playwright/test";
+
+test.use({ hasTouch: true });
+
+/** One finger, through CDP. Playwright's touchscreen can only tap. */
+class Finger
+{
+    private constructor(private readonly cdp: CDPSession) {}
+
+    static async on(page: Page): Promise<Finger>
+    {
+        return new Finger(await page.context().newCDPSession(page));
+    }
+
+    async down(x: number, y: number): Promise<void>
+    {
+        await this.cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y, id: 1 }] });
+    }
+
+    async moveTo(fromX: number, fromY: number, x: number, y: number, steps = 8): Promise<void>
+    {
+        for (let i = 1; i <= steps; i++)
+        {
+            await this.cdp.send("Input.dispatchTouchEvent", { type: "touchMove",
+                touchPoints: [{ x: fromX + (x - fromX) * i / steps, y: fromY + (y - fromY) * i / steps, id: 1 }] });
+        }
+    }
+
+    async up(): Promise<void>
+    {
+        await this.cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+}
+
+/** The middle of a row, 100 pixels in, clear of the screen-edge zone where no touch gesture starts. */
+async function centre(row: Locator): Promise<{ x: number; y: number }>
+{
+    await row.scrollIntoViewIfNeeded();
+    const box = (await row.boundingBox())!;
+    return { x: box.x + 100, y: box.y + box.height / 2 };
+}
+
+test.describe("TreeView", () =>
+{
+    const row = (page: Page, id: string): Locator => page.locator(`#demo-tv-dnd .treeview-node-row[data-node-id='${id}']`);
+
+    test("a long press lifts a task, and a finger that moves drops it on a folder", async ({ page }) =>
+    {
+        await page.goto("/demo/components/treeview.html");
+        const finger = await Finger.on(page);
+        const from = await centre(row(page, "task1"));
+        const to = await centre(row(page, "done"));
+        const scrolled = await page.evaluate(() => window.scrollY);
+
+        await finger.down(from.x, from.y);
+        await page.waitForTimeout(700);
+        await expect(row(page, "task1")).toHaveClass(/treeview-node-lifted/);
+        await finger.moveTo(from.x, from.y, to.x, to.y);
+        await expect(row(page, "done")).toHaveClass(/treeview-drop-inside/);
+        await expect(page.locator(".treeview-touch-ghost")).toHaveText("Review PR #42");
+        await finger.up();
+
+        await expect(page.locator("#demo-tv-dnd-output")).toHaveText("Review PR #42 → Done (inside)");
+        await expect(page.locator(".treeview-touch-ghost")).toHaveCount(0);
+        expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+    });
+
+    test("a lift that lets go without moving opens the menu, and drops nothing", async ({ page }) =>
+    {
+        await page.goto("/demo/components/treeview.html");
+        const finger = await Finger.on(page);
+        const at = await centre(row(page, "task1"));
+        const before = await page.locator("#demo-tv-dnd-output").textContent();
+
+        await finger.down(at.x, at.y);
+        await page.waitForTimeout(700);
+        await finger.up();
+
+        await expect(page.locator(".treeview-context-menu:visible")).toHaveCount(1);
+        await expect(page.locator("#demo-tv-dnd-output")).toHaveText(before ?? "");
+    });
+
+    test("a quick swipe lifts nothing and drags nothing", async ({ page }) =>
+    {
+        // A finger that moves before the long-press time is a scroll. The list here has nothing to scroll and keeps
+        // its overscroll, so this checks only that no lift and no drop happen.
+        await page.goto("/demo/components/treeview.html");
+        const finger = await Finger.on(page);
+        const at = await centre(row(page, "task1"));
+        const before = await page.locator("#demo-tv-dnd-output").textContent();
+
+        await finger.down(at.x, at.y);
+        await finger.moveTo(at.x, at.y, at.x, at.y + 120);
+        await page.waitForTimeout(700);
+        await expect(page.locator(".treeview-node-lifted")).toHaveCount(0);
+        await finger.up();
+
+        await expect(page.locator("#demo-tv-dnd-output")).toHaveText(before ?? "");
+        await expect(page.locator(".treeview-touch-ghost")).toHaveCount(0);
+    });
+});
