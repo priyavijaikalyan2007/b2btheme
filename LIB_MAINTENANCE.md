@@ -466,6 +466,7 @@ Find the start of the message in the left column.
 | `… changed bytes under the same URL` | A file changed, but its address did not. | Operation C. |
 | `… is served but not in cdn/lib-versions.json` | A new asset is in `vendor-closure.mjs`. | Operation F, step 5. |
 | `… is in cdn/lib-versions.json but no longer built` | An asset was removed from `vendor-closure.mjs`. | Operation G, step 5. If you did not mean to remove it, put it back. |
+| `… is deprecated with no replacement, though … serves its asset` | `lib:deprecate` names the replacement at its end, after it records the new version. A record step run apart from it leaves the replacement out. | Run `npm run lib:record`. It names the address the asset serves now. |
 | `… is both current and deprecated` | One address would have two hashes. This usually means a bundle (Operation C) was deprecated. | Undo your changes (see below), then do Operation C. |
 | `cdn/lib-retained/… does not match its recorded hash` | Someone edited a frozen file. | Undo your changes to `cdn/` (see below). |
 | `cdn/lib-retained/… is missing` | A frozen file was deleted. | Undo your changes to `cdn/` (see below). |

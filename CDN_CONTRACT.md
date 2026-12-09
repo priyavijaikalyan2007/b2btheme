@@ -249,6 +249,10 @@ make its URL return 404. Until then:
   version with its `retireAfter` date and `daysRemaining`, and the
   retirements of the last 90 days. `/lib-manifest.json` carries the same
   `deprecated` and `retired` fields beside `assets`.
+- Each deprecated entry's `replacement` is the URL to load instead. It is
+  `null` only when the asset is no longer served at any version, so there
+  is nothing to move to. The build fails when a deprecated version of an
+  asset that is still served names no replacement.
 - Each deprecated path sends `Deprecation` (RFC 9745), `Sunset` (RFC 8594)
   and, when one exists, `Link: <new URL>; rel="successor-version"`.
 - The page is at `/docs/lib-deprecations.html`. All three are generated on

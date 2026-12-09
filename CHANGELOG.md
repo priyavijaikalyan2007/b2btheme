@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **The vditor 3.11.2 entries in `deprecated` name their replacement.** `vditor`, `vditor-css` and `vditor-integrity` had `"replacement": null`, so a reader of `/lib-manifest.json` was told to load nothing. They name the 3.11.3 URLs now. The record step in #264 ran apart from `lib:deprecate`, which names the replacement at its end. The build now fails when a deprecated version of a served asset names no replacement, and `lib:record` names it. `CDN_CONTRACT.md` says that `null` means the asset is no longer served.
 - **DataGrid's virtual rows no longer overlap** (#270). They were placed 32 px apart and drawn 34 px tall, so each covered the bottom 2 px of the row above it, and the scroll height came up 2 px short for each row.
 - **TreeGrid's `Ctrl+A` leaves out a disabled row and one with `selectable: false`** (#269), as a range selection does.
 - **FileExplorer's tree pane stops following the mouse after the divider is released** (#258). The release called `releasePointerCapture(0)`, which threw, so the listeners never came off.
