@@ -1071,3 +1071,91 @@ describe("DataGrid touchDrag", () =>
         grid.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A FINGER SELECTS MORE THAN ONE ROW (#181, part 4)
+// ============================================================================
+
+describe("DataGrid multiple selection under a coarse pointer", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4: a finger has no Shift or Ctrl, so "multi" shows the checkbox column.
+    let real: typeof window.matchMedia;
+
+    function setCoarse(coarse: boolean): void
+    {
+        window.matchMedia = ((q: string) => ({ matches: coarse && q === "(any-pointer: coarse)", media: q,
+            addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof matchMedia;
+    }
+
+    beforeEach(() => { real = window.matchMedia; });
+    afterEach(() => { window.matchMedia = real; });
+
+    function checkboxes(): HTMLInputElement[]
+    {
+        return Array.from(container.querySelectorAll<HTMLInputElement>(".datagrid-body .datagrid-checkbox"));
+    }
+
+    test("multi shows a 44 px checkbox column under a coarse pointer, and two taps select two rows", () =>
+    {
+        setCoarse(true);
+        const onRowSelect = vi.fn();
+        const grid = createDataGrid(defaultOpts({ selectable: "multi", onRowSelect }), "test-grid");
+        const header = container.querySelector<HTMLElement>(".datagrid-header-row .datagrid-checkbox-cell")!;
+
+        expect(header).not.toBeNull();
+        expect(header.style.width).toBe("44px");
+        expect(checkboxes()).toHaveLength(5);
+
+        checkboxes()[0].click();
+        checkboxes()[2].click();
+
+        expect(grid.getSelectedRows().map((r) => r.id)).toEqual(["1", "3"]);
+        expect(onRowSelect).toHaveBeenLastCalledWith(["1", "3"]);
+        grid.destroy();
+    });
+
+    test("a tap beside the box, in its cell, toggles the row and keeps the others", () =>
+    {
+        setCoarse(true);
+        const grid = createDataGrid(defaultOpts({ selectable: "multi" }), "test-grid");
+        const cells = container.querySelectorAll<HTMLElement>(".datagrid-body .datagrid-checkbox-cell");
+
+        cells[0].click();
+        cells[1].click();
+        expect(grid.getSelectedRows().map((r) => r.id)).toEqual(["1", "2"]);
+
+        cells[0].click();
+        expect(grid.getSelectedRows().map((r) => r.id)).toEqual(["2"]);
+        grid.destroy();
+    });
+
+    test("multi shows no checkbox column with a mouse alone", () =>
+    {
+        setCoarse(false);
+        const grid = createDataGrid(defaultOpts({ selectable: "multi" }), "test-grid");
+
+        expect(container.querySelector(".datagrid-checkbox-cell")).toBeNull();
+        grid.destroy();
+    });
+
+    test("single shows no checkbox column under a coarse pointer", () =>
+    {
+        setCoarse(true);
+        const grid = createDataGrid(defaultOpts({ selectable: "single" }), "test-grid");
+
+        expect(container.querySelector(".datagrid-checkbox-cell")).toBeNull();
+        grid.destroy();
+    });
+
+    test("virtual rows are placed 44 px apart under a coarse pointer, as the stylesheet draws them", () =>
+    {
+        setCoarse(true);
+        const grid = createDataGrid(defaultOpts({ virtualScrolling: "enabled" }), "test-grid");
+        const body = container.querySelector<HTMLElement>(".datagrid-body")!;
+        const rows = Array.from(body.querySelectorAll<HTMLElement>(".datagrid-row"));
+
+        expect(body.style.height).toBe(`${5 * 44}px`);
+        expect(rows[1].style.top).toBe("44px");
+        grid.destroy();
+    });
+});
