@@ -1129,6 +1129,21 @@ describe("DataGrid multiple selection under a coarse pointer", () =>
         grid.destroy();
     });
 
+    test("with a mouse, a click beside the box in checkbox mode selects that row alone, as before", () =>
+    {
+        setCoarse(false);
+        const onRowClick = vi.fn();
+        const grid = createDataGrid(defaultOpts({ selectable: "checkbox", onRowClick }), "test-grid");
+        const cells = container.querySelectorAll<HTMLElement>(".datagrid-body .datagrid-checkbox-cell");
+
+        cells[0].querySelector<HTMLInputElement>(".datagrid-checkbox")!.click();
+        cells[1].click();
+
+        expect(grid.getSelectedRows().map((r) => r.id)).toEqual(["2"]);
+        expect(onRowClick).toHaveBeenCalledWith(expect.objectContaining({ id: "2" }));
+        grid.destroy();
+    });
+
     test("multi shows no checkbox column with a mouse alone", () =>
     {
         setCoarse(false);

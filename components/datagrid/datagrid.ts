@@ -369,6 +369,8 @@ export class DataGrid implements DataGridHandle
     // row (TOUCH_EXPERIENCE.md section 6.4). Read once, at creation.
     private readonly checkboxColumn: boolean;
     private readonly checkboxColWidth: number;
+    // Whether any pointer was coarse at creation. A finger then takes the whole checkbox cell as the box's target.
+    private readonly coarse: boolean;
     private options: DataGridOptions;
 
     // -- Column state
@@ -450,8 +452,9 @@ export class DataGrid implements DataGridHandle
         instanceCounter++;
         this.instanceId = `dg-${instanceCounter}`;
         this.options = { ...options };
-        this.checkboxColumn = options.selectable === "checkbox" || (options.selectable === "multi" && coarsePointer());
-        this.checkboxColWidth = coarsePointer() ? COARSE_CHECKBOX_COL_WIDTH : CHECKBOX_COL_WIDTH;
+        this.coarse = coarsePointer();
+        this.checkboxColumn = options.selectable === "checkbox" || (options.selectable === "multi" && this.coarse);
+        this.checkboxColWidth = this.coarse ? COARSE_CHECKBOX_COL_WIDTH : CHECKBOX_COL_WIDTH;
         this.columns = options.columns.map(c => this.resolveColumn(c));
         this.pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
 
@@ -1373,9 +1376,16 @@ export class DataGrid implements DataGridHandle
         return cell;
     }
 
-    /** The whole cell is the checkbox's target, so a finger that lands beside the box still toggles it. */
+    /**
+     * Under a coarse pointer the whole cell is the checkbox's target, so a finger that lands beside the box still
+     * toggles it. A mouse click beside the box selects the row, as before.
+     */
     private forwardCellClick(cell: HTMLElement, cb: HTMLInputElement): void
     {
+        if (!this.coarse)
+        {
+            return;
+        }
         cell.addEventListener("click", (e) =>
         {
             if (e.target === cell) { cb.click(); }
@@ -2111,7 +2121,7 @@ export class DataGrid implements DataGridHandle
     {
         el.addEventListener("click", (e) =>
         {
-            if ((e.target as HTMLElement).closest(".datagrid-checkbox-cell"))
+            if ((e.target as HTMLElement).closest(this.coarse ? ".datagrid-checkbox-cell" : ".datagrid-checkbox"))
             {
                 return;
             }
