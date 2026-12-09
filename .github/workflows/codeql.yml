@@ -1,0 +1,61 @@
+name: CodeQL
+
+# CodeQL's default setup ran until 2026-12-08. This file replaces it, with
+# the same languages, query suite and weekly scan, for one reason: default
+# setup cannot skip a path.
+#
+# cdn/lib-retained/ holds a deprecated tree asset's vendored files for the
+# 60 days a pinned page keeps loading them (LIB_MAINTENANCE.md). They are
+# third-party, minified and frozen: nothing here edits them, and each copy
+# is deleted on its date. vditor 3.11.2 raised 14 alerts that no change in
+# this repository can fix, and every later deprecation would raise more.
+# The files /lib/ serves today are built at deploy and never committed, so
+# CodeQL has never scanned them either. Advisories against both the served
+# and the retained versions are vendor-audit.yml's job, by package and
+# version.
+#
+# Only that one path is skipped. Everything written here stays scanned.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "27 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, csharp, javascript-typescript, python]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # build-mode none, as default setup used: CodeQL reads the source and
+      # needs no build.
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          config: |
+            paths-ignore:
+              - cdn/lib-retained/**
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:${{ matrix.language }}"
