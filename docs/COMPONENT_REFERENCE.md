@@ -9659,7 +9659,7 @@ Font Awesome needs its two-class form (`"fa-solid fa-user"`, `"fa-brands fa-gith
 | `hierarchical` | BFS-based level assignment with configurable direction |
 | `radial` | Concentric rings from root nodes |
 | `dagre` | Delegates to `window.dagre` if loaded; falls back to hierarchical |
-| `group-by-namespace` | Groups nodes by namespace, grid arrangement, mini-force within |
+| `group-by-namespace` | Lays out each namespace with the force layout, then places the namespaces in rows by their real size. No two node boxes overlap, and no two namespace backgrounds overlap. With many namespaces the layout can be larger than the canvas: `zoomToFit()` or the `0` key shows all of it. |
 
 The force layout keeps every node box at least 12 px clear of the others, at the `nodeSize` you give, so a person can click each node. It still starts from random positions, so the same graph can lay out differently on each load. Pass `layoutSeed` to get the same layout every time, for example in tests:
 
