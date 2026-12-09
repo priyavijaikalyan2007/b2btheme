@@ -77,24 +77,25 @@ test.describe("with a mouse", () =>
 {
     test.use({ hasTouch: false });
 
-    test("searchbox: a press that slides off a suggestion chooses nothing, and the field keeps focus", async ({ page }) =>
-    {
-        await page.goto("/demo/components/searchbox.html");
-        const input = page.locator(`${CITIES} .searchbox-input`);
-        await input.click();
-        await input.fill("San");
-        const item = page.locator(`${CITIES} .searchbox-suggestion`, { hasText: "San Diego" });
-        await expect(item).toBeVisible();
+    test("searchbox: a press that slides off a suggestion chooses nothing, and the field keeps focus",
+        async ({ page }) =>
+        {
+            await page.goto("/demo/components/searchbox.html");
+            const input = page.locator(`${CITIES} .searchbox-input`);
+            await input.click();
+            await input.fill("San");
+            const item = page.locator(`${CITIES} .searchbox-suggestion`, { hasText: "San Diego" });
+            await expect(item).toBeVisible();
 
-        const box = (await item.boundingBox())!;
-        await page.mouse.move(box.x + 20, box.y + box.height / 2);
-        await page.mouse.down();
-        await page.mouse.move(box.x + 20, box.y - 200, { steps: 4 });
-        await page.mouse.up();
+            const box = (await item.boundingBox())!;
+            await page.mouse.move(box.x + 20, box.y + box.height / 2);
+            await page.mouse.down();
+            await page.mouse.move(box.x + 20, box.y - 200, { steps: 4 });
+            await page.mouse.up();
 
-        await expect(input).toHaveValue("San");
-        await expect(input).toBeFocused();
-    });
+            await expect(input).toHaveValue("San");
+            await expect(input).toBeFocused();
+        });
 
     test("facetsearch: a press that slides off a dropdown item chooses nothing, and the field keeps focus",
         async ({ page }) =>

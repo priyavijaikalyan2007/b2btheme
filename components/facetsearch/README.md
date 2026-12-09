@@ -214,6 +214,11 @@ A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean
 
 Each token has a light and a dark value, and passes 4.5 to 1 on the bar and on a chip. The colored text is drawn by the layer behind the input, which also draws the marks. The input itself draws only the caret, the placeholder and the selection.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the field, each chip's remove button, the clear button and the dropdown's items are 44 px (`TOUCH_EXPERIENCE.md` section 7). A dropdown item is chosen on the click, at the release.
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the dropdown stays in it.
+
 ## Keyboard Interaction
 
 | Key | Action |

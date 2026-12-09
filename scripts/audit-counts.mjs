@@ -792,8 +792,10 @@ export const BASELINES = {
     // (ActionItems' handle lost draggable), and drags without touch-action
     // 16 -> 11. Part 4 of 4 lowered hover rules 136 -> 110 (DataGrid,
     // PermissionMatrix, AuditLogViewer, LogConsole and RelationshipManager).
-    touchHoverRules: 110,
-    touchMousedownOnly: 2,
+    // The search family lowered two: hover rules 110 -> 105, and mousedown-only
+    // components 2 -> 1 (SearchBox chose a suggestion on mousedown).
+    touchHoverRules: 105,
+    touchMousedownOnly: 1,
     touchDragNoCancel: 7,
     touchContextmenuOnly: 2,
     touchHtmlDrag: 5,

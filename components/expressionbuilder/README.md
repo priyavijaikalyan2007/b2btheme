@@ -183,7 +183,7 @@ The keys with a name act on the checked rows, or on the row that holds the focus
 
 A row's handle drags it, and a group's handle drags the group, to any place in the grid: within its level, into a group, out of one, between groups, and into or out of a search inside. A line shows where it will land, and none shows across a link's edge. Over the top half of a line, the place is before it. Over the bottom half of a row, it is after it, and where groups end on that line, the bracket column under the pointer picks the level. Over the bottom half of a group's line, or of a condition with a search inside, it is first in the group or the search inside. `Escape` or a canceled touch moves nothing. The joins follow the rules of **Moves** above.
 
-The handle is a pointer accelerator. **Move up** and **Move down** make every move a drag makes, so no move needs a drag (`TOUCH_EXPERIENCE.md` rule 4). Under a coarse pointer, the handle, the check boxes, the lists, the buttons and the menu items are 44 px. On a narrow screen, the grid scrolls sideways inside the builder.
+The handle is a pointer accelerator. **Move up** and **Move down** make every move a drag makes, so no move needs a drag (`TOUCH_EXPERIENCE.md` rule 4). Under a coarse pointer, the handle, the check boxes, the lists, the value fields, the buttons and the menu items are 44 px. On a narrow screen, the grid scrolls sideways inside the builder.
 
 ## Dependencies
 
