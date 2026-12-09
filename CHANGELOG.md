@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **GraphCanvas's group-by-namespace layout no longer lays one namespace's nodes over another's** (apps request of 23 November 2026). Each namespace had an equal cell of the canvas, and a namespace wider than its cell spilled onto its neighbor's nodes, where one box took the other's clicks. Each namespace is now laid out alone and placed by its real size, so no two node boxes and no two backgrounds overlap. With many namespaces the layout can be larger than the canvas, and `zoomToFit()` shows all of it.
 - **The vditor 3.11.2 entries in `deprecated` name their replacement.** `vditor`, `vditor-css` and `vditor-integrity` had `"replacement": null`, so a reader of `/lib-manifest.json` was told to load nothing. They name the 3.11.3 URLs now. The record step in #264 ran apart from `lib:deprecate`, which names the replacement at its end. The build now fails when a deprecated version of a served asset names no replacement, and `lib:record` names it. `CDN_CONTRACT.md` says that `null` means the asset is no longer served.
 - **DataGrid's virtual rows no longer overlap** (#270). They were placed 32 px apart and drawn 34 px tall, so each covered the bottom 2 px of the row above it, and the scroll height came up 2 px short for each row.
 - **TreeGrid's `Ctrl+A` leaves out a disabled row and one with `selectable: false`** (#269), as a range selection does.

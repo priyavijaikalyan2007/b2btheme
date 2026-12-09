@@ -105,6 +105,10 @@ const FORCE_MAX_STEP = 50;
 const NODE_GAP = 12;
 /** Most overlap-separation passes after the force iterations. A pass that moves nothing ends it early. */
 const SEPARATION_PASSES = 100;
+/** The padding of a namespace's background around its node boxes, in the group-by-namespace layout. */
+const GROUP_BG_PAD = 40;
+/** The space between two namespaces' node boxes: both backgrounds' padding, and a node gap between the backgrounds. */
+const GROUP_GAP = GROUP_BG_PAD * 2 + NODE_GAP;
 /**
  * Extra px a separated pair moves past the gap. Without it, a node pressed
  * between two others is pushed back and forth by halves, and the passes
@@ -1201,7 +1205,11 @@ function arrangeRadialRing(
     }
 }
 
-/** Group nodes by namespace, arrange groups in grid, mini force within. */
+/**
+ * Lays out each namespace alone, then places the namespaces in rows by their real size. Each used to get an equal
+ * cell of the canvas, and a namespace wider than its cell spilled onto its neighbor's nodes, where one box took the
+ * other's clicks (apps request, 23 November 2026). Placed by size, no two namespaces' boxes or backgrounds overlap.
+ */
 function runGroupByNamespaceLayout(
     nodes: GraphNode[],
     edges: GraphEdge[],
@@ -1211,32 +1219,52 @@ function runGroupByNamespaceLayout(
     random: () => number
 ): Map<string, NodePos>
 {
-    const pos = new Map<string, NodePos>();
-    const nsGroups = partitionByNamespace(nodes);
-    const nsKeys = Array.from(nsGroups.keys());
-    const cols = Math.ceil(Math.sqrt(nsKeys.length));
+    const groups = Array.from(partitionByNamespace(nodes).values());
+    const cols = Math.ceil(Math.sqrt(groups.length));
     const cellW = w / cols;
-    const cellH = h / Math.ceil(nsKeys.length / cols);
-
-    for (let i = 0; i < nsKeys.length; i++)
+    const cellH = h / Math.ceil(groups.length / cols);
+    const laid = groups.map((groupNodes) =>
     {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const ox = col * cellW;
-        const oy = row * cellH;
-        const groupNodes = nsGroups.get(nsKeys[i])!;
-        const groupEdges = edges.filter((e) =>
+        const sub = runForceLayout(groupNodes, edgesWithin(groupNodes, edges), cellW, cellH, box, random);
+        return { sub, bounds: boxBounds(sub, box) };
+    });
+    const pos = new Map<string, NodePos>();
+    let top = 0;
+
+    for (let first = 0; first < laid.length; first += cols)
+    {
+        const row = laid.slice(first, first + cols);
+        let left = 0;
+
+        for (const { sub, bounds } of row)
         {
-            const sids = new Set(groupNodes.map((n) => n.id));
-            return sids.has(e.sourceId) && sids.has(e.targetId);
-        });
-        const sub = runForceLayout(groupNodes, groupEdges, cellW, cellH, box, random);
-        sub.forEach((p, id) =>
-        {
-            pos.set(id, { x: p.x + ox, y: p.y + oy });
-        });
+            sub.forEach((p, id) => pos.set(id, { x: p.x - bounds.minX + left, y: p.y - bounds.minY + top }));
+            left += bounds.maxX - bounds.minX + GROUP_GAP;
+        }
+        top += Math.max(...row.map(({ bounds }) => bounds.maxY - bounds.minY)) + GROUP_GAP;
     }
+    centerPositions(pos, w, h);
     return pos;
+}
+
+/** The edges whose two ends are both in the group. */
+function edgesWithin(groupNodes: GraphNode[], edges: GraphEdge[]): GraphEdge[]
+{
+    const ids = new Set(groupNodes.map((n) => n.id));
+    return edges.filter((e) => ids.has(e.sourceId) && ids.has(e.targetId));
+}
+
+/** The box around every node box of a layout, from the nodes' centres. */
+function boxBounds(pos: Map<string, NodePos>, box: NodeBox): { minX: number; minY: number; maxX: number; maxY: number }
+{
+    const xs = Array.from(pos.values(), (p) => p.x);
+    const ys = Array.from(pos.values(), (p) => p.y);
+    return {
+        minX: Math.min(...xs) - box.w / 2,
+        minY: Math.min(...ys) - box.h / 2,
+        maxX: Math.max(...xs) + box.w / 2,
+        maxY: Math.max(...ys) + box.h / 2,
+    };
 }
 
 /** Partition nodes by namespace field. */
@@ -2027,7 +2055,7 @@ class GraphCanvasImpl implements GraphCanvas
         }
         if (minX === Infinity) { return; }
 
-        const pad = 40;
+        const pad = GROUP_BG_PAD;
         const rect = svgCreate("rect", {
             x: String(minX - this.nodeW / 2 - pad),
             y: String(minY - this.nodeH / 2 - pad),
