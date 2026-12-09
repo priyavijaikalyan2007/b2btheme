@@ -332,6 +332,10 @@ The owner settled the details on 5 December 2026, before part 2:
 - **Move to is a built-in list.** The component opens a small dialog of its own that lists the places the item may go as an indented tree, and calls the callback a drop calls. The host loads no new script.
 - **Undo is a callback and a Toast.** A host passes `undoMove(move)`, which returns a Promise of whether it undid the move. After each move, by drag, Move to or key, the component shows a Toast with Undo. On a tap it calls `undoMove`, and puts its own view back when that resolves true. It throws at creation without `toast.js` when `undoMove` is set.
 
+The owner settled one more on 8 December 2026, during part 3:
+
+- **The touch drag lives in GestureRecognizer.** `createLiftDrag(root, options)` holds the lift, the label, the held page, the scroll near an edge, the suppressed click and the cancel. TreeView, TreeGrid, FileExplorer and DataGrid's headers give their items, mark and drop.
+
 ---
 
 ## 7. Ratchets (step 4)

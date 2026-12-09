@@ -118,6 +118,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `multiSelect` | `boolean` | -- | Sugar for `selectable: "multi"` |
 | `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic) |
 | `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts an item, with the rest of the selection when it is selected,, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `height` | `string` | `"500px"` | Explorer height |
 | `showStatusLine` | `boolean` | `true` | Show status line |
 | `sortField` | `string` | `"name"` | Initial sort field |
@@ -205,6 +206,7 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 - **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` or `onDrop` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
 - **In the menu.** The first item takes focus. The arrow keys, `Home` and `End` move, and `Escape` closes the menu and gives focus back. A press outside closes it for a mouse, a pen and a finger alike.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `fileexplorer.js`, or the explorer throws at creation.
+- **Touch drag.** `touchDrag: true` lifts an item, with the rest of the selection when it is selected, at a touch long press, and a finger that then moves drags it onto a folder, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The listing scrolls when the finger is within 48 px of its top or bottom. `onDragStart` hears the drag when the finger first moves. The drop uses the mouse drop's position and checks, and calls `onDrop`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the explorer throws at creation.
 - **Targets.** Under a coarse pointer rows, tree items, breadcrumbs and menu items are 44 px high, and the buttons and the More button 44 px (section 7). Hover colors show only on a device with hover.
 - **Scrolling.** The tree and the listing keep their scroll at the end.
 - **Moving without a drag.** With `onDrop`, the menu ends with **Move to**, which lists the folders the selection may go into: not one of the items, not inside one, not where they are, and not read-only. It calls `onDrop(target, ids)` as a drop does (section 6.4 and section 8).
