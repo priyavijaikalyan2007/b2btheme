@@ -247,6 +247,9 @@
 .timezonepicker-compact-button {
     display: inline-flex;
     align-items: center;
+    // The height of FacetSearch's bar at the same size, so a zone picker beside a search bar lines up with it.
+    // Its small font left it 2 px shorter than the bar and a default button (apps request, 9 December 2026).
+    min-height: 36px;
     gap: $sp-4;
     border-color: var(--theme-input-border);
     color: var(--theme-text-primary);
@@ -260,11 +263,13 @@
 }
 
 .timezonepicker-compact.timezonepicker-sm .timezonepicker-compact-button {
+    min-height: $control-height-sm;
     padding: $sp-2 $sp-6;
     font-size: $font-size-xs;
 }
 
 .timezonepicker-compact.timezonepicker-lg .timezonepicker-compact-button {
+    min-height: $control-height-xl;
     font-size: $font-size-base;
 }
 

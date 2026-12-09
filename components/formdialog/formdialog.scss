@@ -96,6 +96,15 @@
 .formdialog-dialog-lg  { max-width: 750px; }
 .formdialog-dialog-xl  { max-width: 960px; }
 
+// For a wide editor such as ExpressionBuilder, whose row needs about 1,150 px (apps request, 9 December 2026). A
+// narrow screen gives it the full width, as it gives the other sizes. The body scrolls inside the fixed height.
+.formdialog-dialog-wide
+{
+    max-width: max(960px, 70vw);
+    height: 60vh;
+    height: 60dvh;
+}
+
 // ============================================================================
 // HEADER
 // ============================================================================

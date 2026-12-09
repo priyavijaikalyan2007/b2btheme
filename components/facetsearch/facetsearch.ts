@@ -1378,7 +1378,10 @@ export class FacetSearch implements FacetSearchHandle
         {
             const literal = queryValueText(v);
             if (literal === null) { return null; }
-            chips.push(this.withLabel({ key: fd.key, operator: op, value: v.text ?? literal, negated, literal }));
+            // A chip's value is the bare value a host's labels and getFacets use. The literal quotes text and a
+            // resource id, so a resource chip keyed on it missed the label learnLabels gave its id.
+            const value = v.text ?? v.resource ?? literal;
+            chips.push(this.withLabel({ key: fd.key, operator: op, value, negated, literal }));
         }
         return chips;
     }

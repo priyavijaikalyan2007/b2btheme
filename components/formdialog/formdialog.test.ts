@@ -146,6 +146,20 @@ describe("FormDialog options and defaults", () =>
         handle.destroy();
     });
 
+    // Apps request of 9 December 2026: ExpressionBuilder's row needs about 1,150 px, and xl stops at 960.
+    test("wide is 70% of the viewport and never under 960 px", () =>
+    {
+        const handle = createFormDialog({ ...defaultOptions(), size: "wide" });
+        handle.show();
+        vi.advanceTimersByTime(300);
+
+        const dialog = handle.getElement().querySelector<HTMLElement>(".formdialog-dialog")!;
+
+        expect(dialog.classList.contains("formdialog-dialog-wide")).toBe(true);
+        expect(dialog.style.maxWidth).toBe("max(960px, 70vw)");
+        handle.destroy();
+    });
+
     test("withCustomTitle_DisplaysTitle", () =>
     {
         const handle = createFormDialog(defaultOptions({ title: "My Custom Form" }));

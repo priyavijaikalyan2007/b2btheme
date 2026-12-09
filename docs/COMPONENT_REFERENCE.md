@@ -8523,7 +8523,7 @@ A modal dialog optimized for form-based workflows (create, edit, invite, assign)
 |--------|------|---------|-------------|
 | `title` | `string` | **required** | Dialog title |
 | `description` | `string` | -- | Description text below the header |
-| `size` | `string` | `"md"` | `"sm"` (400px), `"md"` (550px), `"lg"` (750px), `"xl"` (960px) |
+| `size` | `string` | `"md"` | `"sm"` (400px), `"md"` (550px), `"lg"` (750px), `"xl"` (960px), `"wide"` (70% of the viewport and at least 960px wide, 60% of it high, for a wide editor such as ExpressionBuilder) |
 | `fields` | `FormFieldDef[]` | -- | Single-page mode field definitions |
 | `sections` | `FormSection[]` | -- | Collapsible section definitions |
 | `steps` | `FormStep[]` | -- | Wizard mode step definitions (mutually exclusive with `fields`) |
