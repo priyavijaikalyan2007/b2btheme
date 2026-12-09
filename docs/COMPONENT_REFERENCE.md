@@ -7013,7 +7013,7 @@ The keys with a name act on the checked rows, or on the row that holds the focus
 
 A row's handle drags it, and a group's handle drags the group, to any place in the grid: within its level, into a group, out of one, between groups, and into or out of a search inside. A line shows where it will land, and none shows across a link's edge. Over the top half of a line, the place is before it. Over the bottom half of a row, it is after it, and where groups end on that line, the bracket column under the pointer picks the level. Over the bottom half of a group's line, or of a condition with a search inside, it is first in the group or the search inside. `Escape` or a canceled touch moves nothing. The joins follow the rules of **Moves** above.
 
-The handle is a pointer accelerator. **Move up** and **Move down** make every move a drag makes, so no move needs a drag (`TOUCH_EXPERIENCE.md` rule 4). Under a coarse pointer, the handle, the check boxes, the lists, the buttons and the menu items are 44 px. On a narrow screen, the grid scrolls sideways inside the builder.
+The handle is a pointer accelerator. **Move up** and **Move down** make every move a drag makes, so no move needs a drag (`TOUCH_EXPERIENCE.md` rule 4). Under a coarse pointer, the handle, the check boxes, the lists, the value fields, the buttons and the menu items are 44 px. On a narrow screen, the grid scrolls sideways inside the builder.
 
 ## Dependencies
 
@@ -7240,6 +7240,11 @@ A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean
 | An error's and a warning's marks | `--theme-query-error`, `--theme-query-warning` |
 
 Each token has a light and a dark value, and passes 4.5 to 1 on the bar and on a chip. The colored text is drawn by the layer behind the input, which also draws the marks. The input itself draws only the caret, the placeholder and the selection.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the field, each chip's remove button, the clear button and the dropdown's items are 44 px (`TOUCH_EXPERIENCE.md` section 7). A dropdown item is chosen on the click, at the release.
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the dropdown stays in it.
 
 ## Keyboard Interaction
 
@@ -17188,6 +17193,12 @@ var sb = createSearchBox("container", {
     }
 });
 ```
+
+## Pointer and touch
+
+- **Choosing a suggestion.** A suggestion is chosen on the click, at the release, so a press that slides off a wrong one chooses nothing, and a finger that scrolls the list chooses nothing (`TOUCH_EXPERIENCE.md` section 9, items 1 and 2). The press keeps focus in the field.
+- **Targets.** Under a coarse pointer the field, the clear button and each suggestion are 44 px, in every size (section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the suggestions stays in the list.
 
 ## Accessibility
 

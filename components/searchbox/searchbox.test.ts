@@ -464,3 +464,41 @@ describe("surface contract", () =>
         sb.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A SUGGESTION IS CHOSEN ON THE UP EVENT (#181)
+// ============================================================================
+
+describe("choosing a suggestion", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, items 1 and 2: a press that slides off, or a finger that scrolls, chooses nothing.
+    test("a press alone chooses nothing, and keeps focus in the field", async () =>
+    {
+        const sb = new SearchBox({ suggestions: ["Apple", "Apricot"], minChars: 1 });
+        sb.show("test-searchbox");
+        typeInto("Ap");
+        await vi.runAllTimersAsync();
+        const item = container.querySelector<HTMLElement>(".searchbox-suggestion")!;
+
+        const press = new Event("pointerdown", { bubbles: true, cancelable: true });
+        item.dispatchEvent(press);
+
+        expect(press.defaultPrevented).toBe(true);
+        expect(queryInput()!.value).toBe("Ap");
+        expect(shownSuggestions()).toEqual(["Apple", "Apricot"]);
+    });
+
+    test("a click chooses the suggestion", async () =>
+    {
+        const onSearch = vi.fn();
+        const sb = new SearchBox({ suggestions: ["Apple", "Apricot"], minChars: 1, onSearch });
+        sb.show("test-searchbox");
+        typeInto("Ap");
+        await vi.runAllTimersAsync();
+
+        container.querySelectorAll<HTMLElement>(".searchbox-suggestion")[1].click();
+
+        expect(queryInput()!.value).toBe("Apricot");
+        expect(onSearch).toHaveBeenLastCalledWith("Apricot");
+    });
+});
