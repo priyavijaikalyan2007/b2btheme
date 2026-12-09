@@ -215,7 +215,8 @@ const SIZE_HINT_WIDTHS: Record<string, number> =
     { xs: 60, s: 100, m: 160, l: 240, xl: 360 };
 const DEFAULT_PAGE_SIZE = 50;
 const DEFAULT_PAGE_OPTIONS = [25, 50, 100, 250];
-const ROW_HEIGHT = 32;
+// The height the stylesheet draws a row at ($control-height-md). At 32 each virtual row covered 2 px of the next (#270).
+const ROW_HEIGHT = 34;
 const ROW_HEIGHT_DENSE = 24;
 // A finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7). The stylesheet draws rows and the checkbox column at
 // this size under the same query coarsePointer() reads, so the virtual rows and the drawn rows agree.

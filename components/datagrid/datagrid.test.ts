@@ -1147,6 +1147,19 @@ describe("DataGrid multiple selection under a coarse pointer", () =>
         grid.destroy();
     });
 
+    // #270: rows were placed 32 px apart and drawn 34 px tall, so each covered 2 px of the next.
+    test("virtual rows are placed 34 px apart with a mouse, as the stylesheet draws them", () =>
+    {
+        setCoarse(false);
+        const grid = createDataGrid(defaultOpts({ virtualScrolling: "enabled" }), "test-grid");
+        const body = container.querySelector<HTMLElement>(".datagrid-body")!;
+        const rows = Array.from(body.querySelectorAll<HTMLElement>(".datagrid-row"));
+
+        expect(body.style.height).toBe(`${5 * 34}px`);
+        expect(rows[1].style.top).toBe("34px");
+        grid.destroy();
+    });
+
     test("virtual rows are placed 44 px apart under a coarse pointer, as the stylesheet draws them", () =>
     {
         setCoarse(true);
