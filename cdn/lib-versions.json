@@ -1124,7 +1124,7 @@
       },
       "deprecatedOn": "2026-12-08",
       "retireAfter": "2027-02-06",
-      "replacement": null,
+      "replacement": "/lib/vditor-3.11.3/dist/index.min.js",
       "reason": "vditor 3.11.3 with Mermaid rebuilt on the served DOMPurify: Mermaid 11.6.0 in 3.11.2 ran script from a note's architecture diagram (GHSA-8gwm-58g9-j8pw)."
     },
     {
@@ -1140,7 +1140,7 @@
       },
       "deprecatedOn": "2026-12-08",
       "retireAfter": "2027-02-06",
-      "replacement": null,
+      "replacement": "/lib/vditor-css-3.11.3/index.css",
       "reason": "vditor 3.11.3 with Mermaid rebuilt on the served DOMPurify: Mermaid 11.6.0 in 3.11.2 ran script from a note's architecture diagram (GHSA-8gwm-58g9-j8pw)."
     },
     {
@@ -1157,7 +1157,7 @@
       },
       "deprecatedOn": "2026-12-08",
       "retireAfter": "2027-02-06",
-      "replacement": null,
+      "replacement": "/lib/vditor-integrity-3.11.3.js",
       "reason": "vditor 3.11.3 with Mermaid rebuilt on the served DOMPurify: Mermaid 11.6.0 in 3.11.2 ran script from a note's architecture diagram (GHSA-8gwm-58g9-j8pw)."
     }
   ],
