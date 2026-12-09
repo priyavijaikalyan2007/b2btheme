@@ -120,6 +120,13 @@ export interface DataGridOptions
     dense?: boolean;
     /** Lets the user drag column headers to reorder them. Default: true; only an explicit false turns it off. */
     enableColumnReorder?: boolean;
+    /**
+     * A touch long press on a column header lifts the column, and a finger that then moves drags it onto another
+     * header, as a mouse drag does (TOUCH_EXPERIENCE.md section 6.4). It applies where enableColumnReorder is on,
+     * and a mouse keeps the HTML drag. The grid scrolls sideways near its left and right edges. It needs
+     * gesturerecognizer.js, and the grid throws at creation without it. Default: false.
+     */
+    touchDrag?: boolean;
     /** True when the host sorts the rows: the grid reports sorts but does not reorder them itself. Default: false. */
     externalSort?: boolean;
     /** True when the host filters the rows: the grid reports filters but does not hide rows itself. Default: false. */
@@ -390,6 +397,10 @@ export class DataGrid implements DataGridHandle
     private rootEl!: HTMLElement;
     private scrollContainerEl!: HTMLElement;
     private headerRowEl!: HTMLElement;
+    /** The long-press drag of the column headers, when touchDrag is on. */
+    private columnLift: { destroy(): void } | null = null;
+    /** The header a touch drag marks as its drop target. */
+    private touchDropColumn: DataGridColumn | null = null;
     private filterRowEl: HTMLElement | null = null;
     private bodyEl!: HTMLElement;
     private footerRowEl: HTMLElement | null = null;
@@ -411,6 +422,13 @@ export class DataGrid implements DataGridHandle
 
     constructor(options: DataGridOptions)
     {
+        if (options.touchDrag
+            && (typeof window.createGestureRecognizer !== "function" || typeof window.createLiftDrag !== "function"))
+        {
+            // The touch drag takes its long press from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3).
+            throw new Error(`${LOG_PREFIX} touchDrag needs GestureRecognizer. Load `
+                + "components/gesturerecognizer/gesturerecognizer.js before datagrid.js, or leave touchDrag off.");
+        }
         instanceCounter++;
         this.instanceId = `dg-${instanceCounter}`;
         this.options = { ...options };
@@ -486,6 +504,8 @@ export class DataGrid implements DataGridHandle
             cancelAnimationFrame(this.rafId);
         }
 
+        this.columnLift?.destroy();
+        this.columnLift = null;
         this.channelHandlers.clear();
         this.destroyed = true;
         logDebug(`Destroyed: ${this.instanceId}`);
@@ -952,6 +972,7 @@ export class DataGrid implements DataGridHandle
 
         this.headerRowEl = this.buildHeaderRow();
         sc.appendChild(this.headerRowEl);
+        this.attachColumnLift(this.headerRowEl, sc);
 
         if (this.hasFilterableColumns())
         {
@@ -2438,6 +2459,76 @@ export class DataGrid implements DataGridHandle
 
         this.rebuildGrid();
         this.options.onColumnReorder?.(sourceId, tgtIdx);
+    }
+
+    /**
+     * With touchDrag, GestureRecognizer's lift drag lifts a column at a long press on its header, and a finger that
+     * then moves drags it onto another header, by the reorder a header drop uses. A rebuild makes a new header row,
+     * and a new drag with it.
+     */
+    private attachColumnLift(header: HTMLElement, scroller: HTMLElement): void
+    {
+        this.columnLift?.destroy();
+        this.columnLift = null;
+        if (!this.options.touchDrag || this.options.enableColumnReorder === false)
+        {
+            return;
+        }
+        header.classList.add("datagrid-touch-drag");
+        this.columnLift = window.createLiftDrag!<DataGridColumn>(header, {
+            itemAt: (target) => this.reorderableColumnAt(target),
+            canLift: () => true,
+            labelOf: (sources) => sources[0].label,
+            setLifted: (sources, lifted) =>
+            {
+                header.querySelector(`.datagrid-header-cell[data-col-id="${CSS.escape(sources[0].id)}"]`)
+                    ?.classList.toggle("datagrid-column-lifted", lifted);
+            },
+            mark: (x, y, sources) =>
+            {
+                this.removeDropIndicators();
+                this.touchDropColumn = null;
+                const hit = document.elementFromPoint(x, y);
+                const col = hit && header.contains(hit) ? this.reorderableColumnAt(hit) : null;
+                if (col && col.id !== sources[0].id)
+                {
+                    this.showDropIndicator(hit!.closest<HTMLElement>(".datagrid-header-cell")!);
+                    this.touchDropColumn = col;
+                }
+            },
+            clearMark: () =>
+            {
+                this.removeDropIndicators();
+                this.touchDropColumn = null;
+            },
+            drop: (sources) =>
+            {
+                if (this.touchDropColumn)
+                {
+                    logInfo(`Touch reorder: ${sources[0].id} to ${this.touchDropColumn.id}`);
+                    this.reorderColumn(sources[0].id, this.touchDropColumn.id);
+                }
+            },
+            scrollElement: () => scroller,
+            axis: "x",
+            draggableSelector: ".datagrid-header-cell",
+        });
+    }
+
+    /** The column whose header holds a target, when a header drag may move it: not a resize edge or a built-in. */
+    private reorderableColumnAt(target: EventTarget | null): DataGridColumn | null
+    {
+        const el = target as Element | null;
+        if (!el?.closest || el.closest(".datagrid-resize-handle"))
+        {
+            return null;
+        }
+        const id = el.closest(".datagrid-header-cell")?.getAttribute("data-col-id");
+        if (!id || id === "__rownum__" || id === "__checkbox__")
+        {
+            return null;
+        }
+        return this.findCol(id) ?? null;
     }
 
     private showDropIndicator(cell: HTMLElement): void

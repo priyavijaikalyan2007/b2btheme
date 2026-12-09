@@ -499,6 +499,19 @@
     opacity: 0.5;
 }
 
+// A header a long press lifted for a touch drag: shown at the long press, before the finger moves
+// (TOUCH_EXPERIENCE.md section 6.4).
+.datagrid-column-lifted {
+    background-color: rgba(var(--theme-primary-rgb), 0.12);
+    box-shadow: var(--theme-shadow-md);
+}
+
+// With touchDrag, a long press on a header is the grid's, not the browser's callout or text selection.
+.datagrid-touch-drag .datagrid-header-cell {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
 .datagrid-drop-indicator {
     position: relative;
 

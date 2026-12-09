@@ -194,3 +194,32 @@ test.describe("FileExplorer", () =>
         await expect(page.locator(".fileexplorer-context-menu:visible")).toHaveCount(1);
     });
 });
+
+test.describe("DataGrid", () =>
+{
+    const header = (page: Page, id: string): Locator =>
+        page.locator(`#dg-demo-full .datagrid-header-cell[data-col-id='${id}']`);
+
+    test("a long press lifts a column, and a finger that moves drops it on another header", async ({ page }) =>
+    {
+        await page.goto("/demo/components/datagrid.html");
+        const finger = await Finger.on(page);
+        await header(page, "name").scrollIntoViewIfNeeded();
+        const a = (await header(page, "name").boundingBox())!;
+        const b = (await header(page, "status").boundingBox())!;
+        const from = { x: a.x + a.width / 2, y: a.y + a.height / 2 };
+        const to = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+
+        await finger.down(from.x, from.y);
+        await page.waitForTimeout(700);
+        await expect(header(page, "name")).toHaveClass(/datagrid-column-lifted/);
+        await finger.moveTo(from.x, from.y, to.x, to.y);
+        await expect(header(page, "status")).toHaveClass(/datagrid-drop-indicator/);
+        await finger.up();
+
+        await expect(page.locator("#dg-demo-output")).toHaveText(/^Moved column name to \d+$/);
+        const order = await page.locator("#dg-demo-full .datagrid-header-cell[data-col-id]")
+            .evaluateAll((els) => els.map((e) => e.getAttribute("data-col-id")));
+        expect(order.indexOf("name")).toBeGreaterThan(order.indexOf("email"));
+    });
+});
