@@ -60,8 +60,10 @@ async function wideDialog(page: Page, width: number, height: number)
         w.createFormDialog({ title: "Edit visually", size: "wide",
             fields: [{ name: "q", label: "Query", type: "text" }] }).show();
     });
-    const dialog = page.locator(".formdialog-dialog-wide");
+    // The dialog enters at 96% scale, so it is measured once its transition has ended.
+    const dialog = page.locator(".formdialog-dialog-wide.formdialog-entered");
     await expect(dialog).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
     return (await dialog.boundingBox())!;
 }
 

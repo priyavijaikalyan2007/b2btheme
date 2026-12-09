@@ -9369,7 +9369,7 @@
               ]
             },
             "size": {
-              "description": "Dialog width. Default: \"md\".",
+              "description": "Dialog width. Default: \"md\". \"wide\" is for a wide editor, such as ExpressionBuilder: 70% of the viewport and\nnever under 960 px wide, and 60% of the viewport high, with the body scrolling inside it.",
               "anyOf": [
                 {
                   "oneOf": [
@@ -9381,6 +9381,9 @@
                     },
                     {
                       "const": "sm"
+                    },
+                    {
+                      "const": "wide"
                     },
                     {
                       "const": "xl"
