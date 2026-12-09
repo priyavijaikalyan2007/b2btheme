@@ -291,6 +291,12 @@ const DEFAULT_ROW_HEIGHT = 32;
 const MOVE_TO_ACTION = "__treegrid-move-to__";
 /** The row height a finger needs (TOUCH_EXPERIENCE.md section 7). */
 const COARSE_ROW_HEIGHT = 44;
+
+/** Whether any pointer is coarse, the query the stylesheet sizes rows and the row checkboxes by. */
+function coarsePointer(): boolean
+{
+    return typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: coarse)").matches;
+}
 const DEFAULT_TREE_COL_WIDTH = 300;
 const DEFAULT_TREE_COL_MIN_WIDTH = 120;
 const DEFAULT_COL_WIDTH = 180;
@@ -595,6 +601,10 @@ export class TreeGrid implements TreeGridHandle
     private roots: TreeGridNode[];
     private expandedIds = new Set<string>();
     private selectedIds = new Set<string>();
+    // "multi" under a coarse pointer puts a checkbox at the start of each row, because a finger has no Shift or Ctrl
+    // to add a row (TOUCH_EXPERIENCE.md section 6.4). Read once, at creation.
+    private rowChecks = false;
+    private headerCheckEl: HTMLInputElement | null = null;
     private loadingIds = new Set<string>();
     private focusCoord: FocusCoord = { row: -1, col: 0 };
     private sortColumnId: string | null = null;
@@ -707,6 +717,7 @@ export class TreeGrid implements TreeGridHandle
         this.columns = this.deepCopyColumns(options.columns);
         this.roots = this.options.nodes;
         this.treeColWidth = options.treeColumnWidth ?? DEFAULT_TREE_COL_WIDTH;
+        this.rowChecks = options.selectionMode === "multi" && coarsePointer();
 
         this.resolveColumnDefaults();
         this.initExpandedIds();
@@ -1104,6 +1115,10 @@ export class TreeGrid implements TreeGridHandle
         cell.style.position = "sticky";
         cell.style.left = "0";
         cell.style.zIndex = "3";
+        if (this.rowChecks)
+        {
+            cell.appendChild(this.buildHeaderCheck());
+        }
         const label = this.options.treeColumnLabel ?? "Name";
         const labelSpan = createElement("span", ["treegrid-header-label"], label);
         cell.appendChild(labelSpan);
@@ -1269,8 +1284,7 @@ export class TreeGrid implements TreeGridHandle
         {
             return this.options.rowHeight;
         }
-        const coarse = typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: coarse)").matches;
-        return coarse ? COARSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT;
+        return coarsePointer() ? COARSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT;
     }
 
     /** Whether a row has a context menu to open: the host's items, or Move to for a row that may move. */
@@ -1315,6 +1329,10 @@ export class TreeGrid implements TreeGridHandle
         cell.style.zIndex = "1";
         const isFocused = this.focusCoord.row === entry.index && this.focusCoord.col === 0;
         setAttr(cell, "tabindex", isFocused ? "0" : "-1");
+        if (this.rowChecks)
+        {
+            cell.appendChild(this.buildRowCheck(node));
+        }
         const indentSpacer = this.buildIndentSpacer(level);
         cell.appendChild(indentSpacer);
         if (isNodeParent(node))
@@ -1336,6 +1354,93 @@ export class TreeGrid implements TreeGridHandle
         const label = this.buildNodeLabel(node);
         cell.appendChild(label);
         return cell;
+    }
+
+    /**
+     * The checkbox at the start of a row under rowChecks. The whole 44 px box is its target, and onBodyClick toggles
+     * the row's selection for a tap anywhere in it, so the box only shows the state. It is out of the tab order:
+     * Space and the arrow keys select from the keyboard.
+     */
+    private buildRowCheck(node: TreeGridNode): HTMLElement
+    {
+        const box = createElement("span", ["treegrid-row-check"]);
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.className = "form-check-input";
+        input.tabIndex = -1;
+        input.checked = this.selectedIds.has(node.id);
+        input.disabled = !!node.disabled || node.selectable === false;
+        setAttr(input, "aria-label", `Select ${node.label}`);
+        box.appendChild(input);
+        return box;
+    }
+
+    /** The header's select-all checkbox under rowChecks. */
+    private buildHeaderCheck(): HTMLElement
+    {
+        const box = createElement("span", ["treegrid-row-check"]);
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.className = "form-check-input";
+        setAttr(input, "aria-label", "Select all");
+        input.addEventListener("click", () => this.toggleSelectAll());
+        box.addEventListener("click", (e) =>
+        {
+            if (e.target === box)
+            {
+                this.toggleSelectAll();
+            }
+        });
+        box.appendChild(input);
+        this.headerCheckEl = input;
+        this.syncHeaderCheck();
+        return box;
+    }
+
+    /** Selects every visible row that may be selected, or clears the selection when all of them are selected. */
+    private toggleSelectAll(): void
+    {
+        const { selectable, selected } = this.visibleSelectionCount();
+        if (selectable > 0 && selected === selectable)
+        {
+            this.clearSelection();
+        }
+        else
+        {
+            this.selectAllNodes();
+        }
+    }
+
+    /** How many visible rows may be selected, and how many of them are. */
+    private visibleSelectionCount(): { selectable: number; selected: number }
+    {
+        let selectable = 0;
+        let selected = 0;
+        for (const entry of this.getVisibleNodes())
+        {
+            if (entry.node.selectable === false || entry.node.disabled)
+            {
+                continue;
+            }
+            selectable += 1;
+            if (this.selectedIds.has(entry.node.id))
+            {
+                selected += 1;
+            }
+        }
+        return { selectable, selected };
+    }
+
+    /** Puts the header checkbox in step with the selection: checked, mixed or clear. */
+    private syncHeaderCheck(): void
+    {
+        if (!this.headerCheckEl)
+        {
+            return;
+        }
+        const { selectable, selected } = this.visibleSelectionCount();
+        this.headerCheckEl.checked = selectable > 0 && selected === selectable;
+        this.headerCheckEl.indeterminate = selected > 0 && selected < selectable;
     }
 
     /**
@@ -1580,6 +1685,11 @@ export class TreeGrid implements TreeGridHandle
             row.classList.remove("treegrid-row-selected");
             removeAttr(row, "aria-selected");
         }
+        const check = row.querySelector<HTMLInputElement>(".treegrid-row-check input");
+        if (check)
+        {
+            check.checked = selected;
+        }
     }
 
     /**
@@ -1625,6 +1735,8 @@ export class TreeGrid implements TreeGridHandle
                 nodes.push(node);
             }
         }
+
+        this.syncHeaderCheck();
 
         if (this.options.onSelectionChange)
         {
@@ -2121,6 +2233,11 @@ export class TreeGrid implements TreeGridHandle
         const visible = this.getVisibleNodes();
         for (const entry of visible)
         {
+            // As rangeSelect does: a disabled row, or one that may not be selected, stays out.
+            if (entry.node.selectable === false || entry.node.disabled)
+            {
+                continue;
+            }
             this.selectedIds.add(entry.node.id);
             this.applySelectionVisual(entry.node.id, true);
         }
@@ -2949,6 +3066,19 @@ export class TreeGrid implements TreeGridHandle
             if (nodeId)
             {
                 this.toggleNode(nodeId);
+            }
+            return;
+        }
+
+        // A tap on a row's checkbox adds or removes that row and keeps the others.
+        // The click is not canceled: a canceled checkbox click puts the box back after this handler has set it.
+        const check = target.closest(".treegrid-row-check");
+        if (check)
+        {
+            const node = this.nodeMap.get(check.closest(".treegrid-row")?.getAttribute("data-node-id") ?? "");
+            if (node && !node.disabled && node.selectable !== false)
+            {
+                this.toggleSelect(node.id);
             }
             return;
         }
@@ -4058,6 +4188,10 @@ export class TreeGrid implements TreeGridHandle
         const isFocused = this.focusCoord.row === entry.index && this.focusCoord.col === 0;
         setAttr(cell, "tabindex", isFocused ? "0" : "-1");
 
+        if (this.rowChecks)
+        {
+            cell.appendChild(this.buildRowCheck(node));
+        }
         const indentSpacer = this.buildIndentSpacer(level);
         cell.appendChild(indentSpacer);
 
@@ -5263,12 +5397,7 @@ export class TreeGrid implements TreeGridHandle
             return;
         }
         this.selectedIds.add(nodeId);
-        const row = this.rowMap.get(nodeId);
-        if (row)
-        {
-            row.classList.add("treegrid-row-selected");
-            setAttr(row, "aria-selected", "true");
-        }
+        this.applySelectionVisual(nodeId, true);
         this.fireSelectionChange();
     }
 
@@ -5278,12 +5407,7 @@ export class TreeGrid implements TreeGridHandle
     public deselectNode(nodeId: string): void
     {
         this.selectedIds.delete(nodeId);
-        const row = this.rowMap.get(nodeId);
-        if (row)
-        {
-            row.classList.remove("treegrid-row-selected");
-            removeAttr(row, "aria-selected");
-        }
+        this.applySelectionVisual(nodeId, false);
         this.fireSelectionChange();
     }
 

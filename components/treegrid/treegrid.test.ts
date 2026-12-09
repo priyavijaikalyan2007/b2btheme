@@ -1051,3 +1051,174 @@ describe("TreeGrid touchDrag", () =>
         grid.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A FINGER SELECTS MORE THAN ONE ROW (#181, part 4)
+// ============================================================================
+
+describe("TreeGrid multiple selection under a coarse pointer", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4: a finger has no Shift or Ctrl, so "multi" puts a checkbox on each row.
+    let real: typeof window.matchMedia;
+
+    function setCoarse(coarse: boolean): void
+    {
+        window.matchMedia = ((q: string) => ({ matches: coarse && q === "(any-pointer: coarse)", media: q,
+            addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof matchMedia;
+    }
+
+    // jsdom does not implement scrollIntoView, which a row click reaches through setFocusCell.
+    beforeEach(() =>
+    {
+        real = window.matchMedia;
+        Element.prototype.scrollIntoView = vi.fn();
+    });
+    afterEach(() =>
+    {
+        window.matchMedia = real;
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+    });
+
+    function check(id: string): HTMLElement
+    {
+        return container.querySelector<HTMLElement>(`[data-node-id="${id}"] .treegrid-row-check`)!;
+    }
+
+    function checked(id: string): boolean
+    {
+        return check(id).querySelector<HTMLInputElement>("input")!.checked;
+    }
+
+    function headerCheck(): HTMLInputElement
+    {
+        return container.querySelector<HTMLInputElement>(".treegrid-header .treegrid-row-check input")!;
+    }
+
+    test("multi puts a checkbox on each row under a coarse pointer, and two taps select two rows", () =>
+    {
+        setCoarse(true);
+        const onSelectionChange = vi.fn();
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi", onSelectionChange }));
+
+        check("n1").click();
+        check("n2").querySelector<HTMLInputElement>("input")!.click();
+
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["n1", "n2"]);
+        expect(onSelectionChange).toHaveBeenLastCalledWith([expect.objectContaining({ id: "n1" }),
+            expect.objectContaining({ id: "n2" })]);
+        expect(checked("n1")).toBe(true);
+        expect(checked("n2")).toBe(true);
+        grid.destroy();
+    });
+
+    test("a second tap on a checkbox removes that row and keeps the others", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi" }));
+
+        check("n1").click();
+        check("n2").click();
+        check("n1").click();
+
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["n2"]);
+        expect(checked("n1")).toBe(false);
+        grid.destroy();
+    });
+
+    test("a tap on the row itself still selects that row alone", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi" }));
+
+        check("n1").click();
+        container.querySelector<HTMLElement>('[data-node-id="n2"] .treegrid-label')!.click();
+
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["n2"]);
+        expect(checked("n1")).toBe(false);
+        grid.destroy();
+    });
+
+    test("the header checkbox selects every row that may be selected, shows a mixed state, and clears", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({
+            selectionMode: "multi",
+            nodes: [makeNode({ id: "a", label: "A" }), makeNode({ id: "b", label: "B", disabled: true }),
+                makeNode({ id: "c", label: "C" })],
+        }));
+
+        check("a").click();
+        expect(headerCheck().indeterminate).toBe(true);
+
+        headerCheck().click();
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["a", "c"]);
+        expect(headerCheck().checked).toBe(true);
+        expect(headerCheck().indeterminate).toBe(false);
+
+        headerCheck().click();
+        expect(grid.getSelectedNodes()).toEqual([]);
+        expect(headerCheck().checked).toBe(false);
+        grid.destroy();
+    });
+
+    test("selectNode and deselectNode move the checkbox too", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi" }));
+
+        grid.selectNode("n2");
+        expect(checked("n2")).toBe(true);
+        grid.deselectNode("n2");
+        expect(checked("n2")).toBe(false);
+        grid.destroy();
+    });
+
+    test("a recycled virtual row shows its own node's state", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi", virtualScrolling: "enabled" }));
+
+        check("n2").click();
+        grid.collapseAll();
+        grid.expandAll();
+
+        expect(checked("n2")).toBe(true);
+        expect(checked("n1")).toBe(false);
+        grid.destroy();
+    });
+
+    test("multi puts no checkbox on a row with a mouse alone, and single none under a coarse pointer", () =>
+    {
+        setCoarse(false);
+        const multi = createTreeGrid(makeOptions({ selectionMode: "multi" }));
+        expect(container.querySelector(".treegrid-row-check")).toBeNull();
+        multi.destroy();
+
+        setCoarse(true);
+        const single = createTreeGrid(makeOptions({ selectionMode: "single" }));
+        expect(container.querySelector(".treegrid-row-check")).toBeNull();
+        single.destroy();
+    });
+});
+
+describe("TreeGrid select all", () =>
+{
+    beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+    afterEach(() => { delete (Element.prototype as Partial<Element>).scrollIntoView; });
+
+    // #269: Ctrl+A selected a disabled row, and one with selectable: false, which a range selection leaves out.
+    test("Ctrl+A leaves out a disabled row and one that may not be selected", () =>
+    {
+        const grid = createTreeGrid(makeOptions({
+            selectionMode: "multi",
+            nodes: [makeNode({ id: "a", label: "A" }), makeNode({ id: "b", label: "B", disabled: true }),
+                makeNode({ id: "c", label: "C", selectable: false }), makeNode({ id: "d", label: "D" })],
+        }));
+        const cell = container.querySelector<HTMLElement>('[data-node-id="a"] .treegrid-cell')!;
+        cell.click();
+        cell.dispatchEvent(new KeyboardEvent("keydown", { key: "a", ctrlKey: true, bubbles: true, cancelable: true }));
+
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["a", "d"]);
+        grid.destroy();
+    });
+});
