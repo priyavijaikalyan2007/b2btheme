@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **A FacetSearch chip for a person or an item shows the name the host taught** (apps request of 9 December 2026). With `syntax: "query"`, a `resource` value's chip took the quoted id as its value, so the label `learnLabels` gave the bare id never matched, and the chip showed the id. The chip's value is now the bare id, as `learnLabels` and `getFacets` use. Text was the only other quoted form, and it was already right.
 - **DataGrid's virtual rows no longer overlap** (#270). They were placed 32 px apart and drawn 34 px tall, so each covered the bottom 2 px of the row above it, and the scroll height came up 2 px short for each row.
 - **TreeGrid's `Ctrl+A` leaves out a disabled row and one with `selectable: false`** (#269), as a range selection does.
 - **FileExplorer's tree pane stops following the mouse after the divider is released** (#258). The release called `releasePointerCapture(0)`, which threw, so the listeners never came off.

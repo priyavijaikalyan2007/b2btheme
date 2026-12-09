@@ -813,6 +813,22 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         fs.destroy();
     });
 
+    // Apps request of 9 December 2026: the chip showed the quoted id, though the host had taught its name.
+    test("a resource chip takes the label learnLabels gave its id, and keeps the bare id as its value", () =>
+    {
+        const text = "within:\"u1\"";
+        const fs = make({ value: text });
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "within", op: "Equals", value: { resource: "u1" },
+            span: { start: 0, end: text.length } } } });
+
+        fs.learnLabels("within", [{ value: "u1", label: "Asha" }]);
+
+        expect(chipTexts()).toEqual(["within:Asha"]);
+        expect(fs.getQuery()).toMatchObject({ facets: [{ key: "within", value: "u1", label: "Asha" }] });
+        expect(fs.getValue()).toBe("within equals \"u1\"");
+        fs.destroy();
+    });
+
     test("whatIsNotAChip_StaysInTheInput_AsTheTextItCameFrom", () =>
     {
         const text = "type:task budget (a or b) -within:x note:urgent";
