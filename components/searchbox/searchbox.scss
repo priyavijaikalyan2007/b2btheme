@@ -111,8 +111,10 @@
     flex-shrink: 0;
 }
 
-.searchbox-clear:hover {
-    color: var(--theme-text-secondary);
+@media (hover: hover) {
+    .searchbox-clear:hover {
+        color: var(--theme-text-secondary);
+    }
 }
 
 // ============================================================================
@@ -133,6 +135,8 @@
     box-shadow: var(--theme-shadow-sm);
     max-height: 240px;
     overflow-y: auto;
+    // A scroll that reaches the end stays in the list, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
 }
 
 // Individual suggestion item
@@ -143,8 +147,10 @@
     color: var(--theme-text-primary);
 }
 
-.searchbox-suggestion:hover {
-    background-color: var(--theme-hover-bg);
+@media (hover: hover) {
+    .searchbox-suggestion:hover {
+        background-color: var(--theme-hover-bg);
+    }
 }
 
 // Keyboard-highlighted suggestion
@@ -214,5 +220,28 @@
 
     .searchbox-input-wrap {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+// Every size, the mini one too: a finger is no smaller beside a small field. The input itself is the target, because a
+// tap on the wrapper's padding does not focus it.
+@media (any-pointer: coarse) {
+    .searchbox-input,
+    .searchbox-mini .searchbox-input,
+    .searchbox-suggestion {
+        min-height: 44px;
+    }
+
+    .searchbox-mini .searchbox-input-wrap {
+        height: auto;
+    }
+
+    .searchbox-clear {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
