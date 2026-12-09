@@ -20,6 +20,11 @@
  * committed while its version is current, and it stays until no asset
  * names that version. A package that ships no license file (SignalR 8.0.0
  * on npm) has a text saved by hand, and its entry names where it came from.
+ * A library a served file bundles prebuilt (vditor's `bundled`) is not
+ * installed, so `npm run lib:bundled-licenses` saves its text once from its
+ * release's npm tarball, or its repository's tag, and its entry's `source`
+ * names that URL.
+ *
  * A package whose package.json gives no SPDX expression (khroma 2.1.0) has
  * the expression recorded by hand, and its entry's `licenseFrom` says what
  * it was read from.
@@ -91,13 +96,29 @@ export function sameSource(a, b)
  * @param {Map<string, {license: string, files: Object<string, Buffer>}>} current - Each package version a current
  *     asset holds, read from the directory the build resolved.
  * @param {Set<string>} deprecated - Each package version a deprecated entry holds.
+ * @param {Set<string>} [bundled] - Each library version a served file bundles prebuilt, and which is not installed.
  * @returns {{problems: string[], add: Map<string, {license: string, files: Object<string, Buffer>}>, stray: string[]}}
  *     `add` and `stray` are what `--record` writes and removes.
  */
-export function licensePlan(index, current, deprecated)
+export function licensePlan(index, current, deprecated, bundled = new Set())
 {
     const problems = [];
     const add = new Map();
+
+    for (const key of [...bundled].filter((k) => !current.has(k)))
+    {
+        if (!index[key])
+        {
+            problems.push(`${key} is bundled in a served file, but ${LICENSES_INDEX} has no text for it. Run `
+                + "`npm run lib:bundled-licenses`: it saves the text from the release's npm tarball, or its "
+                + "repository's tag, and names that `source`.");
+        }
+        else if (!index[key].source)
+        {
+            problems.push(`${key} is bundled in a served file, so its entry in ${LICENSES_INDEX} must name its `
+                + "`source`.");
+        }
+    }
 
     for (const [key, source] of current)
     {
@@ -158,7 +179,8 @@ export function licensePlan(index, current, deprecated)
         }
     }
 
-    const stray = Object.keys(index).filter((key) => !current.has(key) && !deprecated.has(key)).sort();
+    const stray = Object.keys(index)
+        .filter((key) => !current.has(key) && !deprecated.has(key) && !bundled.has(key)).sort();
 
     return { problems, add, stray };
 }
@@ -243,6 +265,25 @@ export function otherLicensesField(otherVersions, index)
     return Object.fromEntries(Object.entries(otherVersions).map(([name, versions]) =>
         [name, Object.fromEntries(versions.map((version) =>
             [version, licensesField({ [name]: version }, index)[name]]))]));
+}
+
+/**
+ * The license key of each library a `bundled` field lists. A library whose release could not be identified
+ * (`version: null`) names the release whose license it carries in `licenseVersion`.
+ *
+ * @param {Object<string, {version: string|null, licenseVersion?: string}>} bundled - A manifest asset's `bundled`.
+ * @returns {string[]}
+ */
+export function bundledKeys(bundled)
+{
+    return Object.entries(bundled).map(([name, b]) =>
+    {
+        const version = b.licenseVersion ?? b.version;
+
+        if (!version) { throw new Error(`[lib-licenses] bundled ${name} has no version and no \`licenseVersion\`.`); }
+
+        return licenseKey(name, version);
+    });
 }
 
 /** Reads files. The index, as committed. */

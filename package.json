@@ -61,6 +61,7 @@
     "test:all": "npm run test:unit && npm run test:e2e && npm run test:structure",
     "build:vendor": "node scripts/vendor-closure.mjs",
     "lib:record": "node scripts/vendor-closure.mjs --record",
+    "lib:bundled-licenses": "node scripts/lib-bundled-licenses.mjs",
     "lib:verify-live": "node scripts/lib-verify-live.mjs",
     "lib:deprecate": "node scripts/lib-deprecate.mjs",
     "lib:retire": "node scripts/lib-retire.mjs",
