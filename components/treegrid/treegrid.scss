@@ -678,7 +678,8 @@ select.treegrid-editor {
 @media (any-pointer: coarse)
 {
     .treegrid-row,
-    .treegrid-cell
+    .treegrid-cell,
+    .treegrid-header-cell
     {
         height: 44px;
     }

@@ -68,8 +68,10 @@
     cursor: pointer;
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: rgba($blue-600, 0.08);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba($blue-600, 0.08);
+        }
     }
 
     &:focus-visible {
@@ -85,6 +87,8 @@
 .rm-list {
     flex: 1;
     overflow-y: auto;
+    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
 }
 
 .rm-empty {
@@ -116,8 +120,10 @@
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -152,8 +158,10 @@
         border-bottom: none;
     }
 
-    &:hover {
-        background-color: rgba($blue-600, 0.04);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba($blue-600, 0.04);
+        }
     }
 }
 
@@ -234,8 +242,10 @@
     cursor: pointer;
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible {
@@ -248,8 +258,10 @@
     color: var(--theme-success-text);
     border-color: $green-600;
 
-    &:hover {
-        background-color: rgba($green-600, 0.08);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba($green-600, 0.08);
+        }
     }
 }
 
@@ -257,8 +269,10 @@
     color: var(--theme-danger-text);
     border-color: $red-600;
 
-    &:hover {
-        background-color: rgba($red-600, 0.08);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba($red-600, 0.08);
+        }
     }
 }
 
@@ -267,8 +281,10 @@
     background-color: var(--theme-primary);
     border-color: var(--theme-primary);
 
-    &:hover {
-        background-color: $blue-700;
+    @media (hover: hover) {
+        &:hover {
+            background-color: $blue-700;
+        }
     }
 }
 
@@ -330,8 +346,10 @@
     border-radius: $border-radius;
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -373,6 +391,8 @@
     margin-top: $sp-6;
     max-height: 200px;
     overflow-y: auto;
+    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
 }
 
 .rm-search-item {
@@ -383,8 +403,10 @@
     font-size: $font-size-sm;
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -470,5 +492,25 @@
     .rm-def-item,
     .rm-search-item {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .rm-add-btn,
+    .rm-group-header,
+    .rm-def-item,
+    .rm-search-input,
+    .rm-search-item,
+    .rm-form-input {
+        min-height: 44px;
+    }
+
+    .rm-action-btn {
+        min-width: 44px;
+        min-height: 44px;
     }
 }

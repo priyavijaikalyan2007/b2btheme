@@ -72,9 +72,12 @@
     transition: opacity 150ms;
     white-space: nowrap;
 
-    &:hover
+    @media (hover: hover)
     {
-        opacity: 0.85;
+        &:hover
+        {
+            opacity: 0.85;
+        }
     }
 
     &:focus-visible
@@ -94,9 +97,12 @@
     white-space: nowrap;
     transition: opacity 150ms;
 
-    &:hover
+    @media (hover: hover)
     {
-        opacity: 0.8;
+        &:hover
+        {
+            opacity: 0.8;
+        }
     }
 
     &:focus-visible
@@ -115,6 +121,8 @@
     flex: 1 1 0;
     overflow-y: auto;
     overflow-x: hidden;
+    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     min-height: 0;
 
     // Thin scrollbar for Webkit/Blink
@@ -171,4 +179,18 @@
 .logconsole-empty
 {
     user-select: none;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse)
+{
+    .logconsole-chip,
+    .logconsole-action-btn
+    {
+        min-width: 44px;
+        min-height: 44px;
+    }
 }
