@@ -300,9 +300,14 @@ its `packages`:
   expression in its `package.json`. Its entry records `MIT` by hand, and
   `licenseFrom` says it was read from that file.
 
-The libraries that vditor ships prebuilt (`bundled`, below) have no license
-texts here. They are not installed as packages, so the build has no text to
-read.
+The libraries that vditor ships prebuilt (`bundled`, below) are not
+installed as packages, so the build has no text to read. Their texts are
+saved once by `npm run lib:bundled-licenses`, from each release's npm
+tarball, or from Lute's repository at tag `v1.7.6`, since Lute is not on
+npm. Each entry in `cdn/licenses.json` names that `source`, and the build
+checks each text against its hash like any other. `plantuml-encoder` has
+`version: null`, so it carries the text of 1.2.6, the release its modules
+match, and says so in `licenseVersion`.
 
 ### Currently served
 
@@ -482,13 +487,15 @@ manifest has two lists:
   second version.
 - `bundled`: the libraries vditor ships prebuilt under `dist/js` and injects
   when a note needs them, such as katex, lute, highlight.js and wavedrom. Each
-  has a `version` and the `url` of its file. They are not installed here, so
-  `audit:vendor` does not check them, and `licenses` has no text for them.
+  has a `version` and the `url` of its file, and `licenses` in the same form
+  as an asset's. They are not installed here, so `audit:vendor` does not
+  check them.
 
 ```json
 "bundled": {
   "wavedrom": { "version": "3.6.2", "url": "/lib/vditor-3.11.3/dist/js/wavedrom/wavedrom.min.js" },
-  "lute":     { "version": "1.7.6", "url": "…/dist/js/lute/lute.min.js", "source": "https://github.com/88250/lute" }
+  "lute":     { "version": "1.7.6", "url": "…/dist/js/lute/lute.min.js", "source": "https://github.com/88250/lute",
+                "licenses": { "lute": { "license": "MulanPSL-2.0", "files": ["/licenses/lute%401.7.6/LICENSE"] } } }
 }
 ```
 

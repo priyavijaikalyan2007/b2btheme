@@ -17,8 +17,8 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 
 import {
-    LICENSE_FILE, applyPlan, entryOf, licensePlan, licensesField, otherLicensesField, readIndex, readLicenseSource,
-    treeProblems, unrecordedProblems,
+    LICENSE_FILE, applyPlan, bundledKeys, entryOf, licensePlan, licensesField, otherLicensesField, readIndex,
+    readLicenseSource, treeProblems, unrecordedProblems,
 } from "./lib-licenses.mjs";
 
 const MIT = { license: "MIT", files: { LICENSE: Buffer.from("MIT text") } };
@@ -106,6 +106,31 @@ describe("licensePlan", () =>
         const sourced = { "@microsoft/signalr@8.0.0": { ...entryOf(MIT), source: "https://example.test/LICENSE.txt" } };
 
         expect(licensePlan(sourced, new Map([["@microsoft/signalr@8.0.0", NONE]]), new Set()).problems).toEqual([]);
+    });
+
+    test("a bundled library needs a text with its source, and is never stray", () =>
+    {
+        const bundled = new Set(["lute@1.7.6"]);
+
+        expect(licensePlan({}, new Map(), new Set(), bundled).problems.join("\n"))
+            .toContain("lute@1.7.6 is bundled in a served file, but cdn/licenses.json has no text for it. "
+                + "Run `npm run lib:bundled-licenses`");
+        expect(licensePlan({ "lute@1.7.6": entryOf(MIT) }, new Map(), new Set(), bundled).problems.join("\n"))
+            .toContain("must name its `source`");
+
+        const saved = { "lute@1.7.6": { ...entryOf(MIT),
+            source: "https://raw.githubusercontent.com/88250/lute/v1.7.6/LICENSE" } };
+
+        expect(licensePlan(saved, new Map(), new Set(), bundled)).toEqual({ problems: [], add: new Map(), stray: [] });
+        expect(licensePlan(saved, new Map(), new Set()).stray).toEqual(["lute@1.7.6"]);
+    });
+
+    test("bundledKeys takes licenseVersion when the release could not be identified", () =>
+    {
+        expect(bundledKeys({ lute: { version: "1.7.6" },
+            "plantuml-encoder": { version: null, licenseVersion: "1.2.6" } }))
+            .toEqual(["lute@1.7.6", "plantuml-encoder@1.2.6"]);
+        expect(() => bundledKeys({ x: { version: null } })).toThrow("bundled x has no version");
     });
 
     test("a package.json with no SPDX expression needs a hand entry that says where it came from", () =>
