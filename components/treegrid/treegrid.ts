@@ -125,7 +125,11 @@ export interface TreeGridOptions
     treeColumnMinWidth?: number;
     /** Whether the user can drag the tree column's header edge to resize it. Default true. */
     treeColumnResizable?: boolean;
-    /** "single" (default), "multi" (Ctrl/Cmd+click toggles, Shift+click ranges, Ctrl+A all) or "none". */
+    /**
+     * "single" (default), "multi" (Ctrl/Cmd+click toggles, Shift+click ranges, Ctrl+A all) or "none". Under a coarse
+     * pointer "multi" puts a checkbox on each row and a select-all box in the header, because a finger has no Shift
+     * or Ctrl.
+     */
     selectionMode?: TreeGridSelectionMode;
     /** Lets the user drag rows onto other rows (before, inside or after) and fires onDrop. Default false. */
     enableDragDrop?: boolean;

@@ -108,7 +108,10 @@ export interface DataGridOptions
     serverSide?: boolean;
     /** Windowed rendering: "enabled" always, "disabled" never, "auto" above 5000 rows on a page. Default: "auto". */
     virtualScrolling?: "auto" | "enabled" | "disabled";
-    /** Row selection on click: "single", "multi" or "checkbox" (multi plus a checkbox column). Default: off. */
+    /**
+     * Row selection on click: "single", "multi" or "checkbox" (multi plus a checkbox column). Default: off.
+     * Under a coarse pointer "multi" shows the checkbox column too, because a finger has no Shift or Ctrl.
+     */
     selectable?: boolean | "single" | "multi" | "checkbox";
     /** Adds a leading # column of row numbers. Default: false. */
     showRowNumbers?: boolean;
@@ -215,7 +218,7 @@ const SIZE_HINT_WIDTHS: Record<string, number> =
     { xs: 60, s: 100, m: 160, l: 240, xl: 360 };
 const DEFAULT_PAGE_SIZE = 50;
 const DEFAULT_PAGE_OPTIONS = [25, 50, 100, 250];
-// The height the stylesheet draws a row at ($control-height-md). At 32 each virtual row covered 2 px of the next (#270).
+// The height the stylesheet draws a row at ($control-height-md). At 32 a virtual row covered 2 px of the next (#270).
 const ROW_HEIGHT = 34;
 const ROW_HEIGHT_DENSE = 24;
 // A finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7). The stylesheet draws rows and the checkbox column at

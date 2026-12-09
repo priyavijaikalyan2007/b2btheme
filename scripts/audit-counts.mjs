@@ -790,8 +790,9 @@ export const BASELINES = {
     // DataGrid; the resize drags of TreeGrid, VisualTableEditor and
     // FileExplorer's divider handle it now too), HTML drag sources 6 -> 5
     // (ActionItems' handle lost draggable), and drags without touch-action
-    // 16 -> 11.
-    touchHoverRules: 136,
+    // 16 -> 11. Part 4 of 4 lowered hover rules 136 -> 110 (DataGrid,
+    // PermissionMatrix, AuditLogViewer, LogConsole and RelationshipManager).
+    touchHoverRules: 110,
     touchMousedownOnly: 2,
     touchDragNoCancel: 7,
     touchContextmenuOnly: 2,

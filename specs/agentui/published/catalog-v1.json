@@ -4549,7 +4549,7 @@
               ]
             },
             "selectable": {
-              "description": "Row selection on click: \"single\", \"multi\" or \"checkbox\" (multi plus a checkbox column). Default: off.",
+              "description": "Row selection on click: \"single\", \"multi\" or \"checkbox\" (multi plus a checkbox column). Default: off.\nUnder a coarse pointer \"multi\" shows the checkbox column too, because a finger has no Shift or Ctrl.",
               "anyOf": [
                 {
                   "oneOf": [
@@ -26497,7 +26497,7 @@
               ]
             },
             "selectionMode": {
-              "description": "\"single\" (default), \"multi\" (Ctrl/Cmd+click toggles, Shift+click ranges, Ctrl+A all) or \"none\".",
+              "description": "\"single\" (default), \"multi\" (Ctrl/Cmd+click toggles, Shift+click ranges, Ctrl+A all) or \"none\". Under a coarse\npointer \"multi\" puts a checkbox on each row and a select-all box in the header, because a finger has no Shift\nor Ctrl.",
               "anyOf": [
                 {
                   "oneOf": [
