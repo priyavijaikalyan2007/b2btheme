@@ -140,6 +140,23 @@ export function currentProblems(record, built)
     return problems;
 }
 
+/**
+ * Deprecated versions whose asset is still served but which name no replacement, each with the URL it should name.
+ * lib:deprecate names it after recording the new version, so a record step run apart from it leaves it out, as
+ * vditor 3.11.2 was. A replacement of null is right only for an asset no longer served (LIB_MAINTENANCE.md,
+ * Operation G).
+ *
+ * @param {object} record - The record.
+ * @param {Object<string, string>} urls - The URL the manifest gives each served asset.
+ * @returns {{entry: object, url: string}[]} The entries to name, with their replacement.
+ */
+export function missingReplacements(record, urls)
+{
+    return record.deprecated
+        .filter((entry) => entry.replacement === null && urls[entry.asset] !== undefined)
+        .map((entry) => ({ entry, url: urls[entry.asset] }));
+}
+
 /** Built paths that a deprecated entry also serves, which would give one URL two hashes. */
 function clashProblems(record, built)
 {

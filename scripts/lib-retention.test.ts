@@ -15,7 +15,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 
 import {
-    addDays, cell, currentProblems, recordCurrent, daysUntil, dueSoon, headerRules, noticeData, noticeMarkdown, overdue,
+    addDays, cell, currentProblems, recordCurrent, daysUntil, dueSoon, headerRules, missingReplacements, noticeData,
+    noticeMarkdown, overdue,
     retainedPath, retainedProblems, sriOf, summaryLines,
 } from "./lib-retention.mjs";
 
@@ -318,5 +319,23 @@ describe("the committed retained files", () =>
 
         expect(paths.length).toBeGreaterThan(0);
         expect(ignored.stdout.split("\n").filter(Boolean)).toEqual([]);
+    });
+});
+
+describe("missingReplacements", () =>
+{
+    // The vditor 3.11.2 entries named no replacement, because the record step ran apart from lib:deprecate.
+    test("a deprecated version of a served asset with no replacement is named with the served URL", () =>
+    {
+        const r = record();
+        r.deprecated[0].replacement = null;
+
+        expect(missingReplacements(r, { signalr: "/lib/signalr-10.0.11.js" })).toEqual([
+            { entry: r.deprecated[0], url: "/lib/signalr-10.0.11.js" }]);
+    });
+
+    test("an asset no longer served keeps no replacement, and a named one is left alone", () =>
+    {
+        expect(missingReplacements(record(), { signalr: "/lib/signalr-10.0.11.js" })).toEqual([]);
     });
 });

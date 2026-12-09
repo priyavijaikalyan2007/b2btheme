@@ -36,8 +36,8 @@ import { GATED_DIR, GATES } from "./gated.mjs";
 import { LICENSES_DIR, LICENSES_INDEX, applyPlan, bundledKeys, licenseKey, licensePlan, licensesField,
     otherLicensesField, readIndex, readLicenseSource, sameSource, treeProblems, unrecordedProblems }
     from "./lib-licenses.mjs";
-import { RETAINED_DIR, currentProblems, noticeData, readRecord, recordCurrent, retainedPath, retainedProblems,
-    sriOf, todayUtc, writeRecord } from "./lib-retention.mjs";
+import { RETAINED_DIR, currentProblems, missingReplacements, noticeData, readRecord, recordCurrent, retainedPath,
+    retainedProblems, sriOf, todayUtc, writeRecord } from "./lib-retention.mjs";
 import { hashTable, patchEntry } from "./vditor-integrity.mjs";
 
 const OUT_DIR = "dist/lib";
@@ -604,7 +604,7 @@ function treeFiles(baseDir, servedBase)
  * version of a and b, which lib:deprecate has just deprecated. Any other
  * change is refused, so recording cannot skip a deprecation.
  */
-function applyRetention(built, outDir, recording, moved)
+function applyRetention(built, urls, outDir, recording, moved)
 {
     const record = readRecord();
 
@@ -615,12 +615,20 @@ function applyRetention(built, outDir, recording, moved)
         if (problems.length > 0) { throw new Error(`[vendor-closure] ${problems.join("\n  ")}`); }
 
         record.current = current;
+        for (const { entry, url } of missingReplacements(record, urls))
+        {
+            entry.replacement = url;
+            console.log(`  record   -> ${entry.asset} ${entry.version} is replaced by ${url}`);
+        }
         writeRecord(record);
         console.log(`  record   -> cdn/lib-versions.json (${Object.keys(current).length} current assets)`);
     }
     else
     {
-        const problems = currentProblems(record, built);
+        const unnamed = missingReplacements(record, urls).map(({ entry, url }) =>
+            `${entry.asset} ${entry.version} is deprecated with no replacement, though ${url} serves its asset. `
+            + "Every reader of the manifest would be told to load nothing. Run `npm run lib:record`.");
+        const problems = [...currentProblems(record, built), ...unnamed];
 
         if (problems.length > 0) { throw new Error(`[vendor-closure] ${problems.join("\n  ")}`); }
     }
@@ -1072,7 +1080,8 @@ async function main()
     }
 
     // A gated run publishes nothing to dist/, so it has no retention record.
-    const record = gated ? null : applyRetention(published, outDir, recording, moved);
+    const urls = Object.fromEntries(Object.entries(manifest.assets).map(([name, a]) => [name, a.url]));
+    const record = gated ? null : applyRetention(published, urls, outDir, recording, moved);
     const generated = new Date().toISOString();
 
     if (record)
