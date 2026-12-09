@@ -70,6 +70,8 @@ export const TREEVIEW_MANIFEST: CapabilityManifest =
         hostOnly: {
             undoMove: "Undoing a move means undoing the host's save, which only the host can reach. "
                 + "It also needs toast.js on the page, and the tree throws when it is created without it.",
+            touchDrag: "It needs gesturerecognizer.js on the page, which only the host can load, "
+                + "and the tree throws when it is created without it.",
             longPressMenu: "It needs gesturerecognizer.js on the page, which only the host can load. "
                 + "Without it the component throws when it is created.",
             onSelect: "Per-node selection changes; the selection channel already reports the selected nodes.",

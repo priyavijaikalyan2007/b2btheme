@@ -146,6 +146,13 @@ export interface TreeGridOptions
      * Shift+F10 and the Menu key still open the menu. Default false.
      */
     longPressMenu?: boolean;
+    /**
+     * A touch long press lifts a row, and a finger that then moves drags it, as a mouse drag does
+     * (TOUCH_EXPERIENCE.md section 6.4). It applies where enableDragDrop and onDrop are on, and a mouse keeps the
+     * HTML drag. With longPressMenu on too, one long press serves both: a finger that lets go without moving opens
+     * the menu. It needs gesturerecognizer.js, and the grid throws at creation without it. Default false.
+     */
+    touchDrag?: boolean;
     /** Indent in pixels per tree level in the tree column. Default 20. */
     indentPx?: number;
     /** Zebra-stripes alternate rows. Rows are striped at render unless false; re-striping after expand/collapse
@@ -319,17 +326,19 @@ const DEFAULT_KEY_BINDINGS: Record<string, string> = {
 // ============================================================================
 
 /**
- * The long-press menu takes its long press from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). A grid
- * that asks for it without the script fails here, at creation, and not at the first long press.
+ * The long-press menu and the touch drag take their long press from GestureRecognizer (TOUCH_EXPERIENCE.md
+ * section 9, item 3). A grid that asks for one without the script fails here, at creation, and not at the first
+ * long press.
  *
+ * @param option - The option that needs it.
  * @throws When gesturerecognizer.js is not loaded.
  */
-function requireGestureRecognizer(): void
+function requireGestureRecognizer(option: string): void
 {
-    if (typeof window.createGestureRecognizer !== "function")
+    if (typeof window.createGestureRecognizer !== "function" || typeof window.createLiftDrag !== "function")
     {
-        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
-            + "components/gesturerecognizer/gesturerecognizer.js before treegrid.js, or leave longPressMenu off.");
+        throw new Error(`${LOG_PREFIX} ${option} needs GestureRecognizer. Load `
+            + `components/gesturerecognizer/gesturerecognizer.js before treegrid.js, or leave ${option} off.`);
     }
 }
 
@@ -609,8 +618,11 @@ export class TreeGrid implements TreeGridHandle
     private contextMenuFromKey = false;
     /** The pointer that pressed the body last, so a touch contextmenu event can yield to the long press. */
     private lastBodyPointerType = "";
-    /** The long press on a row, when longPressMenu is on. */
+    /** The long press on a row, when longPressMenu or touchDrag is on. */
     private rowGestures: { destroy(): void } | null = null;
+
+    /** The row a touch drag marks as its drop target, and where on it. */
+    private touchDropMark: { row: HTMLElement; node: TreeGridNode; position: DropPosition } | null = null;
     /** The open Move to dialog, or null. */
     private moveDialogEl: HTMLElement | null = null;
     private columnPickerEl: HTMLElement | null = null;
@@ -678,7 +690,11 @@ export class TreeGrid implements TreeGridHandle
 
         if (options.longPressMenu)
         {
-            requireGestureRecognizer();
+            requireGestureRecognizer("longPressMenu");
+        }
+        if (options.touchDrag)
+        {
+            requireGestureRecognizer("touchDrag");
         }
 
         if (options.undoMove && typeof window.showToast !== "function")
@@ -1020,6 +1036,11 @@ export class TreeGrid implements TreeGridHandle
     private buildRoot(): HTMLElement
     {
         const root = createElement("div", ["treegrid", `treegrid-inst-${this.instanceId}`]);
+        if (this.options.touchDrag)
+        {
+            // A long press lifts a row, so the browser's own callout and text selection must not answer it.
+            root.classList.add("treegrid-touch-drag");
+        }
         setAttr(root, "role", "treegrid");
         setAttr(root, "aria-label", this.options.label);
         if (this.options.cssClass)
@@ -2907,8 +2928,9 @@ export class TreeGrid implements TreeGridHandle
             });
         }
 
-        // Delegated context menu
+        // Delegated context menu, and the long press
         this.attachContextMenuListeners();
+        this.attachRowGestures();
     }
 
     /**
@@ -4233,12 +4255,13 @@ export class TreeGrid implements TreeGridHandle
     }
 
     /**
-     * Determines drop position based on mouse Y within row.
+     * Where a drop on a row lands, from the pointer's height on it: the top quarter is before, the bottom quarter
+     * after, and the rest inside. The mouse and the touch drag share it.
      */
-    private getDropPosition(e: DragEvent, row: HTMLElement): DropPosition
+    private dropPositionAt(row: HTMLElement, clientY: number): DropPosition
     {
         const rect = row.getBoundingClientRect();
-        const y = e.clientY - rect.top;
+        const y = clientY - rect.top;
         const height = rect.height;
         if (y < height * 0.25)
         {
@@ -4262,7 +4285,7 @@ export class TreeGrid implements TreeGridHandle
             e.dataTransfer.dropEffect = "move";
         }
         this.clearDropIndicators(row);
-        const pos = this.getDropPosition(e, row);
+        const pos = this.dropPositionAt(row, e.clientY);
         if (pos === "before")
         {
             row.classList.add("treegrid-drop-before");
@@ -4304,32 +4327,16 @@ export class TreeGrid implements TreeGridHandle
             return;
         }
 
-        const pos = this.getDropPosition(e, row);
+        const pos = this.dropPositionAt(row, e.clientY);
 
         // Check for internal drag
         const sourceId = e.dataTransfer?.getData(DND_MIME);
         if (sourceId)
         {
             const source = this.nodeMap.get(sourceId);
-            if (!source)
+            if (!source || !this.dropAllowed(source, target, pos))
             {
                 return;
-            }
-
-            // Prevent dropping on self or ancestor
-            if (sourceId === targetId || this.isAncestorOf(sourceId, targetId))
-            {
-                return;
-            }
-
-            // Validate via callback
-            if (this.options.onDragValidate)
-            {
-                const valid = this.options.onDragValidate([source], target, pos);
-                if (!valid)
-                {
-                    return;
-                }
             }
 
             this.commitMove([source], target, pos);
@@ -4343,6 +4350,16 @@ export class TreeGrid implements TreeGridHandle
         {
             this.options.onExternalDrop(e.dataTransfer, target, pos);
         }
+    }
+
+    /** Whether a row may drop there: not on itself or below itself, and as onDragValidate allows. */
+    private dropAllowed(source: TreeGridNode, target: TreeGridNode, position: DropPosition): boolean
+    {
+        if (source.id === target.id || this.isAncestorOf(source.id, target.id))
+        {
+            return false;
+        }
+        return this.allowsMove([source], target, position);
     }
 
     /**
@@ -4375,19 +4392,111 @@ export class TreeGrid implements TreeGridHandle
         {
             this.onContextMenu(e);
         });
-        if (this.options.longPressMenu)
+    }
+
+    // ── The long press: the menu, and the touch drag (TOUCH_EXPERIENCE.md section 6.4) ──
+
+    /**
+     * Attaches the long press to the body. With touchDrag, GestureRecognizer's lift drag lifts a row that may move,
+     * and a finger that then moves drags it; with longPressMenu too, a long press on a row that may not move, or a
+     * lift that lets go without moving, opens the menu. With longPressMenu alone, a long press opens the menu.
+     */
+    private attachRowGestures(): void
+    {
+        this.rowGestures?.destroy();
+        this.rowGestures = null;
+        const body = this.bodyEl;
+        const menu = !!this.options.enableContextMenu && !!this.options.longPressMenu;
+        const drag = !!this.options.touchDrag && !!this.options.enableDragDrop && !!this.options.onDrop;
+        if (!body || (!menu && !drag))
+        {
+            return;
+        }
+        const openMenu = menu ? (node: TreeGridNode, x: number, y: number) =>
+            this.openContextMenu(node.id, x, y, document.activeElement as HTMLElement | null, false) : undefined;
+        const nodeAt = (target: EventTarget | null): TreeGridNode | null =>
+        {
+            const id = this.rowNodeIdAt(target);
+            return (id && this.nodeMap.get(id)) || null;
+        };
+        if (!drag)
         {
             this.rowGestures = window.createGestureRecognizer!(body, {
-                accept: (e: PointerEvent) => e.pointerType === "touch" && this.rowNodeIdAt(e.target) !== null,
+                accept: (e: PointerEvent) => e.pointerType === "touch" && nodeAt(e.target) !== null,
                 onLongPress: (g) =>
                 {
-                    const nodeId = this.rowNodeIdAt(g.event.target);
-                    if (nodeId)
+                    const node = nodeAt(g.event.target);
+                    if (node)
                     {
-                        this.openContextMenu(nodeId, g.x, g.y, document.activeElement as HTMLElement | null, false);
+                        openMenu!(node, g.x, g.y);
                     }
                 },
             });
+            return;
+        }
+        this.rowGestures = window.createLiftDrag!<TreeGridNode>(body, {
+            itemAt: nodeAt,
+            canLift: (node) => this.canMoveNode(node),
+            labelOf: (sources) => sources[0].label,
+            setLifted: (sources, lifted) =>
+            {
+                for (const source of sources)
+                {
+                    this.rowEl(source.id)?.classList.toggle("treegrid-row-lifted", lifted);
+                }
+            },
+            mark: (x, y, sources) => this.markDropAt(x, y, sources[0]),
+            clearMark: () => this.clearTouchDropMark(),
+            drop: (sources) => this.dropOnMark(sources[0]),
+            onMenu: openMenu,
+            scrollElement: () => this.bodyEl,
+            draggableSelector: ".treegrid-row",
+        });
+    }
+
+    /** The row element of a node, when it is drawn. */
+    private rowEl(id: string): HTMLElement | null
+    {
+        return this.bodyEl?.querySelector<HTMLElement>(`.treegrid-row[data-node-id="${CSS.escape(id)}"]`) ?? null;
+    }
+
+    /** Marks the drop target under a point for a touch drag, by the same position and checks as a mouse drop. */
+    private markDropAt(x: number, y: number, source: TreeGridNode): void
+    {
+        this.clearTouchDropMark();
+        const row = document.elementFromPoint(x, y)?.closest<HTMLElement>(".treegrid-row");
+        const id = row && this.bodyEl?.contains(row) ? row.getAttribute("data-node-id") : null;
+        const node = id ? this.nodeMap.get(id) : undefined;
+        if (!row || !node)
+        {
+            return;
+        }
+        const position = this.dropPositionAt(row, y);
+        if (this.dropAllowed(source, node, position))
+        {
+            row.classList.add(`treegrid-drop-${position}`);
+            this.touchDropMark = { row, node, position };
+        }
+    }
+
+    /** Clears a touch drag's drop mark. */
+    private clearTouchDropMark(): void
+    {
+        if (this.touchDropMark)
+        {
+            this.clearDropIndicators(this.touchDropMark.row);
+            this.touchDropMark = null;
+        }
+    }
+
+    /** Drops a touch drag's row on the marked target, through the commit a mouse drop uses. */
+    private dropOnMark(source: TreeGridNode): void
+    {
+        const mark = this.touchDropMark;
+        if (mark)
+        {
+            this.commitMove([source], mark.node, mark.position);
+            logInfo(`Touch drop: ${source.id} -> ${mark.position} ${mark.node.id}`);
         }
     }
 
@@ -4623,7 +4732,11 @@ export class TreeGrid implements TreeGridHandle
         {
             return;
         }
-        if (this.options.longPressMenu && this.lastBodyPointerType === "touch")
+        // With touchDrag, the long press on a row that may move lifts it, and opens no menu on its own either.
+        const node = this.nodeMap.get(nodeId);
+        const pressOwnsTouch = this.options.longPressMenu
+            || (this.options.touchDrag && !!node && this.canMoveNode(node));
+        if (pressOwnsTouch && this.lastBodyPointerType === "touch")
         {
             return;
         }

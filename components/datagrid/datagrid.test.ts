@@ -990,3 +990,84 @@ describe("DataGrid column moves from the keyboard", () =>
         grid.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: THE LONG-PRESS COLUMN DRAG (#181)
+// ============================================================================
+
+describe("DataGrid touchDrag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4. jsdom has no layout, so each test says which element is under the finger.
+    const header = (id: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.datagrid-header-cell[data-col-id="${id}"]`)!;
+    const headerIds = (): string[] => getHeaderCells().map((c) => c.getAttribute("data-col-id") ?? "");
+    const touch = (el: Element, type: string, x: number, y: number): void =>
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch",
+            clientX: x, clientY: y, isPrimary: true, button: 0 }));
+    };
+
+    beforeEach(async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        // The recognizer captures the pointer on the header row, which jsdom cannot do.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => true);
+        vi.useFakeTimers();
+    });
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+        delete (Element.prototype as Partial<Element>).setPointerCapture;
+        delete (Element.prototype as Partial<Element>).releasePointerCapture;
+        delete (Element.prototype as Partial<Element>).hasPointerCapture;
+        delete (document as Partial<Document>).elementFromPoint;
+        document.querySelectorAll(".gesture-lift-ghost").forEach((n) => n.remove());
+    });
+
+    test("touchDrag without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createLiftDrag;
+        delete window.createLiftDrag;
+        try
+        {
+            expect(() => createDataGrid(defaultOpts({ touchDrag: true }), "test-grid")).toThrow(/touchDrag needs/);
+        }
+        finally
+        {
+            window.createLiftDrag = real;
+        }
+    });
+
+    test("a long press lifts a column, and a finger that moves drops it on another header", () =>
+    {
+        const onColumnReorder = vi.fn();
+        const grid = createDataGrid(defaultOpts({ touchDrag: true, onColumnReorder }), "test-grid");
+        const source = header("name");
+
+        touch(source, "pointerdown", 100, 20);
+        vi.advanceTimersByTime(600);
+        expect(source.classList.contains("datagrid-column-lifted")).toBe(true);
+
+        const target = header("amount");
+        document.elementFromPoint = vi.fn(() => target);
+        touch(source, "pointermove", 160, 20);
+        expect(target.classList.contains("datagrid-drop-indicator")).toBe(true);
+        touch(source, "pointerup", 160, 20);
+
+        expect(headerIds()).toEqual(["status", "amount", "name"]);
+        expect(onColumnReorder).toHaveBeenCalledWith("name", 2);
+        grid.destroy();
+    });
+
+    test("with enableColumnReorder: false, a long press lifts nothing", () =>
+    {
+        const grid = createDataGrid(defaultOpts({ touchDrag: true, enableColumnReorder: false }), "test-grid");
+
+        touch(header("name"), "pointerdown", 100, 20);
+        vi.advanceTimersByTime(600);
+        expect(container.querySelector(".datagrid-column-lifted")).toBeNull();
+        grid.destroy();
+    });
+});

@@ -130,6 +130,14 @@ export interface FileExplorerOptions
      * button, Shift+F10 and the Menu key still open the menu. Default: false.
      */
     longPressMenu?: boolean;
+    /**
+     * A touch long press lifts an item, with the rest of the selection when it is selected, and a finger that then
+     * moves drags it onto a folder, as a mouse drag does (TOUCH_EXPERIENCE.md section 6.4). It applies when onDrop
+     * is set, and a mouse keeps the HTML drag. With longPressMenu on too, one long press serves both: a finger that
+     * lets go without moving opens the menu. It needs gesturerecognizer.js, and the explorer throws at creation
+     * without it. Default: false.
+     */
+    touchDrag?: boolean;
     /** CSS height of the component. Default: "500px". */
     height?: string;
     /** Additional CSS class(es) on the root. */
@@ -304,17 +312,19 @@ function createElement(
 }
 
 /**
- * The long-press menu takes its long press from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). An
- * explorer that asks for it without the script fails here, at creation, and not at the first long press.
+ * The long-press menu and the touch drag take their long press from GestureRecognizer (TOUCH_EXPERIENCE.md
+ * section 9, item 3). An explorer that asks for one without the script fails here, at creation, and not at the
+ * first long press.
  *
+ * @param option - The option that needs it.
  * @throws When gesturerecognizer.js is not loaded.
  */
-function requireGestureRecognizer(): void
+function requireGestureRecognizer(option: string): void
 {
-    if (typeof window.createGestureRecognizer !== "function")
+    if (typeof window.createGestureRecognizer !== "function" || typeof window.createLiftDrag !== "function")
     {
-        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
-            + "components/gesturerecognizer/gesturerecognizer.js before fileexplorer.js, or leave longPressMenu off.");
+        throw new Error(`${LOG_PREFIX} ${option} needs GestureRecognizer. Load `
+            + `components/gesturerecognizer/gesturerecognizer.js before fileexplorer.js, or leave ${option} off.`);
     }
 }
 
@@ -511,8 +521,11 @@ export class FileExplorer implements FileExplorerHandle
     /** The pointer that pressed the listing last, so a touch contextmenu event can yield to the long press. */
     private lastPointerType = "";
     private boundContentPointerDown: ((e: PointerEvent) => void) | null = null;
-    /** The long press on an item, when longPressMenu is on. */
+    /** The long press on an item, when longPressMenu or touchDrag is on. */
     private itemGestures: { destroy(): void } | null = null;
+
+    /** The folder a touch drag marks as its drop target. */
+    private touchDropMark: { el: HTMLElement; node: FileNode } | null = null;
     /** The open Move to dialog, or null. */
     private moveDialogEl: HTMLElement | null = null;
 
@@ -520,7 +533,11 @@ export class FileExplorer implements FileExplorerHandle
     {
         if (options.longPressMenu)
         {
-            requireGestureRecognizer();
+            requireGestureRecognizer("longPressMenu");
+        }
+        if (options.touchDrag)
+        {
+            requireGestureRecognizer("touchDrag");
         }
 
         if (options.undoMove && typeof window.showToast !== "function")
@@ -928,6 +945,11 @@ export class FileExplorer implements FileExplorerHandle
     private buildDOM(): void
     {
         this.root = createElement("div", ["fileexplorer"]);
+        if (this.opts.touchDrag)
+        {
+            // A long press lifts an item, so the browser's own callout and text selection must not answer it.
+            this.root.classList.add("fileexplorer-touch-drag");
+        }
         setAttr(this.root, "role", "region");
         setAttr(this.root, "aria-label", "File Explorer");
         if (this.opts.height)
@@ -2732,20 +2754,117 @@ export class FileExplorer implements FileExplorerHandle
         const listing = this.listingEl;
         this.boundContentPointerDown = (e) => { this.lastPointerType = e.pointerType; };
         listing.addEventListener("pointerdown", this.boundContentPointerDown);
-        if (this.opts.longPressMenu)
+        this.attachItemGestures(listing);
+    }
+
+    // ── The long press: the menu, and the touch drag (TOUCH_EXPERIENCE.md section 6.4) ──
+
+    /**
+     * Attaches the long press to the listing. With touchDrag, GestureRecognizer's lift drag lifts an item, and a
+     * finger that then moves drags it onto a folder; with longPressMenu too, a lift that lets go without moving opens
+     * the menu. With longPressMenu alone, a long press opens the menu.
+     */
+    private attachItemGestures(listing: HTMLElement): void
+    {
+        this.itemGestures?.destroy();
+        this.itemGestures = null;
+        const menu = !!this.opts.longPressMenu;
+        const drag = !!this.opts.touchDrag && !!this.opts.onDrop;
+        const openMenu = menu ? (node: FileNode, x: number, y: number) =>
+            this.openItemMenu(this.itemElementFor(node.id), x, y, document.activeElement as HTMLElement | null, false)
+            : undefined;
+        const nodeAt = (target: EventTarget | null): FileNode | null =>
+        {
+            const id = target instanceof HTMLElement ? this.findItemElement(target)?.getAttribute("data-id") : null;
+            return (id && this.nodeMap.get(id)) || null;
+        };
+        if (!drag && menu)
         {
             this.itemGestures = window.createGestureRecognizer!(listing, {
-                accept: (e: PointerEvent) =>
-                    e.pointerType === "touch" && this.findItemElement(e.target as HTMLElement) !== null,
+                accept: (e: PointerEvent) => e.pointerType === "touch" && nodeAt(e.target) !== null,
                 onLongPress: (g) =>
                 {
-                    const item = this.findItemElement(g.event.target as HTMLElement);
-                    if (item)
+                    const node = nodeAt(g.event.target);
+                    if (node)
                     {
-                        this.openItemMenu(item, g.x, g.y, document.activeElement as HTMLElement | null, false);
+                        openMenu!(node, g.x, g.y);
                     }
                 },
             });
+            return;
+        }
+        if (!drag)
+        {
+            return;
+        }
+        this.itemGestures = window.createLiftDrag!<FileNode>(listing, {
+            itemAt: nodeAt,
+            canLift: () => true,
+            // As a mouse drag does: an item outside the selection becomes the selection, and the selection moves.
+            sourcesOf: (node) =>
+            {
+                if (!this.selection.has(node.id))
+                {
+                    this.selection.clear();
+                    this.selection.add(node.id);
+                    this.updateSelectionVisuals();
+                }
+                return this.getSelectedFiles();
+            },
+            labelOf: (sources) => (sources.length === 1 ? sources[0].name : `${sources.length} items`),
+            setLifted: (sources, lifted) =>
+            {
+                for (const source of sources)
+                {
+                    this.itemElementFor(source.id)?.classList.toggle("fileexplorer-lifted", lifted);
+                }
+            },
+            start: (sources) => this.opts.onDragStart?.(sources),
+            mark: (x, y, sources) => this.markDropAt(x, y, sources),
+            clearMark: () => this.clearTouchDropMark(),
+            drop: (sources) => this.dropOnMark(sources),
+            onMenu: openMenu,
+            scrollElement: () => this.listingEl,
+            draggableSelector: ".fileexplorer-grid-item, .fileexplorer-list-row, .fileexplorer-detail-row",
+        });
+    }
+
+    /** The listing's element for an item, when it is drawn. */
+    private itemElementFor(id: string): HTMLElement | null
+    {
+        return this.listingEl?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`) ?? null;
+    }
+
+    /** Marks the folder under a point for a touch drag, by the mouse drop's rule: a folder not among the items. */
+    private markDropAt(x: number, y: number, sources: FileNode[]): void
+    {
+        this.clearTouchDropMark();
+        const hit = document.elementFromPoint(x, y);
+        const el = hit instanceof HTMLElement && this.listingEl?.contains(hit) ? this.findItemElement(hit) : null;
+        const id = el?.getAttribute("data-id");
+        const node = id ? this.nodeMap.get(id) : undefined;
+        if (el && node?.type === "folder" && !sources.some((s) => s.id === node.id))
+        {
+            el.classList.add("fileexplorer-drop-target");
+            this.touchDropMark = { el, node };
+        }
+    }
+
+    /** Clears a touch drag's drop mark. */
+    private clearTouchDropMark(): void
+    {
+        this.touchDropMark?.el.classList.remove("fileexplorer-drop-target");
+        this.touchDropMark = null;
+    }
+
+    /** Drops a touch drag's items on the marked folder, through the commit a mouse drop uses. */
+    private dropOnMark(sources: FileNode[]): void
+    {
+        const mark = this.touchDropMark;
+        if (mark)
+        {
+            this.commitMove(mark.node, sources.map((s) => s.id));
+            logInfo("Touch drop:", sources.length, "item(s) into", mark.node.name);
         }
     }
 
@@ -2988,8 +3107,9 @@ export class FileExplorer implements FileExplorerHandle
     private onContentContext(e: MouseEvent): void
     {
         e.preventDefault();
-        if ((this.contextMenuFromKey && this.contextMenu)
-            || (this.opts.longPressMenu && this.lastPointerType === "touch"))
+        // With touchDrag, the long press lifts an item, and opens no menu on its own either.
+        const pressOwnsTouch = this.opts.longPressMenu || (this.opts.touchDrag && !!this.opts.onDrop);
+        if ((this.contextMenuFromKey && this.contextMenu) || (pressOwnsTouch && this.lastPointerType === "touch"))
         {
             return;
         }

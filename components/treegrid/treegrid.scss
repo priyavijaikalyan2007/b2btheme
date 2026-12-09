@@ -380,6 +380,19 @@ select.treegrid-editor {
     opacity: 0.4;
 }
 
+// A row a long press lifted for a touch drag: shown at the long press, before the finger moves
+// (TOUCH_EXPERIENCE.md section 6.4).
+.treegrid-row-lifted {
+    background-color: rgba(var(--theme-primary-rgb), 0.12);
+    box-shadow: var(--theme-shadow-md);
+}
+
+// With touchDrag, a long press is the grid's, not the browser's callout or text selection.
+.treegrid-touch-drag .treegrid-row {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
 // ============================================================================
 // 16. CONTEXT MENU
 // ============================================================================

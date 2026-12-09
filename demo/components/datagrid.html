@@ -82,6 +82,8 @@
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../dist/components/themetoggle/themetoggle.js"></script>
     <script src="../shared/demo-shell.js"></script>
+    <!-- The long press for the full grid's touchDrag. -->
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
     <script src="../../dist/components/datagrid/datagrid.js"></script>
 
     <script>
@@ -140,6 +142,11 @@
             showFooter: true,
             showRowNumbers: true,
             height: "400px",
+            // On a touch screen, a long press on a header lifts its column, and a finger that moves drags it.
+            touchDrag: true,
+            onColumnReorder: function(columnId, index) {
+                document.getElementById("dg-demo-output").textContent = "Moved column " + columnId + " to " + index;
+            },
             onRowClick: function(row) {
                 document.getElementById("dg-demo-output").textContent = "Clicked: " + row.data.name;
             },

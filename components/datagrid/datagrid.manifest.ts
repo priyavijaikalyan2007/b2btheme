@@ -78,6 +78,8 @@ export const DATAGRID_MANIFEST: CapabilityManifest =
     // How this component appears to agent protocols (ADR-219, ADR-222, readiness step 2 B6).
     protocol: {
         hostOnly: {
+            touchDrag: "It needs gesturerecognizer.js on the page, which only the host can load, "
+                + "and the grid throws when it is created without it.",
             "columns[].renderer": "A render function; the default cell rendering applies over A2UI.",
             "columns[].comparator": "A sort function; the default comparison applies over A2UI.",
             "columns[].aggregate": "An aggregate function; over A2UI the footer shows no aggregate for the column.",

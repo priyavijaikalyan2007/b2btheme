@@ -750,6 +750,19 @@
     opacity: 0.5;
 }
 
+// An item a long press lifted for a touch drag: shown at the long press, before the finger moves
+// (TOUCH_EXPERIENCE.md section 6.4).
+.fileexplorer-lifted {
+    background-color: rgba(var(--theme-primary-rgb), 0.12);
+    box-shadow: var(--theme-shadow-md);
+}
+
+// With touchDrag, a long press is the explorer's, not the browser's callout or text selection.
+.fileexplorer-touch-drag :is(.fileexplorer-grid-item, .fileexplorer-list-row, .fileexplorer-detail-row) {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
 // ============================================================================
 // SKELETON LOADING
 // ============================================================================

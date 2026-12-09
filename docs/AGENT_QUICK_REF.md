@@ -936,8 +936,8 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 
 - CSS: `components/gesturerecognizer/gesturerecognizer.css`
 - JS: `components/gesturerecognizer/gesturerecognizer.js`
-- Globals: `createGestureRecognizer()`
-- Exports: `const GESTURE_THRESHOLDS`, `interface PointerGesture`, `interface DragGesture`, `interface TwoFingerGesture`, `interface GestureRecognizerOptions`, `interface GestureRecognizerHandle`, `function createGestureRecognizer`
+- Globals: `createGestureRecognizer()`, `createLiftDrag()`
+- Exports: `const GESTURE_THRESHOLDS`, `interface PointerGesture`, `interface DragGesture`, `interface TwoFingerGesture`, `interface GestureRecognizerOptions`, `interface GestureRecognizerHandle`, `function createGestureRecognizer`, `interface LiftDragOptions`, `interface LiftDragHandle`, `function createLiftDrag`
 
 ### gradientpicker
 

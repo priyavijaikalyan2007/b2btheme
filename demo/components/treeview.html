@@ -152,6 +152,8 @@
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../dist/components/themetoggle/themetoggle.js"></script>
     <script src="../shared/demo-shell.js"></script>
+    <!-- The long press for the drag demo's touchDrag and longPressMenu. -->
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
     <script src="../../dist/components/treeview/treeview.js"></script>
 
     <script>
@@ -318,6 +320,10 @@
         enableDragDrop: true,
         // A task that may move has a More button whose menu offers Move to, and Ctrl+Shift+Up and Down move it.
         enableContextMenu: true,
+        // On a touch screen, a long press lifts a task, and a finger that moves drags it. A lift that lets go
+        // without moving opens the menu.
+        touchDrag: true,
+        longPressMenu: true,
         roots: [
             { id: "inbox", label: "Inbox", kind: "folder", expanded: true, children: [
                 { id: "task1", label: "Review PR #42", kind: "task", icon: "bi-check2-square" },

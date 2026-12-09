@@ -4489,6 +4489,7 @@ High-performance flat data table with sorting, filtering, pagination, column res
 | `striped` | `boolean` | `true` | Alternating row backgrounds |
 | `dense` | `boolean` | `false` | Compact row height (24px vs 32px) |
 | `enableColumnReorder` | `boolean` | `true` | Allow column reorder by a header drag and by `Ctrl+Shift+Left` and `Right`. Only `false` turns it off. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts a column by its header, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `externalSort` | `boolean` | `false` | Disable built-in sorting (emit events only) |
 | `externalFilter` | `boolean` | `false` | Disable built-in filtering (emit events only) |
 | `height` | `string` | `"400px"` | Scroll container height |
@@ -4598,6 +4599,7 @@ High-performance flat data table with sorting, filtering, pagination, column res
 ## Pointer and touch
 
 - **Moving a column without a drag.** `Ctrl+Shift+Left` and `Right` move the focused cell's column one place, as a header drag does, so `onColumnReorder` hears it. Focus stays on the moved column (`TOUCH_EXPERIENCE.md` section 6.4 and section 8).
+- **Touch drag.** `touchDrag: true` lifts a column by its header at a touch long press, and a finger that then moves drags it onto another header, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The grid scrolls sideways when the finger is within 48 px of its left or right edge. A resize edge, the row numbers and the checkbox column do not lift, and `enableColumnReorder: false` turns it off. The drop uses the mouse drop's position and checks, and calls `onColumnReorder`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the grid throws at creation.
 - **Resizing.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
 
 ## Keyboard
@@ -7570,6 +7572,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `multiSelect` | `boolean` | -- | Sugar for `selectable: "multi"` |
 | `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic) |
 | `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts an item, with the rest of the selection when it is selected,, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `height` | `string` | `"500px"` | Explorer height |
 | `showStatusLine` | `boolean` | `true` | Show status line |
 | `sortField` | `string` | `"name"` | Initial sort field |
@@ -7657,6 +7660,7 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 - **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` or `onDrop` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
 - **In the menu.** The first item takes focus. The arrow keys, `Home` and `End` move, and `Escape` closes the menu and gives focus back. A press outside closes it for a mouse, a pen and a finger alike.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `fileexplorer.js`, or the explorer throws at creation.
+- **Touch drag.** `touchDrag: true` lifts an item, with the rest of the selection when it is selected, at a touch long press, and a finger that then moves drags it onto a folder, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The listing scrolls when the finger is within 48 px of its top or bottom. `onDragStart` hears the drag when the finger first moves. The drop uses the mouse drop's position and checks, and calls `onDrop`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the explorer throws at creation.
 - **Targets.** Under a coarse pointer rows, tree items, breadcrumbs and menu items are 44 px high, and the buttons and the More button 44 px (section 7). Hover colors show only on a device with hover.
 - **Scrolling.** The tree and the listing keep their scroll at the end.
 - **Moving without a drag.** With `onDrop`, the menu ends with **Move to**, which lists the folders the selection may go into: not one of the items, not inside one, not where they are, and not read-only. It calls `onDrop(target, ids)` as a drop does (section 6.4 and section 8).
@@ -9132,6 +9136,40 @@ A cancel keeps the last position. The `pointercancel` event's own position is no
 | `thresholds` | `GESTURE_THRESHOLDS`, frozen |
 | `cancel()` | Cancels the gesture in progress, with `onDragCancel` then `onRelease`, or with `onTwoFingerCancel` |
 | `destroy()` | Removes the listeners and the timer. Safe to call more than once. |
+
+### `createLiftDrag(root, options)`
+
+The long-press drag of `TOUCH_EXPERIENCE.md` section 6.4, for a finger, built on the recognizer. A long press lifts an item, and a finger that then moves drags it. TreeView's `touchDrag` uses it, and the other grids follow. A mouse and a pen are left to the component, which keeps its own drag for them.
+
+It does the parts that are the same everywhere:
+
+- The lifted state shows at the long press, before the finger moves.
+- A label with `labelOf(sources)` follows above the finger, so the finger does not hide it.
+- While items are lifted, the page holds still, so the finger drags the items and not the page.
+- Within 48 pixels of the scroll element's edge, the element scrolls, faster nearer the edge, and `mark` runs again after each step.
+- The lifting touch ends with no click from the browser, which would otherwise close a menu the lift opened or act on the drop target.
+- A `pointercancel` puts everything back, with no drop.
+- Elements matching `draggableSelector` stay draggable for a mouse and not for a finger. Mobile browsers start their own drag on a long press of a draggable element, which would cancel this one.
+
+The component supplies what is its own:
+
+| Option | Description |
+| :--- | :--- |
+| `itemAt(target)` | The item a touch at this target would lift, or `null` |
+| `canLift(item)` | Whether a long press lifts it. When it does not, the long press opens the menu, if `onMenu` is set. |
+| `sourcesOf(item)` | The items that move with it, such as its selection. Default: the item alone. |
+| `labelOf(sources)` | The label's text |
+| `setLifted(sources, lifted)` | Shows or clears the lifted state |
+| `start(sources)` | Optional. The drag starts: the finger moved after the lift. A lift that lets go never starts one. |
+| `mark(x, y, sources)` | Marks the drop target under a point, or none |
+| `clearMark()` | Clears the mark |
+| `drop(sources)` | Drops on the target `mark` just marked at the lift point. The mark is cleared after it returns. |
+| `onMenu(item, x, y)` | Optional. A long press on an item that cannot lift, or a lift that lets go without moving, opens the menu. |
+| `scrollElement()` | Optional. The element that scrolls near its edge. |
+| `axis` | `"y"` for a list, `"x"` for a header row. Default: `"y"`. |
+| `draggableSelector` | Optional. The HTML drag sources inside `root`. |
+
+It returns `{ lifted, cancel(), destroy() }`. `destroy()` puts back a lift in progress first. A re-render that replaces `root` needs a new drag.
 
 ### `GESTURE_THRESHOLDS`
 
@@ -22361,6 +22399,7 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
 | `contextMenuItems` | `TreeGridContextMenuItem[]` | `[]` | Context menu item definitions |
 | `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts a row, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in tree column (pixels) |
 | `rowStriping` | `boolean` | `false` | Alternate row background colors |
 | `stickyHeader` | `boolean` | `true` | Fix header row during vertical scroll |
@@ -22440,6 +22479,7 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 
 - **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A row has a More button when the host has menu items or the row may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treegrid.js`, or the grid throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Touch drag.** `touchDrag: true` lifts a row at a touch long press, and a finger that then moves drags it onto another row, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The body scrolls when the finger is within 48 px of its top or bottom. The drop uses the mouse drop's position and checks, and calls `onDrop` and the `drop` channel after `onDragValidate`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the grid throws at creation.
 - **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
 - **Moving without a drag.** With `enableDragDrop` and `onDrop`, a row that may move has **Move to** in its menu, which lists the parent rows the host accepts. `Ctrl+Shift+Up` and `Down` move the focused row before or after its sibling. Both call `onDrop` and the `drop` channel as a drop does, after `onDragValidate` (section 6.4 and section 8).
 - **Undo.** With `undoMove`, each move shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the grid throws at creation.
@@ -22868,6 +22908,7 @@ A highly configurable, generic tree view component for representing multi-tree s
 | `enableInlineRename` | `boolean` | `false` | Enable F2 inline rename |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
 | `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts a node, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in pixels |
 | `height` | `string` | `"100%"` | Component height CSS value |
 | `width` | `string` | `"100%"` | Component width CSS value |
@@ -22964,6 +23005,7 @@ When loaded via `<script>` tag:
 
 - **Opening the context menu.** A secondary click, a node's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A node has a More button when its kind has menu items, or when it may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection. `Escape` gives focus back to the node.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treeview.js`, or the tree throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Touch drag.** `touchDrag: true` lifts a node at a touch long press, and a finger that then moves drags it onto another node, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The list scrolls when the finger is within 48 px of its top or bottom. The drop uses the mouse drop's position and checks, and calls `onDrop` after `onDragValidate`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the tree throws at creation.
 - **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the star, the toolbar buttons and the menu items are 44 px (section 7). Hover colors show only on a device with hover.
 - **Scrolling.** The list is a scrollable collection (`touch-action: pan-x pan-y`) and keeps its scroll at the end.
 - **Moving without a drag.** With `enableDragDrop` and `onDrop`, a node that may move has **Move to** in its menu. It lists the parents that accept a drop, other than the node, the nodes below it and its current parent. `Ctrl+Shift+Up` and `Down` move the focused node before or after its sibling, in the order the tree shows. Both call `onDrop` as a drop does, after `onDragValidate` (section 6.4 and section 8).

@@ -251,6 +251,14 @@ export interface TreeViewOptions
      */
     longPressMenu?: boolean;
 
+    /**
+     * A touch long press lifts a node, and a finger that then moves drags it, as a mouse drag does
+     * (TOUCH_EXPERIENCE.md section 6.4). It applies where enableDragDrop and onDrop are on, and a mouse keeps the
+     * HTML drag. With longPressMenu on too, one long press serves both: a finger that lets go without moving opens
+     * the menu. It needs gesturerecognizer.js, and the tree throws at creation without it. Default: false.
+     */
+    touchDrag?: boolean;
+
     /** Per-level indent in pixels. Default: 20. */
     indentPx?: number;
 
@@ -538,19 +546,22 @@ function createElement(
  * Sets an attribute on an HTML element.
  */
 /**
- * The long-press menu takes its long press from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). A tree
- * that asks for it without the script fails here, at creation, and not at the first long press.
+ * The long-press menu and the touch drag take their long press from GestureRecognizer (TOUCH_EXPERIENCE.md
+ * section 9, item 3). A tree that asks for one without the script fails here, at creation, and not at the first
+ * long press.
  *
+ * @param option - The option that needs it.
  * @throws When gesturerecognizer.js is not loaded.
  */
-function requireGestureRecognizer(): void
+function requireGestureRecognizer(option: string): void
 {
-    if (typeof window.createGestureRecognizer !== "function")
+    if (typeof window.createGestureRecognizer !== "function" || typeof window.createLiftDrag !== "function")
     {
-        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
-            + "components/gesturerecognizer/gesturerecognizer.js before treeview.js, or leave longPressMenu off.");
+        throw new Error(`${LOG_PREFIX} ${option} needs GestureRecognizer. Load `
+            + `components/gesturerecognizer/gesturerecognizer.js before treeview.js, or leave ${option} off.`);
     }
 }
+
 
 function setAttr(el: HTMLElement, name: string, value: string): void
 {
@@ -920,7 +931,7 @@ export class TreeView implements TreeViewHandle
     /** The pointer that pressed the tree last, so a touch contextmenu event can yield to the long press. */
     private lastPointerType = "";
 
-    /** The long press on a node, when longPressMenu is on. */
+    /** The long press on a node, when longPressMenu or touchDrag is on. */
     private nodeGestures: { destroy(): void } | null = null;
 
     /** The open Move to dialog, or null. */
@@ -933,7 +944,11 @@ export class TreeView implements TreeViewHandle
 
         if (options.longPressMenu)
         {
-            requireGestureRecognizer();
+            requireGestureRecognizer("longPressMenu");
+        }
+        if (options.touchDrag)
+        {
+            requireGestureRecognizer("touchDrag");
         }
 
         if (options.undoMove && typeof window.showToast !== "function")
@@ -1220,6 +1235,7 @@ export class TreeView implements TreeViewHandle
         );
 
         this.attachMenuListeners();
+        this.attachNodeGestures();
 
         logInfo("Rendered", this.instanceId);
     }
@@ -1425,6 +1441,7 @@ export class TreeView implements TreeViewHandle
 
         // Re-attach context menu listener
         this.attachMenuListeners();
+        this.attachNodeGestures();
 
         // Restore scroll
         if (this.listContainerEl)
@@ -1460,6 +1477,11 @@ export class TreeView implements TreeViewHandle
     private buildRoot(): HTMLElement
     {
         const root = createElement("div", ["treeview"]);
+        if (this.options.touchDrag)
+        {
+            // A long press lifts a row, so the browser's own callout and text selection must not answer it.
+            root.classList.add("treeview-touch-drag");
+        }
         setAttr(root, "data-treeview-id", this.instanceId);
 
         if (this.options.cssClass)
@@ -2752,10 +2774,7 @@ export class TreeView implements TreeViewHandle
         return coarse ? COARSE_ROW_HEIGHT : DEFAULT_ROW_HEIGHT;
     }
 
-    /**
-     * Attaches the context menu's listeners to the root, which a re-render replaces: the secondary click, and the long
-     * press when longPressMenu is on.
-     */
+    /** Attaches the context menu's listeners to the root, which a re-render replaces: the secondary click. */
     private attachMenuListeners(): void
     {
         if (!this.options.enableContextMenu || !this.rootEl)
@@ -2768,9 +2787,30 @@ export class TreeView implements TreeViewHandle
         {
             this.lastPointerType = e.pointerType;
         });
+    }
+
+    // ── The long press: the menu, and the touch drag (TOUCH_EXPERIENCE.md section 6.4) ──
+
+    /**
+     * Attaches the long press to the root, which a re-render replaces. With touchDrag, GestureRecognizer's lift drag
+     * lifts a node that may move, and a finger that then moves drags it; with longPressMenu too, a long press on a
+     * node that may not move, or a lift that lets go without moving, opens the menu. With longPressMenu alone, a long
+     * press opens the menu.
+     */
+    private attachNodeGestures(): void
+    {
         this.nodeGestures?.destroy();
         this.nodeGestures = null;
-        if (this.options.longPressMenu)
+        const root = this.rootEl;
+        const menu = !!this.options.enableContextMenu && !!this.options.longPressMenu;
+        const drag = !!this.options.touchDrag && !!this.options.enableDragDrop && !!this.options.onDrop;
+        if (!root || (!menu && !drag))
+        {
+            return;
+        }
+        const openMenu = menu
+            ? (node: TreeNode, x: number, y: number) => this.openNodeMenu(node, x, y, false) : undefined;
+        if (!drag)
         {
             this.nodeGestures = window.createGestureRecognizer!(root, {
                 accept: (e: PointerEvent) => e.pointerType === "touch" && this.menuNodeAt(e.target) !== null,
@@ -2779,10 +2819,65 @@ export class TreeView implements TreeViewHandle
                     const node = this.menuNodeAt(g.event.target);
                     if (node)
                     {
-                        this.openNodeMenu(node, g.x, g.y, false);
+                        openMenu!(node, g.x, g.y);
                     }
                 },
             });
+            return;
+        }
+        this.nodeGestures = window.createLiftDrag!<TreeNode>(root, {
+            itemAt: (target) => this.menuNodeAt(target),
+            canLift: (node) => this.canMoveNode(node),
+            sourcesOf: (node) => this.selectedIds.has(node.id) && this.selectedIds.size > 1
+                ? Array.from(this.selectedIds).map((id) => this.nodeMap.get(id)).filter((n): n is TreeNode => !!n)
+                : [node],
+            labelOf: (sources) => (sources.length === 1 ? sources[0].label : `${sources.length} items`),
+            setLifted: (sources, lifted) =>
+            {
+                for (const source of sources)
+                {
+                    this.nodeRowMap.get(source.id)?.classList.toggle("treeview-node-lifted", lifted);
+                }
+            },
+            mark: (x, y, sources) => this.markDropAt(x, y, sources),
+            clearMark: () => this.clearDropIndicators(),
+            drop: (sources) => this.dropOnMark(sources),
+            onMenu: openMenu,
+            scrollElement: () => this.listContainerEl,
+            draggableSelector: ".treeview-node-row",
+        });
+    }
+
+    /** Marks the drop target under a point for a touch drag, by the same position and checks as a mouse drop. */
+    private markDropAt(x: number, y: number, sources: TreeNode[]): void
+    {
+        this.clearDropIndicators();
+        const row = document.elementFromPoint(x, y)?.closest<HTMLElement>(".treeview-node-row");
+        const id = row && this.rootEl?.contains(row) ? row.getAttribute("data-node-id") : null;
+        const node = id ? this.nodeMap.get(id) : undefined;
+        if (!row || !node)
+        {
+            return;
+        }
+        const position = this.dropPositionAt(row, node, y);
+        if (this.dropAllowed(sources, node, position))
+        {
+            this.currentDropTarget = row;
+            this.currentDropPosition = position;
+            row.classList.add(`treeview-drop-${position}`);
+        }
+    }
+
+    /** Drops a touch drag's nodes on the marked target, through the commit a mouse drop uses. */
+    private dropOnMark(sources: TreeNode[]): void
+    {
+        const id = this.currentDropTarget?.getAttribute("data-node-id");
+        const target = id ? this.nodeMap.get(id) : undefined;
+        const position = this.currentDropPosition;
+        if (target && position)
+        {
+            this.commitMove(sources, target, position);
+            logInfo("Touch drop:", sources.length, "node(s) onto", target.label, position);
         }
     }
 
@@ -4303,8 +4398,10 @@ export class TreeView implements TreeViewHandle
         // A key opened the menu, and the browser sent its contextmenu event after the key. With longPressMenu on, a
         // touch opens the menu by the long press, and the contextmenu event some browsers also send for it is
         // ignored, so one menu opens (TOUCH_EXPERIENCE.md section 9, item 8).
+        // With touchDrag, the long press on a node that may move lifts it, and opens no menu on its own either.
         const open = this.contextMenuEl && this.contextMenuEl.style.display !== "none";
-        if ((this.contextMenuFromKey && open) || (this.options.longPressMenu && this.lastPointerType === "touch"))
+        const pressOwnsTouch = this.options.longPressMenu || (this.options.touchDrag && this.canMoveNode(node));
+        if ((this.contextMenuFromKey && open) || (pressOwnsTouch && this.lastPointerType === "touch"))
         {
             return;
         }
@@ -4732,94 +4829,12 @@ export class TreeView implements TreeViewHandle
             return;
         }
 
-        // Check if this node accepts drops
-        const desc = this.typeMap.get(node.kind);
-        const isParentNode = this.isNodeParent(node);
+        const position = this.dropPositionAt(row, node, e.clientY);
 
-        // Determine drop position from mouse Y in row thirds
-        const rect = row.getBoundingClientRect();
-        const relY = e.clientY - rect.top;
-        const third = rect.height / 3;
-
-        let position: DropPosition;
-        if (relY < third)
-        {
-            position = "before";
-        }
-        else if (relY > third * 2 || !isParentNode)
-        {
-            position = isParentNode ? "after" : "before";
-        }
-        else
-        {
-            position = "inside";
-        }
-
-        // For parent nodes that accept drops, default to "inside"
-        if (isParentNode && (desc?.droppable !== false))
-        {
-            // Keep calculated position
-        }
-        else if (!isParentNode)
-        {
-            // Leaf nodes: only before/after
-            position = relY < rect.height / 2 ? "before" : "after";
-        }
-
-        // Validate drop
+        // An external drop (files, URLs) is the host's to judge in onExternalDrop.
         const hasTreeData = e.dataTransfer.types.includes(DND_MIME);
-        let isValid = true;
-
-        if (hasTreeData && this.options.onDragValidate)
-        {
-            const sourceNodes: TreeNode[] = [];
-            for (const id of this.dragSourceIds)
-            {
-                const srcNode = this.nodeMap.get(id);
-                if (srcNode)
-                {
-                    sourceNodes.push(srcNode);
-                }
-            }
-
-            // Don't allow dropping onto self or descendants
-            for (const src of sourceNodes)
-            {
-                if (src.id === node.id ||
-                    this.isAncestorOf(src.id, node.id))
-                {
-                    isValid = false;
-                    break;
-                }
-            }
-
-            if (isValid)
-            {
-                isValid = this.options.onDragValidate(
-                    sourceNodes, node, position
-                );
-            }
-        }
-        else if (hasTreeData)
-        {
-            // Default validation: don't drop on self or descendants
-            for (const id of this.dragSourceIds)
-            {
-                if (id === node.id)
-                {
-                    isValid = false;
-                    break;
-                }
-
-                const srcNode = this.nodeMap.get(id);
-                if (srcNode &&
-                    this.isAncestorOf(srcNode.id, node.id))
-                {
-                    isValid = false;
-                    break;
-                }
-            }
-        }
+        const sources = this.dragSourceIds.map((id) => this.nodeMap.get(id)).filter((n): n is TreeNode => !!n);
+        const isValid = !hasTreeData || this.dropAllowed(sources, node, position);
 
         if (isValid)
         {
@@ -4833,6 +4848,33 @@ export class TreeView implements TreeViewHandle
 
             row.classList.add(`treeview-drop-${position}`);
         }
+    }
+
+    /**
+     * Where a drop on a row lands, from the pointer's height on it: the top third is before, the middle inside a
+     * parent, and the bottom third after. A leaf takes before or after, by halves. The mouse and the touch drag share
+     * it.
+     */
+    private dropPositionAt(row: HTMLElement, node: TreeNode, clientY: number): DropPosition
+    {
+        const rect = row.getBoundingClientRect();
+        const relY = clientY - rect.top;
+        if (!this.isNodeParent(node))
+        {
+            return relY < rect.height / 2 ? "before" : "after";
+        }
+        const third = rect.height / 3;
+        return relY < third ? "before" : relY > third * 2 ? "after" : "inside";
+    }
+
+    /** Whether these nodes may drop there: not on themselves or below themselves, and as onDragValidate allows. */
+    private dropAllowed(sources: TreeNode[], node: TreeNode, position: DropPosition): boolean
+    {
+        if (sources.some((src) => src.id === node.id || this.isAncestorOf(src.id, node.id)))
+        {
+            return false;
+        }
+        return this.allowsMove(sources, node, position);
     }
 
     /**

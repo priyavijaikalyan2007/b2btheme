@@ -221,6 +221,19 @@ $tv-z-context-menu: 1050;
     opacity: 0.4;
 }
 
+// A row a long press lifted for a touch drag: shown at the long press, before the finger moves
+// (TOUCH_EXPERIENCE.md section 6.4).
+.treeview-node-lifted {
+    background-color: rgba(var(--theme-primary-rgb), 0.12);
+    box-shadow: var(--theme-shadow-md);
+}
+
+// With touchDrag, a long press is the tree's, not the browser's callout or text selection.
+.treeview-touch-drag .treeview-node-row {
+    -webkit-touch-callout: none;
+    user-select: none;
+}
+
 // ============================================================================
 // 8. TOGGLE .treeview-node-toggle
 // ============================================================================

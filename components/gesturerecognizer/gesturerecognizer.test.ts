@@ -13,6 +13,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
     createGestureRecognizer,
+    createLiftDrag,
     GESTURE_THRESHOLDS,
     GestureRecognizerHandle,
     GestureRecognizerOptions,
@@ -740,5 +741,166 @@ describe("press and release", () =>
         handle.cancel();
 
         expect(calls).toEqual(["onPress", "onRelease"]);
+    });
+});
+
+// ============================================================================
+// THE LONG-PRESS DRAG
+// ============================================================================
+
+describe("createLiftDrag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4. Its own root, apart from the recognizer the file's setup makes.
+    let root: HTMLDivElement;
+    let item: HTMLDivElement;
+    let log: string[];
+    const touch = (type: string, x: number, y: number, pointerType = "touch"): void =>
+    {
+        item.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 9, pointerType,
+            isPrimary: true, button: type === "pointermove" ? -1 : 0, clientX: x, clientY: y }));
+    };
+    const drag = (extra: Partial<Parameters<typeof createLiftDrag<string>>[1]> = {}) => createLiftDrag<string>(root, {
+        itemAt: (t) => ((t as Element | null)?.closest?.(".item") ? "a" : null),
+        canLift: () => true,
+        labelOf: (sources) => sources.join(", "),
+        setLifted: (sources, lifted) => log.push(`${lifted ? "lift" : "unlift"}:${sources.join(",")}`),
+        mark: (x, y) => log.push(`mark:${x},${y}`),
+        clearMark: () => log.push("clear"),
+        drop: (sources) => log.push(`drop:${sources.join(",")}`),
+        ...extra,
+    });
+
+    beforeEach(() =>
+    {
+        root = document.createElement("div");
+        item = document.createElement("div");
+        item.className = "item";
+        item.setAttribute("draggable", "true");
+        root.appendChild(item);
+        document.body.appendChild(root);
+        root.setPointerCapture = vi.fn();
+        log = [];
+    });
+    afterEach(() => { root.remove(); });
+
+    test("a long press lifts, a move marks under the finger with a label above it, and the lift drops", () =>
+    {
+        const d = drag();
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        expect(log).toEqual(["lift:a"]);
+        expect(d.lifted).toBe(true);
+
+        touch("pointermove", 100, 140);
+        expect(log).toContain("mark:100,140");
+        expect(document.querySelector(".gesture-lift-ghost")?.textContent).toBe("a");
+
+        touch("pointerup", 100, 150);
+        expect(log.slice(-4)).toEqual(["mark:100,150", "drop:a", "unlift:a", "clear"]);
+        expect(document.querySelector(".gesture-lift-ghost")).toBeNull();
+        expect(d.lifted).toBe(false);
+        d.destroy();
+    });
+
+    test("start runs once, at the first move after the lift, and not for a lift that lets go", () =>
+    {
+        const start = vi.fn();
+        const d = drag({ start });
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        touch("pointerup", 100, 100);
+        expect(start).not.toHaveBeenCalled();
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        touch("pointermove", 100, 140);
+        touch("pointermove", 100, 160);
+        expect(start).toHaveBeenCalledTimes(1);
+        expect(start).toHaveBeenCalledWith(["a"]);
+        d.destroy();
+    });
+
+    test("a lift that lets go without moving opens the menu and drops nothing", () =>
+    {
+        const onMenu = vi.fn();
+        const d = drag({ onMenu });
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        touch("pointerup", 100, 100);
+        expect(onMenu).toHaveBeenCalledWith("a", 100, 100);
+        expect(log).toEqual(["lift:a", "unlift:a", "clear"]);
+        d.destroy();
+    });
+
+    test("a long press on an item that cannot lift opens the menu at once", () =>
+    {
+        const onMenu = vi.fn();
+        const d = drag({ onMenu, canLift: () => false });
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        expect(onMenu).toHaveBeenCalledWith("a", 100, 100);
+        expect(log).toEqual([]);
+        d.destroy();
+    });
+
+    test("a pointercancel puts everything back and drops nothing", () =>
+    {
+        const d = drag();
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        touch("pointermove", 100, 140);
+        touch("pointercancel", 100, 140);
+        expect(log).not.toContain("drop:a");
+        expect(log.slice(-2)).toEqual(["unlift:a", "clear"]);
+        expect(document.querySelector(".gesture-lift-ghost")).toBeNull();
+        d.destroy();
+    });
+
+    test("while lifted, the page holds still, and the lifting touch ends with no click", () =>
+    {
+        const d = drag();
+        const move = (): boolean => document.dispatchEvent(new Event("touchmove", { cancelable: true }));
+        const end = (): boolean => document.dispatchEvent(new Event("touchend", { cancelable: true }));
+
+        expect(move()).toBe(true);
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        expect(move()).toBe(false);
+        touch("pointerup", 100, 100);
+        expect(end()).toBe(false);
+        expect(end()).toBe(true);
+        expect(move()).toBe(true);
+        d.destroy();
+    });
+
+    test("an HTML drag source is draggable for a mouse and not for a finger", () =>
+    {
+        const d = drag({ draggableSelector: ".item" });
+
+        touch("pointerdown", 100, 100);
+        expect(item.getAttribute("draggable")).toBe("false");
+        touch("pointerup", 100, 100);
+        touch("pointerdown", 100, 100, "mouse");
+        expect(item.getAttribute("draggable")).toBe("true");
+        d.destroy();
+    });
+
+    test("near the scroll element's edge the drag scrolls it, and marks again after each step", () =>
+    {
+        const list = document.createElement("div");
+        list.getBoundingClientRect = () => ({ top: 0, bottom: 300, left: 0, right: 300, height: 300, width: 300,
+            x: 0, y: 0, toJSON: () => ({}) });
+        const d = drag({ scrollElement: () => list });
+
+        touch("pointerdown", 100, 100);
+        vi.advanceTimersByTime(GESTURE_THRESHOLDS.longPressMs);
+        touch("pointermove", 100, 290);
+        expect(list.scrollTop).toBeGreaterThan(0);
+        d.destroy();
     });
 });

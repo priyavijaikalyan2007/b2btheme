@@ -1314,3 +1314,118 @@ describe("FileExplorer moves without a drag", () =>
         fe.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: THE LONG-PRESS DRAG (#181)
+// ============================================================================
+
+describe("FileExplorer touchDrag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4. jsdom has no layout, so each test says which element is under the finger.
+    function explorer(extra?: Partial<FileExplorerOptions>): FileExplorer
+    {
+        const fe = mountExplorer({ showTreePane: false, roots: [], onDrop: vi.fn(), touchDrag: true, ...extra });
+        fe.setItems([
+            { id: "a1", name: "Item", type: "file" },
+            { id: "a2", name: "Other", type: "file" },
+            { id: "d1", name: "Projects", type: "folder" },
+        ]);
+        return fe;
+    }
+    const item = (fe: FileExplorer, id: string): HTMLElement =>
+        fe.getElement()!.querySelector<HTMLElement>(`.fileexplorer-listing [data-id='${id}']`)!;
+    const touch = (el: Element, type: string, x: number, y: number): void =>
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch",
+            clientX: x, clientY: y, isPrimary: true, button: 0 }));
+    };
+    const press = (el: HTMLElement): void =>
+    {
+        touch(el, "pointerdown", 100, 100);
+        vi.advanceTimersByTime(600);
+    };
+    const under = (el: HTMLElement): void => { document.elementFromPoint = vi.fn(() => el); };
+
+    beforeEach(async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        // The recognizer captures the pointer on the listing, which jsdom cannot do.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => true);
+        vi.useFakeTimers();
+    });
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+        delete (Element.prototype as Partial<Element>).setPointerCapture;
+        delete (Element.prototype as Partial<Element>).releasePointerCapture;
+        delete (Element.prototype as Partial<Element>).hasPointerCapture;
+        delete (document as Partial<Document>).elementFromPoint;
+        document.querySelectorAll(".gesture-lift-ghost").forEach((n) => n.remove());
+    });
+
+    test("touchDrag without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createLiftDrag;
+        delete window.createLiftDrag;
+        try
+        {
+            expect(() => new FileExplorer({ roots: [], touchDrag: true })).toThrow(/touchDrag needs GestureRecognizer/);
+        }
+        finally
+        {
+            window.createLiftDrag = real;
+        }
+    });
+
+    test("a long press lifts an item, onDragStart hears the move, and the lift drops it into a folder", () =>
+    {
+        const onDrop = vi.fn();
+        const onDragStart = vi.fn();
+        const fe = explorer({ onDrop, onDragStart });
+        const source = item(fe, "a1");
+
+        press(source);
+        expect(source.classList.contains("fileexplorer-lifted")).toBe(true);
+        expect(onDragStart).not.toHaveBeenCalled();
+        under(item(fe, "d1"));
+        touch(source, "pointermove", 100, 160);
+        expect(onDragStart).toHaveBeenCalledWith([expect.objectContaining({ id: "a1" })]);
+        expect(item(fe, "d1").classList.contains("fileexplorer-drop-target")).toBe(true);
+        touch(source, "pointerup", 100, 160);
+
+        expect(onDrop).toHaveBeenCalledWith(expect.objectContaining({ id: "d1" }), ["a1"]);
+        expect(fe.getElement()!.querySelector(".fileexplorer-lifted, .fileexplorer-drop-target")).toBeNull();
+        fe.destroy();
+    });
+
+    test("a file is no drop target, as for a mouse drop", () =>
+    {
+        const onDrop = vi.fn();
+        const fe = explorer({ onDrop });
+        const source = item(fe, "a1");
+
+        press(source);
+        expect(source.classList.contains("fileexplorer-lifted")).toBe(true);
+        under(item(fe, "a2"));
+        touch(source, "pointermove", 100, 160);
+        touch(source, "pointerup", 100, 160);
+        expect(onDrop).not.toHaveBeenCalled();
+        fe.destroy();
+    });
+
+    test("with longPressMenu too, a lift that lets go without moving opens the menu and drops nothing", () =>
+    {
+        const onDrop = vi.fn();
+        const fe = explorer({ onDrop, longPressMenu: true });
+        const source = item(fe, "a1");
+
+        press(source);
+        expect(document.querySelector(".fileexplorer-context-menu")).toBeNull();
+        touch(source, "pointerup", 100, 100);
+        expect(document.querySelector(".fileexplorer-context-menu")).not.toBeNull();
+        expect(onDrop).not.toHaveBeenCalled();
+        fe.destroy();
+    });
+});
