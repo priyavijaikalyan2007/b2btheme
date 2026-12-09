@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **GraphCanvas's group-by-namespace layout no longer lays one namespace's nodes over another's** (apps request of 23 November 2026). Each namespace had an equal cell of the canvas, and a namespace wider than its cell spilled onto its neighbor's nodes, where one box took the other's clicks. Each namespace is now laid out alone and placed by its real size, so no two node boxes and no two backgrounds overlap. With many namespaces the layout can be larger than the canvas, and `zoomToFit()` shows all of it.
 - **DataGrid's virtual rows no longer overlap** (#270). They were placed 32 px apart and drawn 34 px tall, so each covered the bottom 2 px of the row above it, and the scroll height came up 2 px short for each row.
 - **TreeGrid's `Ctrl+A` leaves out a disabled row and one with `selectable: false`** (#269), as a range selection does.
 - **FileExplorer's tree pane stops following the mouse after the divider is released** (#258). The release called `releasePointerCapture(0)`, which threw, so the listeners never came off.

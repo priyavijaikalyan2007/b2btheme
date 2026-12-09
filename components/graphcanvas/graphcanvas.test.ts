@@ -758,3 +758,53 @@ describe("GraphCanvas wheel and trackpad pinch (#181)", () =>
         expect(view().ty).toBe(start.ty - 100);
     });
 });
+
+// ============================================================================
+// GROUP-BY-NAMESPACE LAYOUT — NODE BOXES AND BACKGROUNDS (apps request, 23 November 2026)
+// ============================================================================
+
+/** Nine namespaces of four types each, too many for equal cells of the canvas. */
+function namespaces(count = 9, each = 4): GraphNode[]
+{
+    return Array.from({ length: count * each }, (_, i) =>
+        ({ id: `n${i}`, label: `N${i}`, type: "entity", namespace: `ns${Math.floor(i / each)}` }));
+}
+
+/** Each namespace background's x, y, width and height. */
+function backgrounds(): { x: number; y: number; w: number; h: number }[]
+{
+    return Array.from(container.querySelectorAll("rect")).filter((r) => r.getAttribute("fill-opacity") === "0.3")
+        .map((r) => ({ x: Number(r.getAttribute("x")), y: Number(r.getAttribute("y")),
+            w: Number(r.getAttribute("width")), h: Number(r.getAttribute("height")) }));
+}
+
+describe("GraphCanvas group-by-namespace layout keeps namespaces apart", () =>
+{
+    test("no two node boxes overlap, across namespaces too, on any seed", () =>
+    {
+        const crowded: string[] = [];
+
+        for (let seed = 1; seed <= 10; seed++)
+        {
+            const gc = createGraphCanvas(makeOptions({ nodes: namespaces(), edges: [], layout: "group-by-namespace",
+                layoutSeed: seed }));
+            crowded.push(...crowdedPairs().map((pair) => `seed ${seed}: ${pair}`));
+            gc.destroy();
+        }
+
+        expect(crowded).toEqual([]);
+    });
+
+    test("no two namespace backgrounds overlap", () =>
+    {
+        const gc = createGraphCanvas(makeOptions({ nodes: namespaces(), edges: [], layout: "group-by-namespace",
+            layoutSeed: 7 }));
+        const rects = backgrounds();
+        const overlapping = rects.flatMap((a, i) => rects.slice(i + 1).filter((b) =>
+            a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map(() => i));
+
+        expect(rects).toHaveLength(9);
+        expect(overlapping).toEqual([]);
+        gc.destroy();
+    });
+});
