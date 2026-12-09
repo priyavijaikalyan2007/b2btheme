@@ -7579,7 +7579,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `multiSelect` | `boolean` | -- | Sugar for `selectable: "multi"` |
 | `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic) |
 | `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
-| `touchDrag` | `boolean` | `false` | A touch long press lifts an item, with the rest of the selection when it is selected,, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts an item, with the rest of the selection when it is selected, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `height` | `string` | `"500px"` | Explorer height |
 | `showStatusLine` | `boolean` | `true` | Show status line |
 | `sortField` | `string` | `"name"` | Initial sort field |
