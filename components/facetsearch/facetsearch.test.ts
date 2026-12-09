@@ -1107,7 +1107,9 @@ describe("syntax: \"query\", Parse's problems and the suggestions (#206)", () =>
     {
         const item = Array.from(container.querySelectorAll(".facetsearch-dropdown-item")).find((el) =>
             el.querySelector(".facetsearch-dropdown-item-label")?.textContent === label)!;
-        item.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+        // A press, then the click at the release, as a tap or a mouse click sends them.
+        item.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+        item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         await vi.advanceTimersByTimeAsync(300);
     }
 
@@ -1385,6 +1387,25 @@ describe("syntax: \"query\", Parse's problems and the suggestions (#206)", () =>
             : header.endsWith(" values") ? "values" : "other: " + header;
         expect(kind).toBe(expected);
         fs.destroy();
+    });
+
+    // TOUCH_EXPERIENCE.md section 9, item 2: a press that slides off, or a finger that scrolls, chooses nothing.
+    test("a press alone picks nothing and keeps focus in the field, and the click at the release picks", async () =>
+    {
+        make({});
+        await typeIn("type:no", "type:no".length);
+        const item = Array.from(container.querySelectorAll(".facetsearch-dropdown-item")).find((el) =>
+            el.querySelector(".facetsearch-dropdown-item-label")?.textContent === "Note")!;
+
+        const press = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+        item.dispatchEvent(press);
+        await vi.advanceTimersByTimeAsync(300);
+        expect(press.defaultPrevented).toBe(true);
+        expect(input().value).toBe("type:no");
+
+        item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        await vi.advanceTimersByTimeAsync(300);
+        expect(input().value).toBe("type:\"note\" ");
     });
 
     test("zones_ComeFromThePickersSearch_ByCity_AndAPickWritesTheIanaName", async () =>

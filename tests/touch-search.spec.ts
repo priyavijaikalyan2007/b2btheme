@@ -9,8 +9,8 @@
  *   - with a touch screen, the fields, suggestions and buttons of SearchBox, FacetSearch and ExpressionBuilder are
  *     44 CSS pixels (TOUCH_EXPERIENCE.md section 7), and a tap chooses a SearchBox suggestion. Each selector must
  *     match a drawn element;
- *   - with a mouse, a press on a SearchBox suggestion that slides off before the release chooses nothing, and the
- *     field keeps focus (section 9, items 1 and 2).
+ *   - with a mouse, a press on a SearchBox suggestion, or a FacetSearch dropdown item, that slides off before the
+ *     release chooses nothing, and the field keeps focus (section 9, items 1 and 2).
  */
 
 import { expect, test, type Page } from "@playwright/test";
@@ -95,4 +95,25 @@ test.describe("with a mouse", () =>
         await expect(input).toHaveValue("San");
         await expect(input).toBeFocused();
     });
+
+    test("facetsearch: a press that slides off a dropdown item chooses nothing, and the field keeps focus",
+        async ({ page }) =>
+        {
+            await page.goto("/demo/components/facetsearch.html");
+            const input = page.locator("#fs-demo-full .facetsearch-input");
+            await input.click();
+            await input.fill("");
+            await input.pressSequentially("sta");
+            const item = page.locator("#fs-demo-full .facetsearch-dropdown-item").first();
+            await expect(item).toBeVisible();
+
+            const box = (await item.boundingBox())!;
+            await page.mouse.move(box.x + 20, box.y + box.height / 2);
+            await page.mouse.down();
+            await page.mouse.move(box.x + 20, box.y - 200, { steps: 4 });
+            await page.mouse.up();
+
+            await expect(input).toHaveValue("sta");
+            await expect(input).toBeFocused();
+        });
 });

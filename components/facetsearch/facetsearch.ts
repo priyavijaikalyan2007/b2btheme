@@ -808,6 +808,7 @@ export class FacetSearch implements FacetSearchHandle
     private boundBlurHandler: (() => void) | null = null;
     private boundClickOutside: ((e: MouseEvent) => void) | null = null;
     private boundDropdownClick: ((e: MouseEvent) => void) | null = null;
+    private readonly boundDropdownPress = (e: Event): void => e.preventDefault();
 
     constructor(options: FacetSearchOptions)
     {
@@ -2505,7 +2506,10 @@ export class FacetSearch implements FacetSearchHandle
         this.input.addEventListener("focus", this.boundFocusHandler);
         this.input.addEventListener("blur", this.boundBlurHandler);
         document.addEventListener("pointerdown", this.boundClickOutside);
-        this.dropdown.addEventListener("pointerdown", this.boundDropdownClick);
+        // Canceling the press keeps focus in the input, and the click on the up event chooses, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        this.dropdown.addEventListener("pointerdown", this.boundDropdownPress);
+        this.dropdown.addEventListener("click", this.boundDropdownClick);
         if (this.opts.syntax === "query") { this.attachQueryListeners(this.input); }
     }
 
@@ -2556,8 +2560,8 @@ export class FacetSearch implements FacetSearchHandle
         }
         if (this.dropdown && this.boundDropdownClick)
         {
-            this.dropdown.removeEventListener(
-                "pointerdown", this.boundDropdownClick);
+            this.dropdown.removeEventListener("pointerdown", this.boundDropdownPress);
+            this.dropdown.removeEventListener("click", this.boundDropdownClick);
         }
         for (const [type, listener] of this.queryListeners) { this.input?.removeEventListener(type, listener); }
         this.queryListeners.length = 0;
@@ -2742,7 +2746,6 @@ export class FacetSearch implements FacetSearchHandle
 
     private handleDropdownClick(e: MouseEvent): void
     {
-        e.preventDefault(); // Keep focus on input
         const target = (e.target as HTMLElement).closest(
             ".facetsearch-dropdown-item") as HTMLElement | null;
         if (!target) { return; }
