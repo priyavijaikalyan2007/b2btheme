@@ -108,7 +108,10 @@ export interface DataGridOptions
     serverSide?: boolean;
     /** Windowed rendering: "enabled" always, "disabled" never, "auto" above 5000 rows on a page. Default: "auto". */
     virtualScrolling?: "auto" | "enabled" | "disabled";
-    /** Row selection on click: "single", "multi" or "checkbox" (multi plus a checkbox column). Default: off. */
+    /**
+     * Row selection on click: "single", "multi" or "checkbox" (multi plus a checkbox column). Default: off.
+     * Under a coarse pointer "multi" shows the checkbox column too, because a finger has no Shift or Ctrl.
+     */
     selectable?: boolean | "single" | "multi" | "checkbox";
     /** Adds a leading # column of row numbers. Default: false. */
     showRowNumbers?: boolean;
@@ -215,14 +218,25 @@ const SIZE_HINT_WIDTHS: Record<string, number> =
     { xs: 60, s: 100, m: 160, l: 240, xl: 360 };
 const DEFAULT_PAGE_SIZE = 50;
 const DEFAULT_PAGE_OPTIONS = [25, 50, 100, 250];
-const ROW_HEIGHT = 32;
+// The height the stylesheet draws a row at ($control-height-md). At 32 a virtual row covered 2 px of the next (#270).
+const ROW_HEIGHT = 34;
 const ROW_HEIGHT_DENSE = 24;
+// A finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7). The stylesheet draws rows and the checkbox column at
+// this size under the same query coarsePointer() reads, so the virtual rows and the drawn rows agree.
+const COARSE_ROW_HEIGHT = 44;
+const COARSE_CHECKBOX_COL_WIDTH = 44;
 const VIRTUAL_THRESHOLD = 5000;
 const VIRTUAL_BUFFER = 20;
 const FILTER_DEBOUNCE_MS = 250;
 const CHECKBOX_COL_WIDTH = 40;
 const ROWNUM_COL_WIDTH = 50;
 let instanceCounter = 0;
+
+/** Whether any pointer is coarse, the query the stylesheet sizes rows and the checkbox column by. */
+function coarsePointer(): boolean
+{
+    return typeof window.matchMedia === "function" && window.matchMedia("(any-pointer: coarse)").matches;
+}
 
 const DEFAULT_KEY_BINDINGS: Record<string, string> = {
     "moveUp": "ArrowUp",
@@ -351,6 +365,12 @@ export class DataGrid implements DataGridHandle
 {
     // -- Configuration
     private readonly instanceId: string;
+    // "checkbox" shows the column. So does "multi" under a coarse pointer, where a finger has no Shift or Ctrl to add a
+    // row (TOUCH_EXPERIENCE.md section 6.4). Read once, at creation.
+    private readonly checkboxColumn: boolean;
+    private readonly checkboxColWidth: number;
+    // Whether any pointer was coarse at creation. A finger then takes the whole checkbox cell as the box's target.
+    private readonly coarse: boolean;
     private options: DataGridOptions;
 
     // -- Column state
@@ -432,6 +452,9 @@ export class DataGrid implements DataGridHandle
         instanceCounter++;
         this.instanceId = `dg-${instanceCounter}`;
         this.options = { ...options };
+        this.coarse = coarsePointer();
+        this.checkboxColumn = options.selectable === "checkbox" || (options.selectable === "multi" && this.coarse);
+        this.checkboxColWidth = this.coarse ? COARSE_CHECKBOX_COL_WIDTH : CHECKBOX_COL_WIDTH;
         this.columns = options.columns.map(c => this.resolveColumn(c));
         this.pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
 
@@ -1009,7 +1032,7 @@ export class DataGrid implements DataGridHandle
         const row = createElement("div", ["datagrid-header-row"]);
         setAttr(row, "role", "row");
 
-        if (this.options.selectable === "checkbox")
+        if (this.checkboxColumn)
         {
             row.appendChild(this.buildHeaderCheckboxCell());
         }
@@ -1066,8 +1089,8 @@ export class DataGrid implements DataGridHandle
     {
         const cell = createElement("div", ["datagrid-header-cell", "datagrid-checkbox-cell"]);
         setAttr(cell, "role", "columnheader");
-        cell.style.width = `${CHECKBOX_COL_WIDTH}px`;
-        cell.style.minWidth = `${CHECKBOX_COL_WIDTH}px`;
+        cell.style.width = `${this.checkboxColWidth}px`;
+        cell.style.minWidth = `${this.checkboxColWidth}px`;
 
         this.headerCheckboxEl = document.createElement("input");
         this.headerCheckboxEl.type = "checkbox";
@@ -1077,6 +1100,7 @@ export class DataGrid implements DataGridHandle
             () => this.handleHeaderCheckbox());
 
         cell.appendChild(this.headerCheckboxEl);
+        this.forwardCellClick(cell, this.headerCheckboxEl);
         return cell;
     }
 
@@ -1108,10 +1132,10 @@ export class DataGrid implements DataGridHandle
     {
         const row = createElement("div", ["datagrid-filter-row"]);
 
-        if (this.options.selectable === "checkbox")
+        if (this.checkboxColumn)
         {
             const spacer = createElement("div", ["datagrid-filter-cell"]);
-            spacer.style.width = `${CHECKBOX_COL_WIDTH}px`;
+            spacer.style.width = `${this.checkboxColWidth}px`;
             row.appendChild(spacer);
         }
 
@@ -1235,10 +1259,10 @@ export class DataGrid implements DataGridHandle
         const row = createElement("div", ["datagrid-footer-row"]);
         setAttr(row, "role", "row");
 
-        if (this.options.selectable === "checkbox")
+        if (this.checkboxColumn)
         {
             const spacer = createElement("div", ["datagrid-footer-cell"]);
-            spacer.style.width = `${CHECKBOX_COL_WIDTH}px`;
+            spacer.style.width = `${this.checkboxColWidth}px`;
             row.appendChild(spacer);
         }
 
@@ -1309,7 +1333,7 @@ export class DataGrid implements DataGridHandle
     private appendRowCells(
         el: HTMLElement, row: DataGridRow, displayIndex: number): void
     {
-        if (this.options.selectable === "checkbox")
+        if (this.checkboxColumn)
         {
             el.appendChild(this.buildCheckboxCell(row));
         }
@@ -1329,8 +1353,8 @@ export class DataGrid implements DataGridHandle
     {
         const cell = createElement("div", ["datagrid-cell", "datagrid-checkbox-cell"]);
         setAttr(cell, "role", "gridcell");
-        cell.style.width = `${CHECKBOX_COL_WIDTH}px`;
-        cell.style.minWidth = `${CHECKBOX_COL_WIDTH}px`;
+        cell.style.width = `${this.checkboxColWidth}px`;
+        cell.style.minWidth = `${this.checkboxColWidth}px`;
 
         const cb = document.createElement("input");
         cb.type = "checkbox";
@@ -1348,7 +1372,24 @@ export class DataGrid implements DataGridHandle
         });
 
         cell.appendChild(cb);
+        this.forwardCellClick(cell, cb);
         return cell;
+    }
+
+    /**
+     * Under a coarse pointer the whole cell is the checkbox's target, so a finger that lands beside the box still
+     * toggles it. A mouse click beside the box selects the row, as before.
+     */
+    private forwardCellClick(cell: HTMLElement, cb: HTMLInputElement): void
+    {
+        if (!this.coarse)
+        {
+            return;
+        }
+        cell.addEventListener("click", (e) =>
+        {
+            if (e.target === cell) { cb.click(); }
+        });
     }
 
     private buildRowNumCell(index: number): HTMLElement
@@ -2080,7 +2121,7 @@ export class DataGrid implements DataGridHandle
     {
         el.addEventListener("click", (e) =>
         {
-            if ((e.target as HTMLElement).closest(".datagrid-checkbox"))
+            if ((e.target as HTMLElement).closest(this.coarse ? ".datagrid-checkbox-cell" : ".datagrid-checkbox"))
             {
                 return;
             }
@@ -2934,6 +2975,7 @@ export class DataGrid implements DataGridHandle
 
     private getRowHeight(): number
     {
+        if (coarsePointer()) { return COARSE_ROW_HEIGHT; }
         return this.options.dense ? ROW_HEIGHT_DENSE : ROW_HEIGHT;
     }
 

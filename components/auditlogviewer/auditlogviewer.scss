@@ -68,12 +68,15 @@
     cursor: pointer;
     transition: background-color 100ms, box-shadow 150ms ease;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-active-bg);
-        border-radius: $border-radius;
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover
+        {
+            background-color: var(--theme-active-bg);
+            border-radius: $border-radius;
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible
@@ -177,9 +180,12 @@
     padding: 0 $sp-2;
     line-height: 1;
 
-    &:hover
+    @media (hover: hover)
     {
-        color: var(--theme-danger-text);
+        &:hover
+        {
+            color: var(--theme-danger-text);
+        }
     }
 }
 
@@ -191,6 +197,8 @@
 {
     flex: 1 1 auto;
     overflow: auto;
+    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     position: relative;
 }
 
@@ -235,10 +243,13 @@
         background-color: var(--theme-surface-raised-bg);
     }
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-active-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover
+        {
+            background-color: var(--theme-active-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible
@@ -389,6 +400,8 @@
     word-wrap: break-word;
     max-height: 300px;
     overflow-y: auto;
+    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
 }
 
 // ============================================================================
@@ -433,12 +446,15 @@
     cursor: pointer;
     transition: box-shadow 150ms ease;
 
-    &:hover:not(:disabled)
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius;
-        color: var(--theme-primary-text);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover:not(:disabled)
+        {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius;
+            color: var(--theme-primary-text);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:disabled
@@ -460,10 +476,13 @@
     color: var(--theme-text-on-primary);
     border-color: var(--theme-primary);
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: $blue-700;
-        color: $gray-50;
+        &:hover
+        {
+            background-color: $blue-700;
+            color: $gray-50;
+        }
     }
 }
 
@@ -513,5 +532,29 @@
     .auditlog-export-btn
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse)
+{
+    .auditlog-export-btn,
+    .auditlog-filter-date,
+    .auditlog-filter-input,
+    .auditlog-filter-select,
+    .auditlog-filter-checkbox,
+    .auditlog-row
+    {
+        min-height: 44px;
+    }
+
+    .auditlog-pagination-btn,
+    .auditlog-chip-remove
+    {
+        min-width: 44px;
+        min-height: 44px;
     }
 }

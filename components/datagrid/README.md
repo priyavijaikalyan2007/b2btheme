@@ -40,7 +40,7 @@ High-performance flat data table with sorting, filtering, pagination, column res
 | `pageSizeOptions` | `number[]` | `[25, 50, 100, 250]` | Page size dropdown options |
 | `serverSide` | `boolean` | `false` | Server-side pagination mode |
 | `virtualScrolling` | `"auto" \| "enabled" \| "disabled"` | `"auto"` | Virtual scrolling mode. "auto" activates above 5,000 rows |
-| `selectable` | `boolean \| "single" \| "multi" \| "checkbox"` | `false` | Row selection mode |
+| `selectable` | `boolean \| "single" \| "multi" \| "checkbox"` | `false` | Row selection mode. Under a coarse pointer `"multi"` shows the checkbox column too. |
 | `showRowNumbers` | `boolean` | `false` | Show row number column |
 | `showFooter` | `boolean` | `false` | Show footer aggregation row |
 | `striped` | `boolean` | `true` | Alternating row backgrounds |
@@ -155,6 +155,8 @@ High-performance flat data table with sorting, filtering, pagination, column res
 
 ## Pointer and touch
 
+- **Selecting more than one row.** A finger has no `Shift` or `Ctrl`, so under a coarse pointer `selectable: "multi"` shows the checkbox column, as `"checkbox"` does (`TOUCH_EXPERIENCE.md` section 6.4). The grid reads the pointer once, when it is created. A tap anywhere in a checkbox cell adds or removes its row, and a tap on the row itself still selects that row alone. With a mouse alone, `"multi"` looks as before.
+- **Targets.** Under a coarse pointer rows are 44 px high, dense or not, and virtual scrolling places them 44 px apart. The checkbox column, the headers, the filters and the pagination controls are 44 px (section 7). Hover colors show only on a device with hover. A scroll that reaches the end of the grid stays in it.
 - **Moving a column without a drag.** `Ctrl+Shift+Left` and `Right` move the focused cell's column one place, as a header drag does, so `onColumnReorder` hears it. Focus stays on the moved column (`TOUCH_EXPERIENCE.md` section 6.4 and section 8).
 - **Touch drag.** `touchDrag: true` lifts a column by its header at a touch long press, and a finger that then moves drags it onto another header, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The grid scrolls sideways when the finger is within 48 px of its left or right edge. A resize edge, the row numbers and the checkbox column do not lift, and `enableColumnReorder: false` turns it off. The drop uses the mouse drop's position and checks, and calls `onColumnReorder`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the grid throws at creation.
 - **Resizing.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).

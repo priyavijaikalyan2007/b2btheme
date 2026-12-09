@@ -1184,6 +1184,11 @@ const viewer = createAuditLogViewer({
 | `exportJSON()` | Export as JSON |
 | `refresh()` | Re-render |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the rows, filters, severity checkboxes, export buttons and pagination buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7). A tap on a row that has a detail expands it, as a click does.
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the table, or of an entry's detail, stays in it.
+
 ## Severity Levels
 
 | Level | Colour | Icon |
@@ -4483,7 +4488,7 @@ High-performance flat data table with sorting, filtering, pagination, column res
 | `pageSizeOptions` | `number[]` | `[25, 50, 100, 250]` | Page size dropdown options |
 | `serverSide` | `boolean` | `false` | Server-side pagination mode |
 | `virtualScrolling` | `"auto" \| "enabled" \| "disabled"` | `"auto"` | Virtual scrolling mode. "auto" activates above 5,000 rows |
-| `selectable` | `boolean \| "single" \| "multi" \| "checkbox"` | `false` | Row selection mode |
+| `selectable` | `boolean \| "single" \| "multi" \| "checkbox"` | `false` | Row selection mode. Under a coarse pointer `"multi"` shows the checkbox column too. |
 | `showRowNumbers` | `boolean` | `false` | Show row number column |
 | `showFooter` | `boolean` | `false` | Show footer aggregation row |
 | `striped` | `boolean` | `true` | Alternating row backgrounds |
@@ -4598,6 +4603,8 @@ High-performance flat data table with sorting, filtering, pagination, column res
 
 ## Pointer and touch
 
+- **Selecting more than one row.** A finger has no `Shift` or `Ctrl`, so under a coarse pointer `selectable: "multi"` shows the checkbox column, as `"checkbox"` does (`TOUCH_EXPERIENCE.md` section 6.4). The grid reads the pointer once, when it is created. A tap anywhere in a checkbox cell adds or removes its row, and a tap on the row itself still selects that row alone. With a mouse alone, `"multi"` looks as before.
+- **Targets.** Under a coarse pointer rows are 44 px high, dense or not, and virtual scrolling places them 44 px apart. The checkbox column, the headers, the filters and the pagination controls are 44 px (section 7). Hover colors show only on a device with hover. A scroll that reaches the end of the grid stays in it.
 - **Moving a column without a drag.** `Ctrl+Shift+Left` and `Right` move the focused cell's column one place, as a header drag does, so `onColumnReorder` hears it. Focus stays on the moved column (`TOUCH_EXPERIENCE.md` section 6.4 and section 8).
 - **Touch drag.** `touchDrag: true` lifts a column by its header at a touch long press, and a finger that then moves drags it onto another header, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The grid scrolls sideways when the finger is within 48 px of its left or right edge. A resize edge, the row numbers and the checkbox column do not lift, and `enableColumnReorder: false` turns it off. The drop uses the mouse drop's position and checks, and calls `onColumnReorder`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the grid throws at creation.
 - **Resizing.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
@@ -7572,7 +7579,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `multiSelect` | `boolean` | -- | Sugar for `selectable: "multi"` |
 | `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic) |
 | `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
-| `touchDrag` | `boolean` | `false` | A touch long press lifts an item, with the rest of the selection when it is selected,, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts an item, with the rest of the selection when it is selected, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `height` | `string` | `"500px"` | Explorer height |
 | `showStatusLine` | `boolean` | `true` | Show status line |
 | `sortField` | `string` | `"name"` | Initial sort field |
@@ -12055,6 +12062,11 @@ logConsole.info("Application started");
 
 Filename: `{prefix}-YYYY-MM-DDTHH-MM-SS.txt`
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the level chips and the action buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the log stays in it.
+
 ## Accessibility
 
 - All text is natively selectable (no `user-select: none` on entries)
@@ -14669,6 +14681,11 @@ const matrix = createPermissionMatrix({
 | `inherited` | Arrow down-right | Blue | Inherited from parent role |
 | `none` | Dashed box | Gray | No explicit state |
 
+## Pointer and touch
+
+- **Targets.** A tap anywhere in a cell changes its permission. Under a coarse pointer each row, toggle, group toggle and toolbar control is 44 px, so a finger stays off the neighboring permission (`TOUCH_EXPERIENCE.md` sections 6.6 and 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the grid stays in it.
+
 ## Keyboard
 
 | Key | Action |
@@ -15966,6 +15983,11 @@ effective = !readOnly && show
 - `expandAll()` / `collapseAll()` — Group expand/collapse
 - `refresh()` — Re-render
 - `destroy()` — Clean up
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the Add button, the group headers, each row's actions, and the add panel's items, search and fields are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the list, or of the search results, stays in it.
 
 ## Dark Mode
 
@@ -22394,7 +22416,7 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `treeColumnWidth` | `number` | `250` | Initial width of tree column in pixels |
 | `treeColumnMinWidth` | `number` | `120` | Minimum width of tree column |
 | `treeColumnResizable` | `boolean` | `true` | Allow tree column resizing |
-| `selectionMode` | `"single" \| "multi" \| "none"` | `"single"` | Selection behaviour |
+| `selectionMode` | `"single" \| "multi" \| "none"` | `"single"` | Selection behavior. Under a coarse pointer `"multi"` puts a checkbox on each row. |
 | `enableDragDrop` | `boolean` | `false` | Enable drag-and-drop row reordering |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
 | `contextMenuItems` | `TreeGridContextMenuItem[]` | `[]` | Context menu item definitions |
@@ -22480,7 +22502,8 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 - **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A row has a More button when the host has menu items or the row may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection.
 - **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treegrid.js`, or the grid throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
 - **Touch drag.** `touchDrag: true` lifts a row at a touch long press, and a finger that then moves drags it onto another row, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The body scrolls when the finger is within 48 px of its top or bottom. The drop uses the mouse drop's position and checks, and calls `onDrop` and the `drop` channel after `onDragValidate`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the grid throws at creation.
-- **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
+- **Selecting more than one row.** A finger has no `Shift` or `Ctrl`, so under a coarse pointer `selectionMode: "multi"` puts a 44 px checkbox at the start of each row, and a select-all box in the tree column's header (`TOUCH_EXPERIENCE.md` section 6.4). A tap on a row's box adds or removes that row and keeps the others. The header box selects every visible row that may be selected, shows a mixed state when some are, and clears them all when all are. A tap on the row itself still selects that row alone. The grid reads the pointer once, when it is created. With a mouse alone, `"multi"` looks as before.
+- **Targets.** Under a coarse pointer rows and headers are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
 - **Moving without a drag.** With `enableDragDrop` and `onDrop`, a row that may move has **Move to** in its menu, which lists the parent rows the host accepts. `Ctrl+Shift+Up` and `Down` move the focused row before or after its sibling. Both call `onDrop` and the `drop` channel as a drop does, after `onDragValidate` (section 6.4 and section 8).
 - **Undo.** With `undoMove`, each move shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the grid throws at creation.
 - **Drags.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).

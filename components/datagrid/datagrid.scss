@@ -40,6 +40,8 @@
     flex: 1;
     overflow: auto;
     position: relative;
+    // A scroll that reaches the end stays in the grid, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
 }
 
 // ============================================================================
@@ -77,8 +79,10 @@
 .datagrid-header-cell-sortable {
     cursor: pointer;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+        }
     }
 }
 
@@ -134,9 +138,14 @@
         border-radius: $border-radius-sm;
     }
 
-    &:hover::after,
     &:active::after {
         background-color: var(--theme-primary);
+    }
+
+    @media (hover: hover) {
+        &:hover::after {
+            background-color: var(--theme-primary);
+        }
     }
 }
 
@@ -208,9 +217,11 @@
     cursor: default;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:last-child {
@@ -222,8 +233,10 @@
     background-color: var(--theme-selected-bg);
     border-left: 2px solid var(--theme-primary);
 
-    &:hover {
-        background-color: rgba(var(--theme-primary-rgb), 0.12);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba(var(--theme-primary-rgb), 0.12);
+        }
     }
 }
 
@@ -232,8 +245,10 @@
     opacity: 0.6;
     cursor: not-allowed;
 
-    &:hover {
-        background-color: var(--theme-surface-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-surface-bg);
+        }
     }
 }
 
@@ -250,17 +265,21 @@
         background-color: var(--theme-surface-raised-bg);
     }
 
-    .datagrid-row-even:hover,
-    .datagrid-row-odd:hover {
-        background-color: var(--theme-active-bg);
+    @media (hover: hover) {
+        .datagrid-row-even:hover,
+        .datagrid-row-odd:hover {
+            background-color: var(--theme-active-bg);
+        }
     }
 
     .datagrid-row-selected.datagrid-row-even,
     .datagrid-row-selected.datagrid-row-odd {
         background-color: var(--theme-selected-bg);
 
-        &:hover {
-            background-color: rgba(var(--theme-primary-rgb), 0.12);
+        @media (hover: hover) {
+            &:hover {
+                background-color: rgba(var(--theme-primary-rgb), 0.12);
+            }
         }
     }
 }
@@ -598,9 +617,12 @@
 // TOUCH TARGET SIZING
 // ============================================================================
 
-@media (pointer: coarse)
+// any-pointer, as every touch rule here: a laptop with a touch screen has a fine primary pointer and a finger.
+@media (any-pointer: coarse)
 {
-    .datagrid-header-cell
+    .datagrid-header-cell,
+    .datagrid-filter-input,
+    .datagrid-filter-select
     {
         min-height: 44px;
     }
@@ -608,6 +630,44 @@
     .datagrid-resize-handle
     {
         width: 16px;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+// The query coarsePointer() reads for the virtual row height and the checkbox column, so drawn rows and the scroll
+// math agree. A dense grid keeps 44 px rows here too: a finger is no smaller in a dense grid.
+@media (any-pointer: coarse)
+{
+    // The separator is drawn inside the row, so each cell is the full 44 px a finger needs, not 43 above a border.
+    .datagrid-row,
+    .datagrid-dense .datagrid-row
+    {
+        min-height: 44px;
+        border-bottom: none;
+        box-shadow: inset 0 (-$border-width) 0 var(--theme-border-subtle);
+    }
+
+    .datagrid-checkbox-cell,
+    .datagrid-dense .datagrid-checkbox-cell
+    {
+        width: 44px;
+        min-width: 44px;
+        max-width: 44px;
+    }
+
+    .datagrid-pagination-btn
+    {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .datagrid-pagination-size,
+    .datagrid-pagination-export
+    {
+        min-height: 44px;
     }
 }
 

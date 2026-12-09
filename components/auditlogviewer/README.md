@@ -58,6 +58,11 @@ const viewer = createAuditLogViewer({
 | `exportJSON()` | Export as JSON |
 | `refresh()` | Re-render |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the rows, filters, severity checkboxes, export buttons and pagination buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7). A tap on a row that has a detail expands it, as a click does.
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the table, or of an entry's detail, stays in it.
+
 ## Severity Levels
 
 | Level | Colour | Icon |

@@ -125,6 +125,11 @@ effective = !readOnly && show
 - `refresh()` — Re-render
 - `destroy()` — Clean up
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the Add button, the group headers, each row's actions, and the add panel's items, search and fields are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the list, or of the search results, stays in it.
+
 ## Dark Mode
 
 All text colours use `var(--theme-*)` CSS custom properties that automatically adapt to `data-bs-theme="dark"`. The confidence badge uses component-scoped tokens `--rm-confidence-color` and `--rm-confidence-bg` on `.rm-root`, with a dark mode override block for `[data-bs-theme="dark"]`.

@@ -125,6 +125,21 @@ test.describe("TreeGrid", () =>
         const logged: string[] = [];
         page.on("console", (m) => logged.push(m.text()));
         await page.goto("/demo/components/treegrid.html");
+        // Keep both rows out of the 48 px zones where the drag scrolls the body under a resting finger: the point
+        // halfway between them goes to the middle of the body. The 44 px header of a touch screen (part 4) had put the
+        // target 26 px from the bottom edge.
+        await page.evaluate(() =>
+        {
+            const body = document.querySelector<HTMLElement>("#treegrid-demo-tasks .treegrid-body")!;
+            const mid = (id: string): number =>
+            {
+                const el = body.querySelector<HTMLElement>(`.treegrid-row[data-node-id='${id}']`)!;
+                const r = el.getBoundingClientRect();
+                return r.top + r.height / 2;
+            };
+            const b = body.getBoundingClientRect();
+            body.scrollTop += (mid("t1a") + mid("t2")) / 2 - (b.top + b.height / 2);
+        });
         const finger = await Finger.on(page);
         const from = await centre(row(page, "t1a"));
         const to = await centre(row(page, "t2"));

@@ -90,6 +90,11 @@ const matrix = createPermissionMatrix({
 | `inherited` | Arrow down-right | Blue | Inherited from parent role |
 | `none` | Dashed box | Gray | No explicit state |
 
+## Pointer and touch
+
+- **Targets.** A tap anywhere in a cell changes its permission. Under a coarse pointer each row, toggle, group toggle and toolbar control is 44 px, so a finger stays off the neighboring permission (`TOUCH_EXPERIENCE.md` sections 6.6 and 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the grid stays in it.
+
 ## Keyboard
 
 | Key | Action |

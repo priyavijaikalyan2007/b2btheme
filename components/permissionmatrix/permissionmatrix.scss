@@ -87,12 +87,15 @@
     cursor: pointer;
     transition: box-shadow 150ms ease;
 
-    &:hover:not(:disabled)
+    @media (hover: hover)
     {
-        background-color: var(--theme-active-bg);
-        border-radius: $border-radius;
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover:not(:disabled)
+        {
+            background-color: var(--theme-active-bg);
+            border-radius: $border-radius;
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:disabled
@@ -130,6 +133,8 @@
 {
     flex: 1 1 auto;
     overflow: auto;
+    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     display: grid;
     grid-template-columns: minmax(240px, auto) repeat(var(--pm-role-count), minmax(120px, 1fr));
     align-content: start;
@@ -276,10 +281,13 @@
         align-items: center;
     }
 
-    &:hover > *
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover > *
+        {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -293,9 +301,12 @@
     font-size: $font-size-sm;
     color: var(--theme-text-primary);
 
-    .permissionmatrix-row:hover &
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        .permissionmatrix-row:hover &
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -489,5 +500,30 @@
     .permissionmatrix-checkbox
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+// A tap anywhere in a cell changes its permission, so rows of 44 px keep a finger off the neighbor's.
+@media (any-pointer: coarse)
+{
+    .permissionmatrix-filter-input,
+    .permissionmatrix-export-btn,
+    .permissionmatrix-reset-btn,
+    .permissionmatrix-row > *,
+    .permissionmatrix-group-header > *
+    {
+        min-height: 44px;
+    }
+
+    .permissionmatrix-group-toggle,
+    .permissionmatrix-checkbox
+    {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
     }
 }
