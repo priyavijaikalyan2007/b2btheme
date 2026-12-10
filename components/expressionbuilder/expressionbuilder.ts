@@ -2461,6 +2461,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         const list = createElement("ul", [`${CLS}-lookup-list`]);
         list.id = `${this.id}-lookup-${++this.lists}`;
         list.hidden = true;
+        // It scrolls a long answer list, so it has a stable name (ADR-162).
+        setAttr(list, "data-dui-region", "expressionbuilder:lookup-list");
         setAttr(list, "role", "listbox");
         setAttr(list, "aria-label", label);
         setAttr(input, "data-role", role);
