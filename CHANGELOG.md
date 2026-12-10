@@ -13,6 +13,8 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **FormDialog no longer throws on a keydown with no key** (#281, apps report of 10 December 2026). Chrome sends one when a person picks a browser autofill entry, and the handler read its length for a log line, so it threw before Escape, Tab and Enter. It now ignores such an event.
+- **ExpressionBuilder's text inputs ask the browser for no autofill** (#281). Saved form entries, such as emails, showed on top of the builder's own suggestions.
 - **The agent catalog check accepts an optional property added to a closed object** (#278). It called the change breaking and asked for catalog v2, though every value the old schema accepted is still accepted. A new property on an open object, a new required property, and a widening beside another change stay breaking.
 - **A FacetSearch chip no longer names the wrong day for a relative date** (#276, apps request of 9 December 2026). With `syntax: "query"`, a `relative` value with the anchor `today` or `yesterday` was written as the anchor alone, whatever its duration. So `today` with `-P3D` made a chip for today, and the bar searched for today. A value with an anchor other than `now`, `today` or `yesterday` was counted from now. The language has no spelling for either form, so such a value now stays text, as any other form the bar does not know does. The API sends neither form today.
 - **The compact TimezonePicker is as tall as FacetSearch's bar beside it** (apps request of 9 December 2026). Its small font left it 33.7 px tall, 2 px under the bar. Its minimum height now matches the bar at each size: 36 px, 30 px small and 46 px large.

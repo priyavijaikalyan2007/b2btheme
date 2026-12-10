@@ -2184,6 +2184,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             input = document.createElement("input");
             input.type = (facet.valueType === "date") ? "date" : (facet.valueType === "number") ? "number" : "text";
             input.className = `form-control form-control-sm ${CLS}-value`;
+            // The builder's own suggestions are the only ones a person should see here, not saved form entries.
+            input.autocomplete = "off";
             input.value = row.values[i];
             setAttr(input, "data-role", role);
             setAttr(input, "aria-label", label);
@@ -2251,6 +2253,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         const input = document.createElement("input");
         input.type = "text";
         input.className = `form-control form-control-sm ${CLS}-value`;
+        input.autocomplete = "off";
         input.value = row.phrase;
         input.disabled = !!this.opts.disabled;
         setAttr(input, "data-role", "phrase");
