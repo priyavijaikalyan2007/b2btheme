@@ -368,15 +368,21 @@ function quoteQueryText(text: string): string
     return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
 }
 
-/** A relative date as the language writes it, such as -30d, +2mo, now or today, without its zone. */
+/**
+ * A relative date as the language writes it, such as -30d, +2mo, now or today, without its zone; null for a form
+ * the language has no spelling for. today and yesterday take no duration, and only now counts one.
+ */
 function relativeQueryText(relative: { anchor: string; duration: string }): string | null
 {
-    if (relative.anchor === "today" || relative.anchor === "yesterday") { return relative.anchor; }
-
     const m = QUERY_DURATION.exec(relative.duration);
 
     if (!m) { return null; }
-    if (Number(m[3]) === 0) { return "now"; }
+
+    const zero = Number(m[3]) === 0;
+
+    if (relative.anchor === "today" || relative.anchor === "yesterday") { return zero ? relative.anchor : null; }
+    if (relative.anchor !== "now") { return null; }
+    if (zero) { return "now"; }
     return (m[1] === "-" ? "-" : "+") + m[3] + QUERY_UNITS[m[4]];
 }
 

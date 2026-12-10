@@ -939,6 +939,27 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         fs.destroy();
     });
 
+    test.each([
+        // today and yesterday are days, so a duration from them has no spelling. Writing the anchor alone named
+        // another day (#276).
+        [{ relative: { anchor: "today", duration: "-P3D" } }],
+        [{ relative: { anchor: "yesterday", duration: "P1D" } }],
+        // Only now counts a duration. Reading the duration alone counted it from now.
+        [{ relative: { anchor: "start-of-week", duration: "-P3D" } }],
+        [{ relative: { anchor: "now", duration: "-P1DT2H" } }],
+    ] as [QueryValue][])("aRelativeDateTheBarCannotWrite_StaysText %#", (value) =>
+    {
+        const text = "amount >= x";
+        const fs = make({ value: text });
+
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "amount", op: "GreaterOrEqual", value,
+            span: { start: 0, end: text.length } } } });
+
+        expect(chipTexts()).toEqual([]);
+        expect(input().value).toBe(text);
+        fs.destroy();
+    });
+
     test("setParsed_ChangesNothingTheHostHears", () =>
     {
         const onChange = vi.fn();
