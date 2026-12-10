@@ -3,13 +3,15 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * ⚓ TESTS: ExpressionBuilder's person and item cells (specs/search-person-item-date.prd.md, Part B2)
+ * ⚓ TESTS: ExpressionBuilder's person, item and date cells (specs/search-person-item-date.prd.md, Part B2)
  *
  * jsdom has no layout and no real pointer, so these run in a browser, on the demo's People and items section:
  *   - an item's answers are drawn under its input, in view, though the grid scrolls sideways, and a pick puts
  *     the item's name in the input and its id in the tree;
  *   - a person is picked through PeoplePicker in the row, and the tree holds the id;
- *   - with a touch screen, a tap picks an item, and the answers are 44 CSS pixels high (TOUCH_EXPERIENCE.md 7).
+ *   - a preset fills a date row with its term's tree, and a day picked in DatePicker's calendar is the row's date;
+ *   - with a touch screen, a tap picks an item, and the answers are 44 CSS pixels high (TOUCH_EXPERIENCE.md 7), as
+ *     are a date row's input and its presets.
  */
 
 import { expect, test, type Page } from "@playwright/test";
@@ -71,6 +73,33 @@ test.describe("with a mouse", () =>
         await expect(page.locator(TREE)).toContainText("u-asha-2");
         await expect(row.locator(".peoplepicker")).toContainText("Asha Rao");
     });
+
+    test("a preset fills a date row, and the tree holds the term's period", async ({ page }) =>
+    {
+        await page.goto("/demo/components/expressionbuilder.html");
+        const presets = page.locator(`${BUILDER} [data-item="2"] [data-role="preset-0"]`);
+        await expect(presets).toHaveValue("-7d");
+        await expect(page.locator(`${BUILDER} [data-item="2"] [data-role="value-0"]`)).toHaveValue("");
+
+        await presets.selectOption({ label: "This month" });
+
+        await expect(page.locator(TREE)).toContainText("\"unit\": \"month\"");
+        await expect(page.locator(`${BUILDER} [data-item="2"] [data-role="preset-0"]`)).toHaveValue("this-month");
+    });
+
+    test("a day picked in DatePicker's calendar is the row's date", async ({ page }) =>
+    {
+        await page.goto("/demo/components/expressionbuilder.html");
+        const row = page.locator(`${BUILDER} [data-item="3"]`);
+        await expect(row.locator("[data-role=value-0]")).toHaveValue("2026-12-24");
+
+        await row.locator(".datepicker-toggle").click();
+        const calendar = page.locator(".datepicker-calendar").filter({ visible: true });
+        await calendar.locator(".datepicker-day:not(.datepicker-day-outside)", { hasText: /^10$/ }).click();
+
+        await expect(page.locator(TREE)).toContainText("2026-12-10");
+        await expect(page.locator(`${BUILDER} [data-item="3"] [data-role="value-0"]`)).toHaveValue("2026-12-10");
+    });
 });
 
 test.describe("with a touch screen", () =>
@@ -86,5 +115,18 @@ test.describe("with a touch screen", () =>
 
         await options.filter({ hasText: "/Docs/Plans/Budget" }).tap();
         await expect(page.locator(TREE)).toContainText("f-budget");
+    });
+
+    test("a date row's input, calendar button and presets are 44px high", async ({ page }) =>
+    {
+        await page.goto("/demo/components/expressionbuilder.html");
+        const row = page.locator(`${BUILDER} [data-item="3"]`);
+        await expect(row.locator(".datepicker")).toBeVisible();
+
+        for (const part of ["[data-role=value-0]", ".datepicker-toggle", "[data-role=preset-0]"])
+        {
+            const box = (await row.locator(part).boundingBox())!;
+            expect(box.height, part).toBeGreaterThanOrEqual(43.5);
+        }
     });
 });

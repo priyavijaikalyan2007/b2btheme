@@ -335,6 +335,12 @@ $eb-bracket-coarse: 44px;
     min-width: 14rem;
 }
 
+// A date cell holds a day, so its DatePicker is narrower, with the presets beside it.
+.expressionbuilder-date .expressionbuilder-control {
+    width: 10rem;
+    min-width: 10rem;
+}
+
 @media (hover: hover) {
     .expressionbuilder-menu-item:not(:disabled):hover,
     .expressionbuilder-lookup-option:hover {

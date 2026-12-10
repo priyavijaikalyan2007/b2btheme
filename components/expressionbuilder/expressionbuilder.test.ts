@@ -18,13 +18,14 @@ import
 } from "./expressionbuilder";
 import type
 {
-    ExpressionBuilderFacet, FilterRow, GroupRow, QueryNode, QueryTree, Row, TextRow, ValueCellContext,
+    ExpressionBuilderFacet, FilterRow, GroupRow, QueryNode, QueryTree, QueryValue, Row, TextRow, ValueCellContext,
     ValueCellControl,
 } from "./expressionbuilder";
 // The builder drags rows through the shared recognizer, which this publishes.
 import "../gesturerecognizer/gesturerecognizer";
 // A person key's rows pick with window.createPeoplePicker, which this publishes (Part B2).
 import "../peoplepicker/peoplepicker";
+import "../datepicker/datepicker";
 
 const FACETS: ExpressionBuilderFacet[] = [
     { key: "type", label: "Type", valueType: "enum", values: [{ value: "note", label: "Note" }, "task"] },
@@ -119,7 +120,7 @@ describe("rows and trees", () =>
             { kind: "compare", left: { var: "a" }, op: "Equals", right: { var: "b" } },
             { kind: "filter", key: "rel.owner", op: "Equals", value: { var: "p" },
                 link: f("role", "Equals", { text: "lead" }) },
-            f("created_at", "After", { relative: { anchor: "now", duration: "-P30D" }, zone: "Asia/Kolkata" }),
+            f("created_at", "After", { relative: { anchor: "today", duration: "-P3D" }, zone: "Asia/Kolkata" }),
             f("created_at", "After", { date: "2026-11-15", time: "09:30" }),
             f("amount", "Equals", { param: "max" }),
             f("note", "Equals", { text: "urgent" }),
@@ -172,17 +173,63 @@ describe("rows and trees", () =>
             .toEqual([{ resource: "u2" }, { me: true }, { resource: "f9" }]);
     });
 
-    test("a period and me are kept exactly as they came, until the builder has an editor for them", () =>
+    test("a date term is a row the builder edits; a form the language cannot write, and me on text, are kept", () =>
     {
         const terms: QueryTree = { root: { kind: "and", children: [
             f("created_at", "Equals", { period: { unit: "week", offset: -1 }, zone: "Asia/Kolkata" }),
             f("title", "Equals", { me: true }),
+            f("created_at", "Equals", { period: { unit: "month", offset: -2 } }),
+            f("created_at", "Equals", { period: { unit: "day", offset: -1 } }),
+            f("created_at", "After", { relative: { anchor: "yesterday", duration: "-P2D" } }),
         ] } };
 
         const root = rootOf(terms, MAP);
 
         expect(treeOf(root, MAP)).toEqual(terms);
-        expect(root.children.map((r) => r.kind)).toEqual(["kept", "kept"]);
+        expect(root.children.map((r) => r.kind)).toEqual(["filter", "kept", "kept", "kept", "kept"]);
+        expect((root.children[0] as FilterRow).values).toEqual(["last-week"]);
+    });
+
+    // Each term as the apps' printer writes it, and the tree value the API makes of it (Formats.cs, TreeBuilder.cs).
+    test.each([
+        ["now", { relative: { anchor: "now", duration: "PT0H" } }],
+        ["today", { relative: { anchor: "today", duration: "P0D" } }],
+        ["yesterday", { relative: { anchor: "yesterday", duration: "P0D" } }],
+        ["-7d", { relative: { anchor: "now", duration: "-P7D" } }],
+        ["-6h", { relative: { anchor: "now", duration: "-PT6H" } }],
+        ["-2w", { relative: { anchor: "now", duration: "-P2W" } }],
+        ["+2mo", { relative: { anchor: "now", duration: "P2M" } }],
+        ["+1y", { relative: { anchor: "now", duration: "P1Y" } }],
+        ["today-3d", { period: { unit: "day", offset: -3 } }],
+        ["last-week", { period: { unit: "week", offset: -1 } }],
+        ["this-month", { period: { unit: "month", offset: 0 } }],
+        ["next-quarter", { period: { unit: "quarter", offset: 1 } }],
+        ["this-year", { period: { unit: "year", offset: 0 } }],
+    ] as Array<[string, QueryValue]>)("the term %s reads from its tree value and writes it back", (term, value) =>
+    {
+        const tree: QueryTree = { root: f("created_at", "After", value) };
+        const root = rootOf(tree, MAP);
+
+        expect((root.children[0] as FilterRow).values).toEqual([term]);
+        expect(treeOf(root, MAP)).toEqual(tree);
+
+        // The same term typed, or chosen from the presets, in a new row.
+        const row = root.children[0] as FilterRow;
+        row.values = [term];
+        row.original = [undefined];
+        expect(treeOf(root, MAP).root!.value).toEqual(value);
+    });
+
+    test("text that only looks like a term stays a draft: no leading zero, no zero, no day period of one", () =>
+    {
+        const root = rootOf({ root: f("created_at", "After", { date: "2026-11-15" }) }, MAP);
+        const row = root.children[0] as FilterRow;
+
+        for (const text of ["-07d", "+0d", "today-1d", "last-day", "Last-week", "-7days"])
+        {
+            row.values = [text];
+            expect(treeOf(root, MAP).root, text).toBeUndefined();
+        }
     });
 
     test("a draft and an empty group are left out, so the tree always prints", () =>
@@ -2158,3 +2205,137 @@ describe("ExpressionBuilder, person and item cells, labels and a host's own cont
     });
 });
 
+// ============================================================================
+// DATE CELLS: DATEPICKER AND THE PRESETS (Part B2b, spec section 5.4)
+// ============================================================================
+
+describe("ExpressionBuilder, date cells with DatePicker and the presets", () =>
+{
+    let container: HTMLElement;
+    const errors: unknown[] = [];
+    const onError = (ev: ErrorEvent): void => { errors.push(ev.error); };
+
+    beforeEach(() =>
+    {
+        vi.useFakeTimers();
+        errors.length = 0;
+        window.addEventListener("error", onError);
+        container = document.createElement("div");
+        container.id = "eb";
+        document.body.appendChild(container);
+    });
+    afterEach(() =>
+    {
+        window.removeEventListener("error", onError);
+        document.body.innerHTML = "";
+        vi.useRealTimers();
+    });
+
+    const DUE: ExpressionBuilderFacet = { key: "due", label: "Due", valueType: "date",
+        values: [{ value: "-7d", label: "Last 7 days" }, { value: "this-month", label: "This month" }] };
+    const make = (facets: ExpressionBuilderFacet[], root: QueryNode, onChange = vi.fn()) =>
+        ({ eb: createExpressionBuilder("eb", { facets, tree: { root }, onChange }), onChange });
+    const line = (n: number): HTMLElement => container.querySelectorAll<HTMLElement>(".expressionbuilder-line")[n];
+    const settle = async (ms = 0): Promise<void> => { await vi.advanceTimersByTimeAsync(ms); };
+    const day = (): HTMLInputElement => line(0).querySelector<HTMLInputElement>("[data-role=value-0]")!;
+    const presets = (): HTMLSelectElement => line(0).querySelector<HTMLSelectElement>("[data-role=preset-0]")!;
+
+    test("needs DatePicker for a date key, and says so; a builder with no person and no date key needs neither", () =>
+    {
+        const people = window.createPeoplePicker;
+        const dates = window.createDatePicker;
+        delete window.createPeoplePicker;
+        delete window.createDatePicker;
+        try
+        {
+            expect(() => make([DUE], f("due", "On", { date: "2026-11-15" }))).toThrow(/datepicker\.js/);
+            expect(() => make([{ key: "title", label: "Title", valueType: "text" }],
+                f("title", "Contains", { text: "x" }))).not.toThrow();
+            // A host's own control for dates needs no DatePicker.
+            expect(() => make([{ ...DUE, mount: () => ({ destroy: () => undefined }) }],
+                f("due", "On", { date: "2026-11-15" }))).not.toThrow();
+        }
+        finally
+        {
+            window.createPeoplePicker = people;
+            window.createDatePicker = dates;
+        }
+    });
+
+    test("a date row shows DatePicker with its day, and a typed day keeps the zone the row came with", async () =>
+    {
+        const { eb, onChange } = make([DUE], f("due", "On", { date: "2026-11-15", zone: "Asia/Kolkata" }));
+        expect(line(0).querySelector(".datepicker")).not.toBeNull();
+        expect(day().value).toBe("2026-11-15");
+        expect(day().getAttribute("aria-label")).toBe("Due value");
+
+        day().focus();
+        day().value = "2026-11-20";
+        day().dispatchEvent(new Event("blur"));
+        await settle();
+
+        expect(errors).toEqual([]);
+        expect(eb.getTree().root!.value).toEqual({ date: "2026-11-20", zone: "Asia/Kolkata" });
+        expect(onChange).toHaveBeenCalled();
+    });
+
+    test("leaving a day unchanged draws nothing again, so Tab leaves the row", async () =>
+    {
+        const { onChange } = make([DUE], f("due", "On", { date: "2026-11-15" }));
+        const before = day();
+
+        before.focus();
+        before.dispatchEvent(new Event("blur"));
+        await settle();
+
+        expect(day()).toBe(before);
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    test("a preset sets the term's tree, the list shows it, and the picker stays empty", async () =>
+    {
+        const { eb } = make([DUE], f("due", "On", { date: "2026-11-15" }));
+        expect(Array.from(presets().options, (o) => o.textContent)).toEqual(["Preset", "Last 7 days", "This month"]);
+
+        presets().value = "-7d";
+        presets().dispatchEvent(new Event("change"));
+        await settle();
+
+        expect(eb.getTree().root!.value).toEqual({ relative: { anchor: "now", duration: "-P7D" } });
+        expect(presets().value).toBe("-7d");
+        expect(day().value).toBe("");
+        expect(line(0).classList.contains("expressionbuilder-row-draft")).toBe(false);
+        expect(document.activeElement).toBe(presets());
+    });
+
+    test("a term the row holds that is not a preset is in the list, by its label when the host gave one", () =>
+    {
+        const { eb } = make([DUE], f("due", "After", { period: { unit: "week", offset: -1 }, zone: "UTC" }));
+        expect(presets().value).toBe("last-week");
+        expect(presets().selectedOptions[0].textContent).toBe("last-week");
+
+        eb.learnLabels("due", [{ value: "last-week", label: "Last week" }]);
+
+        expect(presets().selectedOptions[0].textContent).toBe("Last week");
+        expect(eb.getTree().root!.value).toEqual({ period: { unit: "week", offset: -1 }, zone: "UTC" });
+    });
+
+    test("blurring an empty picker on a term row leaves the term", async () =>
+    {
+        const { eb } = make([DUE], f("due", "After", { relative: { anchor: "now", duration: "-P7D" } }));
+
+        day().focus();
+        day().dispatchEvent(new Event("blur"));
+        await settle();
+
+        expect(eb.getTree().root!.value).toEqual({ relative: { anchor: "now", duration: "-P7D" } });
+    });
+
+    test("a key with no presets shows no list", () =>
+    {
+        make([{ key: "due", label: "Due", valueType: "date" }], f("due", "On", { date: "2026-11-15" }));
+
+        expect(presets()).toBeNull();
+        expect(day().value).toBe("2026-11-15");
+    });
+});
