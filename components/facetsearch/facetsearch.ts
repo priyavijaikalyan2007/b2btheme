@@ -19,8 +19,14 @@
 // INTERFACES
 // ============================================================================
 
-/** Value type for a facet definition. */
-export type FacetValueType = "text" | "enum" | "date" | "number" | "boolean";
+/**
+ * Value type for a facet definition. A `person` or an `item` value is an id, which the query writes quoted and
+ * the chip shows by its label. On a `person` key, the value `@me` is the person who runs the query.
+ */
+export type FacetValueType = "text" | "enum" | "date" | "number" | "boolean" | "person" | "item";
+
+/** The reserved value on a `person` key for the person who runs the query. The query language writes it `me`. */
+const ME_VALUE = "@me";
 
 /** Size variant for the search bar. */
 export type FacetSearchSize = "sm" | "default" | "lg";
@@ -55,6 +61,12 @@ export interface FacetDefinition
     relationship?: boolean;
     /** Read by ExpressionBuilder, not by the bar: the link's own fields, for `link ( … )` on this key. */
     link?: FacetDefinition[];
+    /**
+     * Opens the host's own chooser, such as ExplorerPicker in a dialog, for a person who knows where an item is but
+     * not its name. The bar shows "Browse…" as the last value. Resolve with the chosen value, or null when the
+     * person cancels. The value is written as a pick from the list is.
+     */
+    browse?: () => Promise<FacetValue | null>;
     /**
      * The key is not offered in the key suggestions, or in ExpressionBuilder's key list for a new row. A filter on
      * it that is typed, or in setParsed's tree, is still a chip with this facet's label.
@@ -727,7 +739,7 @@ function stripQuotes(s: string): string
 
 interface Suggestion
 {
-    type: "facet-key" | "facet-value" | "recent" | "zone";
+    type: "facet-key" | "facet-value" | "recent" | "zone" | "browse";
     label: string;
     hint?: string;
     /** A second line under the label, from a value's `detail`. */
@@ -1061,8 +1073,46 @@ export class FacetSearch implements FacetSearchHandle
         const label = typeof v === "string" ? v : v.label;
         const detail = typeof v === "string" ? undefined : v.detail;
         if (detail !== undefined) { return { type: "facet-value", label, facetKey: fd.key, value, detail }; }
+        // `@me` is written `me`, so the hint shows what a person can type.
+        const hint = (fd.valueType === "person" && value === ME_VALUE) ? "me" : value;
         return { type: "facet-value", label, facetKey: fd.key, value,
-            ...(label !== value ? { hint: value } : {}) };
+            ...(label !== hint ? { hint } : {}) };
+    }
+
+    /** The "Browse…" entry after a key's values, when the facet has `browse`. */
+    private browseSuggestions(fd: FacetDefinition): Suggestion[]
+    {
+        return fd.browse ? [{ type: "browse", label: "Browse…", icon: "bi bi-folder2-open", facetKey: fd.key }] : [];
+    }
+
+    /**
+     * Asks the host's `browse` for a value, and writes it as a pick from the list. A person who typed while the
+     * chooser was open keeps the newer text, and the answer is dropped (UI_EXPERIENCE.md section 2.8).
+     */
+    private browseFor(key: string): void
+    {
+        const fd = this.facetMap.get(key.toLowerCase());
+        const input = this.input;
+        if (!fd?.browse || !input) { return; }
+
+        const before = input.value;
+        this.closeDropdown();
+        fd.browse().then((v) =>
+        {
+            if (this.destroyed) { return; }
+            if (input.value !== before)
+            {
+                logDebug("Dropped a Browse answer, because the text changed:", fd.key);
+                return;
+            }
+            if (v === null)
+            {
+                input.focus();
+                return;
+            }
+            this.rememberLabels(fd.key, [v]);
+            this.selectSuggestion(this.valueSuggestion(fd, v));
+        }).catch((err) => logError("Browse failed for " + fd.key + ":", err));
     }
 
     removeFacet(key: string, value?: string): void
@@ -1429,7 +1479,7 @@ export class FacetSearch implements FacetSearchHandle
             // A chip's value is the bare value a host's labels and getFacets use. The literal quotes text and a
             // resource id, so a resource chip keyed on it missed the label learnLabels gave its id. A period's value
             // leaves out its zone, so one label fits it in any zone.
-            const value = v.text ?? v.resource ?? (v.period ? periodQueryText(v.period)! : literal);
+            const value = v.text ?? v.resource ?? (v.period ? periodQueryText(v.period)! : (v.me ? ME_VALUE : literal));
             chips.push(this.withLabel({ key: fd.key, operator: op, value, negated, literal }));
         }
         return chips;
@@ -1953,6 +2003,7 @@ export class FacetSearch implements FacetSearchHandle
     private valueLiteral(key: string, value: string): string
     {
         const type = this.facetMap.get(key.toLowerCase())?.valueType;
+        if (type === "person" && value === ME_VALUE) { return "me"; }
         return (type === "number" || type === "date" || type === "boolean") ? value : quoteQueryText(value);
     }
 
@@ -2180,13 +2231,13 @@ export class FacetSearch implements FacetSearchHandle
             return;
         }
 
-        if (fd.values)
+        if (fd.values || fd.browse)
         {
             // A labelled value matches on its label, its value or its detail.
             const lower = partial.toLowerCase();
-            const matches = fd.values.filter((v) => (typeof v === "string" ? [v] : [v.label, v.value, v.detail ?? ""])
-                .some((t) => t.toLowerCase().includes(lower)));
-            this.suggestions = matches.map((v) => this.valueSuggestion(fd, v));
+            const matches = (fd.values ?? []).filter((v) => (typeof v === "string" ? [v]
+                : [v.label, v.value, v.detail ?? ""]).some((t) => t.toLowerCase().includes(lower)));
+            this.suggestions = [...matches.map((v) => this.valueSuggestion(fd, v)), ...this.browseSuggestions(fd)];
             this.renderDropdown();
         }
     }
@@ -2226,7 +2277,8 @@ export class FacetSearch implements FacetSearchHandle
                         return;
                     }
                     this.rememberLabels(fd.key, values);
-                    this.suggestions = values.map((v) => this.valueSuggestion(fd, v));
+                    this.suggestions = [...values.map((v) => this.valueSuggestion(fd, v)),
+                        ...this.browseSuggestions(fd)];
                     this.renderDropdown();
                     this.announce(values.length + " values loaded");
                 })
@@ -2342,7 +2394,7 @@ export class FacetSearch implements FacetSearchHandle
         if (this.suggestions.length === 0) { return null; }
         const type = this.suggestions[0].type;
         if (type === "facet-key") { return "Facets"; }
-        if (type === "facet-value" && this.activeFacetKey)
+        if ((type === "facet-value" || type === "browse") && this.activeFacetKey)
         {
             const fd = this.facetMap.get(this.activeFacetKey);
             return fd ? fd.label + " values" : null;
@@ -2445,6 +2497,11 @@ export class FacetSearch implements FacetSearchHandle
     private selectSuggestion(suggestion: Suggestion): void
     {
         if (!this.input) { return; }
+        if (suggestion.type === "browse" && suggestion.facetKey)
+        {
+            this.browseFor(suggestion.facetKey);
+            return;
+        }
         if (this.opts.syntax === "query")
         {
             this.selectQuerySuggestion(suggestion);

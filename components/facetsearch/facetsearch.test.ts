@@ -1013,7 +1013,8 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         const fs = make({ value: text });
 
         fs.learnLabels("created_at", [{ value: "last-week", label: "last week" }]);
-        fs.learnLabels("within", [{ value: "me", label: "Me" }]);
+        // A { me: true } chip's value is the reserved @me, as a person key's value list holds it (Part B).
+        fs.learnLabels("within", [{ value: "@me", label: "Me" }]);
         fs.setParsed({ text, tree: { root: { kind: "and", children: [
             { kind: "filter", key: "created_at", op: "Equals",
                 value: { period: { unit: "week", offset: -1 }, zone: "Asia/Kolkata" }, span: { start: 0, end: 22 } },
@@ -1230,6 +1231,89 @@ describe("syntax: \"query\", Parse's problems and the suggestions (#206)", () =>
         expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
             .toEqual(["typed_as:x"]);
         fs.destroy();
+    });
+
+    describe("person and item keys (Part B)", () =>
+    {
+        const ME = { value: "@me", label: "Me" };
+        const ASHA = { value: "u1", label: "Asha Rao", detail: "asha@knobby.io" };
+        const PLANS = { value: "f9", label: "Plans", detail: "/Docs/Plans" };
+
+        function people(extra: Partial<FacetDefinition> = {}): FacetDefinition[]
+        {
+            return [{ key: "created_by", label: "Created by", valueType: "person", values: [ME, ASHA], ...extra },
+                { key: "within", label: "Within", valueType: "item", values: [], ...extra }];
+        }
+
+        test("@me is written as the bare word me, and its hint says so; a person is written as its quoted id",
+            async () =>
+            {
+                make({ facets: people() });
+
+                await typeIn("created_by:");
+                expect(items()).toEqual([["Me", "me"], ["Asha Rao", ""]]);
+                await pick("Me");
+                expect(input().value).toBe("created_by:me ");
+
+                await typeIn("created_by:as");
+                await pick("Asha Rao");
+                expect(input().value).toBe("created_by:\"u1\" ");
+            });
+
+        test("a { me: true } chip's value is @me, so the label of @me fits it", () =>
+        {
+            const text = "created_by:me";
+            const fs = make({ facets: people(), value: text });
+
+            fs.setParsed({ text, tree: { root: { kind: "filter", key: "created_by", op: "Equals", value: { me: true },
+                span: { start: 0, end: text.length } } } });
+
+            expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+                .toEqual(["created_by:Me"]);
+            expect(fs.getQuery().facets).toEqual([expect.objectContaining({ value: "@me", label: "Me" })]);
+            expect(fs.getValue()).toBe("created_by equals me");
+            fs.destroy();
+        });
+
+        test("Browse is the last value, and the item it returns is written and keeps its label", async () =>
+        {
+            const browse = vi.fn().mockResolvedValue(PLANS);
+            const fs = make({ facets: people({ browse }) });
+
+            await typeIn("within:");
+            expect(items()).toEqual([["Browse…", ""]]);
+            await pick("Browse…");
+
+            expect(browse).toHaveBeenCalledTimes(1);
+            expect(input().value).toBe("within:\"f9\" ");
+
+            const text = input().value.trim();
+            fs.setParsed({ text, tree: { root: { kind: "filter", key: "within", op: "Equals",
+                value: { resource: "f9" }, span: { start: 0, end: text.length } } } });
+            expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+                .toEqual(["within:Plans"]);
+            fs.destroy();
+        });
+
+        test("a canceled Browse changes nothing, and a Browse answer after more typing is dropped", async () =>
+        {
+            let answer: (v: FacetValue | null) => void = () => undefined;
+            const browse = vi.fn(() => new Promise<FacetValue | null>((resolve) => { answer = resolve; }));
+            make({ facets: people({ browse }) });
+
+            await typeIn("within:");
+            await pick("Browse…");
+            answer(null);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(input().value).toBe("within:");
+
+            await typeIn("within:");
+            await pick("Browse…");
+            await typeIn("budget");
+            answer(PLANS);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(input().value).toBe("budget");
+        });
     });
 
     test("aDatePreset_IsWrittenAsTheBareTerm_NotAsQuotedText", async () =>
