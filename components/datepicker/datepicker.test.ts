@@ -372,6 +372,34 @@ describe("a typed date is read in the picker's format (#288)", () =>
     });
 });
 
+describe("text that is not a date goes back to the value setValue gave (#289)", () =>
+{
+    test("setValueNull_ThenJunk_LeavesTheInputEmpty", () =>
+    {
+        const picker = new DatePicker("test-date-container", defaultOpts({ value: new Date(2026, 0, 5) }));
+        picker.setValue(null);
+        const input = getInput()!;
+
+        input.value = "not a date";
+        input.dispatchEvent(new Event("blur"));
+
+        expect(input.value).toBe("");
+        expect(picker.getValue()).toBeNull();
+    });
+
+    test("setValueADay_ThenJunk_PutsThatDayBack", () =>
+    {
+        const picker = new DatePicker("test-date-container", defaultOpts({ value: new Date(2026, 0, 5) }));
+        picker.setValue(new Date(2026, 6, 9));
+        const input = getInput()!;
+
+        input.value = "not a date";
+        input.dispatchEvent(new Event("blur"));
+
+        expect(input.value).toBe("2026-07-09");
+    });
+});
+
 describe("a disabled picker disables its calendar button too (#287)", () =>
 {
     test("disabledOption_DisablesTheCalendarButton", () =>

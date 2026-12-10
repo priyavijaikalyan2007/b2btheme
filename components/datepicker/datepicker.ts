@@ -585,6 +585,8 @@ export class DatePicker implements DatePickerHandle
         {
             this.selectedDate = null;
         }
+        // Text that is not a date goes back to this value, not the one before it (#289).
+        this.previousValue = this.selectedDate ? cloneDate(this.selectedDate) : null;
         this.updateInput();
         if (this.isOpen)
         {
