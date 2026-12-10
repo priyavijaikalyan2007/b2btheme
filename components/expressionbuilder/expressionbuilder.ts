@@ -159,7 +159,11 @@ export interface ExpressionBuilderFacet
 {
     key: string;
     label: string;
-    valueType: "text" | "enum" | "date" | "number" | "boolean";
+    /**
+     * A `person` or an `item` value is an id, a `resource` in the tree. On a `person` key, the value `@me` is the
+     * person who runs the query, `{ me: true }` in the tree.
+     */
+    valueType: "text" | "enum" | "date" | "number" | "boolean" | "person" | "item";
     /** Suggested values. `detail` shows beside the label, such as a person's email, to tell two apart. */
     values?: Array<string | { value: string; label: string; detail?: string }>;
     loadValues?: (query: string) => Promise<Array<string | { value: string; label: string; detail?: string }>>;
@@ -228,7 +232,12 @@ const OPS_BY_TYPE: Record<ExpressionBuilderFacet["valueType"], string[]> = {
         "exists", "missing"],
     date: ["on", "after", "before", "on-or-after", "on-or-before", "exists", "missing"],
     boolean: ["is", "is-not", "exists", "missing"],
+    person: ["equals", "not-equals", "in", "exists", "missing"],
+    item: ["equals", "not-equals", "in", "exists", "missing"],
 };
+
+/** The reserved value on a `person` key for the person who runs the query, `{ me: true }` in the tree. */
+const ME_VALUE = "@me";
 
 /**
  * The bar's symbols and the short forms, as words. `:` is read as `equals`: it means the key's default, which
@@ -390,7 +399,8 @@ function withoutSpans(node: QueryNode): QueryNode
 function valueText(v: QueryValue, facet: ExpressionBuilderFacet): string | null
 {
     const t = facet.valueType;
-    if (facet.relationship && v.resource !== undefined) { return v.resource; }
+    if (t === "person" && v.me === true) { return ME_VALUE; }
+    if ((facet.relationship || t === "person" || t === "item") && v.resource !== undefined) { return v.resource; }
     if ((t === "text" || t === "enum") && v.text !== undefined) { return v.text; }
     if (t === "number" && v.number !== undefined) { return String(v.number); }
     if (t === "boolean" && v.boolean !== undefined) { return String(v.boolean); }
@@ -598,7 +608,8 @@ export function isComplete(row: FilterRow, facet: ExpressionBuilderFacet | undef
 /** A value from what the input holds. A date keeps the zone of the one it came from; an item's id is a resource. */
 function valueOf(text: string, original: QueryValue | undefined, facet: ExpressionBuilderFacet): QueryValue
 {
-    if (facet.relationship) { return { resource: text }; }
+    if (facet.valueType === "person" && text === ME_VALUE) { return { me: true }; }
+    if (facet.relationship || facet.valueType === "person" || facet.valueType === "item") { return { resource: text }; }
     switch (facet.valueType)
     {
         case "number": return { number: Number(text) };
