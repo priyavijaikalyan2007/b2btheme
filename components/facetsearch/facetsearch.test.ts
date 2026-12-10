@@ -466,6 +466,39 @@ describe("values with labels: the chip shows the label, the query keeps the valu
         fs.destroy();
     });
 
+    test("a value's detail is a second line, with no hint, and a typed filter matches it", async () =>
+    {
+        const people = [{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" },
+            { value: "u2", label: "Asha Rao", detail: "asha.rao@example.com" }, { value: "u3", label: "Ben" }];
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", values: people }] });
+        const details = (): (string | null)[] => Array.from(container.querySelectorAll(".facetsearch-dropdown-item"))
+            .map((el) => el.querySelector(".facetsearch-dropdown-item-detail")?.textContent ?? null);
+
+        await typeIn(fs, "owner:");
+        // The id is not shown beside a value that has a detail. A value without one keeps its hint.
+        expect(items()).toEqual([["Asha Rao", null], ["Asha Rao", null], ["Ben", "u3"]]);
+        expect(details()).toEqual(["asha@knobby.io", "asha.rao@example.com", null]);
+        expect(container.querySelector(".facetsearch-dropdown-item")!.getAttribute("aria-label"))
+            .toBe("Asha Rao, asha@knobby.io");
+
+        await typeIn(fs, "owner:example.com");
+        expect(details()).toEqual(["asha.rao@example.com"]);
+        fs.destroy();
+    });
+
+    test("a detail from loadValues is a second line too", async () =>
+    {
+        const loadValues = vi.fn().mockResolvedValue([{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }]);
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", loadValues }] });
+
+        await typeIn(fs, "owner:as");
+        await vi.advanceTimersByTimeAsync(300);
+        expect(container.querySelector(".facetsearch-dropdown-item-detail")?.textContent).toBe("asha@knobby.io");
+        fs.destroy();
+    });
+
     test("picking a labelled value makes a chip that shows the label, and the query reports the value", async () =>
     {
         const onSearch = vi.fn();
@@ -928,6 +961,13 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         [{ var: "p" }, "?p"],
         [{ param: "who" }, "$who"],
         [{ resource: "1f0c" }, "\"1f0c\""],
+        // The apps' Formats.Period, and the days TreeJson.cs reads as a period: two or more back.
+        [{ period: { unit: "week", offset: -1 } }, "last-week"],
+        [{ period: { unit: "month", offset: 0 }, zone: "Asia/Kolkata" }, "this-month@Asia/Kolkata"],
+        [{ period: { unit: "quarter", offset: 1 } }, "next-quarter"],
+        [{ period: { unit: "year", offset: -1 } }, "last-year"],
+        [{ period: { unit: "day", offset: -3 } }, "today-3d"],
+        [{ me: true }, "me"],
     ] as [QueryValue, string][])("eachValueForm_IsWrittenAsTheAppsPrinterWritesIt %#", (value, written) =>
     {
         const fs = make({ value: "x" });
@@ -947,7 +987,14 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         // Only now counts a duration. Reading the duration alone counted it from now.
         [{ relative: { anchor: "start-of-week", duration: "-P3D" } }],
         [{ relative: { anchor: "now", duration: "-P1DT2H" } }],
-    ] as [QueryValue][])("aRelativeDateTheBarCannotWrite_StaysText %#", (value) =>
+        // A day is a period only two or more days back. Today and yesterday are relative dates.
+        [{ period: { unit: "day", offset: 0 } }],
+        [{ period: { unit: "day", offset: -1 } }],
+        [{ period: { unit: "day", offset: 2 } }],
+        // Only last, this and next have a spelling.
+        [{ period: { unit: "week", offset: -2 } }],
+        [{ period: { unit: "fortnight", offset: 0 } } as unknown as QueryValue],
+    ] as [QueryValue][])("aDateTheBarCannotWrite_StaysText %#", (value) =>
     {
         const text = "amount >= x";
         const fs = make({ value: text });
@@ -957,6 +1004,24 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
 
         expect(chipTexts()).toEqual([]);
         expect(input().value).toBe(text);
+        fs.destroy();
+    });
+
+    test("aPeriodOrMeChip_TakesTheLabelOfItsSpelling_InAnyZone", () =>
+    {
+        const text = "created_at in last-week and within:me";
+        const fs = make({ value: text });
+
+        fs.learnLabels("created_at", [{ value: "last-week", label: "last week" }]);
+        fs.learnLabels("within", [{ value: "me", label: "Me" }]);
+        fs.setParsed({ text, tree: { root: { kind: "and", children: [
+            { kind: "filter", key: "created_at", op: "Equals",
+                value: { period: { unit: "week", offset: -1 }, zone: "Asia/Kolkata" }, span: { start: 0, end: 22 } },
+            { kind: "filter", key: "within", op: "Equals", value: { me: true }, span: { start: 27, end: 36 } },
+        ] } } });
+
+        expect(chipTexts()).toEqual(["created_at:last week", "within:Me"]);
+        expect(fs.getValue()).toBe("created_at equals last-week@Asia/Kolkata and within equals me");
         fs.destroy();
     });
 
@@ -1149,6 +1214,35 @@ describe("syntax: \"query\", Parse's problems and the suggestions (#206)", () =>
         item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         await vi.advanceTimersByTimeAsync(300);
     }
+
+    test("aHiddenKey_IsNotOffered_ButATreeFilterOnItIsAChip", async () =>
+    {
+        const fs = make({ facets: [...FACETS,
+            { key: "typed_as", label: "Typed as", valueType: "text", hidden: true }] });
+
+        await typeIn("ty");
+        expect(items().map((i) => i[0])).toEqual(["Type"]);
+
+        const text = "typed_as:x";
+        fs.setValue(text);
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "typed_as", op: "Equals", value: { text: "x" },
+            span: { start: 0, end: text.length } } } });
+        expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+            .toEqual(["typed_as:x"]);
+        fs.destroy();
+    });
+
+    test("aDatePreset_IsWrittenAsTheBareTerm_NotAsQuotedText", async () =>
+    {
+        make({ facets: [{ key: "created_at", label: "Created on", valueType: "date",
+            values: [{ value: "-7d", label: "Last 7 days" }, { value: "this-month", label: "This month" }] }] });
+
+        await typeIn("created_at:");
+        expect(items()).toEqual([["Last 7 days", "-7d"], ["This month", "this-month"]]);
+
+        await pick("Last 7 days");
+        expect(input().value).toBe("created_at:-7d ");
+    });
 
     test("needsTheTimezonePicker_ForItsZones_AndSaysSo", () =>
     {

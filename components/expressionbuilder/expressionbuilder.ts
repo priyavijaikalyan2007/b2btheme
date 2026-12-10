@@ -112,6 +112,10 @@ export interface QueryValue
     resource?: string;
     var?: string;
     param?: string;
+    /** A whole day, week, month, quarter or year, counted from the current one, with `zone` beside it. */
+    period?: { unit: "day" | "week" | "month" | "quarter" | "year"; offset: number };
+    /** The person who runs the query. */
+    me?: true;
 }
 
 /** A node of the tree. `op` is a name, such as "OnOrAfter". */
@@ -156,8 +160,9 @@ export interface ExpressionBuilderFacet
     key: string;
     label: string;
     valueType: "text" | "enum" | "date" | "number" | "boolean";
-    values?: Array<string | { value: string; label: string }>;
-    loadValues?: (query: string) => Promise<Array<string | { value: string; label: string }>>;
+    /** Suggested values. `detail` shows beside the label, such as a person's email, to tell two apart. */
+    values?: Array<string | { value: string; label: string; detail?: string }>;
+    loadValues?: (query: string) => Promise<Array<string | { value: string; label: string; detail?: string }>>;
     /** The operators a filter on this key may use: words such as "on-or-after", or the bar's symbols. */
     operators?: string[];
     /**
@@ -168,6 +173,8 @@ export interface ExpressionBuilderFacet
     relationship?: boolean;
     /** The link's own fields, for `link ( … )` on this key: provenance, confidence, at, and its properties. */
     link?: ExpressionBuilderFacet[];
+    /** Not offered in a new row's key list. A row that already uses the key shows it as its key. */
+    hidden?: boolean;
 }
 
 export interface ExpressionBuilderOptions
@@ -1989,7 +1996,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         row: FilterRow, grid: Grid): void
     {
         const facet = grid.scope.get(row.key.toLowerCase());
-        const keys = Array.from(grid.scope.values()).map((f): [string, string] => [f.key, f.label]);
+        const keys = Array.from(grid.scope.values()).filter((f) => !f.hidden || f.key === facet?.key)
+            .map((f): [string, string] => [f.key, f.label]);
         const key = this.select("key", [["", "Choose a key"], ...keys], row.key, "Key");
         key.addEventListener("change", () => this.act("key", this.placed(row).path, () =>
         {
@@ -2221,7 +2229,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             {
                 const option = document.createElement("option");
                 option.value = (typeof v === "string") ? v : v.value;
-                if (typeof v !== "string") { option.label = v.label; }
+                if (typeof v !== "string") { option.label = v.detail ? v.label + " — " + v.detail : v.label; }
                 list.appendChild(option);
             }
         };

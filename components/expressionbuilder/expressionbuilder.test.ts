@@ -135,6 +135,19 @@ describe("rows and trees", () =>
             "A filter with a link condition on a key that takes none"]);
     });
 
+    test("a period and me are kept exactly as they came, until the builder has an editor for them", () =>
+    {
+        const terms: QueryTree = { root: { kind: "and", children: [
+            f("created_at", "Equals", { period: { unit: "week", offset: -1 }, zone: "Asia/Kolkata" }),
+            f("title", "Equals", { me: true }),
+        ] } };
+
+        const root = rootOf(terms, MAP);
+
+        expect(treeOf(root, MAP)).toEqual(terms);
+        expect(root.children.map((r) => r.kind)).toEqual(["kept", "kept"]);
+    });
+
     test("a draft and an empty group are left out, so the tree always prints", () =>
     {
         const root = rootOf(APPS_TREE, MAP);
@@ -330,6 +343,29 @@ describe("ExpressionBuilder", () =>
         {
             window.createGestureRecognizer = recognizer;
         }
+    });
+
+    test("a hidden key is not offered for a new row, and a row on it keeps it as its key", () =>
+    {
+        const facets = [...FACETS, { key: "typed_as", label: "Typed as", valueType: "text" as const, hidden: true }];
+        createExpressionBuilder("eb", { facets, tree: { root: { kind: "and", children: [
+            f("title", "Contains", { text: "x" }), f("typed_as", "Equals", { text: "y" })] } } });
+        const keys = (item: string): string[] =>
+            Array.from(control(item, "key").querySelectorAll("option")).map((o) => o.value);
+
+        expect(keys("0")).not.toContain("typed_as");
+        expect(keys("1")).toContain("typed_as");
+        expect(control("1", "key").value).toBe("typed_as");
+    });
+
+    test("a suggested value shows its detail beside its label", () =>
+    {
+        const facets = [{ key: "owner", label: "Owner", valueType: "text" as const,
+            values: [{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }, { value: "u2", label: "Ben" }] }];
+        createExpressionBuilder("eb", { facets, tree: { root: f("owner", "Equals", { text: "" }) } });
+
+        const options = Array.from(container.querySelectorAll("datalist option")) as HTMLOptionElement[];
+        expect(options.map((o) => [o.value, o.label])).toEqual([["u1", "Asha Rao — asha@knobby.io"], ["u2", "Ben"]]);
     });
 
     test("refuses a container that is not there, and an operator the language does not have, naming each", () =>

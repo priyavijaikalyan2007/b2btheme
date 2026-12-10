@@ -411,6 +411,22 @@
     white-space: nowrap;
 }
 
+// A value with a detail: the label, and the detail under it, such as a person's email.
+.facetsearch-dropdown-item-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.facetsearch-dropdown-item-detail {
+    overflow: hidden;
+    font-size: $font-size-xs;
+    color: var(--theme-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .facetsearch-dropdown-item-hint {
     font-size: $font-size-xs;
     color: var(--theme-text-muted);

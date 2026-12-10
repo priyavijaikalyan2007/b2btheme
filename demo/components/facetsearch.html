@@ -118,13 +118,21 @@
             { key: "priority", label: "Priority", valueType: "enum",
               values: ["critical", "high", "medium", "low"],
               icon: "bi bi-flag" },
+            // A detail is a second line, so two people with one name look different.
             { key: "author", label: "Author", valueType: "text",
-              values: ["alice", "bob", "charlie", "diana"],
+              values: [
+                  { value: "alice", label: "Alice Park", detail: "alice@example.com" },
+                  { value: "alice.p", label: "Alice Park", detail: "alice.park@contoso.com" },
+                  { value: "bob", label: "Bob Ito", detail: "bob@example.com" },
+                  "charlie", "diana"],
               icon: "bi bi-person" },
             { key: "label", label: "Label", valueType: "enum",
               values: ["bug", "feature", "enhancement", "docs", "chore"],
               multiple: true, icon: "bi bi-tag" },
+            // Presets are labeled values. A pick writes the term, such as -7d.
             { key: "created", label: "Created", valueType: "date",
+              values: [{ value: "today", label: "Today" }, { value: "-7d", label: "Last 7 days" },
+                  { value: "this-month", label: "This month" }],
               icon: "bi bi-calendar" }
         ];
 
