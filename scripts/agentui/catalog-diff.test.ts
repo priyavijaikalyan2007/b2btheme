@@ -359,8 +359,8 @@ describe("unions that widen (FacetSearch labelled values, apps report 2026-11-09
 
 describe("an optional property added to a closed object (#278)", () =>
 {
-    const closed = (props: Record<string, unknown>, required = ["value"]) =>
-        ({ type: "object", properties: { value: { type: "string" }, ...props }, required, additionalProperties: false });
+    const closed = (props: Record<string, unknown>, required = ["value"]) => ({ type: "object",
+        properties: { value: { type: "string" }, ...props }, required, additionalProperties: false });
 
     test("is widened, also in a union's arm and in a def", () =>
     {
@@ -368,7 +368,8 @@ describe("an optional property added to a closed object (#278)", () =>
             .toEqual({ breaking: [], additive: ["Widget.v widened"] });
 
         const arm = (props: Record<string, unknown>) => ({ oneOf: [{ type: "string" }, closed(props)] });
-        const withDef = (props: Record<string, unknown>) => ({ ...BASE, $defs: { ...BASE.$defs, Widget__V: arm(props) } });
+        const withDef = (props: Record<string, unknown>) =>
+            ({ ...BASE, $defs: { ...BASE.$defs, Widget__V: arm(props) } });
         expect(diffCatalogs(withDef({}), withDef({ detail: { type: "string" } })))
             .toEqual({ breaking: [], additive: ["$defs.Widget__V widened"] });
     });
