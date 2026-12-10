@@ -182,6 +182,28 @@ describe("options", () =>
         expect(pp.getElement()).not.toBeNull();
     });
 
+    // Two people can share a name. A finger has no tooltip, so the email is a second line (apps request of
+    // 9 December 2026).
+    test("showEmail_PutsEachEmailUnderTheName_InTheDropdown_AndItIsOffByDefault", () =>
+    {
+        const twins: PersonData[] = [{ id: "a", name: "Asha Rao", email: "asha@knobby.io" },
+            { id: "b", name: "Asha Rao", email: "asha.rao@example.com" }, { id: "c", name: "Ben" }];
+        const emails = (): (string | null)[] => Array.from(document.querySelectorAll(".peoplepicker-row"))
+            .map((r) => r.querySelector(".peoplepicker-row-email")?.textContent ?? null);
+
+        const pp = new PeoplePicker({ frequentContacts: twins, showEmail: true });
+        pp.show("test-peoplepicker");
+        queryRoot()!.querySelector<HTMLElement>(".peoplepicker-input-area")!.click();
+        expect(emails()).toEqual(["asha@knobby.io", "asha.rao@example.com", null]);
+        pp.destroy();
+
+        const plain = new PeoplePicker({ frequentContacts: twins });
+        plain.show("test-peoplepicker");
+        queryRoot()!.querySelector<HTMLElement>(".peoplepicker-input-area")!.click();
+        expect(emails()).toEqual([null, null, null]);
+        plain.destroy();
+    });
+
     test("placeholder_SetsInputPlaceholder", () =>
     {
         const pp = new PeoplePicker({

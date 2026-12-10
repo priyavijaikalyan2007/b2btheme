@@ -14944,6 +14944,20 @@
                 }
               ]
             },
+            "showEmail": {
+              "description": "Show each person's email under the name in the dropdown, so two people with one name look different. A\nfinger has no tooltip to read it from. Default: false.",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "cssClass": {
               "description": "Extra CSS classes on the root element.",
               "anyOf": [

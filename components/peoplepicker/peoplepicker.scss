@@ -276,6 +276,24 @@
     }
 }
 
+// With showEmail: the person, and the email under the name.
+.peoplepicker-row-text
+{
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.peoplepicker-row-email
+{
+    overflow: hidden;
+    padding-left: 28px;
+    font-size: $font-size-xs;
+    color: var(--theme-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .peoplepicker-row-highlighted
 {
     background-color: var(--theme-active-bg);

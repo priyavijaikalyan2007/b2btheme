@@ -6866,7 +6866,7 @@ async function parse(text)
 }
 ```
 
-`createExpressionBuilder` throws when `gesturerecognizer.js` is not loaded, and names it. The builder drags rows through it.
+`createExpressionBuilder` throws when `gesturerecognizer.js` is not loaded, and names it. The builder drags rows through it. It also throws when a key has `valueType: "person"` and `peoplepicker.js` is not loaded, since a person row picks with PeoplePicker.
 
 ## Assets
 
@@ -6876,7 +6876,7 @@ async function parse(text)
 | JS    | `components/expressionbuilder/expressionbuilder.js` |
 | Types | `components/expressionbuilder/expressionbuilder.d.ts` |
 
-**Requires:** Bootstrap CSS, Bootstrap Icons CSS, `components/gesturerecognizer/gesturerecognizer.js`.
+**Requires:** Bootstrap CSS, Bootstrap Icons CSS, `components/gesturerecognizer/gesturerecognizer.js`. With a `person` key, also `components/peoplepicker/peoplepicker.js` and its CSS.
 
 ## Options (`ExpressionBuilderOptions`)
 
@@ -6893,7 +6893,7 @@ async function parse(text)
 
 Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `enum`, `date`, `number`, `boolean`, `person` or `item`), and `values` or `loadValues` to suggest values.
 
-- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, the value `@me` is the person who runs the query, `{ me: true }` in the tree. The row's value input holds the id for now. A control that shows names comes next.
+- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, the value `@me` is the person who runs the query, `{ me: true }` in the tree. Each row shows names, never ids. See **People and items** below.
 
 - **A value's `detail`,** such as `{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }`, shows beside its label in the value input's suggestions, as "Asha Rao — asha@knobby.io".
 - **`hidden: true`** leaves a key out of a new row's key list. A row that already uses the key shows it as its key. Use it for a key the API reads but the page does not offer.
@@ -6930,12 +6930,46 @@ FacetSearch takes the same list. `relationship` and `link` are in its `FacetDefi
 
 A facet that lists `operators` offers those instead. List the language's words, such as `on-or-after` and `descendant-of`. The bar's symbols are read as words too, such as `!:` as `not-equals` and `>=` as `greater-or-equal`. `:` is read as `equals`: it means the key's default, which only the API knows. **So a key whose default is `descendant-of`, such as `within`, lists `descendant-of`.** An unknown operator throws.
 
+### People and items
+
+```js
+{ key: "created_by", label: "Created by", valueType: "person",
+  values: [{ value: "@me", label: "Me" }],
+  loadValues: (q) => valueList("created_by", q) },   // each { value: id, label: name, detail: email }
+{ key: "within", label: "Within", valueType: "item",
+  loadValues: (q) => valueList("within", q),          // each { value: id, label: name, detail: path }
+  browse: () => pickFolder() },                       // { value, label, detail } or null on cancel
+```
+
+- **A person row** holds a PeoplePicker. It offers the key's `values` before the person types, so put `@me` there, and searches with `loadValues`. Each answer's `detail` shows as the email under the name, so two people with one name look different. A row with **is one of** holds several people in one picker. Any other row holds one, and a second pick replaces the first.
+- **An item row** holds a search that shows the item's name. Typing asks `loadValues`, and each answer shows its name and its `detail`, such as its path. Only a pick sets the value: text typed and not picked goes back to the name the row holds. The arrow keys and Enter choose, and Escape closes the list without closing a dialog around the builder. A press on an answer that slides off chooses nothing.
+- **Browse.** With `browse`, an item row has a Browse button. It calls your `browse()`, such as ExplorerPicker in a dialog. The item it resolves with is set, and `null` changes nothing.
+- **Names, not ids.** The rows and their announcements show a value's label when the builder knows one: from `values`, from `loadValues` answers, from Browse, and from `learnLabels(key, values)`. Call `learnLabels` with the labels the API's Parse answer gives for the ids in its tree.
+
+### A key's own control: `mount`
+
+A key with `mount` gets your control in its value cell instead of the type's own:
+
+```js
+{ key: "due", label: "Due", valueType: "date",
+  mount: (host, ctx) =>
+  {
+      // ctx.values: the row's tree values. ctx.multiple: whether the operator takes several.
+      // ctx.disabled. ctx.onChange(values): commit new tree values, such as [{ period: { unit: "week", offset: -1 } }].
+      const control = createMyDateControl(host, ctx);
+      return { destroy: () => control.destroy() };
+  } }
+```
+
+The builder calls `mount` each time it draws the row, after the host is in the document, and calls `destroy` before it draws again. The control speaks tree values, so it can hold any form, such as a period.
+
 ## API (`ExpressionBuilderHandle`)
 
 | Method | Description |
 |--------|-------------|
 | `getTree()` | The query as a tree that Print accepts. It has no drafts and no spans |
 | `setParsed(parsed)` | Applies the answer to Parse or Print: `{ tree?, errors?, warnings? }`. See below |
+| `learnLabels(key, values)` | Labels for a key's values, such as `[{ value: "u1", label: "Asha Rao" }]`. The rows show them in place of the ids |
 | `focus()` | Focuses the first control |
 | `enable()` / `disable()` | Turns the controls on or off |
 | `getElement()` | The root element |
@@ -14420,6 +14454,7 @@ var urlPicker = createPeoplePicker("url-picker", {
 | `maxChipsVisible` | `number` | `5` | Visible chips before overflow |
 | `noResultsText` | `string` | `"No results found"` | Empty state text |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Size variant |
+| `showEmail` | `boolean` | `false` | Show each person's email under the name in the dropdown, so two people with one name look different. A finger has no tooltip to read it from |
 | `cssClass` | `string` | — | Extra CSS class |
 | `disabled` | `boolean` | `false` | Disabled state |
 | `readonly` | `boolean` | `false` | Readonly state |
