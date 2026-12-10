@@ -2331,7 +2331,7 @@ describe("ExpressionBuilder, date cells with DatePicker and the term box", () =>
         expect(box().value).toBe("");
         expect(box().getAttribute("aria-label")).toBe("Due value term");
 
-        box().focus();
+        box().click();
         await settle();
         expect(Array.from(options(), (o) => o.textContent)).toEqual(["Last 7 days", "This month"]);
         expect(box().getAttribute("aria-expanded")).toBe("true");
@@ -2344,6 +2344,27 @@ describe("ExpressionBuilder, date cells with DatePicker and the term box", () =>
         expect(day().value).toBe("");
         expect(line(0).classList.contains("expressionbuilder-row-draft")).toBe(false);
         expect(document.activeElement).toBe(box());
+        expect(list().hidden).toBe(true);
+    });
+
+    test("ArrowDown in the box lists the presets, and Enter picks one", async () =>
+    {
+        const { eb } = make([DUE], f("due", "On", { date: "2026-11-15" }));
+
+        box().focus();
+        await settle();
+        expect(list().hidden).toBe(true);
+
+        box().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        await settle();
+        expect(options()).toHaveLength(2);
+        box().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        box().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        box().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        await settle();
+
+        expect(eb.getTree().root!.value).toEqual({ period: { unit: "month", offset: 0 } });
+        expect(list().hidden).toBe(true);
     });
 
     test("typing in the box narrows the presets", async () =>
@@ -2374,6 +2395,7 @@ describe("ExpressionBuilder, date cells with DatePicker and the term box", () =>
         expect(eb.getTree().root!.value).toEqual(value);
         expect(box().value).toBe(term);
         expect(day().value).toBe("");
+        expect(list().hidden).toBe(true);
     });
 
     test("a day typed in the box moves to DatePicker", async () =>
@@ -2433,7 +2455,7 @@ describe("ExpressionBuilder, date cells with DatePicker and the term box", () =>
         const outside = vi.fn();
         document.addEventListener("keydown", outside);
 
-        box().focus();
+        box().click();
         await settle();
         box().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
 
@@ -2457,7 +2479,7 @@ describe("ExpressionBuilder, date cells with DatePicker and the term box", () =>
     {
         const { eb } = make([{ key: "due", label: "Due", valueType: "date" }], f("due", "On", { date: "2026-11-15" }));
 
-        box().focus();
+        box().click();
         await settle();
         expect(list().hidden).toBe(true);
 

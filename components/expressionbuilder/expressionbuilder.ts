@@ -2701,11 +2701,12 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
 
     /**
      * A list of answers under a text input, as a combobox: an item's search, or a date's presets. Typing asks
-     * `load`, after a pause, and a pick by click, tap or Enter calls `pick`. With `onFocus`, the list opens with
-     * every answer when the input takes the focus, so a tap shows the choices as a select would.
+     * `load`, after a pause, and a pick by click, tap or Enter calls `pick`. With `opens`, a click, a tap or
+     * ArrowDown opens the list with every answer, so a tap shows the choices as a select would. The focus alone
+     * does not open it, since a redraw puts the focus back on the input after each pick.
      */
     private lookup(input: HTMLInputElement, label: string, load: (q: string) => Promise<Answer[]>,
-        pick: (v: Answer) => void, onFocus: boolean): { list: HTMLElement; close: () => void }
+        pick: (v: Answer) => void, opens: boolean): { list: HTMLElement; close: () => void }
     {
         const list = createElement("ul", [`${CLS}-lookup-list`]);
         list.id = `${this.id}-lookup-${++this.lists}`;
@@ -2796,10 +2797,18 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             window.clearTimeout(timer);
             timer = window.setTimeout(() => ask(input.value), 200);
         });
-        if (onFocus) { input.addEventListener("focus", () => ask("")); }
+        if (opens) { input.addEventListener("click", () => ask("")); }
         input.addEventListener("keydown", (e) =>
         {
-            if (list.hidden) { return; }
+            if (list.hidden)
+            {
+                if (opens && e.key === "ArrowDown")
+                {
+                    e.preventDefault();
+                    ask("");
+                }
+                return;
+            }
             if (e.key === "ArrowDown" || e.key === "ArrowUp")
             {
                 e.preventDefault();
