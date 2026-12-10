@@ -31700,13 +31700,19 @@
           "const": "enum"
         },
         {
+          "const": "item"
+        },
+        {
           "const": "number"
+        },
+        {
+          "const": "person"
         },
         {
           "const": "text"
         }
       ],
-      "description": "Value type for a facet definition."
+      "description": "Value type for a facet definition. A `person` or an `item` value is an id, which the query writes quoted and\nthe chip shows by its label. On a `person` key, the value `@me` is the person who runs the query."
     },
     "FacetSearch__PartialRecordstringstring": {
       "type": "object",

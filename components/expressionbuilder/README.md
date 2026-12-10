@@ -61,7 +61,9 @@ async function parse(text)
 
 ## Facets
 
-Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `enum`, `date`, `number` or `boolean`), and `values` or `loadValues` to suggest values.
+Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `enum`, `date`, `number`, `boolean`, `person` or `item`), and `values` or `loadValues` to suggest values.
+
+- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, the value `@me` is the person who runs the query, `{ me: true }` in the tree. The row's value input holds the id for now. A control that shows names comes next.
 
 - **A value's `detail`,** such as `{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }`, shows beside its label in the value input's suggestions, as "Asha Rao — asha@knobby.io".
 - **`hidden: true`** leaves a key out of a new row's key list. A row that already uses the key shows it as its key. Use it for a key the API reads but the page does not offer.
@@ -94,6 +96,7 @@ FacetSearch takes the same list. `relationship` and `link` are in its `FacetDefi
 | `number` | is, is not, is more than, is at least, is less than, is at most, is one of, has a value, has no value |
 | `date` | is on, is after, is before, is on or after, is on or before, has a value, has no value |
 | `boolean` | is, is not, has a value, has no value |
+| `person`, `item` | is, is not, is one of, has a value, has no value |
 
 A facet that lists `operators` offers those instead. List the language's words, such as `on-or-after` and `descendant-of`. The bar's symbols are read as words too, such as `!:` as `not-equals` and `>=` as `greater-or-equal`. `:` is read as `equals`: it means the key's default, which only the API knows. **So a key whose default is `descendant-of`, such as `within`, lists `descendant-of`.** An unknown operator throws.
 

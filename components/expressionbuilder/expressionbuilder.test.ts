@@ -71,6 +71,15 @@ describe("operators", () =>
             .toEqual(["equals", "not-equals", "in", "greater-or-equal"]);
         expect(() => facetOps({ ...MAP.get("type")!, operators: ["~"] })).toThrow(/"~"/);
     });
+
+    test("a person or an item key offers is, is not, is one of, has a value and has no value", () =>
+    {
+        for (const valueType of ["person", "item"] as const)
+        {
+            expect(facetOps({ key: "k", label: "K", valueType })).toEqual(["equals", "not-equals", "in", "exists",
+                "missing"]);
+        }
+    });
 });
 
 // ============================================================================
@@ -133,6 +142,31 @@ describe("rows and trees", () =>
             "A filter with a value this builder has no editor for", "A filter on a parameter",
             "A filter on note, which has no facet", "A filter with the operator Matches", null, null, null, null,
             "A filter with a link condition on a key that takes none"]);
+    });
+
+    test("a person or an item is a resource id, and @me on a person key is { me: true }", () =>
+    {
+        const keys = new Map<string, ExpressionBuilderFacet>([
+            ["created_by", { key: "created_by", label: "Created by", valueType: "person" }],
+            ["within", { key: "within", label: "Within", valueType: "item" }]]);
+        const tree: QueryTree = { root: { kind: "and", children: [
+            f("created_by", "Equals", { me: true }), f("created_by", "NotEquals", { resource: "u1" }),
+            f("within", "Equals", { resource: "f9" })] } };
+
+        const root = rootOf(tree, keys);
+
+        expect(root.children.map((r) => r.kind)).toEqual(["filter", "filter", "filter"]);
+        expect(root.children.map((r) => (r as FilterRow).values)).toEqual([["@me"], ["u1"], ["f9"]]);
+        expect(treeOf(root, keys)).toEqual(tree);
+
+        // A value typed in the row: @me is the person who runs the query, anything else an id.
+        const typed = root.children as FilterRow[];
+        typed[0].values = ["u2"];
+        typed[1].values = ["@me"];
+        typed[0].original = [];
+        typed[1].original = [];
+        expect(treeOf(root, keys).root!.children!.map((n) => n.value))
+            .toEqual([{ resource: "u2" }, { me: true }, { resource: "f9" }]);
     });
 
     test("a period and me are kept exactly as they came, until the builder has an editor for them", () =>
