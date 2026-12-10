@@ -175,12 +175,37 @@ interface ValueCellContext
 
 interface ValueCellControl
 {
-    setValues(values: QueryValue[]): void;
     destroy(): void;
 }
 ```
 
-The control speaks the tree's values, so it needs no adapter.
+The control speaks the tree's values, so it needs no adapter. The builder draws every row again after each edit,
+so it calls `mount` on each draw and `destroy` before the next, and a control needs no `setValues`.
+
+**Labels.** A tree from Parse holds ids. Without names, PeoplePicker's chip, the item search and the line's
+announcement would show ids, which is the defect this request began with. `learnLabels(key, values)` on the
+handle, as FacetSearch has it, gives the builder the names from Parse's answer. One map of known labels also fills
+from the facets' `values`, `loadValues` answers, Browse and PeoplePicker's picks. Every row and announcement shows
+a value by its label when one is known.
+
+**The item search is the builder's own.** No component in the library searches as a person types and shows a name
+while holding an id: EditableComboBox has no async search. So the item cell is an input that shows the item's name,
+a list of answers with each one's `detail`, and the Browse button. Only a pick sets the value. It chooses on the
+release, as SearchBox and FacetSearch do, and its list is fixed to the window, because the grid scrolls sideways.
+
+**PeoplePicker shows emails.** Its rows showed a person's email only in PersonChip's tooltip, which a finger cannot
+read, so two people with one name looked the same. PeoplePicker gains `showEmail`, off by default, and the builder
+turns it on. PeoplePicker's single mode hides its input after a pick, so the builder uses its chips for every row,
+and a one-person row keeps the last pick.
+
+**Part B2 is two PRs.** B2a holds the person and item cells, labels, `mount` and `showEmail`. It needs nothing new
+on the apps' search page, which loads PeoplePicker. B2b holds DatePicker as the date default and the presets, and
+merges after the apps' search page loads `datepicker.js`.
+
+**Still to decide for B2b: a preset's tree form.** A preset such as `-7d` is text the bar writes, but the builder
+emits a tree, and `{ date: "-7d" }` is not one Print takes. Either the host gives each preset its tree form, or
+the builder reads the spellings of section 4.3 backwards for their closed set. B2b decides, and tests that a tree
+written as text and read back is the same tree.
 
 ### 5.5 Values between the controls and the tree
 
