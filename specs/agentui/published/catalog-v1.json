@@ -31726,7 +31726,7 @@
           "const": "text"
         }
       ],
-      "description": "Value type for a facet definition. A `person` or an `item` value is an id, which the query writes quoted and\nthe chip shows by its label. On a `person` key, the value `@me` is the person who runs the query."
+      "description": "Value type for a facet definition. A `person` or an `item` value is an id, which the query writes quoted and\nthe chip shows by its label. On a `person` key, a value such as `@me` is a reference, a word the API reads when the\nquery runs. `@me` is the person who runs it."
     },
     "FacetSearch__PartialRecordstringstring": {
       "type": "object",
