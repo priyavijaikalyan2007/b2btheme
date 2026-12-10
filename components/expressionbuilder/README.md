@@ -36,7 +36,7 @@ async function parse(text)
 }
 ```
 
-`createExpressionBuilder` throws when `gesturerecognizer.js` is not loaded, and names it. The builder drags rows through it. It also throws when a key has `valueType: "person"` and `peoplepicker.js` is not loaded, since a person row picks with PeoplePicker.
+`createExpressionBuilder` throws when `gesturerecognizer.js` is not loaded, and names it. The builder drags rows through it. It also throws when a key has `valueType: "person"` and `peoplepicker.js` is not loaded, since a person row picks with PeoplePicker, and when a key has `valueType: "date"` and `datepicker.js` is not loaded, since a date row picks with DatePicker. A key with `mount` needs neither.
 
 ## Assets
 
@@ -46,7 +46,7 @@ async function parse(text)
 | JS    | `components/expressionbuilder/expressionbuilder.js` |
 | Types | `components/expressionbuilder/expressionbuilder.d.ts` |
 
-**Requires:** Bootstrap CSS, Bootstrap Icons CSS, `components/gesturerecognizer/gesturerecognizer.js`. With a `person` key, also `components/peoplepicker/peoplepicker.js` and its CSS.
+**Requires:** Bootstrap CSS, Bootstrap Icons CSS, `components/gesturerecognizer/gesturerecognizer.js`. With a `person` key, also `components/peoplepicker/peoplepicker.js` and its CSS. With a `date` key, also `components/datepicker/datepicker.js` and its CSS.
 
 ## Options (`ExpressionBuilderOptions`)
 
@@ -67,7 +67,7 @@ Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `e
 
 - **A value's `detail`,** such as `{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }`, shows beside its label in the value input's suggestions, as "Asha Rao — asha@knobby.io".
 - **`hidden: true`** leaves a key out of a new row's key list. A row that already uses the key shows it as its key. Use it for a key the API reads but the page does not offer.
-- **A `period` or `me` value,** such as `last-week`, is kept as it came, with its text, as a `relative` date is.
+- **A `relative` date or a `period`,** such as `-7d` or `last-week`, is a date row's term. See **Dates** below. `{ me: true }` on a key that is not a person key is kept as it came.
 
 **Relationship keys** (spec section 9). A facet with `relationship: true` is a key that links to an item or a person, such as `rel.created_by`, or a column key that holds the same fact, such as `created_by`. A condition on it can hold three more things, each edited in the grid (see **Grids inside a row** below):
 
@@ -115,6 +115,18 @@ A facet that lists `operators` offers those instead. List the language's words, 
 - **An item row** holds a search that shows the item's name. Typing asks `loadValues`, and each answer shows its name and its `detail`, such as its path. Only a pick sets the value: text typed and not picked goes back to the name the row holds. The arrow keys and Enter choose, and Escape closes the list without closing a dialog around the builder. A press on an answer that slides off chooses nothing.
 - **Browse.** With `browse`, an item row has a Browse button. It calls your `browse()`, such as ExplorerPicker in a dialog. The item it resolves with is set, and `null` changes nothing.
 - **Names, not ids.** The rows and their announcements show a value's label when the builder knows one: from `values`, from `loadValues` answers, from Browse, and from `learnLabels(key, values)`. Call `learnLabels` with the labels the API's Parse answer gives for the ids in its tree.
+
+### Dates
+
+```js
+{ key: "created_at", label: "Created", valueType: "date",
+  values: [{ value: "today", label: "Today" }, { value: "-7d", label: "Last 7 days" },
+           { value: "last-week", label: "Last week" }] },   // the presets: the bar's terms, with your labels
+```
+
+- **A date row** holds a DatePicker for a day, written `{ date: "YYYY-MM-DD" }`. A day typed or picked keeps the `zone` of the value the row came with.
+- **The presets** are the key's `values`, in a list beside the DatePicker. Each is a term the language writes, as the bar takes it, and the row writes the tree the API makes of it: `-7d` is `{ relative: { anchor: "now", duration: "-P7D" } }`, and `last-week` is `{ period: { unit: "week", offset: -1 } }`. The terms are `now`, `today`, `yesterday`, a count such as `-7d`, `-6h`, `+2mo` or `+1y`, a day such as `today-3d`, and `last-`, `this-` or `next-` with `week`, `month`, `quarter` or `year`.
+- **A row holds a day or a term.** A term from the tree, such as a saved `last-week`, shows in the list by its label, from `values` or `learnLabels`, or by its term, even when it is not a preset. The DatePicker is then empty. DatePicker's own **Today** picks today's day, which stays that day. A preset `today` means the day the query runs.
 
 ### A key's own control: `mount`
 
@@ -196,7 +208,7 @@ A search inside and link conditions are each a grid of their own, indented under
 
 **What it cannot edit, it keeps** (`UI_EXPERIENCE.md` section 5.7). These show as read-only rows, which say what they hold and "Edit this in the search bar":
 
-- a parameter, a relative date, a date with a time, or an instant as a value
+- a parameter, a relative date or a period the language has no term for, a date with a time, or an instant as a value
 - a variable, a search inside or a link condition on a key that is not a relationship, and a variable or a comparison inside a link
 - a key with no facet, or an operator the language does not have
 - `return`

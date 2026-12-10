@@ -443,6 +443,91 @@ function withoutSpans(node: QueryNode): QueryNode
     return JSON.parse(JSON.stringify(node, (k, v) => (k === "span" ? undefined : v)));
 }
 
+/** A relative date's ISO 8601 duration, as the apps' tree writes it, such as -P30D or PT6H. */
+const DURATION = /^(-?)P(T?)(\d+)([HDWMY])$/;
+
+/** The language's unit for each duration unit: hours, days, weeks, months and years. */
+const TERM_UNITS: Record<string, string> = { H: "h", D: "d", W: "w", M: "mo", Y: "y" };
+
+/** The units of a period the language writes as last-, this- or next-. A day is written today-3d. */
+const TERM_PERIODS = new Set(["week", "month", "quarter", "year"]);
+
+/**
+ * A relative date or a period as the language writes it, such as -30d, today, today-3d or last-week, without its
+ * zone, as FacetSearch writes it. Null for a form the language has no spelling for.
+ */
+function termText(v: QueryValue): string | null
+{
+    if (v.relative !== undefined)
+    {
+        const m = DURATION.exec(v.relative.duration);
+        if (!m) { return null; }
+        const zero = Number(m[3]) === 0;
+        const anchor = v.relative.anchor;
+        if (anchor === "today" || anchor === "yesterday") { return zero ? anchor : null; }
+        if (anchor !== "now") { return null; }
+        return zero ? "now" : (m[1] === "-" ? "-" : "+") + m[3] + TERM_UNITS[m[4]];
+    }
+    if (v.period !== undefined)
+    {
+        const { unit, offset } = v.period;
+        if (!Number.isInteger(offset)) { return null; }
+        if (unit === "day") { return (offset <= -2) ? "today-" + (-offset) + "d" : null; }
+        if (!TERM_PERIODS.has(unit) || offset < -1 || offset > 1) { return null; }
+        return ["last-", "this-", "next-"][offset + 1] + unit;
+    }
+    return null;
+}
+
+/**
+ * The tree value of a term, as the apps' tree writes it (Formats.Duration and TreeBuilder.cs): `termText` read
+ * backwards, so a preset such as -7d becomes the value the API makes of it. Null when the text is not a term.
+ */
+function termValue(text: string): QueryValue | null
+{
+    if (text === "now") { return { relative: { anchor: "now", duration: "PT0H" } }; }
+    if (text === "today" || text === "yesterday") { return { relative: { anchor: text, duration: "P0D" } }; }
+
+    const relative = /^([+-])([1-9]\d*)(h|d|w|mo|y)$/.exec(text);
+    if (relative)
+    {
+        const unit = Object.keys(TERM_UNITS).find((u) => TERM_UNITS[u] === relative[3])!;
+        const sign = (relative[1] === "-") ? "-" : "";
+        return { relative: { anchor: "now", duration: sign + "P" + (unit === "H" ? "T" : "") + relative[2] + unit } };
+    }
+
+    const day = /^today-([1-9]\d*)d$/.exec(text);
+    if (day && Number(day[1]) >= 2) { return { period: { unit: "day", offset: -Number(day[1]) } }; }
+
+    const period = /^(last|this|next)-(week|month|quarter|year)$/.exec(text);
+    if (period)
+    {
+        const offset = ["last", "this", "next"].indexOf(period[1]) - 1;
+        return { period: { unit: period[2] as "week" | "month" | "quarter" | "year", offset } };
+    }
+    return null;
+}
+
+/** Whether the text is a day as a date row holds it, YYYY-MM-DD. */
+function isDay(text: string): boolean
+{
+    return /^\d{4}-\d{2}-\d{2}$/.test(text);
+}
+
+/** The local midnight of a day, as DatePicker holds it. Date's own parse reads YYYY-MM-DD as UTC, a day off. */
+function dateOfDay(day: string): Date
+{
+    const [y, m, d] = day.split("-").map(Number);
+    return new Date(y, m - 1, d);
+}
+
+/** A DatePicker date as a day, YYYY-MM-DD, in local time. */
+function dayOfDate(date: Date): string
+{
+    const pad = (n: number): string => String(n).padStart(2, "0");
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+}
+
 /**
  * A value as the input holds it, or null when the builder has no editor for it on this facet. A value on a
  * relationship key is an item's id, which the API's binder writes as `resource`.
@@ -458,8 +543,9 @@ function valueText(v: QueryValue, facet: ExpressionBuilderFacet): string | null
     if ((t === "text" || t === "enum") && v.text !== undefined) { return v.text; }
     if (t === "number" && v.number !== undefined) { return String(v.number); }
     if (t === "boolean" && v.boolean !== undefined) { return String(v.boolean); }
-    if (t === "date" && v.date !== undefined && v.time === undefined) { return v.date; }
-    return null;
+    if (t === "date" && v.date !== undefined) { return (v.time === undefined) ? v.date : null; }
+    // A relative date or a period is the term the language writes for it, such as -7d or last-week.
+    return (t === "date") ? termText(v) : null;
 }
 
 /** Why a node is kept as it came, or null when the builder can edit it. */
@@ -648,7 +734,7 @@ export function isComplete(row: FilterRow, facet: ExpressionBuilderFacet | undef
     const fits = (v: string): boolean =>
         (facet.relationship || facet.mount) ? true
             : (facet.valueType === "number") ? v.trim() !== "" && Number.isFinite(Number(v))
-                : (facet.valueType === "date") ? /^\d{4}-\d{2}-\d{2}$/.test(v)
+                : (facet.valueType === "date") ? isDay(v) || termValue(v) !== null
                     : (facet.valueType === "boolean") ? v === "true" || v === "false" : true;
 
     switch (arity(row.op))
@@ -670,8 +756,13 @@ function valueOf(text: string, original: QueryValue | undefined, facet: Expressi
     {
         case "number": return { number: Number(text) };
         case "boolean": return { boolean: text === "true" };
-        // A new date is read in the page's zone, which the host sends with Print.
-        case "date": return original?.zone ? { date: text, zone: original.zone } : { date: text };
+        // A new date is read in the page's zone, which the host sends with Print. A term, such as -7d, is the
+        // relative date or period the API makes of it.
+        case "date":
+        {
+            const value = termValue(text) ?? { date: text };
+            return original?.zone ? { ...value, zone: original.zone } : value;
+        }
         default: return { text };
     }
 }
@@ -1518,6 +1609,12 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             throw new Error(`${LOG_PREFIX} The key "${person.key}" holds people, which a row picks with `
                 + "window.createPeoplePicker. Load components/peoplepicker/peoplepicker.js before this one.");
         }
+        const date = all.find((f) => f.valueType === "date" && !f.mount);
+        if (date && typeof window.createDatePicker !== "function")
+        {
+            throw new Error(`${LOG_PREFIX} The key "${date.key}" holds dates, which a row picks with `
+                + "window.createDatePicker. Load components/datepicker/datepicker.js before this one.");
+        }
 
         this.opts = options;
         this.id = "expressionbuilder-" + (++instanceCounter);
@@ -2269,6 +2366,10 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         {
             return this.withRemove(this.itemCell(row, facet, i, role, label), row, i, label);
         }
+        if (facet.valueType === "date")
+        {
+            return this.withRemove(this.dateCell(row, facet, i, role, label), row, i, label);
+        }
         let input: HTMLInputElement | HTMLSelectElement;
 
         if (facet.valueType === "boolean")
@@ -2284,7 +2385,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         else
         {
             input = document.createElement("input");
-            input.type = (facet.valueType === "date") ? "date" : (facet.valueType === "number") ? "number" : "text";
+            input.type = (facet.valueType === "number") ? "number" : "text";
             input.className = `form-control form-control-sm ${CLS}-value`;
             // The builder's own suggestions are the only ones a person should see here, not saved form entries.
             input.autocomplete = "off";
@@ -2462,6 +2563,67 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             this.controls.push(picker);
         });
         return host;
+    }
+
+    /**
+     * A date's value: DatePicker for a day, and beside it a list of the key's presets, such as "Last 7 days" for
+     * -7d (spec section 5.4). The list also shows a term the row holds that is not a preset, as the operator list
+     * keeps an operator it does not offer. A row holds a day or a term, never both.
+     */
+    private dateCell(row: FilterRow, facet: ExpressionBuilderFacet, i: number, role: string, label: string): HTMLElement
+    {
+        const wrap = createElement("span", [`${CLS}-value-item`, `${CLS}-date`]);
+        const host = this.host();
+        wrap.appendChild(host);
+
+        const held = row.values[i];
+        const day = isDay(held) ? held : "";
+        this.mounts.push(() =>
+        {
+            const picker = window.createDatePicker!(host.id, {
+                size: "sm",
+                // A grid row has no room for the format line and its help.
+                showFormatHint: false,
+                showFormatHelp: false,
+                disabled: !!this.opts.disabled,
+                ...(day ? { value: dateOfDay(day) } : {}),
+                onChange: (date) =>
+                {
+                    // DatePicker reports on each blur, so only a new day changes the row. Clearing it clears a day,
+                    // and leaves a term alone, since the picker never showed one.
+                    const next = date ? dayOfDate(date) : (day ? "" : held);
+                    if (next === row.values[i]) { return; }
+                    this.commitLater(row, role, () => { row.values[i] = next; });
+                },
+            });
+            // DatePicker starts on today when it has no value, so a row with no day, or with a term, clears it.
+            // Its onChange then reports no day, which leaves the row as it is.
+            if (!day) { picker.setValue(null); }
+            const input = host.querySelector<HTMLInputElement>(".datepicker-input");
+            if (input)
+            {
+                setAttr(input, "data-role", role);
+                setAttr(input, "aria-label", label);
+            }
+            this.controls.push(picker);
+        });
+
+        const presets = (facet.values ?? []).map((v): [string, string] =>
+            (typeof v === "string") ? [v, this.valueWords(facet, v)] : [v.value, v.label]);
+        const term = (held !== "" && !day) ? held : "";
+        const kept: Array<[string, string]> = (term && !presets.some(([v]) => v === term))
+            ? [[term, this.valueWords(facet, term)]] : [];
+        if (presets.length + kept.length === 0) { return wrap; }
+
+        const presetRole = `preset-${i}`;
+        const list = this.select(presetRole, [["", "Preset"], ...kept, ...presets], term, label + " preset");
+        list.addEventListener("change", () =>
+        {
+            row.values[i] = list.value;
+            this.act("value", this.placed(row).path, () => ({ row, role: presetRole }));
+        });
+        wrap.appendChild(list);
+        return wrap;
     }
 
     /**

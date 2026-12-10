@@ -85,8 +85,8 @@ The bar writes them as the apps' printer (`Formats.Period`, and the rule at `Tre
 zone. The host gives it a label with `learnLabels`, such as "last week", from the API's terms file. Without a
 label, the chip shows the spelling. The text the bar writes, from `getValue()`, keeps the zone.
 
-**The builder** shows a row with a `period` or `me` value as a kept row, with the text it came from, as it shows a
-`relative` date today. Part B edits them: the date presets (section 5.4) and PeoplePicker's "me" (section 5.5).
+**The builder** showed a row with a `period` or `me` value as a kept row, with the text it came from, as it showed a
+`relative` date. Part B edits them: the date presets (section 5.4) and PeoplePicker's "me" (section 5.5).
 
 ### 4.4 Date presets in the bar (request 8, the bar's half)
 
@@ -138,7 +138,7 @@ convention (ADR-134): `create<Name>(containerId, options)` with `value` and `onC
 |---|---|
 | `person` | **PeoplePicker**, size `sm`. `multiple` when the operator is `in`, otherwise one person. `onSearch` calls the facet's `loadValues` and maps each answer to `{ id: value, name: label, email: detail }`. `frequentContacts` is the facet's `values`, so "me" shows before the person types. |
 | `item` | The text input it has today, with the `detail` suggestions, and a Browse button beside it when the facet has `browse`. |
-| `date` | **DatePicker**, with a presets button beside it when the facet has `values`. The button opens a menu of the presets, and a choice puts its value in the row. |
+| `date` | **DatePicker**, with a list of the presets beside it when the facet has `values`. The list is a native select, which opens a menu of the presets on any device, and a choice puts its value in the row. It also shows a term the row holds, as the operator list shows an operator it does not offer. |
 | `text`, `number`, `enum`, `boolean` | Unchanged. |
 
 **The builder finds its components through `window`,** as TreeGrid finds `window.createGestureRecognizer`. The
@@ -203,10 +203,13 @@ and a one-person row keeps the last pick.
 on the apps' search page, which loads PeoplePicker. B2b holds DatePicker as the date default and the presets, and
 merges after the apps' search page loads `datepicker.js`.
 
-**Still to decide for B2b: a preset's tree form.** A preset such as `-7d` is text the bar writes, but the builder
-emits a tree, and `{ date: "-7d" }` is not one Print takes. Either the host gives each preset its tree form, or
-the builder reads the spellings of section 4.3 backwards for their closed set. B2b decides, and tests that a tree
-written as text and read back is the same tree.
+**A preset's tree form (decided in B2b).** A preset such as `-7d` is text the bar writes, but the builder emits a
+tree, and `{ date: "-7d" }` is not one Print takes. The builder reads the spellings of section 4.3 backwards. The
+set is closed: `now`, `today`, `yesterday`, a count such as `-7d` or `+2mo`, a day such as `today-3d`, and `last-`,
+`this-` or `next-` with `week`, `month`, `quarter` or `year`. Each becomes the value the apps' API makes of it
+(`Formats.Duration` and `TreeBuilder.cs`), such as `{ relative: { anchor: "now", duration: "-P7D" } }`. So the
+host gives presets as the bar takes them, `{ value, label }`, and gives no tree. A term is the language's word,
+not English, and its label still comes from the host. Unit tests read each term from its tree and write it back.
 
 ### 5.5 Values between the controls and the tree
 
@@ -216,7 +219,7 @@ written as text and read back is the same tree.
 | PeoplePicker: any other person | `{ resource: id }`. Several for `in`. |
 | An item, typed or from Browse | `{ resource: id }` |
 | DatePicker: a `Date` | `{ date: "YYYY-MM-DD" }`, with the row's original `zone` kept |
-| A date preset | Its value, read as the bar reads typed text. The host's Parse call turns it into a `relative` or `period` value. |
+| A date preset, or a term the row holds | The `relative` or `period` value the API makes of the term (section 5.4), with the row's original `zone` kept |
 | A host's `mount` control | What it passes to `onChange` |
 
 A row keeps the original tree value of each value it did not change, as it does today, so a zone or a form the
@@ -251,3 +254,5 @@ builder does not edit is kept.
    comes with its label in the key's `values`. The order: the API reads `ref` and `me: true`; the components read
    and write `ref` for any word and still read `me: true`; then the API writes `ref`.
 5. **Labels come from the host** through `learnLabels` and the facet's `values` (section 4.3).
+6. **A preset's tree form** (section 5.4, decided in B2b, for the owner to confirm): the builder reads the
+   language's terms backwards, so a host's presets stay `{ value, label }`.

@@ -338,6 +338,148 @@ describe("calendar open/close", () =>
     });
 });
 
+describe("a typed date is read in the picker's format (#288)", () =>
+{
+    test.each([
+        ["yyyy-MM-dd", "2026-11-20"],
+        ["dd/MM/yyyy", "20/11/2026"],
+        ["M/d/yyyy", "11/20/2026"],
+        ["d.M.yyyy", "20.11.2026"],
+    ])("typedDate_InFormat_%s_SetsTheDate_AndReportsIt", (format, typed) =>
+    {
+        const onChange = vi.fn();
+        new DatePicker("test-date-container", defaultOpts({ format, value: new Date(2026, 0, 5), onChange }));
+        const input = getInput()!;
+
+        input.value = typed;
+        input.dispatchEvent(new Event("blur"));
+
+        expect(onChange).toHaveBeenCalledWith(new Date(2026, 10, 20));
+        expect(input.value).toBe(typed);
+    });
+
+    test("typedDate_ThatIsNotADay_PutsTheOldDateBack", () =>
+    {
+        const onChange = vi.fn();
+        new DatePicker("test-date-container", defaultOpts({ value: new Date(2026, 0, 5), onChange }));
+        const input = getInput()!;
+
+        input.value = "2026-02-31";
+        input.dispatchEvent(new Event("blur"));
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(input.value).toBe("2026-01-05");
+    });
+});
+
+describe("text that is not a date goes back to the value setValue gave (#289)", () =>
+{
+    test("setValueNull_ThenJunk_LeavesTheInputEmpty", () =>
+    {
+        const picker = new DatePicker("test-date-container", defaultOpts({ value: new Date(2026, 0, 5) }));
+        picker.setValue(null);
+        const input = getInput()!;
+
+        input.value = "not a date";
+        input.dispatchEvent(new Event("blur"));
+
+        expect(input.value).toBe("");
+        expect(picker.getValue()).toBeNull();
+    });
+
+    test("setValueADay_ThenJunk_PutsThatDayBack", () =>
+    {
+        const picker = new DatePicker("test-date-container", defaultOpts({ value: new Date(2026, 0, 5) }));
+        picker.setValue(new Date(2026, 6, 9));
+        const input = getInput()!;
+
+        input.value = "not a date";
+        input.dispatchEvent(new Event("blur"));
+
+        expect(input.value).toBe("2026-07-09");
+    });
+});
+
+describe("a disabled picker disables its calendar button too (#287)", () =>
+{
+    test("disabledOption_DisablesTheCalendarButton", () =>
+    {
+        new DatePicker("test-date-container", defaultOpts({ disabled: true }));
+
+        expect((getToggleButton() as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    test("disableThenEnable_TurnsTheButtonOffAndOn_AndEnableClearsAriaDisabled", () =>
+    {
+        const picker = new DatePicker("test-date-container", defaultOpts());
+
+        picker.disable();
+        expect((getToggleButton() as HTMLButtonElement).disabled).toBe(true);
+        expect(getWrapper()!.getAttribute("aria-disabled")).toBe("true");
+
+        picker.enable();
+        expect((getToggleButton() as HTMLButtonElement).disabled).toBe(false);
+        expect(getWrapper()!.hasAttribute("aria-disabled")).toBe(false);
+    });
+});
+
+describe("Escape inside an open calendar stays in the picker (#286)", () =>
+{
+    let heard: ReturnType<typeof vi.fn>;
+    const onDocument = (e: KeyboardEvent): void => { if (e.key === "Escape") { heard(); } };
+
+    beforeEach(() =>
+    {
+        heard = vi.fn();
+        document.addEventListener("keydown", onDocument);
+    });
+
+    afterEach(() => document.removeEventListener("keydown", onDocument));
+
+    test("escape_InTheInput_ClosesTheCalendar_AndADialogAroundItHearsNothing_UntilTheNextEscape", () =>
+    {
+        const picker = new DatePicker("test-date-container", defaultOpts());
+        picker.open();
+
+        fireKeydown(getInput()!, "Escape");
+        expect(isCalendarVisible()).toBe(false);
+        expect(heard).not.toHaveBeenCalled();
+
+        // With the calendar closed, Escape is the page's, so a dialog around the picker can close.
+        fireKeydown(getInput()!, "Escape");
+        expect(heard).toHaveBeenCalledOnce();
+    });
+
+    test("escape_OnADay_ClosesTheCalendar_AndTheDocumentHearsNothing", () =>
+    {
+        const picker = new DatePicker("test-date-container", defaultOpts());
+        picker.open();
+
+        fireKeydown(getDayCells()[10], "Escape");
+
+        expect(isCalendarVisible()).toBe(false);
+        expect(heard).not.toHaveBeenCalled();
+    });
+
+    test("escape_InTheMonthAndYearViews_StepsBack_AndTheDocumentHearsNothing", () =>
+    {
+        const picker = new DatePicker("test-date-container", defaultOpts());
+        picker.open();
+        getHeaderLabel()!.click();
+        getHeaderLabel()!.click();
+
+        expect(getCalendar()!.querySelector(".datepicker-year")).not.toBeNull();
+
+        fireKeydown(getCalendar()!, "Escape");
+        expect(getCalendar()!.querySelector(".datepicker-month")).not.toBeNull();
+        fireKeydown(getCalendar()!, "Escape");
+
+        expect(isCalendarVisible()).toBe(true);
+        expect(getDayCells().length).toBeGreaterThan(0);
+        expect(heard).not.toHaveBeenCalled();
+    });
+});
+
 // ============================================================================
 // DAY SELECTION
 // ============================================================================

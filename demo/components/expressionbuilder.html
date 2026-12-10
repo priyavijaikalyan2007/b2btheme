@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
     <link rel="stylesheet" href="../shared/demo-shell.css">
     <link rel="stylesheet" href="../../dist/components/peoplepicker/peoplepicker.css">
+    <link rel="stylesheet" href="../../dist/components/datepicker/datepicker.css">
     <link rel="stylesheet" href="../../dist/components/expressionbuilder/expressionbuilder.css">
 </head>
 <body class="demo-shell-body">
@@ -82,12 +83,14 @@
             <pre id="eb-demo-tree" class="p-2 demo-output" style="font-size: 12px;"></pre>
         </div>
         <div class="demo-section">
-            <h2>People and items</h2>
+            <h2>People, items and dates</h2>
             <p class="text-muted">
                 A <strong>person</strong> key picks with PeoplePicker, and offers <strong>Me</strong> before
                 you type. An <strong>item</strong> key searches by name and shows each item's path, and
                 <strong>Browse</strong> asks the page for an item, as a page would with ExplorerPicker in a
-                dialog. Each row shows names, and the tree holds ids.
+                dialog. Each row shows names, and the tree holds ids. A <strong>date</strong> key picks a day
+                with DatePicker, or a preset such as <strong>Last 7 days</strong>, which the tree holds as the
+                relative date or period the language reads.
             </p>
             <div id="eb-demo-people"></div>
             <h3 class="h6 mt-3">The tree it reports</h3>
@@ -100,6 +103,7 @@
     <script src="../shared/demo-shell.js"></script>
     <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
     <script src="../../dist/components/peoplepicker/peoplepicker.js"></script>
+    <script src="../../dist/components/datepicker/datepicker.js"></script>
     <script src="../../dist/components/expressionbuilder/expressionbuilder.js"></script>
 
     <script>
@@ -188,11 +192,18 @@
                 { key: "created_by", label: "Created by", valueType: "person",
                     values: [{ value: "@me", label: "Me" }], loadValues: search(people) },
                 { key: "within", label: "Within", valueType: "item", loadValues: search(items),
-                    browse: function() { return Promise.resolve(items[2]); } }
+                    browse: function() { return Promise.resolve(items[2]); } },
+                // The presets are the terms the bar writes, labeled by the page.
+                { key: "created_at", label: "Created", valueType: "date", values: [
+                    { value: "today", label: "Today" }, { value: "-7d", label: "Last 7 days" },
+                    { value: "last-week", label: "Last week" }, { value: "this-month", label: "This month" }] }
             ],
             tree: { root: { kind: "and", children: [
                 { kind: "filter", key: "created_by", op: "In", values: [{ me: true }, { resource: "u-ben" }] },
-                { kind: "filter", key: "within", op: "Equals", value: { resource: "f-docs" } }
+                { kind: "filter", key: "within", op: "Equals", value: { resource: "f-docs" } },
+                { kind: "filter", key: "created_at", op: "After",
+                    value: { relative: { anchor: "now", duration: "-P7D" } } },
+                { kind: "filter", key: "created_at", op: "Before", value: { date: "2026-12-24" } }
             ] } },
             onChange: function(t) { out.textContent = JSON.stringify(t, null, 2); }
         });

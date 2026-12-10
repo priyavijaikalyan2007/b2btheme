@@ -336,32 +336,19 @@ function parseDate(text: string, format: string): Date | null
     let month = -1;
     let day = -1;
 
-    // Build a regex from the format
-    let pattern = format;
+    // Read the format once from the start, so each token becomes a capture where it stands and the captures come
+    // in the format's order. Replacing token by token let `d` match the `\d` an earlier token wrote (#288).
+    const tokens: Record<string, string> = {
+        yyyy: "(\\d{4})", yy: "(\\d{2})", MM: "(\\d{2})", dd: "(\\d{2})", M: "(\\d{1,2})", d: "(\\d{1,2})",
+    };
     const captures: string[] = [];
-
-    const tokenMap: [string, string][] = [
-        ["yyyy", "(\\d{4})"],
-        ["yy", "(\\d{2})"],
-        ["MM", "(\\d{2})"],
-        ["dd", "(\\d{2})"],
-        ["M", "(\\d{1,2})"],
-        ["d", "(\\d{1,2})"],
-    ];
-
-    // Replace tokens with capture groups
-    for (const [token, regex] of tokenMap)
+    const pattern = format.replace(/yyyy|yy|MM|dd|M|d|[.*+?^${}()|[\]\\]/g, (t) =>
     {
-        const idx = pattern.indexOf(token);
-        if (idx !== -1)
-        {
-            captures.push(token);
-            pattern = pattern.replace(token, regex);
-        }
-    }
+        if (tokens[t] === undefined) { return "\\" + t; }
+        captures.push(t);
+        return tokens[t];
+    });
 
-    // Escape remaining special chars
-    // (already replaced tokens so just try to match)
     try
     {
         const re = new RegExp("^" + pattern + "$");
@@ -492,6 +479,7 @@ export class DatePicker implements DatePickerHandle
     // DOM references
     private wrapperEl: HTMLElement | null = null;
     private inputEl: HTMLInputElement | null = null;
+    private toggleEl: HTMLButtonElement | null = null;
     private calendarEl: HTMLElement | null = null;
     private gridEl: HTMLElement | null = null;
     private headerLabelEl: HTMLElement | null = null;
@@ -597,6 +585,8 @@ export class DatePicker implements DatePickerHandle
         {
             this.selectedDate = null;
         }
+        // Text that is not a date goes back to this value, not the one before it (#289).
+        this.previousValue = this.selectedDate ? cloneDate(this.selectedDate) : null;
         this.updateInput();
         if (this.isOpen)
         {
@@ -642,7 +632,12 @@ export class DatePicker implements DatePickerHandle
         {
             this.inputEl.disabled = false;
         }
+        if (this.toggleEl)
+        {
+            this.toggleEl.disabled = false;
+        }
         this.wrapperEl?.classList.remove("datepicker-disabled");
+        this.wrapperEl?.removeAttribute("aria-disabled");
     }
 
     public disable(): void
@@ -651,6 +646,10 @@ export class DatePicker implements DatePickerHandle
         if (this.inputEl)
         {
             this.inputEl.disabled = true;
+        }
+        if (this.toggleEl)
+        {
+            this.toggleEl.disabled = true;
         }
         this.wrapperEl?.classList.add("datepicker-disabled");
         this.wrapperEl?.setAttribute("aria-disabled", "true");
@@ -820,7 +819,9 @@ export class DatePicker implements DatePickerHandle
         const toggleBtn = createElement(
             "button",
             ["btn", "btn-outline-secondary", "datepicker-toggle"]
-        );
+        ) as HTMLButtonElement;
+        this.toggleEl = toggleBtn;
+        toggleBtn.disabled = !!this.options.disabled;
         setAttr(toggleBtn, "type", "button");
         setAttr(toggleBtn, "tabindex", "-1");
         setAttr(toggleBtn, "aria-label", "Open calendar");
@@ -1865,7 +1866,9 @@ export class DatePicker implements DatePickerHandle
         }
         else if (this.matchesKeyCombo(e, "inputEscape") && this.isOpen)
         {
+            // The calendar takes this Escape, so a dialog around the picker does not close too (#286).
             e.preventDefault();
+            e.stopPropagation();
             this.hideCalendar();
         }
     }
@@ -1950,6 +1953,7 @@ export class DatePicker implements DatePickerHandle
         if (this.matchesKeyCombo(e, "dayEscape"))
         {
             e.preventDefault();
+            e.stopPropagation();
             this.hideCalendar();
             this.inputEl?.focus();
             return true;
@@ -2002,6 +2006,7 @@ export class DatePicker implements DatePickerHandle
         else if (this.matchesKeyCombo(e, "monthEscape"))
         {
             e.preventDefault();
+            e.stopPropagation();
             this.viewMode = "day";
             this.renderView();
         }
@@ -2075,6 +2080,7 @@ export class DatePicker implements DatePickerHandle
         if (this.matchesKeyCombo(e, "yearEscape"))
         {
             e.preventDefault();
+            e.stopPropagation();
             this.viewMode = "month";
             this.renderView();
             return true;
