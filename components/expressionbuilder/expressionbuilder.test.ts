@@ -2237,10 +2237,10 @@ describe("ExpressionBuilder, person and item cells, labels and a host's own cont
 });
 
 // ============================================================================
-// DATE CELLS: DATEPICKER AND THE PRESETS (Part B2b, spec section 5.4)
+// DATE CELLS: DATEPICKER AND THE TERM BOX (Part B2b and #291, spec section 5.4)
 // ============================================================================
 
-describe("ExpressionBuilder, date cells with DatePicker and the presets", () =>
+describe("ExpressionBuilder, date cells with DatePicker and the term box", () =>
 {
     let container: HTMLElement;
     const errors: unknown[] = [];
@@ -2269,7 +2269,9 @@ describe("ExpressionBuilder, date cells with DatePicker and the presets", () =>
     const line = (n: number): HTMLElement => container.querySelectorAll<HTMLElement>(".expressionbuilder-line")[n];
     const settle = async (ms = 0): Promise<void> => { await vi.advanceTimersByTimeAsync(ms); };
     const day = (): HTMLInputElement => line(0).querySelector<HTMLInputElement>("[data-role=value-0]")!;
-    const presets = (): HTMLSelectElement => line(0).querySelector<HTMLSelectElement>("[data-role=preset-0]")!;
+    const box = (): HTMLInputElement => line(0).querySelector<HTMLInputElement>("[data-role=preset-0]")!;
+    const list = (): HTMLElement => line(0).querySelector<HTMLElement>(".expressionbuilder-lookup-list")!;
+    const options = (): HTMLElement[] => Array.from(list().querySelectorAll<HTMLElement>("[role=option]"));
 
     test("needs DatePicker for a date key, and says so; a builder with no person and no date key needs neither", () =>
     {
@@ -2323,32 +2325,121 @@ describe("ExpressionBuilder, date cells with DatePicker and the presets", () =>
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    test("a preset sets the term's tree, the list shows it, and the picker stays empty", async () =>
+    test("a tap on the term box lists the presets, and a pick sets the term's tree", async () =>
     {
         const { eb } = make([DUE], f("due", "On", { date: "2026-11-15" }));
-        expect(Array.from(presets().options, (o) => o.textContent)).toEqual(["Preset", "Last 7 days", "This month"]);
+        expect(box().value).toBe("");
+        expect(box().getAttribute("aria-label")).toBe("Due value term");
 
-        presets().value = "-7d";
-        presets().dispatchEvent(new Event("change"));
+        box().focus();
+        await settle();
+        expect(Array.from(options(), (o) => o.textContent)).toEqual(["Last 7 days", "This month"]);
+        expect(box().getAttribute("aria-expanded")).toBe("true");
+
+        options()[0].click();
         await settle();
 
         expect(eb.getTree().root!.value).toEqual({ relative: { anchor: "now", duration: "-P7D" } });
-        expect(presets().value).toBe("-7d");
+        expect(box().value).toBe("-7d");
         expect(day().value).toBe("");
         expect(line(0).classList.contains("expressionbuilder-row-draft")).toBe(false);
-        expect(document.activeElement).toBe(presets());
+        expect(document.activeElement).toBe(box());
     });
 
-    test("a term the row holds that is not a preset is in the list, by its label when the host gave one", () =>
+    test("typing in the box narrows the presets", async () =>
+    {
+        make([DUE], f("due", "On", { date: "2026-11-15" }));
+
+        box().focus();
+        box().value = "month";
+        box().dispatchEvent(new Event("input"));
+        await settle(200);
+
+        expect(Array.from(options(), (o) => o.textContent)).toEqual(["This month"]);
+    });
+
+    test.each([
+        ["-30d", { relative: { anchor: "now", duration: "-P30D" } }],
+        ["+2w", { relative: { anchor: "now", duration: "P2W" } }],
+        ["today-3d", { period: { unit: "day", offset: -3 } }],
+        ["last-quarter", { period: { unit: "quarter", offset: -1 } }],
+    ] as Array<[string, QueryValue]>)("a typed term %s that is not a preset sets its tree", async (term, value) =>
+    {
+        const { eb } = make([DUE], f("due", "On", { date: "2026-11-15" }));
+
+        box().value = term;
+        box().dispatchEvent(new Event("change"));
+        await settle();
+
+        expect(eb.getTree().root!.value).toEqual(value);
+        expect(box().value).toBe(term);
+        expect(day().value).toBe("");
+    });
+
+    test("a day typed in the box moves to DatePicker", async () =>
+    {
+        const { eb } = make([DUE], f("due", "After", { relative: { anchor: "now", duration: "-P7D" } }));
+
+        box().value = "2026-12-01";
+        box().dispatchEvent(new Event("change"));
+        await settle();
+
+        expect(eb.getTree().root!.value).toEqual({ date: "2026-12-01" });
+        expect(day().value).toBe("2026-12-01");
+        expect(box().value).toBe("");
+    });
+
+    test("text that is neither a day nor a term stays as typed, and the row says what it needs", async () =>
+    {
+        const { eb } = make([DUE], f("due", "On", { date: "2026-11-15" }));
+
+        box().value = "-7x";
+        box().dispatchEvent(new Event("change"));
+        await settle();
+
+        expect(box().value).toBe("-7x");
+        expect(line(0).classList.contains("expressionbuilder-row-draft")).toBe(true);
+        expect(line(0).querySelector(".expressionbuilder-draft")!.textContent)
+            .toBe("Needs a day or a term, such as -7d");
+        expect(eb.getTree().root).toBeUndefined();
+    });
+
+    test("a keystroke in the box alone leaves the day the picker shows", async () =>
+    {
+        const { eb } = make([DUE], f("due", "On", { date: "2026-11-15" }));
+
+        box().focus();
+        box().value = "x";
+        box().dispatchEvent(new Event("input"));
+        box().value = "";
+        box().dispatchEvent(new Event("input"));
+        await settle(200);
+
+        expect(eb.getTree().root!.value).toEqual({ date: "2026-11-15" });
+        expect(day().value).toBe("2026-11-15");
+    });
+
+    test("a term the row holds that is not a preset shows in the box, and its tree is kept", () =>
     {
         const { eb } = make([DUE], f("due", "After", { period: { unit: "week", offset: -1 }, zone: "UTC" }));
-        expect(presets().value).toBe("last-week");
-        expect(presets().selectedOptions[0].textContent).toBe("last-week");
 
-        eb.learnLabels("due", [{ value: "last-week", label: "Last week" }]);
-
-        expect(presets().selectedOptions[0].textContent).toBe("Last week");
+        expect(box().value).toBe("last-week");
         expect(eb.getTree().root!.value).toEqual({ period: { unit: "week", offset: -1 }, zone: "UTC" });
+    });
+
+    test("Escape closes the presets and stays in the builder", async () =>
+    {
+        make([DUE], f("due", "On", { date: "2026-11-15" }));
+        const outside = vi.fn();
+        document.addEventListener("keydown", outside);
+
+        box().focus();
+        await settle();
+        box().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+        expect(list().hidden).toBe(true);
+        expect(outside).not.toHaveBeenCalled();
+        document.removeEventListener("keydown", outside);
     });
 
     test("blurring an empty picker on a term row leaves the term", async () =>
@@ -2362,11 +2453,17 @@ describe("ExpressionBuilder, date cells with DatePicker and the presets", () =>
         expect(eb.getTree().root!.value).toEqual({ relative: { anchor: "now", duration: "-P7D" } });
     });
 
-    test("a key with no presets shows no list", () =>
+    test("a key with no presets opens no list, and still takes a typed term", async () =>
     {
-        make([{ key: "due", label: "Due", valueType: "date" }], f("due", "On", { date: "2026-11-15" }));
+        const { eb } = make([{ key: "due", label: "Due", valueType: "date" }], f("due", "On", { date: "2026-11-15" }));
 
-        expect(presets()).toBeNull();
-        expect(day().value).toBe("2026-11-15");
+        box().focus();
+        await settle();
+        expect(list().hidden).toBe(true);
+
+        box().value = "-7d";
+        box().dispatchEvent(new Event("change"));
+        await settle();
+        expect(eb.getTree().root!.value).toEqual({ relative: { anchor: "now", duration: "-P7D" } });
     });
 });

@@ -335,10 +335,16 @@ $eb-bracket-coarse: 44px;
     min-width: 14rem;
 }
 
-// A date cell holds a day, so its DatePicker is narrower, with the presets beside it.
+// A date cell holds a day, so its DatePicker is narrower, with the term box beside it.
 .expressionbuilder-date .expressionbuilder-control {
     width: 10rem;
     min-width: 10rem;
+}
+
+// A term is short, such as -7d or last-quarter, so the box fits its placeholder and no more.
+.expressionbuilder-date > .expressionbuilder-value {
+    width: 9rem;
+    min-width: 9rem;
 }
 
 @media (hover: hover) {

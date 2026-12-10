@@ -9,9 +9,10 @@
  *   - an item's answers are drawn under its input, in view, though the grid scrolls sideways, and a pick puts
  *     the item's name in the input and its id in the tree;
  *   - a person is picked through PeoplePicker in the row, and the tree holds the id;
- *   - a preset fills a date row with its term's tree, and a day picked in DatePicker's calendar is the row's date;
+ *   - a preset picked, or a term typed, fills a date row with its tree, and a day picked in DatePicker's calendar
+ *     is the row's date;
  *   - with a touch screen, a tap picks an item, and the answers are 44 CSS pixels high (TOUCH_EXPERIENCE.md 7), as
- *     are a date row's input and its presets.
+ *     are a date row's input and term box, and the presets it lists.
  */
 
 import { expect, test, type Page } from "@playwright/test";
@@ -42,7 +43,7 @@ test.describe("with a mouse", () =>
         {
             await searchItems(page, "plan");
             const input = page.locator(`${BUILDER} [data-item="1"] [data-role="value-0"]`);
-            const list = page.locator(`${BUILDER} .expressionbuilder-lookup-list`);
+            const list = page.locator(`${BUILDER} [data-item="1"] .expressionbuilder-lookup-list`);
             const ib = (await input.boundingBox())!;
             const lb = (await list.boundingBox())!;
             expect(lb.y).toBeGreaterThanOrEqual(ib.y + ib.height - 1);
@@ -74,17 +75,30 @@ test.describe("with a mouse", () =>
         await expect(row.locator(".peoplepicker")).toContainText("Asha Rao");
     });
 
-    test("a preset fills a date row, and the tree holds the term's period", async ({ page }) =>
+    test("a click on a date row term box lists the presets, and a pick sets the period", async ({ page }) =>
     {
         await page.goto("/demo/components/expressionbuilder.html");
-        const presets = page.locator(`${BUILDER} [data-item="2"] [data-role="preset-0"]`);
-        await expect(presets).toHaveValue("-7d");
-        await expect(page.locator(`${BUILDER} [data-item="2"] [data-role="value-0"]`)).toHaveValue("");
+        const row = page.locator(`${BUILDER} [data-item="2"]`);
+        await expect(row.locator("[data-role=preset-0]")).toHaveValue("-7d");
+        await expect(row.locator("[data-role=value-0]")).toHaveValue("");
 
-        await presets.selectOption({ label: "This month" });
+        await row.locator("[data-role=preset-0]").click();
+        await page.locator(`${BUILDER} .expressionbuilder-lookup-option`, { hasText: "This month" }).click();
 
         await expect(page.locator(TREE)).toContainText("\"unit\": \"month\"");
         await expect(page.locator(`${BUILDER} [data-item="2"] [data-role="preset-0"]`)).toHaveValue("this-month");
+    });
+
+    test("a term typed in a date row, not one of the presets, sets its relative date", async ({ page }) =>
+    {
+        await page.goto("/demo/components/expressionbuilder.html");
+        const box = page.locator(`${BUILDER} [data-item="2"] [data-role="preset-0"]`);
+
+        await box.fill("-30d");
+        await box.press("Tab");
+
+        await expect(page.locator(TREE)).toContainText("-P30D");
+        await expect(page.locator(`${BUILDER} [data-item="2"] [data-role="preset-0"]`)).toHaveValue("-30d");
     });
 
     test("a day picked in DatePicker's calendar is the row's date", async ({ page }) =>
@@ -117,7 +131,7 @@ test.describe("with a touch screen", () =>
         await expect(page.locator(TREE)).toContainText("f-budget");
     });
 
-    test("a date row's input, calendar button and presets are 44px high", async ({ page }) =>
+    test("a date row's input, calendar button and term box are 44px high", async ({ page }) =>
     {
         await page.goto("/demo/components/expressionbuilder.html");
         const row = page.locator(`${BUILDER} [data-item="3"]`);
@@ -128,5 +142,19 @@ test.describe("with a touch screen", () =>
             const box = (await row.locator(part).boundingBox())!;
             expect(box.height, part).toBeGreaterThanOrEqual(43.5);
         }
+    });
+
+    test("a tap on a date row term box lists the presets at 44px, and a tap picks one", async ({ page }) =>
+    {
+        await page.goto("/demo/components/expressionbuilder.html");
+        await page.locator(`${BUILDER} [data-item="3"] [data-role="preset-0"]`).tap();
+        const options = page.locator(`${BUILDER} .expressionbuilder-lookup-option`);
+        await expect(options).toHaveText(["Today", "Last 7 days", "Last week", "This month"]);
+        const heights = await options.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));
+        expect(heights.filter((h) => h < 43.5)).toEqual([]);
+
+        await options.filter({ hasText: "Last week" }).tap();
+        await expect(page.locator(TREE)).toContainText("\"unit\": \"week\"");
+        await expect(page.locator(`${BUILDER} [data-item="3"] [data-role="value-0"]`)).toHaveValue("");
     });
 });

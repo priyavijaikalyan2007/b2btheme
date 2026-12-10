@@ -528,6 +528,23 @@ function dayOfDate(date: Date): string
     return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
 }
 
+/** Whether a date row can hold the text: a day, or a term the language writes, such as `-7d` or `last-week`. */
+function isDateText(text: string): boolean
+{
+    return isDay(text) || termValue(text) !== null;
+}
+
+/** A value a facet suggests: the value, or the value with its label and detail. */
+type Answer = NonNullable<ExpressionBuilderFacet["values"]>[number];
+
+/** The values whose label, value or detail holds the query, in any case. */
+function matching(values: Answer[] = [], q: string): Answer[]
+{
+    const lower = q.toLowerCase();
+    return values.filter((v) => (typeof v === "string" ? [v] : [v.label, v.value, v.detail ?? ""])
+        .some((t) => t.toLowerCase().includes(lower)));
+}
+
 /**
  * A value as the input holds it, or null when the builder has no editor for it on this facet. A value on a
  * relationship key is an item's id, which the API's binder writes as `resource`.
@@ -734,7 +751,7 @@ export function isComplete(row: FilterRow, facet: ExpressionBuilderFacet | undef
     const fits = (v: string): boolean =>
         (facet.relationship || facet.mount) ? true
             : (facet.valueType === "number") ? v.trim() !== "" && Number.isFinite(Number(v))
-                : (facet.valueType === "date") ? isDay(v) || termValue(v) !== null
+                : (facet.valueType === "date") ? isDateText(v)
                     : (facet.valueType === "boolean") ? v === "true" || v === "false" : true;
 
     switch (arity(row.op))
@@ -2262,6 +2279,10 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             return nodeOf(row.where!, this.facets, this.uses) ? null : "Needs a condition inside";
         }
         if (isComplete(row, facet, this.uses)) { return null; }
+        if (facet.valueType === "date" && !facet.mount && row.values.some((v) => v.trim() !== "" && !isDateText(v)))
+        {
+            return "Needs a day or a term, such as -7d";
+        }
         return (row.variable !== undefined) ? `Needs a second use of ?${row.variable}` : "Needs a value";
     }
 
@@ -2384,15 +2405,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         }
         else
         {
-            input = document.createElement("input");
-            input.type = (facet.valueType === "number") ? "number" : "text";
-            input.className = `form-control form-control-sm ${CLS}-value`;
-            // The builder's own suggestions are the only ones a person should see here, not saved form entries.
-            input.autocomplete = "off";
-            input.value = row.values[i];
-            setAttr(input, "data-role", role);
-            setAttr(input, "aria-label", label);
-            input.disabled = !!this.opts.disabled;
+            input = this.textInput(role, row.values[i], label);
+            if (facet.valueType === "number") { input.type = "number"; }
         }
 
         input.addEventListener("input", () => { row.values[i] = input.value; });
@@ -2566,9 +2580,9 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
     }
 
     /**
-     * A date's value: DatePicker for a day, and beside it a list of the key's presets, such as "Last 7 days" for
-     * -7d (spec section 5.4). The list also shows a term the row holds that is not a preset, as the operator list
-     * keeps an operator it does not offer. A row holds a day or a term, never both.
+     * A date's value: DatePicker for a day, and beside it a box for a term, such as -7d (spec section 5.4). The
+     * box offers the key's presets, such as "Last 7 days", in a list that opens on a tap, and takes any term the
+     * language writes. A row holds a day or a term, never both. Text that is neither leaves the row a draft.
      */
     private dateCell(row: FilterRow, facet: ExpressionBuilderFacet, i: number, role: string, label: string): HTMLElement
     {
@@ -2608,21 +2622,28 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             this.controls.push(picker);
         });
 
-        const presets = (facet.values ?? []).map((v): [string, string] =>
-            (typeof v === "string") ? [v, this.valueWords(facet, v)] : [v.value, v.label]);
-        const term = (held !== "" && !day) ? held : "";
-        const kept: Array<[string, string]> = (term && !presets.some(([v]) => v === term))
-            ? [[term, this.valueWords(facet, term)]] : [];
-        if (presets.length + kept.length === 0) { return wrap; }
-
+        // The term box holds a term the row holds, or text typed that is not yet a day or a term.
         const presetRole = `preset-${i}`;
-        const list = this.select(presetRole, [["", "Preset"], ...kept, ...presets], term, label + " preset");
-        list.addEventListener("change", () =>
+        const box = this.textInput(presetRole, (held !== "" && !day) ? held : "", label + " term");
+        box.placeholder = "Term, such as -7d";
+        // It writes the row only on a change or a pick. The picker shares the value, so a keystroke must not
+        // clear a day the picker still shows.
+        const commit = (text: string): void =>
         {
-            row.values[i] = list.value;
+            if (text === row.values[i]) { return; }
+            row.values[i] = text;
             this.act("value", this.placed(row).path, () => ({ row, role: presetRole }));
-        });
-        wrap.appendChild(list);
+        };
+        const lookup = this.lookup(box, label + " presets",
+            (q) => Promise.resolve(matching(facet.values, q)),
+            (v) =>
+            {
+                box.value = (typeof v === "string") ? v : v.value;
+                commit(box.value);
+            }, true);
+        // A pick redraws the row, so a change from the old box after it changes nothing.
+        box.addEventListener("change", () => { if (box.isConnected) { commit(box.value.trim()); } });
+        wrap.append(box, lookup.list);
         return wrap;
     }
 
@@ -2635,12 +2656,57 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
     {
         const wrap = createElement("span", [`${CLS}-value-item`, `${CLS}-lookup`]);
         const shown = (): string => (row.values[i].trim() === "") ? "" : this.valueWords(facet, row.values[i]);
+        const input = this.textInput(role, shown(), label);
+        const choose = (v: Answer): void =>
+        {
+            if (this.destroyed || !this.gridOf.has(row)) { return; }
+            this.remember(facet.key, [v]);
+            row.values[i] = (typeof v === "string") ? v : v.value;
+            row.original[i] = undefined;
+            this.act("value", this.placed(row).path, () => ({ row, role }));
+        };
+        const load = (q: string): Promise<Answer[]> =>
+            facet.loadValues ? facet.loadValues(q) : Promise.resolve(matching(facet.values, q));
+        const lookup = this.lookup(input, label, load, choose, false);
+        input.addEventListener("blur", () => { input.value = shown(); });
+        wrap.append(input, lookup.list);
+
+        if (facet.browse)
+        {
+            const browse = this.button(`browse-${i}`, "Browse for " + label, "bi-folder2-open", "Browse");
+            browse.addEventListener("click", () =>
+            {
+                facet.browse!().then((v) => { if (v) { lookup.close(); choose(v); } })
+                    .catch((err) => logError("Browse failed for " + facet.key + ":", err));
+            });
+            wrap.appendChild(browse);
+        }
+        return wrap;
+    }
+
+    /** A text input for a value, with the attributes each one has. */
+    private textInput(role: string, value: string, label: string): HTMLInputElement
+    {
         const input = document.createElement("input");
         input.type = "text";
         input.className = `form-control form-control-sm ${CLS}-value`;
+        // The builder's own suggestions are the only ones a person should see here, not saved form entries.
         input.autocomplete = "off";
-        input.value = shown();
+        input.value = value;
         input.disabled = !!this.opts.disabled;
+        setAttr(input, "data-role", role);
+        setAttr(input, "aria-label", label);
+        return input;
+    }
+
+    /**
+     * A list of answers under a text input, as a combobox: an item's search, or a date's presets. Typing asks
+     * `load`, after a pause, and a pick by click, tap or Enter calls `pick`. With `onFocus`, the list opens with
+     * every answer when the input takes the focus, so a tap shows the choices as a select would.
+     */
+    private lookup(input: HTMLInputElement, label: string, load: (q: string) => Promise<Answer[]>,
+        pick: (v: Answer) => void, onFocus: boolean): { list: HTMLElement; close: () => void }
+    {
         const list = createElement("ul", [`${CLS}-lookup-list`]);
         list.id = `${this.id}-lookup-${++this.lists}`;
         list.hidden = true;
@@ -2648,14 +2714,11 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         setAttr(list, "data-dui-region", "expressionbuilder:lookup-list");
         setAttr(list, "role", "listbox");
         setAttr(list, "aria-label", label);
-        setAttr(input, "data-role", role);
-        setAttr(input, "aria-label", label);
         setAttr(input, "role", "combobox");
         setAttr(input, "aria-autocomplete", "list");
         setAttr(input, "aria-expanded", "false");
         setAttr(input, "aria-controls", list.id);
 
-        type Answer = string | { value: string; label: string; detail?: string };
         let answers: Answer[] = [];
         let active = -1;
         let timer: number | undefined;
@@ -2683,12 +2746,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         };
         const choose = (v: Answer): void =>
         {
-            if (this.destroyed || !this.gridOf.has(row)) { return; }
-            this.remember(facet.key, [v]);
-            row.values[i] = (typeof v === "string") ? v : v.value;
-            row.original[i] = undefined;
             close();
-            this.act("value", this.placed(row).path, () => ({ row, role }));
+            pick(v);
         };
         const highlight = (n: number): void =>
         {
@@ -2722,27 +2781,22 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             place();
             window.addEventListener("scroll", onScroll, true);
         };
-        const load = (q: string): Promise<Answer[]> =>
+        const ask = (q: string): void =>
         {
-            if (facet.loadValues) { return facet.loadValues(q); }
-            const lower = q.toLowerCase();
-            return Promise.resolve((facet.values ?? []).filter((v) => (typeof v === "string" ? [v]
-                : [v.label, v.value, v.detail ?? ""]).some((t) => t.toLowerCase().includes(lower))));
+            const n = ++asked;
+            load(q).then((values) =>
+            {
+                // An older answer that arrives last does not replace a newer one.
+                if (n === asked && input.isConnected) { show(values); }
+            }).catch((err) => logError("Failed to load values:", err));
         };
 
         input.addEventListener("input", () =>
         {
             window.clearTimeout(timer);
-            const n = ++asked;
-            timer = window.setTimeout(() =>
-            {
-                load(input.value).then((values) =>
-                {
-                    // An older answer that arrives last does not replace a newer one.
-                    if (n === asked && input.isConnected) { show(values); }
-                }).catch((err) => logError("Failed to load values:", err));
-            }, 200);
+            timer = window.setTimeout(() => ask(input.value), 200);
         });
+        if (onFocus) { input.addEventListener("focus", () => ask("")); }
         input.addEventListener("keydown", (e) =>
         {
             if (list.hidden) { return; }
@@ -2765,24 +2819,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
                 close();
             }
         });
-        input.addEventListener("blur", () =>
-        {
-            close();
-            input.value = shown();
-        });
-        wrap.append(input, list);
-
-        if (facet.browse)
-        {
-            const browse = this.button(`browse-${i}`, "Browse for " + label, "bi-folder2-open", "Browse");
-            browse.addEventListener("click", () =>
-            {
-                facet.browse!().then((v) => { if (v) { choose(v); } })
-                    .catch((err) => logError("Browse failed for " + facet.key + ":", err));
-            });
-            wrap.appendChild(browse);
-        }
-        return wrap;
+        input.addEventListener("blur", close);
+        return { list, close };
     }
 
     /** The list a value input suggests from as a person types: a facet's `values`, or its `loadValues` answers. */
