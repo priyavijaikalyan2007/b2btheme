@@ -1,6 +1,6 @@
 # Search values a person can read: people, items and date terms
 
-**Status**: Draft for the owner's review
+**Status**: Part A shipped (#279). Part B's design approved by the owner on 9 December 2026 (section 8).
 **Date**: 2026-12-09
 **Components**: FacetSearch, ExpressionBuilder. PeoplePicker is used, not changed.
 **Answers**: `specs/bugreports/2026-12-09-person-item-and-date-term-values.md` (the apps team's 8 requests and the hidden key)
@@ -108,7 +108,7 @@ Part B is a second PR, after Part A, because it uses `detail`.
 
 `FacetValueType` and `ExpressionBuilderFacet.valueType` gain `"person"` and `"item"`. A value of either is a `resource` id in the tree, as a `relationship` key's value is today.
 
-- **`person`**: `loadValues` searches people by name and email. Each answer's `detail` is the email. A host puts `{ value: "me", label: "Me" }` first in `values` to offer "me". **The value `me` on a person key is the `me: true` form**, not an id.
+- **`person`**: `loadValues` searches people by name and email. Each answer's `detail` is the email. A host puts `{ value: "@me", label: "Me" }` first in `values` to offer "me". **The value `@me` on a person key is the `me: true` form**, not an id. It is reserved exactly, in lower case. The query text writes it `me`, because `@` marks a zone in the language. A `{ me: true }` chip's value becomes `@me`, in place of the `me` Part A gave it, so the host's one label fits both.
 - **`item`**: `loadValues` searches items by name and path. Each answer's `detail` is the path. The facet gains `browse?: () => Promise<FacetValue | null>` (section 5.3).
 
 ### 5.2 The bar
@@ -118,7 +118,8 @@ The bar stays one line of text. For a `person` or an `item` key, the value step 
 - the label and the `detail` line from section 4.1;
 - for an `item` key with `browse`, a last entry, "Browse…". Choosing it calls `browse()`, and the value it returns becomes the chip.
 
-The chip shows the label. `getValue()` writes the id, or `me`.
+The chip shows the label. `getValue()` writes the id quoted, or `me` bare for `@me`. A quoted `"me"` would be read
+by the API as a search for an item named "me".
 
 ### 5.3 Browse
 
@@ -126,70 +127,79 @@ The chip shows the label. `getValue()` writes the id, or `me`.
 
 ### 5.4 The builder: a component in each value cell, chosen by the key's type
 
-Each row's value cell shows a component chosen by its key's `valueType`. The components are found and driven
-through the field-component convention (ADR-134): `create<Name>(containerId, options)` with `value` and
-`onChange`, and a handle with `getValue`, `setValue` and `destroy`. This is how DynamicFormSwitcher places a
-component as a form field.
+Each row's value cell shows a component chosen by its key's `valueType`, driven through the field-component
+convention (ADR-134): `create<Name>(containerId, options)` with `value` and `onChange`, and a handle with
+`getValue`, `setValue` and `destroy`.
 
 **Each type has a default control:**
 
 | Type | Default control |
 |---|---|
-| `person` | **PeoplePicker** (`people-picker`), size `sm`. `multiple` when the operator is `in`, otherwise one person. `onSearch` calls the facet's `loadValues` and maps each answer to `{ id: value, name: label, email: detail }`. `frequentContacts` is the facet's `values`, so "me" shows before the person types. |
+| `person` | **PeoplePicker**, size `sm`. `multiple` when the operator is `in`, otherwise one person. `onSearch` calls the facet's `loadValues` and maps each answer to `{ id: value, name: label, email: detail }`. `frequentContacts` is the facet's `values`, so "me" shows before the person types. |
 | `item` | The text input it has today, with the `detail` suggestions, and a Browse button beside it when the facet has `browse`. |
-| `date` | The native date input it has today, with a presets button beside it when the facet has `values`. The button opens a menu of the presets, and a choice puts its value in the row. |
+| `date` | **DatePicker**, with a presets button beside it when the facet has `values`. The button opens a menu of the presets, and a choice puts its value in the row. |
 | `text`, `number`, `enum`, `boolean` | Unchanged. |
 
-**A facet can name another component:**
+**The builder finds its components through `window`,** as TreeGrid finds `window.createGestureRecognizer`. The
+build compiles each component alone and shares nothing between them at build time, so there is no shared module.
+DynamicFormSwitcher is not changed.
+
+**A missing script throws.** `createExpressionBuilder` throws when a facet's type needs a component whose
+`window.create<Name>` is not a function, and names its script: `peoplepicker.js` for a `person` key and
+`datepicker.js` for a `date` key. There is no fallback to a plain input.
+
+**DatePicker is the date default, so a page with a date facet must load `datepicker.js`.** The only page with a
+builder is the apps' search page, which does not load it yet. The apps team is asked to load it first
+(`2026-12-09-search-page-load-datepicker.md` in knobbyio/apps), and Part B merges after they confirm it is live.
+
+**A host's own control for a type** is a function on the facet, as DynamicFormSwitcher's `mount` is:
 
 ```ts
 interface ExpressionBuilderFacet
 {
     // …
-    /** A field component for this key's values, by its kebab name, such as "date-picker". */
-    component?: string;
-    /** Options for that component, beside the `value` and `onChange` the builder passes. */
-    componentOptions?: Record<string, unknown>;
-    /** Between the component's value and the row's tree values. Required with a component outside section 5.5. */
-    toValues?: (componentValue: unknown) => QueryValue[];
-    fromValues?: (values: QueryValue[]) => unknown;
+    /** The value cell's control in place of the type's default. The builder calls it once for each row. */
+    mount?: (host: HTMLElement, context: ValueCellContext) => ValueCellControl;
+}
+
+interface ValueCellContext
+{
+    /** The row's values. One, or several for `in`. */
+    values: QueryValue[];
+    /** Whether the operator takes several values. */
+    multiple: boolean;
+    disabled: boolean;
+    /** Call with the new values when the person commits a change. */
+    onChange(values: QueryValue[]): void;
+}
+
+interface ValueCellControl
+{
+    setValues(values: QueryValue[]): void;
+    destroy(): void;
 }
 ```
 
-- `component: "date-picker"` puts **DatePicker** in a date row, with its presets button beside it. The builder
-  has the adapter for DatePicker's `Date` (section 5.5), so this needs no `toValues`.
-- Any other ADR-134 component works with `toValues` and `fromValues`. This is how a host uses its own control
-  for a type.
-- **Why DatePicker is not the date default:** it is a new script. Making it the default would break every page
-  that has a date facet and does not load `datepicker.js`. A host turns it on with one line.
-
-**The resolver is shared, not copied.** DynamicFormSwitcher finds a component by its kebab name
-(`toPascalCase`, `resolveFactoryName`) and wraps its handle (`wrapHandleAsAdapter`). These move into one shared
-module, which both components import and the build inlines into each. Neither then loads the other.
-
-**A missing script throws.** `createExpressionBuilder` throws when a facet's control is a component whose
-`window.create<Name>` is not a function, and names its script, as TreeGrid does for `gesturerecognizer.js`. A
-builder whose facets name no component and have no `person` key needs no new script, so no existing page
-changes.
+The control speaks the tree's values, so it needs no adapter.
 
 ### 5.5 Values between the controls and the tree
 
 | Control's value | Tree value |
 |---|---|
-| PeoplePicker: a person with id `me` | `{ me: true }` |
+| PeoplePicker: a person with id `@me` | `{ me: true }` |
 | PeoplePicker: any other person | `{ resource: id }`. Several for `in`. |
 | An item, typed or from Browse | `{ resource: id }` |
 | DatePicker: a `Date` | `{ date: "YYYY-MM-DD" }`, with the row's original `zone` kept |
 | A date preset | Its value, read as the bar reads typed text. The host's Parse call turns it into a `relative` or `period` value. |
-| A host's component | What its `toValues` returns |
+| A host's `mount` control | What it passes to `onChange` |
 
 A row keeps the original tree value of each value it did not change, as it does today, so a zone or a form the
 builder does not edit is kept.
 
 ## 6. Tests
 
-- **Unit, in jsdom:** each spelling in section 4.3, and null for each form with no spelling; `detail` shown and read; a hidden key left out of the key list and still a chip; the value mapping in section 5.5; the throw for a missing PeoplePicker or a missing named component; a builder with no `person` facet and no `component` creates without new scripts; a host component with `toValues` and `fromValues`; DynamicFormSwitcher's tests pass unchanged on the shared resolver.
-- **Browser, in Playwright:** a person picked in a builder row, by mouse and by tap; "Browse…" calls `browse` and makes a chip; the presets menu fills a date row; `component: "date-picker"` puts DatePicker in a date row and writes its date; PeoplePicker in a row meets 44 px under a coarse pointer.
+- **Unit, in jsdom:** each spelling in section 4.3, and null for each form with no spelling; `detail` shown and read; a hidden key left out of the key list and still a chip; the value mapping in section 5.5; the throw for a missing PeoplePicker or DatePicker, naming the script; a builder with no `person` and no `date` facet creates without new scripts; a host's `mount` control; `@me` written as `me` in the bar and as `{ me: true }` in the builder.
+- **Browser, in Playwright:** a person picked in a builder row, by mouse and by tap; "Browse…" calls `browse` and makes a chip; the presets menu fills a date row; DatePicker in a date row writes its date; PeoplePicker in a row meets 44 px under a coarse pointer.
 - **Each new browser test fails on main's code first.**
 
 ## 7. Not in this design
@@ -197,19 +207,17 @@ builder does not edit is kept.
 - **A component in the bar.** The bar stays text (section 3).
 - **The row fitting every width** (request 5), unless the apps team reports it after using `size: "wide"`.
 
-## 8. Questions for the owner
+## 8. The owner's decisions, 9 December 2026
 
-Where this differs from what you approved on 9 December, it says so.
-
-1. **Browse is the host's callback** (section 5.3). I had said an item gets "ExplorerPicker, or an item search with
-   Browse". This makes it the item search, and the host opens ExplorerPicker on Browse. The components then need
-   none of ExplorerPicker's API, fetch and ontology options. Agreed?
-2. **DatePicker is opt-in** with `component: "date-picker"`, not the date default (section 5.4). I had said `date`
-   gets DatePicker. As the default it would break every existing page with a date facet. Agreed?
-3. **Where the shared resolver lives** (section 5.4). I propose `components/fieldcomponent/fieldcomponent.ts`,
-   listed in the fleet test's `NOT_MOUNTABLE` with its reason, as `logutility` and `gesturerecognizer` are. It is
-   a service, not a component the canvas mounts. Or do you prefer another place?
-4. **The value `me` on a person key is the `me: true` form** (section 5.1). An id is never `me`, but this makes it
-   a reserved value. Agreed?
-5. **Period and `me` labels come from the host** through `learnLabels` (section 4.3), and the chip shows the
-   spelling without one. Or should the components carry English labels, such as "last week"?
+1. **Browse is the host's callback** (section 5.3). The owner might pick the components opening ExplorerPicker for
+   one app, but the callback is right for a general library.
+2. **DatePicker is the date default** (section 5.4). The apps load `datepicker.js` on the search page first, and
+   Part B merges after they confirm.
+3. **No shared resolver.** The build shares no code between components, so a shared module would be one more
+   script, and DynamicFormSwitcher's pages would break without it. The builder finds its defaults through
+   `window`, and a host's own control is a `mount` function on the facet.
+4. **`@me` is reserved** on a person key (section 5.1). The owner sees the same pattern in other values the API
+   decides at run time, such as today, my team, my manager and my org unit. The apps team is asked how the
+   language and the tree should hold them (`2026-12-09-reserved-references-me-today-team.md` in knobbyio/apps).
+   Part B ships `@me` alone, and a general form, if they choose one, is added beside it.
+5. **Labels come from the host** through `learnLabels` and the facet's `values` (section 4.3).
