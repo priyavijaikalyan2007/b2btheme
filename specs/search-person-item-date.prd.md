@@ -116,7 +116,7 @@ Part B is a second PR, after Part A, because it uses `detail`.
 The bar stays one line of text. For a `person` or an `item` key, the value step is the suggestion list it has today, with:
 
 - the label and the `detail` line from section 4.1;
-- for an `item` key with `browse`, a last entry, "Browse…". Choosing it calls `browse()`, and the value it returns becomes the chip.
+- for a key with `browse`, usually an `item` key, a last entry, "Browse…". Choosing it calls `browse()`, and the value it returns is written as a pick from the list is.
 
 The chip shows the label. `getValue()` writes the id quoted, or `me` bare for `@me`. A quoted `"me"` would be read
 by the API as a search for an item named "me".

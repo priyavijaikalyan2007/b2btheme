@@ -6891,7 +6891,9 @@ async function parse(text)
 
 ## Facets
 
-Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `enum`, `date`, `number` or `boolean`), and `values` or `loadValues` to suggest values.
+Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `enum`, `date`, `number`, `boolean`, `person` or `item`), and `values` or `loadValues` to suggest values.
+
+- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, the value `@me` is the person who runs the query, `{ me: true }` in the tree. The row's value input holds the id for now. A control that shows names comes next.
 
 - **A value's `detail`,** such as `{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }`, shows beside its label in the value input's suggestions, as "Asha Rao — asha@knobby.io".
 - **`hidden: true`** leaves a key out of a new row's key list. A row that already uses the key shows it as its key. Use it for a key the API reads but the page does not offer.
@@ -6924,6 +6926,7 @@ FacetSearch takes the same list. `relationship` and `link` are in its `FacetDefi
 | `number` | is, is not, is more than, is at least, is less than, is at most, is one of, has a value, has no value |
 | `date` | is on, is after, is before, is on or after, is on or before, has a value, has no value |
 | `boolean` | is, is not, has a value, has no value |
+| `person`, `item` | is, is not, is one of, has a value, has no value |
 
 A facet that lists `operators` offers those instead. List the language's words, such as `on-or-after` and `descendant-of`. The bar's symbols are read as words too, such as `!:` as `not-equals` and `>=` as `greater-or-equal`. `:` is read as `equals`: it means the key's default, which only the API knows. **So a key whose default is `descendant-of`, such as `within`, lists `descendant-of`.** An unknown operator throws.
 
@@ -7076,7 +7079,7 @@ Facet-aware search bar that combines free-text search with structured `key:value
 |----------|------|---------|-------------|
 | `key` | `string` | -- | Internal key for query syntax (e.g., `"status"`) |
 | `label` | `string` | -- | Human-readable label |
-| `valueType` | `FacetValueType` | -- | `"text"`, `"enum"`, `"date"`, `"number"`, `"boolean"` |
+| `valueType` | `FacetValueType` | -- | `"text"`, `"enum"`, `"date"`, `"number"`, `"boolean"`, `"person"`, `"item"`. See **People and items** below |
 | `values` | `FacetValue[]` | `undefined` | Static list of valid values (for enum type). Each is a string, or `{ value, label, detail? }` |
 | `loadValues` | `(query: string) => Promise<FacetValue[]>` | `undefined` | Async value loader. Each value is a string, or `{ value, label, detail? }` |
 | `icon` | `string` | `undefined` | Bootstrap Icons class |
@@ -7085,6 +7088,7 @@ Facet-aware search bar that combines free-text search with structured `key:value
 | `operators` | `string[]` | `[":", "!:"]` | Allowed operators |
 | `color` | `string` | `undefined` | Chip background colour |
 | `valuePlaceholder` | `string` | `undefined` | Hint for value input |
+| `browse` | `() => Promise<FacetValue \| null>` | `undefined` | Opens your own chooser, such as ExplorerPicker in a dialog. The bar shows "Browse…" after the key's values. See **People and items** below |
 | `hidden` | `boolean` | `false` | Leave the key out of the key suggestions. A typed filter on it, or one in `setParsed`'s tree, is still a chip with its label. Use it for a key the API reads but the page does not offer |
 
 ### Values With Labels
@@ -7120,6 +7124,23 @@ loadValues: (q) => api.people(q).then((ps) => ps.map((p) => ({ value: p.id, labe
 - **A screen reader reads both,** as "Asha Rao, asha@knobby.io".
 - **Typing matches the detail too,** for values in `values`. Your `loadValues` decides its own matches.
 - **The chip shows the label only.**
+
+### People and items
+
+A `person` or an `item` key holds ids, and shows names:
+
+```javascript
+{ key: "created_by", label: "Created by", valueType: "person",
+  values: [{ value: "@me", label: "Me" }],
+  loadValues: (q) => api.values("created_by", q) },   // each { value: id, label: name, detail: email }
+{ key: "within", label: "Within", valueType: "item",
+  loadValues: (q) => api.values("within", q),          // each { value: id, label: name, detail: path }
+  browse: () => openExplorerPickerDialog() },          // resolves with { value, label, detail } or null
+```
+
+- **A pick writes the id, quoted,** such as `created_by:"u1"`, and the chip shows the name.
+- **`@me` is reserved on a `person` key** for the person who runs the query. A pick writes the bare word `me`, which the query language reads, and the dropdown's hint says `me`. A tree value `{ me: true }` becomes a chip whose value is `@me`, so the label you gave `@me` fits it.
+- **Browse.** With `browse`, the dropdown ends with "Browse…". Choosing it calls `browse()`, and the value it resolves with is written as a pick from the list is, with its label remembered for the chip. `null` means the person canceled, and nothing changes. If the person types while your chooser is open, the newer text wins, and the answer is dropped.
 
 ## Options (`FacetSearchOptions`)
 
@@ -7231,7 +7252,7 @@ An error with no `start` shows in the line under the bar only.
 
 **Date presets.** Give a date facet its presets as labeled `values`, such as `{ value: "-7d", label: "Last 7 days" }` or `{ value: "this-month", label: "This month" }`. The dropdown offers them after `created_at:`, and a pick writes the bare term, such as `created_at:-7d`, not quoted text.
 
-**Periods and `me`.** A tree value `{ period: { unit, offset } }` is written as the apps' printer writes it: `last-week`, `this-month`, `next-quarter`, or `today-3d` for three days back. A day is a period only two or more days back, because today and yesterday are relative dates. `{ me: true }` is written `me`. A chip's value is that spelling without its zone, so `learnLabels("created_at", [{ value: "last-week", label: "last week" }])` labels it in any zone. A period with no spelling, such as a week two back, stays text.
+**Periods and `me`.** A tree value `{ period: { unit, offset } }` is written as the apps' printer writes it: `last-week`, `this-month`, `next-quarter`, or `today-3d` for three days back. A day is a period only two or more days back, because today and yesterday are relative dates. `{ me: true }` is written `me`, and its chip's value is `@me` (see **People and items**). A period chip's value is its spelling without its zone, so `learnLabels("created_at", [{ value: "last-week", label: "last week" }])` labels it in any zone. A period with no spelling, such as a week two back, stays text.
 
 **What the bar writes.** `getValue()` writes the chips, joined by `and`, then the typed text:
 
