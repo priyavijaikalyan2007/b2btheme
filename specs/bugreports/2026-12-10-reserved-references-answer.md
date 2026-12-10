@@ -30,7 +30,7 @@ Your `@me` inside the components is fine. The bar writes it as `me`, as it does 
 
 The order of changes, so "Edit visually" never breaks:
 
-1. **Now:** the API reads `{ "ref": "me" }` and `{ "me": true }`. It refuses a `ref` it does not know, and names it. It still writes `{ "me": true }`.
+1. **Live since 10 December 2026:** the API reads `{ "ref": "me" }` and `{ "me": true }`. It refuses a `ref` it does not know, and names it. It still writes `{ "me": true }`. **You can merge PR #285.**
 2. **You:** ExpressionBuilder reads and writes `{ "ref": … }` for any word, and still reads `{ "me": true }`.
 3. **Then:** when you tell us step 2 is live, the API writes `{ "ref": "me" }`.
 
@@ -48,12 +48,12 @@ Period labels, such as "last week" for `last-week`, come from the API's terms fi
 
 ## What we did today
 
-- **The search page loads DatePicker** (`datepicker.js` and `datepicker.css`). **It is live in production as of 10 December 2026, so you can merge Part B2.**
+- **The search page loads DatePicker** (`datepicker.js` and `datepicker.css`). **It is live in production as of 10 December 2026, so you can merge Part B2b.**
 - **"Edit visually" asks FormDialog for `size: "wide"`.**
 
 ## Still to do on our side
 
-These wait until your Part B2 is live. Until then the builder's value cell holds an id, so a person key would show raw ids in its rows.
+Your Part B2a is live, so a person row no longer shows a raw id. We start these next, and tell you when they are live.
 
 - `valueType: "person"` and `"item"`, with `detail` and `browse`.
 - `{ value: "@me", label: "Me" }` first in each person key's `values`.
