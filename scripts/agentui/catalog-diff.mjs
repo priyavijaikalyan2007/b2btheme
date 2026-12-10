@@ -147,9 +147,17 @@ function onlyWidens(prev, next, defs = {})
         }
 
         const copy = Array.isArray(b) ? [] : {};
+        const added = addedOptional(a, b);
+
+        if (added.length > 0) { widened = true; }
 
         for (const k of Object.keys(b))
         {
+            if (k === "properties" && added.length > 0)
+            {
+                copy[k] = align(a[k], Object.fromEntries(Object.entries(b[k]).filter(([p]) => !added.includes(p))));
+                continue;
+            }
             const isPattern = k === "pattern" && typeof a[k] === "string" && typeof b[k] === "string";
 
             if (isPattern && a[k] !== b[k] && patternWidens(a[k], b[k]))
@@ -166,6 +174,22 @@ function onlyWidens(prev, next, defs = {})
     const aligned = align(prev, next);
 
     return widened && sameish(prev, aligned);
+}
+
+/**
+ * The properties `next` adds to a closed object that are not required (#278). A closed object rejected any other
+ * name, so every value it accepted is still accepted. An open object accepted the name with any type, so a typed
+ * property there can narrow, and none is counted.
+ */
+function addedOptional(prev, next)
+{
+    const closed = prev.additionalProperties === false || prev.unevaluatedProperties === false;
+
+    if (!closed || !isNode(prev.properties) || !isNode(next.properties)) { return []; }
+
+    const required = Array.isArray(next.required) ? next.required : [];
+
+    return Object.keys(next.properties).filter((p) => !(p in prev.properties) && !required.includes(p));
 }
 
 /** A pattern that is a whole string of one character class, `^[...]+$` or `^[...]*$`. */
