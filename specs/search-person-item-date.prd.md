@@ -46,7 +46,7 @@ Part A is one PR. It has no design choices beyond those here.
 export type FacetValue = string | { value: string; label: string; detail?: string };
 ```
 
-- **FacetSearch** shows `detail` under the label in the value dropdown, in smaller, muted text. A screen reader reads it after the label.
+- **FacetSearch** shows `detail` under the label in the value dropdown, in smaller, muted text. A screen reader reads it after the label. A labeled value shows its stored value as a hint today. With a `detail`, that hint is left out, because for a person or an item it is an id. A typed filter on `values` matches the detail too.
 - **ExpressionBuilder** takes the same shape in `values` and `loadValues`. Its text value input suggests through a `datalist`, which shows one line, so the option's label there is `label — detail`.
 - A chip shows the label only. `detail` is for telling two suggestions apart.
 
@@ -80,9 +80,12 @@ The bar writes them as the apps' printer (`Formats.Period`, and the rule at `Tre
 
 `zone` is written after the period with `@`, as for a date.
 
-**A chip's value is its spelling,** such as `last-week` or `me`. The host gives it a label with `learnLabels`, such as "last week", from the API's terms file. Without a label, the chip shows the spelling.
+**A chip's value is its spelling without its zone,** such as `last-week` or `me`, so one label fits it in any
+zone. The host gives it a label with `learnLabels`, such as "last week", from the API's terms file. Without a
+label, the chip shows the spelling. The text the bar writes, from `getValue()`, keeps the zone.
 
-**The builder** keeps a `period` or `me` value as the row's value, unchanged, and shows the label the host taught, or the spelling.
+**The builder** shows a row with a `period` or `me` value as a kept row, with the text it came from, as it shows a
+`relative` date today. Part B edits them: the date presets (section 5.4) and PeoplePicker's "me" (section 5.5).
 
 ### 4.4 Date presets in the bar (request 8, the bar's half)
 
@@ -94,8 +97,8 @@ The bar already offers a date facet's `values` as suggestions. A host passes its
 ```
 
 Part A adds a test for the question that matters: with `syntax: "query"`, a chosen preset must be written as the
-bare term, such as `created_at:-7d`, not as the quoted text `"-7d"`, which the API reads as text. If the bar quotes
-it, Part A fixes that. The README documents the presets. The bar has no date picker today, and this design adds none.
+bare term, such as `created_at:-7d`, not as the quoted text `"-7d"`, which the API reads as text. The bar
+already writes a date facet's value bare, so the test passes on main and guards it. The README documents the presets. The bar has no date picker today, and this design adds none.
 
 ## 5. Part B: people and items
 
