@@ -28,9 +28,10 @@ export type FacetSearchSize = "sm" | "default" | "lg";
 /**
  * A facet value: a plain string, or a stored value with the label a person reads, such as
  * { value: "thinker.session", label: "Brainstorm Session" }. The chip and the dropdown show the label, and the
- * query reports the value.
+ * query reports the value. `detail` is a second line in the dropdown, such as a person's email or an item's path,
+ * so two values with one label look different. The chip shows the label only.
  */
-export type FacetValue = string | { value: string; label: string };
+export type FacetValue = string | { value: string; label: string; detail?: string };
 
 /** Defines a single searchable facet. */
 export interface FacetDefinition
@@ -54,6 +55,11 @@ export interface FacetDefinition
     relationship?: boolean;
     /** Read by ExpressionBuilder, not by the bar: the link's own fields, for `link ( … )` on this key. */
     link?: FacetDefinition[];
+    /**
+     * The key is not offered in the key suggestions, or in ExpressionBuilder's key list for a new row. A filter on
+     * it that is typed, or in setParsed's tree, is still a chip with this facet's label.
+     */
+    hidden?: boolean;
 }
 
 /** A single parsed facet from the query string. */
@@ -91,6 +97,10 @@ export interface QueryValue
     resource?: string;
     var?: string;
     param?: string;
+    /** A whole day, week, month, quarter or year, counted from the current one, with `zone` beside it. */
+    period?: { unit: "day" | "week" | "month" | "quarter" | "year"; offset: number };
+    /** The person who runs the query. */
+    me?: true;
 }
 
 /** A node of a query-language tree, as the apps' Parse call returns it. `span` indexes the parsed text. */
@@ -386,6 +396,25 @@ function relativeQueryText(relative: { anchor: string; duration: string }): stri
     return (m[1] === "-" ? "-" : "+") + m[3] + QUERY_UNITS[m[4]];
 }
 
+/** The units a period can count, as the language writes them. */
+const QUERY_PERIOD_UNITS = new Set(["day", "week", "month", "quarter", "year"]);
+
+/**
+ * A period as the apps' printer writes it, without its zone: last-week, this-month, next-year, or today-3d for a
+ * day. A day is a period only two or more days back, as the apps' TreeJson.cs reads it, because today and
+ * yesterday are relative dates. null for a period with no spelling.
+ */
+function periodQueryText(period: { unit: string; offset: number }): string | null
+{
+    const { unit, offset } = period;
+
+    if (!QUERY_PERIOD_UNITS.has(unit) || !Number.isInteger(offset)) { return null; }
+    if (unit === "day") { return (offset <= -2) ? "today-" + (-offset) + "d" : null; }
+    if (offset === -1) { return "last-" + unit; }
+    if (offset === 0) { return "this-" + unit; }
+    return (offset === 1) ? "next-" + unit : null;
+}
+
 /** A tree value as the standard spelling writes it; null for a form this bar does not know. */
 function queryValueText(v: QueryValue): string | null
 {
@@ -401,6 +430,12 @@ function queryValueText(v: QueryValue): string | null
         const text = relativeQueryText(v.relative);
         return (text === null) ? null : text + zone;
     }
+    if (v.period !== undefined)
+    {
+        const text = periodQueryText(v.period);
+        return (text === null) ? null : text + zone;
+    }
+    if (v.me === true) { return "me"; }
     if (v.resource !== undefined) { return quoteQueryText(v.resource); }
     if (v.var !== undefined) { return "?" + v.var; }
     if (v.param !== undefined) { return "$" + v.param; }
@@ -695,6 +730,8 @@ interface Suggestion
     type: "facet-key" | "facet-value" | "recent" | "zone";
     label: string;
     hint?: string;
+    /** A second line under the label, from a value's `detail`. */
+    detail?: string;
     icon?: string;
     facetKey?: string;
     value?: string;
@@ -1014,11 +1051,16 @@ export class FacetSearch implements FacetSearchHandle
         return label === undefined ? facet : { ...facet, label };
     }
 
-    /** A value's dropdown suggestion: its label, with the value as the hint when the two differ. */
+    /**
+     * A value's dropdown suggestion: its label, with its detail as a second line. Without a detail, the value is
+     * the hint when it differs from the label. With one, the value is an id a person should not see.
+     */
     private valueSuggestion(fd: FacetDefinition, v: FacetValue): Suggestion
     {
         const value = typeof v === "string" ? v : v.value;
         const label = typeof v === "string" ? v : v.label;
+        const detail = typeof v === "string" ? undefined : v.detail;
+        if (detail !== undefined) { return { type: "facet-value", label, facetKey: fd.key, value, detail }; }
         return { type: "facet-value", label, facetKey: fd.key, value,
             ...(label !== value ? { hint: value } : {}) };
     }
@@ -1385,8 +1427,9 @@ export class FacetSearch implements FacetSearchHandle
             const literal = queryValueText(v);
             if (literal === null) { return null; }
             // A chip's value is the bare value a host's labels and getFacets use. The literal quotes text and a
-            // resource id, so a resource chip keyed on it missed the label learnLabels gave its id.
-            const value = v.text ?? v.resource ?? literal;
+            // resource id, so a resource chip keyed on it missed the label learnLabels gave its id. A period's value
+            // leaves out its zone, so one label fits it in any zone.
+            const value = v.text ?? v.resource ?? (v.period ? periodQueryText(v.period)! : literal);
             chips.push(this.withLabel({ key: fd.key, operator: op, value, negated, literal }));
         }
         return chips;
@@ -2105,6 +2148,7 @@ export class FacetSearch implements FacetSearchHandle
 
         const filtered = this.opts.facets.filter(fd =>
         {
+            if (fd.hidden) { return false; }
             const lk = fd.key.toLowerCase();
             const ll = fd.label.toLowerCase();
             return lk.startsWith(partial) || ll.startsWith(partial);
@@ -2138,9 +2182,9 @@ export class FacetSearch implements FacetSearchHandle
 
         if (fd.values)
         {
-            // A labelled value matches on its label or its value.
+            // A labelled value matches on its label, its value or its detail.
             const lower = partial.toLowerCase();
-            const matches = fd.values.filter((v) => (typeof v === "string" ? [v] : [v.label, v.value])
+            const matches = fd.values.filter((v) => (typeof v === "string" ? [v] : [v.label, v.value, v.detail ?? ""])
                 .some((t) => t.toLowerCase().includes(lower)));
             this.suggestions = matches.map((v) => this.valueSuggestion(fd, v));
             this.renderDropdown();
@@ -2327,7 +2371,16 @@ export class FacetSearch implements FacetSearchHandle
 
         const label = createElement("span",
             ["facetsearch-dropdown-item-label"], suggestion.label);
-        item.appendChild(label);
+        if (suggestion.detail !== undefined)
+        {
+            // Two lines, read as one name: the label, then the detail.
+            const text = createElement("span", ["facetsearch-dropdown-item-text"]);
+            text.appendChild(label);
+            text.appendChild(createElement("span", ["facetsearch-dropdown-item-detail"], suggestion.detail));
+            item.appendChild(text);
+            setAttr(item, "aria-label", suggestion.label + ", " + suggestion.detail);
+        }
+        else { item.appendChild(label); }
 
         if (suggestion.hint)
         {

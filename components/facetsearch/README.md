@@ -46,14 +46,15 @@ Facet-aware search bar that combines free-text search with structured `key:value
 | `key` | `string` | -- | Internal key for query syntax (e.g., `"status"`) |
 | `label` | `string` | -- | Human-readable label |
 | `valueType` | `FacetValueType` | -- | `"text"`, `"enum"`, `"date"`, `"number"`, `"boolean"` |
-| `values` | `FacetValue[]` | `undefined` | Static list of valid values (for enum type). Each is a string, or `{ value, label }` |
-| `loadValues` | `(query: string) => Promise<FacetValue[]>` | `undefined` | Async value loader. Each value is a string, or `{ value, label }` |
+| `values` | `FacetValue[]` | `undefined` | Static list of valid values (for enum type). Each is a string, or `{ value, label, detail? }` |
+| `loadValues` | `(query: string) => Promise<FacetValue[]>` | `undefined` | Async value loader. Each value is a string, or `{ value, label, detail? }` |
 | `icon` | `string` | `undefined` | Bootstrap Icons class |
 | `multiple` | `boolean` | `false` | Allow multiple values for the same key |
 | `defaultOperator` | `string` | `":"` | Default operator |
 | `operators` | `string[]` | `[":", "!:"]` | Allowed operators |
 | `color` | `string` | `undefined` | Chip background colour |
 | `valuePlaceholder` | `string` | `undefined` | Hint for value input |
+| `hidden` | `boolean` | `false` | Leave the key out of the key suggestions. A typed filter on it, or one in `setParsed`'s tree, is still a chip with its label. Use it for a key the API reads but the page does not offer |
 
 ### Values With Labels
 
@@ -75,6 +76,19 @@ createFacetSearch("search", {
 - **Typed and restored values find their label.** A chip typed as `type:thinker.session`, or restored with `setValue()`, shows the label when the value is in `values` or came from `loadValues` earlier. Otherwise it shows the value.
 - **`getFacets()` and `getQuery().facets`** give each facet a `label` when one is known. The `value` is unchanged.
 - **A string value behaves as before:** no label and no hint.
+
+### A second line: `detail`
+
+Two people can share a name. Give each value a `detail`, such as an email or a path, and the dropdown shows it as a second line under the label:
+
+```javascript
+loadValues: (q) => api.people(q).then((ps) => ps.map((p) => ({ value: p.id, label: p.name, detail: p.email })))
+```
+
+- **The id is not shown.** A value with a `detail` has no hint beside its label.
+- **A screen reader reads both,** as "Asha Rao, asha@knobby.io".
+- **Typing matches the detail too,** for values in `values`. Your `loadValues` decides its own matches.
+- **The chip shows the label only.**
 
 ## Options (`FacetSearchOptions`)
 
@@ -183,6 +197,10 @@ An error with no `start` shows in the line under the bar only.
 | An open quote | Nothing |
 
 **A pick is written as text,** at the caret, and the host's next parse makes a chip of it. So the API decides what it is. A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean`. A value after `in` is written in brackets, such as `type in ("note")`. Each pick fires `onChange`.
+
+**Date presets.** Give a date facet its presets as labeled `values`, such as `{ value: "-7d", label: "Last 7 days" }` or `{ value: "this-month", label: "This month" }`. The dropdown offers them after `created_at:`, and a pick writes the bare term, such as `created_at:-7d`, not quoted text.
+
+**Periods and `me`.** A tree value `{ period: { unit, offset } }` is written as the apps' printer writes it: `last-week`, `this-month`, `next-quarter`, or `today-3d` for three days back. A day is a period only two or more days back, because today and yesterday are relative dates. `{ me: true }` is written `me`. A chip's value is that spelling without its zone, so `learnLabels("created_at", [{ value: "last-week", label: "last week" }])` labels it in any zone. A period with no spelling, such as a week two back, stays text.
 
 **What the bar writes.** `getValue()` writes the chips, joined by `and`, then the typed text:
 
