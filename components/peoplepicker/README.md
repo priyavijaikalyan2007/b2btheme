@@ -72,6 +72,7 @@ var urlPicker = createPeoplePicker("url-picker", {
 | `maxChipsVisible` | `number` | `5` | Visible chips before overflow |
 | `noResultsText` | `string` | `"No results found"` | Empty state text |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Size variant |
+| `showEmail` | `boolean` | `false` | Show each person's email under the name in the dropdown, so two people with one name look different. A finger has no tooltip to read it from |
 | `cssClass` | `string` | — | Extra CSS class |
 | `disabled` | `boolean` | `false` | Disabled state |
 | `readonly` | `boolean` | `false` | Readonly state |

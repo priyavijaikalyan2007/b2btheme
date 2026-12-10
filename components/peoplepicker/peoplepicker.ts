@@ -63,6 +63,11 @@ export interface PeoplePickerOptions
     noResultsText?: string;
     /** Size variant. Default: "md". */
     size?: "sm" | "md" | "lg";
+    /**
+     * Show each person's email under the name in the dropdown, so two people with one name look different. A
+     * finger has no tooltip to read it from. Default: false.
+     */
+    showEmail?: boolean;
     /** Extra CSS classes on the root element. */
     cssClass?: string;
     /** Disable the picker. */
@@ -977,7 +982,13 @@ export class PeoplePicker implements PeoplePickerHandle
         }
 
         const chipEl = this.buildPersonElement(person, "md");
-        row.appendChild(chipEl);
+        if (this.options.showEmail && person.email)
+        {
+            const text = createElement("div", ["peoplepicker-row-text"]);
+            text.append(chipEl, createElement("span", ["peoplepicker-row-email"], person.email));
+            row.appendChild(text);
+        }
+        else { row.appendChild(chipEl); }
 
         const check = createElement("i", ["bi", "bi-check", "peoplepicker-row-check"]);
         row.appendChild(check);
