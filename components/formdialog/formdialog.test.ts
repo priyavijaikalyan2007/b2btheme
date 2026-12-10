@@ -436,6 +436,29 @@ describe("FormDialog keyboard", () =>
         handle.destroy();
     });
 
+    // Chrome sends a keydown with no key when a person picks a browser autofill entry (apps report 2026-12-10).
+    test("aKeydownWithNoKey_ThrowsNothing_AndLeavesTheDialogOpen", () =>
+    {
+        const onCancel = vi.fn();
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const handle = createFormDialog(defaultOptions({ onCancel }));
+        handle.show();
+        vi.advanceTimersByTime(300);
+
+        document.dispatchEvent(new Event("keydown"));
+        vi.advanceTimersByTime(300);
+
+        window.removeEventListener("error", onError);
+        expect(errors).toEqual([]);
+        expect(onCancel).not.toHaveBeenCalled();
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        vi.advanceTimersByTime(300);
+        expect(onCancel).toHaveBeenCalled();
+        handle.destroy();
+    });
+
     test("escapeKey_WithCloseOnEscapeFalse_DoesNotClose", () =>
     {
         const onCancel = vi.fn();

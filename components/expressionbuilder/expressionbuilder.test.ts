@@ -392,6 +392,16 @@ describe("ExpressionBuilder", () =>
         expect(control("1", "key").value).toBe("typed_as");
     });
 
+    test("its text inputs ask the browser for no autofill, so its own suggestions are the only ones", () =>
+    {
+        make({ root: { kind: "and", children: [f("title", "Contains", { text: "x" }),
+            { kind: "text", phrase: "budget" }] } });
+
+        const inputs = Array.from(container.querySelectorAll<HTMLInputElement>("input[type=text]"));
+        expect(inputs.length).toBe(2);
+        expect(inputs.map((i) => i.getAttribute("autocomplete"))).toEqual(["off", "off"]);
+    });
+
     test("a suggested value shows its detail beside its label", () =>
     {
         const facets = [{ key: "owner", label: "Owner", valueType: "text" as const,
