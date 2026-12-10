@@ -79,7 +79,7 @@ A calendar date picker with day, month, and year navigation views.
 | PageUp / PageDown | Previous/next month |
 | Shift+PageUp/Down | Previous/next year |
 | Enter / Space | Select focused date |
-| Escape | Close calendar |
+| Escape | Close the calendar, or go back from the month or year view. The calendar keeps this Escape, so a dialog around the picker stays open. With the calendar closed, Escape is the page's |
 | t | Jump to today |
 
 ## Dependencies
