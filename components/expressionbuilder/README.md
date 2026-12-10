@@ -63,7 +63,7 @@ async function parse(text)
 
 Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `enum`, `date`, `number`, `boolean`, `person` or `item`), and `values` or `loadValues` to suggest values.
 
-- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, the value `@me` is the person who runs the query, `{ me: true }` in the tree. Each row shows names, never ids. See **People and items** below.
+- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, a value of `@` and a word, such as `@me`, is a reference: `{ ref: "me" }` in the tree. `@me` is the person who runs the query. A later word, such as `@my-team`, needs no release. Give its label in `values`. The builder reads the older `{ me: true }` as `@me`, and writes `{ ref: "me" }`. Each row shows names, never ids. See **People and items** below.
 
 - **A value's `detail`,** such as `{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }`, shows beside its label in the value input's suggestions, as "Asha Rao — asha@knobby.io".
 - **`hidden: true`** leaves a key out of a new row's key list. A row that already uses the key shows it as its key. Use it for a key the API reads but the page does not offer.
