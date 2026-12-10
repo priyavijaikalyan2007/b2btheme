@@ -18,10 +18,13 @@ import
 } from "./expressionbuilder";
 import type
 {
-    ExpressionBuilderFacet, FilterRow, GroupRow, QueryNode, QueryTree, Row, TextRow,
+    ExpressionBuilderFacet, FilterRow, GroupRow, QueryNode, QueryTree, Row, TextRow, ValueCellContext,
+    ValueCellControl,
 } from "./expressionbuilder";
 // The builder drags rows through the shared recognizer, which this publishes.
 import "../gesturerecognizer/gesturerecognizer";
+// A person key's rows pick with window.createPeoplePicker, which this publishes (Part B2).
+import "../peoplepicker/peoplepicker";
 
 const FACETS: ExpressionBuilderFacet[] = [
     { key: "type", label: "Type", valueType: "enum", values: [{ value: "note", label: "Note" }, "task"] },
@@ -1933,3 +1936,225 @@ describe("ExpressionBuilder, the grid's toolbar, keys and drag", () =>
         });
     });
 });
+
+// ============================================================================
+// VALUE CELLS WITH COMPONENTS (Part B2, specs/search-person-item-date.prd.md 5.4)
+// ============================================================================
+
+describe("ExpressionBuilder, person and item cells, labels and a host's own control", () =>
+{
+    let container: HTMLElement;
+    const errors: unknown[] = [];
+    const onError = (ev: ErrorEvent): void => { errors.push(ev.error); };
+
+    beforeEach(() =>
+    {
+        vi.useFakeTimers();
+        errors.length = 0;
+        window.addEventListener("error", onError);
+        container = document.createElement("div");
+        container.id = "eb";
+        document.body.appendChild(container);
+    });
+    afterEach(() =>
+    {
+        window.removeEventListener("error", onError);
+        document.body.innerHTML = "";
+        vi.useRealTimers();
+    });
+
+    const ME = { value: "@me", label: "Me" };
+    const ASHA = { value: "u1", label: "Asha Rao", detail: "asha@knobby.io" };
+    const BEN = { value: "u2", label: "Ben Ito", detail: "ben@knobby.io" };
+    const PLANS = { value: "f9", label: "Plans", detail: "/Docs/Plans" };
+    const PEOPLE: ExpressionBuilderFacet = { key: "created_by", label: "Created by", valueType: "person",
+        values: [ME], loadValues: (q) => Promise.resolve([ASHA, BEN].filter((p) => p.label.toLowerCase()
+            .includes(q.toLowerCase()))) };
+    const ITEMS: ExpressionBuilderFacet = { key: "within", label: "Within", valueType: "item",
+        loadValues: () => Promise.resolve([PLANS]) };
+
+    const make = (facets: ExpressionBuilderFacet[], root: QueryNode, onChange = vi.fn()) =>
+        ({ eb: createExpressionBuilder("eb", { facets, tree: { root }, onChange }), onChange });
+    const line = (n: number): HTMLElement => container.querySelectorAll<HTMLElement>(".expressionbuilder-line")[n];
+    /** Lets a component's microtask and a debounce run. */
+    const settle = async (ms = 0): Promise<void> => { await vi.advanceTimersByTimeAsync(ms); };
+
+    test("needs PeoplePicker for a person key, and says so; a builder without one needs none", () =>
+    {
+        const picker = window.createPeoplePicker;
+        delete window.createPeoplePicker;
+        try
+        {
+            expect(() => make([PEOPLE], f("created_by", "Equals", { resource: "u1" }))).toThrow(/peoplepicker\.js/);
+            expect(() => make(FACETS, f("title", "Contains", { text: "x" }))).not.toThrow();
+        }
+        finally
+        {
+            window.createPeoplePicker = picker;
+        }
+    });
+
+    test("a person row shows PeoplePicker with the person's name, and the line reads the name, not the id", () =>
+    {
+        const { eb } = make([PEOPLE], f("created_by", "Equals", { resource: "u1" }));
+        eb.learnLabels("created_by", [ASHA]);
+
+        const cell = line(0).querySelector(".peoplepicker")!;
+        expect(cell).not.toBeNull();
+        expect(cell.textContent).toContain("Asha Rao");
+        expect(cell.textContent).not.toContain("u1");
+        expect(container.querySelector("li")!.getAttribute("aria-label")).toContain("Created by is Asha Rao");
+        expect(line(0).querySelector("[data-role=value-0]")).toBe(cell.querySelector(".peoplepicker-input"));
+    });
+
+    test("picking a person through PeoplePicker sets the row, throws nothing, and keeps the focus in the row",
+        async () =>
+        {
+            const { eb, onChange } = make([PEOPLE], f("created_by", "Equals", { resource: "u1" }));
+            eb.learnLabels("created_by", [ASHA]);
+            const input = line(0).querySelector<HTMLInputElement>(".peoplepicker-input")!;
+            input.focus();
+            input.value = "ben";
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+            await settle(400);
+
+            const rowEl = Array.from(document.querySelectorAll<HTMLElement>(".peoplepicker-row"))
+                .find((r) => r.textContent?.includes("Ben Ito"))!;
+            rowEl.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+            await settle();
+
+            expect(errors).toEqual([]);
+            expect(eb.getTree().root).toEqual({ kind: "filter", key: "created_by", op: "Equals",
+                value: { resource: "u2" } });
+            expect(onChange).toHaveBeenCalled();
+            expect(document.activeElement).toBe(line(0).querySelector("[data-role=value-0]"));
+            expect(line(0).querySelector(".peoplepicker")!.textContent).toContain("Ben Ito");
+            // The second pick replaced the first in a one-person row.
+            expect(line(0).querySelector(".peoplepicker")!.textContent).not.toContain("Asha Rao");
+        });
+
+    test("@me is offered before typing, and picking it writes { me: true }", async () =>
+    {
+        const { eb } = make([PEOPLE], f("created_by", "Equals", { resource: "u1" }));
+        const input = line(0).querySelector<HTMLInputElement>(".peoplepicker-input")!;
+        input.focus();
+        input.dispatchEvent(new Event("focus"));
+        line(0).querySelector<HTMLElement>(".peoplepicker-input-area")!.click();
+        await settle(50);
+
+        const me = Array.from(document.querySelectorAll<HTMLElement>(".peoplepicker-row"))
+            .find((r) => r.textContent?.includes("Me"))!;
+        me.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        await settle();
+
+        expect(eb.getTree().root!.value).toEqual({ me: true });
+    });
+
+    test("is one of holds several people in one picker", () =>
+    {
+        const { eb } = make([PEOPLE], { kind: "filter", key: "created_by", op: "In",
+            values: [{ resource: "u1" }, { me: true }] });
+        eb.learnLabels("created_by", [ASHA]);
+
+        expect(line(0).querySelectorAll(".peoplepicker")).toHaveLength(1);
+        expect(line(0).querySelector("[data-role=add-value]")).toBeNull();
+        expect(line(0).querySelector(".peoplepicker")!.textContent).toContain("Asha Rao");
+        expect(eb.getTree().root!.values).toEqual([{ resource: "u1" }, { me: true }]);
+    });
+
+    test("an item row shows the item's name, searches with details, and a pick sets the id", async () =>
+    {
+        const { eb } = make([ITEMS], f("within", "Equals", { resource: "f1" }));
+        eb.learnLabels("within", [{ value: "f1", label: "Docs" }]);
+        const input = (): HTMLInputElement => line(0).querySelector<HTMLInputElement>("[data-role=value-0]")!;
+        expect(input().value).toBe("Docs");
+        expect(input().getAttribute("autocomplete")).toBe("off");
+
+        input().focus();
+        input().value = "pla";
+        input().dispatchEvent(new Event("input", { bubbles: true }));
+        await settle(250);
+
+        const option = line(0).querySelector<HTMLElement>(".expressionbuilder-lookup-option")!;
+        expect(option.textContent).toBe("Plans/Docs/Plans");
+        expect(input().getAttribute("aria-expanded")).toBe("true");
+        const press = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+        option.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+        option.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+        expect(eb.getTree().root!.value).toEqual({ resource: "f9" });
+        expect(input().value).toBe("Plans");
+    });
+
+    test("an item row: the keys choose, Escape closes the list only, and typed text that is not picked goes back",
+        async () =>
+        {
+            const { eb } = make([ITEMS], f("within", "Equals", { resource: "f1" }));
+            eb.learnLabels("within", [{ value: "f1", label: "Docs" }]);
+            const input = (): HTMLInputElement => line(0).querySelector<HTMLInputElement>("[data-role=value-0]")!;
+            const escapes = vi.fn();
+            document.addEventListener("keydown", escapes);
+
+            input().focus();
+            input().value = "pla";
+            input().dispatchEvent(new Event("input", { bubbles: true }));
+            await settle(250);
+            input().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            expect(line(0).querySelector<HTMLElement>(".expressionbuilder-lookup-list")!.hidden).toBe(true);
+            expect(escapes).not.toHaveBeenCalled();
+
+            input().dispatchEvent(new Event("blur"));
+            expect(input().value).toBe("Docs");
+
+            input().value = "pla";
+            input().dispatchEvent(new Event("input", { bubbles: true }));
+            await settle(250);
+            input().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+            input().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+            expect(eb.getTree().root!.value).toEqual({ resource: "f9" });
+            document.removeEventListener("keydown", escapes);
+        });
+
+    test("Browse calls the host and sets the item it returns; a cancel changes nothing", async () =>
+    {
+        const browse = vi.fn().mockResolvedValueOnce(null).mockResolvedValueOnce(PLANS);
+        const { eb } = make([{ ...ITEMS, browse }], f("within", "Equals", { resource: "f1" }));
+
+        line(0).querySelector<HTMLButtonElement>("[data-role=browse-0]")!.click();
+        await settle();
+        expect(eb.getTree().root!.value).toEqual({ resource: "f1" });
+
+        line(0).querySelector<HTMLButtonElement>("[data-role=browse-0]")!.click();
+        await settle();
+        expect(eb.getTree().root!.value).toEqual({ resource: "f9" });
+        expect(line(0).querySelector<HTMLInputElement>("[data-role=value-0]")!.value).toBe("Plans");
+    });
+
+    test("a host's own control gets the row's values and sets them, and is destroyed before each draw", async () =>
+    {
+        const made: Array<{ destroy: ReturnType<typeof vi.fn>; context: ValueCellContext }> = [];
+        const mount = vi.fn((host: HTMLElement, context: ValueCellContext): ValueCellControl =>
+        {
+            host.textContent = "custom";
+            const control = { destroy: vi.fn(), context };
+            made.push(control);
+            return control;
+        });
+        const { eb } = make([{ key: "due", label: "Due", valueType: "date", mount }],
+            f("due", "Equals", { period: { unit: "week", offset: -1 } }));
+
+        expect(made[0].context.values).toEqual([{ period: { unit: "week", offset: -1 } }]);
+        expect(made[0].context.multiple).toBe(false);
+
+        made[0].context.onChange([{ relative: { anchor: "now", duration: "-P7D" } }]);
+        await settle();
+
+        expect(made[0].destroy).toHaveBeenCalled();
+        expect(made).toHaveLength(2);
+        expect(eb.getTree().root!.value).toEqual({ relative: { anchor: "now", duration: "-P7D" } });
+        eb.destroy();
+        expect(made[1].destroy).toHaveBeenCalled();
+    });
+});
+

@@ -296,8 +296,48 @@ $eb-bracket-coarse: 44px;
     }
 }
 
+// An item's search: its answers under the input, each a name and its path.
+.expressionbuilder-lookup-list {
+    position: fixed;
+    z-index: 1050;
+    max-height: 16rem;
+    margin: 0;
+    padding: $sp-2 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    background-color: var(--theme-surface-bg);
+    border: $border-width solid var(--theme-border-color);
+    border-radius: $border-radius;
+    box-shadow: var(--theme-shadow-sm);
+}
+
+.expressionbuilder-lookup-option {
+    display: flex;
+    flex-direction: column;
+    padding: $sp-4 $sp-8;
+    color: var(--theme-text-primary);
+    cursor: pointer;
+}
+
+.expressionbuilder-lookup-active {
+    background-color: var(--theme-hover-bg);
+}
+
+.expressionbuilder-lookup-detail {
+    font-size: $font-size-xs;
+    color: var(--theme-text-muted);
+}
+
+// A component in a value cell, such as PeoplePicker, takes the cell's width.
+.expressionbuilder-control {
+    display: inline-block;
+    min-width: 14rem;
+}
+
 @media (hover: hover) {
-    .expressionbuilder-menu-item:not(:disabled):hover {
+    .expressionbuilder-menu-item:not(:disabled):hover,
+    .expressionbuilder-lookup-option:hover {
         background-color: var(--theme-hover-bg);
     }
 }
@@ -426,7 +466,8 @@ $eb-bracket-coarse: 44px;
         min-height: 44px;
     }
 
-    .expressionbuilder-value {
+    .expressionbuilder-value,
+    .expressionbuilder-lookup-option {
         min-height: 44px;
     }
 }

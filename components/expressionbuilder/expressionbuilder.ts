@@ -179,6 +179,34 @@ export interface ExpressionBuilderFacet
     link?: ExpressionBuilderFacet[];
     /** Not offered in a new row's key list. A row that already uses the key shows it as its key. */
     hidden?: boolean;
+    /**
+     * Opens the host's own chooser, such as ExplorerPicker in a dialog. An `item` row shows a Browse button that
+     * calls it. Resolve with the chosen value, or null when the person cancels.
+     */
+    browse?: () => Promise<{ value: string; label: string; detail?: string } | null>;
+    /**
+     * The value cell's control in place of the type's default: the host's own control for this key. The builder
+     * calls it each time it draws the row, and destroys the control before it draws again.
+     */
+    mount?: (host: HTMLElement, context: ValueCellContext) => ValueCellControl;
+}
+
+/** What a host's own value control is given (spec section 5.4). */
+export interface ValueCellContext
+{
+    /** The row's values: one, or several when the operator is `in`. Empty for a new row. */
+    values: QueryValue[];
+    /** Whether the operator takes several values. */
+    multiple: boolean;
+    disabled: boolean;
+    /** Call with the new values when the person commits a change. The builder draws the row again. */
+    onChange(values: QueryValue[]): void;
+}
+
+/** A host's value control, as `mount` returns it. */
+export interface ValueCellControl
+{
+    destroy(): void;
 }
 
 export interface ExpressionBuilderOptions
@@ -206,6 +234,11 @@ export interface ExpressionBuilderHandle
      * whose text it is in, or above the rows.
      */
     setParsed(parsed: { tree?: QueryTree; errors?: QueryDiagnostic[]; warnings?: QueryDiagnostic[] }): void;
+    /**
+     * Labels for a key's values, such as the names the API's Parse answer gives for the ids in its tree. A row
+     * shows a person or an item by its label, never its id, when one is known.
+     */
+    learnLabels(key: string, values: Array<string | { value: string; label: string; detail?: string }>): void;
     focus(): void;
     enable(): void;
     disable(): void;
@@ -399,6 +432,8 @@ function withoutSpans(node: QueryNode): QueryNode
 function valueText(v: QueryValue, facet: ExpressionBuilderFacet): string | null
 {
     const t = facet.valueType;
+    // A host's own control edits any form, so its row holds each value as JSON.
+    if (facet.mount) { return JSON.stringify(v); }
     if (t === "person" && v.me === true) { return ME_VALUE; }
     if ((facet.relationship || t === "person" || t === "item") && v.resource !== undefined) { return v.resource; }
     if ((t === "text" || t === "enum") && v.text !== undefined) { return v.text; }
@@ -592,7 +627,7 @@ export function isComplete(row: FilterRow, facet: ExpressionBuilderFacet | undef
 
     const filled = row.values.filter((v) => v.trim() !== "");
     const fits = (v: string): boolean =>
-        (facet.relationship) ? true
+        (facet.relationship || facet.mount) ? true
             : (facet.valueType === "number") ? v.trim() !== "" && Number.isFinite(Number(v))
                 : (facet.valueType === "date") ? /^\d{4}-\d{2}-\d{2}$/.test(v)
                     : (facet.valueType === "boolean") ? v === "true" || v === "false" : true;
@@ -608,6 +643,7 @@ export function isComplete(row: FilterRow, facet: ExpressionBuilderFacet | undef
 /** A value from what the input holds. A date keeps the zone of the one it came from; an item's id is a resource. */
 function valueOf(text: string, original: QueryValue | undefined, facet: ExpressionBuilderFacet): QueryValue
 {
+    if (facet.mount) { return JSON.parse(text) as QueryValue; }
     if (facet.valueType === "person" && text === ME_VALUE) { return { me: true }; }
     if (facet.relationship || facet.valueType === "person" || facet.valueType === "item") { return { resource: text }; }
     switch (facet.valueType)
@@ -1428,6 +1464,12 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
     private uses = new Map<string, number>();
     /** Counts the value lists, so each has its own id. */
     private lists = 0;
+    /** Known labels, by lower-case key, then by value: from the facets, their answers and learnLabels. */
+    private readonly labels = new Map<string, Map<string, string>>();
+    /** The components in the value cells drawn last, destroyed before each draw (spec section 5.4). */
+    private controls: ValueCellControl[] = [];
+    /** The components to create once the draw is in the document, which their factories need. */
+    private mounts: Array<() => void> = [];
 
     constructor(containerId: string, options: ExpressionBuilderOptions)
     {
@@ -1449,6 +1491,14 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
                 + "FacetSearch takes.");
         }
 
+        const all = options.facets.flatMap((f) => [f, ...(f.link ?? [])]);
+        const person = all.find((f) => f.valueType === "person" && !f.mount);
+        if (person && typeof window.createPeoplePicker !== "function")
+        {
+            throw new Error(`${LOG_PREFIX} The key "${person.key}" holds people, which a row picks with `
+                + "window.createPeoplePicker. Load components/peoplepicker/peoplepicker.js before this one.");
+        }
+
         this.opts = options;
         this.id = "expressionbuilder-" + (++instanceCounter);
         for (const f of options.facets)
@@ -1457,6 +1507,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             (f.link ?? []).forEach(facetOps);
             this.facets.set(f.key.toLowerCase(), f);
         }
+        for (const f of all) { this.remember(f.key, f.values ?? []); }
         this.root = rootOf(options.tree ?? {}, this.facets);
         this.ret = [...(options.tree?.return ?? [])];
         this.meant = JSON.stringify(meaning(treeOf(this.root, this.facets, this.ret).root));
@@ -1531,10 +1582,18 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
 
     getElement(): HTMLElement | null { return this.el; }
 
+    learnLabels(key: string, values: Array<string | { value: string; label: string; detail?: string }>): void
+    {
+        if (this.destroyed) { return; }
+        this.remember(key, values);
+        this.render();
+    }
+
     destroy(): void
     {
         if (this.destroyed) { return; }
         this.destroyed = true;
+        this.unmount();
         this.closeMenu(false);
         this.dragClear("destroy");
         this.gestures?.destroy();
@@ -1703,6 +1762,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
     {
         if (!this.body) { return; }
         this.closeMenu(false);
+        this.unmount();
         while (this.body.firstChild) { this.body.removeChild(this.body.firstChild); }
         this.lineOf.clear();
         this.rowOfLine.clear();
@@ -1736,6 +1796,10 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         grid.style.setProperty("--eb-depth", String(depth));
         grid.appendChild(this.renderLevel(this.root, { grid: this.top, path: [], at: [], depth, ends: [], runs: [] }));
         this.body.append(grid, this.renderFooter());
+        // The components find their hosts by id, so they are made once the draw is in the document.
+        const mounts = this.mounts;
+        this.mounts = [];
+        mounts.forEach((mount) => mount());
 
         for (const row of Array.from(this.checked))
         {
@@ -1868,7 +1932,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         if (!facet) { return "a new condition"; }
         if (row.op === "where") { return facet.label + " has one where"; }
         if (row.variable !== undefined) { return facet.label + " is the same item as ?" + row.variable; }
-        return [facet.label, OP_LABELS[row.op] ?? row.op, ...row.values.filter((v) => v.trim() !== "")].join(" ");
+        return [facet.label, OP_LABELS[row.op] ?? row.op,
+            ...row.values.filter((v) => v.trim() !== "").map((v) => this.valueWords(facet, v))].join(" ");
     }
 
     private checkBox(row: Row, n: number): HTMLElement
@@ -2047,8 +2112,10 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         if (row.op !== "where" && row.variable === undefined)
         {
             const values = createElement("span", [`${CLS}-values`]);
-            row.values.forEach((_v, i) => values.appendChild(this.valueInput(row, facet, i)));
-            if (arity(row.op) === "many")
+            const whole = (arity(row.op) !== "none") ? this.wholeCell(row, facet) : null;
+            if (whole) { values.appendChild(whole); }
+            else { row.values.forEach((_v, i) => values.appendChild(this.valueInput(row, facet, i))); }
+            if (!whole && arity(row.op) === "many")
             {
                 const more = this.button("add-value", "Add a value", "bi-plus", "Value");
                 more.addEventListener("click", () =>
@@ -2178,6 +2245,10 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
     {
         const role = `value-${i}`;
         const label = facet.label + (row.values.length > 1 ? " value " + (i + 1) : " value");
+        if (facet.valueType === "item")
+        {
+            return this.withRemove(this.itemCell(row, facet, i, role, label), row, i, label);
+        }
         let input: HTMLInputElement | HTMLSelectElement;
 
         if (facet.valueType === "boolean")
@@ -2216,6 +2287,12 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         {
             wrap.appendChild(this.suggestValues(input, facet));
         }
+        return this.withRemove(wrap, row, i, label);
+    }
+
+    /** A value's Remove button, when the operator takes several values and the row has more than one. */
+    private withRemove(wrap: HTMLElement, row: FilterRow, i: number, label: string): HTMLElement
+    {
         if (arity(row.op) !== "many" || row.values.length === 1) { return wrap; }
 
         const remove = this.button(`remove-${i}`, "Remove " + label, "bi-x", "");
@@ -2226,6 +2303,300 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             this.edit({ row, role: "add-value" });
         });
         wrap.appendChild(remove);
+        return wrap;
+    }
+
+    // ── Value cells with components (spec sections 5.4 and 5.5) ──
+
+    /** Records labels for a key's values. */
+    private remember(key: string, values: Array<string | { value: string; label: string }>): void
+    {
+        const k = key.toLowerCase();
+        const known = this.labels.get(k) ?? new Map<string, string>();
+        for (const v of values) { if (typeof v !== "string") { known.set(v.value, v.label); } }
+        this.labels.set(k, known);
+    }
+
+    /** A value as a person reads it: its known label, `me` for @me, or the value. */
+    private valueWords(facet: ExpressionBuilderFacet, value: string): string
+    {
+        const known = this.labels.get(facet.key.toLowerCase())?.get(value);
+        if (known !== undefined) { return known; }
+        if (facet.valueType === "person" && value === ME_VALUE) { return "me"; }
+        if (!facet.mount) { return value; }
+        const v = JSON.parse(value) as QueryValue;
+        return v.resource ?? v.text ?? (v.me ? "me" : String(v.number ?? v.boolean ?? v.date ?? value));
+    }
+
+    /** Destroys the components of the last draw. */
+    private unmount(): void
+    {
+        const controls = this.controls;
+        this.controls = [];
+        this.mounts = [];
+        controls.forEach((c) => c.destroy());
+    }
+
+    /**
+     * A change from a component, applied now and drawn after the component's own handler returns. Drawing
+     * destroys the component, which must not happen while it is still handling the event.
+     */
+    private commitLater(row: FilterRow, role: string, change: () => void): void
+    {
+        change();
+        queueMicrotask(() =>
+        {
+            if (this.destroyed || !this.gridOf.has(row)) { return; }
+            this.act("value", this.placed(row).path, () => ({ row, role }));
+        });
+    }
+
+    /** A host element with its own id, for a component's factory, which takes a container id. */
+    private host(): HTMLElement
+    {
+        const host = createElement("span", [`${CLS}-control`]);
+        setAttr(host, "id", `${this.id}-control-${++this.lists}`);
+        return host;
+    }
+
+    /** The cell for a key whose control holds all its values: a host's `mount`, or PeoplePicker for a person. */
+    private wholeCell(row: FilterRow, facet: ExpressionBuilderFacet): HTMLElement | null
+    {
+        if (facet.mount) { return this.mountCell(row, facet); }
+        return (facet.valueType === "person") ? this.personCell(row, facet) : null;
+    }
+
+    private mountCell(row: FilterRow, facet: ExpressionBuilderFacet): HTMLElement
+    {
+        const host = this.host();
+        const filled = row.values.filter((v) => v.trim() !== "");
+        this.mounts.push(() =>
+        {
+            this.controls.push(facet.mount!(host, {
+                values: filled.map((v) => JSON.parse(v) as QueryValue),
+                multiple: arity(row.op) === "many",
+                disabled: !!this.opts.disabled,
+                onChange: (values) => this.commitLater(row, "value-0", () =>
+                {
+                    row.values = values.length > 0 ? values.map((v) => JSON.stringify(v)) : [""];
+                    row.original = row.values.map(() => undefined);
+                }),
+            }));
+        });
+        return host;
+    }
+
+    /** PeoplePicker, holding the row's people: several for `in`, else one, the last picked (spec section 5.4). */
+    private personCell(row: FilterRow, facet: ExpressionBuilderFacet): HTMLElement
+    {
+        const host = this.host();
+        const person = (v: string | { value: string; label: string; detail?: string }) => (typeof v === "string")
+            ? { id: v, name: this.valueWords(facet, v) }
+            : { id: v.value, name: v.label, ...(v.detail ? { email: v.detail } : {}) };
+        const suggested = facet.values ?? [];
+        const search = (q: string): Promise<Array<string | { value: string; label: string; detail?: string }>> =>
+        {
+            if (facet.loadValues) { return facet.loadValues(q); }
+            const lower = q.toLowerCase();
+            return Promise.resolve(suggested.filter((v) => (typeof v === "string" ? [v] : [v.label, v.value,
+                v.detail ?? ""]).some((t) => t.toLowerCase().includes(lower))));
+        };
+        const before = new Map(row.values.map((v, i) => [v, row.original[i]]));
+        const many = arity(row.op) === "many";
+        const label = facet.label + (many ? " values" : " value");
+
+        this.mounts.push(() =>
+        {
+            const picker = window.createPeoplePicker!(host.id, {
+                // Chips keep the input in view, so a person can type another name, and the focus has a place to
+                // return to. PeoplePicker's single mode hides its input once someone is picked.
+                multiple: true,
+                size: "sm",
+                // Two people with one name look different by their email (request 4).
+                showEmail: true,
+                selected: row.values.filter((v) => v.trim() !== "").map(person),
+                frequentContacts: suggested.map(person),
+                minSearchChars: 1,
+                disabled: !!this.opts.disabled,
+                onSearch: (q) => search(q).then((answer) =>
+                {
+                    this.remember(facet.key, answer);
+                    return answer.map(person);
+                }),
+                onChange: (people) => this.commitLater(row, "value-0", () =>
+                {
+                    // A one-person row keeps the last pick, so a second pick replaces the first.
+                    const ids = people.map((p) => p.id).slice(many ? 0 : -1);
+                    this.remember(facet.key, people.map((p) => ({ value: p.id, label: p.name })));
+                    row.values = ids.length > 0 ? ids : [""];
+                    row.original = row.values.map((v) => before.get(v));
+                }),
+            });
+            const input = picker.getElement().querySelector<HTMLInputElement>(".peoplepicker-input");
+            if (input)
+            {
+                setAttr(input, "data-role", "value-0");
+                setAttr(input, "aria-label", label);
+            }
+            this.controls.push(picker);
+        });
+        return host;
+    }
+
+    /**
+     * An item's value: a search that shows the item's name, never its id, with each answer's detail, and the
+     * host's Browse when the facet has one. Only a pick sets the value. Typed text that is not picked is put back
+     * to the name of the item the row holds.
+     */
+    private itemCell(row: FilterRow, facet: ExpressionBuilderFacet, i: number, role: string, label: string): HTMLElement
+    {
+        const wrap = createElement("span", [`${CLS}-value-item`, `${CLS}-lookup`]);
+        const shown = (): string => (row.values[i].trim() === "") ? "" : this.valueWords(facet, row.values[i]);
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = `form-control form-control-sm ${CLS}-value`;
+        input.autocomplete = "off";
+        input.value = shown();
+        input.disabled = !!this.opts.disabled;
+        const list = createElement("ul", [`${CLS}-lookup-list`]);
+        list.id = `${this.id}-lookup-${++this.lists}`;
+        list.hidden = true;
+        setAttr(list, "role", "listbox");
+        setAttr(list, "aria-label", label);
+        setAttr(input, "data-role", role);
+        setAttr(input, "aria-label", label);
+        setAttr(input, "role", "combobox");
+        setAttr(input, "aria-autocomplete", "list");
+        setAttr(input, "aria-expanded", "false");
+        setAttr(input, "aria-controls", list.id);
+
+        type Answer = string | { value: string; label: string; detail?: string };
+        let answers: Answer[] = [];
+        let active = -1;
+        let timer: number | undefined;
+        let asked = 0;
+
+        // The grid scrolls sideways, which would clip a list inside it, so the list is fixed to the window. It sits
+        // under the input, or above it when there is more room there, and follows the input as the page scrolls.
+        const place = (): void =>
+        {
+            const box = input.getBoundingClientRect();
+            const below = window.innerHeight - box.bottom;
+            const height = list.offsetHeight;
+            list.style.left = box.left + "px";
+            list.style.minWidth = box.width + "px";
+            list.style.top = ((height > below && box.top > below) ? box.top - height : box.bottom) + "px";
+        };
+        const onScroll = (): void => place();
+        const close = (): void =>
+        {
+            list.hidden = true;
+            active = -1;
+            setAttr(input, "aria-expanded", "false");
+            input.removeAttribute("aria-activedescendant");
+            window.removeEventListener("scroll", onScroll, true);
+        };
+        const choose = (v: Answer): void =>
+        {
+            if (this.destroyed || !this.gridOf.has(row)) { return; }
+            this.remember(facet.key, [v]);
+            row.values[i] = (typeof v === "string") ? v : v.value;
+            row.original[i] = undefined;
+            close();
+            this.act("value", this.placed(row).path, () => ({ row, role }));
+        };
+        const highlight = (n: number): void =>
+        {
+            active = n;
+            Array.from(list.children).forEach((li, k) => li.classList.toggle(`${CLS}-lookup-active`, k === n));
+            if (n >= 0) { setAttr(input, "aria-activedescendant", `${list.id}-${n}`); }
+        };
+        const show = (values: Answer[]): void =>
+        {
+            answers = values;
+            while (list.firstChild) { list.removeChild(list.firstChild); }
+            values.forEach((v, k) =>
+            {
+                const li = createElement("li", [`${CLS}-lookup-option`]);
+                li.id = `${list.id}-${k}`;
+                setAttr(li, "role", "option");
+                li.appendChild(createElement("span", [`${CLS}-lookup-label`], typeof v === "string" ? v : v.label));
+                if (typeof v !== "string" && v.detail)
+                {
+                    li.appendChild(createElement("span", [`${CLS}-lookup-detail`], v.detail));
+                }
+                // The press keeps the focus in the input, and the release chooses (TOUCH_EXPERIENCE.md 9).
+                li.addEventListener("pointerdown", (e) => e.preventDefault());
+                li.addEventListener("click", () => choose(v));
+                list.appendChild(li);
+            });
+            list.hidden = values.length === 0;
+            setAttr(input, "aria-expanded", values.length > 0 ? "true" : "false");
+            highlight(-1);
+            if (list.hidden) { return; }
+            place();
+            window.addEventListener("scroll", onScroll, true);
+        };
+        const load = (q: string): Promise<Answer[]> =>
+        {
+            if (facet.loadValues) { return facet.loadValues(q); }
+            const lower = q.toLowerCase();
+            return Promise.resolve((facet.values ?? []).filter((v) => (typeof v === "string" ? [v]
+                : [v.label, v.value, v.detail ?? ""]).some((t) => t.toLowerCase().includes(lower))));
+        };
+
+        input.addEventListener("input", () =>
+        {
+            window.clearTimeout(timer);
+            const n = ++asked;
+            timer = window.setTimeout(() =>
+            {
+                load(input.value).then((values) =>
+                {
+                    // An older answer that arrives last does not replace a newer one.
+                    if (n === asked && input.isConnected) { show(values); }
+                }).catch((err) => logError("Failed to load values:", err));
+            }, 200);
+        });
+        input.addEventListener("keydown", (e) =>
+        {
+            if (list.hidden) { return; }
+            if (e.key === "ArrowDown" || e.key === "ArrowUp")
+            {
+                e.preventDefault();
+                const by = (e.key === "ArrowDown") ? 1 : -1;
+                highlight((active + by + answers.length) % answers.length);
+            }
+            else if (e.key === "Enter" && active >= 0)
+            {
+                e.preventDefault();
+                choose(answers[active]);
+            }
+            else if (e.key === "Escape")
+            {
+                // The list closes, and the dialog around the builder stays open.
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+            }
+        });
+        input.addEventListener("blur", () =>
+        {
+            close();
+            input.value = shown();
+        });
+        wrap.append(input, list);
+
+        if (facet.browse)
+        {
+            const browse = this.button(`browse-${i}`, "Browse for " + label, "bi-folder2-open", "Browse");
+            browse.addEventListener("click", () =>
+            {
+                facet.browse!().then((v) => { if (v) { choose(v); } })
+                    .catch((err) => logError("Browse failed for " + facet.key + ":", err));
+            });
+            wrap.appendChild(browse);
+        }
         return wrap;
     }
 
