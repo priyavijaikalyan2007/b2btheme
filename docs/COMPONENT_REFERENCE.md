@@ -6893,7 +6893,7 @@ async function parse(text)
 
 Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `enum`, `date`, `number`, `boolean`, `person` or `item`), and `values` or `loadValues` to suggest values.
 
-- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, the value `@me` is the person who runs the query, `{ me: true }` in the tree. Each row shows names, never ids. See **People and items** below.
+- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, a value of `@` and a word, such as `@me`, is a reference: `{ ref: "me" }` in the tree. `@me` is the person who runs the query. A later word, such as `@my-team`, needs no release. Give its label in `values`. The builder reads the older `{ me: true }` as `@me`, and writes `{ ref: "me" }`. Each row shows names, never ids. See **People and items** below.
 
 - **A value's `detail`,** such as `{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }`, shows beside its label in the value input's suggestions, as "Asha Rao — asha@knobby.io".
 - **`hidden: true`** leaves a key out of a new row's key list. A row that already uses the key shows it as its key. Use it for a key the API reads but the page does not offer.
@@ -7185,7 +7185,7 @@ A `person` or an `item` key holds ids, and shows names:
 ```
 
 - **A pick writes the id, quoted,** such as `created_by:"u1"`, and the chip shows the name.
-- **`@me` is reserved on a `person` key** for the person who runs the query. A pick writes the bare word `me`, which the query language reads, and the dropdown's hint says `me`. A tree value `{ me: true }` becomes a chip whose value is `@me`, so the label you gave `@me` fits it.
+- **A value of `@` and a word is a reference on a `person` key**, such as `@me` for the person who runs the query. The word is lower case letters, digits and hyphens. A pick writes the bare word, such as `me`, which the query language reads, and the dropdown's hint shows it. A tree value `{ ref: "me" }`, or the older `{ me: true }`, becomes a chip whose value is `@me`, so the label you gave `@me` fits it. A later word, such as `@my-team`, works the same way with no release.
 - **Browse.** With `browse`, the dropdown ends with "Browse…". Choosing it calls `browse()`, and the value it resolves with is written as a pick from the list is, with its label remembered for the chip. `null` means the person canceled, and nothing changes. If the person types while your chooser is open, the newer text wins, and the answer is dropped.
 
 ## Options (`FacetSearchOptions`)
@@ -7298,7 +7298,7 @@ An error with no `start` shows in the line under the bar only.
 
 **Date presets.** Give a date facet its presets as labeled `values`, such as `{ value: "-7d", label: "Last 7 days" }` or `{ value: "this-month", label: "This month" }`. The dropdown offers them after `created_at:`, and a pick writes the bare term, such as `created_at:-7d`, not quoted text.
 
-**Periods and `me`.** A tree value `{ period: { unit, offset } }` is written as the apps' printer writes it: `last-week`, `this-month`, `next-quarter`, or `today-3d` for three days back. A day is a period only two or more days back, because today and yesterday are relative dates. `{ me: true }` is written `me`, and its chip's value is `@me` (see **People and items**). A period chip's value is its spelling without its zone, so `learnLabels("created_at", [{ value: "last-week", label: "last week" }])` labels it in any zone. A period with no spelling, such as a week two back, stays text.
+**Periods and `me`.** A tree value `{ period: { unit, offset } }` is written as the apps' printer writes it: `last-week`, `this-month`, `next-quarter`, or `today-3d` for three days back. A day is a period only two or more days back, because today and yesterday are relative dates. `{ ref: "me" }` and the older `{ me: true }` are written `me`, and the chip's value is `@me` (see **People and items**). A period chip's value is its spelling without its zone, so `learnLabels("created_at", [{ value: "last-week", label: "last week" }])` labels it in any zone. A period with no spelling, such as a week two back, stays text.
 
 **What the bar writes.** `getValue()` writes the chips, joined by `and`, then the typed text:
 

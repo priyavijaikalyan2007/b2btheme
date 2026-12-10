@@ -76,7 +76,8 @@ The bar writes them as the apps' printer (`Formats.Period`, and the rule at `Tre
 | `period` day, `offset` -1, 0 or above | null. The API writes those days as the relative `yesterday` and `today`. |
 | `period` week, month, quarter or year, `offset` -1, 0 or 1 | `last-week`, `this-month`, `next-quarter` |
 | `period` with any other `offset` | null |
-| `me: true` | `me` |
+| `ref`, a word such as `me` or `my-team` | the bare word |
+| `me: true`, the older form of `ref: "me"` | `me` |
 
 `zone` is written after the period with `@`, as for a date.
 
@@ -108,7 +109,7 @@ Part B is a second PR, after Part A, because it uses `detail`.
 
 `FacetValueType` and `ExpressionBuilderFacet.valueType` gain `"person"` and `"item"`. A value of either is a `resource` id in the tree, as a `relationship` key's value is today.
 
-- **`person`**: `loadValues` searches people by name and email. Each answer's `detail` is the email. A host puts `{ value: "@me", label: "Me" }` first in `values` to offer "me". **The value `@me` on a person key is the `me: true` form**, not an id. It is reserved exactly, in lower case. The query text writes it `me`, because `@` marks a zone in the language. A `{ me: true }` chip's value becomes `@me`, in place of the `me` Part A gave it, so the host's one label fits both.
+- **`person`**: `loadValues` searches people by name and email. Each answer's `detail` is the email. A host puts `{ value: "@me", label: "Me" }` first in `values` to offer "me". **A value of `@` and a word on a person key is a reference**, such as `@me`, not an id. The word is lower case letters, digits and hyphens, and starts with a letter, so no email and no id matches it. The tree writes `{ ref: "me" }`, and the query text writes the bare word `me`, because `@` marks a zone in the language. A reference chip's value is `@` and its word, in place of the `me` Part A gave it, so the host's one label fits both. The components read the older `{ me: true }` as `@me`.
 - **`item`**: `loadValues` searches items by name and path. Each answer's `detail` is the path. The facet gains `browse?: () => Promise<FacetValue | null>` (section 5.3).
 
 ### 5.2 The bar
@@ -118,7 +119,7 @@ The bar stays one line of text. For a `person` or an `item` key, the value step 
 - the label and the `detail` line from section 4.1;
 - for a key with `browse`, usually an `item` key, a last entry, "Browse…". Choosing it calls `browse()`, and the value it returns is written as a pick from the list is.
 
-The chip shows the label. `getValue()` writes the id quoted, or `me` bare for `@me`. A quoted `"me"` would be read
+The chip shows the label. `getValue()` writes the id quoted, or a reference's word bare, such as `me` for `@me`. A quoted `"me"` would be read
 by the API as a search for an item named "me".
 
 ### 5.3 Browse
@@ -214,7 +215,7 @@ not English, and its label still comes from the host. Unit tests read each term 
 
 | Control's value | Tree value |
 |---|---|
-| PeoplePicker: a person with id `@me` | `{ me: true }` |
+| PeoplePicker: a person with id `@` and a word, such as `@me` | `{ ref: "me" }`. The builder reads `{ me: true }` as `@me`. |
 | PeoplePicker: any other person | `{ resource: id }`. Several for `in`. |
 | An item, typed or from Browse | `{ resource: id }` |
 | DatePicker: a `Date` | `{ date: "YYYY-MM-DD" }`, with the row's original `zone` kept |
@@ -226,7 +227,7 @@ builder does not edit is kept.
 
 ## 6. Tests
 
-- **Unit, in jsdom:** each spelling in section 4.3, and null for each form with no spelling; `detail` shown and read; a hidden key left out of the key list and still a chip; the value mapping in section 5.5; the throw for a missing PeoplePicker or DatePicker, naming the script; a builder with no `person` and no `date` facet creates without new scripts; a host's `mount` control; `@me` written as `me` in the bar and as `{ me: true }` in the builder.
+- **Unit, in jsdom:** each spelling in section 4.3, and null for each form with no spelling; `detail` shown and read; a hidden key left out of the key list and still a chip; the value mapping in section 5.5; the throw for a missing PeoplePicker or DatePicker, naming the script; a builder with no `person` and no `date` facet creates without new scripts; a host's `mount` control; a reference such as `@me` written as `me` in the bar and as `{ ref: "me" }` in the builder.
 - **Browser, in Playwright:** a person picked in a builder row, by mouse and by tap; "Browse…" calls `browse` and makes a chip; the presets menu fills a date row; DatePicker in a date row writes its date; PeoplePicker in a row meets 44 px under a coarse pointer.
 - **Each new browser test fails on main's code first.**
 
@@ -248,6 +249,10 @@ builder does not edit is kept.
    decides at run time, such as today, my team, my manager and my org unit. The apps team is asked how the
    language and the tree should hold them (`2026-12-09-reserved-references-me-today-team.md` in knobbyio/apps).
    Part B ships `@me` alone, and a general form, if they choose one, is added beside it.
+   **Their answer** (`2026-12-10-reserved-references-answer.md`): one general form. The text writes a bare word,
+   and the tree writes `{ "ref": word }`. Only `me` for now, on person keys; each later word, such as `my-team`,
+   comes with its label in the key's `values`. The order: the API reads `ref` and `me: true`; the components read
+   and write `ref` for any word and still read `me: true`; then the API writes `ref`.
 5. **Labels come from the host** through `learnLabels` and the facet's `values` (section 4.3).
 6. **A preset's tree form** (section 5.4, decided in B2b, for the owner to confirm): the builder reads the
    language's terms backwards, so a host's presets stay `{ value, label }`.

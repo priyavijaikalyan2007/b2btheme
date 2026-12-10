@@ -148,29 +148,49 @@ describe("rows and trees", () =>
             "A filter with a link condition on a key that takes none"]);
     });
 
-    test("a person or an item is a resource id, and @me on a person key is { me: true }", () =>
+    const PEOPLE_AND_ITEMS = new Map<string, ExpressionBuilderFacet>([
+        ["created_by", { key: "created_by", label: "Created by", valueType: "person" }],
+        ["within", { key: "within", label: "Within", valueType: "item" }]]);
+
+    test("a person or an item is a resource id, and a reference such as @me on a person key is { ref: word }", () =>
     {
-        const keys = new Map<string, ExpressionBuilderFacet>([
-            ["created_by", { key: "created_by", label: "Created by", valueType: "person" }],
-            ["within", { key: "within", label: "Within", valueType: "item" }]]);
+        const keys = PEOPLE_AND_ITEMS;
         const tree: QueryTree = { root: { kind: "and", children: [
-            f("created_by", "Equals", { me: true }), f("created_by", "NotEquals", { resource: "u1" }),
-            f("within", "Equals", { resource: "f9" })] } };
+            f("created_by", "Equals", { ref: "me" }), f("created_by", "NotEquals", { resource: "u1" }),
+            f("within", "Equals", { resource: "f9" }), f("created_by", "Equals", { ref: "my-team" })] } };
 
         const root = rootOf(tree, keys);
 
-        expect(root.children.map((r) => r.kind)).toEqual(["filter", "filter", "filter"]);
-        expect(root.children.map((r) => (r as FilterRow).values)).toEqual([["@me"], ["u1"], ["f9"]]);
+        expect(root.children.map((r) => r.kind)).toEqual(["filter", "filter", "filter", "filter"]);
+        expect(root.children.map((r) => (r as FilterRow).values)).toEqual([["@me"], ["u1"], ["f9"], ["@my-team"]]);
         expect(treeOf(root, keys)).toEqual(tree);
 
-        // A value typed in the row: @me is the person who runs the query, anything else an id.
+        // A value typed in the row: @ and a word is a reference, anything else an id.
         const typed = root.children as FilterRow[];
         typed[0].values = ["u2"];
         typed[1].values = ["@me"];
-        typed[0].original = [];
-        typed[1].original = [];
+        typed[3].values = ["@Me"];
         expect(treeOf(root, keys).root!.children!.map((n) => n.value))
-            .toEqual([{ resource: "u2" }, { me: true }, { resource: "f9" }]);
+            .toEqual([{ resource: "u2" }, { ref: "me" }, { resource: "f9" }, { resource: "@Me" }]);
+    });
+
+    test("the older { me: true } reads as @me, and the builder writes it as a ref", () =>
+    {
+        const root = rootOf({ root: f("created_by", "Equals", { me: true }) }, PEOPLE_AND_ITEMS);
+
+        expect((root.children[0] as FilterRow).values).toEqual(["@me"]);
+        expect(treeOf(root, PEOPLE_AND_ITEMS).root!.value).toEqual({ ref: "me" });
+    });
+
+    test("a reference on an item key, or one that is not a word, is kept exactly as it came", () =>
+    {
+        const tree: QueryTree = { root: { kind: "and", children: [
+            f("within", "Equals", { ref: "me" }), f("created_by", "Equals", { ref: "My Team" })] } };
+
+        const root = rootOf(tree, PEOPLE_AND_ITEMS);
+
+        expect(root.children.map((r) => r.kind)).toEqual(["kept", "kept"]);
+        expect(treeOf(root, PEOPLE_AND_ITEMS)).toEqual(tree);
     });
 
     test("a date term is a row the builder edits; a form the language cannot write, and me on text, are kept", () =>
@@ -2080,7 +2100,7 @@ describe("ExpressionBuilder, person and item cells, labels and a host's own cont
             expect(line(0).querySelector(".peoplepicker")!.textContent).not.toContain("Asha Rao");
         });
 
-    test("@me is offered before typing, and picking it writes { me: true }", async () =>
+    test("@me is offered before typing, and picking it writes the ref me", async () =>
     {
         const { eb } = make([PEOPLE], f("created_by", "Equals", { resource: "u1" }));
         const input = line(0).querySelector<HTMLInputElement>(".peoplepicker-input")!;
@@ -2094,19 +2114,30 @@ describe("ExpressionBuilder, person and item cells, labels and a host's own cont
         me.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         await settle();
 
-        expect(eb.getTree().root!.value).toEqual({ me: true });
+        expect(eb.getTree().root!.value).toEqual({ ref: "me" });
     });
 
     test("is one of holds several people in one picker", () =>
     {
         const { eb } = make([PEOPLE], { kind: "filter", key: "created_by", op: "In",
-            values: [{ resource: "u1" }, { me: true }] });
+            values: [{ resource: "u1" }, { ref: "me" }] });
         eb.learnLabels("created_by", [ASHA]);
 
         expect(line(0).querySelectorAll(".peoplepicker")).toHaveLength(1);
         expect(line(0).querySelector("[data-role=add-value]")).toBeNull();
         expect(line(0).querySelector(".peoplepicker")!.textContent).toContain("Asha Rao");
-        expect(eb.getTree().root!.values).toEqual([{ resource: "u1" }, { me: true }]);
+        expect(eb.getTree().root!.values).toEqual([{ resource: "u1" }, { ref: "me" }]);
+    });
+
+    test("a reference with no label shows its word, and the host's label once it gives one", () =>
+    {
+        const { eb } = make([PEOPLE], f("created_by", "Equals", { ref: "my-team" }));
+        expect(line(0).querySelector(".peoplepicker")!.textContent).toContain("my-team");
+
+        eb.learnLabels("created_by", [{ value: "@my-team", label: "My team" }]);
+
+        expect(line(0).querySelector(".peoplepicker")!.textContent).toContain("My team");
+        expect(eb.getTree().root!.value).toEqual({ ref: "my-team" });
     });
 
     test("an item row shows the item's name, searches with details, and a pick sets the id", async () =>

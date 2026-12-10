@@ -21,12 +21,29 @@
 
 /**
  * Value type for a facet definition. A `person` or an `item` value is an id, which the query writes quoted and
- * the chip shows by its label. On a `person` key, the value `@me` is the person who runs the query.
+ * the chip shows by its label. On a `person` key, a value such as `@me` is a reference, a word the API reads when the
+ * query runs. `@me` is the person who runs it.
  */
 export type FacetValueType = "text" | "enum" | "date" | "number" | "boolean" | "person" | "item";
 
-/** The reserved value on a `person` key for the person who runs the query. The query language writes it `me`. */
-const ME_VALUE = "@me";
+/**
+ * A reference on a `person` key, such as `@me`: `@` and a word. The query language writes the bare word, and the tree
+ * writes `{ ref: word }`. The pattern is strict, so no email and no id matches it.
+ */
+const REFERENCE = /^@([a-z][a-z0-9-]*)$/;
+
+/** The word of a reference value, such as "me" for "@me", or null when the value is not a reference. */
+function referenceWord(value: string): string | null
+{
+    return REFERENCE.exec(value)?.[1] ?? null;
+}
+
+/** A tree value's reference word: its `ref`, or "me" for the older `{ me: true }`. Null when it is not a reference. */
+function treeReference(v: QueryValue): string | null
+{
+    if (v.ref !== undefined) { return referenceWord("@" + v.ref); }
+    return (v.me === true) ? "me" : null;
+}
 
 /** Size variant for the search bar. */
 export type FacetSearchSize = "sm" | "default" | "lg";
@@ -111,7 +128,9 @@ export interface QueryValue
     param?: string;
     /** A whole day, week, month, quarter or year, counted from the current one, with `zone` beside it. */
     period?: { unit: "day" | "week" | "month" | "quarter" | "year"; offset: number };
-    /** The person who runs the query. */
+    /** A reference, a word the API reads when the query runs, such as "me" for the person who runs it. */
+    ref?: string;
+    /** The person who runs the query, the older form of `{ ref: "me" }`. */
     me?: true;
 }
 
@@ -447,7 +466,8 @@ function queryValueText(v: QueryValue): string | null
         const text = periodQueryText(v.period);
         return (text === null) ? null : text + zone;
     }
-    if (v.me === true) { return "me"; }
+    const word = treeReference(v);
+    if (word !== null) { return word; }
     if (v.resource !== undefined) { return quoteQueryText(v.resource); }
     if (v.var !== undefined) { return "?" + v.var; }
     if (v.param !== undefined) { return "$" + v.param; }
@@ -1073,8 +1093,9 @@ export class FacetSearch implements FacetSearchHandle
         const label = typeof v === "string" ? v : v.label;
         const detail = typeof v === "string" ? undefined : v.detail;
         if (detail !== undefined) { return { type: "facet-value", label, facetKey: fd.key, value, detail }; }
-        // `@me` is written `me`, so the hint shows what a person can type.
-        const hint = (fd.valueType === "person" && value === ME_VALUE) ? "me" : value;
+        // A reference such as `@me` is written `me`, so the hint shows what a person can type.
+        const word = (fd.valueType === "person") ? referenceWord(value) : null;
+        const hint = word ?? value;
         return { type: "facet-value", label, facetKey: fd.key, value,
             ...(label !== hint ? { hint } : {}) };
     }
@@ -1479,7 +1500,9 @@ export class FacetSearch implements FacetSearchHandle
             // A chip's value is the bare value a host's labels and getFacets use. The literal quotes text and a
             // resource id, so a resource chip keyed on it missed the label learnLabels gave its id. A period's value
             // leaves out its zone, so one label fits it in any zone.
-            const value = v.text ?? v.resource ?? (v.period ? periodQueryText(v.period)! : (v.me ? ME_VALUE : literal));
+            const word = treeReference(v);
+            const value = v.text ?? v.resource
+                ?? (v.period ? periodQueryText(v.period)! : (word !== null ? "@" + word : literal));
             chips.push(this.withLabel({ key: fd.key, operator: op, value, negated, literal }));
         }
         return chips;
@@ -2003,7 +2026,8 @@ export class FacetSearch implements FacetSearchHandle
     private valueLiteral(key: string, value: string): string
     {
         const type = this.facetMap.get(key.toLowerCase())?.valueType;
-        if (type === "person" && value === ME_VALUE) { return "me"; }
+        const word = (type === "person") ? referenceWord(value) : null;
+        if (word !== null) { return word; }
         return (type === "number" || type === "date" || type === "boolean") ? value : quoteQueryText(value);
     }
 

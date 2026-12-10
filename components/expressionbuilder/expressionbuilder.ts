@@ -114,7 +114,9 @@ export interface QueryValue
     param?: string;
     /** A whole day, week, month, quarter or year, counted from the current one, with `zone` beside it. */
     period?: { unit: "day" | "week" | "month" | "quarter" | "year"; offset: number };
-    /** The person who runs the query. */
+    /** A reference, a word the API reads when the query runs, such as "me" for the person who runs it. */
+    ref?: string;
+    /** The person who runs the query, the older form of `{ ref: "me" }`. The builder reads it and writes `ref`. */
     me?: true;
 }
 
@@ -160,8 +162,8 @@ export interface ExpressionBuilderFacet
     key: string;
     label: string;
     /**
-     * A `person` or an `item` value is an id, a `resource` in the tree. On a `person` key, the value `@me` is the
-     * person who runs the query, `{ me: true }` in the tree.
+     * A `person` or an `item` value is an id, a `resource` in the tree. On a `person` key, a value such as `@me` is a
+     * reference, `{ ref: "me" }` in the tree. `@me` is the person who runs the query.
      */
     valueType: "text" | "enum" | "date" | "number" | "boolean" | "person" | "item";
     /** Suggested values. `detail` shows beside the label, such as a person's email, to tell two apart. */
@@ -269,8 +271,24 @@ const OPS_BY_TYPE: Record<ExpressionBuilderFacet["valueType"], string[]> = {
     item: ["equals", "not-equals", "in", "exists", "missing"],
 };
 
-/** The reserved value on a `person` key for the person who runs the query, `{ me: true }` in the tree. */
-const ME_VALUE = "@me";
+/**
+ * A reference on a `person` key, such as `@me`: `@` and a word. The query language writes the bare word, and the tree
+ * writes `{ ref: word }`. The pattern is strict, so no email and no id matches it.
+ */
+const REFERENCE = /^@([a-z][a-z0-9-]*)$/;
+
+/** The word of a reference value, such as "me" for "@me", or null when the value is not a reference. */
+function referenceWord(value: string): string | null
+{
+    return REFERENCE.exec(value)?.[1] ?? null;
+}
+
+/** A tree value's reference word: its `ref`, or "me" for the older `{ me: true }`. Null when it is not a reference. */
+function treeReference(v: QueryValue): string | null
+{
+    if (v.ref !== undefined) { return referenceWord("@" + v.ref); }
+    return (v.me === true) ? "me" : null;
+}
 
 /**
  * The bar's symbols and the short forms, as words. `:` is read as `equals`: it means the key's default, which
@@ -519,7 +537,8 @@ function valueText(v: QueryValue, facet: ExpressionBuilderFacet): string | null
     const t = facet.valueType;
     // A host's own control edits any form, so its row holds each value as JSON.
     if (facet.mount) { return JSON.stringify(v); }
-    if (t === "person" && v.me === true) { return ME_VALUE; }
+    const word = (t === "person") ? treeReference(v) : null;
+    if (word !== null) { return "@" + word; }
     if ((facet.relationship || t === "person" || t === "item") && v.resource !== undefined) { return v.resource; }
     if ((t === "text" || t === "enum") && v.text !== undefined) { return v.text; }
     if (t === "number" && v.number !== undefined) { return String(v.number); }
@@ -730,7 +749,8 @@ export function isComplete(row: FilterRow, facet: ExpressionBuilderFacet | undef
 function valueOf(text: string, original: QueryValue | undefined, facet: ExpressionBuilderFacet): QueryValue
 {
     if (facet.mount) { return JSON.parse(text) as QueryValue; }
-    if (facet.valueType === "person" && text === ME_VALUE) { return { me: true }; }
+    const word = (facet.valueType === "person") ? referenceWord(text) : null;
+    if (word !== null) { return { ref: word }; }
     if (facet.relationship || facet.valueType === "person" || facet.valueType === "item") { return { resource: text }; }
     switch (facet.valueType)
     {
@@ -2418,15 +2438,16 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         this.labels.set(k, known);
     }
 
-    /** A value as a person reads it: its known label, `me` for @me, or the value. */
+    /** A value as a person reads it: its known label, the word of a reference such as `@me`, or the value. */
     private valueWords(facet: ExpressionBuilderFacet, value: string): string
     {
         const known = this.labels.get(facet.key.toLowerCase())?.get(value);
         if (known !== undefined) { return known; }
-        if (facet.valueType === "person" && value === ME_VALUE) { return "me"; }
+        const word = (facet.valueType === "person") ? referenceWord(value) : null;
+        if (word !== null) { return word; }
         if (!facet.mount) { return value; }
         const v = JSON.parse(value) as QueryValue;
-        return v.resource ?? v.text ?? (v.me ? "me" : String(v.number ?? v.boolean ?? v.date ?? value));
+        return v.resource ?? v.text ?? treeReference(v) ?? String(v.number ?? v.boolean ?? v.date ?? value);
     }
 
     /** Destroys the components of the last draw. */

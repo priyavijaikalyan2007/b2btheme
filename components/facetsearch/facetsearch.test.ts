@@ -968,6 +968,8 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         [{ period: { unit: "year", offset: -1 } }, "last-year"],
         [{ period: { unit: "day", offset: -3 } }, "today-3d"],
         [{ me: true }, "me"],
+        [{ ref: "me" }, "me"],
+        [{ ref: "my-team" }, "my-team"],
     ] as [QueryValue, string][])("eachValueForm_IsWrittenAsTheAppsPrinterWritesIt %#", (value, written) =>
     {
         const fs = make({ value: "x" });
@@ -1260,19 +1262,43 @@ describe("syntax: \"query\", Parse's problems and the suggestions (#206)", () =>
                 expect(input().value).toBe("created_by:\"u1\" ");
             });
 
-        test("a { me: true } chip's value is @me, so the label of @me fits it", () =>
+        test.each([[{ ref: "me" }], [{ me: true }]] as [QueryValue][])(
+            "a reference chip's value is @ and its word, so the label of @me fits it %#", (value) =>
+            {
+                const text = "created_by:me";
+                const fs = make({ facets: people(), value: text });
+
+                fs.setParsed({ text, tree: { root: { kind: "filter", key: "created_by", op: "Equals", value,
+                    span: { start: 0, end: text.length } } } });
+
+                expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+                    .toEqual(["created_by:Me"]);
+                expect(fs.getQuery().facets).toEqual([expect.objectContaining({ value: "@me", label: "Me" })]);
+                expect(fs.getValue()).toBe("created_by equals me");
+                fs.destroy();
+            });
+
+        test("a later reference such as @my-team is written as its bare word, and its hint says so", async () =>
         {
-            const text = "created_by:me";
-            const fs = make({ facets: people(), value: text });
+            const TEAM = { value: "@my-team", label: "My team" };
+            const fs = make({ facets: people({ values: [ME, TEAM] }) });
 
-            fs.setParsed({ text, tree: { root: { kind: "filter", key: "created_by", op: "Equals", value: { me: true },
-                span: { start: 0, end: text.length } } } });
+            await typeIn("created_by:");
+            expect(items()).toEqual([["Me", "me"], ["My team", "my-team"]]);
+            await pick("My team");
 
-            expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
-                .toEqual(["created_by:Me"]);
-            expect(fs.getQuery().facets).toEqual([expect.objectContaining({ value: "@me", label: "Me" })]);
-            expect(fs.getValue()).toBe("created_by equals me");
+            expect(input().value).toBe("created_by:my-team ");
             fs.destroy();
+        });
+
+        test("a value that only looks like a reference is an id, and is quoted", async () =>
+        {
+            make({ facets: people({ values: [{ value: "@Me", label: "Odd id" }] }) });
+
+            await typeIn("created_by:");
+            await pick("Odd id");
+
+            expect(input().value).toBe("created_by:\"@Me\" ");
         });
 
         test("Browse is the last value, and the item it returns is written and keeps its label", async () =>
