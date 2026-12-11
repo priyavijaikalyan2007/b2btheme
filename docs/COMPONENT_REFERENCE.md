@@ -446,7 +446,7 @@ A key on an actor, a target or Show more inside a card does not also open the ca
 ## Pointer and touch
 
 - **Activation.** A tap or a click opens a card, an actor or a target, on the release.
-- **Scroll.** A scroll that reaches the end of the feed stays in the feed, and does not scroll the page (`TOUCH_EXPERIENCE.md` section 9, item 16).
+- **Scroll.** A swipe on the feed scrolls the feed, and then the page. The feed does not hold the page's scroll, because a short feed would then stop the page (#304).
 - **Hover.** Hover colors show only on a device with hover (section 9, item 10).
 - **Targets.** Under a coarse pointer, the Retry button is 44 px (section 7). The actor, the target and Show more are words in a sentence, so they keep the size of the text.
 - **No drag.** The feed has no drag and no context menu, so it needs no non-drag alternative.

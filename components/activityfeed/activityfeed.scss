@@ -27,8 +27,8 @@
 {
     flex: 1 1 auto;
     overflow-y: auto;
-    // A scroll that reaches the end stays in the feed, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // No contained overscroll. A feed of the default height never overflows, and Chromium then holds a drag in
+    // the feed and does not scroll the page (#304).
 }
 
 // ============================================================================
