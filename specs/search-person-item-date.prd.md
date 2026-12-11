@@ -138,7 +138,7 @@ convention (ADR-134): `create<Name>(containerId, options)` with `value` and `onC
 |---|---|
 | `person` | **PeoplePicker**, size `sm`. `multiple` when the operator is `in`, otherwise one person. `onSearch` calls the facet's `loadValues` and maps each answer to `{ id: value, name: label, email: detail }`. `frequentContacts` is the facet's `values`, so "me" shows before the person types. |
 | `item` | The text input it has today, with the `detail` suggestions, and a Browse button beside it when the facet has `browse`. |
-| `date` | **DatePicker**, with a list of the presets beside it when the facet has `values`. The list is a native select, which opens a menu of the presets on any device, and a choice puts its value in the row. It also shows a term the row holds, as the operator list shows an operator it does not offer. |
+| `date` | **DatePicker**, with a term box beside it (#291). The box takes any term the language writes, and lists the facet's `values` as presets when it takes a tap or a click, as the `item` search lists its answers. A pick or a typed term puts it in the row. B2b shipped a native select of the presets, which took no typed term (section 8, item 7). |
 | `text`, `number`, `enum`, `boolean` | Unchanged. |
 
 **The builder finds its components through `window`,** as TreeGrid finds `window.createGestureRecognizer`. The
@@ -228,7 +228,7 @@ builder does not edit is kept.
 ## 6. Tests
 
 - **Unit, in jsdom:** each spelling in section 4.3, and null for each form with no spelling; `detail` shown and read; a hidden key left out of the key list and still a chip; the value mapping in section 5.5; the throw for a missing PeoplePicker or DatePicker, naming the script; a builder with no `person` and no `date` facet creates without new scripts; a host's `mount` control; a reference such as `@me` written as `me` in the bar and as `{ ref: "me" }` in the builder.
-- **Browser, in Playwright:** a person picked in a builder row, by mouse and by tap; "Browse…" calls `browse` and makes a chip; the presets menu fills a date row; DatePicker in a date row writes its date; PeoplePicker in a row meets 44 px under a coarse pointer.
+- **Browser, in Playwright:** a person picked in a builder row, by mouse and by tap; "Browse…" calls `browse` and makes a chip; a preset picked, or a term typed, in the term box fills a date row, and the presets are 44 px under a coarse pointer; DatePicker in a date row writes its date; PeoplePicker in a row meets 44 px under a coarse pointer.
 - **Each new browser test fails on main's code first.**
 
 ## 7. Not in this design
@@ -256,3 +256,7 @@ builder does not edit is kept.
 5. **Labels come from the host** through `learnLabels` and the facet's `values` (section 4.3).
 6. **A preset's tree form** (section 5.4, decided in B2b, for the owner to confirm): the builder reads the
    language's terms backwards, so a host's presets stay `{ value, label }`.
+7. **A typed term** (#291, 10 December 2026): the owner asked that a person can type a term such as `-7d` in a
+   date row. B2b's select offered only the presets, so it became a term box with the presets in a list that opens
+   on a tap. A native select opened its menu on any device, and the list keeps that. Text that is neither a day nor
+   a term leaves the row a draft, which says it needs a day or a term.

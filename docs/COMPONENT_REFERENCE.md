@@ -6955,8 +6955,9 @@ A facet that lists `operators` offers those instead. List the language's words, 
 ```
 
 - **A date row** holds a DatePicker for a day, written `{ date: "YYYY-MM-DD" }`. A day typed or picked keeps the `zone` of the value the row came with.
-- **The presets** are the key's `values`, in a list beside the DatePicker. Each is a term the language writes, as the bar takes it, and the row writes the tree the API makes of it: `-7d` is `{ relative: { anchor: "now", duration: "-P7D" } }`, and `last-week` is `{ period: { unit: "week", offset: -1 } }`. The terms are `now`, `today`, `yesterday`, a count such as `-7d`, `-6h`, `+2mo` or `+1y`, a day such as `today-3d`, and `last-`, `this-` or `next-` with `week`, `month`, `quarter` or `year`.
-- **A row holds a day or a term.** A term from the tree, such as a saved `last-week`, shows in the list by its label, from `values` or `learnLabels`, or by its term, even when it is not a preset. The DatePicker is then empty. DatePicker's own **Today** picks today's day, which stays that day. A preset `today` means the day the query runs.
+- **A term box** sits beside the DatePicker. It takes any term the language writes, as the bar takes it, and the row writes the tree the API makes of it: `-7d` is `{ relative: { anchor: "now", duration: "-P7D" } }`, and `last-week` is `{ period: { unit: "week", offset: -1 } }`. The terms are `now`, `today`, `yesterday`, a count such as `-7d`, `-6h`, `+2mo` or `+1y`, a day such as `today-3d`, and `last-`, `this-` or `next-` with `week`, `month`, `quarter` or `year`.
+- **The presets** are the key's `values`, each a term with your label. A tap or a click on the term box lists them, as does ArrowDown, and typing narrows the list. The arrow keys and Enter choose, and Escape closes the list without closing a dialog around the builder.
+- **A row holds a day or a term.** A term from the tree, such as a saved `last-week`, shows in the term box, even when it is not a preset. The DatePicker is then empty. A day typed in the term box moves to the DatePicker. Other text stays as it was typed, and the row is a draft that needs a day or a term. DatePicker's own **Today** picks today's day, which stays that day. A preset `today` means the day the query runs.
 
 ### A key's own control: `mount`
 
