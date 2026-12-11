@@ -273,6 +273,65 @@ describe("accessibility", () =>
 });
 
 // ============================================================================
+// THE LIST ON A CLICK, AND ESCAPE IN A DIALOG (#293, #294)
+// ============================================================================
+
+describe("the list on a click, and Escape", () =>
+{
+    const open = (): string | null | undefined => queryRoot()?.getAttribute("aria-expanded");
+
+    test("a click opens the list of a picker that has the focus with its list closed", () =>
+    {
+        const pp = new PeoplePicker({ frequentContacts: MOCK_PEOPLE });
+        pp.show("test-peoplepicker");
+        const input = queryInput()!;
+
+        input.focus();
+        expect(open()).toBe("true");
+        // A click outside closes the list, and the focus stays in the input.
+        document.body.click();
+        expect(open()).toBe("false");
+        expect(document.activeElement).toBe(input);
+
+        input.click();
+
+        expect(open()).toBe("true");
+        pp.destroy();
+    });
+
+    test("a click with nothing to show opens no list", () =>
+    {
+        const pp = new PeoplePicker({});
+        pp.show("test-peoplepicker");
+
+        queryInput()!.click();
+
+        expect(open()).toBe("false");
+        pp.destroy();
+    });
+
+    test("Escape that closes the list stays in the picker, and Escape with it closed goes on", () =>
+    {
+        const pp = new PeoplePicker({ frequentContacts: MOCK_PEOPLE });
+        pp.show("test-peoplepicker");
+        const input = queryInput()!;
+        const outside = vi.fn();
+        document.addEventListener("keydown", outside);
+
+        input.focus();
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(open()).toBe("false");
+        expect(outside).not.toHaveBeenCalled();
+
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(outside).toHaveBeenCalledTimes(1);
+
+        document.removeEventListener("keydown", outside);
+        pp.destroy();
+    });
+});
+
+// ============================================================================
 // SEARCH
 // ============================================================================
 

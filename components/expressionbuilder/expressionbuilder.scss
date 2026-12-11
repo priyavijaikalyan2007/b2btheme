@@ -76,8 +76,11 @@ $eb-bracket-coarse: 44px;
     padding: 0;
 }
 
+// A row's controls are its first line. The second holds what a draft needs, and is empty on a complete row. The
+// first takes the min-height, so the controls sit as they did on one line.
 .expressionbuilder-line {
     position: relative;
+    grid-template-rows: 1fr auto;
     align-items: center;
     column-gap: $sp-4;
     min-height: $control-height-sm + 2 * $sp-2;
@@ -175,7 +178,9 @@ $eb-bracket-coarse: 44px;
 // and a dashed one for a run of And rows inside an Or (spec 4.1, 5.2).
 // ============================================================================
 
+// A bracket runs down both lines of its row, so a draft's note leaves no gap in it.
 .expressionbuilder-bracket {
+    grid-row: span 2;
     position: relative;
     align-self: stretch;
     display: flex;
@@ -379,7 +384,10 @@ $eb-bracket-coarse: 44px;
     outline: $border-width dashed var(--theme-input-border);
 }
 
+// What a draft row needs sits on a second line, under the value column, so it adds no width to the row.
 .expressionbuilder-draft {
+    grid-row: 2;
+    grid-column: -3 / -2;
     color: var(--theme-text-secondary);
     font-size: $font-size-xs;
 }

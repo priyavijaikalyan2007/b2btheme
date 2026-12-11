@@ -203,7 +203,7 @@ A search inside and link conditions are each a grid of their own, indented under
 - **The same item as.** A relationship condition with **is**, outside a link, has a list before its value: "a value", or "the same item as row 3, Created by" for each other such condition that has no value of its own or already names an item. Choosing one names one item for both, from the key, such as `?created_by`. An item that only a comparison or `return` names is offered by its name.
 - **Comparisons.** A comparison picks the first item, "is the same item as" or "is not the same item as", and the second item. Each item reads as its name and the rows that name it, such as "?created_by (rows 2 and 5)". It is a draft, "Needs two different items", until both sides name different items.
 
-**Drafts.** A new condition is a draft until it has a key, an operator and the value its operator needs. A draft is shown with a dashed line and "Needs a value", and left out of `getTree()` and `onChange`. So the tree always prints. So are empty words.
+**Drafts.** A new condition is a draft until it has a key, an operator and the value its operator needs. A draft is shown with a dashed line, and what it needs, such as "Needs a value", on a line under its value. So a draft is no wider than the complete row. It is left out of `getTree()` and `onChange`. So the tree always prints. So are empty words.
 
 **When `onChange` fires.** A choice from a list, a toggle and a move report at once. A typed value reports when the input commits, on `Enter` or when the focus leaves it. A change that means nothing new, such as a draft or a new group, reports nothing.
 

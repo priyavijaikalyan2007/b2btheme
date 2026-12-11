@@ -158,3 +158,65 @@ test.describe("with a touch screen", () =>
         await expect(page.locator(`${BUILDER} [data-item="3"] [data-role="value-0"]`)).toHaveValue("");
     });
 });
+
+test.describe("in a wide FormDialog, as the apps open it", () =>
+{
+    test.use({ hasTouch: false, viewport: { width: 1280, height: 720 } });
+
+    /** Opens the builder in a FormDialog of size wide, 960px at this width, with one person row and no value. */
+    async function openInDialog(page: Page): Promise<void>
+    {
+        await page.goto("/demo/components/expressionbuilder.html");
+        await page.addStyleTag({ url: "/components/formdialog/formdialog.css" });
+        await page.addScriptTag({ url: "/components/formdialog/formdialog.js" });
+        await page.evaluate(() =>
+        {
+            const host = document.createElement("div");
+            host.id = "eb-dialog";
+            const w = window as unknown as Record<string, (...args: unknown[]) => { show: () => void }>;
+            w.createFormDialog({ title: "Edit visually", size: "wide", customContent: host }).show();
+            w.createExpressionBuilder("eb-dialog", { tree: {}, facets: [{ key: "created_by", label: "Created by",
+                valueType: "person", relationship: true, values: [{ value: "@me", label: "Me" }],
+                loadValues: () => Promise.resolve([]) }] });
+        });
+        await page.locator("#eb-dialog button", { hasText: "Add condition" }).click();
+        await page.locator("#eb-dialog [data-role=key]").selectOption({ label: "Created by" });
+        await expect(page.locator("#eb-dialog .peoplepicker")).toBeVisible();
+    }
+
+    test("a person row with no value, and its note, fit inside the dialog", async ({ page }) =>
+    {
+        await openInDialog(page);
+        const body = (await page.locator(".formdialog-body").boundingBox())!;
+        const line = (await page.locator("#eb-dialog .expressionbuilder-line").boundingBox())!;
+        const value = (await page.locator("#eb-dialog .expressionbuilder-cell-value").boundingBox())!;
+        const note = page.locator("#eb-dialog .expressionbuilder-draft");
+        await expect(note).toHaveText("Needs a value");
+        const draft = (await note.boundingBox())!;
+
+        expect(body.width).toBeLessThan(961);
+        expect(line.x + line.width).toBeLessThanOrEqual(body.x + body.width);
+        expect(draft.x + draft.width).toBeLessThanOrEqual(body.x + body.width);
+        // The note is under the value, not beside it.
+        expect(draft.y).toBeGreaterThanOrEqual(value.y + value.height - 1);
+    });
+
+    test("a click in a person cell that has the focus shows Me, and Escape keeps the dialog open", async ({ page }) =>
+    {
+        await openInDialog(page);
+        const input = page.locator("#eb-dialog .peoplepicker-input");
+        const picker = page.locator("#eb-dialog .peoplepicker");
+
+        await input.click();
+        await expect(picker).toHaveAttribute("aria-expanded", "true");
+        await input.press("Escape");
+        await expect(picker).toHaveAttribute("aria-expanded", "false");
+        await expect(page.locator(".formdialog-body")).toBeVisible();
+        await expect(input).toBeFocused();
+
+        await input.click();
+
+        await expect(picker).toHaveAttribute("aria-expanded", "true");
+        await expect(page.locator(".peoplepicker-row").filter({ visible: true }).first()).toContainText("Me");
+    });
+});
