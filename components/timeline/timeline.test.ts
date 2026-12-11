@@ -978,6 +978,23 @@ describe("Timeline pan, pinch and wheel", () =>
         tl.destroy();
     });
 
+    test("a cancel after a drag on a timeline that is not pannable leaves the view alone", async () =>
+    {
+        // The drag did not pan, so it recorded no viewport, and a cancel must put back nothing.
+        const onViewportChange = vi.fn();
+        const tl = createTimeline(makeOptions({ onViewportChange }));
+        const before = tl.getViewport();
+
+        fire("pointerdown", { pointerId: 7, pointerType: "touch", clientX: 300, clientY: 50 });
+        fire("pointermove", { pointerId: 7, pointerType: "touch", clientX: 300, clientY: 120 });
+        fire("pointercancel", { pointerId: 7, pointerType: "touch", clientX: 300, clientY: 120 });
+        await frame();
+
+        expect(tl.getViewport()).toEqual(before);
+        expect(onViewportChange).not.toHaveBeenCalled();
+        tl.destroy();
+    });
+
     test("two fingers that spread apart zoom in, even when the timeline is not pannable", async () =>
     {
         const tl = createTimeline(makeOptions());
@@ -1014,6 +1031,19 @@ describe("Timeline pan, pinch and wheel", () =>
 
         expect(zoom.defaultPrevented).toBe(true);
         expect(span(tl.getViewport())).toBeCloseTo(span(before) * Math.exp(-0.2), -1);
+        tl.destroy();
+    });
+
+    test("a wheel that reports lines, as in Firefox, zooms 16 px for each line", async () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const before = tl.getViewport();
+
+        body().dispatchEvent(new WheelEvent("wheel", { deltaY: -3, deltaMode: WheelEvent.DOM_DELTA_LINE, ctrlKey: true,
+            clientX: 300, bubbles: true, cancelable: true }));
+        await frame();
+
+        expect(span(tl.getViewport())).toBeCloseTo(span(before) * Math.exp(-3 * 16 * 0.002), -1);
         tl.destroy();
     });
 

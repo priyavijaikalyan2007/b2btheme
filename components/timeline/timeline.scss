@@ -555,6 +555,11 @@
         min-height: 44px;
     }
 
+    // The axis takes the taller header's height, so its ticks still sit on the body.
+    .timeline--view-controls .timeline-axis {
+        height: auto;
+    }
+
     .timeline-view-btn {
         min-width: 44px;
         height: 44px;

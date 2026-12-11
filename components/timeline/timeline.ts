@@ -419,6 +419,9 @@ const VIEW_CONTROLS: ReadonlyArray<{ action: ViewAction; label: string; icon?: s
 /** `Ctrl` + wheel: the duration grows by e to this power for each pixel of wheel, so 100 px is about 22%. */
 const WHEEL_ZOOM_RATE = 0.002;
 
+/** A wheel line in pixels, for a browser that reports lines, as Firefox does. The same as GraphCanvas and SpineMap. */
+const WHEEL_LINE_PX = 16;
+
 // GestureRecognizer is its own component (#182), so its types come from the
 // window global rather than an import, which the build would strip. The same
 // as DiagramEngine.
@@ -2866,9 +2869,15 @@ export class Timeline implements TimelineHandle
         this.gestureVpEnd = this.opts.end.getTime();
     }
 
-    /** A cancel puts the viewport back where the gesture found it (section 9, item 5). */
+    /**
+     * A cancel puts the viewport back where the gesture found it (section 9,
+     * item 5). A drag on a timeline that is not pannable moved nothing and
+     * recorded no viewport, so its cancel has nothing to put back.
+     */
     private restoreGestureViewport(): void
     {
+        if (!this.isPanning && !this.pinching) { return; }
+
         logDebug("Gesture cancelled; viewport restored");
         this.isPanning = false;
         this.pinching = false;
@@ -2942,16 +2951,19 @@ export class Timeline implements TimelineHandle
 
         if (!target.closest(".timeline-body, .timeline-axis")) { return; }
 
+        const unit = (e.deltaMode === WheelEvent.DOM_DELTA_LINE) ? WHEEL_LINE_PX
+            : (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) ? (this.rootEl?.clientHeight ?? 1) : 1;
+
         if (e.ctrlKey)
         {
             e.preventDefault();
-            this.zoomAround(e.clientX, Math.exp(e.deltaY * WHEEL_ZOOM_RATE));
+            this.zoomAround(e.clientX, Math.exp(e.deltaY * unit * WHEEL_ZOOM_RATE));
             return;
         }
 
         if (!this.pannable) { return; }
 
-        const deltaX = e.shiftKey ? e.deltaY : e.deltaX;
+        const deltaX = (e.shiftKey ? e.deltaY : e.deltaX) * unit;
 
         if (Math.abs(deltaX) < 1) { return; }
 
