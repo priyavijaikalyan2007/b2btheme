@@ -197,8 +197,7 @@
 {
     flex: 1 1 auto;
     overflow: auto;
-    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // No contained overscroll: an inline area whose content fits would hold a drag and not scroll the page (#304).
     position: relative;
 }
 
@@ -400,8 +399,7 @@
     word-wrap: break-word;
     max-height: 300px;
     overflow-y: auto;
-    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // No contained overscroll: an inline area whose content fits would hold a drag and not scroll the page (#304).
 }
 
 // ============================================================================

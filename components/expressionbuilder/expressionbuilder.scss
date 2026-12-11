@@ -42,7 +42,8 @@ $eb-bracket-coarse: 44px;
 // outer grid scrolls it with the rest.
 .expressionbuilder-grid {
     overflow-x: auto;
-    overscroll-behavior: contain;
+    // A sideways scroll that reaches the end stays here, and a vertical swipe still scrolls the page (#304).
+    overscroll-behavior-x: contain;
 }
 
 .expressionbuilder-grid > .expressionbuilder-level,

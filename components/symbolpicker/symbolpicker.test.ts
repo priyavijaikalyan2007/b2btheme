@@ -179,6 +179,20 @@ describe("SymbolPicker constructor", () =>
 
 describe("SymbolPicker options", () =>
 {
+    test("an inline picker marks its root, and a popup picker does not", () =>
+    {
+        // #304. The contained scroll applies to the popup only, so an inline picker does not hold the page.
+        const inline = new SymbolPicker({ inline: true, mode: "unicode" });
+        const popup = new SymbolPicker({ mode: "unicode" });
+        inline.show("test-symbolpicker-container");
+        popup.show("test-symbolpicker-container");
+
+        expect(inline.getElement()!.classList.contains("symbolpicker-inline")).toBe(true);
+        expect(popup.getElement()!.classList.contains("symbolpicker-inline")).toBe(false);
+        inline.destroy();
+        popup.destroy();
+    });
+
     test("Options_InlineTrue_PanelIsVisible", () =>
     {
         const picker = new SymbolPicker({ inline: true, mode: "unicode" });

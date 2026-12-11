@@ -394,7 +394,7 @@ Rule 4 requires a tap alternative for each gesture. Each component must provide 
 13. **Keep wheel listeners passive.** Use a listener that is not passive only on a zoomable surface, to stop the page zoom on `Ctrl` + wheel.
 14. **Handle the trackpad pinch in Safari on macOS.** Safari sends `gesturestart` and `gesturechange` for this input instead of `Ctrl` + wheel. Map both inputs to the same zoom action.
 15. **Stop the selection and the callout on non-text elements.** Set `user-select: none` and `-webkit-touch-callout: none` on rows, cards, shapes, and handles. Do not set them on text.
-16. **Contain the scroll.** Set `overscroll-behavior: contain` on the application shell and on each inner scroll area. This property stops the page refresh gesture and the scroll of the parent.
+16. **Contain the scroll where the page must not move.** Set `overscroll-behavior: contain` on the application shell, and on the scroll area of each popup, menu, dialog, drawer and sheet. This property stops the page refresh gesture and the scroll of the parent. Do not set it on an inline scroll area in a page, such as a grid, a tree or a log. In Chromium it also holds a drag on an area whose content fits, so a finger on a short list does not scroll the page (#304). An inline area that scrolls only sideways may set `overscroll-behavior-x: contain`. A vertical swipe then still scrolls the page.
 17. **Use dynamic viewport units.** Use `100dvh` and the `env(safe-area-inset-*)` values for layouts that fill the screen.
 
 ### Values for `touch-action`

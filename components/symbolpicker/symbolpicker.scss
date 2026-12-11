@@ -102,8 +102,6 @@ $sp-transition:         150ms ease;
     width: $sp-panel-width;
     max-height: 420px;
     overflow-y: auto;
-    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
 }
 
 // ============================================================================
@@ -340,8 +338,6 @@ $sp-transition:         150ms ease;
 .symbolpicker-grid-wrap
 {
     overflow-y: auto;
-    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
     overflow-x: hidden;
     max-height: 280px;
     padding: $sp-6;
@@ -616,4 +612,16 @@ $sp-transition:         150ms ease;
         width: 44px;
         height: 44px;
     }
+}
+
+// ============================================================================
+// CONTAINED SCROLL (TOUCH_EXPERIENCE.md section 9, item 16)
+// ============================================================================
+
+// A popup's scroll that reaches the end stays in the popup. An inline picker sits in the page, and an area whose
+// content fits would hold a drag and not scroll the page, so it keeps the browser's default (#304).
+.symbolpicker:not(.symbolpicker-inline) .symbolpicker-panel,
+.symbolpicker:not(.symbolpicker-inline) .symbolpicker-grid-wrap
+{
+    overscroll-behavior: contain;
 }
