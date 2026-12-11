@@ -10188,11 +10188,13 @@ GraphToolbar is in the A2UI catalog (ADR-245). The adapter passes it a container
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y` / `Ctrl+Shift+Z` | Redo |
 | `Delete` | Delete selected |
-| `Ctrl+=` | Zoom in |
+| `Ctrl+=` / `Ctrl++` | Zoom in |
 | `Ctrl+-` | Zoom out |
 | `Ctrl+0` | Zoom to fit |
 
 Shortcuts are suppressed when focus is in an input field or a modal is open.
+
+A shortcut whose key is a symbol, such as `+`, matches with or without Shift. On most keyboards `+` needs Shift, and on a number pad it does not. A shortcut whose key is a letter or a named key, such as `Ctrl+Shift+Z`, still needs Shift exactly as written.
 
 
 ---
@@ -21504,6 +21506,11 @@ Sort buttons toggle the active mode off when clicked again. Sorting only re-orde
 | Enter / Space | Select or activate focused item |
 | Escape | Clear selection |
 | Home / End | First or last item in current row |
+| `+` / `-` | Zoom in or out, when the timeline itself has the focus |
+| `0` | Reset the zoom |
+| `t` | Scroll to today |
+
+`keyBindings` changes these four keys. A key that is a symbol, such as `+`, matches with or without Shift, since on most keyboards `+` needs Shift and on a number pad it does not.
 
 ## Security
 
