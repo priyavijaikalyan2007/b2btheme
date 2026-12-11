@@ -337,7 +337,7 @@ export function keyReadsWithoutGuard(text)
     {
         for (const m of lines[i].matchAll(read))
         {
-            const x = m[1].replace(/\$/g, "\\$");
+            const x = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             const guard = new RegExp(`typeof ${x}\\.key !== "string"`);
             const declared = new RegExp(`\\b${x}\\??\\s*:\\s*KeyboardEvent\\b`
                 + `|\\b${x}\\s*=.*\\bas KeyboardEvent\\b`
