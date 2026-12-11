@@ -336,6 +336,23 @@ The owner settled one more on 8 December 2026, during part 3:
 
 - **The touch drag lives in GestureRecognizer.** `createLiftDrag(root, options)` holds the lift, the label, the held page, the scroll near an edge, the suppressed click and the cancel. TreeView, TreeGrid, FileExplorer and DataGrid's headers give their items, mark and drop.
 
+### Decisions for the analytics family
+
+The owner made these decisions on 11 December 2026.
+
+- **Two pull requests.** Each says "Part N of 2 of #181".
+  1. ChartPanel, Gauge, MetricCard and ActivityFeed.
+  2. Timeline.
+- **ChartPanel's expand button is on by default.** It opens the chart in place, fixed over the window, and the same button or `Escape` closes it. `expandable: false` hides it, and a sparkline never has it. The Fullscreen API was not used, because Safari on an iPhone does not take it for an element.
+- **Timeline's view buttons are on by default.** Today, zoom in, zoom out and the default zoom sit at the right end of the time axis header. `showViewControls: false` hides them.
+- **Timeline always reads touch through GestureRecognizer.** A pinch zooms and a two-finger drag pans. Every Timeline needs `gesturerecognizer.js`, and throws at creation without it. This breaks a page that loads Timeline without it. No app page loads Timeline.
+- **`Ctrl` + wheel and a trackpad pinch zoom a Timeline** around the pointer, as section 6.5 says. This change goes in the release notes and an apps-team note, as the wheel did for GraphCanvas and SpineMap.
+
+Two findings came out of part 1:
+
+- Gauge set `touch-action: none` under a coarse pointer, with no pointer input to need it, so a finger on a gauge could not scroll the page (#300).
+- ActivityFeed had no keyboard path to an event, an actor or a target (#301), and a failed load showed no Retry (#302).
+
 ---
 
 ## 7. Ratchets (step 4)

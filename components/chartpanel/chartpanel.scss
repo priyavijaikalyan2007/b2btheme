@@ -35,6 +35,9 @@
     width: 100%;
     height: 100%;
     min-height: inherit;
+    // An embedded chart never stops the page scroll. A vertical drag scrolls the page, a pinch zooms it, and a
+    // horizontal drag moves Chart.js's tooltip (TOUCH_EXPERIENCE.md sections 6.5 and 9).
+    touch-action: pan-y pinch-zoom;
 }
 
 .chartpanel-canvas {
@@ -147,4 +150,80 @@
     clip: rect(0 0 0 0);
     border: 0;
     white-space: nowrap;
+}
+
+// ============================================================================
+// EXPAND (TOUCH_EXPERIENCE.md section 6.5)
+// ============================================================================
+
+// The button sits over the chart's top right corner. With a mouse it shows on hover or focus, so a desktop chart
+// keeps its look. On a device without hover it always shows.
+.chartpanel-expand {
+    position: absolute;
+    top: $sp-4;
+    right: $sp-4;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--theme-border, #{$gray-300});
+    border-radius: $border-radius;
+    background-color: var(--theme-surface-raised-bg, #{$gray-50});
+    color: var(--theme-text-secondary, #{$gray-700});
+    cursor: pointer;
+}
+
+.chartpanel-expand:focus-visible {
+    outline: 2px solid var(--theme-focus-border, #{$blue-500});
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .chartpanel:not(.chartpanel--expanded) .chartpanel-expand {
+        opacity: 0;
+    }
+
+    .chartpanel:hover .chartpanel-expand,
+    .chartpanel .chartpanel-expand:focus-visible {
+        opacity: 1;
+    }
+
+    .chartpanel-expand:hover {
+        background-color: var(--theme-hover-bg, #{$gray-100});
+        color: var(--theme-text-primary, #{$gray-900});
+    }
+}
+
+// Nothing to expand while loading, empty or in error. An expanded chart keeps its button, so it can always close.
+.chartpanel:not(.chartpanel--expanded):not([data-state="ready"]) .chartpanel-expand {
+    display: none;
+}
+
+// Over the page, at the layer of MarkdownEditor's full screen, and under the dialogs.
+.chartpanel--expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    width: auto;
+    height: 100dvh;
+    padding: $sp-12;
+    padding-top: calc(#{$sp-12} + env(safe-area-inset-top));
+    padding-bottom: calc(#{$sp-12} + env(safe-area-inset-bottom));
+    border-radius: 0;
+    background-color: var(--theme-surface-bg);
+}
+
+.chartpanel--expanded .chartpanel-expand {
+    top: calc(#{$sp-12} + env(safe-area-inset-top));
+    right: $sp-12;
+}
+
+@media (any-pointer: coarse) {
+    .chartpanel-expand {
+        width: 44px;
+        height: 44px;
+    }
 }

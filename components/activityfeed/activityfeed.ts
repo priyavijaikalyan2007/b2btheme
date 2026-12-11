@@ -156,6 +156,24 @@ function setAttr(el: HTMLElement, key: string, value: string): void
     el.setAttribute(key, value);
 }
 
+/**
+ * Enter, and Space when asked, do what a click does on an element that is not a native button (#301). A key that
+ * started inside, on Show more or on an actor in a card, is that element's own, so the card does not hear it.
+ */
+function clickOnKeys(el: HTMLElement, space: boolean): void
+{
+    el.addEventListener("keydown", (e) =>
+    {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
+        if (e.target !== el) { return; }
+        if (e.key !== "Enter" && !(space && e.key === " ")) { return; }
+        e.preventDefault();
+        e.stopPropagation();
+        el.click();
+    });
+}
+
 function hashString(str: string): number
 {
     let hash = 0;
@@ -636,7 +654,11 @@ export class ActivityFeed implements ActivityFeedHandle
 
         // Look unchanged: only a legacy callback makes the card focusable. The click
         // listener is always attached so channel subscribers hear it without one.
-        if (this.opts.onEventClick) { setAttr(card, "tabindex", "0"); }
+        if (this.opts.onEventClick)
+        {
+            setAttr(card, "tabindex", "0");
+            clickOnKeys(card, false);
+        }
 
         card.addEventListener("click", () =>
         {
@@ -764,7 +786,13 @@ export class ActivityFeed implements ActivityFeedHandle
 
         // Look unchanged: the pointer cursor still needs the legacy callback. The listener
         // is always attached, and the card hears the click as before unless someone took it.
-        if (this.opts.onActorClick) { el.style.cursor = "pointer"; }
+        if (this.opts.onActorClick)
+        {
+            el.style.cursor = "pointer";
+            setAttr(el, "role", "button");
+            setAttr(el, "tabindex", "0");
+            clickOnKeys(el, true);
+        }
 
         el.addEventListener("click", (e) =>
         {
@@ -800,7 +828,13 @@ export class ActivityFeed implements ActivityFeedHandle
 
         const span = createElement("span", `${CLS}-target`);
         span.textContent = ev.target!;
-        if (this.opts.onTargetClick) { span.style.cursor = "pointer"; }
+        if (this.opts.onTargetClick)
+        {
+            span.style.cursor = "pointer";
+            setAttr(span, "role", "button");
+            setAttr(span, "tabindex", "0");
+            clickOnKeys(span, true);
+        }
 
         span.addEventListener("click", (e) =>
         {
@@ -962,6 +996,9 @@ export class ActivityFeed implements ActivityFeedHandle
         try
         {
             const newEvents = await this.opts.onLoadMore!();
+            // Only a success clears the loading text. A failure leaves it to showRetry, which a clear in the
+            // finally used to wipe in the same turn (#302).
+            this.hideLoadingIndicator();
             if (newEvents.length === 0)
             {
                 this.endReached = true;
@@ -981,7 +1018,6 @@ export class ActivityFeed implements ActivityFeedHandle
         finally
         {
             this.loading = false;
-            this.hideLoadingIndicator();
             this.setBusy(false);
         }
     }
