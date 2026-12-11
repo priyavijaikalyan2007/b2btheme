@@ -3305,6 +3305,8 @@ export class SpineMap implements SpineMapHandle
     {
         handle.addEventListener("keydown", (e: KeyboardEvent) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (!this.sidebarEl) { return; }
             const step = 10;
@@ -4905,6 +4907,8 @@ export class SpineMap implements SpineMapHandle
 
     private onKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "Escape") { this.hidePopover(); return; }
         if (e.key === "+" || e.key === "=") { this.zoomIn(); return; }

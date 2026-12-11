@@ -535,6 +535,33 @@ describe("Conversation keyboard", () =>
         expect(onSendMessage).toHaveBeenCalled();
         conv.destroy();
     });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("ctrlEnterKey_SendsMessage after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onSendMessage = vi.fn();
+        const conv = createConversation(
+            defaultOptions({ onSendMessage }),
+            container
+        );
+        const textarea = getTextarea()!;
+        textarea.value = "Test message";
+        // Dispatch input first to update send button state
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+        vi.advanceTimersByTime(100);
+        textarea.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        // Default submit key is Ctrl+Enter
+        textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true }));
+        vi.advanceTimersByTime(300);
+        // Ctrl+Enter should submit message
+        expect(onSendMessage).toHaveBeenCalled();
+        conv.destroy();
+    });
 });
 
 // ============================================================================

@@ -952,3 +952,26 @@ describe("surface contract (B5)", () =>
         editor.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing in the editable, and Ctrl+Enter still submits", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onSubmit = vi.fn();
+        const editor = createRichTextInput({ value: "<b>hi</b>", submitOnCtrlEnter: true, onSubmit });
+        const editable = getEditable(editor.getElement())!;
+
+        editable.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        editable.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true, cancelable: true }));
+        expect(onSubmit).toHaveBeenCalledTimes(1);
+        editor.destroy();
+    });
+});

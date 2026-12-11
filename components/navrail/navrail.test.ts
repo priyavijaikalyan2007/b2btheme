@@ -304,6 +304,27 @@ describe("navigate event", () =>
         expect(onNavigate).toHaveBeenCalledTimes(1);
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("navigate_EnterKey_FiresOnNavigate after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onNavigate = vi.fn();
+        createNavRail(makeOptions({ onNavigate }));
+        const item = container.querySelector(
+            ".navrail-item[data-item-id=\"overview\"]"
+        ) as HTMLElement;
+        item.focus();
+        item.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        item.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Enter", bubbles: true,
+        }));
+        expect(onNavigate).toHaveBeenCalledTimes(1);
+    });
+
     test("navigate_ClickCategoryHeader_DoesNotFire", () =>
     {
         const onNavigate = vi.fn();

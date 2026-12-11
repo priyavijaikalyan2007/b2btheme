@@ -2964,6 +2964,8 @@ export class RenderEngine
 
         const keydown = (e: KeyboardEvent): void =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             // This runs inside an inline text editor, so the key name is
             // withheld for any single character. See FRONTEND_LOGGING.md
             // section 4.5.

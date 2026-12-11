@@ -1073,6 +1073,8 @@ export class PromptTemplateManager implements PromptTemplateManagerHandle
 
     private onTagKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "Enter" || e.key === ",")
         {
@@ -1460,6 +1462,8 @@ export class PromptTemplateManager implements PromptTemplateManagerHandle
 
     private onSearchKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "clearSearch"))
         {
@@ -1872,6 +1876,8 @@ export class PromptTemplateManager implements PromptTemplateManagerHandle
 
     private onGlobalKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "save"))
         {

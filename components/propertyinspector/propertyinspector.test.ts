@@ -387,6 +387,27 @@ describe("surface (ADR-242)", () =>
         handle.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("keyScopeInspector_EscapeOutsideIsThePages after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const handle = createPropertyInspector(makeOptions({ keyScope: "inspector", openWith: makeOpenOptions() }));
+        const outside = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+        document.body.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.body.dispatchEvent(outside);
+
+        expect(handle.isOpen()).toBe(true);
+        expect(outside.defaultPrevented).toBe(false);
+
+        pressEscape(handle.getElement().querySelector(".propertyinspector-close-btn")!);
+        expect(handle.isOpen()).toBe(false);
+        handle.destroy();
+    });
+
     test("onAction_ChannelHearsAfterCallback", () =>
     {
         const order: string[] = [];

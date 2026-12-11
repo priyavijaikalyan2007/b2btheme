@@ -562,6 +562,30 @@ describe("DiagramEngine auto-scroll, return and Space (#184)", () =>
         expect(typed.defaultPrevented).toBe(false);
         expect(box()).toMatchObject({ x: 90, y: 70 });
     });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("spaceInAnElementInsideTheCanvas_IsThatElementsKey after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const field = document.createElement("div");
+
+        svg.appendChild(field);
+
+        const typed = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+
+        field.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        field.dispatchEvent(typed);
+        pointer("pointerdown", 100, 80, MOUSE);
+        pointer("pointermove", 140, 100, MOUSE);
+        pointer("pointerup", 140, 100, MOUSE);
+
+        expect(typed.defaultPrevented).toBe(false);
+        expect(box()).toMatchObject({ x: 90, y: 70 });
+    });
 });
 
 describe("DiagramEngine embedded canvas (#184)", () =>

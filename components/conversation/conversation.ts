@@ -3080,6 +3080,8 @@ export class Conversation implements ConversationHandle
      */
     private onCanvasHandleKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") { return; }
         e.preventDefault();
@@ -3304,6 +3306,8 @@ export class Conversation implements ConversationHandle
      */
     private onTextareaKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "submit"))
         {

@@ -1239,3 +1239,27 @@ describe("GradientPicker on a touch screen", () =>
         picker.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the track, and ArrowRight still moves the selected stop", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        makeContainer();
+        const picker = createGradientPicker(CONTAINER_ID, { mode: "inline" });
+        const track = document.querySelector<HTMLElement>(".gradientpicker-track")!;
+        const before = JSON.stringify(picker.getStops());
+
+        track.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        track.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        expect(JSON.stringify(picker.getStops())).not.toBe(before);
+        picker.destroy();
+        removeContainer();
+    });
+});

@@ -645,3 +645,25 @@ describe("surface contract (B4)", () =>
         handle.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the page, and Escape still closes the actions dropdown", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const handle = createBreadcrumb(makeOptions({ actions: [{ id: "rename", label: "Rename" }] }));
+        (handle.getElement().querySelector(".breadcrumb-nav-actions-caret") as HTMLElement).click();
+        expect(document.body.querySelector(".breadcrumb-nav-dropdown")).not.toBeNull();
+
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(document.body.querySelector(".breadcrumb-nav-dropdown")).toBeNull();
+        handle.destroy();
+    });
+});

@@ -627,6 +627,37 @@ describe("FileExplorer guards", () =>
         fe.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("F2OnReadOnly_NoRenameInput after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const fe = mountExplorer({
+            showTreePane: false,
+            onRename: vi.fn(),
+        });
+        fe.setItems([
+            { id: "ro1", name: "ReadOnly", type: "file", readOnly: true },
+        ]);
+        fe.selectItem("ro1");
+        // Simulate F2 keydown
+        const listing = fe.getElement()!.querySelector(
+            ".fileexplorer-listing"
+        ) as HTMLElement;
+        listing.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        listing.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "F2", bubbles: true
+        }));
+        const renameInput = fe.getElement()!.querySelector(
+            ".fileexplorer-rename-input"
+        );
+        expect(renameInput).toBeNull();
+        fe.destroy();
+    });
+
     test("DeleteOnSystemItems_FilteredOut", () =>
     {
         const onDelete = vi.fn().mockResolvedValue(true);

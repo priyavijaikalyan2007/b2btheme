@@ -1000,6 +1000,24 @@ describe("Presets", () =>
 
 describe("Keyboard", () =>
 {
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key throws nothing, and ArrowDown still moves the selection", () =>
+    {
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const editor = createSampleEditor();
+        editor.setSelection({ startRow: 0, startCol: 0, endRow: 0, endCol: 0 });
+
+        container.querySelector(".vte-table-container")!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        pressKey("ArrowDown");
+        expect(editor.getSelection()[0].startRow).toBe(1);
+        editor.destroy();
+    });
+
     test("ArrowDown moves selection down", () =>
     {
         const editor = createSampleEditor();

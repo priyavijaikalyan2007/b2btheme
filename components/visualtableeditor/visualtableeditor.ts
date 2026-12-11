@@ -2513,6 +2513,8 @@ function handleCtrlShortcuts(
     event: KeyboardEvent,
     ctrlOrMeta: boolean): boolean
 {
+    // Chrome autofill sends a keydown with no key (#283).
+    if (typeof event.key !== "string") { return false; }
     if (!ctrlOrMeta)
     {
         return false;
@@ -4278,6 +4280,8 @@ function bindEvents(state: InternalState): void
     const keyDown = (e: Event): void =>
     {
         const ke = e as KeyboardEvent;
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof ke.key !== "string") { return; }
         logTrace("keydown handler:", { key: ke.key.length > 1 ? ke.key : "(char)", ctrl: ke.ctrlKey });
         handleKeyDown(state, ke);
     };

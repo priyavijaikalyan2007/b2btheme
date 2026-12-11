@@ -591,6 +591,26 @@ describe("keyboard navigation", () =>
         picker.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Escape_OnItem_ClosesPanel after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = createMarginsPicker(makeOpts());
+        picker.show();
+        const item = document.body.querySelector(".marginspicker-item") as HTMLElement;
+        item.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        item.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Escape", bubbles: true,
+        }));
+        const el = picker.getElement();
+        expect(el.classList.contains("marginspicker--open")).toBe(false);
+        picker.destroy();
+    });
+
     test("Enter_OnItem_SelectsPreset", () =>
     {
         const onChange = vi.fn();

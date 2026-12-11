@@ -3342,6 +3342,8 @@ export class Timeline implements TimelineHandle
     /** Dispatches keyboard events to timeline actions. */
     private handleKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.opts.disabled) { return; }
         if (e.target !== this.rootEl) { return; }

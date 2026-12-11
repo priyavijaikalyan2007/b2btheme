@@ -3104,6 +3104,8 @@ class GraphCanvasImpl implements GraphCanvas
 
     private onKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.root || document.activeElement !== this.root) { return; }
 

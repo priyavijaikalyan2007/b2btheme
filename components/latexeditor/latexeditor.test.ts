@@ -1284,6 +1284,26 @@ describe("LatexEditor — Toolbar Wrap Selection", () =>
 
 describe("LatexEditor — Toolbar Keyboard Shortcuts", () =>
 {
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("aKeydownWithNoKey_ThrowsNothing_AndCtrlBStillWrapsBold", () =>
+    {
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const editor = createLatexEditor(defaultOptions({ expression: "abc" }));
+        const textarea = editor.getElement().querySelector(".le-source") as HTMLTextAreaElement;
+
+        textarea.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        textarea.selectionStart = 0;
+        textarea.selectionEnd = 3;
+        textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "b", ctrlKey: true, bubbles: true }));
+        expect(editor.getLatex()).toBe("\\mathbf{abc}");
+        editor.destroy();
+    });
+
     test("ctrlB_WrapsBold", () =>
     {
         const editor = createLatexEditor(defaultOptions({ expression: "abc" }));

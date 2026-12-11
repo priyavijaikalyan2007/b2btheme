@@ -537,6 +537,28 @@ describe("surface (ADR-244)", () =>
         sidebar.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("resize_KeyboardResizeReachesTheChannel after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const heard = vi.fn();
+        const sidebar = createSidebar(makeOptions({ width: 280 }), container);
+        sidebar.on("resize", heard);
+
+        sidebar.getRootElement()!.querySelector(".sidebar-resize-handle-h")!
+            .dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        sidebar.getRootElement()!.querySelector(".sidebar-resize-handle-h")!
+            .dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+
+        expect(heard).toHaveBeenCalledWith({ width: sidebar.getWidth(), height: sidebar.getHeight() });
+        expect(sidebar.getWidth()).not.toBe(280);
+        sidebar.destroy();
+    });
+
     test("setState_RestoresSilently_CallbacksStillFire", () =>
     {
         const onCollapseToggle = vi.fn();

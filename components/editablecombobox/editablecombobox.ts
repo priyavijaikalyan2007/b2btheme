@@ -1210,6 +1210,8 @@ export class EditableComboBox implements EditableComboBoxHandle
     // <- Handles: keydown event on combobox-input
     private onKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.handleNavKeys(e)) { return; }
         this.handlePositionKeys(e);

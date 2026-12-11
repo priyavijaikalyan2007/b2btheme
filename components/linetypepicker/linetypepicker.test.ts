@@ -243,3 +243,24 @@ describe("LineTypePicker press outside", () =>
         picker.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the trigger, and ArrowDown still opens the list", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = new LineTypePicker("ltp-test-container", makeOptions());
+        const trigger = container.querySelector<HTMLElement>(".linetypepicker-trigger")!;
+
+        trigger.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(trigger.getAttribute("aria-expanded")).toBe("true");
+        picker.destroy();
+    });
+});

@@ -1736,6 +1736,8 @@ export class DurationPicker implements DurationPickerHandle
 
     private onInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.options.disabled)
         {
@@ -1764,6 +1766,8 @@ export class DurationPicker implements DurationPickerHandle
 
     private onDropdownKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesDropdownNavKey(e)) { return; }
         if (this.matchesDropdownActionKey(e)) { return; }
@@ -1942,6 +1946,8 @@ export class DurationPicker implements DurationPickerHandle
 
     private handleNumericEntry(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         if (e.key.length !== 1 || !/^\d$/.test(e.key))
         {
             return;

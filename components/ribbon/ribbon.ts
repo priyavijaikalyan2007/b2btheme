@@ -1432,6 +1432,8 @@ export class RibbonImpl implements Ribbon
         });
         entry.addEventListener("keydown", (e: KeyboardEvent) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (e.key === "ArrowRight")
             {
@@ -3168,6 +3170,8 @@ export class RibbonImpl implements Ribbon
 
     private handleKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         // keyScope "ribbon" (B8): keys pressed elsewhere on the page are the page's.
         if (this.opts.keyScope === "ribbon" && !(e.target instanceof Node && this.rootEl?.contains(e.target)))
         {

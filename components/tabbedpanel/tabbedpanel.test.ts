@@ -468,6 +468,30 @@ describe("TabbedPanel surface", () =>
         panel.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("collapse_AndResize_ReachTheirChannelsAfterTheirCallbacks after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const order: string[] = [];
+        const panel = createTabbedPanel(makeOptions({ showTitleBar: false,
+            onCollapse: (c) => order.push(`onCollapse:${c}`), onResize: (_w, h) => order.push(`onResize:${h}`) }),
+            container);
+        panel.on("collapse", (p) => order.push(`collapse:${JSON.stringify(p)}`));
+        panel.on("resize", (p) => order.push(`resize:${(p as { height: number }).height}`));
+
+        q(".tabbedpanel-resize-handle-v").dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        q(".tabbedpanel-resize-handle-v")
+            .dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+        q(".tabbedpanel-tabbar .tabbedpanel-collapse-btn").click();
+
+        expect(order).toEqual(["onResize:260", "resize:260", "onCollapse:true", 'collapse:{"collapsed":true}']);
+        panel.destroy();
+    });
+
     test("on_AnUnknownChannelThrows_AndTabSelectIsViewStateNotAChannel", () =>
     {
         const panel = createTabbedPanel(makeOptions(), container);

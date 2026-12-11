@@ -685,6 +685,8 @@ export class AnglePicker implements AnglePickerHandle
 
     private onInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === DEFAULT_KEY_BINDINGS.confirmInput)
         {
@@ -930,6 +932,8 @@ export class AnglePicker implements AnglePickerHandle
 
     private onDialKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.opts.disabled) { return; }
         const step = e.shiftKey ? this.opts.snapStep : this.opts.step;
@@ -979,6 +983,8 @@ export class AnglePicker implements AnglePickerHandle
 
     private onTriggerKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.opts.disabled) { return; }
         if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")
@@ -1001,6 +1007,8 @@ export class AnglePicker implements AnglePickerHandle
 
     private onDocumentKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.isOpen) { return; }
         if (e.key === "Tab")

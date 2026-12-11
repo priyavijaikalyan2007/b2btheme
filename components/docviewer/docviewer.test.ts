@@ -491,3 +491,25 @@ describe("DocViewer edge cases", () =>
         handle.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on a contents entry, and Enter still opens its page", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const handle = createDocViewer(defaultOptions());
+        const item = getTocItems().find((n) => n.textContent?.includes("User Guide"))!;
+
+        item.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(handle.getActivePage()).not.toBe("guide");
+        item.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        expect(handle.getActivePage()).toBe("guide");
+        handle.destroy();
+    });
+});

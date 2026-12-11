@@ -308,6 +308,30 @@ describe("comment panel", () =>
         expect(document.activeElement).toBe(btn);
         expect(text.value).toBe("draft");
     });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Escape closes it, keeps the text and returns focus to Comment after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        make();
+        const btn = q(".feedback-comment");
+        btn.click();
+        const text = q<HTMLTextAreaElement>(".feedback-textarea");
+        expect(btn.getAttribute("aria-expanded")).toBe("true");
+        expect(document.activeElement).toBe(text);
+
+        text.value = "draft";
+        text.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        text.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        expect(q(".feedback-panel").hidden).toBe(true);
+        expect(btn.getAttribute("aria-expanded")).toBe("false");
+        expect(document.activeElement).toBe(btn);
+        expect(text.value).toBe("draft");
+    });
 });
 
 describe("stars by keyboard", () =>

@@ -384,6 +384,21 @@ describe("keyboard navigation", () =>
         expect(isDropdownVisible()).toBe(true);
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("arrowDown_WhenClosed_OpensDropdown after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        new EditableComboBox("test-combo-container", defaultOpts());
+        const input = getInput()!;
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        fireKeydown(input, "ArrowDown");
+        expect(isDropdownVisible()).toBe(true);
+    });
+
     test("arrowUp_WhenClosed_OpensDropdown", () =>
     {
         new EditableComboBox("test-combo-container", defaultOpts());

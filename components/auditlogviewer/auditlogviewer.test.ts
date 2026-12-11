@@ -431,6 +431,26 @@ describe("surface contract (B6)", () =>
         viewer.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("on_RowClick_FiresOnEnterKey after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const viewer = createAuditLogViewer(makeOptions(), "test-auditlog");
+        const heard = vi.fn();
+        viewer.on("rowClick", heard);
+
+        const table = viewer.getElement()!.querySelector(".auditlog-table-body") as HTMLElement;
+        table.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        table.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+        expect(heard).toHaveBeenCalledTimes(1);
+        viewer.destroy();
+    });
+
     test("on_RowClick_UnsubscribeStopsDelivery", () =>
     {
         const viewer = createAuditLogViewer(makeOptions(), "test-auditlog");

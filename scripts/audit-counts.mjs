@@ -305,6 +305,55 @@ export function disabledWithoutAria(text)
 }
 
 /**
+ * #283. A KEYDOWN WITH NO KEY. Chrome sends a `keydown` that is a plain
+ * `Event` when a person picks a browser autofill entry, so its `key` is
+ * `undefined`. A handler that reads `e.key.length`, or calls a method on
+ * `e.key`, throws there, and nothing after that line runs: Escape, Tab,
+ * Enter and the component's own keys. FormDialog's trace line did this
+ * (#281), and 84 other component files had the same line.
+ *
+ * THE RULE. A function that reads a property of an event's key returns
+ * first when `typeof e.key !== "string"`, since such an event is no key it
+ * handles. This counts the reads with no such guard between them and the
+ * line that declares the event. Comparing the key, as `e.key === "Enter"`,
+ * cannot throw, so it needs no guard and is not counted.
+ *
+ * HOW IT FINDS THEM. From each read of `X.key.<name>` or `X.key[`, it
+ * walks back to the nearest line that guards X or declares X as an event:
+ * `X: KeyboardEvent`, `X = … as KeyboardEvent`, or `"keydown", (X) =>`.
+ * A read whose X is never declared as an event, such as a facet's `key`,
+ * is not an event read and is skipped.
+ *
+ * WHAT IT CANNOT SEE. An event parameter with no type and no event name on
+ * its line, and a key read through a local copy, as `const k = e.key`.
+ */
+export function keyReadsWithoutGuard(text)
+{
+    const lines = text.split("\n");
+    const read = /\b([A-Za-z_$][\w$]*)\.key(?:\.[A-Za-z]|\[)/g;
+    let violations = 0;
+
+    for (let i = 0; i < lines.length; i += 1)
+    {
+        for (const m of lines[i].matchAll(read))
+        {
+            const x = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const guard = new RegExp(`typeof ${x}\\.key !== "string"`);
+            const declared = new RegExp(`\\b${x}\\??\\s*:\\s*KeyboardEvent\\b`
+                + `|\\b${x}\\s*=.*\\bas KeyboardEvent\\b`
+                + `|"key(?:down|up)",\\s*\\(?${x}\\)?\\s*=>`);
+            for (let j = i; j >= 0; j -= 1)
+            {
+                if (guard.test(lines[j])) { break; }
+                if (declared.test(lines[j])) { violations += 1; break; }
+            }
+        }
+    }
+
+    return violations;
+}
+
+/**
  * Occurrences, not lines. `grep -c` counts lines and silently overrides
  * `-o`, which is how the 203-line figure became an occurrence count.
  */
@@ -693,6 +742,9 @@ export const BASELINES = {
     // `aria-disabled`. The ceiling is ZERO: a styling hook is not a
     // state, and the audit that found this was measuring colour.
     disabledWithoutAria: 0,
+    // #283 (2026-12-11). A read of an event's key that throws on Chrome's autofill keydown,
+    // which has no key. 148 on main in 87 files, and the ceiling is ZERO.
+    keyReadsWithoutGuard: 0,
     componentsMissingMarker: 0,
     diagramengineSrcMissingMarker: 0,
     scssMissingMarker: 0,
@@ -749,7 +801,8 @@ export const BASELINES = {
     // and a finger's pressed outline and lifted state (TOUCH_EXPERIENCE.md section 10).
     // #183 (2026-11-17): 32135 -> 32309, the wheel pans and `Ctrl` + wheel zooms, Safari's
     // trackpad pinch, and the opt-in `zoomControls` buttons (TOUCH_EXPERIENCE.md sections 5 and 8).
-    diagramengineLines: 32309,
+    // #283 (2026-12-11): 32309 -> 32313, two keydown handlers return first on a keydown with no key.
+    diagramengineLines: 32313,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,
@@ -1810,6 +1863,7 @@ function measure()
         scssImportantComponents: 0,
         scssImportantUncommented: 0,
         disabledWithoutAria: 0,
+        keyReadsWithoutGuard: 0,
         componentsMissingMarker: 0,
         diagramengineSrcMissingMarker: 0,
         scssMissingMarker: 0,
@@ -1864,6 +1918,7 @@ function measure()
         counts.anyAnnotations += (text.match(/:\s*any\b/g) ?? []).length;
         counts.anyCasts += countAnyCasts(text);
         counts.disabledWithoutAria += disabledWithoutAria(text);
+        counts.keyReadsWithoutGuard += keyReadsWithoutGuard(text);
 
         for (const [n, line] of text.split("\n").entries())
         {

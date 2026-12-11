@@ -468,3 +468,30 @@ describe("surface contract", () =>
         tagger.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing in the input, and ArrowDown still opens the suggestions", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        // jsdom has no scrollIntoView, and the list scrolls its highlighted item into view.
+        const realScroll = HTMLElement.prototype.scrollIntoView;
+        HTMLElement.prototype.scrollIntoView = vi.fn();
+        const tagger = new Tagger({ taxonomy: MOCK_TAXONOMY });
+        tagger.show("test-tagger");
+        const input = queryInput()!;
+
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(input.getAttribute("aria-expanded")).toBe("false");
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(input.getAttribute("aria-expanded")).toBe("true");
+        tagger.destroy();
+        HTMLElement.prototype.scrollIntoView = realScroll;
+    });
+});

@@ -479,3 +479,25 @@ describe("HelpTooltip on a touch screen", () =>
         }
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the icon, and Enter still opens the topic in the drawer", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const handle = createHelpTooltip(target, defaultOptions({ topic: sampleTopic }));
+        const icon = getIcon(target)!;
+
+        icon.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(document.querySelector(".helpdrawer-title")).toBeNull();
+        icon.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        expect(document.querySelector(".helpdrawer-title")?.textContent).toContain("Sample Help");
+        handle.destroy();
+    });
+});

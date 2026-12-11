@@ -336,6 +336,8 @@ function onTriggerKeydown(
     state: { value: "portrait" | "landscape"; isOpen: boolean; panelEl: HTMLElement | null }
 ): void
 {
+    // Chrome autofill sends a keydown with no key (#283).
+    if (typeof e.key !== "string") { return; }
     logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
     if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")
     {
@@ -588,6 +590,8 @@ function addDocumentCloseListener(
 
     const keyHandler = (e: KeyboardEvent) =>
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (state.destroyed) { return; }
         if (!state.isOpen) { return; }

@@ -545,6 +545,25 @@ describe("keyboard navigation", () =>
         picker.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Escape_ClosesDropdown after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = createColumnsPicker(defaultOpts());
+        picker.show();
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Escape", bubbles: true,
+        }));
+        const panel = document.body.querySelector(".columnspicker-panel") as HTMLElement;
+        expect(panel?.style.display).toBe("none");
+        picker.destroy();
+    });
+
     test("ArrowDown_MoveFocusToNextItem", () =>
     {
         const picker = createColumnsPicker(defaultOpts());

@@ -2122,6 +2122,8 @@ export class TreeGrid implements TreeGridHandle
      */
     private onDocumentKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.destroyed || !this.rootEl)
         {
@@ -4808,6 +4810,8 @@ export class TreeGrid implements TreeGridHandle
 
         dialog.addEventListener("keydown", (e) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             const opts = Array.from(list.querySelectorAll<HTMLElement>(".treegrid-moveto-option"));
             const at = opts.indexOf(document.activeElement as HTMLElement);
@@ -5010,6 +5014,8 @@ export class TreeGrid implements TreeGridHandle
      */
     private onContextMenuKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.contextMenuEl)
         {

@@ -809,3 +809,25 @@ describe("TimePicker help on a touch screen", () =>
         picker.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing in the input, and ArrowDown still opens the spinners", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = createTimePicker("test-time-container", defaultOpts());
+        const input = getInput()!;
+
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(isDropdownVisible()).toBe(false);
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(isDropdownVisible()).toBe(true);
+        picker.destroy();
+    });
+});

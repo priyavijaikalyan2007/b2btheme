@@ -2297,6 +2297,29 @@ describe("keyboard handling", () =>
         ribbon.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("aKeydownWithNoKey_InKeyTipMode_ThrowsNothing_AndEscapeStillDismisses", () =>
+    {
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const ribbon = createRibbon(makeOptions({
+            keyTips: true,
+            tabs: [makeTab({ id: "home", label: "Home", keyTip: "H" })],
+        }), "test-ribbon");
+        const root = ribbon.getElement();
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", bubbles: true }));
+
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        expect(root.classList.contains("ribbon-keytips-active")).toBe(true);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(root.classList.contains("ribbon-keytips-active")).toBe(false);
+        ribbon.destroy();
+    });
+
     test("escape_DismissesGroupKeyTips_BackToTabKeyTips", () =>
     {
         const ribbon = createRibbon(makeOptions({

@@ -601,6 +601,8 @@ export class CommandPalette implements CommandPaletteHandle
         const hk = this.parseHotkey();
         this.hotkeyHandler = function(e: KeyboardEvent)
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (self.matchesHotkey(e, hk))
             {
@@ -639,6 +641,8 @@ export class CommandPalette implements CommandPaletteHandle
         hk: { key: string; ctrl: boolean; meta: boolean; shift: boolean; alt: boolean }
     ): boolean
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return false; }
         return e.key.toLowerCase() === hk.key &&
             e.ctrlKey === hk.ctrl &&
             e.metaKey === hk.meta &&
@@ -859,6 +863,8 @@ export class CommandPalette implements CommandPaletteHandle
 
     private onPaletteKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "close"))
         {

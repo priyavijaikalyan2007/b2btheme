@@ -1879,6 +1879,8 @@ export class CronPicker implements CronPickerHandle
         };
         this.boundOnDocKeydown = (e: KeyboardEvent) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (e.key === "Escape")
             {

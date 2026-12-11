@@ -434,3 +434,34 @@ describe("CommentOverlay edge cases", () =>
         probe.restore();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing in the reply box, and Escape still closes the mention list", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const anchor = document.createElement("div");
+        container.appendChild(anchor);
+        const overlay = createCommentOverlay("comment-container", defaultOptions({
+            mentionUsers: [{ id: "u1", name: "Alice" }],
+            pins: [makePin("mention-pin", anchor)],
+        }));
+        overlay.openThread("mention-pin");
+        const ta = document.querySelector("textarea")!;
+        ta.value = "@A";
+        ta.selectionStart = 2;
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        expect(document.querySelector(".commentoverlay-mention-dropdown")).not.toBeNull();
+
+        ta.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(document.querySelector(".commentoverlay-mention-dropdown")).toBeNull();
+        overlay.destroy();
+    });
+});

@@ -311,6 +311,25 @@ describe("surface contract (B6)", () =>
         fs.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key in the input throws nothing, and Enter still searches", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onSearch = vi.fn();
+        const fs = createFacetSearch("test-facetsearch", makeOptions({ value: "status:open hello", onSearch }));
+        const input = fs.getElement()!.querySelector("input") as HTMLInputElement;
+
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        pressEnter(fs);
+        expect(onSearch).toHaveBeenCalledTimes(1);
+        fs.destroy();
+    });
+
     test("on(search)_WithoutOnSearch_StillEmitsTheQuery", () =>
     {
         const heard = vi.fn();

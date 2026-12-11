@@ -1107,6 +1107,8 @@ function attachOpenListeners(state: CardState): void
     const onKey = (ev: Event): void =>
     {
         const ke = ev as KeyboardEvent;
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof ke.key !== "string") { return; }
         logTrace("keydown handler:", { key: ke.key.length > 1 ? ke.key : "(char)", ctrl: ke.ctrlKey });
         if (ke.key === "Escape")
         {
