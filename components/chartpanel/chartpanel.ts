@@ -99,6 +99,12 @@ export interface ChartPanelOptions
      */
     height?: string;
 
+    /**
+     * Shows a button that opens the chart to fill the window, and closes it again. Escape closes it too.
+     * Default: true. A sparkline never shows it (TOUCH_EXPERIENCE.md section 6.5).
+     */
+    expandable?: boolean;
+
     /** Extra CSS classes on the root element. */
     cssClass?: string;
     /** The root element's id. */
@@ -112,6 +118,12 @@ export interface ChartPanelHandle
     resize(): void;
     exportPNG(): Promise<Blob>;
     getRootElement(): HTMLElement | null;
+    /** Opens the chart to fill the window. */
+    expand(): void;
+    /** Puts an expanded chart back in its place. */
+    collapse(): void;
+    /** True while the chart fills the window. */
+    isExpanded(): boolean;
     destroy(): void;
 }
 
@@ -138,6 +150,8 @@ interface ChartCtor
 
 const LOG_PREFIX = "[ChartPanel]";
 const RESIZE_DEBOUNCE_MS = 100;
+const EXPAND_LABEL = "Expand the chart";
+const COLLAPSE_LABEL = "Close the expanded chart";
 
 const PALETTE_INTENTS: ChartPanelIntent[] =
     ["primary", "info", "success", "warning", "danger", "neutral"];
@@ -439,6 +453,8 @@ export class ChartPanel implements ChartPanelHandle
     private canvasEl: HTMLCanvasElement | null = null;
     private overlayEl: HTMLElement | null = null;
     private tableEl: HTMLTableElement | null = null;
+    private expandBtn: HTMLButtonElement | null = null;
+    private expanded = false;
 
     private chart: ChartLike | null = null;
     private themeObserver: MutationObserver | null = null;
@@ -519,6 +535,26 @@ export class ChartPanel implements ChartPanelHandle
         }
     }
 
+    public expand(): void
+    {
+        if (!this.expandBtn)
+        {
+            throw new Error(`${LOG_PREFIX} expand() needs an expandable chart. A sparkline, `
+                + "a chart made with expandable: false, and a destroyed chart do not expand.");
+        }
+        this.setExpanded(true);
+    }
+
+    public collapse(): void
+    {
+        this.setExpanded(false);
+    }
+
+    public isExpanded(): boolean
+    {
+        return this.expanded;
+    }
+
     public exportPNG(): Promise<Blob>
     {
         return new Promise((resolve, reject) =>
@@ -561,6 +597,8 @@ export class ChartPanel implements ChartPanelHandle
         this.canvasEl = null;
         this.overlayEl = null;
         this.tableEl = null;
+        this.expandBtn = null;
+        this.expanded = false;
         logDebug("Destroyed:", this.instanceId);
     }
 
@@ -592,6 +630,7 @@ export class ChartPanel implements ChartPanelHandle
         this.buildRoot();
         this.buildCanvas();
         this.buildFallbackTable();
+        this.buildExpandButton();
         this.installObservers();
         this.refreshState();
     }
@@ -612,14 +651,18 @@ export class ChartPanel implements ChartPanelHandle
         {
             root.style.height = this.opts.height;
         }
+        // The image is the canvas wrap, not the root. An image's children are presentational, so the expand button
+        // and the screen-reader table sit beside it, in a figure with the same label.
         setAttr(root, "aria-label", this.opts.ariaLabel);
-        setAttr(root, "role", "img");
+        setAttr(root, "role", "figure");
         this.rootEl = root;
     }
 
     private buildCanvas(): void
     {
         const wrap = createElement("div", ["chartpanel-canvas-wrap"]);
+        setAttr(wrap, "role", "img");
+        setAttr(wrap, "aria-label", this.opts.ariaLabel);
         const canvas = document.createElement("canvas");
         canvas.classList.add("chartpanel-canvas");
         wrap.appendChild(canvas);
@@ -638,6 +681,64 @@ export class ChartPanel implements ChartPanelHandle
         (this.rootEl as HTMLElement).appendChild(table);
         this.tableEl = table;
         this.refreshFallbackTable();
+    }
+
+    private buildExpandButton(): void
+    {
+        if (this.opts.expandable === false || this.opts.kind === "sparkline")
+        {
+            return;
+        }
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chartpanel-expand";
+        const icon = createElement("i", ["bi", "bi-arrows-fullscreen"]);
+        setAttr(icon, "aria-hidden", "true");
+        btn.appendChild(icon);
+        setAttr(btn, "aria-label", EXPAND_LABEL);
+        setAttr(btn, "title", EXPAND_LABEL);
+        setAttr(btn, "aria-expanded", "false");
+        btn.addEventListener("click", () => this.setExpanded(!this.expanded));
+        const root = this.rootEl as HTMLElement;
+        root.addEventListener("keydown", (e) => this.handleKeydown(e));
+        root.appendChild(btn);
+        this.expandBtn = btn;
+    }
+
+    /** Escape closes an expanded chart, and nothing outside hears it. */
+    private handleKeydown(e: KeyboardEvent): void
+    {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
+        if (e.key !== "Escape" || !this.expanded) { return; }
+        e.preventDefault();
+        e.stopPropagation();
+        this.setExpanded(false);
+    }
+
+    /**
+     * The expanded chart is the root, fixed over the window. The inline height a host gave would hold it at its
+     * embedded size, so it is cleared while expanded. The container does not change size, so the observer does not
+     * fire, and the chart is resized here.
+     */
+    private setExpanded(expanded: boolean): void
+    {
+        if (!this.rootEl || !this.expandBtn || expanded === this.expanded)
+        {
+            return;
+        }
+        this.expanded = expanded;
+        this.rootEl.classList.toggle("chartpanel--expanded", expanded);
+        this.rootEl.style.height = expanded ? "" : (this.opts.height ?? "");
+        const label = expanded ? COLLAPSE_LABEL : EXPAND_LABEL;
+        setAttr(this.expandBtn, "aria-label", label);
+        setAttr(this.expandBtn, "title", label);
+        setAttr(this.expandBtn, "aria-expanded", String(expanded));
+        const icon = this.expandBtn.firstElementChild as HTMLElement;
+        icon.className = expanded ? "bi bi-fullscreen-exit" : "bi bi-arrows-fullscreen";
+        this.expandBtn.focus();
+        this.resize();
+        logDebug(expanded ? "Expanded:" : "Collapsed:", this.instanceId);
     }
 
     private refreshFallbackTable(): void

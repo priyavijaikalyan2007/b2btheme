@@ -27,6 +27,8 @@
 {
     flex: 1 1 auto;
     overflow-y: auto;
+    // A scroll that reaches the end stays in the feed, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
 }
 
 // ============================================================================
@@ -77,11 +79,14 @@
         border-bottom: none;
     }
 
-    &[tabindex="0"]:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
-        cursor: pointer;
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &[tabindex="0"]:hover
+        {
+            background-color: var(--theme-hover-bg);
+            cursor: pointer;
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible
@@ -206,9 +211,12 @@
     font-weight: $font-weight-semibold;
     color: var(--theme-text-primary);
 
-    .activityfeed-event:hover &
+    @media (hover: hover)
     {
-        color: var(--theme-primary-text);
+        .activityfeed-event:hover &
+        {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -217,10 +225,13 @@
     color: var(--theme-primary-text);
     text-decoration: underline;
 
-    &:hover
+    @media (hover: hover)
     {
-        color: $blue-700;
-        text-decoration: underline;
+        &:hover
+        {
+            color: $blue-700;
+            text-decoration: underline;
+        }
     }
 }
 
@@ -264,10 +275,13 @@
     padding: 0;
     margin-left: $sp-4;
 
-    &:hover
+    @media (hover: hover)
     {
-        color: $blue-700;
-        text-decoration: underline;
+        &:hover
+        {
+            color: $blue-700;
+            text-decoration: underline;
+        }
     }
 }
 
@@ -345,9 +359,19 @@
         cursor: pointer;
         font-size: $font-size-sm;
 
-        &:hover
+        @media (hover: hover)
         {
-            text-decoration: underline;
+            &:hover
+            {
+                text-decoration: underline;
+            }
+        }
+
+        // The Retry button stands alone, so a finger gets a full target (TOUCH_EXPERIENCE.md section 7).
+        @media (any-pointer: coarse)
+        {
+            min-width: 44px;
+            min-height: 44px;
         }
     }
 }

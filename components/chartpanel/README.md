@@ -85,6 +85,7 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `ariaLabel`         | `string`                                                  | **required**   | TS-enforced. The chart is not decorative. |
 | `fallbackTable`     | `boolean`                                                 | `true`         | Renders a visually-hidden `<table>` with the same data, for screen readers. |
 | `height`            | `string`                                                  | 100% of the container, at least 80px | CSS height, such as `"240px"`. Give one where the container has no definite height, such as an A2UI surface. |
+| `expandable`        | `boolean`                                                 | `true`         | Shows the expand button, which opens the chart to fill the window. A sparkline never shows it. |
 | `cssClass`          | `string`                                                  | —              | Extra CSS class(es). |
 | `id`                | `string`                                                  | —              | DOM id on the root. |
 
@@ -106,6 +107,9 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `resize()`                            | Force a Chart.js resize (already handled automatically via `ResizeObserver` debounced 100 ms). |
 | `exportPNG()`                         | `Promise<Blob>` — canvas PNG. |
 | `getRootElement()`                    | Returns the root `HTMLElement` (or `null` after `destroy`). |
+| `expand()`                            | Opens the chart to fill the window. Throws on a sparkline, on a chart made with `expandable: false`, and after `destroy`. |
+| `collapse()`                          | Puts an expanded chart back in its place. Does nothing on a chart that is not expanded. |
+| `isExpanded()`                        | `true` while the chart fills the window. |
 | `destroy()`                           | Tear down: disconnect observers, destroy the Chart.js instance, detach the root. Idempotent. |
 
 `exportSVG` is intentionally not provided — Chart.js renders to canvas. If you need SVG, render server-side from the same data.
@@ -127,6 +131,20 @@ Factory: constructs a panel and mounts it into `options.container`.
 
 Transitioning back to `ready` recreates the Chart.js instance from the current `categories` / `series`.
 
+The expand button shows only in `ready`. An expanded chart keeps its button in every state, so a person can always close it.
+
+There is no `disabled` or read-only state. A chart takes no input that changes data.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.5 applies.
+
+- **Embedded.** A vertical drag scrolls the page, and a pinch zooms the page (`touch-action: pan-y pinch-zoom`). A horizontal drag moves Chart.js's tooltip. An embedded chart never stops the page scroll.
+- **Tooltip.** A tap on a bar or a point pins Chart.js's tooltip, and a tap on the plot's background removes it. A tap outside the plot, on an axis or the padding, leaves it. With a mouse, the tooltip follows the pointer.
+- **Legend.** A tap or a click on a legend item shows or hides its series.
+- **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`. Focus stays on the button. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
+- **Not provided.** The chart has no zoom of its own, so it has no zoom buttons. It has no drag, so it needs no non-drag alternative.
+
 ## Performance
 
 - ResizeObserver on the container, debounced at 100 ms.
@@ -137,7 +155,8 @@ Transitioning back to `ready` recreates the Chart.js instance from the current `
 ## Accessibility
 
 - `ariaLabel` is **required** by the TS type — the chart announces itself.
-- `role="img"` on the root.
+- The canvas wrap has `role="img"` and the `ariaLabel`. The root is a `figure` with the same label, so the expand button and the table sit beside the image. An image's children are presentational in ARIA.
+- The expand button's name is "Expand the chart", and "Close the expanded chart" while open, with `aria-expanded`.
 - A visually-hidden `<table>` (`fallbackTable: true`, default) renders the same data for screen-reader users. Disable only if the data is also presented elsewhere on the page.
 - With the system's reduced-motion setting on, the chart draws and redraws without animation.
 - Tooltips are themed (`--theme-surface-raised-bg` / `--theme-border-color` / `--theme-text-primary`).

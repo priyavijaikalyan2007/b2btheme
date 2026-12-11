@@ -674,3 +674,136 @@ describe("ChartPanel intent palette", () =>
         handle.destroy();
     });
 });
+
+// ============================================================================
+// EXPAND (TOUCH_EXPERIENCE.md section 6.5, #181)
+// ============================================================================
+
+describe("ChartPanel expand", () =>
+{
+    async function make(extra: Record<string, unknown> = {})
+    {
+        const { createChartPanel } = await loadModule();
+        return createChartPanel({
+            container,
+            kind: "bar",
+            ariaLabel: "Quarterly visits",
+            categories: ["Q1", "Q2"],
+            series: [{ id: "v", label: "Visits", data: [10, 20] }],
+            ...extra,
+        });
+    }
+
+    const button = (h: { getRootElement(): HTMLElement | null }): HTMLButtonElement | null =>
+        h.getRootElement()!.querySelector<HTMLButtonElement>(".chartpanel-expand");
+
+    test("a chart has an expand button by default, beside the image and not inside it", async () =>
+    {
+        const handle = await make();
+        const btn = button(handle)!;
+        const root = handle.getRootElement()!;
+
+        expect(btn.getAttribute("aria-label")).toBe("Expand the chart");
+        expect(btn.getAttribute("aria-expanded")).toBe("false");
+        expect(root.getAttribute("role")).toBe("figure");
+        const img = root.querySelector(".chartpanel-canvas-wrap")!;
+        expect(img.getAttribute("role")).toBe("img");
+        expect(img.getAttribute("aria-label")).toBe("Quarterly visits");
+        expect(img.contains(btn)).toBe(false);
+        handle.destroy();
+    });
+
+    test("a sparkline and expandable false have no button, and expand throws", async () =>
+    {
+        const spark = await make({ kind: "sparkline" });
+        const off = await make({ expandable: false });
+
+        expect(button(spark)).toBeNull();
+        expect(button(off)).toBeNull();
+        expect(() => spark.expand()).toThrow(/\[ChartPanel\] expand\(\) needs an expandable chart/);
+        expect(() => off.expand()).toThrow(/expandable: false/);
+        spark.destroy();
+        off.destroy();
+    });
+
+    test("a click expands the chart, clears the inline height and resizes it, and a second click closes it",
+        async () =>
+    {
+        const handle = await make({ height: "240px" });
+        const root = handle.getRootElement()!;
+        const btn = button(handle)!;
+        const chart = MockChart.instances[MockChart.instances.length - 1];
+        const before = chart.resizes;
+
+        btn.click();
+
+        expect(handle.isExpanded()).toBe(true);
+        expect(root.classList.contains("chartpanel--expanded")).toBe(true);
+        expect(root.style.height).toBe("");
+        expect(btn.getAttribute("aria-label")).toBe("Close the expanded chart");
+        expect(btn.getAttribute("aria-expanded")).toBe("true");
+        expect(chart.resizes).toBe(before + 1);
+
+        btn.click();
+
+        expect(handle.isExpanded()).toBe(false);
+        expect(root.classList.contains("chartpanel--expanded")).toBe(false);
+        expect(root.style.height).toBe("240px");
+        expect(btn.getAttribute("aria-label")).toBe("Expand the chart");
+        expect(chart.resizes).toBe(before + 2);
+        handle.destroy();
+    });
+
+    test("Escape closes an expanded chart, keeps focus on the button, and does not reach the page", async () =>
+    {
+        const handle = await make();
+        const btn = button(handle)!;
+        const heard: string[] = [];
+        const onKey = (e: KeyboardEvent): void => { heard.push(e.key); };
+        document.addEventListener("keydown", onKey);
+
+        handle.expand();
+        expect(document.activeElement).toBe(btn);
+        btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        document.removeEventListener("keydown", onKey);
+
+        expect(handle.isExpanded()).toBe(false);
+        expect(document.activeElement).toBe(btn);
+        expect(heard).toEqual([]);
+        handle.destroy();
+    });
+
+    test("Escape on a chart that is not expanded is left to the page", async () =>
+    {
+        const handle = await make();
+        const btn = button(handle)!;
+        const heard: string[] = [];
+        const onKey = (e: KeyboardEvent): void => { heard.push(e.key); };
+        document.addEventListener("keydown", onKey);
+
+        btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        document.removeEventListener("keydown", onKey);
+
+        expect(heard).toEqual(["Escape"]);
+        handle.destroy();
+    });
+
+    test("a keydown with no key throws nothing, and Escape still closes", async () =>
+    {
+        // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const handle = await make();
+        const btn = button(handle)!;
+        handle.expand();
+
+        btn.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        btn.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(handle.isExpanded()).toBe(false);
+        handle.destroy();
+    });
+});
