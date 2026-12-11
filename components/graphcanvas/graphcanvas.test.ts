@@ -808,3 +808,26 @@ describe("GraphCanvas group-by-namespace layout keeps namespaces apart", () =>
         gc.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the focused canvas, and + still zooms in", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const canvas = createGraphCanvas(makeOptions());
+        const root = container.querySelector<HTMLElement>(".gc-root")!;
+        root.focus();
+        const zoom = canvas.getZoomLevel();
+
+        root.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
+        expect(canvas.getZoomLevel()).toBeGreaterThan(zoom);
+        canvas.destroy();
+    });
+});

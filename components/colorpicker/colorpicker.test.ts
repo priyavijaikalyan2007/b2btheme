@@ -581,3 +581,25 @@ describe("ColorPicker drag on touch", () =>
         picker.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the hue strip, and ArrowUp still turns the hue", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = createColorPicker("test-colorpicker-container", { inline: true, value: "#336699" });
+        const strip = document.querySelector<HTMLElement>(".colorpicker-hue-strip")!;
+
+        strip.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(picker.getValue()).toBe("#336699");
+        strip.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
+        expect(picker.getValue()).not.toBe("#336699");
+        picker.destroy();
+    });
+});

@@ -1873,6 +1873,30 @@ describe("surface channels", () =>
         picker.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("cancel fires from the button and from Escape after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const order: string[] = [];
+        const picker = createExplorerPicker(defaultOpts({ onCancel: () => order.push("legacy"),
+            staticNodes: [makeAsset("a1", "Alpha")] }));
+        const payloads: unknown[] = [];
+        picker.on("cancel", (p) => { order.push("channel"); payloads.push(p); });
+
+        queryNodeRow("a1")!.click();
+        queryCancelBtn()!.click();
+        queryRoot()!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        queryRoot()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+        expect(order).toEqual(["legacy", "channel", "legacy", "channel"]);
+        expect((payloads[0] as { nodeId: string }[]).map((s) => s.nodeId)).toEqual(["a1"]);
+        picker.destroy();
+    });
+
     test("a throwing subscriber does not stop the next; unsubscribe stops delivery; unknown channels throw", () =>
     {
         const picker = createExplorerPicker(defaultOpts({ staticNodes: [makeAsset("a1", "Alpha")] }));

@@ -422,6 +422,35 @@ describe("surface contract (B6)", () =>
         grid.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("on(activate)_DblClickAndEnter_AfterOnRowActivate after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const order: string[] = [];
+        const heard: unknown[] = [];
+        const grid = createTreeGrid(makeOptions({ onRowActivate: (n) => order.push(`option:${n.id}`) }));
+        grid.on("activate", (p) =>
+        {
+            order.push(`channel:${(p as { id: string }).id}`);
+            heard.push(p);
+        });
+
+        treeCell("n1").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        treeCell("n2").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        treeCell("n2").dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        treeCell("n2").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+        expect(order).toEqual(["option:n1", "channel:n1", "option:n2", "channel:n2"]);
+        expect(heard[0]).toEqual({ id: "n1", label: "Root" });
+        expect(heard[0]).not.toHaveProperty("children");
+        expect(JSON.parse(JSON.stringify(heard[0]))).toEqual(heard[0]);
+        grid.destroy();
+    });
+
     test("on(activate)_FiresWithoutOnRowActivate", () =>
     {
         const heard = vi.fn();

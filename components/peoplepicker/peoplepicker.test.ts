@@ -329,6 +329,33 @@ describe("the list on a click, and Escape", () =>
         document.removeEventListener("keydown", outside);
         pp.destroy();
     });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Escape that closes the list stays in the picker after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const pp = new PeoplePicker({ frequentContacts: MOCK_PEOPLE });
+        pp.show("test-peoplepicker");
+        const input = queryInput()!;
+        input.focus();
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        const outside = vi.fn();
+        document.addEventListener("keydown", outside);
+
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(open()).toBe("false");
+        expect(outside).not.toHaveBeenCalled();
+
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(outside).toHaveBeenCalledTimes(1);
+
+        document.removeEventListener("keydown", outside);
+        pp.destroy();
+    });
 });
 
 // ============================================================================

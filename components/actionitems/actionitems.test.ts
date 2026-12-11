@@ -769,6 +769,34 @@ describe("ActionItems surface contract (B7)", () =>
         handle.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("ItemReorder_CtrlShiftArrow_CarriesTheNewOrder_AndNullForTopLevel after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const legacy = vi.fn();
+        const handle = createActionItems(container, {
+            items: [fullItem("i1", "One", "not-started"), fullItem("i2", "Two", "not-started")],
+            onItemReorder: legacy,
+        });
+        const seen = listen(handle, "itemReorder");
+
+        row("i1").click();
+        handle.getElement().dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        handle.getElement().dispatchEvent(new KeyboardEvent("keydown",
+            { key: "ArrowDown", ctrlKey: true, shiftKey: true, bubbles: true }));
+
+        // #260: the item goes after i2 by the order a drop computes, (2 + 3) / 2. Swapping orders gave it 2 and
+        // moved i2 to 1 without reporting i2.
+        expect(legacy).toHaveBeenCalledWith("i1", 2.5, undefined);
+        expect(seen).toEqual([{ itemId: "i1", newOrder: 2.5, newParentId: null }]);
+        expect(handle.getItems().find((i) => i.id === "i2")?.order).toBe(2);
+        handle.destroy();
+    });
+
     test("AssignmentRequest_AssigneeClick_CarriesTheCurrentAssignee", () =>
     {
         const legacy = vi.fn();

@@ -1329,3 +1329,25 @@ describe("SpineMap wheel and trackpad pinch (#181)", () =>
         expect(view().scale).toBe(1);
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the map, and minus still zooms out", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const map = createSpineMap({ container, data: buildMinimalData() });
+        const root = map.getElement();
+        const zoom = map.getZoom();
+
+        root.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "-", bubbles: true }));
+        expect(map.getZoom()).toBeLessThan(zoom);
+        map.destroy();
+    });
+});

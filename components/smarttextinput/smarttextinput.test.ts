@@ -790,3 +790,31 @@ describe("attach refuses a second element", () =>
         vi.useRealTimers();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing in the input, and ArrowDown still moves through the suggestions", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const navigated: string[] = [];
+        const engine = createSmartTextInput({ onNavigate: (d) => { navigated.push(d); } });
+        engine.register(buildMinimalTrigger("@", "mention"));
+        const el = document.createElement("input");
+        container.appendChild(el);
+        engine.attach(el);
+        el.value = "@";
+        el.selectionStart = 1;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+
+        el.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(navigated).toEqual(["down"]);
+        engine.destroy();
+    });
+});

@@ -403,6 +403,25 @@ describe("StackLayout collapse and expand", () =>
         layout.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("HeaderEnterKey_TogglesCollapse after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const layout = createStackLayout(makeOptions());
+        const header = container.querySelector(
+            "[data-panel-id='props'] .stacklayout-header"
+        ) as HTMLElement;
+        header.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        header.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        const panel = container.querySelector("[data-panel-id='props']");
+        expect(panel?.classList.contains("stacklayout-panel-collapsed")).toBe(true);
+        layout.destroy();
+    });
+
     test("HeaderSpaceKey_TogglesCollapse", () =>
     {
         const layout = createStackLayout(makeOptions());

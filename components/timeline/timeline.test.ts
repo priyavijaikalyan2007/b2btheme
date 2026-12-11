@@ -679,3 +679,27 @@ describe("items without a known group, once groups exist (#71)", () =>
         tl.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the timeline, and minus still zooms out", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const tl = createTimeline(makeOptions());
+        const root = container.querySelector<HTMLElement>(".timeline")!;
+        const before = tl.getViewport();
+
+        root.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "-", bubbles: true }));
+        const after = tl.getViewport();
+        const span = (v: { start: Date; end: Date }): number => v.end.getTime() - v.start.getTime();
+        expect(span(after)).toBeGreaterThan(span(before));
+        tl.destroy();
+    });
+});

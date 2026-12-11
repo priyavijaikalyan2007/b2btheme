@@ -363,6 +363,32 @@ describe("keyboard navigation", () =>
         picker.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Enter_OnItem_SelectsValue after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onChange = vi.fn();
+        const picker = createOrientationPicker(
+            defaultOptions({ onChange })
+        );
+        picker.show();
+
+        const items = document.body.querySelectorAll(".orientationpicker-item");
+        const landscapeItem = items[1] as HTMLElement;
+        const event = new KeyboardEvent("keydown", {
+            key: "Enter", bubbles: true,
+        });
+        landscapeItem.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        landscapeItem.dispatchEvent(event);
+
+        expect(onChange).toHaveBeenCalledWith("landscape");
+        picker.destroy();
+    });
+
     test("Space_OnItem_SelectsValue", () =>
     {
         const onChange = vi.fn();

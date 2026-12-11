@@ -429,6 +429,27 @@ describe("the grid is reachable by keyboard", () =>
             .toHaveLength(1);
         matrix.destroy();
     });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("arrowing right moves the zero with the focus after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const matrix = createPermissionMatrix(makeOptions(), "test-permmatrix");
+        const first = cells()[0];
+
+        first.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        first.dispatchEvent(new KeyboardEvent("keydown",
+            { key: "ArrowRight", bubbles: true }));
+
+        expect(first.getAttribute("tabindex")).toBe("-1");
+        expect(cells().filter((c) => c.getAttribute("tabindex") === "0"))
+            .toHaveLength(1);
+        matrix.destroy();
+    });
 });
 
 describe("the roving entry point survives a re-render", () =>

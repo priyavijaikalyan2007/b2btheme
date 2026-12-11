@@ -461,6 +461,22 @@ describe("dismissal triggers", () =>
         hc.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Escape key hides the card immediately after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const hc = openCard();
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        vi.advanceTimersByTime(5);
+        expect(hc.isOpen()).toBe(false);
+        hc.destroy();
+    });
+
     test("native contextmenu event hides the card", () =>
     {
         const hc = openCard();

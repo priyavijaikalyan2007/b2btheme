@@ -450,6 +450,27 @@ describe("Escape inside an open calendar stays in the picker (#286)", () =>
         expect(heard).toHaveBeenCalledOnce();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("escape_InTheInput_ClosesTheCalendar after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = new DatePicker("test-date-container", defaultOpts());
+        picker.open();
+
+        getInput()!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        fireKeydown(getInput()!, "Escape");
+        expect(isCalendarVisible()).toBe(false);
+        expect(heard).not.toHaveBeenCalled();
+
+        // With the calendar closed, Escape is the page's, so a dialog around the picker can close.
+        fireKeydown(getInput()!, "Escape");
+        expect(heard).toHaveBeenCalledOnce();
+    });
+
     test("escape_OnADay_ClosesTheCalendar_AndTheDocumentHearsNothing", () =>
     {
         const picker = new DatePicker("test-date-container", defaultOpts());

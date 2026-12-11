@@ -599,6 +599,24 @@ describe("createConfirmDialog, contained (ADR-246)", () =>
         expect(host.children.length).toBe(0);
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key inside the dialog throws nothing, and Escape inside still cancels", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onCancel = vi.fn();
+        const dialog = createConfirmDialog({ message: "Publish?", contained: true, container: host, onCancel });
+
+        dialog.getElement()!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(onCancel).not.toHaveBeenCalled();
+        dialog.getElement()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
     test("clicking the contained root does not cancel, whatever closeOnBackdrop says", () =>
     {
         const onCancel = vi.fn();

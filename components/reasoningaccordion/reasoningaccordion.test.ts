@@ -363,3 +363,26 @@ describe("edge cases", () =>
         acc.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on a step header, and Enter still toggles the step", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onStepClick = vi.fn();
+        const acc = createReasoningAccordion("test-reasoning", makeOptions({ onStepClick }));
+        const header = container.querySelector<HTMLElement>(".reasoning-step-header")!;
+
+        header.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(onStepClick).not.toHaveBeenCalled();
+        header.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        expect(onStepClick).toHaveBeenCalledTimes(1);
+        acc.destroy();
+    });
+});

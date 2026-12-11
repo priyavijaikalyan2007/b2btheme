@@ -474,6 +474,32 @@ describe("dropdown mode", () =>
         picker.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("DropdownMode_EscapeKey_ClosesPopup after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = new CronPicker("test-cronpicker-container", {
+            mode: "dropdown",
+        });
+        const trigger = container.querySelector(
+            ".cronpicker-trigger"
+        ) as HTMLButtonElement;
+        trigger?.click();
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Escape" })
+        );
+        const popup = document.querySelector(
+            ".cronpicker-popup--open"
+        );
+        expect(popup).toBeNull();
+        picker.destroy();
+    });
+
     test("DropdownMode_OutsideClick_ClosesPopup", () =>
     {
         const picker = new CronPicker("test-cronpicker-container", {

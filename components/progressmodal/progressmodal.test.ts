@@ -585,6 +585,25 @@ describe("ProgressModal contained, and createProgressModal (ADR-246)", () =>
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key inside a finished modal throws nothing, and Escape inside still closes it", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onClose = vi.fn();
+        const modal = showProgressModal(makeOptions({ contained: true, container: host, onClose }));
+        modal.complete();
+
+        getModal()!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(onClose).not.toHaveBeenCalled();
+        getModal()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
     test("the progress slot sets the status, bar and step while running", () =>
     {
         const surface = createProgressModal(makeOptions({ contained: true, container: host, totalSteps: 4 }));

@@ -608,3 +608,30 @@ describe("MultiselectCombo chevron", () =>
         combo.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the input area, and ArrowDown still opens the list", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        // jsdom has no scrollIntoView, and the list scrolls its highlighted item into view.
+        const realScroll = HTMLElement.prototype.scrollIntoView;
+        HTMLElement.prototype.scrollIntoView = vi.fn();
+        const combo = createMultiselectCombo({ items: MOCK_ITEMS }, "test-multiselect");
+        const area = container.querySelector<HTMLElement>(".multiselectcombo-input-area")!;
+        const root = queryRoot()!;
+
+        area.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(root.getAttribute("aria-expanded")).toBe("false");
+        area.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(root.getAttribute("aria-expanded")).toBe("true");
+        combo.destroy();
+        HTMLElement.prototype.scrollIntoView = realScroll;
+    });
+});

@@ -316,6 +316,23 @@ describe("keyboard navigation", () =>
         slider.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("arrowRight_IncreasesValueByStep after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const slider = createDefaultSlider({ value: 50, step: 1 });
+        const root = slider.getElement();
+        const thumb = getThumb(root)!;
+        thumb.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        pressKey(thumb, "ArrowRight");
+        expect(slider.getValue()).toBe(51);
+        slider.destroy();
+    });
+
     test("arrowLeft_DecreasesValueByStep", () =>
     {
         const slider = createDefaultSlider({ value: 50, step: 1 });

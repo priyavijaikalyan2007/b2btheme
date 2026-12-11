@@ -140,3 +140,27 @@ describe("LayoutPicker press outside", () =>
         host.remove();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the trigger, and Enter still opens the panel", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const container = document.createElement("div");
+        document.body.appendChild(container);
+        const picker = createLayoutPicker({ container });
+        const trigger = container.querySelector<HTMLElement>(".layoutpicker-trigger")!;
+
+        trigger.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        expect(trigger.getAttribute("aria-expanded")).toBe("true");
+        picker.destroy();
+        container.remove();
+    });
+});

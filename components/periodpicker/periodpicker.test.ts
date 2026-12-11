@@ -360,3 +360,25 @@ describe("PeriodPicker press outside", () =>
         pp.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing in the input, and ArrowDown still opens the popup", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const pp = new PeriodPicker("test-periodpicker");
+        const input = queryInput()!;
+
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(document.querySelector("[aria-expanded=\"true\"]")).toBeNull();
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(document.querySelector("[aria-expanded=\"true\"]")).not.toBeNull();
+        pp.destroy();
+    });
+});

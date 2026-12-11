@@ -1340,6 +1340,26 @@ describe("SymbolPicker grid under a coarse pointer", () =>
         picker.destroy();
     }));
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key in the grid throws nothing, and ArrowRight still moves the highlight", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = new SymbolPicker({ inline: true, mode: "unicode" });
+        picker.show("test-symbolpicker-container");
+        const el = grid(picker);
+
+        el.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(el.querySelector(".symbolpicker-cell-highlighted")).toBeNull();
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        expect(el.querySelector(".symbolpicker-cell-highlighted")).not.toBeNull();
+        picker.destroy();
+    });
+
     test("a coarse pointer draws eight 44 px columns, and ArrowDown moves by eight", () => withPointer(true, () =>
     {
         const picker = new SymbolPicker({ inline: true, mode: "unicode" });

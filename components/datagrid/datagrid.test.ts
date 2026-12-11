@@ -980,6 +980,31 @@ describe("DataGrid column moves from the keyboard", () =>
         grid.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Ctrl+Shift+Right and Left still move the focused column after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onColumnReorder = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onColumnReorder }), "test-grid");
+        expect(headerIds()).toEqual(["name", "status", "amount"]);
+
+        container.querySelector(".datagrid-scroll-container")!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        press("ArrowRight");
+        expect(headerIds()).toEqual(["status", "name", "amount"]);
+        expect(onColumnReorder).toHaveBeenLastCalledWith("name", 1);
+        expect(container.querySelector(".datagrid-cell-focused")?.getAttribute("data-col-id")).toBe("name");
+
+        press("ArrowLeft");
+        expect(headerIds()).toEqual(["name", "status", "amount"]);
+        press("ArrowLeft");
+        expect(onColumnReorder).toHaveBeenCalledTimes(2);
+        grid.destroy();
+    });
+
     test("with enableColumnReorder: false, the keys move nothing", () =>
     {
         const onColumnReorder = vi.fn();

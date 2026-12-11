@@ -490,6 +490,24 @@ describe("compact", () =>
         picker.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key on the compact button throws nothing, and Enter still opens the dropdown", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = new TimezonePicker("test-timezonepicker-container", { compact: true });
+
+        button().dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(open()).toBe(false);
+        button().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        expect(open()).toBe(true);
+        picker.destroy();
+    });
+
     test("a choice rewrites the button and fires onChange", () =>
     {
         const onChange = vi.fn();

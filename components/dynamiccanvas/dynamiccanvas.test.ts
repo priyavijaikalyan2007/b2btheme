@@ -209,6 +209,29 @@ describe("DynamicCanvas — click-to-place", () =>
         canvas.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Escape disarms without placing anything after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const canvas = createDynamicCanvas("canvas-host", {});
+        canvas.apply(seed());
+
+        canvas.startPlacement({});
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+
+        expect(canvas.isPlacing()).toBe(false);
+
+        clickAt(host.querySelector(".dyncanvas-body")!, 40, 40);
+        expect(Object.keys(canvas.getDocument().nodes)).toEqual(["n1"]);
+
+        canvas.destroy();
+    });
+
     test("cancelPlacement disarms", () =>
     {
         const canvas = createDynamicCanvas("canvas-host", {});
