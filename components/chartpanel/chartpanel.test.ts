@@ -773,6 +773,46 @@ describe("ChartPanel expand", () =>
         handle.destroy();
     });
 
+    test("Escape closes an expanded chart when the focus has left the button, and only while expanded",
+        async () =>
+    {
+        // A click on the canvas sends the focus to the body.
+        const handle = await make();
+        const heard: string[] = [];
+        const onKey = (e: KeyboardEvent): void => { heard.push(e.key); };
+        document.addEventListener("keydown", onKey);
+        const escape = (): void =>
+        {
+            document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        };
+
+        handle.expand();
+        button(handle)!.blur();
+        escape();
+        expect(handle.isExpanded()).toBe(false);
+        expect(heard).toEqual([]);
+        escape();
+        document.removeEventListener("keydown", onKey);
+
+        expect(heard).toEqual(["Escape"]);
+        handle.destroy();
+    });
+
+    test("destroy while expanded stops listening for Escape", async () =>
+    {
+        const handle = await make();
+        const heard: string[] = [];
+        const onKey = (e: KeyboardEvent): void => { heard.push(e.key); };
+        document.addEventListener("keydown", onKey);
+
+        handle.expand();
+        handle.destroy();
+        document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        document.removeEventListener("keydown", onKey);
+
+        expect(heard).toEqual(["Escape"]);
+    });
+
     test("Escape on a chart that is not expanded is left to the page", async () =>
     {
         const handle = await make();

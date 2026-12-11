@@ -11,6 +11,8 @@ Theme-aware Chart.js wrapper for bar, line, area, and sparkline charts. Reads `w
 | CSS | `components/chartpanel/chartpanel.css` |
 | JS  | `components/chartpanel/chartpanel.js`  |
 
+**Requires:** Bootstrap Icons CSS, for the expand button's glyph. Without it the button is an empty square. A chart made with `expandable: false`, and a sparkline, need no icons.
+
 ## External dependency
 
 Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy under `dist/vendor/chart.js/` (via `npm run copy:js`), so the demos and apps that ship from this CDN can load it locally:
@@ -142,7 +144,7 @@ There is no `disabled` or read-only state. A chart takes no input that changes d
 - **Embedded.** A vertical drag scrolls the page, and a pinch zooms the page (`touch-action: pan-y pinch-zoom`). A horizontal drag moves Chart.js's tooltip. An embedded chart never stops the page scroll.
 - **Tooltip.** A tap on a bar or a point pins Chart.js's tooltip, and a tap on the plot's background removes it. A tap outside the plot, on an axis or the padding, leaves it. With a mouse, the tooltip follows the pointer.
 - **Legend.** A tap or a click on a legend item shows or hides its series.
-- **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`. Focus stays on the button. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
+- **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`, wherever the focus is. `Escape` then goes no further, so a dialog around the chart stays open. Focus moves to the button. The page behind the chart is not locked, and a chart inside an element with a `transform` fills that element, not the window, as MarkdownEditor's full screen does. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
 - **Not provided.** The chart has no zoom of its own, so it has no zoom buttons. It has no drag, so it needs no non-drag alternative.
 
 ## Performance

@@ -455,6 +455,7 @@ export class ChartPanel implements ChartPanelHandle
     private tableEl: HTMLTableElement | null = null;
     private expandBtn: HTMLButtonElement | null = null;
     private expanded = false;
+    private readonly boundKeydown = (e: KeyboardEvent): void => this.handleKeydown(e);
 
     private chart: ChartLike | null = null;
     private themeObserver: MutationObserver | null = null;
@@ -587,6 +588,7 @@ export class ChartPanel implements ChartPanelHandle
             return;
         }
         this.destroyed = true;
+        document.removeEventListener("keydown", this.boundKeydown, true);
         this.tearDownObservers();
         this.destroyChartOnly();
         if (this.rootEl && this.rootEl.parentNode)
@@ -699,13 +701,15 @@ export class ChartPanel implements ChartPanelHandle
         setAttr(btn, "title", EXPAND_LABEL);
         setAttr(btn, "aria-expanded", "false");
         btn.addEventListener("click", () => this.setExpanded(!this.expanded));
-        const root = this.rootEl as HTMLElement;
-        root.addEventListener("keydown", (e) => this.handleKeydown(e));
-        root.appendChild(btn);
+        (this.rootEl as HTMLElement).appendChild(btn);
         this.expandBtn = btn;
     }
 
-    /** Escape closes an expanded chart, and nothing outside hears it. */
+    /**
+     * Escape closes an expanded chart, and nothing outside hears it. The listener is on the document, in the capture
+     * phase, while the chart is expanded: a click on the canvas sends the focus to the body, and a FormDialog around
+     * the chart listens for Escape too.
+     */
     private handleKeydown(e: KeyboardEvent): void
     {
         // Chrome autofill sends a keydown with no key (#283).
@@ -729,6 +733,14 @@ export class ChartPanel implements ChartPanelHandle
         }
         this.expanded = expanded;
         this.rootEl.classList.toggle("chartpanel--expanded", expanded);
+        if (expanded)
+        {
+            document.addEventListener("keydown", this.boundKeydown, true);
+        }
+        else
+        {
+            document.removeEventListener("keydown", this.boundKeydown, true);
+        }
         this.rootEl.style.height = expanded ? "" : (this.opts.height ?? "");
         const label = expanded ? COLLAPSE_LABEL : EXPAND_LABEL;
         setAttr(this.expandBtn, "aria-label", label);

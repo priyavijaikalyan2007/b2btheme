@@ -10,7 +10,8 @@
  *   - a vertical swipe on a gauge scrolls the page (#300);
  *   - with a touch screen, ChartPanel's expand button shows and is 44px, a tap fills the window with the chart and
  *     a second tap puts it back, and an embedded chart leaves a vertical swipe to the page;
- *   - with a mouse, the expand button shows on the chart's hover, so a desktop chart keeps its look;
+ *   - with a mouse, the expand button shows on the chart's hover, so a desktop chart keeps its look, and Escape
+ *     closes an expanded chart after a click on the chart;
  *   - after a failed load, ActivityFeed shows Retry (#302), 44px with a touch screen, and a tap on it loads again.
  */
 
@@ -129,5 +130,20 @@ test.describe("with a mouse", () =>
         await panel.hover();
 
         await expect(btn).toHaveCSS("opacity", "1");
+    });
+
+    test("chartpanel: Escape closes an expanded chart after a click on the chart", async ({ page }) =>
+    {
+        // A click on the canvas sends the focus to the body, out of the chart.
+        await page.goto("/demo/components/chartpanel.html");
+        const panel = page.locator("#cp-demo-bar .chartpanel");
+        await panel.hover();
+        await panel.locator(".chartpanel-expand").click();
+        await expect(panel).toHaveClass(/chartpanel--expanded/);
+        await panel.locator("canvas").click({ position: { x: 200, y: 150 } });
+
+        await page.keyboard.press("Escape");
+
+        await expect(panel).not.toHaveClass(/chartpanel--expanded/);
     });
 });
