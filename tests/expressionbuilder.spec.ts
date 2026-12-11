@@ -10,6 +10,7 @@
  *   - a group cannot be dropped inside itself;
  *   - a row dropped on a condition's bottom half goes into its search inside, and none goes into a link's grid;
  *   - the same query back from the bar keeps the focus and the half-typed value;
+ *   - a draft in a group says what it needs under its value, and the group's bracket runs past the note;
  *   - under a coarse pointer each target is 44px, the nested grids' too, and the handle takes the touch
  *     (touch-action: none).
  * The page is the test's own, so each test controls the tree it drags.
@@ -160,6 +161,32 @@ test("the same query back from the bar keeps the focus and what the person is ty
     await expect(input).toHaveValue("budget 2026");
     await page.keyboard.type("!");
     await expect(input).toHaveValue("budget 2026!");
+});
+
+test("a draft in a group says what it needs under its value, and the bracket runs past the note", async ({ page }) =>
+{
+    await open(page, { kind: "and", children: [text("a"), { kind: "or", children: [text("b"), text("c")] }] });
+    const phrase = page.locator('[data-item="1.0"] [data-role=phrase]');
+
+    await phrase.fill("");
+    await phrase.press("Tab");
+
+    const line = page.locator('[data-item="1.0"]');
+    const note = line.locator(".expressionbuilder-draft");
+    await expect(note).toHaveText("Needs words");
+    const box = (await line.boundingBox())!;
+    const input = (await phrase.boundingBox())!;
+    const under = (await note.boundingBox())!;
+    expect(under.y).toBeGreaterThanOrEqual(input.y + input.height - 1);
+    // Each bracket cell of the row runs its full height, note and all, so the group's line has no gap.
+    const brackets = await line.locator(".expressionbuilder-bracket").evaluateAll((els) =>
+        els.map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }));
+    expect(brackets.length).toBeGreaterThan(0);
+    for (const [top, bottom] of brackets)
+    {
+        expect(Math.abs(top - box.y)).toBeLessThan(1);
+        expect(Math.abs(bottom - (box.y + box.height))).toBeLessThan(1);
+    }
 });
 
 test.describe("on a touch screen", () =>

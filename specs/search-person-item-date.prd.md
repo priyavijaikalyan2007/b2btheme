@@ -234,7 +234,7 @@ builder does not edit is kept.
 ## 7. Not in this design
 
 - **A component in the bar.** The bar stays text (section 3).
-- **The row fitting every width** (request 5), unless the apps team reports it after using `size: "wide"`.
+- **The row fitting every width** (request 5), unless the apps team reports it after using `size: "wide"`. They reported it on 10 December 2026 (`2026-12-10-builder-person-cell-clipped-and-closed-on-click.md`): a person draft row ran past a 960 px dialog. #295 put a draft's note on a line under the value, so the row fits there. A row wider than its dialog still scrolls sideways in the grid.
 
 ## 8. The owner's decisions, 9 December 2026
 
