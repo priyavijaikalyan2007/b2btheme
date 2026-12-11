@@ -2266,9 +2266,18 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         const draft = this.draftReason(row, facet);
         if (draft)
         {
-            line.classList.add(`${CLS}-row-draft`);
-            valueCell.appendChild(createElement("span", [`${CLS}-draft`], draft));
+            this.markDraft(line, draft);
         }
+    }
+
+    /**
+     * Marks a row a draft, and says what it still needs on a line of its own under the value. Beside the value,
+     * the note made the row too wide for a dialog of 960 px.
+     */
+    private markDraft(line: HTMLElement, needs: string): void
+    {
+        line.classList.add(`${CLS}-row-draft`);
+        line.appendChild(createElement("span", [`${CLS}-draft`], needs));
     }
 
     /** What a condition still needs, or null when it is complete. */
@@ -2373,8 +2382,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
 
         if (!row.left || !row.right || row.left === row.right)
         {
-            line.classList.add(`${CLS}-row-draft`);
-            valueCell.appendChild(createElement("span", [`${CLS}-draft`], "Needs two different items"));
+            this.markDraft(line, "Needs two different items");
         }
     }
 
@@ -2881,8 +2889,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         valueCell.appendChild(input);
         if (!row.phrase.trim())
         {
-            line.classList.add(`${CLS}-row-draft`);
-            valueCell.appendChild(createElement("span", [`${CLS}-draft`], "Needs words"));
+            this.markDraft(line, "Needs words");
         }
     }
 

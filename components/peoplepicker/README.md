@@ -63,7 +63,7 @@ var urlPicker = createPeoplePicker("url-picker", {
 | `multiple` | `boolean` | `true` | Multi-select or single-select mode |
 | `maxSelections` | `number` | `0` | Max selections (0 = unlimited) |
 | `selected` | `PersonData[]` | `[]` | Pre-selected people |
-| `frequentContacts` | `PersonData[]` | `[]` | Shown on focus before typing |
+| `frequentContacts` | `PersonData[]` | `[]` | Shown on focus or a click, before typing |
 | `onSearch` | `(q) => Promise<PersonData[]>` | — | Async search callback |
 | `searchUrl` | `string` | — | URL-based search (appends `?q=`) |
 | `debounceMs` | `number` | `300` | Search debounce delay |
@@ -129,11 +129,13 @@ interface PersonData {
 | ArrowDown | Open + highlight first | Move down |
 | ArrowUp | — | Move up |
 | Enter | — | Select highlighted |
-| Escape | Clear input | Close dropdown |
+| Escape | Clear input | Close dropdown. The key stops here, so a dialog around the picker stays open |
 | Backspace | Remove last chip | Remove last chip |
 | Tab | Normal focus | Close + tab |
 | Home | — | Jump to first |
 | End | — | Jump to last |
+
+A click in the picker opens the dropdown when it has people to show, even when the picker already has the focus with the dropdown closed, after Escape or a click outside.
 
 ## Dropdown Positioning
 

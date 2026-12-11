@@ -379,7 +379,10 @@ $eb-bracket-coarse: 44px;
     outline: $border-width dashed var(--theme-input-border);
 }
 
+// What a draft row needs sits on a second line, under the value column, so it adds no width to the row.
 .expressionbuilder-draft {
+    grid-row: 2;
+    grid-column: -3 / -2;
     color: var(--theme-text-secondary);
     font-size: $font-size-xs;
 }

@@ -2423,6 +2423,9 @@ describe("ExpressionBuilder, date cells with DatePicker and the term box", () =>
         expect(line(0).classList.contains("expressionbuilder-row-draft")).toBe(true);
         expect(line(0).querySelector(".expressionbuilder-draft")!.textContent)
             .toBe("Needs a day or a term, such as -7d");
+        // The note is the row's own, on a line under the value, not in the value cell (#295).
+        expect(line(0).querySelector(":scope > .expressionbuilder-draft")).not.toBeNull();
+        expect(line(0).querySelector(".expressionbuilder-cell-value .expressionbuilder-draft")).toBeNull();
         expect(eb.getTree().root).toBeUndefined();
     });
 
