@@ -193,6 +193,13 @@ export interface TimelineOptions
     /** Enable horizontal drag-to-pan on body and axis. Default false. */
     pannable?: boolean;
 
+    /**
+     * Shows Today, zoom out, zoom in and default zoom buttons at the right end
+     * of the time axis header (TOUCH_EXPERIENCE.md section 8). They need the
+     * header. Default true.
+     */
+    showViewControls?: boolean;
+
     /** Fires when an item is clicked. */
     onItemClick?: (item: TimelineItem) => void;
 
@@ -399,6 +406,28 @@ const DEFAULT_KEY_BINDINGS: Record<string, string> = {
 /** Zoom factor for keyboard zoom in/out. */
 const KEYBOARD_ZOOM_FACTOR = 0.25;
 
+type ViewAction = "scrollToToday" | "zoomOut" | "zoomIn" | "resetZoom";
+
+/** The view buttons, in order. Each action is a key binding's name, so its title can name the key. */
+const VIEW_CONTROLS: ReadonlyArray<{ action: ViewAction; label: string; icon?: string; text?: string }> = [
+    { action: "scrollToToday", label: "Go to today", text: "Today" },
+    { action: "zoomOut", label: "Zoom out", icon: "bi-zoom-out" },
+    { action: "zoomIn", label: "Zoom in", icon: "bi-zoom-in" },
+    { action: "resetZoom", label: "Default zoom", icon: "bi-arrow-counterclockwise" },
+];
+
+/** `Ctrl` + wheel: the duration grows by e to this power for each pixel of wheel, so 100 px is about 22%. */
+const WHEEL_ZOOM_RATE = 0.002;
+
+// GestureRecognizer is its own component (#182), so its types come from the
+// window global rather than an import, which the build would strip. The same
+// as DiagramEngine.
+type GestureFactory = NonNullable<Window["createGestureRecognizer"]>;
+type GestureRecognizerHandle = ReturnType<GestureFactory>;
+type GestureOptions = Parameters<GestureFactory>[1];
+type DragGesture = Parameters<NonNullable<GestureOptions["onDragStart"]>>[0];
+type TwoFingerGesture = Parameters<NonNullable<GestureOptions["onTwoFingerStart"]>>[0];
+
 /** Minimum pixel spacing between tick marks. */
 const MIN_TICK_SPACING = 60;
 
@@ -440,9 +469,6 @@ const TICK_PRESET_MAP: Record<TickIntervalPreset, number> =
     "12h":   12 * MS_HOUR,
     "1d":    MS_DAY,
 };
-
-/** Minimum pixel movement to distinguish drag from click. */
-const DRAG_THRESHOLD_PX = 5;
 
 /** Minimum width in percent for overlap detection of point events. */
 const POINT_MIN_WIDTH_PERCENT = 0.5;
@@ -924,14 +950,18 @@ export class Timeline implements TimelineHandle
 
     // -- Drag/pan state --
     private pannable: boolean;
+    private showViewControls: boolean;
     private isPanning: boolean = false;
     private panMoved: boolean = false;
-    private panStartX: number = 0;
-    private panStartVpStart: number = 0;
-    private panStartVpEnd: number = 0;
+    private pinching: boolean = false;
+    private pinchAnchorMs: number = 0;
+    private gestureVpStart: number = 0;
+    private gestureVpEnd: number = 0;
+    private safariScale: number = 1;
     private panRafId: number = 0;
-    private boundPanStart: ((e: PointerEvent) => void) | null = null;
-    private boundWheelPan: ((e: WheelEvent) => void) | null = null;
+    private gestures: GestureRecognizerHandle | null = null;
+    private readonly boundWheel = (e: WheelEvent): void => this.handleWheel(e);
+    private readonly boundSafariGesture = (e: Event): void => this.handleSafariGesture(e);
 
     // -- Callbacks --
     private onItemClick?: (item: TimelineItem) => void;
@@ -973,6 +1003,7 @@ export class Timeline implements TimelineHandle
      */
     constructor(options: TimelineOptions)
     {
+        requireGestureRecognizer();
         this.instanceId = ++instanceCounter;
 
         logInfo(`Creating instance #${this.instanceId}`);
@@ -1006,6 +1037,7 @@ export class Timeline implements TimelineHandle
         this.showTimezoneSelector = options.showTimezoneSelector ?? false;
         this.tickIntervalOption = options.tickInterval ?? "auto";
         this.pannable = options.pannable ?? false;
+        this.showViewControls = options.showViewControls ?? true;
 
         this.rebuildFormatters();
 
@@ -1105,7 +1137,7 @@ export class Timeline implements TimelineHandle
         this.stopNowMarkerTimer();
         this.destroyIntersectionObserver();
         this.destroyResizeObserver();
-        this.detachPanHandlers();
+        this.detachGestures();
         this.closeTimezoneDropdown();
         // ADR-128
         this.teardownInlineToolbar();
@@ -1614,6 +1646,11 @@ export class Timeline implements TimelineHandle
             this.rootEl.classList.toggle("timeline--disabled", disabled);
             if (disabled) { this.rootEl.setAttribute("aria-disabled", "true"); }
             else { this.rootEl.removeAttribute("aria-disabled"); }
+
+            for (const btn of this.rootEl.querySelectorAll<HTMLButtonElement>(".timeline-view-btn"))
+            {
+                btn.disabled = disabled;
+            }
         }
 
         logInfo(disabled ? "Disabled" : "Enabled");
@@ -1706,6 +1743,11 @@ export class Timeline implements TimelineHandle
             root.classList.add("timeline--pannable");
         }
 
+        if (this.showViewControls && this.opts.showHeader)
+        {
+            root.classList.add("timeline--view-controls");
+        }
+
         if (this.cssClass)
         {
             root.classList.add(...this.cssClass.split(" ").filter(Boolean));
@@ -1721,6 +1763,7 @@ export class Timeline implements TimelineHandle
         });
 
         this.rootEl = root;
+        this.attachGestures(root);
     }
 
     /**
@@ -1774,11 +1817,6 @@ export class Timeline implements TimelineHandle
             this.renderNowMarker();
         }
 
-        if (this.pannable)
-        {
-            this.attachPanHandlers();
-        }
-
         this.setupIntersectionObserver();
     }
 
@@ -1808,7 +1846,74 @@ export class Timeline implements TimelineHandle
         this.renderTicks(axis);
 
         header.appendChild(axis);
+
+        if (this.showViewControls)
+        {
+            header.appendChild(this.buildViewControls());
+        }
+
         this.rootEl!.appendChild(header);
+    }
+
+    /**
+     * The buttons for the keys `t`, `-`, `+` and `0`, which a phone has no way
+     * to press. Each title names the key it stands for, as rebound.
+     */
+    private buildViewControls(): HTMLElement
+    {
+        const group = createElement("div", ["timeline-view-controls"]);
+        setAttr(group, "role", "group");
+        setAttr(group, "aria-label", "Timeline view");
+
+        for (const control of VIEW_CONTROLS)
+        {
+            const btn = createElement("button", ["timeline-view-btn"]) as HTMLButtonElement;
+            btn.type = "button";
+            btn.disabled = this.opts.disabled;
+            btn.dataset.viewAction = control.action;
+            setAttr(btn, "aria-label", control.label);
+            const key = this.resolveKeyCombo(control.action);
+            setAttr(btn, "title", key ? `${control.label} (${key.toUpperCase()})` : control.label);
+
+            if (control.icon)
+            {
+                const icon = createElement("i", ["bi", control.icon]);
+                setAttr(icon, "aria-hidden", "true");
+                btn.appendChild(icon);
+            }
+            else
+            {
+                btn.textContent = control.text ?? control.label;
+            }
+
+            btn.addEventListener("click", () => this.runViewAction(control.action, btn));
+            group.appendChild(btn);
+        }
+
+        return group;
+    }
+
+    /**
+     * Runs a view button's action. The action renders, which replaces the
+     * header, so a button that had the focus gives it to its new copy.
+     */
+    private runViewAction(action: ViewAction, btn: HTMLButtonElement): void
+    {
+        if (this.opts.disabled) { return; }
+
+        const hadFocus = document.activeElement === btn;
+
+        logDebug("View button:", action);
+
+        if (action === "scrollToToday") { this.scrollToDate(new Date()); }
+        else if (action === "zoomIn") { this.zoomViewport(-KEYBOARD_ZOOM_FACTOR); }
+        else if (action === "zoomOut") { this.zoomViewport(KEYBOARD_ZOOM_FACTOR); }
+        else { this.resetViewportZoom(); }
+
+        if (hadFocus)
+        {
+            this.rootEl?.querySelector<HTMLElement>(`[data-view-action="${action}"]`)?.focus();
+        }
     }
 
     /**
@@ -2711,115 +2816,226 @@ export class Timeline implements TimelineHandle
         }
     }
 
-    // -- Drag-to-Pan --
+    // -- Pan and zoom by pointer (TOUCH_EXPERIENCE.md sections 6.5 and 9) --
 
     /**
-     * Attaches pointer event handlers for drag-to-pan.
+     * Reads the pointer through GestureRecognizer, once, on the root. The root
+     * outlives each render, which replaces the body and the axis, so a drag
+     * keeps its pointer across a render. Only a press on the body or the axis
+     * counts, so the view buttons, the toolbar and the timezone badge keep
+     * their own clicks. A mouse press on an item selects it and does not pan,
+     * as before. A finger on an item pans, because items fill the view.
      */
-    private attachPanHandlers(): void
+    private attachGestures(root: HTMLElement): void
     {
-        this.boundPanStart = (e: PointerEvent) =>
-        {
-            this.handlePanStart(e);
-        };
+        this.gestures = window.createGestureRecognizer!(root, {
+            accept: (e) => this.acceptsPointer(e),
+            onDragStart: (g) => this.handlePanStart(g),
+            onDragMove: (g) => this.handlePanMove(g),
+            onDragEnd: () => this.handlePanEnd(),
+            onDragCancel: () => this.restoreGestureViewport(),
+            onTwoFingerStart: (g) => this.handlePinchStart(g),
+            onTwoFingerMove: (g) => this.handlePinchMove(g),
+            onTwoFingerEnd: () => { this.pinching = false; },
+            onTwoFingerCancel: () => this.restoreGestureViewport(),
+        });
 
-        this.boundWheelPan = (e: WheelEvent) =>
-        {
-            this.handleWheelPan(e);
-        };
-
-        if (this.bodyEl)
-        {
-            this.bodyEl.addEventListener(
-                "pointerdown", this.boundPanStart
-            );
-            this.bodyEl.addEventListener(
-                "wheel", this.boundWheelPan, { passive: false }
-            );
-        }
-
-        if (this.axisEl)
-        {
-            this.axisEl.addEventListener(
-                "pointerdown", this.boundPanStart
-            );
-            this.axisEl.addEventListener(
-                "wheel", this.boundWheelPan, { passive: false }
-            );
-        }
+        root.addEventListener("wheel", this.boundWheel, { passive: false });
+        root.addEventListener("gesturestart", this.boundSafariGesture);
+        root.addEventListener("gesturechange", this.boundSafariGesture);
     }
 
-    /**
-     * Begins a pan operation on pointer down.
-     */
-    private handlePanStart(e: PointerEvent): void
+    /** True for a press the recognizer should follow. */
+    private acceptsPointer(e: PointerEvent): boolean
     {
-        if (e.button !== 0 || this.opts.disabled)
-        {
-            return;
-        }
+        if (this.opts.disabled) { return false; }
 
-        // Do not pan when clicking directly on an item
         const target = e.target as HTMLElement;
 
-        if (target.closest("[data-item-id]"))
-        {
-            return;
-        }
+        if (!target.closest(".timeline-body, .timeline-axis")) { return false; }
+
+        if (e.pointerType === "touch") { return true; }
+
+        return e.button === 0 && this.pannable && !target.closest("[data-item-id]");
+    }
+
+    /** The viewport when a drag or a pinch began, for a cancel to put back. */
+    private recordGestureViewport(): void
+    {
+        this.gestureVpStart = this.opts.start.getTime();
+        this.gestureVpEnd = this.opts.end.getTime();
+    }
+
+    /** A cancel puts the viewport back where the gesture found it (section 9, item 5). */
+    private restoreGestureViewport(): void
+    {
+        logDebug("Gesture cancelled; viewport restored");
+        this.isPanning = false;
+        this.pinching = false;
+        this.panMoved = false;
+        this.rootEl?.classList.remove("timeline--panning");
+        this.applyGestureViewport(this.gestureVpStart, this.gestureVpEnd);
+    }
+
+    /** A one-pointer drag pans when the timeline is pannable. */
+    private handlePanStart(g: DragGesture): void
+    {
+        if (!this.pannable || this.pinching) { return; }
 
         this.isPanning = true;
-        this.panMoved = false;
-        this.panStartX = e.clientX;
-        this.panStartVpStart = this.opts.start.getTime();
-        this.panStartVpEnd = this.opts.end.getTime();
+        // A mouse or a pen sends a click after the drag, which must not select an item.
+        // A finger that moved sends none.
+        this.panMoved = g.pointerType !== "touch";
+        this.recordGestureViewport();
+        this.rootEl?.classList.add("timeline--panning");
+    }
 
-        const panTarget = e.currentTarget as HTMLElement;
-        panTarget.setPointerCapture(e.pointerId);
-        panTarget.style.cursor = "grabbing";
+    /** Shifts the viewport by the distance the pointer moved. */
+    private handlePanMove(g: DragGesture): void
+    {
+        logTrace("pan move:", { x: g.x });
+        if (!this.isPanning) { return; }
 
-        const boundMove = (ev: PointerEvent) =>
-        {
-            this.handlePanMove(ev);
-        };
+        const duration = this.gestureVpEnd - this.gestureVpStart;
+        const shiftMs = -((g.x - g.startX) * duration / this.axisWidth());
 
-        const boundEnd = (ev: PointerEvent) =>
-        {
-            this.handlePanEnd(ev, panTarget);
-            panTarget.removeEventListener("pointermove", boundMove);
-            panTarget.removeEventListener("pointerup", boundEnd);
-        };
+        this.applyGestureViewport(this.gestureVpStart + shiftMs, this.gestureVpEnd + shiftMs);
+    }
 
-        panTarget.addEventListener("pointermove", boundMove);
-        panTarget.addEventListener("pointerup", boundEnd);
+    private handlePanEnd(): void
+    {
+        this.isPanning = false;
+        this.rootEl?.classList.remove("timeline--panning");
+    }
+
+    /** Two fingers hold the time under their midpoint, and the distance between them sets the zoom. */
+    private handlePinchStart(g: TwoFingerGesture): void
+    {
+        this.isPanning = false;
+        this.pinching = true;
+        this.recordGestureViewport();
+        this.pinchAnchorMs = this.timeAtClientX(g.startCenterX);
+    }
+
+    private handlePinchMove(g: TwoFingerGesture): void
+    {
+        logTrace("pinch move:", { scale: g.scale });
+        if (!this.pinching || g.scale <= 0) { return; }
+
+        const duration = (this.gestureVpEnd - this.gestureVpStart) / g.scale;
+        const start = this.pinchAnchorMs - this.axisRatioAt(g.centerX) * duration;
+
+        this.applyGestureViewport(start, start + duration);
     }
 
     /**
-     * Handles pointer movement during pan — shifts viewport.
+     * `Ctrl` + wheel, and a trackpad pinch in Chrome and Firefox, zoom around
+     * the pointer. Without `Ctrl`, a pannable timeline pans on a sideways
+     * wheel or `Shift` + wheel, as before, and a vertical wheel scrolls the page.
      */
-    private handlePanMove(e: PointerEvent): void
+    private handleWheel(e: WheelEvent): void
     {
-        logTrace("pointermove handler:", { x: e.clientX, y: e.clientY });
-        if (!this.isPanning)
+        logTrace("wheel:", { dx: e.deltaX, dy: e.deltaY, ctrl: e.ctrlKey });
+        if (this.opts.disabled) { return; }
+
+        const target = e.target as HTMLElement;
+
+        if (!target.closest(".timeline-body, .timeline-axis")) { return; }
+
+        if (e.ctrlKey)
         {
+            e.preventDefault();
+            this.zoomAround(e.clientX, Math.exp(e.deltaY * WHEEL_ZOOM_RATE));
             return;
         }
 
-        const dx = e.clientX - this.panStartX;
+        if (!this.pannable) { return; }
 
-        if (!this.panMoved && Math.abs(dx) < DRAG_THRESHOLD_PX)
+        const deltaX = e.shiftKey ? e.deltaY : e.deltaX;
+
+        if (Math.abs(deltaX) < 1) { return; }
+
+        e.preventDefault();
+
+        const startMs = this.opts.start.getTime();
+        const endMs = this.opts.end.getTime();
+        const shiftMs = deltaX * (endMs - startMs) / this.axisWidth();
+
+        this.applyGestureViewport(startMs + shiftMs, endMs + shiftMs);
+    }
+
+    /**
+     * Safari on macOS sends a trackpad pinch as `gesturestart` and
+     * `gesturechange`, with a scale from the start, and not as `Ctrl` + wheel
+     * (section 9, item 14). Both reach the same zoom.
+     */
+    private handleSafariGesture(e: Event): void
+    {
+        const g = e as Event & { scale: number; clientX: number };
+
+        if (this.opts.disabled) { return; }
+
+        e.preventDefault();
+
+        if (e.type === "gesturestart")
         {
+            this.safariScale = 1;
             return;
         }
 
-        this.panMoved = true;
+        if (!(g.scale > 0)) { return; }
 
-        const vpDuration = this.panStartVpEnd - this.panStartVpStart;
-        const containerWidth = this.axisEl?.offsetWidth || 600;
-        const msPerPixel = vpDuration / containerWidth;
-        const shiftMs = -(dx * msPerPixel);
+        this.zoomAround(g.clientX, this.safariScale / g.scale);
+        this.safariScale = g.scale;
+    }
 
-        this.opts.start = new Date(this.panStartVpStart + shiftMs);
-        this.opts.end = new Date(this.panStartVpEnd + shiftMs);
+    /** Multiplies the viewport's duration by `factor`, keeping the time under `clientX` in place. */
+    private zoomAround(clientX: number, factor: number): void
+    {
+        const anchor = this.timeAtClientX(clientX);
+        const ratio = this.axisRatioAt(clientX);
+        const duration = (this.opts.end.getTime() - this.opts.start.getTime()) * factor;
+        const start = anchor - ratio * duration;
+
+        this.applyGestureViewport(start, start + duration);
+    }
+
+    /** The width the times spread over: the axis, or the body's track without a header. */
+    private axisWidth(): number
+    {
+        return this.axisRect().width || 600;
+    }
+
+    private axisRect(): DOMRect
+    {
+        const el = this.axisEl ?? this.bodyEl;
+
+        return el ? el.getBoundingClientRect() : new DOMRect(0, 0, 600, 0);
+    }
+
+    /** Where `clientX` falls across the axis, from 0 at its start to 1 at its end. */
+    private axisRatioAt(clientX: number): number
+    {
+        const rect = this.axisRect();
+        const left = this.axisEl ? rect.left : rect.left + (this.opts.showGroupLabels ? this.opts.groupLabelWidth : 0);
+        const width = this.axisEl ? rect.width : rect.width - (left - rect.left);
+
+        return width > 0 ? Math.min(1, Math.max(0, (clientX - left) / width)) : 0.5;
+    }
+
+    private timeAtClientX(clientX: number): number
+    {
+        const startMs = this.opts.start.getTime();
+        const endMs = this.opts.end.getTime();
+
+        return startMs + this.axisRatioAt(clientX) * (endMs - startMs);
+    }
+
+    /** Sets the viewport from a gesture, renders on the next frame, and tells the host. */
+    private applyGestureViewport(startMs: number, endMs: number): void
+    {
+        this.opts.start = new Date(startMs);
+        this.opts.end = new Date(endMs);
 
         if (this.panRafId)
         {
@@ -2828,62 +3044,10 @@ export class Timeline implements TimelineHandle
 
         this.panRafId = requestAnimationFrame(() =>
         {
+            this.panRafId = 0;
             this.render();
             this.firePanViewportChange();
         });
-    }
-
-    /**
-     * Ends a pan operation and cleans up.
-     */
-    private handlePanEnd(
-        e: PointerEvent, panTarget: HTMLElement
-    ): void
-    {
-        this.isPanning = false;
-        panTarget.releasePointerCapture(e.pointerId);
-        panTarget.style.cursor = "";
-
-        if (this.panRafId)
-        {
-            cancelAnimationFrame(this.panRafId);
-            this.panRafId = 0;
-        }
-    }
-
-    /**
-     * Handles mouse wheel for horizontal panning.
-     * Horizontal scroll (deltaX) or Shift+vertical scroll both pan.
-     */
-    private handleWheelPan(e: WheelEvent): void
-    {
-        logTrace("wheel handler:", { dx: e.deltaX, dy: e.deltaY });
-        if (this.opts.disabled)
-        {
-            return;
-        }
-
-        const deltaX = e.shiftKey ? e.deltaY : e.deltaX;
-
-        if (Math.abs(deltaX) < 1)
-        {
-            return;
-        }
-
-        e.preventDefault();
-
-        const vpStart = this.opts.start.getTime();
-        const vpEnd = this.opts.end.getTime();
-        const vpDuration = vpEnd - vpStart;
-        const containerWidth = this.axisEl?.offsetWidth || 600;
-        const msPerPixel = vpDuration / containerWidth;
-        const shiftMs = deltaX * msPerPixel;
-
-        this.opts.start = new Date(vpStart + shiftMs);
-        this.opts.end = new Date(vpEnd + shiftMs);
-
-        this.render();
-        this.firePanViewportChange();
     }
 
     /**
@@ -2900,41 +3064,24 @@ export class Timeline implements TimelineHandle
         }
     }
 
-    /**
-     * Removes all pan-related event listeners.
-     */
-    private detachPanHandlers(): void
+    /** Removes the recognizer and the root's wheel and gesture listeners. */
+    private detachGestures(): void
     {
-        if (this.boundPanStart && this.bodyEl)
+        this.gestures?.destroy();
+        this.gestures = null;
+
+        if (this.panRafId)
         {
-            this.bodyEl.removeEventListener(
-                "pointerdown", this.boundPanStart
-            );
+            cancelAnimationFrame(this.panRafId);
+            this.panRafId = 0;
         }
 
-        if (this.boundPanStart && this.axisEl)
+        if (this.rootEl)
         {
-            this.axisEl.removeEventListener(
-                "pointerdown", this.boundPanStart
-            );
+            this.rootEl.removeEventListener("wheel", this.boundWheel);
+            this.rootEl.removeEventListener("gesturestart", this.boundSafariGesture);
+            this.rootEl.removeEventListener("gesturechange", this.boundSafariGesture);
         }
-
-        if (this.boundWheelPan && this.bodyEl)
-        {
-            this.bodyEl.removeEventListener(
-                "wheel", this.boundWheelPan
-            );
-        }
-
-        if (this.boundWheelPan && this.axisEl)
-        {
-            this.axisEl.removeEventListener(
-                "wheel", this.boundWheelPan
-            );
-        }
-
-        this.boundPanStart = null;
-        this.boundWheelPan = null;
     }
 
     // -- Helpers --
@@ -3437,6 +3584,22 @@ export class Timeline implements TimelineHandle
 // ============================================================================
 
 // @entrypoint
+
+/**
+ * Timeline reads a pan, a pinch and a cancel through GestureRecognizer
+ * (TOUCH_EXPERIENCE.md section 9, item 3). Every Timeline needs it, so a page
+ * without it fails here, at creation, and not at the first touch.
+ *
+ * @throws When gesturerecognizer.js is not loaded.
+ */
+function requireGestureRecognizer(): void
+{
+    if (typeof window.createGestureRecognizer !== "function")
+    {
+        throw new Error(`${LOG_PREFIX} Timeline needs GestureRecognizer for touch and the pointer. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before timeline.js.");
+    }
+}
 
 /**
  * Creates and returns a new Timeline instance.

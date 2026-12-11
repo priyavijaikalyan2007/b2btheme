@@ -846,13 +846,15 @@ export const BASELINES = {
     // 16 -> 11. Part 4 of 4 lowered hover rules 136 -> 110 (DataGrid,
     // PermissionMatrix, AuditLogViewer, LogConsole and RelationshipManager).
     // The search family lowered two: hover rules 110 -> 105, and mousedown-only
-    // components 2 -> 1 (SearchBox chose a suggestion on mousedown).
-    touchHoverRules: 105,
+    // components 2 -> 1 (SearchBox chose a suggestion on mousedown). Analytics
+    // part 2 of 2 lowered three with Timeline: hover rules 105 -> 99, drags
+    // without pointercancel 7 -> 6, and drags without touch-action 11 -> 10.
+    touchHoverRules: 99,
     touchMousedownOnly: 1,
-    touchDragNoCancel: 7,
+    touchDragNoCancel: 6,
     touchContextmenuOnly: 2,
     touchHtmlDrag: 5,
-    touchDragNoTouchAction: 11,
+    touchDragNoTouchAction: 10,
     // #234. A shared mixin writes its :hover rule into every component that
     // includes it, where the per-component count cannot see it. hover-glow did,
     // in six components. Zero, and it stays zero.
