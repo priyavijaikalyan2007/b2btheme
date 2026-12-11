@@ -703,3 +703,36 @@ describe("a keydown with no key", () =>
         tl.destroy();
     });
 });
+
+// #298. The default zoomIn binding is "+", and the matcher read it as an empty key, so + never zoomed.
+describe("keyboard zoom with +", () =>
+{
+    const span = (v: { start: Date; end: Date }): number => v.end.getTime() - v.start.getTime();
+
+    test.each([
+        ["with Shift, as on the main keys", true],
+        ["without Shift, as on a number pad", false],
+    ])("+ %s zooms in", (_where, shiftKey) =>
+    {
+        const tl = createTimeline(makeOptions());
+        const root = container.querySelector<HTMLElement>(".timeline")!;
+        const before = tl.getViewport();
+
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "+", shiftKey, bubbles: true }));
+
+        expect(span(tl.getViewport())).toBeLessThan(span(before));
+        tl.destroy();
+    });
+
+    test("+ with Ctrl does not zoom, since the binding names no Ctrl", () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const root = container.querySelector<HTMLElement>(".timeline")!;
+        const before = tl.getViewport();
+
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "+", ctrlKey: true, bubbles: true }));
+
+        expect(span(tl.getViewport())).toBe(span(before));
+        tl.destroy();
+    });
+});

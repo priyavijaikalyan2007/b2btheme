@@ -364,6 +364,11 @@ Sort buttons toggle the active mode off when clicked again. Sorting only re-orde
 | Enter / Space | Select or activate focused item |
 | Escape | Clear selection |
 | Home / End | First or last item in current row |
+| `+` / `-` | Zoom in or out, when the timeline itself has the focus |
+| `0` | Reset the zoom |
+| `t` | Scroll to today |
+
+`keyBindings` changes these four keys. A key that is a symbol, such as `+`, matches with or without Shift, since on most keyboards `+` needs Shift and on a number pad it does not.
 
 ## Security
 
