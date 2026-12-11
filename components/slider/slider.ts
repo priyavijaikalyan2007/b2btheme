@@ -848,6 +848,8 @@ class SliderImpl implements SliderHandle
     /** Handle keydown on a thumb element. */
     private onThumbKeydown(e: KeyboardEvent, role: "single" | "low" | "high"): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.isDisabled) { return; }
 

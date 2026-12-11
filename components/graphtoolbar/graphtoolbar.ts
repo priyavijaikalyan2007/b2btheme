@@ -212,6 +212,8 @@ function matchesKeyCombo(
     e: KeyboardEvent, opts: GraphToolbarOptions, action: string
 ): boolean
 {
+    // Chrome autofill sends a keydown with no key (#283).
+    if (typeof e.key !== "string") { return false; }
     const combo = resolveKeyCombo(opts, action);
     if (!combo) { return false; }
     const parts = combo.split("+");
@@ -471,6 +473,8 @@ function registerShortcuts(
 {
     ctx.handler = (e: KeyboardEvent) =>
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (ctx.destroyed) { return; }
         if (isInputFocused()) { return; }

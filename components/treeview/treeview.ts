@@ -3058,6 +3058,8 @@ export class TreeView implements TreeViewHandle
 
         dialog.addEventListener("keydown", (e) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             const opts = Array.from(list.querySelectorAll<HTMLElement>(".treeview-moveto-option"));
             const at = opts.indexOf(document.activeElement as HTMLElement);
@@ -3883,6 +3885,8 @@ export class TreeView implements TreeViewHandle
      */
     private onDocumentKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.rootEl?.contains(document.activeElement) ||
             this.isRenaming)
@@ -4026,6 +4030,8 @@ export class TreeView implements TreeViewHandle
         e: KeyboardEvent, node: TreeNode
     ): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         if (this.matchesKeyCombo(e, "rename")
             && this.options.enableInlineRename)
         {

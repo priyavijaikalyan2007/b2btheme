@@ -2582,6 +2582,8 @@ export class FileExplorer implements FileExplorerHandle
     /** Arrow keys, Home and End move through the menu. Escape closes it and gives focus back. */
     private onContextMenuKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const items = Array.from(this.contextMenu?.querySelectorAll<HTMLElement>(
             ".fileexplorer-context-item:not([disabled])") ?? []);
@@ -2974,6 +2976,8 @@ export class FileExplorer implements FileExplorerHandle
 
     private onContentKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.handleKeyMenu(e)) { return; }
         if (this.handleKeyOpen(e)) { return; }
@@ -3455,6 +3459,8 @@ export class FileExplorer implements FileExplorerHandle
 
         dialog.addEventListener("keydown", (e) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             const opts = Array.from(list.querySelectorAll<HTMLElement>(".fileexplorer-moveto-option"));
             const at = opts.indexOf(document.activeElement as HTMLElement);

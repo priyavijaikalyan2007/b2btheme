@@ -277,6 +277,24 @@ describe("GraphToolbar callbacks", () =>
         expect(onUndo).toHaveBeenCalledTimes(1);
         handle.destroy();
     });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("AKeydownWithNoKey_ThrowsNothing_AndTheNextShortcutWorks", () =>
+    {
+        const onUndo = vi.fn();
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const handle = mount({ showUndo: true, onUndo });
+
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }));
+        expect(onUndo).toHaveBeenCalledTimes(1);
+        handle.destroy();
+    });
 });
 
 // ============================================================================

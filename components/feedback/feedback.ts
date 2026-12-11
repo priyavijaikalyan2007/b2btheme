@@ -971,6 +971,8 @@ class FeedbackImpl implements FeedbackHandle
         });
         textarea.addEventListener("keydown", (e) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("comment keydown:", e.key.length > 1 ? e.key : "(char)");
             if (e.key !== "Escape") { return; }
             e.preventDefault();

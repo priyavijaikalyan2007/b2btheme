@@ -2374,6 +2374,8 @@ export class SymbolPicker implements SymbolPickerHandle
     /** Dispatch keyboard events on the grid. */
     private onGridKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "moveLeft"))
         {
@@ -2587,6 +2589,8 @@ export class SymbolPicker implements SymbolPickerHandle
         };
         this.boundEscapeKey = (e: KeyboardEvent) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (this.matchesKeyCombo(e, "closePopup"))
             {

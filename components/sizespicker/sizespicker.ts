@@ -732,6 +732,8 @@ export class SizesPicker implements SizesPickerAPI
 
     private onItemKeydown(e: KeyboardEvent, preset: SizePreset): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "Enter" || e.key === " ")
         {
@@ -770,6 +772,8 @@ export class SizesPicker implements SizesPickerAPI
 
     private onDocumentKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.isOpen) { return; }
         if (e.key === "Escape")

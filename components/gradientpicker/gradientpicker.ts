@@ -1478,6 +1478,8 @@ export class GradientPicker implements GradientPickerHandle
     /** Handle arrow keys in the position input for fine adjustment. */
     private handlePositionInputKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown")
         {
@@ -2012,6 +2014,8 @@ export class GradientPicker implements GradientPickerHandle
     /** Handle keydown on the stop track for keyboard navigation. */
     private handleTrackKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "ArrowLeft" || e.key === "ArrowRight")
         {
@@ -2223,6 +2227,8 @@ export class GradientPicker implements GradientPickerHandle
 
         this.boundEscapeKey = (e: KeyboardEvent) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (e.key === "Escape")
             {

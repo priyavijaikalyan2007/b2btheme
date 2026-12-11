@@ -2399,6 +2399,8 @@ export class TimePicker implements TimePickerHandle
 
     private onInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.options.disabled)
         {
@@ -2424,6 +2426,8 @@ export class TimePicker implements TimePickerHandle
 
     private onDropdownKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const spinnerEl = this.spinnerEls[this.focusedSpinnerIndex];
         const type = spinnerEl?.getAttribute("data-type") ?? "hours";
@@ -2601,6 +2605,8 @@ export class TimePicker implements TimePickerHandle
 
     private onTzInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "tzInputOpen"))
         {
@@ -2636,6 +2642,8 @@ export class TimePicker implements TimePickerHandle
 
     private onTzSearchKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "tzSearchDown"))
         {

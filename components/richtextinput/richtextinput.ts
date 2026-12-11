@@ -801,6 +801,8 @@ export class RichTextInput implements RichTextInputHandle
     /** Handle formatting keyboard shortcuts. Returns true if handled. */
     private handleFormattingShortcut(e: KeyboardEvent, _shift: boolean): boolean
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return false; }
         const key = e.key.toLowerCase();
 
         if (key === "b") { e.preventDefault(); this.applyFormat("bold"); return true; }

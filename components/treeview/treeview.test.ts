@@ -359,6 +359,24 @@ describe("selection (multi mode)", () =>
 
 describe("keyboard navigation", () =>
 {
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("aKeydownWithNoKey_ThrowsNothing_AndTypeAheadStillMoves", () =>
+    {
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const tree = createTreeView(defaultOpts());
+        tree.selectNode("folder-1");
+
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "r", bubbles: true, cancelable: true }));
+        expect((document.activeElement as HTMLElement).dataset.nodeId).toBe("file-4");
+        tree.destroy();
+    });
+
     test("arrowRight_OnExpandedParent_MovesToFirstChild", () =>
     {
         const tree = createTreeView(defaultOpts());

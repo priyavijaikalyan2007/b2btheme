@@ -1750,6 +1750,8 @@ export class MultiselectCombo implements MultiselectComboHandle
 
     private handleInputAreaKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.options.disabled)
         {
@@ -1850,6 +1852,8 @@ export class MultiselectCombo implements MultiselectComboHandle
 
     private handleFilterKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.handleFilterNavKeys(e)) { return; }
         this.handleFilterKeydownExtra(e);

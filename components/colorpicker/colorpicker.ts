@@ -1286,6 +1286,8 @@ export class ColorPicker implements ColorPickerHandle
     /** Handle keyboard on palette canvas. */
     private handlePaletteKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const step = e.shiftKey ? 10 : 1;
         const hsv = hslToHsv(this.hue, this.saturation, this.lightness);
@@ -1325,6 +1327,8 @@ export class ColorPicker implements ColorPickerHandle
     /** Handle keyboard on hue strip. */
     private handleHueKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const step = e.shiftKey ? 10 : 1;
         let handled = true;
@@ -1353,6 +1357,8 @@ export class ColorPicker implements ColorPickerHandle
     /** Handle keyboard on opacity bar. */
     private handleOpacityKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const step = e.shiftKey ? 0.1 : 0.01;
         let handled = true;
@@ -1380,6 +1386,8 @@ export class ColorPicker implements ColorPickerHandle
     /** Handle Enter key on hex input. */
     private handleHexKey(e: KeyboardEvent, input: HTMLInputElement): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "Enter")
         {
@@ -1780,6 +1788,8 @@ export class ColorPicker implements ColorPickerHandle
         };
         this.boundEscapeKey = (e: KeyboardEvent) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (this.matchesKeyCombo(e, "closePopup"))
             {

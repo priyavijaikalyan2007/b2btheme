@@ -544,6 +544,8 @@ class PlainTextAdapter implements InputAdapter
         const wrapped = (e: Event): void =>
         {
             const ke = e as KeyboardEvent;
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof ke.key !== "string") { return; }
             logTrace("keydown handler:", { key: ke.key.length > 1 ? ke.key : "(char)", ctrl: ke.ctrlKey });
             handler(ke);
         };
@@ -776,6 +778,8 @@ class ContentEditableAdapter implements InputAdapter
         const wrapped = (e: Event): void =>
         {
             const ke = e as KeyboardEvent;
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof ke.key !== "string") { return; }
             logTrace("keydown handler:", { key: ke.key.length > 1 ? ke.key : "(char)", ctrl: ke.ctrlKey });
             handler(ke);
         };

@@ -44,6 +44,7 @@ import
     countWindowAliases,
     floorStatus,
     insideStringLiteral,
+    keyReadsWithoutGuard,
     BASELINES,
     FLOORS,
 } from "./audit-counts.mjs";
@@ -989,5 +990,47 @@ describe("ADR-219 migration counts are pinned exactly", () =>
 
         expect(typeof ceilings[key], `${key} has no BASELINES entry`).toBe("number");
         expect(floors[key], `${key} must also be a FLOORS entry equal to its baseline`).toBe(ceilings[key]);
+    });
+});
+
+// #283. Chrome sends a keydown with no key when a person picks an autofill entry.
+describe("keyReadsWithoutGuard", () =>
+{
+    const handler = (body: string): string =>
+        ["    private onKeydown(e: KeyboardEvent): void", "    {", body, "    }"].join("\n");
+
+    test("a trace line that reads the key length with no guard counts", () =>
+    {
+        expect(keyReadsWithoutGuard(handler('        logTrace("k", { key: e.key.length > 1 ? e.key : "c" });'))).toBe(1);
+    });
+
+    test("the same line after the guard does not count", () =>
+    {
+        expect(keyReadsWithoutGuard(handler(['        if (typeof e.key !== "string") { return; }',
+            '        logTrace("k", { key: e.key.length > 1 ? e.key : "c" });'].join("\n")))).toBe(0);
+    });
+
+    test("a method call on the key counts, and a comparison does not", () =>
+    {
+        expect(keyReadsWithoutGuard(handler("        const k = e.key.toLowerCase();"))).toBe(1);
+        expect(keyReadsWithoutGuard(handler('        if (e.key === "Enter") { go(); }'))).toBe(0);
+    });
+
+    test("a guard in an earlier function does not cover a later one", () =>
+    {
+        const first = handler('        if (typeof e.key !== "string") { return; }');
+        expect(keyReadsWithoutGuard(first + "\n" + handler("        const k = e.key.toLowerCase();"))).toBe(1);
+    });
+
+    test("an event cast to KeyboardEvent, and an untyped keydown listener, count", () =>
+    {
+        expect(keyReadsWithoutGuard("const ke = e as KeyboardEvent;\nconst n = ke.key.length;")).toBe(1);
+        expect(keyReadsWithoutGuard('el.addEventListener("keydown", (e) =>\n{\n    const n = e.key.length;\n});'))
+            .toBe(1);
+    });
+
+    test("the key of something that is not an event does not count", () =>
+    {
+        expect(keyReadsWithoutGuard("const k = facet.key.toLowerCase();")).toBe(0);
     });
 });

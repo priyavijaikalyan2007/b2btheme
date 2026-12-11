@@ -3200,6 +3200,8 @@ export class ActionItems implements ActionItemsHandle
         e: KeyboardEvent, itemId: string, input: HTMLInputElement
     ): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "Enter")
         {
@@ -4550,6 +4552,8 @@ export class ActionItems implements ActionItemsHandle
      */
     private handleGlobalKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.isEditingActive())
         {
