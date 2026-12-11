@@ -849,6 +849,7 @@ export const BASELINES = {
     // components 2 -> 1 (SearchBox chose a suggestion on mousedown). Analytics
     // part 2 of 2 lowered three with Timeline: hover rules 105 -> 99, drags
     // without pointercancel 7 -> 6, and drags without touch-action 11 -> 10.
+    // part 1 of 2 lowered hover rules 105 -> 99 (MetricCard and ActivityFeed).
     touchHoverRules: 99,
     touchMousedownOnly: 1,
     touchDragNoCancel: 6,

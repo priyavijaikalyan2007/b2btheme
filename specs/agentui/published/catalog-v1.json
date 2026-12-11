@@ -2719,6 +2719,20 @@
                 }
               ]
             },
+            "expandable": {
+              "description": "Shows a button that opens the chart to fill the window, and closes it again. Escape closes it too.\nDefault: true. A sparkline never shows it (TOUCH_EXPERIENCE.md section 6.5).",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "cssClass": {
               "description": "Extra CSS classes on the root element.",
               "anyOf": [

@@ -402,9 +402,9 @@ const feed = createActivityFeed({
 | `maxInitialEvents` | `number` | `20` | Max initial render |
 | `height` | `string` | `"auto"` | Container height |
 | `onLoadMore` | `() => Promise<ActivityEvent[]>` | - | Infinite scroll callback |
-| `onEventClick` | `(ev) => void` | - | Event card click |
-| `onActorClick` | `(actor) => void` | - | Actor name click |
-| `onTargetClick` | `(ev) => void` | - | Target link click |
+| `onEventClick` | `(ev) => void` | - | Event card click. Makes each card focusable, and `Enter` opens it |
+| `onActorClick` | `(actor) => void` | - | Actor name click. Makes the name a button that `Enter` and `Space` open |
+| `onTargetClick` | `(ev) => void` | - | Target link click. A target without a URL becomes a button that `Enter` and `Space` open |
 
 ## API
 
@@ -432,6 +432,35 @@ and a bulk load would otherwise read the whole batch aloud.
 Before 2026-10-21 the region was built and appended on every mount and
 nothing ever wrote to it, so a screen-reader user was told nothing when new
 activity arrived (UNUSED-1).
+
+## Keyboard
+
+| Key | Where | Action |
+|-----|-------|--------|
+| `Tab` | Feed | Moves to each focusable card, actor, target, Show more and Retry. |
+| `Enter` | Card, with `onEventClick` | Opens the event, as a click does. |
+| `Enter`, `Space` | Actor or target, with its callback | Opens it, as a click does. A target with a URL is a link. |
+
+A key on an actor, a target or Show more inside a card does not also open the card. Before #301, no key opened a card, an actor or a target.
+
+## Pointer and touch
+
+- **Activation.** A tap or a click opens a card, an actor or a target, on the release.
+- **Scroll.** A swipe on the feed scrolls the feed, and then the page. The feed does not hold the page's scroll, because a short feed would then stop the page (#304).
+- **Hover.** Hover colors show only on a device with hover (section 9, item 10).
+- **Targets.** Under a coarse pointer, the Retry button is 44 px (section 7). The actor, the target and Show more are words in a sentence, so they keep the size of the text.
+- **No drag.** The feed has no drag and no context menu, so it needs no non-drag alternative.
+
+## States
+
+| State | What shows |
+|-------|------------|
+| Empty | The empty message, when there are no events. |
+| Loading more | "Loading..." at the end of the feed, while `onLoadMore` runs. `aria-busy="true"` on the feed. |
+| Load failed | "Failed to load." and a Retry button at the end of the feed. Retry calls `onLoadMore` again. Before #302, the button was cleared as soon as it was drawn. |
+| End | Nothing more loads after `onLoadMore` returns no events. |
+
+The feed has no `disabled` or read-only state. It changes no data.
 
 ## Event Types
 
@@ -2193,6 +2222,8 @@ Theme-aware Chart.js wrapper for bar, line, area, and sparkline charts. Reads `w
 | CSS | `components/chartpanel/chartpanel.css` |
 | JS  | `components/chartpanel/chartpanel.js`  |
 
+**Requires:** Bootstrap Icons CSS, for the expand button's glyph. Without it the button is an empty square. A chart made with `expandable: false`, and a sparkline, need no icons.
+
 ## External dependency
 
 Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy under `dist/vendor/chart.js/` (via `npm run copy:js`), so the demos and apps that ship from this CDN can load it locally:
@@ -2267,6 +2298,7 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `ariaLabel`         | `string`                                                  | **required**   | TS-enforced. The chart is not decorative. |
 | `fallbackTable`     | `boolean`                                                 | `true`         | Renders a visually-hidden `<table>` with the same data, for screen readers. |
 | `height`            | `string`                                                  | 100% of the container, at least 80px | CSS height, such as `"240px"`. Give one where the container has no definite height, such as an A2UI surface. |
+| `expandable`        | `boolean`                                                 | `true`         | Shows the expand button, which opens the chart to fill the window. A sparkline never shows it. |
 | `cssClass`          | `string`                                                  | —              | Extra CSS class(es). |
 | `id`                | `string`                                                  | —              | DOM id on the root. |
 
@@ -2288,6 +2320,9 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `resize()`                            | Force a Chart.js resize (already handled automatically via `ResizeObserver` debounced 100 ms). |
 | `exportPNG()`                         | `Promise<Blob>` — canvas PNG. |
 | `getRootElement()`                    | Returns the root `HTMLElement` (or `null` after `destroy`). |
+| `expand()`                            | Opens the chart to fill the window. Throws on a sparkline, on a chart made with `expandable: false`, and after `destroy`. |
+| `collapse()`                          | Puts an expanded chart back in its place. Does nothing on a chart that is not expanded. |
+| `isExpanded()`                        | `true` while the chart fills the window. |
 | `destroy()`                           | Tear down: disconnect observers, destroy the Chart.js instance, detach the root. Idempotent. |
 
 `exportSVG` is intentionally not provided — Chart.js renders to canvas. If you need SVG, render server-side from the same data.
@@ -2309,6 +2344,20 @@ Factory: constructs a panel and mounts it into `options.container`.
 
 Transitioning back to `ready` recreates the Chart.js instance from the current `categories` / `series`.
 
+The expand button shows only in `ready`. An expanded chart keeps its button in every state, so a person can always close it.
+
+There is no `disabled` or read-only state. A chart takes no input that changes data.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.5 applies.
+
+- **Embedded.** A vertical drag scrolls the page, and a pinch zooms the page (`touch-action: pan-y pinch-zoom`). A horizontal drag moves Chart.js's tooltip. An embedded chart never stops the page scroll.
+- **Tooltip.** A tap on a bar or a point pins Chart.js's tooltip, and a tap on the plot's background removes it. A tap outside the plot, on an axis or the padding, leaves it. With a mouse, the tooltip follows the pointer.
+- **Legend.** A tap or a click on a legend item shows or hides its series.
+- **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`, wherever the focus is. `Escape` then goes no further, so a dialog around the chart stays open. Focus moves to the button. The page behind the chart is not locked, and a chart inside an element with a `transform` fills that element, not the window, as MarkdownEditor's full screen does. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
+- **Not provided.** The chart has no zoom of its own, so it has no zoom buttons. It has no drag, so it needs no non-drag alternative.
+
 ## Performance
 
 - ResizeObserver on the container, debounced at 100 ms.
@@ -2319,7 +2368,8 @@ Transitioning back to `ready` recreates the Chart.js instance from the current `
 ## Accessibility
 
 - `ariaLabel` is **required** by the TS type — the chart announces itself.
-- `role="img"` on the root.
+- The canvas wrap has `role="img"` and the `ariaLabel`. The root is a `figure` with the same label, so the expand button and the table sit beside the image. An image's children are presentational in ARIA.
+- The expand button's name is "Expand the chart", and "Close the expanded chart" while open, with `aria-expanded`.
 - A visually-hidden `<table>` (`fallbackTable: true`, default) renders the same data for screen-reader users. Disable only if the data is also presented elsewhere on the page.
 - With the system's reduced-motion setting on, the chart draws and redraws without animation.
 - Tooltips are themed (`--theme-surface-raised-bg` / `--theme-border-color` / `--theme-text-primary`).
@@ -9124,6 +9174,12 @@ For "remaining" scenarios where lower is worse, use `invertThresholds: true`.
 
 Omit `size` for fluid mode — the gauge fills its parent container with `aspect-ratio: 1` (tile/ring) and scales typography via CSS container queries.
 
+## Pointer and touch
+
+A gauge takes no pointer input. It sets no `touch-action`, so on a touch screen a drag on a gauge scrolls the page, and a pinch zooms the page (`TOUCH_EXPERIENCE.md` section 6.5). Before #300, a rule of `touch-action: none` under a coarse pointer stopped the page scroll on a gauge.
+
+A gauge has no `disabled` or read-only state, because it changes no value.
+
 ## Keyboard Accessibility
 
 | Key | Action |
@@ -13717,6 +13773,13 @@ This avoids the common anti-pattern of `role="link"` on a `<div>` with manual ke
 | `empty`   | Value displays an em-dash. No error text.                       | —           |
 
 `loading → ready` does not change card geometry: `min-height` reserves the space and the value cell is always present (just visibility-hidden during loading).
+
+## Pointer and touch
+
+- **Activation.** A clickable card is a native `<a>` or `<button>`, so a tap, a click, `Enter` and, for a button, `Space` activate it, on the release.
+- **Hover.** The hover color shows only on a device with hover, so a tapped card does not keep it (`TOUCH_EXPERIENCE.md` section 9, item 10).
+- **Long press.** A long press on a clickable card opens no system callout and selects no text (section 9, item 15). A card that is not clickable keeps both, so its value can be copied.
+- **Targets.** The smallest card is at least 72 px tall, so a finger needs no extra rule for the height (section 7). Its width follows its content and its host.
 
 ## Theme tokens
 
