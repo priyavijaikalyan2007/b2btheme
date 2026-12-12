@@ -353,6 +353,22 @@ Two findings came out of part 1:
 - Gauge set `touch-action: none` under a coarse pointer, with no pointer input to need it, so a finger on a gauge could not scroll the page (#300).
 - ActivityFeed had no keyboard path to an event, an actor or a target (#301), and a failed load showed no Retry (#302).
 
+### Decisions for the canvases family
+
+The owner made these decisions on 12 December 2026.
+
+- **Two pull requests.** Each says "Part N of 2 of #181".
+  1. GraphCanvas, GraphMinimap and GraphLegend, the three the ontology visualizer loads.
+  2. SpineMap, DynamicCanvas, CommentOverlay, Magnifier, Ruler, Annotation and StickyNote.
+- **GraphCanvas is fixed here**, not left to its move into DiagramEngine under #176. The ontology visualizer uses it today.
+- **GraphCanvas and SpineMap always read touch through GestureRecognizer.** Every one needs `gesturerecognizer.js`, and throws at creation without it, as Timeline does. The ontology visualizer loads GraphCanvas without the script, so it must add it before part 1 reaches it.
+- **A long press shows Magnifier's lens.** The lens shows above the finger and follows it until the lift. Otherwise the page scrolls as usual. It needs `gesturerecognizer.js`, which the Diagrams page loads.
+
+Two findings came out of part 1:
+
+- A mouse click on a GraphCanvas menu item did nothing, because a press anywhere in the canvas hid the menu first (#308). Part 1 fixes it.
+- GraphMinimap throws when it is given a GraphCanvas, because GraphCanvas has no `layoutComplete` channel, `getViewport` or `panTo` (#309). GraphCanvas's `showMinimap` and `showLegend` options do nothing. This is not touch work, so it has its own pull request.
+
 ---
 
 ## 7. Ratchets (step 4)

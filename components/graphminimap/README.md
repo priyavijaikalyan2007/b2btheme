@@ -15,7 +15,7 @@ A small, always-visible overview widget that shows a miniaturised view of the en
 ## Requirements
 
 - **Bootstrap CSS** — for SCSS variables
-- A `GraphCanvasHandle`-compatible graph canvas instance
+- A `GraphCanvasHandle`-compatible graph canvas instance. GraphCanvas does not provide this interface yet, so `createGraphMinimap` throws when it is given one (#309).
 - Does **not** require Bootstrap JS
 
 ## Quick Start
@@ -97,9 +97,9 @@ interface GraphCanvasHandle {
 2. **Edges** are rendered as 1px lines connecting source and target nodes.
 3. **Viewport rectangle** shows the currently visible region with a semi-transparent fill and solid border.
 4. **Click** anywhere on the minimap to pan the main canvas to that position.
-5. **Drag** the viewport rectangle (or anywhere) to pan the main canvas in real-time.
+5. **Drag** the viewport rectangle (or anywhere) to pan the main canvas in real-time. A finger drags the same way, and the page does not scroll under it (`touch-action: none`). The drag captures its pointer, and a cancel, such as a call during the drag, pans the canvas back to where the press found it (`TOUCH_EXPERIENCE.md` section 9, item 5).
 6. **Auto-refresh** occurs when the graph canvas fires a `layoutComplete` event.
-7. **Collapse/expand** via the toggle button in the header.
+7. **Collapse/expand** via the toggle button in the header. Its hover color shows only on a device with hover, and under a coarse pointer it is 44 px.
 8. **Performance**: For graphs with more than 500 nodes, edge rendering is automatically skipped.
 
 ## Accessibility

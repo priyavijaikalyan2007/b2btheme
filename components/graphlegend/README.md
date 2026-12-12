@@ -98,7 +98,11 @@ const legend = createGraphLegend({
 | Property | Signature | Description |
 |----------|-----------|-------------|
 | `onTypeClick` | `(typeKey: string) => void` | Called when a type item is clicked. |
-| `onTypeHover` | `(typeKey: string \| null) => void` | Called on mouseenter/mouseleave. |
+| `onTypeHover` | `(typeKey: string \| null) => void` | Called on mouseenter/mouseleave. On a touch screen, a tap sends mouseenter, and a later tap elsewhere sends mouseleave. |
+
+## Pointer and touch
+
+A click, a tap, `Enter` or `Space` on an item calls `onTypeClick`. Hover colors show only on a device with hover. Under a coarse pointer, the collapse button and each clickable item are 44 px tall (`TOUCH_EXPERIENCE.md` section 7).
 
 ## Dependencies
 
