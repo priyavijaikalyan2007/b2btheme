@@ -111,8 +111,7 @@ $tv-z-context-menu: 1050;
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // No contained overscroll: an inline area whose content fits would hold a drag and not scroll the page (#304).
     // A scrollable collection: the browser scrolls, and a long press waits for the finger to stay (section 9, the
     // touch-action table).
     touch-action: pan-x pan-y;

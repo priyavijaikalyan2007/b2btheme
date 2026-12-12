@@ -396,6 +396,7 @@ Lowering a baseline in a family's pull request records its progress, as for ever
 | Issue | Defect |
 | :--- | :--- |
 | #225 | SearchBox, FacetSearch and RelationshipManager draw an older search's answer over a newer one. |
+| #304 | `overscroll-behavior: contain` on an inline scroll area held a drag when the content fit, so a finger on a short grid, tree or list did not scroll the page. Section 9, item 16 now limits the rule to the shell, popups, menus, dialogs, drawers and sheets. |
 
 The ActionItems drag handle looked like a defect. Section 3 records why it is not one in Chromium.
 

@@ -128,7 +128,7 @@ effective = !readOnly && show
 ## Pointer and touch
 
 - **Targets.** Under a coarse pointer the Add button, the group headers, each row's actions, and the add panel's items, search and fields are 44 px (`TOUCH_EXPERIENCE.md` section 7).
-- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the list, or of the search results, stays in it.
+- **Hover and scroll.** Hover colors show only on a device with hover. A swipe on the list, or on the search results, scrolls it, and then the page, so a finger on a short one still scrolls the page (#304).
 
 ## Dark Mode
 
