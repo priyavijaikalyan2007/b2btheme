@@ -90,7 +90,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 |-------|--------------|
 | Click or tap on a node | Selects it and calls `onNodeClick`. `Ctrl` or `Cmd` with a click adds it to the selection. |
 | Double-click a node | Calls `onNodeDoubleClick`. |
-| Drag a node, with the mouse or one finger | Selects the node, then moves it and pins it. With `dragEnabled: false`, a mouse drag on a node does nothing, and a finger pans. |
+| Drag a node, with the mouse or one finger | Selects the node, then moves it and pins it. `Ctrl` or `Cmd` with the drag adds the node to the selection. With `dragEnabled: false`, a mouse drag on a node does nothing, and a finger pans. |
 | Drag the background, with the mouse or one finger | Pans, when `panEnabled` is on. The page does not scroll (`touch-action: none`). |
 | `Shift` + drag, or a long press on the background and then a drag | Draws a selection rectangle. |
 | Two fingers | Zoom around their midpoint and pan as it moves, both at once. `zoomEnabled: false` keeps the zoom, and `panEnabled: false` holds the midpoint. The page does not zoom. |

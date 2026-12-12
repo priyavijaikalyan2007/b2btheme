@@ -3014,7 +3014,12 @@ class GraphCanvasImpl implements GraphCanvas
     private onPointerDown(e: PointerEvent): void
     {
         this.lastPointerType = e.pointerType;
-        if (e.pointerType === "touch") { this.touchesDown.add(e.pointerId); }
+        if (e.pointerType === "touch")
+        {
+            // The primary touch is the only finger down. A finger that lifted outside the canvas sent no lift here.
+            if (e.isPrimary) { this.touchesDown.clear(); }
+            this.touchesDown.add(e.pointerId);
+        }
         if (!(e.target as Element).closest(".gc-context-menu")) { this.hideContextMenu(); }
     }
 
@@ -3065,7 +3070,8 @@ class GraphCanvasImpl implements GraphCanvas
         }
         else if (nodeG && this.opts.dragEnabled !== false)
         {
-            this.startDrag(nodeG.getAttribute("data-node-id")!, g.startX, g.startY);
+            const multi = this.opts.multiSelectEnabled !== false && (g.event.ctrlKey || g.event.metaKey);
+            this.startDrag(nodeG.getAttribute("data-node-id")!, g.startX, g.startY, multi);
         }
         else if (nodeG && g.pointerType !== "touch")
         {
@@ -3131,10 +3137,11 @@ class GraphCanvasImpl implements GraphCanvas
     }
 
     /**
-     * A node drag selects the node first, as section 6.2 says. The drag
-     * captures the pointer, so no click reaches the node after it.
+     * A node drag selects the node first, as section 6.2 says, and `Ctrl` or
+     * `Cmd` adds it to the selection, as a click does. The drag captures the
+     * pointer, so no click reaches the node after it.
      */
-    private startDrag(nodeId: string, x: number, y: number): void
+    private startDrag(nodeId: string, x: number, y: number, multi: boolean): void
     {
         const pos = this.positions.get(nodeId);
         const node = this.nodes.find((n) => n.id === nodeId);
@@ -3144,7 +3151,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.dragNodeId = nodeId;
         this.dragStart = { x, y };
         this.dragOrigin = { x: pos.x, y: pos.y, pinned: node.pinned };
-        if (!this.selection.nodeIds.has(nodeId)) { this.selectNodeInternal(nodeId, false); }
+        if (!this.selection.nodeIds.has(nodeId)) { this.selectNodeInternal(nodeId, multi); }
     }
 
     private doDrag(x: number, y: number): void

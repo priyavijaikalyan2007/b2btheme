@@ -721,7 +721,7 @@ describe("GraphCanvas wheel and trackpad pinch (#181)", () =>
         expect(offFromZoom(ended, 1.15)).toBeLessThan(1e-9);
     });
 
-    test("safarisPinch_DuringAPress_IsNotAZoom", () =>
+    test("safarisPinch_WithAFingerDown_IsNotAZoom", () =>
     {
         make();
         const start = view();
@@ -831,8 +831,8 @@ describe("GraphCanvas reads the pointer through GestureRecognizer (#181)", () =>
 
         try
         {
-            expect(() => createGraphCanvas(makeOptions())).toThrow(
-                /\[GraphCanvas\] GraphCanvas needs GestureRecognizer.*components\/gesturerecognizer\/gesturerecognizer\.js/);
+            expect(() => createGraphCanvas(makeOptions())).toThrow(new RegExp(
+                "\\[GraphCanvas\\] GraphCanvas needs GestureRecognizer.*components/gesturerecognizer/gesturerecognizer\\.js"));
             expect(container.querySelector(".gc-root")).toBeNull();
         }
         finally
@@ -890,6 +890,41 @@ describe("GraphCanvas reads the pointer through GestureRecognizer (#181)", () =>
 
         expect(at("n1")).toBe(before);
         expect(canvas.getNodes().find((n) => n.id === "n1")!.pinned).toBeUndefined();
+    });
+
+    test("a finger that lifted outside the canvas does not hold off a later trackpad pinch", () =>
+    {
+        canvas = createGraphCanvas(makeOptions());
+        canvas.setZoomLevel(1);
+        const touchDown = (id: number): PointerEvent => new PointerEvent("pointerdown", { bubbles: true, button: 0,
+            pointerId: id, pointerType: "touch", isPrimary: true, clientX: 300, clientY: 300 });
+
+        svg().dispatchEvent(touchDown(1));
+        document.body.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, pointerType: "touch" }));
+        svg().dispatchEvent(touchDown(2));
+        svg().dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 2, pointerType: "touch",
+            clientX: 300, clientY: 300 }));
+        for (const [type, scale] of [["gesturestart", 1], ["gesturechange", 2]] as const)
+        {
+            const e = new Event(type, { bubbles: true, cancelable: true });
+            Object.assign(e, { scale, clientX: 100, clientY: 80 });
+            svg().dispatchEvent(e);
+        }
+
+        expect(view().scale).toBe(2);
+    });
+
+    test("ctrl with a node drag adds the node to the selection", () =>
+    {
+        canvas = createGraphCanvas(makeOptions());
+        canvas.selectNode("n2");
+
+        node("n1").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 1,
+            pointerType: "mouse", clientX: 300, clientY: 300, ctrlKey: true }));
+        svg().dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, pointerType: "mouse",
+            clientX: 340, clientY: 300, ctrlKey: true }));
+
+        expect(canvas.getSelectedNodes().map((n) => n.id).sort()).toEqual(["n1", "n2"]);
     });
 
     test("two fingers zoom and pan at once, and a cancel puts the view back", () =>
