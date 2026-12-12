@@ -992,7 +992,7 @@ describe("GraphCanvas gives GraphMinimap what it reads (#309)", () =>
         const [left, top] = (drawn.match(/-?[\d.]+/g) ?? []).map(Number);
 
         expect(nodes.every((n) => typeof n.x === "number" && typeof n.y === "number")).toBe(true);
-        // A node is drawn from its centre less half its box.
+        // A node is drawn from its center less half its box.
         expect(left).toBeLessThan(nodes[0].x!);
         expect(top).toBeLessThan(nodes[0].y!);
         nodes[0].label = "Changed";
@@ -1000,7 +1000,7 @@ describe("GraphCanvas gives GraphMinimap what it reads (#309)", () =>
         expect(gc.exportJSON().nodes[0].x).toBeUndefined();
     });
 
-    test("panTo puts a canvas point at the centre, and getViewport reads the view back", () =>
+    test("panTo puts a canvas point at the center, and getViewport reads the view back", () =>
     {
         make();
 

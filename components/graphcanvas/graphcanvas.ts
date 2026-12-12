@@ -472,7 +472,7 @@ export interface GraphCanvas
      * scale, and width and height are its size in px.
      */
     getViewport(): { x: number; y: number; zoom: number; width: number; height: number };
-    /** Moves the view so the canvas point (x, y) is at its centre. The zoom stays. */
+    /** Moves the view so the canvas point (x, y) is at its center. The zoom stays. */
     panTo(x: number, y: number): void;
     setLayout(layout: string, direction?: string): void;
     relayout(): void;
@@ -1889,7 +1889,7 @@ class GraphCanvasImpl implements GraphCanvas
         return { x: -tx / scale, y: -ty / scale, zoom: scale, width: rect?.width ?? 0, height: rect?.height ?? 0 };
     }
 
-    /** Moves the view so the canvas point (x, y) is at its centre, keeping the zoom. */
+    /** Moves the view so the canvas point (x, y) is at its center, keeping the zoom. */
     public panTo(x: number, y: number): void
     {
         if (!this.svg) { return; }

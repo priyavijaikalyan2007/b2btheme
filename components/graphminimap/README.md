@@ -83,10 +83,10 @@ interface GraphCanvasHandle {
 }
 ```
 
-- `getNodes` gives each node's centre in canvas units. The minimap leaves out a node with no `x` or `y`, which is a node not on the canvas.
+- `getNodes` gives each node's center in canvas units. The minimap leaves out a node with no `x` or `y`, which is a node not on the canvas.
 - `getEdges` names the nodes an edge joins by `sourceId` and `targetId`, as GraphCanvas's edges do. Before #309 the fields were `source` and `target`. No canvas in the library had them, so a canvas you wrote yourself must rename them.
 - `getViewport` gives the canvas point at the view's top left, the zoom, and the view's size in px.
-- `panTo` puts a canvas point at the centre of the view.
+- `panTo` puts a canvas point at the center of the view.
 - `on("layoutComplete", ...)` must call back after each layout.
 
 ### GraphMinimap Handle

@@ -9861,7 +9861,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 - `setData(nodes, edges)` — Replace all data
 - `addNode(node)` / `removeNode(id)` / `updateNode(id, updates)`
 - `addEdge(edge)` / `removeEdge(id)` / `updateEdge(id, updates)`
-- `getNodes()` / `getEdges()`. `getNodes()` gives copies, and a node on the canvas has `x` and `y` set to its drawn centre. Before #309 it gave the nodes themselves, without positions.
+- `getNodes()` / `getEdges()`. `getNodes()` gives copies, and a node on the canvas has `x` and `y` set to its drawn center. Before #309 it gave the nodes themselves, without positions.
 
 ### Selection
 - `selectNode(id)` / `selectEdge(id)` / `clearSelection()`
@@ -9871,7 +9871,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 - `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToNode(id)`
 - `getZoomLevel()` / `setZoomLevel(level)` / `centerOnNode(id)`
 - `getViewport()`: the canvas point at the view's top left (`x`, `y`), the `zoom`, and the view's `width` and `height` in px
-- `panTo(x, y)`: puts a canvas point at the centre of the view, keeping the zoom
+- `panTo(x, y)`: puts a canvas point at the center of the view, keeping the zoom
 
 ### Layout
 - `setLayout(layout, direction?)` / `relayout()`
@@ -10160,10 +10160,10 @@ interface GraphCanvasHandle {
 }
 ```
 
-- `getNodes` gives each node's centre in canvas units. The minimap leaves out a node with no `x` or `y`, which is a node not on the canvas.
+- `getNodes` gives each node's center in canvas units. The minimap leaves out a node with no `x` or `y`, which is a node not on the canvas.
 - `getEdges` names the nodes an edge joins by `sourceId` and `targetId`, as GraphCanvas's edges do. Before #309 the fields were `source` and `target`. No canvas in the library had them, so a canvas you wrote yourself must rename them.
 - `getViewport` gives the canvas point at the view's top left, the zoom, and the view's size in px.
-- `panTo` puts a canvas point at the centre of the view.
+- `panTo` puts a canvas point at the center of the view.
 - `on("layoutComplete", ...)` must call back after each layout.
 
 ### GraphMinimap Handle

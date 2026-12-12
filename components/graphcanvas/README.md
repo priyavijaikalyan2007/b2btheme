@@ -113,7 +113,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 - `setData(nodes, edges)` — Replace all data
 - `addNode(node)` / `removeNode(id)` / `updateNode(id, updates)`
 - `addEdge(edge)` / `removeEdge(id)` / `updateEdge(id, updates)`
-- `getNodes()` / `getEdges()`. `getNodes()` gives copies, and a node on the canvas has `x` and `y` set to its drawn centre. Before #309 it gave the nodes themselves, without positions.
+- `getNodes()` / `getEdges()`. `getNodes()` gives copies, and a node on the canvas has `x` and `y` set to its drawn center. Before #309 it gave the nodes themselves, without positions.
 
 ### Selection
 - `selectNode(id)` / `selectEdge(id)` / `clearSelection()`
@@ -123,7 +123,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 - `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToNode(id)`
 - `getZoomLevel()` / `setZoomLevel(level)` / `centerOnNode(id)`
 - `getViewport()`: the canvas point at the view's top left (`x`, `y`), the `zoom`, and the view's `width` and `height` in px
-- `panTo(x, y)`: puts a canvas point at the centre of the view, keeping the zoom
+- `panTo(x, y)`: puts a canvas point at the center of the view, keeping the zoom
 
 ### Layout
 - `setLayout(layout, direction?)` / `relayout()`
