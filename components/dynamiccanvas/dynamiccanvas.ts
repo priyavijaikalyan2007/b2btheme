@@ -937,7 +937,8 @@ function build(
     // ------------------------------------------------------------------
 
     /**
-     * Claims the pointer for a drag and wires the move/up pair.
+     * Claims the pointer for a drag and wires the move, up and cancel
+     * listeners.
      *
      * The capture is what lets the gesture survive the cursor leaving the
      * title bar — without it a fast drag drops the frame the moment the
@@ -947,30 +948,35 @@ function build(
         handleEl: HTMLElement,
         pointerId: number,
         onMove: (e: PointerEvent) => void,
-        onUp: (e: PointerEvent) => void): void
+        onUp: (e: PointerEvent) => void,
+        onCancel: (e: PointerEvent) => void): void
     {
         handleEl.setPointerCapture(pointerId);
         handleEl.addEventListener("pointermove", onMove);
         handleEl.addEventListener("pointerup", onUp);
+        handleEl.addEventListener("pointercancel", onCancel);
     }
 
     /**
      * Gives back exactly what `capturePointerDrag` took.
      *
      * The two are a mirror pair and are kept adjacent for that reason: a
-     * release that misses one of the three leaks a listener per drag, and
+     * release that misses one of the four leaks a listener per drag, and
      * the symptom (a frame that follows the cursor after the button is up)
-     * appears nowhere near the cause.
+     * appears nowhere near the cause. After a cancel the browser has
+     * released the capture itself, and releasing it again does nothing.
      */
     function releasePointerDrag(
         handleEl: HTMLElement,
         pointerId: number,
         onMove: (e: PointerEvent) => void,
-        onUp: (e: PointerEvent) => void): void
+        onUp: (e: PointerEvent) => void,
+        onCancel: (e: PointerEvent) => void): void
     {
-        handleEl.releasePointerCapture(pointerId);
+        if (handleEl.hasPointerCapture(pointerId)) { handleEl.releasePointerCapture(pointerId); }
         handleEl.removeEventListener("pointermove", onMove);
         handleEl.removeEventListener("pointerup", onUp);
+        handleEl.removeEventListener("pointercancel", onCancel);
     }
 
     /** Where the pointer and the frame both were when a drag began. */
@@ -1031,6 +1037,8 @@ function build(
         nodeId: string): void
     {
         let origin: DragOrigin | null = null;
+        // The frame's own left and top when the press came, which a cancel puts back as they were, unset or not.
+        let before = { left: "", top: "" };
 
         const onMove = (e: PointerEvent): void =>
         {
@@ -1043,9 +1051,21 @@ function build(
 
         const onUp = (e: PointerEvent): void =>
         {
-            releasePointerDrag(handleEl, e.pointerId, onMove, onUp);
+            releasePointerDrag(handleEl, e.pointerId, onMove, onUp, onCancel);
             origin = null;
             promoteToFixed(nodeId, frame);
+        };
+
+        // A cancel, such as a call during the drag, puts the frame back where the press found it and fixes nothing
+        // (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onCancel = (e: PointerEvent): void =>
+        {
+            releasePointerDrag(handleEl, e.pointerId, onMove, onUp, onCancel);
+            if (!origin) { return; }
+            frame.style.left = before.left;
+            frame.style.top = before.top;
+            origin = null;
+            logInfo("Frame drag cancelled; put back");
         };
 
         handleEl.addEventListener("pointerdown", (e: PointerEvent) =>
@@ -1056,7 +1076,8 @@ function build(
             }
 
             origin = readDragOrigin(frame, e);
-            capturePointerDrag(handleEl, e.pointerId, onMove, onUp);
+            before = { left: frame.style.left, top: frame.style.top };
+            capturePointerDrag(handleEl, e.pointerId, onMove, onUp, onCancel);
         });
     }
 

@@ -306,6 +306,18 @@ interface SafariGestureEvent extends UIEvent
     readonly clientY: number;
 }
 
+// GestureRecognizer is its own component (#182), so its types come from the
+// window global rather than an import, which the build would strip. The same
+// as GraphCanvas and Timeline.
+type GestureFactory = NonNullable<Window["createGestureRecognizer"]>;
+type GestureRecognizerHandle = ReturnType<GestureFactory>;
+type GestureOptions = Parameters<GestureFactory>[1];
+type DragGesture = Parameters<NonNullable<GestureOptions["onDragStart"]>>[0];
+type TwoFingerGesture = Parameters<NonNullable<GestureOptions["onTwoFingerStart"]>>[0];
+
+/** What a one-pointer drag does, chosen when it starts from what was pressed. */
+type DragMode = "none" | "node" | "pan" | "connect";
+
 const DEFAULT_HUB_SPACING = 180;
 const DEFAULT_BRANCH_SPACING = 50;
 const DEFAULT_BRANCH_LENGTH = 140;
@@ -2412,15 +2424,22 @@ export class SpineMap implements SpineMapHandle
     private svgConns = new Map<string, SVGElement>();
 
     private zoom = { tx: 0, ty: 0, scale: 1 };
-    private isPanning = false;
-    private panStart = { x: 0, y: 0 };
+    /** What the drag in progress does. */
+    private dragMode: DragMode = "none";
     private panStartTx = 0;
     private panStartTy = 0;
-    private isDragging = false;
     private dragNodeId: string | null = null;
-    private dragStart = { x: 0, y: 0 };
-    private isConnecting = false;
     private connectFromId: string | null = null;
+    /** Reads the pointer on the canvas: taps, drags and two fingers (TOUCH_EXPERIENCE.md section 9, item 3). */
+    private gestures: GestureRecognizerHandle | null = null;
+    /** The element the press in progress went down on. */
+    private pressTarget: Element | null = null;
+    /** Each touch pointer down on the canvas, so Safari's own pinch events yield to the recognizer's. */
+    private touchesDown = new Set<number>();
+    /** The view when two fingers went down, which a cancel puts back. */
+    private pinchStart: { tx: number; ty: number; scale: number } | null = null;
+    /** The canvas point under the fingers' midpoint when they went down. */
+    private pinchAnchor = { x: 0, y: 0 };
     private tempConnLine: SVGElement | null = null;
 
     private selectedId: string | null = null;
@@ -2443,8 +2462,7 @@ export class SpineMap implements SpineMapHandle
     /** The scale of Safari's trackpad pinch at its last change, or null when none is in progress. */
     private safariPinchScale: number | null = null;
     private boundPointerDown!: (e: PointerEvent) => void;
-    private boundPointerMove!: (e: PointerEvent) => void;
-    private boundPointerUp!: (e: PointerEvent) => void;
+    private boundPointerLift!: (e: PointerEvent) => void;
     private boundKeyDown!: (e: KeyboardEvent) => void;
     private themeObserver: MutationObserver | null = null;
 
@@ -2454,6 +2472,7 @@ export class SpineMap implements SpineMapHandle
 
     constructor(options: SpineMapOptions)
     {
+        requireGestureRecognizer();
         this.opts = normalizeOptions(options);
         this.resolvedPopoverFields =
             options.popoverFields
@@ -3841,7 +3860,8 @@ export class SpineMap implements SpineMapHandle
      */
     private onSafariPinchStart(e: SafariGestureEvent): void
     {
-        if (this.isPanning || this.isDragging) { return; }
+        // A finger is down, so the recognizer has the pinch.
+        if (this.touchesDown.size > 0 || this.dragMode !== "none") { return; }
         e.preventDefault();
         this.safariPinchScale = e.scale;
     }
@@ -3875,78 +3895,201 @@ export class SpineMap implements SpineMapHandle
         safeCallback(this.opts.onZoomChange, newScale);
     }
 
+    /** Every press on the canvas, before any gesture. It keeps the touch pointers that are down. */
     private onPointerDown(e: PointerEvent): void
     {
-        if (e.button !== 0) { return; }
-        const target = (e.target as Element).closest("[data-id]");
+        if (e.pointerType !== "touch") { return; }
+        // The primary touch is the only finger down. A finger that lifted outside the canvas sent no lift here.
+        if (e.isPrimary) { this.touchesDown.clear(); }
+        this.touchesDown.add(e.pointerId);
+    }
 
-        if (target && this.opts.editable && e.shiftKey)
+    private onPointerLift(e: PointerEvent): void
+    {
+        this.touchesDown.delete(e.pointerId);
+    }
+
+    /**
+     * Reads the canvas through GestureRecognizer: one pointer pans, moves a
+     * node or draws a connection, and two fingers zoom and pan at once
+     * (TOUCH_EXPERIENCE.md section 6.2). The recognizer captures each drag,
+     * so a drag that leaves the canvas keeps going.
+     */
+    private attachGestures(svg: SVGSVGElement): void
+    {
+        this.gestures = window.createGestureRecognizer!(svg, {
+            accept: (e) => e.button === 0,
+            onPress: (g) => { this.pressTarget = g.event.target as Element; },
+            onTap: () => this.onGestureTap(),
+            onDragStart: (g) => this.onGestureDragStart(g),
+            onDragMove: (g) => this.onGestureDragMove(g),
+            onDragEnd: (g) => this.onGestureDragEnd(g),
+            onDragCancel: () => this.onGestureDragCancel(),
+            onTwoFingerStart: (g) => this.onPinchStart(g),
+            onTwoFingerMove: (g) => this.onPinchMove(g),
+            onTwoFingerEnd: () => { this.pinchStart = null; },
+            onTwoFingerCancel: () => this.onPinchCancel(),
+        });
+    }
+
+    /** A tap on the background clears the selection. A tap on a node reaches the node's click. */
+    private onGestureTap(): void
+    {
+        const t = this.pressTarget;
+
+        if (t === this.svgEl || t === this.transformG)
         {
-            this.startConnection(target.getAttribute("data-id")!, e);
-            return;
+            this.clearSelection();
+            this.hidePopover();
         }
-        if (target && this.opts.editable && !e.shiftKey)
+    }
+
+    /**
+     * A drag on a node of an editable map moves it, and with `Shift` draws a
+     * connection from it. Any other drag pans.
+     */
+    private onGestureDragStart(g: DragGesture): void
+    {
+        const node = this.pressTarget?.closest("[data-id]") ?? null;
+        const id = node?.getAttribute("data-id") ?? null;
+
+        if (id && this.opts.editable && g.event.shiftKey)
         {
-            this.startDrag(target.getAttribute("data-id")!, e);
-            return;
+            this.dragMode = "connect";
+            this.startConnection(id);
         }
-        this.startPan(e);
+        else if (id && this.opts.editable)
+        {
+            this.dragMode = "node";
+            this.startDrag(id);
+        }
+        else
+        {
+            this.dragMode = "pan";
+            this.startPan();
+        }
     }
 
-    private onPointerMove(e: PointerEvent): void
+    private onGestureDragMove(g: DragGesture): void
     {
-        logTrace("pointermove handler:", { x: e.clientX, y: e.clientY });
-        if (this.isPanning) { this.doPan(e); }
-        else if (this.isDragging) { this.doDrag(e); }
-        else if (this.isConnecting) { this.doConnection(e); }
+        logTrace("drag move:", { x: g.x, y: g.y });
+        if (this.dragMode === "pan") { this.doPan(g); }
+        else if (this.dragMode === "node") { this.doDrag(g); }
+        else if (this.dragMode === "connect") { this.doConnection(g); }
     }
 
-    private onPointerUp(e: PointerEvent): void
+    private onGestureDragEnd(g: DragGesture): void
     {
-        if (this.isPanning) { this.endPan(); }
-        else if (this.isDragging) { this.endDrag(e); }
-        else if (this.isConnecting) { this.endConnection(e); }
+        const mode = this.dragMode;
+
+        this.dragMode = "none";
+        if (mode === "pan") { this.endPan(); }
+        else if (mode === "node") { this.endDrag(g); }
+        else if (mode === "connect") { this.endConnection(document.elementFromPoint(g.x, g.y)); }
     }
 
-    private startPan(e: PointerEvent): void
+    /** A cancel puts back what the drag changed (TOUCH_EXPERIENCE.md section 9, item 5). */
+    private onGestureDragCancel(): void
     {
-        this.isPanning = true;
-        this.panStart = { x: e.clientX, y: e.clientY };
+        const mode = this.dragMode;
+
+        this.dragMode = "none";
+        if (mode === "pan")
+        {
+            this.zoom.tx = this.panStartTx;
+            this.zoom.ty = this.panStartTy;
+            this.applyTransform();
+            this.endPan();
+        }
+        else if (mode === "node") { this.restoreDraggedNode(); }
+        else if (mode === "connect") { this.endConnection(null); }
+        logDebug("Drag cancelled; put back");
+    }
+
+    private startPan(): void
+    {
         this.panStartTx = this.zoom.tx;
         this.panStartTy = this.zoom.ty;
         this.svgEl.style.cursor = "grabbing";
     }
 
-    private doPan(e: PointerEvent): void
+    private doPan(g: DragGesture): void
     {
-        this.zoom.tx = this.panStartTx + (e.clientX - this.panStart.x);
-        this.zoom.ty = this.panStartTy + (e.clientY - this.panStart.y);
+        this.zoom.tx = this.panStartTx + (g.x - g.startX);
+        this.zoom.ty = this.panStartTy + (g.y - g.startY);
         this.applyTransform();
     }
 
     private endPan(): void
     {
-        this.isPanning = false;
         this.svgEl.style.cursor = "";
+    }
+
+    // ========================================================================
+    // PRIVATE — TWO FINGERS
+    // ========================================================================
+
+    /**
+     * Two fingers pan and zoom at once (TOUCH_EXPERIENCE.md section 6.2). The
+     * canvas point under their midpoint at the start stays under the midpoint,
+     * and the distance between them scales the zoom. A drag that the second
+     * finger ended has put its node or its pan back already.
+     */
+    private onPinchStart(g: TwoFingerGesture): void
+    {
+        const rect = this.svgEl.getBoundingClientRect();
+
+        this.pinchStart = { ...this.zoom };
+        this.pinchAnchor = {
+            x: (g.startCenterX - rect.left - this.zoom.tx) / this.zoom.scale,
+            y: (g.startCenterY - rect.top - this.zoom.ty) / this.zoom.scale,
+        };
+    }
+
+    /** Measures from the start on every move, not from the last move, so the pinch does not drift. */
+    private onPinchMove(g: TwoFingerGesture): void
+    {
+        logTrace("pinch move:", { scale: g.scale, x: g.centerX, y: g.centerY });
+        const start = this.pinchStart;
+
+        if (!start) { return; }
+        const scale = Math.max(this.opts.minZoom, Math.min(this.opts.maxZoom, start.scale * g.scale));
+        const rect = this.svgEl.getBoundingClientRect();
+
+        this.zoom.scale = scale;
+        this.zoom.tx = g.centerX - rect.left - this.pinchAnchor.x * scale;
+        this.zoom.ty = g.centerY - rect.top - this.pinchAnchor.y * scale;
+        this.applyTransform();
+        safeCallback(this.opts.onZoomChange, scale);
+    }
+
+    private onPinchCancel(): void
+    {
+        const start = this.pinchStart;
+
+        if (!start) { return; }
+        logDebug("Pinch cancelled; view put back");
+        this.pinchStart = null;
+        this.zoom = { ...start };
+        this.applyTransform();
+        safeCallback(this.opts.onZoomChange, start.scale);
     }
 
     // ========================================================================
     // PRIVATE — VISUAL EDITING (DRAG)
     // ========================================================================
 
-    private startDrag(nodeId: string, e: PointerEvent): void
+    private startDrag(nodeId: string): void
     {
-        this.isDragging = true;
         this.dragNodeId = nodeId;
-        this.dragStart = { x: e.clientX, y: e.clientY };
         this.selectNode(nodeId);
     }
 
-    private doDrag(e: PointerEvent): void
+    private doDrag(d: DragGesture): void
     {
         if (!this.dragNodeId) { return; }
-        const dx = (e.clientX - this.dragStart.x) / this.zoom.scale;
-        const dy = (e.clientY - this.dragStart.y) / this.zoom.scale;
+        const dx = (d.x - d.startX) / this.zoom.scale;
+        const dy = (d.y - d.startY) / this.zoom.scale;
         const g = this.svgNodes.get(this.dragNodeId);
         const p = this.positions.get(this.dragNodeId);
         if (!g || !p) { return; }
@@ -3955,22 +4098,24 @@ export class SpineMap implements SpineMapHandle
             `translate(${p.x + dx},${p.y + dy})`);
     }
 
-    private endDrag(e: PointerEvent): void
+    /** A drag moved past the recognizer's tolerance, so it moves the node. Below it, the node's click ran. */
+    private endDrag(d: DragGesture): void
     {
-        if (!this.dragNodeId) { this.isDragging = false; return; }
-        const dx = (e.clientX - this.dragStart.x) / this.zoom.scale;
-        const dy = (e.clientY - this.dragStart.y) / this.zoom.scale;
-
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5)
-        {
-            this.applyDragOffset(dx, dy);
-        }
-        else
-        {
-            this.handleNodeClick(this.dragNodeId);
-        }
-        this.isDragging = false;
+        if (!this.dragNodeId) { return; }
+        this.applyDragOffset((d.x - d.startX) / this.zoom.scale, (d.y - d.startY) / this.zoom.scale);
         this.dragNodeId = null;
+    }
+
+    /** Draws the dragged node back where its layout puts it. Only the end of a drag commits a move. */
+    private restoreDraggedNode(): void
+    {
+        const id = this.dragNodeId;
+
+        this.dragNodeId = null;
+        if (!id) { return; }
+        const g = this.svgNodes.get(id);
+        const p = this.positions.get(id);
+        if (g && p) { setAttr(g, "transform", `translate(${p.x},${p.y})`); }
     }
 
     private applyDragOffset(dx: number, dy: number): void
@@ -3987,9 +4132,8 @@ export class SpineMap implements SpineMapHandle
     // PRIVATE — VISUAL EDITING (CONNECTIONS)
     // ========================================================================
 
-    private startConnection(nodeId: string, _e: PointerEvent): void
+    private startConnection(nodeId: string): void
     {
-        this.isConnecting = true;
         this.connectFromId = nodeId;
         const p = this.positions.get(nodeId);
         if (!p) { return; }
@@ -4002,27 +4146,27 @@ export class SpineMap implements SpineMapHandle
         this.connG.appendChild(this.tempConnLine);
     }
 
-    private doConnection(e: PointerEvent): void
+    private doConnection(g: DragGesture): void
     {
         if (!this.tempConnLine || !this.connectFromId) { return; }
         const rect = this.svgEl.getBoundingClientRect();
-        const sx = (e.clientX - rect.left - this.zoom.tx) / this.zoom.scale;
-        const sy = (e.clientY - rect.top - this.zoom.ty) / this.zoom.scale;
+        const sx = (g.x - rect.left - this.zoom.tx) / this.zoom.scale;
+        const sy = (g.y - rect.top - this.zoom.ty) / this.zoom.scale;
         const fp = this.positions.get(this.connectFromId)!;
         setAttr(this.tempConnLine, "d",
             `M ${fp.x},${fp.y} L ${sx},${sy}`);
     }
 
-    private endConnection(e: PointerEvent): void
+    /** Ends a connection on the node at `at`. With no node there, or on a cancel, it draws none. */
+    private endConnection(at: Element | null): void
     {
         if (this.tempConnLine)
         {
             this.tempConnLine.remove();
             this.tempConnLine = null;
         }
-        this.isConnecting = false;
 
-        const target = (e.target as Element).closest("[data-id]");
+        const target = at?.closest("[data-id]");
         if (target && this.connectFromId)
         {
             const toId = target.getAttribute("data-id")!;
@@ -4058,7 +4202,7 @@ export class SpineMap implements SpineMapHandle
         g.addEventListener("click", (e) =>
         {
             e.stopPropagation();
-            if (!this.isDragging && !this.isConnecting)
+            if (this.dragMode === "none")
             {
                 this.handleNodeClick(nodeId);
             }
@@ -4866,8 +5010,7 @@ export class SpineMap implements SpineMapHandle
         this.boundPinchChange = (e) => this.onSafariPinchChange(e as SafariGestureEvent);
         this.boundPinchEnd = () => { this.safariPinchScale = null; };
         this.boundPointerDown = (e) => this.onPointerDown(e);
-        this.boundPointerMove = (e) => this.onPointerMove(e);
-        this.boundPointerUp = (e) => this.onPointerUp(e);
+        this.boundPointerLift = (e) => this.onPointerLift(e);
         this.boundKeyDown = (e) => this.onKeyDown(e);
 
         // Not passive, only so that `Ctrl` + wheel does not zoom the page
@@ -4878,18 +5021,10 @@ export class SpineMap implements SpineMapHandle
         this.svgEl.addEventListener("gesturechange", this.boundPinchChange);
         this.svgEl.addEventListener("gestureend", this.boundPinchEnd);
         this.svgEl.addEventListener("pointerdown", this.boundPointerDown);
-        window.addEventListener("pointermove", this.boundPointerMove);
-        window.addEventListener("pointerup", this.boundPointerUp);
+        this.svgEl.addEventListener("pointerup", this.boundPointerLift);
+        this.svgEl.addEventListener("pointercancel", this.boundPointerLift);
         this.rootEl.addEventListener("keydown", this.boundKeyDown);
-
-        this.svgEl.addEventListener("click", (e) =>
-        {
-            if (e.target === this.svgEl || e.target === this.transformG)
-            {
-                this.clearSelection();
-                this.hidePopover();
-            }
-        });
+        this.attachGestures(this.svgEl);
     }
 
     private unbindEvents(): void
@@ -4900,8 +5035,10 @@ export class SpineMap implements SpineMapHandle
         this.svgEl.removeEventListener("gestureend", this.boundPinchEnd);
         this.svgEl.removeEventListener("pointerdown",
             this.boundPointerDown);
-        window.removeEventListener("pointermove", this.boundPointerMove);
-        window.removeEventListener("pointerup", this.boundPointerUp);
+        this.svgEl.removeEventListener("pointerup", this.boundPointerLift);
+        this.svgEl.removeEventListener("pointercancel", this.boundPointerLift);
+        this.gestures?.destroy();
+        this.gestures = null;
         this.rootEl.removeEventListener("keydown", this.boundKeyDown);
     }
 
@@ -5090,6 +5227,22 @@ export class SpineMap implements SpineMapHandle
 // ============================================================================
 // FACTORY
 // ============================================================================
+
+/**
+ * SpineMap reads its pointer through GestureRecognizer
+ * (TOUCH_EXPERIENCE.md section 9, item 3). Every SpineMap needs it, so a
+ * page without it fails here, at creation, and not at the first touch.
+ *
+ * @throws When gesturerecognizer.js is not loaded.
+ */
+function requireGestureRecognizer(): void
+{
+    if (typeof window.createGestureRecognizer !== "function")
+    {
+        throw new Error(`${LOG_PREFIX} SpineMap needs GestureRecognizer for touch and the pointer. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before spinemap.js.");
+    }
+}
 
 export function createSpineMap(options: SpineMapOptions): SpineMapHandle
 {

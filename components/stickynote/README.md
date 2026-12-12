@@ -90,6 +90,10 @@ note.setAnchor({ kind: "entity", entityId: "table:orders" });  // follows the en
 
 The `entity` mode is the interesting one: a note anchored to `table:orders` surfaces on **any** canvas in the workspace where that entity appears, travelling with the data rather than the layout. An unrecognised anchor throws a literate error rather than being silently ignored.
 
+## Pointer and touch
+
+A note takes no gesture of its own. On DynamicCanvas, the frame's title bar drags it, with the mouse or one finger, and a cancel puts it back (see DynamicCanvas's README). The note's top strip only shows a grab cursor. Its text area is plain text, so a finger scrolls, selects and types in it as the browser does (`TOUCH_EXPERIENCE.md` section 6.2, #181).
+
 ## Dark Mode
 
 Note colours stay literal rather than using theme tokens, because a note's colour is data the author chose and must read the same for everyone. Text is fixed to a dark ink for contrast on every swatch; dark mode tempers the border so a wall of notes is not blinding against a dark canvas.

@@ -127,6 +127,10 @@ The root is `pointer-events: none`, so an overlay drawn across a grid never inte
 
 Short enough that deliberately resting on a marker feels immediate; long enough that sweeping the pointer across a canvas of twenty annotations opens none of them. It matches the HoverCard convention (ADR-125), and click always works regardless — `expandOnHover: false` leaves click as the only route where hover is unavailable.
 
+## Pointer and touch
+
+A click or a tap on the marker opens the annotation, and another closes it. Under a coarse pointer the marker's hit area is 44 px, though the marker stays 22 px (`TOUCH_EXPERIENCE.md` sections 6.2 and 7). Its hover style shows only on a device with hover (#181).
+
 ## Why the pin never moves, and why there is no tail
 
 The marker is the pointer's target: expanding it used to swap it for a callout, which pulled the element out from under the cursor, fired `pointerleave`, collapsed it, and put the marker back — a self-sustaining flicker. The pin is now permanent and the card opens *beside* it.

@@ -58,16 +58,35 @@
     // is not a foreground for anything but that surface.
     color: var(--annot-marker-fg);
 
-    &:hover
+    @media (hover: hover)
     {
-        transform: scale(1.15);
-        box-shadow: 0 0 8px var(--theme-glow-color-hover);
+        &:hover
+        {
+            transform: scale(1.15);
+            box-shadow: 0 0 8px var(--theme-glow-color-hover);
+        }
     }
 
     &:focus-visible
     {
         outline: none;
         box-shadow: 0 0 0 3px rgba($blue-600, 0.3);
+    }
+
+    // A finger needs a 44px target. The marker keeps its size, and its hit area grows around it
+    // (TOUCH_EXPERIENCE.md section 6.2: the visible handle can stay small).
+    @media (any-pointer: coarse)
+    {
+        &::before
+        {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 44px;
+            height: 44px;
+            transform: translate(-50%, -50%);
+        }
     }
 }
 
@@ -266,6 +285,9 @@
     {
         transition: none;
 
-        &:hover { transform: none; }
+        @media (hover: hover)
+        {
+            &:hover { transform: none; }
+        }
     }
 }

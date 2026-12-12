@@ -10,7 +10,7 @@
  * trace line ever reaches a console, and a count that cannot fail for the
  * reason it exists is the mistake STD-1 was built on.
  *
- * So this drives the real thing: a Magnifier, a real mousemove, and the
+ * So this drives the real thing: a Magnifier, a real mouse pointermove, and the
  * console it writes to. Magnifier is the smallest component with a
  * genuinely high-frequency handler and no LogUtility on the page, which
  * is the fallback branch 132 of 138 demo pages take.
@@ -25,6 +25,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+// Every Magnifier reads a long press through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 
 let container: HTMLElement;
 let targetEl: HTMLElement;
@@ -46,7 +48,8 @@ async function traceCallsForAMouseMove(flag: boolean | undefined): Promise<unkno
 
     const { createMagnifier } = await import("./magnifier");
     const instance = createMagnifier("magnifier-owner", { target: targetEl, enabled: true });
-    targetEl.dispatchEvent(new MouseEvent("mousemove", { clientX: 42, clientY: 7, bubbles: true }));
+    targetEl.dispatchEvent(new PointerEvent("pointermove", { clientX: 42, clientY: 7, bubbles: true,
+        pointerType: "mouse" }));
     instance.destroy();
     spy.mockRestore();
     return calls;
@@ -94,13 +97,13 @@ describe("LOG-4 trace emission", () =>
     {
         const traces = traceCalls(await traceCallsForAMouseMove(true));
         expect(traces.length).toBeGreaterThan(0);
-        expect(traces.some(args => args.includes("[Magnifier]") && args.includes("mousemove handler:"))).toBe(true);
+        expect(traces.some(args => args.includes("[Magnifier]") && args.includes("pointermove handler:"))).toBe(true);
     });
 
     test("FlagTrue_ThePayloadIsThePointerPositionAndNothingElse", async () =>
     {
         const traces = traceCalls(await traceCallsForAMouseMove(true));
-        const call = traces.find(args => args.includes("mousemove handler:"));
+        const call = traces.find(args => args.includes("pointermove handler:"));
         expect(call).toBeDefined();
 
         const payload = call?.find(a => typeof a === "object" && a !== null) as Record<string, unknown>;

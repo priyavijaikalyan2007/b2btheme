@@ -154,6 +154,10 @@ document.getElementById("workspace").addEventListener("mousemove", function(e) {
 });
 ```
 
+## Pointer and touch
+
+The cursor line follows a mouse, a pen, or a finger while it is down on the ruler, and hides when the pointer leaves. A ruler takes no gesture of its own, so a swipe on it scrolls the page as usual. Nothing in it needs a target size or a hover style (`TOUCH_EXPERIENCE.md` section 6.2, #181).
+
 ## CSS Classes
 
 | Class | Description |
