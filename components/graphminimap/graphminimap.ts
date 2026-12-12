@@ -220,10 +220,13 @@ interface MinimapState
     collapsed: boolean;
     destroyed: boolean;
     isDragging: boolean;
+    /** The centre of the canvas's view when the drag began, for a cancel to put back. */
+    dragOrigin: { x: number; y: number } | null;
     bounds: { minX: number; minY: number; maxX: number; maxY: number };
     layoutCallback: Function;
     boundMouseMove: (e: PointerEvent) => void;
     boundMouseUp: (e: PointerEvent) => void;
+    boundPointerCancel: (e: PointerEvent) => void;
 }
 
 // ============================================================================
@@ -295,10 +298,12 @@ function initState(options: GraphMinimapOptions): MinimapState
         collapsed: options.collapsed ?? false,
         destroyed: false,
         isDragging: false,
+        dragOrigin: null,
         bounds: { minX: 0, minY: 0, maxX: 100, maxY: 100 },
         layoutCallback: () => { /* placeholder, replaced in bindEvents */ },
         boundMouseMove: () => { /* placeholder, replaced in bindEvents */ },
         boundMouseUp: () => { /* placeholder, replaced in bindEvents */ },
+        boundPointerCancel: () => { /* placeholder, replaced in bindEvents */ },
     };
 }
 
@@ -389,8 +394,10 @@ function bindEvents(state: MinimapState): void
     // Store bound handlers so they can be removed during destroy
     state.boundMouseMove = (e: PointerEvent) => handlePointerMove(state, e);
     state.boundMouseUp = (e: PointerEvent) => handlePointerUp(state, e);
+    state.boundPointerCancel = () => handlePointerCancel(state);
     state.svg.addEventListener("pointermove", state.boundMouseMove as EventListener);
     state.svg.addEventListener("pointerup", state.boundMouseUp as EventListener);
+    state.svg.addEventListener("pointercancel", state.boundPointerCancel as EventListener);
 
     // Subscribe to layout changes on the graph canvas
     state.layoutCallback = () => refresh(state);
@@ -402,6 +409,7 @@ function unbindEvents(state: MinimapState): void
 {
     state.svg.removeEventListener("pointermove", state.boundMouseMove as EventListener);
     state.svg.removeEventListener("pointerup", state.boundMouseUp as EventListener);
+    state.svg.removeEventListener("pointercancel", state.boundPointerCancel as EventListener);
     state.graphCanvas.off("layoutComplete", state.layoutCallback);
 }
 
@@ -436,8 +444,17 @@ function handlePointerDown(state: MinimapState, e: PointerEvent): void
         state.svg.setPointerCapture(e.pointerId);
     }
     state.isDragging = true;
+    state.dragOrigin = viewCentre(state);
 
     panToPointerPosition(state, e);
+}
+
+/** The graph point at the centre of the canvas's view. */
+function viewCentre(state: MinimapState): { x: number; y: number }
+{
+    const v = state.graphCanvas.getViewport();
+
+    return { x: v.x + v.width / v.zoom / 2, y: v.y + v.height / v.zoom / 2 };
 }
 
 /** Handle pointermove — drag the viewport if dragging is active. */
@@ -460,6 +477,23 @@ function handlePointerUp(state: MinimapState, e: PointerEvent): void
         state.svg.releasePointerCapture(e.pointerId);
     }
     state.isDragging = false;
+    state.dragOrigin = null;
+}
+
+/**
+ * A `pointercancel` stops the drag and pans the canvas back to where the press
+ * found it (TOUCH_EXPERIENCE.md section 9, item 5). The browser releases the
+ * capture itself.
+ */
+function handlePointerCancel(state: MinimapState): void
+{
+    const origin = state.dragOrigin;
+
+    state.isDragging = false;
+    state.dragOrigin = null;
+    if (!origin || state.destroyed) { return; }
+    logDebug("Drag cancelled; view put back");
+    state.graphCanvas.panTo(origin.x, origin.y);
 }
 
 /** Convert pointer position on the SVG to graph coordinates and pan. */

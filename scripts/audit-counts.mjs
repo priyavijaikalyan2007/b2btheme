@@ -850,12 +850,16 @@ export const BASELINES = {
     // part 1 of 2 lowered hover rules 105 -> 99 (MetricCard and ActivityFeed).
     // Part 2 of 2 lowered three with Timeline: hover rules 99 -> 93, drags
     // without pointercancel 7 -> 6, and drags without touch-action 11 -> 10.
-    touchHoverRules: 93,
+    // Canvases part 1 of 2 lowered four with GraphCanvas, GraphMinimap and
+    // GraphLegend: hover rules 93 -> 86, drags without pointercancel 6 -> 4,
+    // contextmenu without a long press 2 -> 1, and drags without touch-action
+    // 10 -> 8.
+    touchHoverRules: 86,
     touchMousedownOnly: 1,
-    touchDragNoCancel: 6,
-    touchContextmenuOnly: 2,
+    touchDragNoCancel: 4,
+    touchContextmenuOnly: 1,
     touchHtmlDrag: 5,
-    touchDragNoTouchAction: 10,
+    touchDragNoTouchAction: 8,
     // #234. A shared mixin writes its :hover rule into every component that
     // includes it, where the per-component count cannot see it. hover-glow did,
     // in six components. Zero, and it stays zero.

@@ -9754,8 +9754,11 @@ Interactive SVG graph visualization with multiple layout algorithms, zoom/pan, s
 
 ```html
 <link rel="stylesheet" href="components/graphcanvas/graphcanvas.css" />
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/graphcanvas/graphcanvas.js"></script>
 ```
+
+GraphCanvas reads the pointer through GestureRecognizer, so every page that creates one must load `gesturerecognizer.js`. Without it, `createGraphCanvas` throws and names the script.
 
 ```javascript
 const canvas = createGraphCanvas({
@@ -9827,18 +9830,30 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 | `F` | Center on selected node |
 | Arrow keys | Nudge selected nodes |
 
-## Interactions
+## Pointer and touch
 
-- **Click node** — Select, triggers `onNodeClick`
-- **Ctrl+click** — Multi-select
-- **Drag node** — Move and pin position
-- **Shift+drag canvas** — Rubber-band selection
-- **Wheel, or a trackpad scroll with two fingers** — Pan. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed.
-- **`Ctrl` or `Cmd` with the wheel, or a trackpad pinch** — Zoom around the pointer. A wheel notch zooms one 15% step, and a pinch zooms in small steps that follow the fingers. Safari's pinch events zoom the same way.
-- `panEnabled: false` leaves the wheel to the page, and `zoomEnabled: false` leaves `Ctrl` with the wheel and a pinch to the page.
-- **Click+drag canvas** — Pan
-- **Right-click** — Context menu
-- **Double-click node** — Triggers `onNodeDoubleClick`
+`TOUCH_EXPERIENCE.md` section 6.2 applies. GraphCanvas reads the pointer on its canvas through GestureRecognizer, so the thresholds are the library's (section 7). A drag captures its pointer, so a node drag or a pan that leaves the canvas keeps going, and a lift outside the canvas ends it.
+
+| Input | What it does |
+|-------|--------------|
+| Click or tap on a node | Selects it and calls `onNodeClick`. `Ctrl` or `Cmd` with a click adds it to the selection. |
+| Double-click a node | Calls `onNodeDoubleClick`. |
+| Drag a node, with the mouse or one finger | Selects the node, then moves it and pins it. `Ctrl` or `Cmd` with the drag adds the node to the selection. With `dragEnabled: false`, a mouse drag on a node does nothing, and a finger pans. |
+| Drag the background, with the mouse or one finger | Pans, when `panEnabled` is on. The page does not scroll (`touch-action: none`). |
+| `Shift` + drag, or a long press on the background and then a drag | Draws a selection rectangle. |
+| Two fingers | Zoom around their midpoint and pan as it moves, both at once. `zoomEnabled: false` keeps the zoom, and `panEnabled: false` holds the midpoint. The page does not zoom. |
+| Wheel, or a trackpad scroll with two fingers | Pans. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed. |
+| `Ctrl` or `Cmd` with the wheel, or a trackpad pinch | Zooms around the pointer. A wheel notch zooms one 15% step, and a pinch zooms in small steps that follow the fingers. Safari's pinch events zoom the same way. |
+| Right-click, or a long press on a node or an edge | Opens its menu. A press outside the menu closes it. |
+| A cancel, such as a call during a drag | Puts back what the drag changed: the node and its pin, the view, or no rectangle. An edge being drawn stops. |
+
+`panEnabled: false` leaves the wheel to the page, and `zoomEnabled: false` leaves `Ctrl` with the wheel and a trackpad pinch to the page.
+
+**Creating an edge.** With `edgeCreationEnabled: true`, a node's menu offers "Create edge from here". A dashed line then follows the mouse, or a finger that drags. A click or a tap on another node, or a drag that ends on one, creates the edge and calls `onEdgeCreated`. A click or a tap anywhere else drops it.
+
+**Hover and press.** Hover styles show only on a device with hover. Under a coarse pointer, each menu item is 44 px tall. A long press opens no system callout.
+
+**Not provided.** Section 6.2 also lists a double tap to edit a label, resize handles, connection points, a canvas menu on the background, and a middle-button pan. GraphCanvas has none of these. Its nodes have no editable text or size.
 
 ## Public API
 
@@ -10010,7 +10025,11 @@ const legend = createGraphLegend({
 | Property | Signature | Description |
 |----------|-----------|-------------|
 | `onTypeClick` | `(typeKey: string) => void` | Called when a type item is clicked. |
-| `onTypeHover` | `(typeKey: string \| null) => void` | Called on mouseenter/mouseleave. |
+| `onTypeHover` | `(typeKey: string \| null) => void` | Called on mouseenter/mouseleave. On a touch screen, a tap sends mouseenter, and a later tap elsewhere sends mouseleave. |
+
+## Pointer and touch
+
+A click, a tap, `Enter` or `Space` on an item calls `onTypeClick`. Hover colors show only on a device with hover. Under a coarse pointer, the collapse button and each clickable item are 44 px tall (`TOUCH_EXPERIENCE.md` section 7).
 
 ## Dependencies
 
@@ -10054,7 +10073,7 @@ A small, always-visible overview widget that shows a miniaturised view of the en
 ## Requirements
 
 - **Bootstrap CSS** — for SCSS variables
-- A `GraphCanvasHandle`-compatible graph canvas instance
+- A `GraphCanvasHandle`-compatible graph canvas instance. GraphCanvas does not provide this interface yet, so `createGraphMinimap` throws when it is given one (#309).
 - Does **not** require Bootstrap JS
 
 ## Quick Start
@@ -10136,9 +10155,9 @@ interface GraphCanvasHandle {
 2. **Edges** are rendered as 1px lines connecting source and target nodes.
 3. **Viewport rectangle** shows the currently visible region with a semi-transparent fill and solid border.
 4. **Click** anywhere on the minimap to pan the main canvas to that position.
-5. **Drag** the viewport rectangle (or anywhere) to pan the main canvas in real-time.
+5. **Drag** the viewport rectangle (or anywhere) to pan the main canvas in real-time. A finger drags the same way, and the page does not scroll under it (`touch-action: none`). The drag captures its pointer, and a cancel, such as a call during the drag, pans the canvas back to where the press found it (`TOUCH_EXPERIENCE.md` section 9, item 5).
 6. **Auto-refresh** occurs when the graph canvas fires a `layoutComplete` event.
-7. **Collapse/expand** via the toggle button in the header.
+7. **Collapse/expand** via the toggle button in the header. Its hover color shows only on a device with hover, and under a coarse pointer it is 44 px.
 8. **Performance**: For graphs with more than 500 nodes, edge rendering is automatically skipped.
 
 ## Accessibility

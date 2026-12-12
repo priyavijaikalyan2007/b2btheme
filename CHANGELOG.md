@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **A click on a GraphCanvas menu item runs it** (#308). The canvas hid its menu on every press, including a press on an item, so the click landed on the canvas below and no item ever ran with a mouse. A press inside the menu now leaves it open. So "Create edge from here" now works: a click or a tap on another node creates the edge.
 - **A finger on a short inline list scrolls the page** (#304). `TOUCH_EXPERIENCE.md` section 9, item 16 said to set `overscroll-behavior: contain` on each inner scroll area, and the families of #181 did. In Chromium the rule also holds a drag on an area whose content fits, so a finger on a short tree, grid or list did not scroll the page. Item 16 now keeps the rule to the shell, popups, menus, dialogs, drawers and sheets. It comes off the inline areas of AuditLogViewer, DataGrid, ExplorerPicker, FileExplorer, LogConsole, PermissionMatrix, RelationshipManager, TreeView and VisualTableEditor. ExpressionBuilder's grid and DynamicFormSwitcher's code scroll only sideways, and keep `overscroll-behavior-x: contain`. SymbolPicker keeps it as a popup and drops it inline, and its root has the class `symbolpicker-inline` in inline mode.
 - **A finger on a gauge scrolls the page** (#300). Gauge set `touch-action: none` under a coarse pointer, and it takes no pointer input. So on a phone or a tablet, a drag that started on a gauge did not scroll the page. The rule is gone.
 - **A failed load in ActivityFeed shows Retry** (#302). When `onLoadMore` rejected, the feed drew "Failed to load." and a Retry button, and then cleared both in the same turn. The feed stopped loading and said nothing. Now only a success clears the loading text.
@@ -180,6 +181,16 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
   The build refuses a bump that skips this, and refuses a served file that changes bytes under the same URL. See `CDN_CONTRACT.md` "Bumping a version". DOMPurify 3.4.16, a2ui-runtime 0.14.0 and marked 18.0.12 were removed before this existed, and are listed as retired.
 
 ### Changed
+- **BREAKING: every GraphCanvas needs `gesturerecognizer.js`** (#181). GraphCanvas now reads the pointer on its canvas through GestureRecognizer (`TOUCH_EXPERIENCE.md` section 9, item 3), so `createGraphCanvas` throws without it, and names the file. To migrate, load `components/gesturerecognizer/gesturerecognizer.js` before `createGraphCanvas` runs. The ontology visualizer loads GraphCanvas without it, so it must add the script before this release reaches it. The GraphCanvas and HoverCard demos now load it, and an agent surface loads it from the manifest.
+- **GraphCanvas on a touch screen** (#181, section 6.2).
+  - One finger on the background pans, and on a node moves it. The page does not scroll (`touch-action: none`).
+  - Two fingers zoom around their midpoint and pan as it moves, both at once. The page does not zoom.
+  - A long press on a node or an edge opens its menu. A long press on the background and then a drag draws a selection rectangle, as `Shift` + drag does with a mouse.
+  - A drag captures its pointer, so a node drag that leaves the canvas keeps following the pointer, and a lift outside the canvas ends it. Before, the node stopped at the edge, and the drag went on after the lift.
+  - A cancel, such as a call during a drag, puts back the node and its pin, the view, or no rectangle.
+  - A node drag selects the node first, as section 6.2 says, and `Ctrl` or `Cmd` adds it to the selection, as a click does. The drag no longer ends with a click on the node, so it no longer calls `onNodeClick`.
+  - Hover styles show only on a device with hover. Menu items are 44 px under a coarse pointer. A long press opens no system callout.
+- **GraphMinimap and GraphLegend on a touch screen** (#181). A finger dragged on GraphMinimap moves the canvas's view and not the page, and a cancel pans the canvas back to where the press found it. Their hover colors show only on a device with hover. Under a coarse pointer, GraphMinimap's toggle, GraphLegend's collapse button and its clickable items are 44 px.
 - **BREAKING: every Timeline needs `gesturerecognizer.js`** (#181). Timeline now reads its pan, its pinch and a cancel through GestureRecognizer (`TOUCH_EXPERIENCE.md` section 9, item 3), so `createTimeline` throws without it, and names the file. To migrate, load `components/gesturerecognizer/gesturerecognizer.js` before `createTimeline` runs. No app page loads Timeline. The Timeline demo and the component studio now load it, and an agent surface loads it from the manifest.
 - **Timeline on a touch screen and a trackpad** (#181, section 6.5).
   - Two fingers zoom around their midpoint and pan as it moves, whether or not `pannable` is on. The page does not zoom.

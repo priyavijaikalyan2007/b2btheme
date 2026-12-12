@@ -72,7 +72,13 @@ export const CONFORMANCE_GLUE =
                 const item = Array.from(document.querySelectorAll<HTMLElement>(".gc-context-menu-item"))
                     .find((b) => b.textContent === "Create edge from here");
                 item?.click();
-                find(".gc-node[data-node-id='b']")?.dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+                // A click on the other node ends the edge: GestureRecognizer reads it as a tap.
+                const target = find(".gc-node[data-node-id='b']");
+                for (const type of ["pointerdown", "pointerup"])
+                {
+                    target?.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1,
+                        pointerType: "mouse" }));
+                }
                 return item != null;
             }
             default:

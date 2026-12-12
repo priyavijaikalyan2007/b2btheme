@@ -424,6 +424,28 @@ describe("click to pan", () =>
         // Assert
         expect(mockCanvas.panTo).toHaveBeenCalled();
     });
+
+    test("pointercancel_PansTheCanvasBackToWhereThePressFoundIt_AndEndsTheDrag", () =>
+    {
+        const mockCanvas = createMockCanvas();
+        const opts = createTestOptions({ graphCanvas: mockCanvas });
+        minimap = createGraphMinimap(opts);
+        const svg = opts.container.querySelector("svg") as SVGSVGElement;
+        vi.spyOn(svg, "getBoundingClientRect").mockReturnValue({
+            left: 0, top: 0, width: 200, height: 150,
+            right: 200, bottom: 150, x: 0, y: 0, toJSON: () => {},
+        });
+
+        svg.dispatchEvent(new PointerEvent("pointerdown", { clientX: 100, clientY: 75, bubbles: true }));
+        svg.dispatchEvent(new PointerEvent("pointermove", { clientX: 150, clientY: 75, bubbles: true }));
+        svg.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true }));
+        const calls = mockCanvas.panTo.mock.calls.length;
+        svg.dispatchEvent(new PointerEvent("pointermove", { clientX: 20, clientY: 20, bubbles: true }));
+
+        // The view was 400 x 300 at zoom 1 from (50, 50), so its centre was (250, 200).
+        expect(mockCanvas.panTo.mock.calls.at(-1)).toEqual([250, 200]);
+        expect(mockCanvas.panTo.mock.calls.length).toBe(calls);
+    });
 });
 
 // ============================================================================
