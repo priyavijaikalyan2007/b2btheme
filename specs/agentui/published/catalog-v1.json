@@ -24819,6 +24819,20 @@
                 }
               ]
             },
+            "showViewControls": {
+              "description": "Shows Today, zoom out, zoom in and default zoom buttons at the right end\nof the time axis header (TOUCH_EXPERIENCE.md section 8). They need the\nheader. Default true.",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "keyBindings": {
               "description": "Override default key combos. Keys are action names, values are\ncombo strings like \"+\" or \"Ctrl+0\".",
               "anyOf": [

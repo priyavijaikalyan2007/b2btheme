@@ -25,6 +25,8 @@ import type
 // DEBT-TEST-1c. Side-effect import: this is how InlineToolbar reaches a
 // page, and the toolbar block below mounts the real one.
 import "../inlinetoolbar/inlinetoolbar";
+// Every Timeline reads its pointer through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 
 // ============================================================================
 // HELPERS
@@ -733,6 +735,335 @@ describe("keyboard zoom with +", () =>
         root.dispatchEvent(new KeyboardEvent("keydown", { key: "+", ctrlKey: true, bubbles: true }));
 
         expect(span(tl.getViewport())).toBe(span(before));
+        tl.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH AND POINTER (#181, TOUCH_EXPERIENCE.md sections 6.5, 8 and 9)
+// ============================================================================
+
+describe("Timeline needs GestureRecognizer", () =>
+{
+    // scripts/factory-options.test.ts cannot reach these refusals any more: its control call throws first on the
+    // missing GestureRecognizer. So they are proved here.
+    test.each(["start", "end"])("a missing %s is refused by name, before the recognizer check", (field) =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+        const opts = makeOptions() as unknown as Record<string, unknown>;
+        delete opts[field];
+
+        try
+        {
+            expect(() => createTimeline(opts as unknown as TimelineOptions))
+                .toThrow(new RegExp(`\\[Timeline\\] options\\.${field} is required\\. Pass it`));
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("creation throws without gesturerecognizer.js, and names it", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+
+        try
+        {
+            expect(() => createTimeline(makeOptions())).toThrow(
+                /\[Timeline\] Timeline needs GestureRecognizer.*components\/gesturerecognizer\/gesturerecognizer\.js/);
+            expect(container.querySelector(".timeline")).toBeNull();
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+});
+
+describe("Timeline view buttons", () =>
+{
+    const span = (v: { start: Date; end: Date }): number => v.end.getTime() - v.start.getTime();
+    const btn = (action: string): HTMLButtonElement | null =>
+        container.querySelector<HTMLButtonElement>(`.timeline-view-btn[data-view-action="${action}"]`);
+
+    test("the header shows Today, zoom out, zoom in and default zoom by default", () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const group = container.querySelector(".timeline-header .timeline-view-controls")!;
+
+        expect(group.getAttribute("role")).toBe("group");
+        expect(Array.from(group.querySelectorAll("button")).map((b) => b.getAttribute("aria-label")))
+            .toEqual(["Go to today", "Zoom out", "Zoom in", "Default zoom"]);
+        expect(btn("scrollToToday")!.textContent).toBe("Today");
+        expect(btn("zoomIn")!.title).toBe("Zoom in (+)");
+        expect(btn("scrollToToday")!.title).toBe("Go to today (T)");
+        tl.destroy();
+    });
+
+    test("showViewControls false, or no header, shows no buttons", () =>
+    {
+        const off = createTimeline(makeOptions({ showViewControls: false }));
+        expect(container.querySelector(".timeline-view-controls")).toBeNull();
+        off.destroy();
+
+        const bare = createTimeline(makeOptions({ showHeader: false }));
+        expect(container.querySelector(".timeline-view-controls")).toBeNull();
+        bare.destroy();
+    });
+
+    test("a rebound key shows in the title", () =>
+    {
+        const tl = createTimeline(makeOptions({ keyBindings: { zoomIn: "=" } }));
+
+        expect(btn("zoomIn")!.title).toBe("Zoom in (=)");
+        tl.destroy();
+    });
+
+    test("zoom in halves the span, zoom out widens it, and default zoom puts it back", () =>
+    {
+        const onViewportChange = vi.fn();
+        const tl = createTimeline(makeOptions({ onViewportChange }));
+        const first = span(tl.getViewport());
+
+        btn("zoomIn")!.click();
+        expect(span(tl.getViewport())).toBe(first / 2);
+        btn("zoomOut")!.click();
+        expect(span(tl.getViewport())).toBe(first * 3 / 4);
+        btn("resetZoom")!.click();
+
+        expect(span(tl.getViewport())).toBe(first);
+        expect(onViewportChange).toHaveBeenCalledTimes(3);
+        tl.destroy();
+    });
+
+    test("Today centres the view on now, and keeps its span", () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const first = span(tl.getViewport());
+        const before = Date.now();
+
+        btn("scrollToToday")!.click();
+
+        const v = tl.getViewport();
+        const centre = (v.start.getTime() + v.end.getTime()) / 2;
+        expect(span(v)).toBe(first);
+        expect(centre).toBeGreaterThanOrEqual(before);
+        expect(centre).toBeLessThanOrEqual(Date.now());
+        tl.destroy();
+    });
+
+    test("a focused button keeps the focus after the render that replaces it", () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const old = btn("zoomIn")!;
+        old.focus();
+
+        old.click();
+
+        expect(old.isConnected).toBe(false);
+        expect(document.activeElement).toBe(btn("zoomIn"));
+        tl.destroy();
+    });
+
+    test("a disabled timeline disables the buttons, and setDisabled turns them on and off", () =>
+    {
+        const tl = createTimeline(makeOptions({ disabled: true }));
+        const first = span(tl.getViewport());
+
+        expect(btn("zoomIn")!.disabled).toBe(true);
+        tl.setDisabled(false);
+        expect(btn("zoomIn")!.disabled).toBe(false);
+        tl.setDisabled(true);
+        btn("zoomIn")!.click();
+
+        expect(btn("zoomIn")!.disabled).toBe(true);
+        expect(span(tl.getViewport())).toBe(first);
+        tl.destroy();
+    });
+});
+
+describe("Timeline pan, pinch and wheel", () =>
+{
+    const span = (v: { start: Date; end: Date }): number => v.end.getTime() - v.start.getTime();
+    const frame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()));
+    const body = (): HTMLElement => container.querySelector<HTMLElement>(".timeline-body")!;
+    const fire = (type: string, init: PointerEventInit): void =>
+    {
+        body().dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, ...init }));
+    };
+
+    beforeEach(() =>
+    {
+        // The recognizer captures the pointer on the root, which jsdom cannot do.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => true);
+    });
+
+    afterEach(() =>
+    {
+        delete (Element.prototype as Partial<Element>).setPointerCapture;
+        delete (Element.prototype as Partial<Element>).releasePointerCapture;
+        delete (Element.prototype as Partial<Element>).hasPointerCapture;
+    });
+
+    test("a mouse drag pans a pannable timeline, and its click selects nothing", async () =>
+    {
+        const onItemClick = vi.fn();
+        const tl = createTimeline(makeOptions({ pannable: true, onItemClick }));
+        const before = tl.getViewport();
+
+        fire("pointerdown", { pointerId: 1, pointerType: "mouse", clientX: 300, clientY: 50 });
+        fire("pointermove", { pointerId: 1, pointerType: "mouse", clientX: 360, clientY: 50 });
+        fire("pointerup", { pointerId: 1, pointerType: "mouse", clientX: 360, clientY: 50 });
+        await frame();
+        container.querySelector<HTMLElement>("[data-item-id='i1']")!.click();
+
+        // 60 of 600 px is a tenth of the span, earlier.
+        expect(tl.getViewport().start.getTime()).toBe(before.start.getTime() - span(before) / 10);
+        expect(span(tl.getViewport())).toBe(span(before));
+        expect(onItemClick).not.toHaveBeenCalled();
+        tl.destroy();
+    });
+
+    test("a finger drag pans, and the next tap on an item still selects it", async () =>
+    {
+        const onItemClick = vi.fn();
+        const tl = createTimeline(makeOptions({ pannable: true, onItemClick }));
+        const before = tl.getViewport();
+
+        fire("pointerdown", { pointerId: 2, pointerType: "touch", clientX: 300, clientY: 50 });
+        fire("pointermove", { pointerId: 2, pointerType: "touch", clientX: 240, clientY: 50 });
+        fire("pointerup", { pointerId: 2, pointerType: "touch", clientX: 240, clientY: 50 });
+        await frame();
+        container.querySelector<HTMLElement>("[data-item-id='i1']")!.click();
+
+        expect(tl.getViewport().start.getTime()).toBe(before.start.getTime() + span(before) / 10);
+        expect(onItemClick).toHaveBeenCalledTimes(1);
+        tl.destroy();
+    });
+
+    test("a drag does not pan a timeline that is not pannable", async () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const before = tl.getViewport();
+
+        fire("pointerdown", { pointerId: 3, pointerType: "touch", clientX: 300, clientY: 50 });
+        fire("pointermove", { pointerId: 3, pointerType: "touch", clientX: 200, clientY: 50 });
+        fire("pointerup", { pointerId: 3, pointerType: "touch", clientX: 200, clientY: 50 });
+        await frame();
+
+        expect(tl.getViewport()).toEqual(before);
+        tl.destroy();
+    });
+
+    test("pointercancel puts the viewport back where the drag found it", async () =>
+    {
+        const onViewportChange = vi.fn();
+        const tl = createTimeline(makeOptions({ pannable: true, onViewportChange }));
+        const before = tl.getViewport();
+
+        fire("pointerdown", { pointerId: 4, pointerType: "touch", clientX: 300, clientY: 50 });
+        fire("pointermove", { pointerId: 4, pointerType: "touch", clientX: 200, clientY: 50 });
+        await frame();
+        expect(tl.getViewport()).not.toEqual(before);
+        fire("pointercancel", { pointerId: 4, pointerType: "touch", clientX: 200, clientY: 50 });
+        await frame();
+
+        expect(tl.getViewport()).toEqual(before);
+        expect(onViewportChange.mock.calls.at(-1)).toEqual([before.start, before.end]);
+        tl.destroy();
+    });
+
+    test("a cancel after a drag on a timeline that is not pannable leaves the view alone", async () =>
+    {
+        // The drag did not pan, so it recorded no viewport, and a cancel must put back nothing.
+        const onViewportChange = vi.fn();
+        const tl = createTimeline(makeOptions({ onViewportChange }));
+        const before = tl.getViewport();
+
+        fire("pointerdown", { pointerId: 7, pointerType: "touch", clientX: 300, clientY: 50 });
+        fire("pointermove", { pointerId: 7, pointerType: "touch", clientX: 300, clientY: 120 });
+        fire("pointercancel", { pointerId: 7, pointerType: "touch", clientX: 300, clientY: 120 });
+        await frame();
+
+        expect(tl.getViewport()).toEqual(before);
+        expect(onViewportChange).not.toHaveBeenCalled();
+        tl.destroy();
+    });
+
+    test("two fingers that spread apart zoom in, even when the timeline is not pannable", async () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const before = tl.getViewport();
+
+        fire("pointerdown", { pointerId: 5, pointerType: "touch", clientX: 300, clientY: 50 });
+        fire("pointerdown", { pointerId: 6, pointerType: "touch", clientX: 400, clientY: 50 });
+        fire("pointermove", { pointerId: 6, pointerType: "touch", clientX: 500, clientY: 50 });
+        await frame();
+        fire("pointerup", { pointerId: 6, pointerType: "touch", clientX: 500, clientY: 50 });
+        fire("pointerup", { pointerId: 5, pointerType: "touch", clientX: 300, clientY: 50 });
+
+        expect(span(tl.getViewport())).toBeCloseTo(span(before) / 2, -1);
+        tl.destroy();
+    });
+
+    test("Ctrl + wheel zooms and keeps the page from zooming, and a plain wheel is left alone", async () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const before = tl.getViewport();
+        const wheel = (ctrlKey: boolean): WheelEvent =>
+        {
+            const e = new WheelEvent("wheel", { deltaY: -100, ctrlKey, clientX: 300, bubbles: true, cancelable: true });
+            body().dispatchEvent(e);
+            return e;
+        };
+
+        const plain = wheel(false);
+        await frame();
+        expect(plain.defaultPrevented).toBe(false);
+        expect(tl.getViewport()).toEqual(before);
+        const zoom = wheel(true);
+        await frame();
+
+        expect(zoom.defaultPrevented).toBe(true);
+        expect(span(tl.getViewport())).toBeCloseTo(span(before) * Math.exp(-0.2), -1);
+        tl.destroy();
+    });
+
+    test("a wheel that reports lines, as in Firefox, zooms 16 px for each line", async () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const before = tl.getViewport();
+
+        body().dispatchEvent(new WheelEvent("wheel", { deltaY: -3, deltaMode: WheelEvent.DOM_DELTA_LINE, ctrlKey: true,
+            clientX: 300, bubbles: true, cancelable: true }));
+        await frame();
+
+        expect(span(tl.getViewport())).toBeCloseTo(span(before) * Math.exp(-3 * 16 * 0.002), -1);
+        tl.destroy();
+    });
+
+    test("Safari's trackpad pinch zooms by its scale", async () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const before = tl.getViewport();
+        const gesture = (type: string, scale: number): Event =>
+        {
+            const e = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { scale, clientX: 300 });
+            body().dispatchEvent(e);
+            return e;
+        };
+
+        gesture("gesturestart", 1);
+        const change = gesture("gesturechange", 2);
+        await frame();
+
+        expect(change.defaultPrevented).toBe(true);
+        expect(span(tl.getViewport())).toBeCloseTo(span(before) / 2, -1);
         tl.destroy();
     });
 });
