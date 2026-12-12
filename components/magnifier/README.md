@@ -88,7 +88,7 @@ The `containerId` parameter serves as the logical owner identifier. The lens ele
 `TOUCH_EXPERIENCE.md` section 3, rule 4 applies: a finger cannot hover, so it needs another way in.
 
 - **A mouse or a pen** shows the lens on hover, as above. A tap shows no lens, though the browser sends a mouse enter for it.
-- **A long press with one finger** shows the lens, centered above the finger so the finger does not hide it. `offset` does not apply. The finger then moves the lens until the lift, and the page holds still. The lift or a cancel hides it.
+- **A long press with one finger** shows the lens, centered above the finger so the finger does not hide it. `offset` does not apply. The finger then moves the lens until the lift, and the page holds still. The lift or a cancel hides it, and the lift sends the target no click, so it selects nothing under the finger.
 - **Any other touch** is left to the page, so a swipe on the target scrolls as usual. The target keeps its own `touch-action`.
 - **A long press opens no system menu** on the target while the magnifier is enabled.
 - **On text,** the browser may start a selection under a long press. Point the magnifier at a canvas or an image, as the Diagrams app does, rather than at `document.body`.

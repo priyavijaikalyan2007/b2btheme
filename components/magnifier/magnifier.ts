@@ -204,6 +204,17 @@ export class Magnifier implements MagnifierHandle
     };
     /** True from a finger's press on the target to its lift. */
     private touchPressing = false;
+    /**
+     * The browser sends a click after a touch ends, even after a long press. After the lens it would act on the
+     * target, such as selecting a shape, so the touch that showed the lens ends with none. A canceled touch sends
+     * none, so touchcancel only removes this. The same as GestureRecognizer's lift drag.
+     */
+    private readonly endLensTouch = (e: TouchEvent): void =>
+    {
+        if (e.type === "touchend") { e.preventDefault(); }
+        document.removeEventListener("touchend", this.endLensTouch);
+        document.removeEventListener("touchcancel", this.endLensTouch);
+    };
 
     constructor(containerId: string, options: MagnifierOptions = {})
     {
@@ -547,6 +558,8 @@ export class Magnifier implements MagnifierHandle
         if (!this.enabled) { return; }
         this.touchLens = true;
         document.addEventListener("touchmove", this.holdPage, { passive: false });
+        document.addEventListener("touchend", this.endLensTouch, { passive: false });
+        document.addEventListener("touchcancel", this.endLensTouch);
         this.showLens();
         this.moveTouchLens(x, y);
         logDebug("Touch lens shown");
@@ -634,6 +647,8 @@ export class Magnifier implements MagnifierHandle
         this.gestures?.destroy();
         this.gestures = null;
         this.hideTouchLens();
+        document.removeEventListener("touchend", this.endLensTouch);
+        document.removeEventListener("touchcancel", this.endLensTouch);
     }
 
     // ====================================================================

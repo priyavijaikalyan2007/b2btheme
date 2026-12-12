@@ -485,6 +485,29 @@ describe("Magnifier with a finger (#181)", () =>
         expect(touchMove().defaultPrevented).toBe(false);
     });
 
+    test("the touch that showed the lens ends with no click, and a tap still clicks", () =>
+    {
+        mag = createMagnifier("test-magnifier", { target: targetEl });
+        const touchEnd = (): TouchEvent =>
+        {
+            const e = new TouchEvent("touchend", { bubbles: true, cancelable: true });
+
+            targetEl.dispatchEvent(e);
+            return e;
+        };
+
+        finger("pointerdown", 300, 300);
+        vi.advanceTimersByTime(500);
+        finger("pointerup", 300, 300);
+
+        expect(touchEnd().defaultPrevented).toBe(true);
+
+        finger("pointerdown", 300, 300);
+        finger("pointerup", 300, 300);
+
+        expect(touchEnd().defaultPrevented).toBe(false);
+    });
+
     test("a finger that moves before the long press shows no lens, and the page scrolls", () =>
     {
         mag = createMagnifier("test-magnifier", { target: targetEl });

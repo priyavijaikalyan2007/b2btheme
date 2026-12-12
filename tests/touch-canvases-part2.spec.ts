@@ -200,3 +200,30 @@ test.describe("with a touch screen", () =>
             await expect(lens).toBeHidden();
         });
 });
+
+test.describe("with a touch screen, the lift after the lens", () =>
+{
+    test.use({ hasTouch: true });
+
+    test("a long press on the Magnifier target and a lift without a move send the target no click", async ({ page }) =>
+    {
+        await open(page, false);
+        await page.evaluate(() =>
+        {
+            const win = window as unknown as Record<string, any>;
+
+            win.__clicks = 0;
+            document.getElementById("target")!.addEventListener("click", () => { win.__clicks += 1; });
+            win.createMagnifier("owner", { target: "target" });
+        });
+        const cdp = await page.context().newCDPSession(page);
+
+        await touch(cdp, "touchStart", [{ x: 300, y: 650 }]);
+        await page.waitForTimeout(700);
+        await expect(page.locator(".magnifier-lens")).toBeVisible();
+        await touch(cdp, "touchEnd", []);
+        await page.waitForTimeout(300);
+
+        expect(await page.evaluate(() => (window as unknown as Record<string, any>).__clicks)).toBe(0);
+    });
+});

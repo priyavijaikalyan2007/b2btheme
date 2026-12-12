@@ -315,7 +315,7 @@ Same as SpineHub but with `children?: SpineBranch[]` instead of `branches`.
 | Click or tap on a node | Selects it and shows its popover. |
 | Click or tap on the background | Clears the selection and closes the popover. |
 | Double-click a node | Opens its popover in edit mode, when `editable` is on. |
-| Drag a node, with the mouse or one finger | Moves it, when `editable` is on. The node stays selected. Otherwise the drag pans. |
+| Drag a node, with the mouse or one finger | Moves it, when `editable` is on. The node stays selected. Otherwise the drag pans. After a drag, no popover opens, and `onNodeClick` and the `nodeClick` channel do not fire. Before #181 the click at the end of a drag did all three. A click with no drag does all three as before. |
 | `Shift` + drag from a node | Draws a connection to the node where the drag ends, when `editable` is on. |
 | Drag the background, with the mouse or one finger | Pans. The page does not scroll (`touch-action: none`). |
 | Two fingers | Zoom around their midpoint and pan as it moves, both at once. The page does not zoom. |

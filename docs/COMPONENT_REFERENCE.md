@@ -12605,7 +12605,7 @@ The `containerId` parameter serves as the logical owner identifier. The lens ele
 `TOUCH_EXPERIENCE.md` section 3, rule 4 applies: a finger cannot hover, so it needs another way in.
 
 - **A mouse or a pen** shows the lens on hover, as above. A tap shows no lens, though the browser sends a mouse enter for it.
-- **A long press with one finger** shows the lens, centered above the finger so the finger does not hide it. `offset` does not apply. The finger then moves the lens until the lift, and the page holds still. The lift or a cancel hides it.
+- **A long press with one finger** shows the lens, centered above the finger so the finger does not hide it. `offset` does not apply. The finger then moves the lens until the lift, and the page holds still. The lift or a cancel hides it, and the lift sends the target no click, so it selects nothing under the finger.
 - **Any other touch** is left to the page, so a swipe on the target scrolls as usual. The target keeps its own `touch-action`.
 - **A long press opens no system menu** on the target while the magnifier is enabled.
 - **On text,** the browser may start a selection under a long press. Point the magnifier at a canvas or an image, as the Diagrams app does, rather than at `document.body`.
@@ -19145,7 +19145,7 @@ Same as SpineHub but with `children?: SpineBranch[]` instead of `branches`.
 | Click or tap on a node | Selects it and shows its popover. |
 | Click or tap on the background | Clears the selection and closes the popover. |
 | Double-click a node | Opens its popover in edit mode, when `editable` is on. |
-| Drag a node, with the mouse or one finger | Moves it, when `editable` is on. The node stays selected. Otherwise the drag pans. |
+| Drag a node, with the mouse or one finger | Moves it, when `editable` is on. The node stays selected. Otherwise the drag pans. After a drag, no popover opens, and `onNodeClick` and the `nodeClick` channel do not fire. Before #181 the click at the end of a drag did all three. A click with no drag does all three as before. |
 | `Shift` + drag from a node | Draws a connection to the node where the drag ends, when `editable` is on. |
 | Drag the background, with the mouse or one finger | Pans. The page does not scroll (`touch-action: none`). |
 | Two fingers | Zoom around their midpoint and pan as it moves, both at once. The page does not zoom. |
