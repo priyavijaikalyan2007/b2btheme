@@ -12,6 +12,8 @@
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
+// Every SpineMap reads its pointer through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 import { createSpineMap } from "./spinemap";
 import type { SpineMapData, SpineHub, SpineBranch } from "./spinemap";
 
@@ -1317,16 +1319,149 @@ describe("SpineMap wheel and trackpad pinch (#181)", () =>
         expect(view().scale).toBeCloseTo(2.3, 9);
     });
 
-    test("safarisPinch_DuringAPress_IsNotAZoom", () =>
+    test("safarisPinch_WithAFingerDown_IsNotAZoom", () =>
     {
+        // Safari on iOS sends its gesture events for two fingers on the screen too.
         svg().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0,
-            clientX: 5, clientY: 5, pointerId: 1 }));
+            clientX: 5, clientY: 5, pointerId: 1, pointerType: "touch" }));
         safari("gesturestart", 1);
         safari("gesturechange", 2);
         safari("gestureend", 2);
-        window.dispatchEvent(new PointerEvent("pointerup", { clientX: 5, clientY: 5, pointerId: 1 }));
 
         expect(view().scale).toBe(1);
+    });
+});
+
+describe("SpineMap reads the pointer through GestureRecognizer (#181)", () =>
+{
+    type Zoom = { scale: number; tx: number; ty: number };
+
+    let map: ReturnType<typeof createSpineMap> | null = null;
+
+    beforeEach(() =>
+    {
+        // jsdom has no pointer capture, which a drag takes.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => false);
+    });
+
+    afterEach(() =>
+    {
+        map?.destroy();
+        map = null;
+    });
+
+    function make(editable: boolean, onZoomChange?: (scale: number) => void): void
+    {
+        map = createSpineMap({ container, data: buildTestData(), editable, onZoomChange });
+        map.setState({ zoom: { scale: 1, tx: 0, ty: 0 } });
+    }
+
+    const svg = (): SVGSVGElement => getSvg(map!.getElement())!;
+    const node = (id: string): SVGGElement => map!.getElement().querySelector<SVGGElement>(`[data-id="${id}"]`)!;
+    const view = (): Zoom => map!.getState().zoom as Zoom;
+
+    function pointer(el: Element, type: string, id: number, x: number, y: number, pointerType = "touch"): void
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: id,
+            pointerType, clientX: x, clientY: y }));
+    }
+
+    test("creation throws without gesturerecognizer.js, and names it", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+
+        try
+        {
+            expect(() => createSpineMap({ container, data: buildTestData() })).toThrow(new RegExp(
+                "\\[SpineMap\\] SpineMap needs GestureRecognizer.*"
+                + "components/gesturerecognizer/gesturerecognizer\\.js"));
+            expect(container.querySelector(".spinemap-canvas")).toBeNull();
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("a node drag moves the node and leaves it selected", () =>
+    {
+        make(true);
+        const before = node("branch-1").getAttribute("transform");
+
+        pointer(node("branch-1"), "pointerdown", 1, 300, 300, "mouse");
+        pointer(svg(), "pointermove", 1, 340, 300, "mouse");
+        pointer(svg(), "pointerup", 1, 340, 300, "mouse");
+        // The browser sends the click to the element that captured the drag.
+        svg().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+        expect(node("branch-1").getAttribute("transform")).not.toBe(before);
+        expect(map!.getState().selectedNode).toBe("branch-1");
+    });
+
+    test("a tap on the background clears the selection", () =>
+    {
+        make(false);
+        map!.setState({ selectedNode: "branch-1" });
+
+        pointer(svg(), "pointerdown", 1, 300, 300);
+        pointer(svg(), "pointerup", 1, 300, 300);
+
+        expect(map!.getState().selectedNode).toBeNull();
+    });
+
+    test("one finger on the background pans, and a cancel puts the view back", () =>
+    {
+        make(false);
+
+        pointer(svg(), "pointerdown", 1, 300, 300);
+        pointer(svg(), "pointermove", 1, 300, 360);
+
+        expect(view()).toEqual({ scale: 1, tx: 0, ty: 60 });
+
+        pointer(svg(), "pointercancel", 1, 300, 360);
+
+        expect(view()).toEqual({ scale: 1, tx: 0, ty: 0 });
+    });
+
+    test("a cancel puts a dragged node back where it was", () =>
+    {
+        make(true);
+        const before = node("branch-1").getAttribute("transform");
+
+        pointer(node("branch-1"), "pointerdown", 1, 300, 300);
+        pointer(svg(), "pointermove", 1, 360, 300);
+
+        expect(node("branch-1").getAttribute("transform")).not.toBe(before);
+
+        pointer(svg(), "pointercancel", 1, 360, 300);
+
+        expect(node("branch-1").getAttribute("transform")).toBe(before);
+    });
+
+    test("two fingers zoom around their midpoint and pan with it, and a cancel puts the view back", () =>
+    {
+        const zoomed = vi.fn();
+        make(false, zoomed);
+
+        pointer(svg(), "pointerdown", 1, 200, 300);
+        pointer(svg(), "pointerdown", 2, 300, 300);
+        pointer(svg(), "pointermove", 1, 150, 310);
+        pointer(svg(), "pointermove", 2, 350, 310);
+
+        // The fingers went from 100px apart to 200px, and their midpoint moved down 10px.
+        const pinched = view();
+        expect(pinched.scale).toBeCloseTo(2, 5);
+        expect(pinched.tx).toBeCloseTo(-250, 5);
+        expect(pinched.ty).toBeCloseTo(-290, 5);
+        expect(zoomed).toHaveBeenLastCalledWith(pinched.scale);
+
+        pointer(svg(), "pointercancel", 1, 150, 310);
+
+        expect(view()).toEqual({ scale: 1, tx: 0, ty: 0 });
+        expect(zoomed).toHaveBeenLastCalledWith(1);
     });
 });
 

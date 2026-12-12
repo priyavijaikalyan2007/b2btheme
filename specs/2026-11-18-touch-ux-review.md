@@ -369,6 +369,12 @@ Two findings came out of part 1:
 - A mouse click on a GraphCanvas menu item did nothing, because a press anywhere in the canvas hid the menu first (#308). Part 1 fixes it.
 - GraphMinimap throws when it is given a GraphCanvas, because GraphCanvas has no `layoutComplete` channel, `getViewport` or `panTo` (#309). GraphCanvas's `showMinimap` and `showLegend` options do nothing. This is not touch work, so it has its own pull request.
 
+Part 2 found these:
+
+- CommentOverlay hid each comment's actions button until a pointer was over the comment, so a finger could not see it. A device without hover now always shows it. Part 2 fixes it.
+- Annotation's hover dwell reads a finger's press and lift as an enter and a leave. A tap still opens and closes the marker as it should, because the leave comes before the click. Nothing needed a change.
+- Ruler and StickyNote take no gesture of their own. Their READMEs say how they behave under a finger.
+
 ---
 
 ## 7. Ratchets (step 4)

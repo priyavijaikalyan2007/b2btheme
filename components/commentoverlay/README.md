@@ -172,6 +172,14 @@ Transparent overlay system for anchoring comment pins to DOM elements, enabling 
 | **Enter** | @mention highlighted | Select user |
 | **Escape** | @mention dropdown | Close dropdown |
 
+## Pointer and touch
+
+- **A click or a tap on a pin opens its thread.**
+- **A pin is a drag handle**, with `draggablePins` on. Hold it for 150 ms, then drag it, with the mouse, a pen or one finger. The page does not scroll under a pin, and a long press on one opens no callout (`touch-action: none`).
+- **A cancel puts the pin back.** A `pointercancel`, such as a call during the drag, returns the pin to where the press found it, and `onPinMove` is not called (#181).
+- **Targets.** Under a coarse pointer, a pin's hit area is 44 px, though the pin keeps its `pinSize`. The thread's buttons and menu items are 44 px too.
+- **Hover.** A comment's actions button shows when a mouse is over the comment. On a device without hover it always shows. Hover colors show only on a device with hover.
+
 ## @Mention Format
 
 Mentions are stored as `@[userId]` in comment text. When rendered, they are resolved against the `mentionUsers` list and displayed as styled chips. Use `onMentionSearch` for async user lookups.

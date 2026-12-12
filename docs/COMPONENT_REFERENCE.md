@@ -941,6 +941,10 @@ The root is `pointer-events: none`, so an overlay drawn across a grid never inte
 
 Short enough that deliberately resting on a marker feels immediate; long enough that sweeping the pointer across a canvas of twenty annotations opens none of them. It matches the HoverCard convention (ADR-125), and click always works regardless — `expandOnHover: false` leaves click as the only route where hover is unavailable.
 
+## Pointer and touch
+
+A click or a tap on the marker opens the annotation, and another closes it. Under a coarse pointer the marker's hit area is 44 px, though the marker stays 22 px (`TOUCH_EXPERIENCE.md` sections 6.2 and 7). Its hover style shows only on a device with hover (#181).
+
 ## Why the pin never moves, and why there is no tail
 
 The marker is the pointer's target: expanding it used to swap it for a callout, which pulled the element out from under the cursor, fired `pointerleave`, collapsed it, and put the marker back — a self-sustaining flicker. The pin is now permanent and the card opens *beside* it.
@@ -3451,6 +3455,14 @@ Transparent overlay system for anchoring comment pins to DOM elements, enabling 
 | **Enter** | @mention highlighted | Select user |
 | **Escape** | @mention dropdown | Close dropdown |
 
+## Pointer and touch
+
+- **A click or a tap on a pin opens its thread.**
+- **A pin is a drag handle**, with `draggablePins` on. Hold it for 150 ms, then drag it, with the mouse, a pen or one finger. The page does not scroll under a pin, and a long press on one opens no callout (`touch-action: none`).
+- **A cancel puts the pin back.** A `pointercancel`, such as a call during the drag, returns the pin to where the press found it, and `onPinMove` is not called (#181).
+- **Targets.** Under a coarse pointer, a pin's hit area is 44 px, though the pin keeps its `pinSize`. The thread's buttons and menu items are 44 px too.
+- **Hover.** A comment's actions button shows when a mouse is over the comment. On a device without hover it always shows. Hover colors show only on a device with hover.
+
 ## @Mention Format
 
 Mentions are stored as `@[userId]` in comment text. When rendered, they are resolved against the `mentionUsers` list and displayed as styled chips. Use `onMentionSearch` for async user lookups.
@@ -5952,6 +5964,15 @@ Spot anchors are unchanged and still do not survive reflow. Use a content anchor
 **Marks follow their content.** A spot-anchored overlay is repositioned against its target's live content box, and hidden — not destroyed — when the content it marks scrolls out of view. Scrolling repositions only that target's marks; it never re-packs or re-mounts anything.
 
 **A failed mount is legible.** If a component's factory throws, the frame renders a literate error naming the component and the likely cause, rather than sitting empty.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.2 applies. The canvas is a native scroll area, so one finger or the wheel scrolls it as the browser does.
+
+- **A frame's title bar is its drag handle**, with the mouse, a pen or one finger. The page does not scroll under it (`touch-action: none`). The drag captures its pointer, so it keeps going outside the title bar.
+- **A cancel puts the frame back.** A `pointercancel`, such as a call during the drag, returns the frame to where the press found it, and no patch is written (#181).
+- **Targets.** Under a coarse pointer, the title bar's buttons and the chips of decayed nodes are 44 px. Their hover colors show only on a device with hover.
+- **Not provided.** Section 6.2 also lists a pinch to zoom and zoom buttons. DynamicCanvas has `setZoom` and no gesture or button for it. Click to place uses a click or a tap.
 
 ## Security
 
@@ -12511,13 +12532,14 @@ A cursor-following magnifying glass overlay that clones and scales the content o
 ## Requirements
 
 - **Bootstrap CSS** -- for SCSS variables (`$gray-*`, `$shadow-md`)
+- **GestureRecognizer** -- `components/gesturerecognizer/gesturerecognizer.js`. A long press shows the lens for a finger, and every Magnifier needs the script. `createMagnifier` throws without it (#181).
 - Does **not** require Bootstrap JS or Bootstrap Icons.
-- No external dependencies.
 
 ## Quick Start
 
 ```html
 <link rel="stylesheet" href="components/magnifier/magnifier.css">
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/magnifier/magnifier.js"></script>
 
 <div id="magnify-target" style="width: 600px; height: 400px; overflow: auto;">
@@ -12550,7 +12572,7 @@ A cursor-following magnifying glass overlay that clones and scales the content o
 | `offset` | `{ x: number; y: number }` | `{ x: 20, y: 20 }` | Pixel offset from cursor to lens position. |
 | `showCrosshair` | `boolean` | `true` | Display crosshair lines at the centre of the lens. |
 | `disabled` | `boolean` | `false` | Start with magnification disabled. |
-| `onMove` | `(x: number, y: number) => void` | -- | Callback fired on each mouse move with cursor coordinates. |
+| `onMove` | `(x: number, y: number) => void` | -- | Callback fired on each mouse move with cursor coordinates, and as a finger moves the lens. |
 
 ## API
 
@@ -12573,10 +12595,20 @@ The `containerId` parameter serves as the logical owner identifier. The lens ele
 
 ## How It Works
 
-1. On `mouseenter` over the target, the component clones the target element's DOM subtree into the lens.
+1. When a mouse or a pen enters the target, the component clones the target element's DOM subtree into the lens.
 2. The clone is scaled by the `zoom` factor using CSS `transform: scale()`.
-3. On each `mousemove`, the lens repositions near the cursor (offset by `offset.x` and `offset.y`), and the clone is translated so that the area directly under the cursor appears centred in the lens.
-4. On `mouseleave`, the lens hides and the clone is removed.
+3. As the pointer moves, the lens repositions near the cursor (offset by `offset.x` and `offset.y`), and the clone is translated so that the area directly under the cursor appears centered in the lens.
+4. When the pointer leaves, the lens hides and the clone is removed.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 3, rule 4 applies: a finger cannot hover, so it needs another way in.
+
+- **A mouse or a pen** shows the lens on hover, as above. A tap shows no lens, though the browser sends a mouse enter for it.
+- **A long press with one finger** shows the lens, centered above the finger so the finger does not hide it. `offset` does not apply. The finger then moves the lens until the lift, and the page holds still. The lift or a cancel hides it.
+- **Any other touch** is left to the page, so a swipe on the target scrolls as usual. The target keeps its own `touch-action`.
+- **A long press opens no system menu** on the target while the magnifier is enabled.
+- **On text,** the browser may start a selection under a long press. Point the magnifier at a canvas or an image, as the Diagrams app does, rather than at `document.body`.
 
 ## Global Exports
 
@@ -17222,6 +17254,10 @@ document.getElementById("workspace").addEventListener("mousemove", function(e) {
 });
 ```
 
+## Pointer and touch
+
+The cursor line follows a mouse, a pen, or a finger while it is down on the ruler, and hides when the pointer leaves. A ruler takes no gesture of its own, so a swipe on it scrolls the page as usual. Nothing in it needs a target size or a hover style (`TOUCH_EXPERIENCE.md` section 6.2, #181).
+
 ## CSS Classes
 
 | Class | Description |
@@ -18809,6 +18845,8 @@ Interactive SVG capability/feature map with a central spine, branching sub-nodes
 
 ```html
 <link rel="stylesheet" href="components/spinemap/spinemap.css">
+<!-- Every SpineMap reads its pointer through GestureRecognizer, and throws at creation without it. -->
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/spinemap/spinemap.js"></script>
 
 <div id="my-map" style="width:100%; height:600px;"></div>
@@ -19097,13 +19135,29 @@ Same as SpineHub but with `children?: SpineBranch[]` instead of `branches`.
 | Arrow keys | Pan viewport |
 | Shift + arrows | Fast pan |
 | Escape | Close popover |
-| Click node | Select + show popover |
-| Double-click | Open popover in edit mode (editable) |
-| Shift + drag | Draw connection between nodes (editable) |
-| Drag node | Reposition node (editable) |
-| Drag the background | Pan |
-| Wheel, or a trackpad scroll with two fingers | Pan. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed. |
-| `Ctrl` or `Cmd` with the wheel, or a trackpad pinch | Zoom around the pointer. A notch zooms one 15% step, and a pinch zooms in small steps. Safari's pinch events zoom the same way. |
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.2 applies. SpineMap reads the pointer on its canvas through GestureRecognizer, so every SpineMap needs `gesturerecognizer.js`, and `createSpineMap` throws without it. The thresholds are the library's (section 7). A drag captures its pointer, so a pan or a node drag that leaves the canvas keeps going, and a lift outside the canvas ends it.
+
+| Input | What it does |
+|-------|--------------|
+| Click or tap on a node | Selects it and shows its popover. |
+| Click or tap on the background | Clears the selection and closes the popover. |
+| Double-click a node | Opens its popover in edit mode, when `editable` is on. |
+| Drag a node, with the mouse or one finger | Moves it, when `editable` is on. The node stays selected. Otherwise the drag pans. |
+| `Shift` + drag from a node | Draws a connection to the node where the drag ends, when `editable` is on. |
+| Drag the background, with the mouse or one finger | Pans. The page does not scroll (`touch-action: none`). |
+| Two fingers | Zoom around their midpoint and pan as it moves, both at once. The page does not zoom. |
+| Wheel, or a trackpad scroll with two fingers | Pans. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed. |
+| `Ctrl` or `Cmd` with the wheel, or a trackpad pinch | Zooms around the pointer. A notch zooms one 15% step, and a pinch zooms in small steps. Safari's pinch events zoom the same way. |
+| A cancel, such as a call during a drag | Puts back what the drag changed: the node, the view, or no connection. |
+
+The toolbar's zoom in, zoom out and fit buttons are the tap alternative to a pinch. Under a coarse pointer, they, the popover's buttons and the export menu's items are 44 px. The sidebar's resize handle takes a sideways drag and leaves a vertical one to the page (`touch-action: pan-y`).
+
+**Hover.** Hover styles show only on a device with hover.
+
+**Not provided.** Section 6.2 also lists a long press for a menu, a selection rectangle, a selection mode, connection points, resize handles, a scroll near the canvas edge during a drag, and a middle-button pan. SpineMap has none of these. A connection needs `Shift`, so a finger cannot draw one. The sidebar's tree and the popover edit the same data.
 
 ## Accessibility
 
@@ -20188,6 +20242,10 @@ note.setAnchor({ kind: "entity", entityId: "table:orders" });  // follows the en
 ```
 
 The `entity` mode is the interesting one: a note anchored to `table:orders` surfaces on **any** canvas in the workspace where that entity appears, travelling with the data rather than the layout. An unrecognised anchor throws a literate error rather than being silently ignored.
+
+## Pointer and touch
+
+A note takes no gesture of its own. On DynamicCanvas, the frame's title bar drags it, with the mouse or one finger, and a cancel puts it back (see DynamicCanvas's README). The note's top strip only shows a grab cursor. Its text area is plain text, so a finger scrolls, selects and types in it as the browser does (`TOUCH_EXPERIENCE.md` section 6.2, #181).
 
 ## Dark Mode
 

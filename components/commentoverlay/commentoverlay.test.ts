@@ -465,3 +465,45 @@ describe("a keydown with no key", () =>
         overlay.destroy();
     });
 });
+
+// TOUCH_EXPERIENCE.md section 9, item 5 (#181).
+describe("CommentOverlay pin drag", () =>
+{
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+    });
+
+    test("a cancel puts the pin back, reports no move, and stops following the pointer", () =>
+    {
+        vi.useFakeTimers();
+        // jsdom has no pointer capture, which the drag takes.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        const onPinMove = vi.fn();
+        const anchor = document.createElement("div");
+        container.appendChild(anchor);
+        const overlay = createCommentOverlay("comment-container", defaultOptions({
+            onPinMove, pins: [makePin("p1", anchor)],
+        }));
+        const pin = container.querySelector<HTMLElement>(".commentoverlay-pin")!;
+        const before = { left: pin.style.left, top: pin.style.top };
+        const send = (type: string, x: number): void =>
+        {
+            pin.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: x,
+                clientY: 50 }));
+        };
+
+        send("pointerdown", 50);
+        vi.advanceTimersByTime(200);
+        send("pointermove", 90);
+        expect(pin.style.left).not.toBe(before.left);
+
+        send("pointercancel", 90);
+        send("pointermove", 150);
+
+        expect({ left: pin.style.left, top: pin.style.top }).toEqual(before);
+        expect(onPinMove).not.toHaveBeenCalled();
+        overlay.destroy();
+    });
+});

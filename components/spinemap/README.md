@@ -15,6 +15,8 @@ Interactive SVG capability/feature map with a central spine, branching sub-nodes
 
 ```html
 <link rel="stylesheet" href="components/spinemap/spinemap.css">
+<!-- Every SpineMap reads its pointer through GestureRecognizer, and throws at creation without it. -->
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/spinemap/spinemap.js"></script>
 
 <div id="my-map" style="width:100%; height:600px;"></div>
@@ -303,13 +305,29 @@ Same as SpineHub but with `children?: SpineBranch[]` instead of `branches`.
 | Arrow keys | Pan viewport |
 | Shift + arrows | Fast pan |
 | Escape | Close popover |
-| Click node | Select + show popover |
-| Double-click | Open popover in edit mode (editable) |
-| Shift + drag | Draw connection between nodes (editable) |
-| Drag node | Reposition node (editable) |
-| Drag the background | Pan |
-| Wheel, or a trackpad scroll with two fingers | Pan. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed. |
-| `Ctrl` or `Cmd` with the wheel, or a trackpad pinch | Zoom around the pointer. A notch zooms one 15% step, and a pinch zooms in small steps. Safari's pinch events zoom the same way. |
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.2 applies. SpineMap reads the pointer on its canvas through GestureRecognizer, so every SpineMap needs `gesturerecognizer.js`, and `createSpineMap` throws without it. The thresholds are the library's (section 7). A drag captures its pointer, so a pan or a node drag that leaves the canvas keeps going, and a lift outside the canvas ends it.
+
+| Input | What it does |
+|-------|--------------|
+| Click or tap on a node | Selects it and shows its popover. |
+| Click or tap on the background | Clears the selection and closes the popover. |
+| Double-click a node | Opens its popover in edit mode, when `editable` is on. |
+| Drag a node, with the mouse or one finger | Moves it, when `editable` is on. The node stays selected. Otherwise the drag pans. |
+| `Shift` + drag from a node | Draws a connection to the node where the drag ends, when `editable` is on. |
+| Drag the background, with the mouse or one finger | Pans. The page does not scroll (`touch-action: none`). |
+| Two fingers | Zoom around their midpoint and pan as it moves, both at once. The page does not zoom. |
+| Wheel, or a trackpad scroll with two fingers | Pans. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed. |
+| `Ctrl` or `Cmd` with the wheel, or a trackpad pinch | Zooms around the pointer. A notch zooms one 15% step, and a pinch zooms in small steps. Safari's pinch events zoom the same way. |
+| A cancel, such as a call during a drag | Puts back what the drag changed: the node, the view, or no connection. |
+
+The toolbar's zoom in, zoom out and fit buttons are the tap alternative to a pinch. Under a coarse pointer, they, the popover's buttons and the export menu's items are 44 px. The sidebar's resize handle takes a sideways drag and leaves a vertical one to the page (`touch-action: pan-y`).
+
+**Hover.** Hover styles show only on a device with hover.
+
+**Not provided.** Section 6.2 also lists a long press for a menu, a selection rectangle, a selection mode, connection points, resize handles, a scroll near the canvas edge during a drag, and a middle-button pan. SpineMap has none of these. A connection needs `Shift`, so a finger cannot draw one. The sidebar's tree and the popover edit the same data.
 
 ## Accessibility
 

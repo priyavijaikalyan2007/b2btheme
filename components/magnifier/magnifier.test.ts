@@ -10,6 +10,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+// Every Magnifier reads a long press through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 import
 {
     Magnifier,
@@ -38,15 +40,15 @@ function lensEl(): HTMLElement
 /** Move the pointer across the target, which is what redraws the clone. */
 function movePointer(x: number, y: number): void
 {
-    targetEl.dispatchEvent(new MouseEvent("mousemove", {
-        bubbles: true, clientX: x, clientY: y,
+    targetEl.dispatchEvent(new PointerEvent("pointermove", {
+        bubbles: true, clientX: x, clientY: y, pointerType: "mouse",
     }));
 }
 
 /** Move the pointer onto the target, which is what shows the lens. */
 function hoverTarget(): void
 {
-    targetEl.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+    targetEl.dispatchEvent(new PointerEvent("pointerenter", { bubbles: true, pointerType: "mouse" }));
 }
 
 // ============================================================================
@@ -387,5 +389,125 @@ describe("edge cases", () =>
         expect(lens?.style.width).toBe("150px");
         expect(lens?.style.height).toBe("150px");
         mag.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH (#181)
+// ============================================================================
+
+describe("Magnifier with a finger (#181)", () =>
+{
+    let mag: ReturnType<typeof createMagnifier> | null = null;
+
+    beforeEach(() =>
+    {
+        vi.useFakeTimers();
+        // jsdom has no pointer capture, which a drag takes.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => false);
+    });
+
+    afterEach(() =>
+    {
+        mag?.destroy();
+        mag = null;
+        vi.useRealTimers();
+    });
+
+    function finger(type: string, x: number, y: number): void
+    {
+        targetEl.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: 1,
+            pointerType: "touch", isPrimary: true, clientX: x, clientY: y }));
+    }
+
+    function touchMove(): TouchEvent
+    {
+        const e = new TouchEvent("touchmove", { bubbles: true, cancelable: true });
+
+        targetEl.dispatchEvent(e);
+        return e;
+    }
+
+    test("creation throws without gesturerecognizer.js, and names it", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+
+        try
+        {
+            expect(() => createMagnifier("test-magnifier", { target: targetEl })).toThrow(new RegExp(
+                "\\[Magnifier\\] Magnifier needs GestureRecognizer.*"
+                + "components/gesturerecognizer/gesturerecognizer\\.js"));
+            expect(document.body.querySelector(".magnifier-lens")).toBeNull();
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("a tap shows no lens, though the browser sends a mouse enter for it", () =>
+    {
+        mag = createMagnifier("test-magnifier", { target: targetEl });
+
+        targetEl.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "touch" }));
+        finger("pointerdown", 300, 300);
+        finger("pointerup", 300, 300);
+        targetEl.dispatchEvent(new MouseEvent("mouseenter"));
+        targetEl.dispatchEvent(new MouseEvent("mousemove", { bubbles: true, clientX: 300, clientY: 300 }));
+
+        expect(lensEl().style.display).toBe("none");
+    });
+
+    test("a long press shows the lens above the finger, the finger moves it, and the lift hides it", () =>
+    {
+        const onMove = vi.fn();
+        mag = createMagnifier("test-magnifier", { target: targetEl, diameter: 100, onMove });
+
+        finger("pointerdown", 300, 300);
+        vi.advanceTimersByTime(500);
+
+        expect(lensEl().style.display).toBe("block");
+        // Centered on the finger, and 24px clear above it.
+        expect([lensEl().style.left, lensEl().style.top]).toEqual(["250px", "176px"]);
+        expect(touchMove().defaultPrevented).toBe(true);
+
+        finger("pointermove", 340, 300);
+
+        expect(lensEl().style.left).toBe("290px");
+        expect(onMove).toHaveBeenLastCalledWith(340, 300);
+
+        finger("pointerup", 340, 300);
+
+        expect(lensEl().style.display).toBe("none");
+        expect(touchMove().defaultPrevented).toBe(false);
+    });
+
+    test("a finger that moves before the long press shows no lens, and the page scrolls", () =>
+    {
+        mag = createMagnifier("test-magnifier", { target: targetEl });
+
+        finger("pointerdown", 300, 300);
+        finger("pointermove", 300, 340);
+        vi.advanceTimersByTime(600);
+
+        expect(lensEl().style.display).toBe("none");
+        expect(touchMove().defaultPrevented).toBe(false);
+    });
+
+    test("a cancel hides the lens, and a finger press opens no system menu", () =>
+    {
+        mag = createMagnifier("test-magnifier", { target: targetEl });
+
+        finger("pointerdown", 300, 300);
+        const menu = new MouseEvent("contextmenu", { bubbles: true, cancelable: true });
+        targetEl.dispatchEvent(menu);
+        vi.advanceTimersByTime(500);
+        finger("pointercancel", 300, 300);
+
+        expect(menu.defaultPrevented).toBe(true);
+        expect(lensEl().style.display).toBe("none");
     });
 });
