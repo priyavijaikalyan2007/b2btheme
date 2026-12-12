@@ -1745,6 +1745,8 @@ export class SymbolPicker implements SymbolPickerHandle
         const root = createElement("div", [CLS]);
         setAttr(root, { id: this.instanceId });
         if (this.isDisabled) { root.classList.add(`${CLS}-disabled`); }
+        // An inline picker sits in the page, so its scroll areas do not hold the page's scroll (#304).
+        if (this.opts.inline) { root.classList.add(`${CLS}-inline`); }
         const sizeClass = this.resolveSizeClass();
         if (sizeClass) { root.classList.add(sizeClass); }
         if (!this.opts.inline) { this.buildTrigger(root); }

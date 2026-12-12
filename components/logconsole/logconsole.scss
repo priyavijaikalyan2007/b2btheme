@@ -121,8 +121,7 @@
     flex: 1 1 0;
     overflow-y: auto;
     overflow-x: hidden;
-    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // No contained overscroll: an inline area whose content fits would hold a drag and not scroll the page (#304).
     min-height: 0;
 
     // Thin scrollbar for Webkit/Blink

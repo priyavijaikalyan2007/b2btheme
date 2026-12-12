@@ -115,8 +115,7 @@
 .vte-table-container {
     flex: 1;
     overflow: auto;
-    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // No contained overscroll: an inline area whose content fits would hold a drag and not scroll the page (#304).
     position: relative;
 }
 

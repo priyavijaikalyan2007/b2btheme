@@ -87,8 +87,7 @@
 .rm-list {
     flex: 1;
     overflow-y: auto;
-    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // No contained overscroll: an inline area whose content fits would hold a drag and not scroll the page (#304).
 }
 
 .rm-empty {
@@ -391,8 +390,7 @@
     margin-top: $sp-6;
     max-height: 200px;
     overflow-y: auto;
-    // A scroll that reaches the end stays here, not the page (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // No contained overscroll: an inline area whose content fits would hold a drag and not scroll the page (#304).
 }
 
 .rm-search-item {
