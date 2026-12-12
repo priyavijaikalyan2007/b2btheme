@@ -10867,7 +10867,7 @@
               ]
             },
             "showMinimap": {
-              "description": "Shows a minimap in a corner.",
+              "description": "Does nothing: GraphCanvas draws no minimap. Create a GraphMinimap with the canvas instead (#309).",
               "anyOf": [
                 {
                   "type": "boolean"
@@ -10881,7 +10881,7 @@
               ]
             },
             "showLegend": {
-              "description": "Shows a legend of node types.",
+              "description": "Does nothing: GraphCanvas draws no legend. Create a GraphLegend instead (#309).",
               "anyOf": [
                 {
                   "type": "boolean"

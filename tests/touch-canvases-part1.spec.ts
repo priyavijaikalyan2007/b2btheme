@@ -14,7 +14,7 @@
  *   - two fingers that spread apart zoom the canvas, not the page;
  *   - a long press on a node opens its menu;
  *   - one finger dragged on GraphMinimap moves the canvas's view, not the page. Its demo passes a stand-in canvas,
- *     because GraphMinimap cannot take a GraphCanvas yet (#309).
+ *     which counts its panTo calls. graphminimap-graphcanvas.spec.ts covers a real GraphCanvas (#309).
  */
 
 import { expect, test, type CDPSession, type Page } from "@playwright/test";

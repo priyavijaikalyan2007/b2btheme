@@ -44,7 +44,7 @@ export const CONFORMANCE_GLUE =
                 { id: "node-a", x: 40, y: 40, color: "#3b82f6" },
                 { id: "node-b", x: 160, y: 120, color: "#ef4444" },
             ],
-            getEdges: () => [{ source: "node-a", target: "node-b" }],
+            getEdges: () => [{ sourceId: "node-a", targetId: "node-b" }],
             getViewport: () => (
                 { x: 0, y: 0, zoom: 1, width: 400, height: 300 }),
             panTo: () => { /* the gate mounts and tears down, never pans */ },

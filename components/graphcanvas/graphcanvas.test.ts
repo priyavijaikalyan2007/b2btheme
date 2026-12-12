@@ -965,6 +965,79 @@ describe("GraphCanvas reads the pointer through GestureRecognizer (#181)", () =>
     });
 });
 
+// #309. GraphMinimap reads a canvas through getNodes, getEdges, getViewport, panTo, on and off.
+describe("GraphCanvas gives GraphMinimap what it reads (#309)", () =>
+{
+    let gc: GraphCanvas;
+
+    function make(overrides?: Partial<GraphCanvasOptions>): void
+    {
+        gc = createGraphCanvas(makeOptions({ layout: "grid", ...overrides }));
+        const svg = container.querySelector(".gc-svg") as SVGSVGElement;
+        vi.spyOn(svg, "getBoundingClientRect").mockReturnValue(
+            { left: 0, top: 0, width: 400, height: 300, right: 400, bottom: 300, x: 0, y: 0, toJSON: () => ({}) });
+        gc.setZoomLevel(2);
+    }
+
+    afterEach(() =>
+    {
+        gc.destroy();
+    });
+
+    test("getNodes gives each node where it is drawn, as copies", () =>
+    {
+        make();
+        const nodes = gc.getNodes();
+        const drawn = container.querySelector(".gc-node[data-node-id=n1]")!.getAttribute("transform")!;
+        const [left, top] = (drawn.match(/-?[\d.]+/g) ?? []).map(Number);
+
+        expect(nodes.every((n) => typeof n.x === "number" && typeof n.y === "number")).toBe(true);
+        // A node is drawn from its center less half its box.
+        expect(left).toBeLessThan(nodes[0].x!);
+        expect(top).toBeLessThan(nodes[0].y!);
+        nodes[0].label = "Changed";
+        expect(gc.getNodes()[0].label).toBe("Node A");
+        expect(gc.exportJSON().nodes[0].x).toBeUndefined();
+    });
+
+    test("panTo puts a canvas point at the center, and getViewport reads the view back", () =>
+    {
+        make();
+
+        gc.panTo(110, 50);
+
+        // The view is 400 by 300 at zoom 2, so it spans 200 by 150 canvas units around (110, 50).
+        expect(gc.getViewport()).toEqual({ x: 10, y: -25, zoom: 2, width: 400, height: 300 });
+    });
+
+    test("layoutComplete fires after setData and relayout, and off stops it", () =>
+    {
+        make();
+        const heard = vi.fn();
+
+        gc.on("layoutComplete", heard);
+        gc.setData(makeNodes(), makeEdges());
+        gc.setData("edges", []);
+        gc.relayout();
+        gc.off("layoutComplete", heard);
+        gc.relayout();
+
+        expect(heard).toHaveBeenCalledTimes(3);
+        expect(() => gc.off("nodeHover", heard)).toThrow(/valid channels/);
+    });
+
+    test("onLayoutComplete still fires only at relayout, not at setData", () =>
+    {
+        const onLayoutComplete = vi.fn();
+        make({ onLayoutComplete });
+
+        gc.setData(makeNodes(), makeEdges());
+        gc.relayout();
+
+        expect(onLayoutComplete).toHaveBeenCalledTimes(1);
+    });
+});
+
 describe("GraphCanvas group-by-namespace layout keeps namespaces apart", () =>
 {
     test("no two node boxes overlap, across namespaces too, on any seed", () =>

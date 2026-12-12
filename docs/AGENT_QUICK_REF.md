@@ -965,7 +965,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/graphminimap/graphminimap.css`
 - JS: `components/graphminimap/graphminimap.js`
 - Globals: `createGraphMinimap()`
-- Exports: `interface GraphCanvasHandle`, `interface GraphMinimapOptions`, `interface GraphMinimap`, `function createGraphMinimap`
+- Exports: `interface MinimapNode`, `interface GraphCanvasHandle`, `interface GraphMinimapOptions`, `interface GraphMinimap`, `function createGraphMinimap`
 
 ### graphtoolbar
 

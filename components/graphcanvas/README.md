@@ -113,7 +113,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 - `setData(nodes, edges)` — Replace all data
 - `addNode(node)` / `removeNode(id)` / `updateNode(id, updates)`
 - `addEdge(edge)` / `removeEdge(id)` / `updateEdge(id, updates)`
-- `getNodes()` / `getEdges()`
+- `getNodes()` / `getEdges()`. `getNodes()` gives copies, and a node on the canvas has `x` and `y` set to its drawn center. Before #309 it gave the nodes themselves, without positions.
 
 ### Selection
 - `selectNode(id)` / `selectEdge(id)` / `clearSelection()`
@@ -122,6 +122,8 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 ### Viewport
 - `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToNode(id)`
 - `getZoomLevel()` / `setZoomLevel(level)` / `centerOnNode(id)`
+- `getViewport()`: the canvas point at the view's top left (`x`, `y`), the `zoom`, and the view's `width` and `height` in px
+- `panTo(x, y)`: puts a canvas point at the center of the view, keeping the zoom
 
 ### Layout
 - `setLayout(layout, direction?)` / `relayout()`
@@ -140,6 +142,23 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 
 ### Lifecycle
 - `setMode(mode)` / `getMode()` / `resize()` / `destroy()`
+
+## Minimap and legend
+
+GraphCanvas draws no minimap or legend of its own. The `showMinimap` and `showLegend` options do nothing (#309). Create the components beside the canvas:
+
+```javascript
+var canvas = createGraphCanvas({ container: graphHost, nodes: nodes, edges: edges });
+var minimap = createGraphMinimap({ container: minimapHost, graphCanvas: canvas });
+```
+
+GraphMinimap reads the canvas through `getNodes`, `getEdges`, `getViewport`, `panTo`, `on` and `off`. It redraws on the `"layoutComplete"` channel, which only the host page can subscribe to:
+
+- `canvas.on("layoutComplete", handler)` calls `handler` after every layout: at `setData`, `addNode`, `setLayout` and `relayout`. The manifest does not list it, so an agent never sees it.
+- `canvas.off(channel, handler)` removes a handler that `on` added, on any channel.
+- `onLayoutComplete` still fires only at `setLayout` and `relayout`, as before.
+
+GraphLegend takes its types as options, so it needs nothing from the canvas. See its README.
 
 ## Edge label density
 
