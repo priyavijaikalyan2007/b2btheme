@@ -110,6 +110,8 @@ export const TIMELINE_MANIFEST: CapabilityManifest =
 
     // How this component appears to agent protocols (ADR-219, ADR-222, readiness step 3).
     protocol: {
+        // Every Timeline reads its pointer through GestureRecognizer (#181).
+        dependencies: { components: ["gesturerecognizer"] },
         hostOnly: {
             onItemSelect: "Fires as the selection changes; the select event and the selectedItemId state carry it.",
             onItemVisible: "Fires as items scroll into view; that is view state, not information for an agent.",

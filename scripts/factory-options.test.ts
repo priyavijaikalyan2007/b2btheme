@@ -102,8 +102,11 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * window.createFormDialog that its Report button needs, by the same rule.
  * Four: createExpressionBuilder's facets. Its control call throws first on
  * the missing window.createGestureRecognizer its drags need, by the same rule.
+ * Five: createTimeline's start and end (#181). Every Timeline reads its
+ * pointer through GestureRecognizer, so its control call throws first on the
+ * missing window.createGestureRecognizer. Its unit tests prove both refusals.
  */
-const VERDICT_UNREACHABLE = 5;
+const VERDICT_UNREACHABLE = 7;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]

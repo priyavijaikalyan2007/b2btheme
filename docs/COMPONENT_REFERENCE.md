@@ -21216,6 +21216,8 @@ A horizontal event timeline component for displaying point and span events along
 - **Collapsible groups** -- expand or collapse groups to manage visual density
 - **Viewport control** -- set, pan, and query the visible date range programmatically
 - **Drag-to-pan** -- drag left/right on the body or axis, Shift+wheel for fine panning
+- **Zoom on touch and trackpad** -- a pinch, and `Ctrl` + wheel, zoom around the fingers or the pointer
+- **View buttons** -- Today, zoom out, zoom in and default zoom in the header
 - **Timezone support** -- display labels in any IANA timezone; optional built-in selector
 - **Configurable tick intervals** -- auto or explicit (5min, 10min, 15min, 30min, 1h, etc.)
 - **Now marker** -- optional vertical line indicating the current time
@@ -21235,12 +21237,16 @@ A horizontal event timeline component for displaying point and span events along
 | SCSS source | `components/timeline/timeline.scss` | Component styles |
 | Compiled CSS | `components/timeline/timeline.css` | Compiled stylesheet |
 
-**Requires:** Bootstrap CSS (for SCSS variables). Does **not** require Bootstrap JS or Bootstrap Icons.
+**Requires:**
+
+- `components/gesturerecognizer/gesturerecognizer.js`, loaded before `createTimeline` runs. Timeline reads its pan, pinch and cancel through it, and **`createTimeline` throws without it** and names the file. Before #181 part 2 of the analytics family, Timeline did not need it.
+- Bootstrap CSS (for SCSS variables), and Bootstrap Icons CSS for the view buttons and the group toggles. Does **not** require Bootstrap JS.
 
 ## Quick Start
 
 ```html
 <link rel="stylesheet" href="components/timeline/timeline.css">
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/timeline/timeline.js"></script>
 
 <div id="my-timeline"></div>
@@ -21338,6 +21344,7 @@ type TimelineCollapseState = "all-collapsed" | "all-expanded" | "mixed"; // ADR-
 | `showTimezoneSelector` | `boolean` | No | `false` | Show timezone badge/dropdown in header |
 | `tickInterval` | `number \| TickIntervalPreset \| "auto"` | No | `"auto"` | Tick interval in ms, named preset, or auto-select |
 | `pannable` | `boolean` | No | `false` | Enable drag-to-pan on body and axis |
+| `showViewControls` | `boolean` | No | `true` | Show Today, zoom out, zoom in and default zoom at the right end of the header. They need `showHeader`. |
 | `onItemClick` | `(item) => void` | No | -- | Item click callback |
 | `onItemSelect` | `(item \| null) => void` | No | -- | Selection change callback |
 | `onItemVisible` | `(items[]) => void` | No | -- | Visible items change callback |
@@ -21521,6 +21528,36 @@ var timeline = createTimeline({
 ```
 
 Drag left/right on the body or axis to scroll through time. Shift+mouse wheel also pans horizontally.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.5 applies. Timeline reads the pointer through GestureRecognizer, on the root, so the thresholds are the library's (section 7).
+
+| Input | What it does |
+|-------|--------------|
+| One finger, or the mouse, dragged sideways | Pans the view, when `pannable` is on. With a mouse, a drag that starts on an item does not pan, so the item's click selects it. A finger pans from an item too, because items fill the view. |
+| One finger dragged up or down | Scrolls the rows, and then the page (`touch-action: pan-y`). |
+| Two fingers | Zoom around their midpoint, and pan as the midpoint moves. This works whether or not `pannable` is on, as the keys do. The page does not zoom. |
+| `Ctrl` + wheel, or a trackpad pinch | Zooms around the pointer, so the time under the pointer stays under it. Safari's `gesturestart` and `gesturechange` reach the same zoom. The page does not zoom. |
+| Sideways wheel, or `Shift` + wheel | Pans, when `pannable` is on. A plain vertical wheel scrolls the page. |
+| A cancel, such as a call during a drag | Puts the view back where the drag or the pinch found it (section 9, item 5). |
+| Tap or click on an item | Selects it. |
+
+**View buttons.** Today, zoom out, zoom in and default zoom sit at the right end of the time axis header, over the last tick labels. They do what `t`, `-`, `+` and `0` do, and each title names its key, as `keyBindings` sets it. Under a coarse pointer they are 44 px, and the header grows to fit them. `showViewControls: false` hides them, and a timeline without a header has none. A disabled timeline disables them. A button that had the focus keeps it after the view changes.
+
+**Hover and press.** Hover styles show only on a device with hover. A long press on an item opens no system callout.
+
+**Not provided.** Section 6.5 also lists a long press for a context menu, a double tap for an item's detail, and a drag that selects a range to zoom to. Timeline has none of these yet. Its drag pans, as before.
+
+## States
+
+| State | What shows |
+|-------|------------|
+| Ready | The items in the viewport. |
+| Empty | The axis over an empty body, or over group rows with no items. Timeline shows no message. |
+| Disabled | `disabled: true` or `setDisabled(true)`: the items, the pan, the zoom and the view buttons do nothing, and the root has `aria-disabled="true"`. |
+
+Timeline has no read-only state apart from disabled. It changes no data. A pan and a zoom change only the view.
 
 ### Callbacks for application integration
 

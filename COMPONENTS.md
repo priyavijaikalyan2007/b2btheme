@@ -554,11 +554,12 @@ A horizontal event timeline for visualising point events (pins at a moment) and 
 | JS | `dist/components/timeline/timeline.js` |
 | Types | `dist/components/timeline/timeline.d.ts` |
 
-**Requires:** Bootstrap CSS, Bootstrap Icons CSS. No additional external dependencies.
+**Requires:** Bootstrap CSS, Bootstrap Icons CSS, and `dist/components/gesturerecognizer/gesturerecognizer.js`. `createTimeline` throws without GestureRecognizer.
 
 **Usage (script tag):**
 
 ```html
+<script src="dist/components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="dist/components/timeline/timeline.js"></script>
 <script>
     var tl = createTimeline({

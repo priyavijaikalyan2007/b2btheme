@@ -169,8 +169,10 @@
     color: var(--theme-text-secondary);
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -228,6 +230,9 @@
     align-items: center;
     box-sizing: border-box;
     z-index: 0;
+    // A long press on an item opens no system callout and selects no text (TOUCH_EXPERIENCE.md section 9, item 15).
+    -webkit-touch-callout: none;
+    user-select: none;
 }
 
 // ============================================================================
@@ -303,20 +308,23 @@
 // 14. HOVER
 // ============================================================================
 
-// Hover effect for unselected items — subtle brightness boost.
-.timeline-item:hover:not(.timeline-item--selected) {
-    filter: brightness(1.1);
-    z-index: 1;
-}
+// A tapped item does not keep its hover look on a touch screen (TOUCH_EXPERIENCE.md section 9, item 10).
+@media (hover: hover) {
+    // Hover effect for unselected items — subtle brightness boost.
+    .timeline-item:hover:not(.timeline-item--selected) {
+        filter: brightness(1.1);
+        z-index: 1;
+    }
 
-// Span items get a subtle drop shadow on hover for depth.
-.timeline-item-span:hover {
-    box-shadow: var(--theme-shadow-xs), 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
-}
+    // Span items get a subtle drop shadow on hover for depth.
+    .timeline-item-span:hover {
+        box-shadow: var(--theme-shadow-xs), 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 
-// Point items get a glow on hover.
-.timeline-item-point:hover:not(.timeline-item--selected) {
-    box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    // Point items get a glow on hover.
+    .timeline-item-point:hover:not(.timeline-item--selected) {
+        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 }
 
 // ============================================================================
@@ -473,6 +481,91 @@
     user-select: none;
 }
 
+.timeline--panning .timeline-body,
+.timeline--panning .timeline-axis {
+    cursor: grabbing;
+}
+
+// ============================================================================
+// 22b. TOUCH (TOUCH_EXPERIENCE.md sections 6.5 and 9)
+// ============================================================================
+
+// A vertical drag scrolls the rows, and then the page. Timeline takes a sideways drag and a pinch through
+// GestureRecognizer. The browser does not zoom the page here, so the pinch reaches the timeline.
+.timeline-body,
+.timeline-axis {
+    touch-action: pan-y;
+}
+
+// No contained overscroll. The body is often shorter than its maximum height, and Chromium then holds a
+// vertical drag in the body and does not scroll the page.
+
+// ============================================================================
+// 22c. VIEW BUTTONS (TOUCH_EXPERIENCE.md section 8)
+// ============================================================================
+
+// Today, zoom out, zoom in and the default zoom, over the right end of the axis header.
+.timeline-view-controls {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: $sp-2;
+    padding: 0 $sp-4;
+    background-color: var(--theme-surface-bg);
+    border-left: 1px solid var(--theme-border-color);
+}
+
+.timeline-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 $sp-4;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-xs;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid $blue-600;
+        outline-offset: 1px;
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background-color: var(--theme-hover-bg);
+            color: var(--theme-text-primary);
+        }
+    }
+}
+
+@media (any-pointer: coarse) {
+    .timeline--view-controls .timeline-header {
+        min-height: 44px;
+    }
+
+    // The axis takes the taller header's height, so its ticks still sit on the body.
+    .timeline--view-controls .timeline-axis {
+        height: auto;
+    }
+
+    .timeline-view-btn {
+        min-width: 44px;
+        height: 44px;
+    }
+}
+
 // ============================================================================
 // 23. TIMEZONE SELECTOR
 // ============================================================================
@@ -491,10 +584,12 @@
     user-select: none;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -549,9 +644,11 @@
     text-overflow: ellipsis;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
