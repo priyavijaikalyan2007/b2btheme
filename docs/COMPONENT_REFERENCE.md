@@ -9861,7 +9861,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 - `setData(nodes, edges)` — Replace all data
 - `addNode(node)` / `removeNode(id)` / `updateNode(id, updates)`
 - `addEdge(edge)` / `removeEdge(id)` / `updateEdge(id, updates)`
-- `getNodes()` / `getEdges()`
+- `getNodes()` / `getEdges()`. `getNodes()` gives copies, and a node on the canvas has `x` and `y` set to its drawn centre. Before #309 it gave the nodes themselves, without positions.
 
 ### Selection
 - `selectNode(id)` / `selectEdge(id)` / `clearSelection()`
@@ -9870,6 +9870,8 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 ### Viewport
 - `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToNode(id)`
 - `getZoomLevel()` / `setZoomLevel(level)` / `centerOnNode(id)`
+- `getViewport()`: the canvas point at the view's top left (`x`, `y`), the `zoom`, and the view's `width` and `height` in px
+- `panTo(x, y)`: puts a canvas point at the centre of the view, keeping the zoom
 
 ### Layout
 - `setLayout(layout, direction?)` / `relayout()`
@@ -9888,6 +9890,23 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 
 ### Lifecycle
 - `setMode(mode)` / `getMode()` / `resize()` / `destroy()`
+
+## Minimap and legend
+
+GraphCanvas draws no minimap or legend of its own. The `showMinimap` and `showLegend` options do nothing (#309). Create the components beside the canvas:
+
+```javascript
+var canvas = createGraphCanvas({ container: graphHost, nodes: nodes, edges: edges });
+var minimap = createGraphMinimap({ container: minimapHost, graphCanvas: canvas });
+```
+
+GraphMinimap reads the canvas through `getNodes`, `getEdges`, `getViewport`, `panTo`, `on` and `off`. It redraws on the `"layoutComplete"` channel, which only the host page can subscribe to:
+
+- `canvas.on("layoutComplete", handler)` calls `handler` after every layout: at `setData`, `addNode`, `setLayout` and `relayout`. The manifest does not list it, so an agent never sees it.
+- `canvas.off(channel, handler)` removes a handler that `on` added, on any channel.
+- `onLayoutComplete` still fires only at `setLayout` and `relayout`, as before.
+
+GraphLegend takes its types as options, so it needs nothing from the canvas. See its README.
 
 ## Edge label density
 
@@ -10073,21 +10092,24 @@ A small, always-visible overview widget that shows a miniaturised view of the en
 ## Requirements
 
 - **Bootstrap CSS** — for SCSS variables
-- A `GraphCanvasHandle`-compatible graph canvas instance. GraphCanvas does not provide this interface yet, so `createGraphMinimap` throws when it is given one (#309).
+- A graph canvas that implements `GraphCanvasHandle`. GraphCanvas does, so you can pass a GraphCanvas as it is (#309).
 - Does **not** require Bootstrap JS
 
 ## Quick Start
 
 ```html
 <link rel="stylesheet" href="components/graphminimap/graphminimap.css">
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
+<script src="components/graphcanvas/graphcanvas.js"></script>
 <script src="components/graphminimap/graphminimap.js"></script>
 <script>
+    var canvas = createGraphCanvas({ container: document.getElementById("graph-host"), nodes: nodes, edges: edges });
     var minimap = createGraphMinimap({
         container: document.getElementById("minimap-host"),
-        graphCanvas: myGraphCanvasInstance
+        graphCanvas: canvas
     });
 
-    // Manually refresh after data changes
+    // Redraw after a change that is not a layout, such as removeNode or a pan on the canvas
     minimap.refresh();
 
     // Toggle visibility
@@ -10125,18 +10147,24 @@ A small, always-visible overview widget that shows a miniaturised view of the en
 
 ### GraphCanvasHandle Interface
 
-The graph canvas passed to the minimap must implement this interface:
+The graph canvas passed to the minimap must implement this interface. GraphCanvas implements it.
 
 ```typescript
 interface GraphCanvasHandle {
-    getNodes(): { id: string; x: number; y: number; color?: string }[];
-    getEdges(): { source: string; target: string }[];
+    getNodes(): { id: string; x?: number; y?: number; color?: string }[];
+    getEdges(): { sourceId: string; targetId: string }[];
     getViewport(): { x: number; y: number; zoom: number; width: number; height: number };
     panTo(x: number, y: number): void;
     on(event: string, callback: Function): void;
     off(event: string, callback: Function): void;
 }
 ```
+
+- `getNodes` gives each node's centre in canvas units. The minimap leaves out a node with no `x` or `y`, which is a node not on the canvas.
+- `getEdges` names the nodes an edge joins by `sourceId` and `targetId`, as GraphCanvas's edges do. Before #309 the fields were `source` and `target`. No canvas in the library had them, so a canvas you wrote yourself must rename them.
+- `getViewport` gives the canvas point at the view's top left, the zoom, and the view's size in px.
+- `panTo` puts a canvas point at the centre of the view.
+- `on("layoutComplete", ...)` must call back after each layout.
 
 ### GraphMinimap Handle
 
@@ -10152,11 +10180,11 @@ interface GraphCanvasHandle {
 ## Behaviour
 
 1. **Nodes** are rendered as small filled circles (3px radius). Nodes with a `color` property use that colour; otherwise the configured `nodeColor` is used.
-2. **Edges** are rendered as 1px lines connecting source and target nodes.
+2. **Edges** are rendered as 1px lines connecting the nodes they join.
 3. **Viewport rectangle** shows the currently visible region with a semi-transparent fill and solid border.
 4. **Click** anywhere on the minimap to pan the main canvas to that position.
 5. **Drag** the viewport rectangle (or anywhere) to pan the main canvas in real-time. A finger drags the same way, and the page does not scroll under it (`touch-action: none`). The drag captures its pointer, and a cancel, such as a call during the drag, pans the canvas back to where the press found it (`TOUCH_EXPERIENCE.md` section 9, item 5).
-6. **Auto-refresh** occurs when the graph canvas fires a `layoutComplete` event.
+6. **Auto-refresh** occurs when the graph canvas fires a `layoutComplete` event. A click or a drag on the minimap moves its viewport rectangle at once. A pan or a zoom on the canvas itself does not, so call `refresh()` after one if the rectangle must follow.
 7. **Collapse/expand** via the toggle button in the header. Its hover color shows only on a device with hover, and under a coarse pointer it is 44 px.
 8. **Performance**: For graphs with more than 500 nodes, edge rendering is automatically skipped.
 

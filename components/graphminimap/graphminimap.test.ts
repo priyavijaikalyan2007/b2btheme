@@ -12,6 +12,10 @@
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
+// GraphCanvas reads its pointer through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
+import { createGraphCanvas } from "../graphcanvas/graphcanvas";
+import type { GraphCanvas } from "../graphcanvas/graphcanvas";
 import {
     createGraphMinimap,
     GraphCanvasHandle,
@@ -35,8 +39,8 @@ function createMockCanvas(overrides?: Partial<GraphCanvasHandle>): GraphCanvasHa
             { id: "n3", x: 300, y: 100 },
         ],
         getEdges: () => [
-            { source: "n1", target: "n2" },
-            { source: "n2", target: "n3" },
+            { sourceId: "n1", targetId: "n2" },
+            { sourceId: "n2", targetId: "n3" },
         ],
         getViewport: () => ({
             x: 50, y: 50, zoom: 1, width: 400, height: 300,
@@ -592,7 +596,7 @@ describe("edge threshold", () =>
         }));
         const mockCanvas = createMockCanvas({
             getNodes: () => manyNodes,
-            getEdges: () => [{ source: "n0", target: "n1" }],
+            getEdges: () => [{ sourceId: "n0", targetId: "n1" }],
         });
         const opts = createTestOptions({ graphCanvas: mockCanvas });
 
@@ -719,11 +723,24 @@ describe("destroy", () =>
 
 describe("edge cases", () =>
 {
+    test("aNodeWithNoPosition_IsLeftOut", () =>
+    {
+        const mockCanvas = createMockCanvas({
+            getNodes: () => [{ id: "n1", x: 100, y: 100 }, { id: "n2" }, { id: "n3", x: 300, y: 100 }],
+        });
+        const opts = createTestOptions({ graphCanvas: mockCanvas });
+
+        minimap = createGraphMinimap(opts);
+
+        expect(opts.container.querySelectorAll("circle")).toHaveLength(2);
+        expect(opts.container.querySelector("svg")!.getAttribute("viewBox")).not.toContain("NaN");
+    });
+
     test("withEdgeReferencingNonexistentNode_SkipsEdge", () =>
     {
         // Arrange — edge references a node that does not exist
         const mockCanvas = createMockCanvas({
-            getEdges: () => [{ source: "n1", target: "missing" }],
+            getEdges: () => [{ sourceId: "n1", targetId: "missing" }],
         });
         const opts = createTestOptions({ graphCanvas: mockCanvas });
 
@@ -747,5 +764,75 @@ describe("edge cases", () =>
         // Assert
         const svg = opts.container.querySelector("svg") as SVGSVGElement;
         expect(svg.style.backgroundColor).toBe("rgb(17, 34, 51)");
+    });
+});
+
+// ============================================================================
+// WITH A REAL GRAPHCANVAS (#309)
+// ============================================================================
+
+describe("with a GraphCanvas (#309)", () =>
+{
+    let canvas: GraphCanvas;
+
+    beforeEach(() =>
+    {
+        const host = document.createElement("div");
+
+        document.body.appendChild(host);
+        canvas = createGraphCanvas({ container: host, layout: "grid",
+            nodes: [{ id: "a", label: "A", type: "t" }, { id: "b", label: "B", type: "t" },
+                { id: "c", label: "C", type: "t" }],
+            edges: [{ id: "ab", sourceId: "a", targetId: "b", type: "r" },
+                { id: "bc", sourceId: "b", targetId: "c", type: "r" }] });
+        vi.spyOn(host.querySelector(".gc-svg") as SVGSVGElement, "getBoundingClientRect").mockReturnValue(
+            { left: 0, top: 0, width: 400, height: 300, right: 400, bottom: 300, x: 0, y: 0, toJSON: () => ({}) });
+    });
+
+    afterEach(() =>
+    {
+        canvas.destroy();
+    });
+
+    test("draws its nodes and edges", () =>
+    {
+        // The handle type is the contract, so a GraphCanvas must type-check as one.
+        const handle: GraphCanvasHandle = canvas;
+        const opts = createTestOptions({ graphCanvas: handle });
+
+        minimap = createGraphMinimap(opts);
+
+        expect(opts.container.querySelectorAll("circle")).toHaveLength(3);
+        expect(opts.container.querySelectorAll("line")).toHaveLength(2);
+    });
+
+    test("redraws when the canvas lays out new data, and stops listening when destroyed", () =>
+    {
+        const opts = createTestOptions({ graphCanvas: canvas });
+        minimap = createGraphMinimap(opts);
+
+        canvas.setData([{ id: "a", label: "A", type: "t" }], []);
+        expect(opts.container.querySelectorAll("circle")).toHaveLength(1);
+
+        minimap.destroy();
+        minimap = null;
+        expect(() => canvas.relayout()).not.toThrow();
+    });
+
+    test("a press pans the canvas there, and the view box follows", () =>
+    {
+        const opts = createTestOptions({ graphCanvas: canvas });
+        minimap = createGraphMinimap(opts);
+        const svg = opts.container.querySelector("svg") as SVGSVGElement;
+        vi.spyOn(svg, "getBoundingClientRect").mockReturnValue(
+            { left: 0, top: 0, width: 200, height: 150, right: 200, bottom: 150, x: 0, y: 0, toJSON: () => ({}) });
+        const before = canvas.getViewport();
+
+        svg.dispatchEvent(new PointerEvent("pointerdown", { clientX: 190, clientY: 140, bubbles: true }));
+        const after = canvas.getViewport();
+        const box = opts.container.querySelector(".graphminimap-viewport")!;
+
+        expect(after).not.toEqual(before);
+        expect([Number(box.getAttribute("x")), Number(box.getAttribute("y"))]).toEqual([after.x, after.y]);
     });
 });

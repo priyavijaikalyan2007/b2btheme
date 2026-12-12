@@ -327,9 +327,9 @@ export interface GraphCanvasOptions
     hubDegreeThreshold?: number;
     /** Shows each node's icon. Default: true. */
     showNodeIcons?: boolean;
-    /** Shows a minimap in a corner. */
+    /** Does nothing: GraphCanvas draws no minimap. Create a GraphMinimap with the canvas instead (#309). */
     showMinimap?: boolean;
-    /** Shows a legend of node types. */
+    /** Does nothing: GraphCanvas draws no legend. Create a GraphLegend instead (#309). */
     showLegend?: boolean;
     /** Field of properties to group nodes by. */
     groupByField?: string;
@@ -382,7 +382,12 @@ export interface GraphCanvasOptions
 /** The surface contract's channels (B9). */
 const GRAPH_CHANNELS = ["nodeClick", "nodeDoubleClick", "edgeClick", "selection", "edgeCreated",
     "expandRequest"] as const;
-type GraphChannel = typeof GRAPH_CHANNELS[number];
+/**
+ * Channels for the host page only. They are not in the manifest, so an agent never sees them. "layoutComplete"
+ * fires after every layout, and GraphMinimap redraws on it (#309).
+ */
+const HOST_CHANNELS = ["layoutComplete"] as const;
+type GraphChannel = typeof GRAPH_CHANNELS[number] | typeof HOST_CHANNELS[number];
 
 /** A node or edge as a channel payload: a JSON copy without properties, which are host-only (B9). */
 function itemPayload(item: GraphNode | GraphEdge): unknown
@@ -429,8 +434,14 @@ export interface GraphCanvas
      * edge, without properties), "selection" ({ nodeIds, edgeIds }),
      * "edgeCreated" ({ sourceId, targetId }) or "expandRequest" (the node id).
      * Each fires after its callback. Returns the unsubscribe.
+     *
+     * The host page may also subscribe to "layoutComplete" (no payload). It
+     * fires after every layout: at setData, addNode, setLayout and relayout.
+     * onLayoutComplete still fires only at setLayout and relayout.
      */
     on(channel: string, handler: (payload: unknown) => void): () => void;
+    /** Removes a handler that on() added. */
+    off(channel: string, handler: (payload: unknown) => void): void;
     /** { selection: { nodeIds, edgeIds } }. */
     getState(): Record<string, unknown>;
     /** Restores the selection silently: no onSelectionChange, no channel. */
@@ -441,6 +452,7 @@ export interface GraphCanvas
     removeEdge(edgeId: string): void;
     updateNode(nodeId: string, updates: Partial<GraphNode>): void;
     updateEdge(edgeId: string, updates: Partial<GraphEdge>): void;
+    /** Copies of the nodes. A node on the canvas has x and y set to where it is drawn. */
     getNodes(): GraphNode[];
     getEdges(): GraphEdge[];
     getSelectedNodes(): GraphNode[];
@@ -455,6 +467,13 @@ export interface GraphCanvas
     getZoomLevel(): number;
     setZoomLevel(level: number): void;
     centerOnNode(nodeId: string): void;
+    /**
+     * The view: x and y are the canvas point at its top left, zoom is the
+     * scale, and width and height are its size in px.
+     */
+    getViewport(): { x: number; y: number; zoom: number; width: number; height: number };
+    /** Moves the view so the canvas point (x, y) is at its centre. The zoom stays. */
+    panTo(x: number, y: number): void;
     setLayout(layout: string, direction?: string): void;
     relayout(): void;
     setNodeFilter(typeKeys: string[] | null): void;
@@ -1302,7 +1321,7 @@ function partitionByNamespace(
 class GraphCanvasImpl implements GraphCanvas
 {
     private readonly channelHandlers = new Map<GraphChannel, Set<(payload: unknown) => void>>(
-        GRAPH_CHANNELS.map((c) => [c, new Set()]));
+        [...GRAPH_CHANNELS, ...HOST_CHANNELS].map((c) => [c, new Set()]));
 
     private opts: Required<Pick<GraphCanvasOptions, "container">> & GraphCanvasOptions;
     private nodes: GraphNode[] = [];
@@ -1611,6 +1630,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.edges = [...(second as GraphEdge[])];
         this.computeLayout();
         this.renderAll();
+        this.emitChannel("layoutComplete", () => undefined);
     }
 
     // ====================================================================
@@ -1620,17 +1640,31 @@ class GraphCanvasImpl implements GraphCanvas
     /** Subscribes to a declared channel; returns the unsubscribe. */
     public on(channel: string, handler: (payload: unknown) => void): () => void
     {
-        const handlers = this.channelHandlers.get(channel as GraphChannel);
-
-        if (!handlers)
-        {
-            throw new Error(`${LOG_PREFIX} on("${channel}"): the valid channels are `
-                + `${GRAPH_CHANNELS.map((c) => `"${c}"`).join(", ")}.`);
-        }
+        const handlers = this.handlersFor("on", channel);
 
         handlers.add(handler);
 
         return () => { handlers.delete(handler); };
+    }
+
+    /** Removes a handler that on() added. */
+    public off(channel: string, handler: (payload: unknown) => void): void
+    {
+        this.handlersFor("off", channel).delete(handler);
+    }
+
+    /** The handlers of a channel. A name that is not a channel throws. */
+    private handlersFor(method: "on" | "off", channel: string): Set<(payload: unknown) => void>
+    {
+        const handlers = this.channelHandlers.get(channel as GraphChannel);
+
+        if (!handlers)
+        {
+            throw new Error(`${LOG_PREFIX} ${method}("${channel}"): the valid channels are `
+                + `${[...GRAPH_CHANNELS, ...HOST_CHANNELS].map((c) => `"${c}"`).join(", ")}.`);
+        }
+
+        return handlers;
     }
 
     /** The selection, as ids. */
@@ -1678,6 +1712,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.computeLayout();
         this.renderAll();
         this.updateSelectionVisuals();
+        this.emitChannel("layoutComplete", () => undefined);
     }
 
     /** Delivers a payload to each subscriber, isolated so one throw cannot starve the rest. */
@@ -1702,6 +1737,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.nodes.push(node);
         this.computeLayout();
         this.renderAll();
+        this.emitChannel("layoutComplete", () => undefined);
     }
 
     /** Add a single edge and re-render. */
@@ -1746,7 +1782,15 @@ class GraphCanvasImpl implements GraphCanvas
     }
 
     /** Return a copy of all nodes. */
-    public getNodes(): GraphNode[] { return [...this.nodes]; }
+    public getNodes(): GraphNode[]
+    {
+        return this.nodes.map((n) =>
+        {
+            const pos = this.positions.get(n.id);
+
+            return pos ? { ...n, x: pos.x, y: pos.y } : { ...n };
+        });
+    }
     /** Return a copy of all edges. */
     public getEdges(): GraphEdge[] { return [...this.edges]; }
 
@@ -1832,10 +1876,26 @@ class GraphCanvasImpl implements GraphCanvas
     public centerOnNode(nodeId: string): void
     {
         const pos = this.positions.get(nodeId);
-        if (!pos || !this.svg) { return; }
+        if (!pos) { return; }
+        this.panTo(pos.x, pos.y);
+    }
+
+    /** The canvas point at the view's top left, the scale, and the view's size. */
+    public getViewport(): { x: number; y: number; zoom: number; width: number; height: number }
+    {
+        const rect = this.svg?.getBoundingClientRect();
+        const { tx, ty, scale } = this.viewport;
+
+        return { x: -tx / scale, y: -ty / scale, zoom: scale, width: rect?.width ?? 0, height: rect?.height ?? 0 };
+    }
+
+    /** Moves the view so the canvas point (x, y) is at its centre, keeping the zoom. */
+    public panTo(x: number, y: number): void
+    {
+        if (!this.svg) { return; }
         const rect = this.svg.getBoundingClientRect();
-        this.viewport.tx = rect.width / 2 - pos.x * this.viewport.scale;
-        this.viewport.ty = rect.height / 2 - pos.y * this.viewport.scale;
+        this.viewport.tx = rect.width / 2 - x * this.viewport.scale;
+        this.viewport.ty = rect.height / 2 - y * this.viewport.scale;
         this.applyTransform();
     }
 
@@ -1857,6 +1917,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.computeLayout();
         this.renderAll();
         this.opts.onLayoutComplete?.();
+        this.emitChannel("layoutComplete", () => undefined);
     }
 
     // ====================================================================
