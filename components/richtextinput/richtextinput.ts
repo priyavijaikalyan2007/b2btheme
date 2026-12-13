@@ -501,6 +501,7 @@ export class RichTextInput implements RichTextInputHandle
             el.removeEventListener(event, fn);
         }
         this.boundHandlers = [];
+        this.hideToolbar();
         this.toolbarBtnMap.clear();
 
         if (this.rootEl?.parentNode)
@@ -694,16 +695,14 @@ export class RichTextInput implements RichTextInputHandle
         setAttr(icon, { "aria-hidden": "true" });
         btn.appendChild(icon);
 
-        // mousedown + preventDefault to keep selection alive
-        const handler = (e: Event): void =>
+        // The press keeps the selection and the focus in the text. The click acts, so a press that slides off the
+        // button does nothing (TOUCH_EXPERIENCE.md section 9, items 1 and 2).
+        this.addListener(btn, "pointerdown", (e) => { e.preventDefault(); });
+        this.addListener(btn, "click", () =>
         {
-            e.preventDefault();
             this.applyFormat(action);
             this.updateToolbarState();
-        };
-
-        btn.addEventListener("mousedown", handler);
-        this.boundHandlers.push({ el: btn, event: "mousedown", fn: handler as EventListener });
+        });
 
         this.toolbarEl!.appendChild(btn);
         this.toolbarBtnMap.set(action, btn);
@@ -1137,13 +1136,6 @@ export class RichTextInput implements RichTextInputHandle
         checkbox.checked = checked;
         setAttr(checkbox, { "role": "checkbox", "aria-checked": String(checked) });
 
-        // Inside contenteditable, browsers intercept checkbox clicks.
-        // Use mousedown to toggle manually and prevent contenteditable capture.
-        checkbox.addEventListener("mousedown", (e: Event) =>
-        {
-            e.stopPropagation();
-        });
-
         checkbox.addEventListener("click", (e: Event) =>
         {
             e.stopPropagation();
@@ -1251,10 +1243,15 @@ export class RichTextInput implements RichTextInputHandle
     // PRIVATE: INLINE TOOLBAR
     // ====================================================================
 
-    /** Show the floating toolbar. */
+    /** Show the floating toolbar. It moves when the on-screen keyboard opens or closes. */
     private showToolbar(): void
     {
         if (!this.toolbarEl) { return; }
+        if (!this.toolbarEl.classList.contains("richtextinput-toolbar-visible"))
+        {
+            window.visualViewport!.addEventListener("resize", this.onVisibleAreaChange);
+            window.visualViewport!.addEventListener("scroll", this.onVisibleAreaChange);
+        }
         this.toolbarEl.classList.add("richtextinput-toolbar-visible");
     }
 
@@ -1262,8 +1259,17 @@ export class RichTextInput implements RichTextInputHandle
     private hideToolbar(): void
     {
         if (!this.toolbarEl) { return; }
+        window.visualViewport!.removeEventListener("resize", this.onVisibleAreaChange);
+        window.visualViewport!.removeEventListener("scroll", this.onVisibleAreaChange);
         this.toolbarEl.classList.remove("richtextinput-toolbar-visible");
     }
+
+    /** Places the shown toolbar again when the visible area changes, as when the on-screen keyboard opens. */
+    private readonly onVisibleAreaChange = (): void =>
+    {
+        logTrace("visualViewport change handler");
+        this.handleSelectionChange();
+    };
 
     /** Position the toolbar near the selection — below if room, else above. */
     private positionToolbar(range: Range): void
@@ -1287,9 +1293,11 @@ export class RichTextInput implements RichTextInputHandle
         const belowTop = rangeRect.bottom - rootRect.top + gap;
         const aboveTop = rangeRect.top - rootRect.top - toolbarHeight - gap;
 
-        // Use below unless it would overflow the viewport
+        // Use below unless it would pass the bottom of the visible area. The visible area ends at the on-screen
+        // keyboard, while the window does not (TOUCH_EXPERIENCE.md section 6.3).
+        const visible = window.visualViewport!;
         const belowViewport = rangeRect.bottom + gap + toolbarHeight;
-        const useBelow = belowViewport < window.innerHeight;
+        const useBelow = belowViewport < visible.offsetTop + visible.height;
 
         const top = useBelow ? belowTop : Math.max(0, aboveTop);
 

@@ -292,6 +292,15 @@ Via Vditor, the editor supports:
 - **Syntax highlighting**: 170+ languages in fenced code blocks
 - **Math**: LaTeX formulas via KaTeX
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The text belongs to the operating system: a tap puts the caret, a long press starts its selection, and a drag selects or scrolls as the browser does.
+
+- **The toolbar stays above the on-screen keyboard.** While the text has focus and the keyboard is open, Vditor's toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the text does not move. It goes back when the keyboard closes or focus leaves (#181). A naked or read-only editor has no toolbar to pin.
+- **The inline toolbar shows just above the selection**, or below it when the visible area has no room above. It moves when the keyboard opens or closes. Its buttons act on the click, and a press keeps the selection (#313).
+- **The resize handle** takes a vertical drag with the mouse, a pen or one finger. A sideways swipe on it still scrolls the page (`touch-action: pan-x`). A cancel, such as a call during the drag, puts the height back.
+- **Targets.** Under a coarse pointer, the header's buttons, the tabs, the pane buttons, the inline toolbar's buttons and Vditor's toolbar buttons are 44 px. The resize handle stays 6 px with a 44 px hit area. Hover colors show only on a device with hover.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |

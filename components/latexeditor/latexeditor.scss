@@ -132,6 +132,13 @@
     min-height: $control-height-sm;
 }
 
+// Above the on-screen keyboard while a person types (#181). The script sets top, left and width from visualViewport.
+.le-toolbar.le-toolbar-pinned {
+    position: fixed;
+    z-index: 1050;
+    box-shadow: var(--theme-shadow-sm);
+}
+
 .le-toolbar-btn {
     display: inline-flex;
     align-items: center;
@@ -146,10 +153,12 @@
     font-size: $font-size-sm;
     transition: background-color 0.1s ease, color 0.1s ease, box-shadow 0.1s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:active {
@@ -165,6 +174,11 @@
     &:disabled {
         opacity: 0.4;
         cursor: not-allowed;
+    }
+
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
@@ -227,13 +241,19 @@
     cursor: pointer;
     transition: color 0.1s ease, border-color 0.1s ease;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
     }
 
     &.active {
         color: var(--theme-primary);
         border-bottom-color: var(--theme-primary);
+    }
+
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 }
 
@@ -260,14 +280,20 @@
     padding: 0;
     transition: background-color 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        border-color: var(--theme-border-color);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            border-color: var(--theme-border-color);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:active {
         background-color: var(--theme-active-bg);
+    }
+
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 }
 

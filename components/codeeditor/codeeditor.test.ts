@@ -905,3 +905,80 @@ describe("surface contract (B5)", () =>
         expect(ce.getValue()).toBe("keep");
     });
 });
+
+// ============================================================================
+// #181. The toolbar and the on-screen keyboard (TOUCH_EXPERIENCE.md section 6.3)
+// ============================================================================
+
+describe("CodeEditor toolbar and the on-screen keyboard (#181)", () =>
+{
+    const visible = window.visualViewport as unknown as { height: number };
+    const fullHeight = visible.height;
+
+    afterEach(() => { visible.height = fullHeight; });
+
+    /** Opens or closes the on-screen keyboard: open, the visible area loses 368 of the window's 768 pixels. */
+    function keyboard(open: boolean): void
+    {
+        visible.height = open ? 400 : fullHeight;
+        window.visualViewport!.dispatchEvent(new Event("resize"));
+    }
+
+    /** Puts the focus in the editor area, as a tap in the code does. */
+    function focusCode(): HTMLElement
+    {
+        const code = queryEditorContainer()!;
+        code.tabIndex = 0;
+        code.focus();
+        return code;
+    }
+
+    test("the toolbar pins above an open keyboard while the code has focus, and goes back when focus leaves", () =>
+    {
+        const editor = createCodeEditor("test-codeeditor");
+        const toolbar = queryToolbar()!;
+        const code = focusCode();
+
+        keyboard(true);
+
+        expect(toolbar.classList.contains("codeeditor-toolbar-pinned")).toBe(true);
+        expect(toolbar.style.top).toBe("400px");
+        expect(toolbar.previousElementSibling!.getAttribute("aria-hidden")).toBe("true");
+
+        code.blur();
+
+        expect(toolbar.classList.contains("codeeditor-toolbar-pinned")).toBe(false);
+        expect(toolbar.previousElementSibling).toBeNull();
+        editor.destroy();
+    });
+
+    test("after destroy, the keyboard no longer moves the toolbar", () =>
+    {
+        const editor = createCodeEditor("test-codeeditor");
+        const toolbar = queryToolbar()!;
+        focusCode();
+        keyboard(true);
+        expect(toolbar.classList.contains("codeeditor-toolbar-pinned")).toBe(true);
+
+        editor.destroy();
+        keyboard(false);
+        keyboard(true);
+
+        expect(toolbar.classList.contains("codeeditor-toolbar-pinned")).toBe(false);
+    });
+
+    test("a press on a toolbar button keeps the focus in the code, and a press on the language list does not", () =>
+    {
+        const editor = createCodeEditor("test-codeeditor");
+        const button = queryToolbar()!.querySelector<HTMLElement>(".codeeditor-toolbar-btn")!;
+        const onButton = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        const onList = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+
+        button.dispatchEvent(onButton);
+        queryToolbar()!.querySelector("select")!.dispatchEvent(onList);
+
+        expect(onButton.defaultPrevented).toBe(true);
+        expect(onList.defaultPrevented).toBe(false);
+        editor.destroy();
+    });
+});

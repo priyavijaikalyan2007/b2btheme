@@ -264,6 +264,9 @@ interface InternalState
     /** Toolbar element. */
     toolbarEl: HTMLElement | null;
 
+    /** Stops pinning the toolbar above the on-screen keyboard. */
+    stopToolbarPin: (() => void) | null;
+
     /** Size dropdown element (shown/hidden). */
     sizeDropdownEl: HTMLElement | null;
 
@@ -799,8 +802,93 @@ function createState(opts: LatexEditorOptions): InternalState
         paletteActiveTab: 0,
         searchTimer: null,
         toolbarEl: null,
+        stopToolbarPin: null,
         sizeDropdownEl: null,
         confirmHandlers: new Set(),
+    };
+}
+
+// ============================================================================
+// THE TOOLBAR ABOVE THE ON-SCREEN KEYBOARD (#181)
+// ============================================================================
+
+/** The least height, in CSS pixels, that the visible area must lose to count as an open on-screen keyboard. */
+const KEYBOARD_MIN_HEIGHT = 120;
+
+/**
+ * Pins a toolbar to the bottom of the visible area while focus is in `root` and the on-screen keyboard is open, so
+ * the keyboard does not hide it (TOUCH_EXPERIENCE.md section 6.3). A spacer holds the toolbar's place, so the text
+ * does not move. `toolbarOf` is read at each change, because a toolbar can be built again. Returns the function
+ * that stops it and puts the toolbar back.
+ */
+function pinToolbarAboveKeyboard(
+    root: HTMLElement, toolbarOf: () => HTMLElement | null, pinnedClass: string
+): () => void
+{
+    const visible = window.visualViewport!;
+    const spacer = document.createElement("div");
+    let focused = root.contains(document.activeElement);
+    let pinned: HTMLElement | null = null;
+
+    spacer.setAttribute("aria-hidden", "true");
+
+    const unpin = (): void =>
+    {
+        if (!pinned) { return; }
+        pinned.classList.remove(pinnedClass);
+        pinned.style.removeProperty("top");
+        pinned.style.removeProperty("left");
+        pinned.style.removeProperty("width");
+        spacer.remove();
+        pinned = null;
+        logDebug("Toolbar back in place");
+    };
+
+    const update = (): void =>
+    {
+        // A pinch zoom shrinks the visible area too, so the scale is taken out first.
+        const keyboardOpen = window.innerHeight - visible.height * visible.scale >= KEYBOARD_MIN_HEIGHT;
+        const toolbar = focused && keyboardOpen ? toolbarOf() : null;
+
+        if (toolbar !== pinned) { unpin(); }
+        if (!toolbar) { return; }
+        if (!pinned)
+        {
+            spacer.style.height = `${toolbar.offsetHeight}px`;
+            toolbar.before(spacer);
+            toolbar.classList.add(pinnedClass);
+            pinned = toolbar;
+            logDebug("Toolbar pinned above the keyboard");
+        }
+        toolbar.style.left = `${visible.offsetLeft}px`;
+        toolbar.style.width = `${visible.width}px`;
+        toolbar.style.top = `${visible.offsetTop + visible.height - toolbar.offsetHeight}px`;
+    };
+
+    const onFocusIn = (): void => { focused = true; update(); };
+    const onFocusOut = (e: FocusEvent): void =>
+    {
+        focused = root.contains(e.relatedTarget as Node | null);
+        update();
+    };
+    const onVisibleAreaChange = (): void =>
+    {
+        logTrace("visualViewport change handler");
+        update();
+    };
+
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", onFocusOut);
+    visible.addEventListener("resize", onVisibleAreaChange);
+    visible.addEventListener("scroll", onVisibleAreaChange);
+
+    return (): void =>
+    {
+        root.removeEventListener("focusin", onFocusIn);
+        root.removeEventListener("focusout", onFocusOut);
+        visible.removeEventListener("resize", onVisibleAreaChange);
+        visible.removeEventListener("scroll", onVisibleAreaChange);
+        unpin();
     };
 }
 
@@ -824,6 +912,11 @@ function renderRoot(state: InternalState): void
     renderPalette(state, root);
 
     state.rootEl = root;
+    if (state.toolbarEl)
+    {
+        const toolbar = state.toolbarEl;
+        state.stopToolbarPin = pinToolbarAboveKeyboard(root, () => toolbar, "le-toolbar-pinned");
+    }
     if (state.containerEl)
     {
         state.containerEl.appendChild(root);
@@ -877,6 +970,12 @@ function renderToolbar(state: InternalState, root: HTMLElement): void
     appendToolbarButtons(state, toolbar);
     appendToolbarDivider(toolbar);
     appendModeToggle(state, toolbar);
+
+    // A press on a button keeps the focus in the source, so the on-screen keyboard stays open (#181). The click acts.
+    toolbar.addEventListener("pointerdown", (e: PointerEvent) =>
+    {
+        if ((e.target as HTMLElement).closest("button")) { e.preventDefault(); }
+    });
 
     root.appendChild(toolbar);
     state.toolbarEl = toolbar;
@@ -1662,6 +1761,8 @@ function clearTimers(state: InternalState): void
 /** Remove DOM and null out references during destroy. */
 function teardownDom(state: InternalState): void
 {
+    state.stopToolbarPin?.();
+    state.stopToolbarPin = null;
     if (state.rootEl && state.rootEl.parentNode)
     {
         state.rootEl.parentNode.removeChild(state.rootEl);

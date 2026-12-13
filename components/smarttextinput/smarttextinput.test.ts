@@ -818,3 +818,49 @@ describe("a keydown with no key", () =>
         engine.destroy();
     });
 });
+
+// #181. A host places its popover above the on-screen keyboard from the visible area (TOUCH_EXPERIENCE.md section 6.3).
+describe("the visible area in the trigger events (#181)", () =>
+{
+    const visible = window.visualViewport as unknown as { height: number; offsetTop: number };
+    const fullHeight = visible.height;
+
+    afterEach(() =>
+    {
+        visible.height = fullHeight;
+        visible.offsetTop = 0;
+        vi.useRealTimers();
+    });
+
+    test("trigger:open and trigger:query carry the area above the keyboard", () =>
+    {
+        vi.useFakeTimers();
+        visible.height = 400;
+        visible.offsetTop = 12;
+        const opened: unknown[] = [];
+        const queried: unknown[] = [];
+        const engine = createSmartTextInput({
+            queryDebounceMs: 10,
+            onTriggerOpen: (e) => { opened.push(e.visibleArea); },
+            onTriggerQuery: (e) => { queried.push(e.visibleArea); },
+        });
+        engine.register({ trigger: "@", name: "mention", dataSource: { query: async () => [] } } as never);
+        const el = document.createElement("input");
+        document.body.appendChild(el);
+        engine.attach(el);
+
+        el.value = "@";
+        el.selectionStart = 1;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.value = "@a";
+        el.selectionStart = 2;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        vi.advanceTimersByTime(20);
+
+        const area = { top: 12, left: 0, width: window.innerWidth, height: 400 };
+        expect(opened).toEqual([area]);
+        expect(queried).toEqual([area]);
+        engine.destroy();
+        el.remove();
+    });
+});

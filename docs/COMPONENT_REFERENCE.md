@@ -2754,6 +2754,14 @@ pressed.
 - **Tab handling** — Tab inserts spaces (respects tabSize)
 - **Ctrl+S** — Fires onSave callback
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. CodeMirror leaves the caret, the selection and the scroll to the operating system.
+
+- **The toolbar stays above the on-screen keyboard.** While the code has focus and the keyboard is open, the toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the code does not move. It goes back when the keyboard closes or focus leaves (#181).
+- **A press on a toolbar button keeps the focus in the code**, so the keyboard stays open. The click acts. The language list opens as usual.
+- **Targets.** Under a coarse pointer, the toolbar's buttons and the language list are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -11304,6 +11312,14 @@ Creates and mounts a LatexEditor instance.
 | `destroy()` | `void` | Clean up and remove |
 | `getElement()` | `HTMLElement` | Root DOM element |
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The source is a plain text area, so the operating system owns its caret, selection and scroll.
+
+- **The toolbar stays above the on-screen keyboard.** While the source has focus and the keyboard is open, the toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the source does not move. It goes back when the keyboard closes or focus leaves (#181).
+- **A press on a toolbar button keeps the focus in the source**, so the keyboard stays open. The click acts.
+- **Targets.** Under a coarse pointer, the toolbar's buttons, the palette's cells and its tabs are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
@@ -13057,6 +13073,15 @@ Via Vditor, the editor supports:
 - **Diagrams**: MermaidJS, Graphviz (DOT), PlantUML (rendered inline)
 - **Syntax highlighting**: 170+ languages in fenced code blocks
 - **Math**: LaTeX formulas via KaTeX
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The text belongs to the operating system: a tap puts the caret, a long press starts its selection, and a drag selects or scrolls as the browser does.
+
+- **The toolbar stays above the on-screen keyboard.** While the text has focus and the keyboard is open, Vditor's toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the text does not move. It goes back when the keyboard closes or focus leaves (#181). A naked or read-only editor has no toolbar to pin.
+- **The inline toolbar shows just above the selection**, or below it when the visible area has no room above. It moves when the keyboard opens or closes. Its buttons act on the click, and a press keeps the selection (#313).
+- **The resize handle** takes a vertical drag with the mouse, a pen or one finger. A sideways swipe on it still scrolls the page (`touch-action: pan-x`). A cancel, such as a call during the drag, puts the height back.
+- **Targets.** Under a coarse pointer, the header's buttons, the tabs, the pane buttons, the inline toolbar's buttons and Vditor's toolbar buttons are 44 px. The resize handle stays 6 px with a 44 px hit area. Hover colors show only on a device with hover.
 
 ## Keyboard Shortcuts
 
@@ -17021,6 +17046,15 @@ type FormattingAction =
 
 Default toolbar actions: `["bold", "italic", "strikethrough", "link", "code"]`
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The text belongs to the operating system: a tap puts the caret, a long press starts its selection, and a drag selects or scrolls as the browser does.
+
+- **The selection toolbar stays in the visible area.** It shows below the selection, or above it when below would pass the top of the on-screen keyboard. It reads `visualViewport`, and moves when the keyboard opens or closes (#181).
+- **A button acts on the click.** A press keeps the selection and the focus in the text, and a press that slides off the button does nothing.
+- **Targets.** Under a coarse pointer, the toolbar's buttons are 44 px. Hover colors show only on a device with hover.
+- **Not provided.** A task checkbox keeps its size, because it sits in a line of text.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action | Condition |
@@ -18646,8 +18680,8 @@ Subscribe via `engine.on(eventName, handler)`. Each returns an `Unsubscribe` fun
 
 | Event | Payload | Description |
 |-------|---------|-------------|
-| `trigger:open` | `{ triggerName, triggerDef, queryText, position }` | A trigger character was detected |
-| `trigger:query` | `{ triggerName, queryText, position }` | Query text changed (debounced) |
+| `trigger:open` | `{ triggerName, triggerDef, queryText, position, visibleArea }` | A trigger character was detected |
+| `trigger:query` | `{ triggerName, queryText, position, visibleArea }` | Query text changed (debounced) |
 | `trigger:close` | `{ triggerName, reason }` | Session ended; reason: `"resolved"`, `"cancelled"`, `"blur"`, `"escape"` |
 | `token:inserted` | `ResolvedToken` | A token was inserted into the input |
 | `token:removed` | `ResolvedToken` | A token was removed |
@@ -18656,6 +18690,15 @@ Subscribe via `engine.on(eventName, handler)`. Each returns an `Unsubscribe` fun
 | `select` | `{}` | Enter pressed during active session |
 | `dismiss` | `{}` | Escape pressed during active session |
 | `content:change` | `{ content }` | Input content changed |
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The engine draws no popover, so the host's popover meets these rules:
+
+- **Place the popover in the visible area.** `trigger:open` and `trigger:query` carry `visibleArea`, `{ top, left, width, height }`, in the coordinates of `position`. It ends at the top of the on-screen keyboard (#181). Show the popover below the caret when it fits above `visibleArea.top + visibleArea.height`, and above the caret when it does not.
+- **Make each item 44 px high** under `@media (any-pointer: coarse)`.
+- **Triggers work with an on-screen keyboard.** The engine finds a trigger from the `input` event, not from a key, because an Android keyboard reports no reliable key.
+- **Targets.** A token keeps the size of its line of text. Hover colors show only on a device with hover.
 
 ## Token Model
 

@@ -417,3 +417,167 @@ describe("surface contract (B5)", () =>
         expect(heard).not.toHaveBeenCalled();
     });
 });
+
+// ============================================================================
+// #181. A finger and the on-screen keyboard (TOUCH_EXPERIENCE.md sections 6.3 and 9)
+// ============================================================================
+
+describe("MarkdownEditor under a finger and the on-screen keyboard (#181)", () =>
+{
+    const visible = window.visualViewport as unknown as { height: number; offsetTop: number };
+    const fullHeight = visible.height;
+    let vditorOptions: Record<string, unknown> | null = null;
+    let updated: string[] = [];
+
+    /** A Vditor with a toolbar, a selection and updateValue, as the real one has. */
+    class ToolbarVditor extends MockVditor
+    {
+        constructor(el: HTMLElement | string, options: Record<string, unknown>)
+        {
+            super(el, options);
+            vditorOptions = options;
+            const host = typeof el === "string" ? document.getElementById(el)! : el;
+            const toolbar = document.createElement("div");
+            toolbar.className = "vditor-toolbar";
+            host.querySelector(".vditor")!.appendChild(toolbar);
+            const text = document.createElement("div");
+            text.className = "vditor-reset";
+            text.tabIndex = 0;
+            text.textContent = "some words";
+            host.querySelector(".vditor")!.appendChild(text);
+        }
+
+        getSelection(): string { return "words"; }
+        updateValue(v: string): void { updated.push(v); }
+    }
+
+    beforeEach(() =>
+    {
+        vditorOptions = null;
+        updated = [];
+        (window as unknown as Record<string, unknown>)["Vditor"] = ToolbarVditor;
+        Object.defineProperty(Range.prototype, "getBoundingClientRect", {
+            configurable: true,
+            value: () => ({ top: 360, bottom: 380, left: 100, right: 160, width: 60, height: 20 }),
+        });
+    });
+
+    afterEach(() =>
+    {
+        visible.height = fullHeight;
+        visible.offsetTop = 0;
+        delete (Range.prototype as unknown as Record<string, unknown>).getBoundingClientRect;
+    });
+
+    /** Selects the editor's text and raises Vditor's select, as a person's selection does. */
+    function selectText(): HTMLElement
+    {
+        const text = container.querySelector<HTMLElement>(".vditor-reset")!;
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        window.getSelection()!.removeAllRanges();
+        window.getSelection()!.addRange(range);
+        (vditorOptions!.select as (v: string) => void)("words");
+
+        return container.querySelector<HTMLElement>(".mde-inline-toolbar")!;
+    }
+
+    /** Opens the on-screen keyboard: the visible area loses 368 of the window's 768 pixels. */
+    function openKeyboard(): void
+    {
+        visible.height = 400;
+        window.visualViewport!.dispatchEvent(new Event("resize"));
+    }
+
+    test("the inline toolbar shows just above the selection", () =>
+    {
+        const editor = new MarkdownEditor(container, makeOptions());
+
+        const toolbar = selectText();
+
+        // jsdom gives the wrapper no position and the toolbar no height, so above is the selection's top less the gap.
+        expect(toolbar.style.top).toBe("356px");
+        expect(toolbar.classList.contains("mde-inline-toolbar-below")).toBe(false);
+        editor.destroy();
+    });
+
+    test("the shown inline toolbar moves below the selection when the visible area leaves no room above", () =>
+    {
+        const editor = new MarkdownEditor(container, makeOptions());
+        const toolbar = selectText();
+
+        visible.offsetTop = 358;
+        window.visualViewport!.dispatchEvent(new Event("scroll"));
+
+        expect(toolbar.style.top).toBe("384px");
+        expect(toolbar.classList.contains("mde-inline-toolbar-below")).toBe(true);
+        editor.destroy();
+    });
+
+    test("an inline toolbar button acts on the click, and a press alone keeps the selection and does nothing", () =>
+    {
+        const editor = new MarkdownEditor(container, makeOptions());
+        const btn = selectText().querySelector<HTMLElement>(".mde-inline-btn")!;
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+
+        btn.dispatchEvent(press);
+
+        expect(press.defaultPrevented).toBe(true);
+        expect(updated).toEqual([]);
+
+        btn.click();
+
+        expect(updated).toEqual(["**words**"]);
+        editor.destroy();
+    });
+
+    test("the Vditor toolbar pins above an open keyboard while the editor has focus, and goes back after", () =>
+    {
+        const editor = new MarkdownEditor(container, makeOptions());
+        const toolbar = container.querySelector<HTMLElement>(".vditor-toolbar")!;
+        const text = container.querySelector<HTMLElement>(".vditor-reset")!;
+
+        text.focus();
+        expect(toolbar.classList.contains("mde-toolbar-pinned")).toBe(false);
+
+        openKeyboard();
+
+        expect(toolbar.classList.contains("mde-toolbar-pinned")).toBe(true);
+        expect(toolbar.style.top).toBe("400px");
+        expect(toolbar.previousElementSibling!.getAttribute("aria-hidden")).toBe("true");
+
+        text.blur();
+
+        expect(toolbar.classList.contains("mde-toolbar-pinned")).toBe(false);
+        expect(toolbar.style.top).toBe("");
+        expect(toolbar.previousElementSibling).toBeNull();
+
+        // The keyboard moves again, with focus elsewhere.
+        window.visualViewport!.dispatchEvent(new Event("scroll"));
+
+        expect(toolbar.classList.contains("mde-toolbar-pinned")).toBe(false);
+        editor.destroy();
+    });
+
+    test("a cancelled resize puts the height back", () =>
+    {
+        const editor = new MarkdownEditor(container, makeOptions({ height: "400px" }));
+        const handle = container.querySelector<HTMLElement>(".mde-resize-handle")!;
+        const wrapper = container.querySelector<HTMLElement>(".mde-wrapper")!;
+        const before = wrapper.style.height;
+        handle.setPointerCapture = vi.fn();
+        handle.hasPointerCapture = vi.fn(() => true);
+        handle.releasePointerCapture = vi.fn();
+
+        handle.dispatchEvent(new PointerEvent("pointerdown", { clientY: 100, pointerId: 1, cancelable: true }));
+        // jsdom gives the wrapper no height, so the drag of 600 sets it to 600px.
+        handle.dispatchEvent(new PointerEvent("pointermove", { clientY: 700, pointerId: 1 }));
+        expect(wrapper.style.height).toBe("600px");
+
+        handle.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1 }));
+        handle.dispatchEvent(new PointerEvent("pointermove", { clientY: 900, pointerId: 1 }));
+
+        expect(wrapper.style.height).toBe(before);
+        editor.destroy();
+    });
+});

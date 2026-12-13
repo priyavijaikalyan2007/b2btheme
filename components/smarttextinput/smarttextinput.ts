@@ -179,6 +179,19 @@ export interface CursorCoordinates
     height: number;
 }
 
+/**
+ * The part of the window a person can see, in the coordinates of `CursorCoordinates`. It ends at the top of the
+ * on-screen keyboard, and moves with a pinch zoom. A host places its popover inside it (TOUCH_EXPERIENCE.md
+ * section 6.3).
+ */
+export interface VisibleArea
+{
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+}
+
 /** Suppression contexts active at the current cursor position. */
 export interface CursorContext
 {
@@ -276,6 +289,8 @@ export interface TriggerOpenEvent
     triggerDef: TriggerDefinition;
     queryText: string;
     position: CursorCoordinates;
+    /** Where a popover can go without the on-screen keyboard covering it. */
+    visibleArea: VisibleArea;
 }
 
 /** Payload for the trigger:query event. */
@@ -284,6 +299,8 @@ export interface TriggerQueryEvent
     triggerName: string;
     queryText: string;
     position: CursorCoordinates;
+    /** Where a popover can go without the on-screen keyboard covering it. */
+    visibleArea: VisibleArea;
 }
 
 /** Payload for the trigger:close event. */
@@ -1319,6 +1336,18 @@ function countOccurrences(text: string, sub: string): number
 }
 
 // ============================================================================
+// THE VISIBLE AREA (#181)
+// ============================================================================
+
+/** Reads the visible area from visualViewport, which shrinks when the on-screen keyboard opens. */
+function readVisibleArea(): VisibleArea
+{
+    const visible = window.visualViewport!;
+
+    return { top: visible.offsetTop, left: visible.offsetLeft, width: visible.width, height: visible.height };
+}
+
+// ============================================================================
 // SMART TEXT INPUT ENGINE
 // ============================================================================
 
@@ -2042,6 +2071,7 @@ export class SmartTextInputEngine implements SmartTextInputEngineHandle
             triggerDef,
             queryText: "",
             position,
+            visibleArea: readVisibleArea(),
         };
 
         this.emitEvent("trigger:open", event);
@@ -2114,6 +2144,7 @@ export class SmartTextInputEngine implements SmartTextInputEngineHandle
             triggerName: this.session.triggerDef.name,
             queryText,
             position,
+            visibleArea: readVisibleArea(),
         };
 
         this.emitEvent("trigger:query", event);
