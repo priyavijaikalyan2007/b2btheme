@@ -253,6 +253,14 @@ pressed.
 - **Tab handling** — Tab inserts spaces (respects tabSize)
 - **Ctrl+S** — Fires onSave callback
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. CodeMirror leaves the caret, the selection and the scroll to the operating system.
+
+- **The toolbar stays above the on-screen keyboard.** While the code has focus and the keyboard is open, the toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the code does not move. It goes back when the keyboard closes or focus leaves (#181).
+- **A press on a toolbar button keeps the focus in the code**, so the keyboard stays open. The click acts. The language list opens as usual.
+- **Targets.** Under a coarse pointer, the toolbar's buttons and the language list are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |

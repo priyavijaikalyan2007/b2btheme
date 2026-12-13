@@ -49,8 +49,10 @@
     line-height: $line-height-base;
     animation: stie-token-in 150ms ease-out;
 
-    &:hover {
-        background-color: rgba($blue-500, 0.20);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba($blue-500, 0.20);
+        }
     }
 
     &:focus {
@@ -70,9 +72,11 @@
     text-underline-offset: 2px;
     cursor: pointer;
 
-    &:hover {
-        color: $blue-800;
-        text-decoration-thickness: 2px;
+    @media (hover: hover) {
+        &:hover {
+            color: $blue-800;
+            text-decoration-thickness: 2px;
+        }
     }
 
     &:focus {
@@ -95,8 +99,10 @@
     color: var(--theme-success-text);
     font-family: $font-family-monospace;
 
-    &:hover {
-        background-color: rgba($green-500, 0.18);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba($green-500, 0.18);
+        }
     }
 
     &:focus {
@@ -113,8 +119,10 @@
     color: var(--theme-text-secondary);
     font-style: italic;
 
-    &:hover {
-        color: $gray-900;
+    @media (hover: hover) {
+        &:hover {
+            color: $gray-900;
+        }
     }
 }
 

@@ -109,6 +109,33 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function")
     });
 }
 
+/**
+ * jsdom has no visualViewport. The writing components read it to keep a toolbar above the on-screen keyboard
+ * (TOUCH_EXPERIENCE.md section 6.3). This one matches the window, as a page with no keyboard and no zoom does. A test
+ * that opens a keyboard sets `height` and dispatches `resize`, and puts both back after.
+ */
+if (typeof window !== "undefined" && !window.visualViewport)
+{
+    class TestVisualViewport extends EventTarget
+    {
+        offsetLeft = 0;
+        offsetTop = 0;
+        pageLeft = 0;
+        pageTop = 0;
+        scale = 1;
+        width = window.innerWidth;
+        height = window.innerHeight;
+        onresize = null;
+        onscroll = null;
+        onscrollend = null;
+    }
+
+    Object.defineProperty(window, "visualViewport", {
+        configurable: true,
+        value: new TestVisualViewport(),
+    });
+}
+
 /*
  * KEEP THE SUITE QUIET ON A LOCALHOST URL.
  *

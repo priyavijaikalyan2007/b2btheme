@@ -104,6 +104,7 @@ function _dbg(): boolean
     const f = window.__ebt_debug_logging;
     return f === undefined ? LOCAL_HOSTS.test(location.hostname) : !!f;
 }
+function _trc(): boolean { return !!window.__ebt_trace_logging; }
 function logInfo(...a: unknown[]): void
 {
     _lu ? _lu.info(...a) : console.log(new Date().toISOString(), "[INFO]", LOG_PREFIX, ...a);
@@ -120,6 +121,10 @@ function logDebug(...a: unknown[]): void
 {
     _lu ? _lu.debug(...a) : _dbg() && console.debug(new Date().toISOString(), "[DEBUG]", LOG_PREFIX, ...a);
 }
+function logTrace(...a: unknown[]): void
+{
+    _lu ? _lu.trace(...a) : _trc() && console.debug(new Date().toISOString(), "[TRACE]", LOG_PREFIX, ...a);
+}
 
 // LOG-4a DECLARES THE SHIM PREAMBLE IN EVERY COMPONENT, whether it calls
 // every level or not, so a developer adding a log line never has to wire
@@ -128,7 +133,7 @@ function logDebug(...a: unknown[]): void
 // shim to silence the compiler is the wrong repair: `dynamicVerboseShims`
 // holds the logDebug and logTrace population as a floor, and the preamble
 // is the contract FRONTEND_LOGGING.md section 1.1 states.
-void [logInfo, logWarn, logError, logDebug];
+void [logInfo, logWarn, logError, logDebug, logTrace];
 
 const ALL_LANGUAGES: CodeEditorLanguage[] = [
     "javascript", "typescript", "json", "yaml",
@@ -249,6 +254,90 @@ function requireCMGlobal(name: string, operation: string): unknown
 }
 
 // ============================================================================
+// THE TOOLBAR ABOVE THE ON-SCREEN KEYBOARD (#181)
+// ============================================================================
+
+/** The least height, in CSS pixels, that the visible area must lose to count as an open on-screen keyboard. */
+const KEYBOARD_MIN_HEIGHT = 120;
+
+/**
+ * Pins a toolbar to the bottom of the visible area while focus is in `root` and the on-screen keyboard is open, so
+ * the keyboard does not hide it (TOUCH_EXPERIENCE.md section 6.3). A spacer holds the toolbar's place, so the text
+ * does not move. `toolbarOf` is read at each change, because a toolbar can be built again. Returns the function
+ * that stops it and puts the toolbar back.
+ */
+function pinToolbarAboveKeyboard(
+    root: HTMLElement, toolbarOf: () => HTMLElement | null, pinnedClass: string
+): () => void
+{
+    const visible = window.visualViewport!;
+    const spacer = document.createElement("div");
+    let focused = root.contains(document.activeElement);
+    let pinned: HTMLElement | null = null;
+
+    spacer.setAttribute("aria-hidden", "true");
+
+    const unpin = (): void =>
+    {
+        if (!pinned) { return; }
+        pinned.classList.remove(pinnedClass);
+        pinned.style.removeProperty("top");
+        pinned.style.removeProperty("left");
+        pinned.style.removeProperty("width");
+        spacer.remove();
+        pinned = null;
+        logDebug("Toolbar back in place");
+    };
+
+    const update = (): void =>
+    {
+        // A pinch zoom shrinks the visible area too, so the scale is taken out first.
+        const keyboardOpen = window.innerHeight - visible.height * visible.scale >= KEYBOARD_MIN_HEIGHT;
+        const toolbar = focused && keyboardOpen ? toolbarOf() : null;
+
+        if (toolbar !== pinned) { unpin(); }
+        if (!toolbar) { return; }
+        if (!pinned)
+        {
+            spacer.style.height = `${toolbar.offsetHeight}px`;
+            toolbar.before(spacer);
+            toolbar.classList.add(pinnedClass);
+            pinned = toolbar;
+            logDebug("Toolbar pinned above the keyboard");
+        }
+        toolbar.style.left = `${visible.offsetLeft}px`;
+        toolbar.style.width = `${visible.width}px`;
+        toolbar.style.top = `${visible.offsetTop + visible.height - toolbar.offsetHeight}px`;
+    };
+
+    const onFocusIn = (): void => { focused = true; update(); };
+    const onFocusOut = (e: FocusEvent): void =>
+    {
+        focused = root.contains(e.relatedTarget as Node | null);
+        update();
+    };
+    const onVisibleAreaChange = (): void =>
+    {
+        logTrace("visualViewport change handler");
+        update();
+    };
+
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", onFocusOut);
+    visible.addEventListener("resize", onVisibleAreaChange);
+    visible.addEventListener("scroll", onVisibleAreaChange);
+
+    return (): void =>
+    {
+        root.removeEventListener("focusin", onFocusIn);
+        root.removeEventListener("focusout", onFocusOut);
+        visible.removeEventListener("resize", onVisibleAreaChange);
+        visible.removeEventListener("scroll", onVisibleAreaChange);
+        unpin();
+    };
+}
+
+// ============================================================================
 // PUBLIC API
 // ============================================================================
 
@@ -319,6 +408,7 @@ export class CodeEditor implements CodeEditorHandle
     private langSelectEl: HTMLSelectElement | null = null;
     private liveRegionEl!: HTMLElement;
     private toolbarBtns = new Map<string, HTMLButtonElement>();
+    private stopToolbarPin: (() => void) | null = null;
 
     // -- Timers
     private changeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -336,6 +426,11 @@ export class CodeEditor implements CodeEditorHandle
         this.lineNumbersEnabled = options.lineNumbers !== false;
 
         this.rootEl = this.buildRoot();
+        if (this.toolbarEl)
+        {
+            const toolbar = this.toolbarEl;
+            this.stopToolbarPin = pinToolbarAboveKeyboard(this.rootEl, () => toolbar, "codeeditor-toolbar-pinned");
+        }
         logInfo(`Initialised: ${this.instanceId}`);
     }
 
@@ -372,6 +467,8 @@ export class CodeEditor implements CodeEditorHandle
     {
         if (this.destroyed) { return; }
         this.hide();
+        this.stopToolbarPin?.();
+        this.stopToolbarPin = null;
         this.clearTimers();
         this.destroyCMView();
         this.saveHandlers.clear();
@@ -722,6 +819,11 @@ export class CodeEditor implements CodeEditorHandle
             }
         }
 
+        // A press on a button keeps the focus in the code, so the on-screen keyboard stays open (#181). The click acts.
+        bar.addEventListener("pointerdown", (e) =>
+        {
+            if ((e.target as HTMLElement).closest("button")) { e.preventDefault(); }
+        });
         bar.addEventListener("click", (e) => this.handleToolbarClick(e));
         return bar;
     }

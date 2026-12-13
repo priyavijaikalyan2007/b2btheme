@@ -1741,3 +1741,74 @@ describe("surface contract (B5)", () =>
         expect(heard).not.toHaveBeenCalled();
     });
 });
+
+// ============================================================================
+// #181. The toolbar and the on-screen keyboard (TOUCH_EXPERIENCE.md section 6.3)
+// ============================================================================
+
+describe("LatexEditor toolbar and the on-screen keyboard (#181)", () =>
+{
+    const visible = window.visualViewport as unknown as { height: number };
+    const fullHeight = visible.height;
+
+    afterEach(() => { visible.height = fullHeight; });
+
+    /** Opens or closes the on-screen keyboard: open, the visible area loses 368 of the window's 768 pixels. */
+    function keyboard(open: boolean): void
+    {
+        visible.height = open ? 400 : fullHeight;
+        window.visualViewport!.dispatchEvent(new Event("resize"));
+    }
+
+    test("the toolbar pins above an open keyboard while the source has focus, and goes back when it closes", () =>
+    {
+        const editor = createLatexEditor(defaultOptions());
+        const toolbar = editor.getElement().querySelector<HTMLElement>(".le-toolbar")!;
+        const source = editor.getElement().querySelector<HTMLTextAreaElement>(".le-source")!;
+
+        source.focus();
+        expect(toolbar.classList.contains("le-toolbar-pinned")).toBe(false);
+
+        keyboard(true);
+
+        expect(toolbar.classList.contains("le-toolbar-pinned")).toBe(true);
+        expect(toolbar.style.top).toBe("400px");
+        expect(toolbar.style.width).toBe(`${window.innerWidth}px`);
+
+        keyboard(false);
+
+        expect(toolbar.classList.contains("le-toolbar-pinned")).toBe(false);
+        expect(toolbar.style.top).toBe("");
+        editor.destroy();
+    });
+
+    test("a spacer holds the place of the pinned toolbar, and destroy takes it away with the listeners", () =>
+    {
+        const editor = createLatexEditor(defaultOptions());
+        const root = editor.getElement();
+        const toolbar = root.querySelector<HTMLElement>(".le-toolbar")!;
+        root.querySelector<HTMLTextAreaElement>(".le-source")!.focus();
+
+        keyboard(true);
+
+        expect(root.firstElementChild!.getAttribute("aria-hidden")).toBe("true");
+        expect(root.firstElementChild!.nextElementSibling).toBe(toolbar);
+
+        editor.destroy();
+
+        expect(toolbar.classList.contains("le-toolbar-pinned")).toBe(false);
+        expect(root.firstElementChild).toBe(toolbar);
+    });
+
+    test("a press on a toolbar button keeps the focus in the source", () =>
+    {
+        const editor = createLatexEditor(defaultOptions());
+        const bold = editor.getElement().querySelector<HTMLElement>("[data-action='bold']")!;
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+
+        bold.dispatchEvent(press);
+
+        expect(press.defaultPrevented).toBe(true);
+        editor.destroy();
+    });
+});

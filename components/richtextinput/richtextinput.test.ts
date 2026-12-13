@@ -975,3 +975,91 @@ describe("a keydown with no key", () =>
         editor.destroy();
     });
 });
+
+// #181. TOUCH_EXPERIENCE.md section 9, items 1 and 2, and section 6.3.
+describe("RichTextInput toolbar under a finger and the on-screen keyboard (#181)", () =>
+{
+    const visible = window.visualViewport as unknown as { height: number };
+    const fullHeight = visible.height;
+    let execCommand: ReturnType<typeof vi.fn>;
+
+    beforeEach(() =>
+    {
+        execCommand = vi.fn();
+        Object.defineProperty(document, "execCommand", { configurable: true, value: execCommand });
+        Object.defineProperty(Range.prototype, "getBoundingClientRect", {
+            configurable: true,
+            value: () => ({ top: 360, bottom: 380, left: 100, right: 160, width: 60, height: 20 }),
+        });
+    });
+
+    afterEach(() =>
+    {
+        visible.height = fullHeight;
+        delete (document as unknown as Record<string, unknown>).execCommand;
+        delete (Range.prototype as unknown as Record<string, unknown>).getBoundingClientRect;
+    });
+
+    /** An editor in the page with its text selected, as after a person selects it. */
+    function selectedEditor(): { editor: RichTextInput; toolbar: HTMLElement }
+    {
+        const editor = createRichTextInput({ value: "hello" });
+        container.appendChild(editor.getElement());
+        const editable = getEditable(editor.getElement())!;
+        editable.dispatchEvent(new FocusEvent("focus"));
+        const range = document.createRange();
+        range.selectNodeContents(editable);
+        window.getSelection()!.removeAllRanges();
+        window.getSelection()!.addRange(range);
+        editor.handleSelectionChange();
+
+        return { editor, toolbar: getToolbar(editor.getElement())! };
+    }
+
+    test("a click on a toolbar button applies its format", () =>
+    {
+        const { editor } = selectedEditor();
+
+        getToolbarBtn(editor.getElement(), "bold")!.click();
+
+        expect(execCommand).toHaveBeenCalledWith("bold", false);
+        editor.destroy();
+    });
+
+    test("a press on a toolbar button keeps the selection and applies nothing until the click", () =>
+    {
+        const { editor } = selectedEditor();
+        const btn = getToolbarBtn(editor.getElement(), "bold")!;
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+
+        btn.dispatchEvent(press);
+        btn.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+
+        expect(press.defaultPrevented).toBe(true);
+        expect(execCommand).not.toHaveBeenCalled();
+        editor.destroy();
+    });
+
+    test("the toolbar goes above the selection when below would pass the top of the keyboard", () =>
+    {
+        visible.height = 400;
+
+        const { editor, toolbar } = selectedEditor();
+
+        // The selection ends at 380. Below it, the toolbar would end at 380 + 8 + 36, under the keyboard at 400.
+        expect(toolbar.style.top).toBe(`${360 - 36 - 8}px`);
+        editor.destroy();
+    });
+
+    test("the shown toolbar moves above the selection when the keyboard opens", () =>
+    {
+        const { editor, toolbar } = selectedEditor();
+        expect(toolbar.style.top).toBe(`${380 + 8}px`);
+
+        visible.height = 400;
+        window.visualViewport!.dispatchEvent(new Event("resize"));
+
+        expect(toolbar.style.top).toBe(`${360 - 36 - 8}px`);
+        editor.destroy();
+    });
+});

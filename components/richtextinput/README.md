@@ -99,6 +99,15 @@ type FormattingAction =
 
 Default toolbar actions: `["bold", "italic", "strikethrough", "link", "code"]`
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The text belongs to the operating system: a tap puts the caret, a long press starts its selection, and a drag selects or scrolls as the browser does.
+
+- **The selection toolbar stays in the visible area.** It shows below the selection, or above it when below would pass the top of the on-screen keyboard. It reads `visualViewport`, and moves when the keyboard opens or closes (#181).
+- **A button acts on the click.** A press keeps the selection and the focus in the text, and a press that slides off the button does nothing.
+- **Targets.** Under a coarse pointer, the toolbar's buttons are 44 px. Hover colors show only on a device with hover.
+- **Not provided.** A task checkbox keeps its size, because it sits in a line of text.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action | Condition |

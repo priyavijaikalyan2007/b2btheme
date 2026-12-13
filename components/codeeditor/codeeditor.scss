@@ -136,6 +136,13 @@
     flex-wrap: wrap;
 }
 
+// Above the on-screen keyboard while a person types (#181). The script sets top, left and width from visualViewport.
+.codeeditor-toolbar.codeeditor-toolbar-pinned {
+    position: fixed;
+    z-index: 1050;
+    box-shadow: var(--theme-shadow-sm);
+}
+
 .codeeditor-toolbar-btn {
     display: inline-flex;
     align-items: center;
@@ -152,13 +159,20 @@
     line-height: 1;
     flex-shrink: 0;
 
-    &:hover:not(:disabled) {
-        background-color: var(--codeeditor-toolbar-hover);
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background-color: var(--codeeditor-toolbar-hover);
+        }
     }
 
     &:focus {
         outline: 0;
         box-shadow: 0 0 0 2px rgba($primary, 0.25);
+    }
+
+    @media (any-pointer: coarse) {
+        width: 44px;
+        height: 44px;
     }
 }
 
@@ -184,6 +198,10 @@
 .codeeditor-lang-select {
     width: 120px;
     flex-shrink: 0;
+
+    @media (any-pointer: coarse) {
+        min-height: 44px;
+    }
 }
 
 // ============================================================================

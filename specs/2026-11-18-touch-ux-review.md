@@ -375,6 +375,25 @@ Part 2 found these:
 - Annotation's hover dwell reads a finger's press and lift as an enter and a leave. A tap still opens and closes the marker as it should, because the leave comes before the click. Nothing needed a change.
 - Ruler and StickyNote take no gesture of their own. Their READMEs say how they behave under a finger.
 
+### Decisions for the writing family
+
+The owner made these decisions on 12 December 2026.
+
+- **Two pull requests.** Each says "Part N of 2 of #181".
+  1. The editors: MarkdownEditor, CodeEditor, LaTeXEditor, SmartTextInput and RichTextInput.
+  2. Chat and reading: Conversation, ChatDock, PromptTemplateManager, DocViewer and MarkdownRenderer.
+- **A toolbar at the top of an editor moves above the on-screen keyboard.** While focus is in the editor and the keyboard is open, the toolbars of MarkdownEditor (Vditor's), LaTeXEditor and CodeEditor pin to the bottom of the visible area. A spacer holds the toolbar's place, so the text does not move. They go back when the keyboard closes or focus leaves.
+- **A floating toolbar places itself in the visible area.** MarkdownEditor's inline toolbar and RichTextInput's selection toolbar read `visualViewport`, so the keyboard never covers them. They move again when the keyboard opens or closes.
+- **Vditor's toolbar buttons get the 44-pixel target** under a coarse pointer, through rules on Vditor's class names.
+- **SmartTextInput reports the visible area.** It draws no popover. The host draws it from `trigger:open`. So `trigger:open` and `trigger:query` carry a new `visibleArea`, and a host can place its popover above the keyboard. The README asks hosts for 44-pixel items under a coarse pointer.
+
+Part 1 found these:
+
+- MarkdownEditor's inline toolbar showed at the top of the editor for most selections, far from the words (#313). Part 1 fixes it.
+- MarkdownEditor's inline toolbar buttons acted on `pointerdown`, as RichTextInput's acted on `mousedown`. Both now act on the click.
+- The SmartTextInput row in section 5.9 was wrong. SmartTextInput draws no popover, so the 44-pixel items are the host's to draw. Its trigger detection already reads the `input` event, as section 6.3 asks.
+- RichTextInput's task checkbox had a `mousedown` listener that only stopped the event. Nothing listened for it, so it is gone.
+
 ---
 
 ## 7. Ratchets (step 4)
