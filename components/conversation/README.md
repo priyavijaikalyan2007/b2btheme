@@ -544,6 +544,16 @@ Example MCP app HTML that communicates with the host:
 </html>
 ```
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. Messages and the message box are text, so a long press selects text and the operating system owns the caret and the selection.
+
+- **The send button** sends on a phone, which has no `Ctrl` + `Enter`.
+- **The message box is left to the browser**, which scrolls a focused text field into view when the on-screen keyboard opens.
+- **Message actions show on a device without hover.** On a device with hover they show while a pointer is over the message or focus is in it. The "expand to canvas" button works the same way (#181).
+- **The canvas** sits beside the chat, and its handle resizes it with the mouse, a pen or one finger. A vertical swipe on the handle still scrolls (`touch-action: pan-y`), and a cancel puts the width back. Below 480 px of width, an open canvas covers the chat instead, and its close button brings the chat back. The canvas width is the custom property `--conversation-canvas-width`.
+- **Targets.** Under a coarse pointer, the header, action, send, canvas close and expand buttons are 44 px. The handle keeps its size with a 44 px hit area. Hover colors show only on a device with hover.
+
 ## Security
 
 The Conversation component applies defence-in-depth to prevent cross-site scripting (XSS):

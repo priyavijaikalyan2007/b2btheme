@@ -1175,3 +1175,32 @@ describe("Conversation MCP app standard style variables (#19 M4)", () =>
             .forEach((t) => root.style.removeProperty(t));
     });
 });
+
+// ============================================================================
+// #181. The canvas handle under a finger (TOUCH_EXPERIENCE.md section 9, item 5)
+// ============================================================================
+
+describe("the Conversation canvas handle (#181)", () =>
+{
+    test("a cancelled resize puts the canvas width from before the drag back", () =>
+    {
+        const conv = createConversation(defaultOptions({ showCanvas: true, canvasWidth: 500 }), container);
+        const canvas = container.querySelector<HTMLElement>(".conversation-canvas")!;
+        const handle = container.querySelector<HTMLElement>(".conversation-canvas-handle")!;
+        handle.setPointerCapture = vi.fn();
+        handle.hasPointerCapture = vi.fn(() => true);
+        handle.releasePointerCapture = vi.fn();
+        expect(canvas.style.getPropertyValue("--conversation-canvas-width")).toBe("500px");
+
+        // jsdom gives the wrapper no width, so any drag stops at the least width.
+        handle.dispatchEvent(new PointerEvent("pointerdown", { button: 0, clientX: 600, pointerId: 1 }));
+        handle.dispatchEvent(new PointerEvent("pointermove", { clientX: 700, pointerId: 1 }));
+        expect(canvas.style.getPropertyValue("--conversation-canvas-width")).not.toBe("500px");
+
+        handle.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1 }));
+        handle.dispatchEvent(new PointerEvent("pointermove", { clientX: 900, pointerId: 1 }));
+
+        expect(canvas.style.getPropertyValue("--conversation-canvas-width")).toBe("500px");
+        conv.destroy();
+    });
+});

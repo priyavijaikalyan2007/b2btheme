@@ -858,13 +858,16 @@ export const BASELINES = {
     // without pointercancel 4 -> 3, and drags without touch-action 8 -> 6.
     // The writing family part 1 of 2 lowered four with the editors: hover
     // rules 57 -> 42, mousedown without pointerdown 1 -> 0, drags without
-    // pointercancel 3 -> 2, and drags without touch-action 6 -> 5.
-    touchHoverRules: 42,
+    // pointercancel 3 -> 2, and drags without touch-action 6 -> 5. Part 2 of
+    // 2 lowered three with Conversation, ChatDock, PromptTemplateManager and
+    // DocViewer: hover rules 42 -> 17, drags without pointercancel 2 -> 0,
+    // and drags without touch-action 5 -> 3.
+    touchHoverRules: 17,
     touchMousedownOnly: 0,
-    touchDragNoCancel: 2,
+    touchDragNoCancel: 0,
     touchContextmenuOnly: 1,
     touchHtmlDrag: 5,
-    touchDragNoTouchAction: 5,
+    touchDragNoTouchAction: 3,
     // #234. A shared mixin writes its :hover rule into every component that
     // includes it, where the per-component count cannot see it. hover-glow did,
     // in six components. Zero, and it stays zero.

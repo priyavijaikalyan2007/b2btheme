@@ -66,6 +66,9 @@ void [logInfo, logWarn, logError, logDebug, logTrace];
 const CLS = "promptmanager";
 const SEARCH_DEBOUNCE_MS = 200;
 const VARIABLE_DEBOUNCE_MS = 300;
+/** The least width of the list beside the editor, and the least height of the list above it, in pixels. */
+const LIST_MIN_WIDTH = 200;
+const LIST_MIN_HEIGHT = 120;
 
 let instanceCounter = 0;
 
@@ -508,9 +511,9 @@ export class PromptTemplateManager implements PromptTemplateManagerHandle
 
         this.splitEl = createElement("div", CLS + "-split");
         this.listPaneEl = this.buildListPane();
+        // A custom property, so the stacked layout of a narrow manager can set the height instead (#181).
         const listWidth = this.opts.listWidth || 300;
-        this.listPaneEl.style.width = listWidth + "px";
-        this.listPaneEl.style.minWidth = "200px";
+        this.listPaneEl.style.setProperty("--promptmanager-list-width", listWidth + "px");
         this.splitEl.appendChild(this.listPaneEl);
 
         const divider = createElement("div", CLS + "-divider");
@@ -524,38 +527,60 @@ export class PromptTemplateManager implements PromptTemplateManagerHandle
         return body;
     }
 
+    /**
+     * Drags the divider. Side by side it sets the list's width, and stacked on a narrow manager it sets the list's
+     * height. A cancel puts the size back (TOUCH_EXPERIENCE.md section 9, item 5).
+     */
     private bindDividerDrag(divider: HTMLElement): void
     {
-        let startX = 0;
-        let startWidth = 0;
+        let stacked = false;
+        let start = 0;
+        let startSize = 0;
+        let property = "";
+        let before = "";
 
         const onMove = (e: PointerEvent): void =>
         {
             logTrace("pointermove handler:", { x: e.clientX, y: e.clientY });
             if (!this.listPaneEl) { return; }
-            const delta = e.clientX - startX;
-            const newWidth = Math.max(200, startWidth + delta);
-            this.listPaneEl.style.width = newWidth + "px";
+            const delta = (stacked ? e.clientY : e.clientX) - start;
+            const size = Math.max(stacked ? LIST_MIN_HEIGHT : LIST_MIN_WIDTH, startSize + delta);
+            this.listPaneEl.style.setProperty(property, size + "px");
         };
 
-        const onUp = (e: PointerEvent): void =>
+        const endDrag = (e: PointerEvent): void =>
         {
-            divider.releasePointerCapture(e.pointerId);
+            if (divider.hasPointerCapture(e.pointerId)) { divider.releasePointerCapture(e.pointerId); }
             divider.classList.remove(CLS + "-divider-active");
             divider.removeEventListener("pointermove", onMove);
             divider.removeEventListener("pointerup", onUp);
+            divider.removeEventListener("pointercancel", onCancel);
+        };
+
+        const onUp = (e: PointerEvent): void => { endDrag(e); };
+
+        const onCancel = (e: PointerEvent): void =>
+        {
+            endDrag(e);
+            this.listPaneEl?.style.setProperty(property, before);
+            logInfo("Divider drag cancelled, list size put back");
         };
 
         divider.addEventListener("pointerdown", (e: PointerEvent) =>
         {
+            if (!this.listPaneEl || !this.splitEl) { return; }
             e.preventDefault();
-            startX = e.clientX;
-            startWidth = this.listPaneEl
-                ? this.listPaneEl.getBoundingClientRect().width : 300;
+            stacked = getComputedStyle(this.splitEl).flexDirection === "column";
+            start = stacked ? e.clientY : e.clientX;
+            const rect = this.listPaneEl.getBoundingClientRect();
+            startSize = stacked ? rect.height : rect.width;
+            property = stacked ? "--promptmanager-list-height" : "--promptmanager-list-width";
+            before = this.listPaneEl.style.getPropertyValue(property);
             divider.setPointerCapture(e.pointerId);
             divider.classList.add(CLS + "-divider-active");
             divider.addEventListener("pointermove", onMove);
             divider.addEventListener("pointerup", onUp);
+            divider.addEventListener("pointercancel", onCancel);
         });
     }
 
