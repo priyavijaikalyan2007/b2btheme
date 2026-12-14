@@ -271,7 +271,8 @@ const list = createActionItems({
 
 ## Pointer and touch
 
-- **The drag handle** shows under a coarse pointer, which cannot hover to reveal it, and is 44 px. It declares `touch-action: none`, so the drag starts at once. A canceled drag moves nothing (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **The drag handle** shows while a mouse is over its item. On a device without hover, or under a coarse pointer, it always shows, and under a coarse pointer it is 44 px. It declares `touch-action: none`, so the drag starts at once, and a press on it opens no system callout. A canceled drag moves nothing (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Hover styles** show only on a device with hover, so a tapped item does not keep its hover color.
 - **Moving without a drag.** `Ctrl+Shift+Up` and `Down` move the focused item before or after its sibling, by the order a drop computes, so only the moved item's order changes.
 - **Undo.** With `undoMove`, each move by a drag or a key shows a Toast with **Undo**. Load `components/toast/toast.js` first, or the list throws at creation.
 

@@ -861,8 +861,9 @@ export const BASELINES = {
     // pointercancel 3 -> 2, and drags without touch-action 6 -> 5. Part 2 of
     // 2 lowered three with Conversation, ChatDock, PromptTemplateManager and
     // DocViewer: hover rules 42 -> 17, drags without pointercancel 2 -> 0,
-    // and drags without touch-action 5 -> 3.
-    touchHoverRules: 17,
+    // and drags without touch-action 5 -> 3. ActionItems, missed in the
+    // grids family, lowered hover rules 17 -> 0. Zero, and it stays zero.
+    touchHoverRules: 0,
     touchMousedownOnly: 0,
     touchDragNoCancel: 0,
     touchContextmenuOnly: 1,
