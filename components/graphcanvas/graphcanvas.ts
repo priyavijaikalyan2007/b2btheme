@@ -2398,13 +2398,16 @@ class GraphCanvasImpl implements GraphCanvas
             e.stopPropagation();
             this.onEdgeClick(edge);
         });
-        g.addEventListener("mouseenter", () =>
+        // A tap is not a hover. After a tap the browser sends a mouse enter and no leave (#316).
+        g.addEventListener("pointerenter", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.opts.onEdgeHover?.(edge);
             this.showEdgeHoverCard(edge, g);
         });
-        g.addEventListener("mouseleave", () =>
+        g.addEventListener("pointerleave", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.opts.onEdgeHover?.(null);
             this.hideHoverCard();
         });
@@ -2799,13 +2802,16 @@ class GraphCanvasImpl implements GraphCanvas
             e.stopPropagation();
             this.onNodeDblClick(node);
         });
-        g.addEventListener("mouseenter", () =>
+        // A tap is not a hover. After a tap the browser sends a mouse enter and no leave (#316).
+        g.addEventListener("pointerenter", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.opts.onNodeHover?.(node);
             this.showNodeHoverCard(node, g);
         });
-        g.addEventListener("mouseleave", () =>
+        g.addEventListener("pointerleave", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.opts.onNodeHover?.(null);
             this.hideHoverCard();
         });

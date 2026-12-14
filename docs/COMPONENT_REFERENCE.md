@@ -9908,6 +9908,8 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 
 **Hover and press.** Hover styles show only on a device with hover. Under a coarse pointer, each menu item is 44 px tall. A long press opens no system callout.
 
+**A tap is not a hover.** A mouse or a pen over a node or an edge opens the hover card and calls `onNodeHover` or `onEdgeHover`. A finger does neither, because a tap selects. Before #316 a tap opened the card and called the callback, and the card stayed open until the next tap elsewhere.
+
 **Not provided.** Section 6.2 also lists a double tap to edit a label, resize handles, connection points, a canvas menu on the background, and a middle-button pan. GraphCanvas has none of these. Its nodes have no editable text or size.
 
 ## Public API
@@ -19163,7 +19165,7 @@ const map = createSpineMap({
 |----------|-----------|-------------|
 | `onNodeClick` | `(node)` | Node clicked |
 | `onNodeDoubleClick` | `(node)` | Node double-clicked |
-| `onNodeHover` | `(node \| null)` | Mouse enter/leave |
+| `onNodeHover` | `(node \| null)` | A mouse or a pen enters or leaves a node. A finger does not call it. |
 | `onNodeAdd` | `(node, parentId)` | Node added |
 | `onNodeChange` | `(nodeId, changes)` | Node updated |
 | `onNodeRemove` | `(nodeId)` | Node removed |
@@ -19237,7 +19239,7 @@ Same as SpineHub but with `children?: SpineBranch[]` instead of `branches`.
 
 The toolbar's zoom in, zoom out and fit buttons are the tap alternative to a pinch. Under a coarse pointer, they, the popover's buttons and the export menu's items are 44 px. The sidebar's resize handle takes a sideways drag and leaves a vertical one to the page (`touch-action: pan-y`).
 
-**Hover.** Hover styles show only on a device with hover.
+**Hover.** Hover styles show only on a device with hover. A mouse or a pen over a node calls `onNodeHover`, and a finger does not, because a tap opens the popover. Before #316 a tap called `onNodeHover` with the node and never with `null`.
 
 **Not provided.** Section 6.2 also lists a long press for a menu, a selection rectangle, a selection mode, connection points, resize handles, a scroll near the canvas edge during a drag, and a middle-button pan. SpineMap has none of these. A connection needs `Shift`, so a finger cannot draw one. The sidebar's tree and the popover edit the same data.
 

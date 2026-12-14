@@ -44,7 +44,7 @@ function hoverFirstNode(): void
     const nodes = document.querySelectorAll<SVGElement>(".gc-node");
     const first = nodes[0];
     if (!first) { throw new Error("no node rendered"); }
-    first.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+    first.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
 }
 
 beforeEach(() =>

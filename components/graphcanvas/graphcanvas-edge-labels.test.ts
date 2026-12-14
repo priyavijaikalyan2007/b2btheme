@@ -271,7 +271,7 @@ describe("GraphCanvas edge labels — hover channel", () =>
             'g.gc-edge[data-edge-id="e3"]'
         );
         expect(group).not.toBeNull();
-        group!.dispatchEvent(new MouseEvent("mouseenter"));
+        group!.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
         expect(hoveredId).toBe("e3");
         canvas.destroy();
     });
