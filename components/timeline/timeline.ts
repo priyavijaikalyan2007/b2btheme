@@ -965,6 +965,10 @@ export class Timeline implements TimelineHandle
     private gestures: GestureRecognizerHandle | null = null;
     private readonly boundWheel = (e: WheelEvent): void => this.handleWheel(e);
     private readonly boundSafariGesture = (e: Event): void => this.handleSafariGesture(e);
+    /** The touch pointers that are down, so Safari's pinch events yield to the recognizer's pinch. */
+    private readonly touchesDown = new Set<number>();
+    private readonly boundTouchDown = (e: PointerEvent): void => this.handleTouchDown(e);
+    private readonly boundTouchLift = (e: PointerEvent): void => { this.touchesDown.delete(e.pointerId); };
 
     // -- Callbacks --
     private onItemClick?: (item: TimelineItem) => void;
@@ -2846,6 +2850,18 @@ export class Timeline implements TimelineHandle
         root.addEventListener("wheel", this.boundWheel, { passive: false });
         root.addEventListener("gesturestart", this.boundSafariGesture);
         root.addEventListener("gesturechange", this.boundSafariGesture);
+        root.addEventListener("pointerdown", this.boundTouchDown);
+        root.addEventListener("pointerup", this.boundTouchLift);
+        root.addEventListener("pointercancel", this.boundTouchLift);
+    }
+
+    /** Every press on the root, before any gesture. It keeps the touch pointers that are down. */
+    private handleTouchDown(e: PointerEvent): void
+    {
+        if (e.pointerType !== "touch") { return; }
+        // The primary touch is the only finger down. A finger that lifted outside the root sent no lift here.
+        if (e.isPrimary) { this.touchesDown.clear(); }
+        this.touchesDown.add(e.pointerId);
     }
 
     /** True for a press the recognizer should follow. */
@@ -2987,6 +3003,9 @@ export class Timeline implements TimelineHandle
 
         if (this.opts.disabled) { return; }
 
+        // Safari on iOS sends these for two fingers on the screen too, and the recognizer has that pinch (#318).
+        if (this.touchesDown.size > 0) { return; }
+
         e.preventDefault();
 
         if (e.type === "gesturestart")
@@ -3093,6 +3112,9 @@ export class Timeline implements TimelineHandle
             this.rootEl.removeEventListener("wheel", this.boundWheel);
             this.rootEl.removeEventListener("gesturestart", this.boundSafariGesture);
             this.rootEl.removeEventListener("gesturechange", this.boundSafariGesture);
+            this.rootEl.removeEventListener("pointerdown", this.boundTouchDown);
+            this.rootEl.removeEventListener("pointerup", this.boundTouchLift);
+            this.rootEl.removeEventListener("pointercancel", this.boundTouchLift);
         }
     }
 

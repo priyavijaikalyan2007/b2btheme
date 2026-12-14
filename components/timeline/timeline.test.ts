@@ -1066,4 +1066,34 @@ describe("Timeline pan, pinch and wheel", () =>
         expect(span(tl.getViewport())).toBeCloseTo(span(before) / 2, -1);
         tl.destroy();
     });
+
+    test("Safari pinch events yield to a finger on the screen, and not to one that lifted outside", async () =>
+    {
+        const tl = createTimeline(makeOptions());
+        const before = tl.getViewport();
+        const pinch = (): Event[] => [["gesturestart", 1], ["gesturechange", 2]].map(([type, scale]) =>
+        {
+            const e = Object.assign(new Event(type as string, { bubbles: true, cancelable: true }),
+                { scale, clientX: 300 });
+            body().dispatchEvent(e);
+            return e;
+        });
+
+        // Safari on an iPhone sends these for two fingers, which the recognizer already reads as a pinch.
+        fire("pointerdown", { pointerId: 1, pointerType: "touch", isPrimary: true, clientX: 300, clientY: 50 });
+        const held = pinch();
+        await frame();
+        expect(held.map((e) => e.defaultPrevented)).toEqual([false, false]);
+        expect(span(tl.getViewport())).toBe(span(before));
+
+        // The finger lifted outside the timeline, so its lift never came here. The next press clears it.
+        document.body.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, pointerType: "touch" }));
+        fire("pointerdown", { pointerId: 2, pointerType: "touch", isPrimary: true, clientX: 300, clientY: 50 });
+        fire("pointerup", { pointerId: 2, pointerType: "touch", clientX: 300, clientY: 50 });
+        pinch();
+        await frame();
+
+        expect(span(tl.getViewport())).toBeCloseTo(span(before) / 2, -1);
+        tl.destroy();
+    });
 });

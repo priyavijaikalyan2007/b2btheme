@@ -333,7 +333,7 @@ Drag left/right on the body or axis to scroll through time. Shift+mouse wheel al
 | One finger, or the mouse, dragged sideways | Pans the view, when `pannable` is on. With a mouse, a drag that starts on an item does not pan, so the item's click selects it. A finger pans from an item too, because items fill the view. |
 | One finger dragged up or down | Scrolls the rows, and then the page (`touch-action: pan-y`). |
 | Two fingers | Zoom around their midpoint, and pan as the midpoint moves. This works whether or not `pannable` is on, as the keys do. The page does not zoom. |
-| `Ctrl` + wheel, or a trackpad pinch | Zooms around the pointer, so the time under the pointer stays under it. Safari's `gesturestart` and `gesturechange` reach the same zoom. The page does not zoom. |
+| `Ctrl` + wheel, or a trackpad pinch | Zooms around the pointer, so the time under the pointer stays under it. Safari's `gesturestart` and `gesturechange` reach the same zoom. They do nothing while a finger is on the screen, because Safari on iOS sends them for a two-finger pinch too. Before #318 such a pinch zoomed twice. The page does not zoom. |
 | Sideways wheel, or `Shift` + wheel | Pans, when `pannable` is on. A plain vertical wheel scrolls the page. |
 | A cancel, such as a call during a drag | Puts the view back where the drag or the pinch found it (section 9, item 5). |
 | Tap or click on an item | Selects it. |
