@@ -4212,13 +4212,16 @@ export class SpineMap implements SpineMapHandle
             e.stopPropagation();
             this.handleNodeDblClick(nodeId);
         });
-        g.addEventListener("mouseenter", () =>
+        // A tap is not a hover. After a tap the browser sends a mouse enter and no leave (#316).
+        g.addEventListener("pointerenter", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             const node = this.findNodeData(nodeId);
             safeCallback(this.opts.onNodeHover, node);
         });
-        g.addEventListener("mouseleave", () =>
+        g.addEventListener("pointerleave", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             safeCallback(this.opts.onNodeHover, null);
         });
     }

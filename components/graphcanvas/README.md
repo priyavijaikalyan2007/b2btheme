@@ -105,6 +105,8 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 
 **Hover and press.** Hover styles show only on a device with hover. Under a coarse pointer, each menu item is 44 px tall. A long press opens no system callout.
 
+**A tap is not a hover.** A mouse or a pen over a node or an edge opens the hover card and calls `onNodeHover` or `onEdgeHover`. A finger does neither, because a tap selects. Before #316 a tap opened the card and called the callback, and the card stayed open until the next tap elsewhere.
+
 **Not provided.** Section 6.2 also lists a double tap to edit a label, resize handles, connection points, a canvas menu on the background, and a middle-button pan. GraphCanvas has none of these. Its nodes have no editable text or size.
 
 ## Public API
