@@ -6,6 +6,8 @@ The syntax colors of the apps' query language (#205). It reads text with a lexer
 
 It renders nothing. FacetSearch uses it to color its text with `syntax: "query"`. It never reports an error. Errors come from the API's Parse call, which FacetSearch shows (#206).
 
+**Tech debt (#203).** This component holds a copy of one app's grammar, which a library should not. A host can now color FacetSearch from its own grammar, with FacetSearch's `colorQuery` option, and then needs neither this component nor the ANTLR runtime. Once its hosts do, this component leaves the library through `lib:deprecate`.
+
 ## Quick Start
 
 Load the ANTLR runtime from `/lib/` first, then this component:

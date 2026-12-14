@@ -7218,13 +7218,13 @@ Facet-aware search bar that combines free-text search with structured `key:value
 | JS    | `components/facetsearch/facetsearch.js` |
 | Types | `components/facetsearch/facetsearch.d.ts` |
 
-**Requires:** Bootstrap CSS, Bootstrap Icons CSS. With `syntax: "query"`, also these three scripts, loaded before the bar is made. Without them, the bar throws and names what is missing.
+**Requires:** Bootstrap CSS, Bootstrap Icons CSS. With `syntax: "query"`, also these scripts, loaded before the bar is made. Without them, the bar throws and names what is missing.
 
 | Script | Why |
 |--------|-----|
-| `/lib/antlr4-4.13.1.js` | The ANTLR runtime that QueryLanguage's parser runs on |
-| `components/querylanguage/querylanguage.js` | The syntax colors, from the apps' own grammar (#205) |
 | `components/timezonepicker/timezonepicker.js` | The time-zone search, so the bar and the picker find a zone the same way |
+| `/lib/antlr4-4.13.1.js` | The ANTLR runtime that QueryLanguage's parser runs on. Not needed when the host passes `colorQuery` |
+| `components/querylanguage/querylanguage.js` | The syntax colors, from the apps' grammar (#205). Not needed when the host passes `colorQuery` (#203) |
 
 ## Facet Definition (`FacetDefinition`)
 
@@ -7311,6 +7311,7 @@ A `person` or an `item` key holds ids, and shows names:
 | `disabled` | `boolean` | `false` | Disable all interaction |
 | `cssClass` | `string` | `undefined` | Additional CSS class |
 | `syntax` | `"facet" \| "query"` | `"facet"` | The language the bar reads and writes. `"query"` is the apps' query language. See [The query language](#the-query-language) |
+| `colorQuery` | `(text) => FacetSearchColorRange[]` | `window.colorQuery` | With `syntax: "query"`, colors the typed text from the host's own grammar. See [Syntax colors](#the-query-language) |
 | `onSearch` | `(query) => void` | `undefined` | Submit callback |
 | `onChange` | `(value) => void` | `undefined` | Input change callback |
 | `onFacetAdd` | `(key, value) => void` | `undefined` | Facet added callback |
@@ -7424,7 +7425,22 @@ A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean
 
 **The time zone.** A date in a query depends on the zone, so a page sends a zone with each search. Put a compact [TimezonePicker](../timezonepicker/README.md#compact-form) beside the bar, with `compact: true`, and send its `getValue()` with each Parse and each search (#208).
 
-**Syntax colors.** The typed text takes the colors of the apps' grammar, which [QueryLanguage](../querylanguage/README.md) reads it with (#205). So a word is colored as the API reads it: `in` after a key is an operator, and the `in` of `meeting in march` is plain text. The colors never say a query is wrong. That is the job of Parse's errors, above.
+**Syntax colors.** The typed text takes the colors of a grammar, so a word is colored as the API reads it: `in` after a key is an operator, and the `in` of `meeting in march` is plain text. The colors never say a query is wrong. That is the job of Parse's errors, above.
+
+The host should color with its own grammar, through the `colorQuery` option (#203). It is a function from the text to its colored ranges, which the bar calls each time the text changes:
+
+```typescript
+type FacetSearchColorKind = "keyword" | "key" | "operator" | "value" | "variable";
+interface FacetSearchColorRange { start: number; end: number; kind: FacetSearchColorKind }
+
+createFacetSearch("search", { facets, syntax: "query", colorQuery: (text) => colorWithMyGrammar(text) });
+```
+
+- `start` and `end` count UTF-16 units, as a JavaScript string does, and `end` is not in the range.
+- Plain text has no range.
+- Each kind takes the token in the table below.
+
+Without `colorQuery`, the bar uses `window.colorQuery`, which [QueryLanguage](../querylanguage/README.md) publishes from a copy of the apps' grammar (#205). That copy is tech debt: the library should not hold one app's grammar. It will leave the library once its hosts pass `colorQuery`.
 
 | Part | Token |
 |------|-------|
@@ -15951,6 +15967,8 @@ PropertyInspector is in the A2UI catalog (ADR-242). The agent sets `openWith`: t
 The syntax colors of the apps' query language (#205). It reads text with a lexer and parser that ANTLR generated from the apps' own grammar, and says which ranges are keywords, keys, operators, values and variables. So the bar colors a query exactly as the API reads it: `in` after a key is an operator, and the `in` of `meeting in march` is plain text.
 
 It renders nothing. FacetSearch uses it to color its text with `syntax: "query"`. It never reports an error. Errors come from the API's Parse call, which FacetSearch shows (#206).
+
+**Tech debt (#203).** This component holds a copy of one app's grammar, which a library should not. A host can now color FacetSearch from its own grammar, with FacetSearch's `colorQuery` option, and then needs neither this component nor the ANTLR runtime. Once its hosts do, this component leaves the library through `lib:deprecate`.
 
 ## Quick Start
 

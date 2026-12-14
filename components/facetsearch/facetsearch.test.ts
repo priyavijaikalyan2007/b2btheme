@@ -1738,6 +1738,36 @@ describe("syntax: \"query\", the syntax colors (#205)", () =>
         }
     });
 
+    test("theHostColorQuery_ColorsTheText_WithNoQueryLanguageLoaded", () =>
+    {
+        const color = window.colorQuery;
+        delete window.colorQuery;
+        try
+        {
+            const colorQuery = vi.fn((text: string) => [{ start: 0, end: text.indexOf(" "), kind: "key" as const }]);
+            const fs = make({ value: "status open", colorQuery });
+
+            expect(colored()).toEqual(["key:status"]);
+            expect(colorQuery).toHaveBeenCalledWith("status open");
+            fs.destroy();
+            expect(() => make()).toThrow(/colorQuery option/);
+        }
+        finally
+        {
+            window.colorQuery = color;
+        }
+    });
+
+    test("theHostColorQuery_WinsOverTheQueryLanguageComponent", () =>
+    {
+        // QueryLanguage reads "type" here as a key. The host reads the whole text as one keyword.
+        const fs = make({ value: "type in (note)",
+            colorQuery: (text) => [{ start: 0, end: text.length, kind: "keyword" }] });
+
+        expect(colored()).toEqual(["keyword:type in (note)"]);
+        fs.destroy();
+    });
+
     test("theLayer_DrawsTheTypedText_InTheColorsTheGrammarGives", () =>
     {
         const fs = make({ value: "type in (note) meeting in march" });
