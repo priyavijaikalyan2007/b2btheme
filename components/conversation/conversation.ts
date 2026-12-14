@@ -2869,7 +2869,8 @@ export class Conversation implements ConversationHandle
             ["conversation-canvas", "conversation-canvas--hidden"]);
         setAttr(this.canvasEl, "role", "complementary");
         setAttr(this.canvasEl, "aria-label", "MCP App Canvas");
-        this.canvasEl.style.width = `${this.canvasWidth}px`;
+        // A custom property, so a narrow conversation can let the canvas fill its place (#181).
+        this.canvasEl.style.setProperty("--conversation-canvas-width", `${this.canvasWidth}px`);
 
         this.canvasHeaderEl = this.buildCanvasHeader();
         this.canvasEl.appendChild(this.canvasHeaderEl);
@@ -3019,14 +3020,28 @@ export class Conversation implements ConversationHandle
             {
                 this.onCanvasResizeMove(ev, startX, startWidth);
             };
-            const onUp = (ev: PointerEvent) =>
+            const endDrag = (ev: PointerEvent) =>
             {
-                this.canvasHandleEl!.releasePointerCapture(ev.pointerId);
+                if (this.canvasHandleEl!.hasPointerCapture(ev.pointerId))
+                {
+                    this.canvasHandleEl!.releasePointerCapture(ev.pointerId);
+                }
                 this.canvasHandleEl!.removeEventListener("pointermove", onMove);
                 this.canvasHandleEl!.removeEventListener("pointerup", onUp);
+                this.canvasHandleEl!.removeEventListener("pointercancel", onCancel);
+            };
+            const onUp = (ev: PointerEvent) => { endDrag(ev); };
+            // A cancel, as when a call arrives, puts the width back (TOUCH_EXPERIENCE.md section 9, item 5).
+            const onCancel = (ev: PointerEvent) =>
+            {
+                endDrag(ev);
+                this.canvasWidth = startWidth;
+                this.canvasEl?.style.setProperty("--conversation-canvas-width", `${startWidth}px`);
+                logInfo("Canvas resize cancelled, width put back");
             };
             this.canvasHandleEl!.addEventListener("pointermove", onMove);
             this.canvasHandleEl!.addEventListener("pointerup", onUp);
+            this.canvasHandleEl!.addEventListener("pointercancel", onCancel);
         });
     }
 
@@ -3049,7 +3064,7 @@ export class Conversation implements ConversationHandle
         this.canvasWidth = newW;
         if (this.canvasEl)
         {
-            this.canvasEl.style.width = `${newW}px`;
+            this.canvasEl.style.setProperty("--conversation-canvas-width", `${newW}px`);
         }
     }
 
@@ -3098,7 +3113,7 @@ export class Conversation implements ConversationHandle
         this.canvasWidth = newW;
         if (this.canvasEl)
         {
-            this.canvasEl.style.width = `${newW}px`;
+            this.canvasEl.style.setProperty("--conversation-canvas-width", `${newW}px`);
         }
     }
 

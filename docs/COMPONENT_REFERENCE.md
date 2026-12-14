@@ -2479,6 +2479,14 @@ They are separate controls because they are very different acts. Selecting a tur
 
 The branch control is revealed on hover to keep the transcript quiet at rest, and is always visible on coarse pointers where hover does not exist.
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The input belongs to the operating system.
+
+- **The branch button shows on a device without hover.** With hover it shows while a pointer is over the turn, or on focus (#181).
+- **The input is left to the browser**, which scrolls a focused field into view when the on-screen keyboard opens. A host that fixes ChatDock to the bottom of the window should test it on an iPhone, where a fixed element can sit under the keyboard.
+- **Targets.** Under a coarse pointer, the branch and send buttons are 44 px. Hover colors show only on a device with hover.
+
 ## Accessibility
 
 The transcript is `role="log"` with `aria-live="polite"`, so new turns are announced without stealing focus. Turns are keyboard-reachable and respond to Enter. Every control is a real `<button type="button">`.
@@ -4347,6 +4355,16 @@ Example MCP app HTML that communicates with the host:
 </html>
 ```
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. Messages and the message box are text, so a long press selects text and the operating system owns the caret and the selection.
+
+- **The send button** sends on a phone, which has no `Ctrl` + `Enter`.
+- **The message box is left to the browser**, which scrolls a focused text field into view when the on-screen keyboard opens.
+- **Message actions show on a device without hover.** On a device with hover they show while a pointer is over the message or focus is in it. The "expand to canvas" button works the same way (#181).
+- **The canvas** sits beside the chat, and its handle resizes it with the mouse, a pen or one finger. A vertical swipe on the handle still scrolls (`touch-action: pan-y`), and a cancel puts the width back. Below 480 px of width, an open canvas covers the chat instead, and its close button brings the chat back. The canvas width is the custom property `--conversation-canvas-width`.
+- **Targets.** Under a coarse pointer, the header, action, send, canvas close and expand buttons are 44 px. The handle keeps its size with a 44 px hit area. Hover colors show only on a device with hover.
+
 ## Security
 
 The Conversation component applies defence-in-depth to prevent cross-site scripting (XSS):
@@ -5724,6 +5742,14 @@ Three-column CSS Grid: `260px 1fr 220px` (configurable).
 
 - **< 1200px**: outline panel hides
 - **< 768px**: TOC hides, hamburger toggle appears
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The document is text, so a long press selects it, and a tap on a link follows it.
+
+- **The copy button shows on a device without hover**, and on keyboard focus. With hover it shows while a pointer is over the code (#181).
+- **The collapsible contents** fills `100dvh`, so Safari's toolbar does not cover its bottom.
+- **Targets.** Under a coarse pointer, the contents entries, the contents toggle and the copy button are 44 px. Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -13399,6 +13425,10 @@ Bob --> Alice: Hi back
 ```
 ````
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The rendered output is text: a long press selects it, and a tap on a link follows it. MarkdownRenderer adds no pointer input of its own.
+
 ## Security
 
 The component has two inputs, and it treats them differently on purpose.
@@ -15753,6 +15783,15 @@ interface PromptTemplateUse {
 | `refresh()` | Reload via onLoadTemplates callback |
 | `getPreviewContent(variables?)` | Get substituted preview text |
 | `createPromptTemplateManager(opts, id)` | Create, show, and return instance |
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies to the editor's text, which belongs to the operating system.
+
+- **A narrow manager stacks its panes.** Below 600 px of its own width, the list sits above the editor (#181). Above it, the panes sit side by side.
+- **The divider resizes the list**, its width side by side and its height stacked, with the mouse, a pen or one finger. The page still scrolls across the drag (`touch-action: pan-y` side by side, `pan-x` stacked). A cancel, such as a call during the drag, puts the size back.
+- **The list's size** is the custom property `--promptmanager-list-width`, from `listWidth`, or `--promptmanager-list-height` when stacked. Its least size is 200 px wide or 120 px high.
+- **Targets.** Under a coarse pointer, the header's buttons and the list's items are 44 px. The divider and a tag's remove cross keep their size with a 44 px hit area. Hover colors show only on a device with hover.
 
 ## Keyboard
 

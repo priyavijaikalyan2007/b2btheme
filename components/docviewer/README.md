@@ -110,6 +110,14 @@ Three-column CSS Grid: `260px 1fr 220px` (configurable).
 - **< 1200px**: outline panel hides
 - **< 768px**: TOC hides, hamburger toggle appears
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The document is text, so a long press selects it, and a tap on a link follows it.
+
+- **The copy button shows on a device without hover**, and on keyboard focus. With hover it shows while a pointer is over the code (#181).
+- **The collapsible contents** fills `100dvh`, so Safari's toolbar does not cover its bottom.
+- **Targets.** Under a coarse pointer, the contents entries, the contents toggle and the copy button are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |

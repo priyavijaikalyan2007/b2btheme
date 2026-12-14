@@ -76,8 +76,10 @@
     transition: background 100ms ease, color 100ms ease;
     border-left: 3px solid transparent;
 
-    &:hover {
-        background: var(--theme-active-bg);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-active-bg);
+        }
     }
 
     &.active {
@@ -91,6 +93,10 @@
     &:focus-visible {
         outline: 2px solid var(--theme-primary);
         outline-offset: -2px;
+    }
+
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 
     > i {
@@ -126,7 +132,8 @@
     top: 0;
     left: 0;
     width: 280px;
-    height: 100vh;
+    // The dynamic height, so Safari's toolbar does not cover the bottom of the list (TOUCH_EXPERIENCE.md item 17).
+    height: 100dvh;
     z-index: 1050;
     transform: translateX(-100%);
     transition: transform 200ms ease;
@@ -148,14 +155,22 @@
     width: 36px;
     height: 36px;
     background: var(--theme-surface-bg);
+
+    @media (any-pointer: coarse) {
+        width: 44px;
+        height: 44px;
+    }
+
     border: 1px solid var(--theme-border-color);
     cursor: pointer;
     font-size: $font-size-xl;
     color: var(--theme-text-secondary);
 
-    &:hover {
-        background: var(--theme-active-bg);
-        border-radius: $border-radius-sm;
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-active-bg);
+            border-radius: $border-radius-sm;
+        }
     }
 
     &:focus-visible {
@@ -267,16 +282,28 @@
     border: 1px solid var(--theme-border-color);
     color: var(--theme-text-secondary);
     cursor: pointer;
-    opacity: 0;
     transition: opacity 150ms ease;
 
-    pre:hover > & {
+    // Shown on hover over the code. A device without hover always shows it, and focus shows it too (#181).
+    @media (hover: hover) {
+        opacity: 0;
+
+        pre:hover > & {
+            opacity: 1;
+        }
+
+        &:hover {
+            background: var(--theme-border-color);
+            border-radius: $border-radius;
+        }
+    }
+
+    &:focus-visible {
         opacity: 1;
     }
 
-    &:hover {
-        background: var(--theme-border-color);
-        border-radius: $border-radius;
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 }
 
@@ -332,9 +359,11 @@
     font-size: inherit;
     text-align: left;
 
-    &:hover {
-        border-color: var(--theme-primary);
-        background: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            border-color: var(--theme-primary);
+            background: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -405,8 +434,10 @@
     border-left: 2px solid transparent;
     transition: color 100ms ease, border-color 100ms ease;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
     }
 
     &.active {

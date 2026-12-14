@@ -853,3 +853,39 @@ describe("Use (#58)", () =>
         mgr.destroy();
     });
 });
+
+// ============================================================================
+// #181. The divider under a finger (TOUCH_EXPERIENCE.md section 9, item 5)
+// ============================================================================
+
+describe("the PromptTemplateManager divider (#181)", () =>
+{
+    /** The divider, with the pointer capture jsdom lacks. */
+    function divider(): HTMLElement
+    {
+        const el = document.querySelector<HTMLElement>(".promptmanager-divider")!;
+        el.setPointerCapture = vi.fn();
+        el.hasPointerCapture = vi.fn(() => true);
+        el.releasePointerCapture = vi.fn();
+        return el;
+    }
+
+    test("a drag sets the list width, and a cancel puts the width from before the drag back", () =>
+    {
+        const mgr = createPromptTemplateManager(makeOptions({ listWidth: 280 }), "test-promptmgr");
+        const list = document.querySelector<HTMLElement>(".promptmanager-list-pane-inner")!;
+        const bar = divider();
+        expect(list.style.getPropertyValue("--promptmanager-list-width")).toBe("280px");
+
+        // jsdom gives the list no width, so a drag of 260 sets it to 260px.
+        bar.dispatchEvent(new PointerEvent("pointerdown", { clientX: 100, pointerId: 1, cancelable: true }));
+        bar.dispatchEvent(new PointerEvent("pointermove", { clientX: 360, pointerId: 1 }));
+        expect(list.style.getPropertyValue("--promptmanager-list-width")).toBe("260px");
+
+        bar.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1 }));
+        bar.dispatchEvent(new PointerEvent("pointermove", { clientX: 600, pointerId: 1 }));
+
+        expect(list.style.getPropertyValue("--promptmanager-list-width")).toBe("280px");
+        mgr.destroy();
+    });
+});

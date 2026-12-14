@@ -394,6 +394,19 @@ Part 1 found these:
 - The SmartTextInput row in section 5.9 was wrong. SmartTextInput draws no popover, so the 44-pixel items are the host's to draw. Its trigger detection already reads the `input` event, as section 6.3 asks.
 - RichTextInput's task checkbox had a `mousedown` listener that only stopped the event. Nothing listened for it, so it is gone.
 
+The owner made three more on 13 December 2026, before part 2. No apps page loads a component of part 2.
+
+- **PromptTemplateManager stacks its panes on a narrow width.** Below 600 pixels of its own width, the list sits above the editor, and the divider between them resizes the list's height. Above it, the panes stay side by side.
+- **Conversation's canvas covers the chat on a narrow width.** Below 480 pixels, an open canvas fills the conversation's place, and its close button brings the chat back.
+- **The message box is left to the browser.** A browser scrolls a focused text field into view, so Conversation and ChatDock do not move their message box. ChatDock's README asks a host that fixes it to the bottom of the window to test on an iPhone.
+
+Part 2 found these:
+
+- DocViewer's copy button showed only while a pointer was over the code, so neither a finger nor the keyboard could see it. ChatDock's branch button and Conversation's "expand to canvas" button showed only on hover too. Each now shows on a device without hover.
+- Conversation set the canvas width as an inline width, so the stylesheet's `--conversation-canvas-width` never took effect. The script now sets that property.
+- MarkdownRenderer has no pointer input. Its README says how its text behaves under a finger.
+- ActionItems still has 17 `:hover` rules outside `@media (hover: hover)`. It belongs to the grids family, and the count holds them.
+
 ---
 
 ## 7. Ratchets (step 4)

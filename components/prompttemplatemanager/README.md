@@ -160,6 +160,15 @@ interface PromptTemplateUse {
 | `getPreviewContent(variables?)` | Get substituted preview text |
 | `createPromptTemplateManager(opts, id)` | Create, show, and return instance |
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies to the editor's text, which belongs to the operating system.
+
+- **A narrow manager stacks its panes.** Below 600 px of its own width, the list sits above the editor (#181). Above it, the panes sit side by side.
+- **The divider resizes the list**, its width side by side and its height stacked, with the mouse, a pen or one finger. The page still scrolls across the drag (`touch-action: pan-y` side by side, `pan-x` stacked). A cancel, such as a call during the drag, puts the size back.
+- **The list's size** is the custom property `--promptmanager-list-width`, from `listWidth`, or `--promptmanager-list-height` when stacked. Its least size is 200 px wide or 120 px high.
+- **Targets.** Under a coarse pointer, the header's buttons and the list's items are 44 px. The divider and a tag's remove cross keep their size with a 44 px hit area. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |

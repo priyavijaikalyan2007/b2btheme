@@ -76,10 +76,19 @@
     cursor: pointer;
     transition: color 150ms, box-shadow 150ms ease;
 
-    &:hover
+    @media (any-pointer: coarse)
     {
-        color: var(--theme-text-secondary);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            color: var(--theme-text-secondary);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible
@@ -94,8 +103,11 @@
     }
 }
 
-.promptmanager-btn-save:hover { color: $blue-600; }
-.promptmanager-btn-delete:hover { color: $red-600; }
+@media (hover: hover)
+{
+    .promptmanager-btn-save:hover { color: $blue-600; }
+    .promptmanager-btn-delete:hover { color: $red-600; }
+}
 
 // The Use button (#58): a labelled primary action, so it reads as the way out of the library.
 .promptmanager-btn-use
@@ -118,6 +130,8 @@
     flex: 1 1 auto;
     overflow: hidden;
     position: relative;
+    // The split stacks on its own width, not the window's (#181).
+    container-type: inline-size;
 }
 
 .promptmanager-split
@@ -130,14 +144,83 @@
 .promptmanager-divider
 {
     flex: 0 0 4px;
+    position: relative;
+    z-index: 1;
     background-color: var(--theme-border-subtle);
     cursor: col-resize;
     transition: background-color 150ms;
+    // A sideways drag. A vertical swipe still scrolls (TOUCH_EXPERIENCE.md section 9, the values for touch-action).
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-touch-callout: none;
 
-    &:hover,
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            background-color: var(--theme-primary);
+        }
+    }
+
     &.promptmanager-divider-active
     {
         background-color: var(--theme-primary);
+    }
+
+    // The bar stays 4px. A finger gets 44px across it.
+    @media (any-pointer: coarse)
+    {
+        &::before
+        {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 44px;
+            transform: translateX(-50%);
+        }
+    }
+}
+
+// Below 600px of its own width, the list sits above the editor, and the divider resizes the list's height (#181).
+@container (max-width: 599px)
+{
+    .promptmanager-split
+    {
+        flex-direction: column;
+    }
+
+    .promptmanager-split > .promptmanager-list-pane-inner
+    {
+        width: auto;
+        min-width: 0;
+        height: var(--promptmanager-list-height, 40%);
+        min-height: 120px;
+        border-right: none;
+    }
+
+    .promptmanager-split > .promptmanager-detail-pane-inner
+    {
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .promptmanager-divider
+    {
+        cursor: row-resize;
+        touch-action: pan-x;
+
+        &::before
+        {
+            top: 50%;
+            bottom: auto;
+            left: 0;
+            right: 0;
+            width: auto;
+            height: 44px;
+            transform: translateY(-50%);
+        }
     }
 }
 
@@ -149,6 +232,8 @@
 {
     display: flex;
     flex-direction: column;
+    width: var(--promptmanager-list-width, 300px);
+    min-width: 200px;
     height: 100%;
     overflow: hidden;
     flex-shrink: 0;
@@ -206,11 +291,20 @@
     border-left: 3px solid transparent;
     transition: background-color 150ms, box-shadow 150ms ease;
 
-    &:hover
+    @media (any-pointer: coarse)
     {
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius-sm;
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        min-height: 44px;
+        justify-content: center;
+    }
+
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius-sm;
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -318,10 +412,13 @@
     outline: none;
     transition: box-shadow 150ms ease, border-color 150ms ease;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-border-color);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover
+        {
+            border-color: var(--theme-border-color);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus
@@ -448,10 +545,29 @@
     padding: 0;
     margin-left: $sp-2;
     font-size: $font-size-sm;
+    position: relative;
 
-    &:hover
+    // The cross stays small inside its tag. A finger gets 44px around it.
+    @media (any-pointer: coarse)
     {
-        color: var(--theme-danger-text);
+        &::before
+        {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 44px;
+            height: 44px;
+            transform: translate(-50%, -50%);
+        }
+    }
+
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            color: var(--theme-danger-text);
+        }
     }
 }
 
