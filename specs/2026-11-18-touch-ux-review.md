@@ -407,6 +407,8 @@ Part 2 found these:
 - MarkdownRenderer has no pointer input. Its README says how its text behaves under a finger.
 - ActionItems still has 17 `:hover` rules outside `@media (hover: hover)`. It belongs to the grids family, and the count holds them.
 
+A follow-up after the writing family wrapped ActionItems' 17 rules, so the hover count is zero and stays zero. Its drag handle now shows on any device without hover, and a press on it opens no system callout.
+
 ---
 
 ## 7. Ratchets (step 4)

@@ -120,8 +120,10 @@ $ai-tag-font-size: $font-size-2xs;
     user-select: none;
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible {
@@ -155,8 +157,10 @@ $ai-tag-font-size: $font-size-2xs;
         border-bottom: none;
     }
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -164,8 +168,10 @@ $ai-tag-font-size: $font-size-2xs;
 .actionitems-selected {
     background-color: rgba(var(--theme-primary-rgb, 28, 126, 214), 0.08);
 
-    &:hover {
-        background-color: rgba(var(--theme-primary-rgb, 28, 126, 214), 0.12);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba(var(--theme-primary-rgb, 28, 126, 214), 0.12);
+        }
     }
 }
 
@@ -206,8 +212,10 @@ $ai-tag-font-size: $font-size-2xs;
     flex-shrink: 0;
     transition: transform 0.15s ease, color 0.15s ease;
 
-    &:hover {
-        transform: scale(1.2);
+    @media (hover: hover) {
+        &:hover {
+            transform: scale(1.2);
+        }
     }
 
     &:focus-visible {
@@ -262,8 +270,10 @@ $ai-tag-font-size: $font-size-2xs;
     background-color: var(--theme-surface-bg);
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible {
@@ -434,8 +444,10 @@ $ai-tag-font-size: $font-size-2xs;
     padding: $sp-1 $sp-4;
     transition: color 0.15s ease;
 
-    &:hover {
-        color: var(--theme-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary);
+        }
     }
 
     &:focus-visible {
@@ -484,9 +496,11 @@ $ai-tag-font-size: $font-size-2xs;
     cursor: pointer;
     transition: color 0.15s ease, background-color 0.15s ease;
 
-    &:hover {
-        color: var(--theme-primary);
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary);
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible {
@@ -521,8 +535,10 @@ $ai-tag-font-size: $font-size-2xs;
     text-align: left;
     transition: color 0.15s ease;
 
-    &:hover {
-        color: var(--theme-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary);
+        }
     }
 
     &:focus-visible {
@@ -576,9 +592,11 @@ $ai-tag-font-size: $font-size-2xs;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            color: var(--theme-text-primary);
+        }
     }
 
     &:focus-visible {
@@ -607,12 +625,13 @@ $ai-tag-font-size: $font-size-2xs;
     color: var(--theme-text-muted);
     cursor: grab;
     flex-shrink: 0;
-    opacity: 0;
     transition: opacity 0.15s ease, color 0.15s ease;
     user-select: none;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
     }
 
     &:active {
@@ -620,9 +639,15 @@ $ai-tag-font-size: $font-size-2xs;
     }
 }
 
-// Show drag handle on item hover
-.actionitems-item:hover .actionitems-drag-handle {
-    opacity: 1;
+// With a mouse, the handle shows while the pointer is over its item. A device without hover always shows it.
+@media (hover: hover) {
+    .actionitems-drag-handle {
+        opacity: 0;
+    }
+
+    .actionitems-item:hover .actionitems-drag-handle {
+        opacity: 1;
+    }
 }
 
 // ============================================================================
@@ -662,8 +687,10 @@ $ai-tag-font-size: $font-size-2xs;
 .actionitems-item-selected {
     background-color: rgba(var(--theme-primary-rgb, 28, 126, 214), 0.08);
 
-    &:hover {
-        background-color: rgba(var(--theme-primary-rgb, 28, 126, 214), 0.12);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba(var(--theme-primary-rgb, 28, 126, 214), 0.12);
+        }
     }
 }
 
@@ -718,8 +745,10 @@ $ai-tag-font-size: $font-size-2xs;
     cursor: pointer;
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible {
@@ -732,8 +761,10 @@ $ai-tag-font-size: $font-size-2xs;
     color: var(--theme-danger-text);
     border-color: var(--theme-danger);
 
-    &:hover {
-        background-color: rgba(var(--theme-danger-rgb, 220, 53, 69), 0.08);
+    @media (hover: hover) {
+        &:hover {
+            background-color: rgba(var(--theme-danger-rgb, 220, 53, 69), 0.08);
+        }
     }
 }
 
@@ -806,8 +837,10 @@ $ai-tag-font-size: $font-size-2xs;
     cursor: pointer;
     transition: color 0.15s ease;
 
-    &:hover {
-        color: var(--theme-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary);
+        }
     }
 
     &:focus-visible {
@@ -855,8 +888,10 @@ $ai-tag-font-size: $font-size-2xs;
     cursor: pointer;
     line-height: 1;
 
-    &:hover {
-        color: var(--theme-danger-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-danger-text);
+        }
     }
 
     &:focus-visible {
@@ -896,8 +931,10 @@ $ai-tag-font-size: $font-size-2xs;
     text-align: left;
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible {
@@ -941,6 +978,8 @@ $ai-tag-font-size: $font-size-2xs;
 // A drag handle: the drag starts at once. A coarse pointer cannot hover, so the handle shows and is 44 px.
 .actionitems-drag-handle {
     touch-action: none;
+    // A press on the handle is the drag's, not the browser's callout (section 9, item 15).
+    -webkit-touch-callout: none;
 }
 
 @media (any-pointer: coarse) {
