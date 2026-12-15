@@ -65,6 +65,7 @@
     "lib:verify-live": "node scripts/lib-verify-live.mjs",
     "lib:deprecate": "node scripts/lib-deprecate.mjs",
     "lib:retire": "node scripts/lib-retire.mjs",
+    "lib:usage": "node scripts/lib-usage.mjs",
     "build:gated": "node scripts/vendor-closure.mjs --gated",
     "build:mcp": "node mcp/build.mjs",
     "build:sri": "node scripts/sri-manifest.mjs",
