@@ -59,6 +59,8 @@ export const FACETSEARCH_MANIFEST: CapabilityManifest =
             onClear: "Fires when the user clears the query; the two-way value already carries it.",
             syntax: "\"query\" needs a host that calls the apps' Parse and passes it to setParsed; a surface has "
                 + "no such host, so it keeps the default syntax.",
+            colorQuery: "A function from the host's grammar that colors the query syntax, which a surface does "
+                + "not use (#203).",
         },
     },
 

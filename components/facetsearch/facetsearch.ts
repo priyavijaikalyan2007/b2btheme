@@ -109,6 +109,17 @@ export interface ParsedFacet
  */
 export type FacetSearchSyntax = "facet" | "query";
 
+/** What a range of query text is, for its color. Each kind has a class, `facetsearch-tok-<kind>`. */
+export type FacetSearchColorKind = "keyword" | "key" | "operator" | "value" | "variable";
+
+/** A colored range of the query text, in UTF-16 units, up to but not including `end`. Plain text has none. */
+export interface FacetSearchColorRange
+{
+    start: number;
+    end: number;
+    kind: FacetSearchColorKind;
+}
+
 /** A value in a query-language tree, in the shape the apps' Parse call writes. */
 export interface QueryValue
 {
@@ -252,6 +263,12 @@ export interface FacetSearchOptions
      * `setParsed`, and the bar writes its chips in the language's standard spelling.
      */
     syntax?: FacetSearchSyntax;
+    /**
+     * With syntax "query", colors the typed text: returns the colored ranges of the text, from the host's own
+     * grammar. The colors never say a query is wrong. Default: `window.colorQuery`, which the QueryLanguage
+     * component publishes (#203).
+     */
+    colorQuery?: (text: string) => FacetSearchColorRange[];
     onSearch?: (query: FacetSearchQuery) => void;
     onChange?: (value: string) => void;
     onFacetAdd?: (key: string, value: string) => void;
@@ -867,6 +884,8 @@ export class FacetSearch implements FacetSearchHandle
     private marks: HTMLElement | null = null;
     private message: HTMLElement | null = null;
     private problems: Problem[] = [];
+    /** Colors the typed text: the host's `colorQuery`, or the QueryLanguage component's (#203). */
+    private readonly colorQuery: ((text: string) => FacetSearchColorRange[]) | undefined;
     /** The problem under the pointer, which the message line says before the one at the caret. */
     private hoveredProblem: number | null = null;
     /** The codes last announced, so a screen reader hears a set of problems once, not after each pause. */
@@ -905,12 +924,13 @@ export class FacetSearch implements FacetSearchHandle
             throw new Error(`${LOG_PREFIX} syntax: "query" suggests time zones with window.searchTimezones, `
                 + "which the TimezonePicker component publishes. Load timezonepicker.js before this bar.");
         }
-        if (this.opts.syntax === "query" && typeof window.colorQuery !== "function")
+        // The colors come from the host's grammar, so the bar and the API read a query the same way.
+        this.colorQuery = this.opts.colorQuery ?? window.colorQuery;
+        if (this.opts.syntax === "query" && typeof this.colorQuery !== "function")
         {
-            // The colors come from the apps' own grammar, so the bar and the API read a query the same way.
-            throw new Error(`${LOG_PREFIX} syntax: "query" colors the query with window.colorQuery, which the `
-                + "QueryLanguage component publishes. Load /lib/antlr4-4.13.1.js and querylanguage.js before "
-                + "this bar.");
+            throw new Error(`${LOG_PREFIX} syntax: "query" colors the query with the colorQuery option, from the `
+                + "host's grammar, or with window.colorQuery, which the QueryLanguage component publishes. Pass "
+                + "colorQuery, or load /lib/antlr4-4.13.1.js and querylanguage.js before this bar.");
         }
 
         this.id = "facetsearch-" + (++instanceCounter);
@@ -1338,7 +1358,7 @@ export class FacetSearch implements FacetSearchHandle
 
     /**
      * Writes the input's text into the layer behind it, which draws the text the person sees. Each range
-     * QueryLanguage colors takes its token color (#205), and each problem's range is in a mark. A character
+     * colorQuery colors takes its token color (#205), and each problem's range is in a mark. A character
      * takes the first problem on it, which is an error when one is there, because errors come first. An empty
      * range is a mark of no width at its place.
      */
@@ -1349,7 +1369,7 @@ export class FacetSearch implements FacetSearchHandle
 
         const value = this.input.value;
         const kind = new Array<string | null>(value.length).fill(null);
-        for (const r of window.colorQuery!(value))
+        for (const r of this.colorQuery!(value))
         {
             for (let k = r.start; k < r.end; k++) { kind[k] = r.kind; }
         }
