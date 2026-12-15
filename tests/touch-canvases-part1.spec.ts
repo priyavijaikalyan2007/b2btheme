@@ -107,12 +107,14 @@ test.describe("with a mouse", () =>
             await page.mouse.down();
             for (let i = 1; i <= 10; i++) { await page.mouse.move(from.x + 60 * i, from.y); }
 
+            // The canvas ends at x = 450. The node's centre follows the pointer to its last place, well past it.
+            // Chrome delivers mouse moves with its frames, so the last ones can arrive after the read (#322).
+            await expect.poll(async () => (await centre(page, "a")).x).toBeCloseTo(from.x + 600, 0);
             const out = await centre(page, "a");
-            // The canvas ends at x = 450. The node's centre followed the pointer well past it.
-            expect(out.x).toBeGreaterThan(500);
 
             await page.mouse.up();
             await page.mouse.move(from.x, from.y + 40);
+            await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
             expect(await centre(page, "a")).toEqual(out);
         });
