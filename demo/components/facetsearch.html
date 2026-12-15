@@ -98,6 +98,36 @@
             </div>
         </div>
 
+        <div class="demo-section" id="facetsearch-host-colors-section">
+            <h2><i class="bi bi-palette"></i> Colors from your own grammar</h2>
+            <p class="text-muted">With <code>colorQuery</code>, the page colors the text with its own grammar, and QueryLanguage is not needed (#203). This page's grammar is a few lines: <code>key:value</code> terms, <code>and</code>, <code>or</code> and <code>not</code>, and <code>?variables</code>. Below the bar are the ranges it returned for the text.</p>
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <div id="fs-demo-host-colors"></div>
+                </div>
+                <div class="col-12">
+                    <pre class="p-2 demo-output" id="fs-demo-host-ranges" style="font-size: 12px; min-height: 32px;"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="fs-demo-browse-modal" tabindex="-1" aria-labelledby="fs-demo-browse-title" aria-hidden="true">
+            <div class="modal-dialog modal-sm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title h6" id="fs-demo-browse-title">Choose a folder</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <button type="button" class="list-group-item list-group-item-action" data-value="f-roadmap" data-label="Roadmap" data-detail="/Product">Roadmap <small class="text-muted">/Product</small></button>
+                        <button type="button" class="list-group-item list-group-item-action" data-value="f-q4" data-label="Q4 plans" data-detail="/Product/Roadmap">Q4 plans <small class="text-muted">/Product/Roadmap</small></button>
+                        <button type="button" class="list-group-item list-group-item-action" data-value="f-runbooks" data-label="Runbooks" data-detail="/Operations">Runbooks <small class="text-muted">/Operations</small></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </main>
 
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
@@ -133,8 +163,35 @@
             { key: "created", label: "Created", valueType: "date",
               values: [{ value: "today", label: "Today" }, { value: "-7d", label: "Last 7 days" },
                   { value: "this-month", label: "This month" }],
-              icon: "bi bi-calendar" }
+              icon: "bi bi-calendar" },
+            // An item key with browse ends its list with "Browse…", which opens the page's own chooser (#280).
+            { key: "within", label: "Within", valueType: "item",
+              values: [{ value: "f-roadmap", label: "Roadmap", detail: "/Product" }],
+              browse: chooseFolder, icon: "bi bi-folder" }
         ];
+
+        // Resolves with the folder the person picks, or null when they close the dialog.
+        function chooseFolder() {
+            return new Promise(function(resolve) {
+                var el = document.getElementById("fs-demo-browse-modal");
+                var modal = bootstrap.Modal.getOrCreateInstance(el);
+                var picked = null;
+                function onClick(e) {
+                    var item = e.target.closest("[data-value]");
+                    if (!item) { return; }
+                    picked = { value: item.dataset.value, label: item.dataset.label, detail: item.dataset.detail };
+                    modal.hide();
+                }
+                function onHidden() {
+                    el.removeEventListener("click", onClick);
+                    el.removeEventListener("hidden.bs.modal", onHidden);
+                    resolve(picked);
+                }
+                el.addEventListener("click", onClick);
+                el.addEventListener("hidden.bs.modal", onHidden);
+                modal.show();
+            });
+        }
 
         // 1. Full-featured
         var fullSearch = createFacetSearch("fs-demo-full", {
@@ -205,6 +262,49 @@
             querySearch.setParsed({ text: text, errors: [{ code: "QL_UNCLOSED_BRACKET",
                 title: "A bracket is not closed", detail: "The `(` at column 8 is never closed.",
                 suggestion: "Add a `)` to close it.", start: 7, end: 8 }] });
+        });
+    })();
+
+    // Colors from the page's own grammar (#203)
+    (function() {
+        var output = document.getElementById("fs-demo-host-ranges");
+        var term = /(\?[A-Za-z_]\w*)|\b(and|or|not)\b|([A-Za-z_][\w.]*)(:)("[^"]*"|[^\s()]+)?/g;
+
+        // Returns { start, end, kind } for each colored part. Plain text has no range.
+        function colorMyQuery(text) {
+            var ranges = [];
+            var m;
+            term.lastIndex = 0;
+            while ((m = term.exec(text)) !== null) {
+                if (m[1]) {
+                    ranges.push({ start: m.index, end: m.index + m[1].length, kind: "variable" });
+                } else if (m[2]) {
+                    ranges.push({ start: m.index, end: m.index + m[2].length, kind: "keyword" });
+                } else {
+                    var keyEnd = m.index + m[3].length;
+                    ranges.push({ start: m.index, end: keyEnd, kind: "key" });
+                    ranges.push({ start: keyEnd, end: keyEnd + 1, kind: "operator" });
+                    if (m[5]) {
+                        var kind = m[5].charAt(0) === "?" ? "variable" : "value";
+                        ranges.push({ start: keyEnd + 1, end: keyEnd + 1 + m[5].length, kind: kind });
+                    }
+                }
+            }
+            output.textContent = ranges.map(function(r) {
+                return r.kind + " " + r.start + "-" + r.end + " " + JSON.stringify(text.slice(r.start, r.end));
+            }).join("\n");
+            return ranges;
+        }
+
+        createFacetSearch("fs-demo-host-colors", {
+            facets: [
+                { key: "status", label: "Status", valueType: "enum", values: ["open", "closed"], icon: "bi bi-circle" },
+                { key: "owner", label: "Owner", valueType: "text", icon: "bi bi-person" }
+            ],
+            syntax: "query",
+            colorQuery: colorMyQuery,
+            value: "status:open and not owner:?me",
+            placeholder: "Try status:closed or owner:?me"
         });
     })();
 
