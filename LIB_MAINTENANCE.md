@@ -342,6 +342,14 @@ cytoscape 3.26.0 was due to retire after 2027-01-13. Run `npm run lib:retire -- 
    grep -rn "cytoscape-3.26.0" ~/Work/knobby/apps --include=*.html --include=*.ts --include=*.js --include=*.cshtml
    ```
    If anything is found, **stop**. Tell the owner, because those pages will break. There is no command to extend the 60 days.
+
+   Then count the requests the version still gets, from Cloudflare's analytics. It needs a token with Zone > Analytics > Read on each zone, and each served host with its zone id:
+   ```bash
+   CLOUDFLARE_API_TOKEN=<token> \
+   CLOUDFLARE_ZONES="static.knobby.io=<zone id>,static.outcrop.us=<zone id>" \
+   npm run lib:usage
+   ```
+   It prints a table of the last 30 days, for every deprecated version, on each host. Paste it into the pull request of step 7. The counts are estimates from samples, so a zero is not proof that nobody uses the version. The search above stays the check. If the table shows requests the search did not explain, tell the owner before you go on.
 3. Make a branch:
    ```bash
    git checkout -b chore/retire-cytoscape-3.26.0
