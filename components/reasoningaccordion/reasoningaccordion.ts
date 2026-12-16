@@ -71,6 +71,60 @@ export interface ReasoningAccordionOptions
 
 const LOG_PREFIX = "[ReasoningAccordion]";
 
+/**
+ * The vditor tree Vditor.preview() fetches lute, its markdown engine, and its other renderers from (ADR-149, B7-2).
+ * Without it, preview() fetches them from unpkg.com as script tags it adds itself (#330).
+ *
+ * Conversation's derivation, reproduced because each component is built as a standalone script. A Vditor upgrade
+ * must bump this, the constants in Conversation and MarkdownEditor, and the tree in `scripts/vendor-closure.mjs`.
+ */
+const VDITOR_VERSION = "3.11.3";
+
+const VDITOR_CDN = ((): string =>
+{
+    try
+    {
+        const self = document.currentScript as HTMLScriptElement | null;
+        const origin = self?.src
+            ? new URL(self.src).origin
+            : window.location.origin;
+
+        return `${origin}/lib/vditor-${VDITOR_VERSION}`;
+    }
+    catch
+    {
+        // Same-origin relative path. Never fall through to a public CDN.
+        return `/lib/vditor-${VDITOR_VERSION}`;
+    }
+})();
+
+/**
+ * The vditor tree the page's own vditor script came from, or null when no script is. It keeps the engine, its
+ * chunks and vditor-integrity's hash table on one version through an upgrade. The last match wins, as the last one
+ * loaded defines window.Vditor.
+ */
+function vditorTreeOfPage(): string | null
+{
+    let tree: string | null = null;
+
+    for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]")))
+    {
+        const url = new URL(script.src, document.baseURI);
+        const m = /^(.*\/lib\/vditor-)(?:integrity-(\d+\.\d+\.\d+)\.js|(\d+\.\d+\.\d+)\/dist\/index(?:\.min)?\.js)$/
+            .exec(url.pathname);
+
+        if (m) { tree = `${url.origin}${m[1]}${m[2] ?? m[3]}`; }
+    }
+
+    return tree;
+}
+
+/** The `cdn` option for Vditor.preview(): the page's tree, or this library's own. */
+function vditorCdn(): string
+{
+    return vditorTreeOfPage() ?? VDITOR_CDN;
+}
+
 const _lu = (typeof window.createLogUtility === "function")
     ? window.createLogUtility().getLogger(LOG_PREFIX.slice(1, -1))
     : null;
@@ -659,7 +713,8 @@ export class ReasoningAccordion implements ReasoningAccordionHandle
             { preview: (el: HTMLElement, md: string, opts: Record<string, unknown>) => void } | undefined;
         if (Vditor && typeof Vditor.preview === "function")
         {
-            Vditor.preview(el, md, { mode: "dark", sanitize: true });
+            // lang: preview() defaults to zh_CN and sets the page's Vditor strings to it (#329).
+            Vditor.preview(el, md, { cdn: vditorCdn(), lang: "en_US", mode: "dark", sanitize: true });
             this.applySanitizer(el);
         }
         else

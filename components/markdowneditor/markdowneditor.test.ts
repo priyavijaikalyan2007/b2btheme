@@ -293,6 +293,29 @@ describe("vditorCdn", () =>
         expect(String(lastOptions()?.cdn ?? "")).toContain("/lib/vditor-");
         editor.destroy();
     });
+
+    // #329: preview() defaults to zh_CN, fetches that language pack and makes the page's Vditor strings Chinese.
+    test("DisplayMode_PreviewAsksForEnglish", () =>
+    {
+        const lastOptions = capturePreview();
+        const editor = new MarkdownEditor(container, makeOptions({ mode: "display" }));
+
+        expect(lastOptions()?.lang).toBe("en_US");
+        editor.destroy();
+    });
+
+    test("PreviewTab_PreviewAsksForEnglish", () =>
+    {
+        const lastOptions = capturePreview();
+        const editor = new MarkdownEditor(container, makeOptions({ mode: "tabs" }));
+        const previewTab = Array.from(container.querySelectorAll<HTMLElement>('[role="tab"]'))
+            .find((t) => t.textContent?.includes("Preview"));
+
+        previewTab?.click();
+        expect(previewTab).toBeDefined();
+        expect(lastOptions()?.lang).toBe("en_US");
+        editor.destroy();
+    });
 });
 
 // ============================================================================

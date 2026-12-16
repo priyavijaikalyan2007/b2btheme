@@ -716,6 +716,26 @@ describe("vditorCdn", () =>
             tag.remove();
         }
     });
+
+    test("assistantPreview_AsksForEnglish", () =>
+    {
+        // #329: preview() defaults to zh_CN, fetches that language pack and makes the page's Vditor strings Chinese.
+        let captured: Record<string, unknown> | null = null;
+
+        (window as unknown as Record<string, unknown>)["Vditor"] = {
+            preview: (target: HTMLElement, md: string, opts: Record<string, unknown>) =>
+            {
+                captured = opts;
+                target.textContent = md;
+            },
+        };
+
+        const conv = createConversation(defaultOptions(), container);
+        conv.addAssistantMessage("Hello");
+
+        expect((captured as unknown as Record<string, unknown>).lang).toBe("en_US");
+        conv.destroy();
+    });
 });
 
 // ============================================================================

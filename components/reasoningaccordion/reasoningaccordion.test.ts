@@ -386,3 +386,63 @@ describe("a keydown with no key", () =>
         acc.destroy();
     });
 });
+
+// ============================================================================
+// VDITOR PREVIEW OPTIONS (#329, #330)
+// ============================================================================
+
+describe("Vditor preview options", () =>
+{
+    afterEach(() => { delete (window as unknown as Record<string, unknown>).Vditor; });
+
+    /** Stubs Vditor.preview and returns the options of its last call. */
+    function capturePreview(): () => Record<string, unknown> | undefined
+    {
+        const preview = vi.fn();
+
+        (window as unknown as Record<string, unknown>).Vditor = { preview };
+        return () => preview.mock.calls.at(-1)?.[2] as Record<string, unknown> | undefined;
+    }
+
+    test("stepBody_PreviewSetsCdnToThisLibrarysMirror_NotUnpkg", () =>
+    {
+        // #330: left at its default, preview() fetches lute and its renderers from unpkg.com as script tags.
+        const lastOptions = capturePreview();
+        const acc = createReasoningAccordion("test-reasoning", makeOptions());
+
+        acc.setStepContent("s1", "Some **markdown**");
+        expect(String(lastOptions()?.cdn ?? "")).toMatch(/\/lib\/vditor-\d+\.\d+\.\d+$/);
+        acc.destroy();
+    });
+
+    test("stepBody_PreviewFollowsThePagesVditorScript", () =>
+    {
+        const lastOptions = capturePreview();
+        const tag = document.createElement("script");
+        tag.src = "https://static.example.test/lib/vditor-integrity-3.11.2.js";
+        document.head.appendChild(tag);
+
+        try
+        {
+            const acc = createReasoningAccordion("test-reasoning", makeOptions());
+            acc.setStepContent("s1", "Some **markdown**");
+            expect(lastOptions()?.cdn).toBe("https://static.example.test/lib/vditor-3.11.2");
+            acc.destroy();
+        }
+        finally
+        {
+            tag.remove();
+        }
+    });
+
+    test("stepBody_PreviewAsksForEnglish", () =>
+    {
+        // #329: preview() defaults to zh_CN, fetches that language pack and makes the page's Vditor strings Chinese.
+        const lastOptions = capturePreview();
+        const acc = createReasoningAccordion("test-reasoning", makeOptions());
+
+        acc.setStepContent("s1", "Some **markdown**");
+        expect(lastOptions()?.lang).toBe("en_US");
+        acc.destroy();
+    });
+});

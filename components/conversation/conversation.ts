@@ -346,8 +346,8 @@ const LOG_PREFIX = "[Conversation]";
  * Pinned to the version the vendored tree serves, for a page that loads
  * vditor from somewhere other than this library's /lib/. A page that loads
  * it from /lib/ gets that script's own tree (vditorTreeOfPage). A Vditor
- * upgrade must bump this, MarkdownEditor's constant and the tree in
- * `scripts/vendor-closure.mjs` together.
+ * upgrade must bump this, the constants in MarkdownEditor and
+ * ReasoningAccordion, and the tree in `scripts/vendor-closure.mjs` together.
  */
 const VDITOR_VERSION = "3.11.3";
 
@@ -2485,6 +2485,8 @@ export class Conversation implements ConversationHandle
             // that may be showing an admin session. vditorCdn() points at this
             // library's own mirror of the full tree (ADR-149, B7-2).
             cdn: vditorCdn(),
+            // preview() defaults to zh_CN and sets the page's Vditor strings to it (#329).
+            lang: "en_US",
             mode: isDark ? "dark" : "light",
             hljs: {
                 enable: true,
