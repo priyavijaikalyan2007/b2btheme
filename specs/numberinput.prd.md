@@ -33,7 +33,7 @@ It is a new component. No existing component changes.
 | N13 | `stepperOnly: true` is for a touch screen. The text cannot be typed, and only the buttons and keys change the value. `readonly: true` is the same as a read-only input: nothing changes the value. `disabled: true` disables the field and its buttons. |
 | N14 | `unit` is shown inside the field, at the end, or at the start with `unitPosition: "start"`, as for "$". A screen reader hears the number and the unit, through `aria-valuetext`. `unitLabel` gives the spoken unit, such as "milliseconds" for "ms". |
 | N15 | The field has the spinbutton role, with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. It uses `inputmode="decimal"`, or `"numeric"` when `decimals` is 0 and the minimum is not below 0. |
-| N16 | `label`, `helpText` and `required` are optional. Inside FormDialog or DynamicFormSwitcher, the host draws them, so leave them out. `setError(message)` shows an error below the field, as FormDialog does. The error has the alert role, the field gets `aria-invalid`, and `setError(null)` clears it. A host error is shown in place of the range error of N6. |
+| N16 | `label`, `helpText` and `required` are optional. Inside FormDialog or DynamicFormSwitcher, the host draws them, so leave them out. The host's label is not tied to the field inside, so pass `ariaLabel` to name it for a screen reader. `setError(message)` shows an error below the field, as FormDialog does. The error has the alert role, the field gets `aria-invalid`, and `setError(null)` clears it. A host error is shown in place of the range error of N6. |
 | N17 | `name` adds a hidden input that holds the plain number, such as "1234.5", or "" when empty. A native form then submits a value a server can read. |
 | N18 | It is a `field` in the agent catalog. `onChange` passes the number, so the value is two-way over A2UI and needs no change event. The protocol name is `NumberInput`. `name` and `cssClass` are host-only. |
 
@@ -65,12 +65,14 @@ export interface NumberInputOptions
     disabled?: boolean;
     required?: boolean;
     label?: string;
+    /** The field's name for a screen reader when it has no visible label. */
+    ariaLabel?: string;
     helpText?: string;
     placeholder?: string;
     /** The name of a hidden input for a native form. */
     name?: string;
     size?: "sm" | "default" | "lg";
-    labels?: { decrease?: string; increase?: string; outOfRange?: string };
+    labels?: { decrease?: string; increase?: string; outOfRange?: string; atLeast?: string; atMost?: string };
     cssClass?: string;
     onChange?: (value: number | null) => void;
 }
@@ -91,7 +93,7 @@ export interface NumberInputHandle
 
 `createNumberInput` throws when the container is missing, when `step` or `largeStep` is not above 0, when `min` is above `max`, when `decimals` is not a whole number from 0 to 20, or when `value` is not a finite number or null. `setValue` throws on a value that is not a finite number or null.
 
-The default for `labels.outOfRange` is "Enter a number from {min} to {max}". With only a minimum it is "Enter {min} or more", and with only a maximum it is "Enter {max} or less".
+The range error is `labels.outOfRange`, "Enter a number from {min} to {max}". With only a minimum it is `labels.atLeast`, "Enter {min} or more". With only a maximum it is `labels.atMost`, "Enter {max} or less".
 
 ## 4. Behaviour
 

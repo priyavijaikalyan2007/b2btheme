@@ -357,6 +357,11 @@
   anchor_file: "components/maskedentry/maskedentry.scss"
   related: ["MaskedEntry", "EnterpriseTheme"]
 
+- name: "NumberInput"
+  definition: "A field for one number with a unit, the separators of a locale, limits and step buttons (plus-minus, up-down, left-right or none). The value is a number or null. Typed text commits on Enter, blur or a step. Conforms to the DynamicFormSwitcher field convention (ADR-134, ADR-263), as type number-input. Spec: specs/numberinput.prd.md."
+  anchor_file: "components/numberinput/numberinput.ts"
+  related: ["Slider", "MaskedEntry", "FormDialog", "DynamicFormSwitcher"]
+
 - name: "SplitLayout"
   definition: "Draggable, resizable split pane container dividing space into N panes with pointer-capture drag on dividers. Flexbox-based with horizontal/vertical orientation, pane collapse/expand, nested layout support, keyboard accessibility, localStorage persistence, and dynamic pane add/remove. Uses splitlayout- CSS prefix."
   anchor_file: "components/splitlayout/splitlayout.ts"

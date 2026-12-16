@@ -802,7 +802,9 @@ export const BASELINES = {
     // #183 (2026-11-17): 32135 -> 32309, the wheel pans and `Ctrl` + wheel zooms, Safari's
     // trackpad pinch, and the opt-in `zoomControls` buttons (TOUCH_EXPERIENCE.md sections 5 and 8).
     // #283 (2026-12-11): 32309 -> 32313, two keydown handlers return first on a keydown with no key.
-    diagramengineLines: 32313,
+    // NumberInput (2026-12-16): 32313 -> 32332, its Layout Studio stencil and its embed entry, which
+    // AGENTS.md asks of every new component.
+    diagramengineLines: 32332,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

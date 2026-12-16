@@ -165,6 +165,8 @@ components/navrail/navrail.css — navrail component CSS
 components/navrail/navrail.js  — navrail component JS
 components/notificationcenter/notificationcenter.css — notificationcenter component CSS
 components/notificationcenter/notificationcenter.js  — notificationcenter component JS
+components/numberinput/numberinput.css — numberinput component CSS
+components/numberinput/numberinput.js  — numberinput component JS
 components/orientationpicker/orientationpicker.css — orientationpicker component CSS
 components/orientationpicker/orientationpicker.js  — orientationpicker component JS
 components/peoplepicker/peoplepicker.css — peoplepicker component CSS
@@ -1148,6 +1150,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/notificationcenter/notificationcenter.js`
 - Globals: `createNotificationCenter()`
 - Exports: `interface NotificationItem`, `interface NotificationCategory`, `interface NotificationCenterOptions`, `interface NotificationCenterHandle`, `function createNotificationCenter`
+
+### numberinput
+
+- CSS: `components/numberinput/numberinput.css`
+- JS: `components/numberinput/numberinput.js`
+- Globals: `createNumberInput()`
+- Exports: `type NumberInputButtons`, `interface NumberInputLabels`, `interface NumberInputOptions`, `interface NumberInputHandle`, `function createNumberInput`
 
 ### orientationpicker
 

@@ -3979,7 +3979,7 @@ convention (ADR-146, D5).
 | 31.2.3 | Progress Button | Buttons | NEW |
 | 31.2.4 | State Switch | Data Entry | NEW |
 | 31.2.5 | Choice Cards | Data Entry | NEW |
-| 31.2.6 | Number Input | Data Entry | NEW |
+| 31.2.6 | Number Input | Data Entry | DONE |
 | 31.2.7 | Readout and Readout List | Metrics | NEW |
 | 31.2.8 | Alert Frame | System Feedback | NEW |
 | 31.2.9 | Voice Recorder | AI and Communication | NEW |
@@ -4011,7 +4011,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-15): 261 entries. 127 are implemented, 116 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 129 component directories. Each row's number is its heading number above.
+Library totals (2026-12-16): 261 entries. 128 are implemented, 115 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 130 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4328,7 +4328,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. None is built yet. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.6 Number Input is built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4429,7 +4429,9 @@ Each entry names our nearest component, so a reader can see whether it is new or
 
 **Use Cases:** Plan or tier choice, a wizard's "what kind of project", export format, sharing level.
 
-### 31.2.6 Number Input (P1)
+### 31.2.6✅Number Input (P1)
+
+**Status:** built as NumberInput, `createNumberInput` (`components/numberinput/`, `specs/numberinput.prd.md`).
 
 **Description**: A field for a number with a unit, local separators, limits and step buttons. MaskedEntry (3.3) formats text, and the browser's `<input type="number">` handles neither units nor separators well.
 

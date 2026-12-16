@@ -2,7 +2,7 @@
 
 # Component Index
 
-129 implemented components. Use this file for quick lookup; see each component's README for full API details.
+130 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -42,6 +42,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | editablecombobox | A combined text input and dropdown list component built on Bootstrap 5. | `createEditableComboBox()` | [README](components/editablecombobox/README.md) |
 | maskedentry | A specialised input field that masks sensitive non-password data — API keys, tokens, SSNs, connection strings, and si... | `createMaskedEntry()` | [README](components/maskedentry/README.md) |
 | multiselectcombo | A multi-select combo box that allows users to choose multiple items from a filterable dropdown list. | `createMultiselectCombo()` | [README](components/multiselectcombo/README.md) |
+| numberinput | A field for one number, with a unit, the separators of a locale, limits and step buttons. | `createNumberInput()` | [README](components/numberinput/README.md) |
 | searchbox | A debounced search input with search icon, clear button, loading spinner, and optional suggestions dropdown. | `createSearchBox()` | [README](components/searchbox/README.md) |
 
 ## Content & Editing
