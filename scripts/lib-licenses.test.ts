@@ -133,6 +133,15 @@ describe("licensePlan", () =>
         expect(() => bundledKeys({ x: { version: null } })).toThrow("bundled x has no version");
     });
 
+    test("bundledKeys includes the libraries each prebuilt file holds", () =>
+    {
+        expect(bundledKeys({ echarts: { version: "5.5.1", contains: { zrender: { version: "5.6.0" } } },
+            wavedrom: { version: "3.6.2", contains: { onml: { version: null, licenseVersion: "2.1.0" } } } }))
+            .toEqual(["echarts@5.5.1", "zrender@5.6.0", "wavedrom@3.6.2", "onml@2.1.0"]);
+        expect(() => bundledKeys({ a: { version: "1.0.0", contains: { b: { version: null } } } }))
+            .toThrow("bundled b has no version");
+    });
+
     test("a package.json with no SPDX expression needs a hand entry that says where it came from", () =>
     {
         const bare = { license: null, files: MIT.files };

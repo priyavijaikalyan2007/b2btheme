@@ -113,6 +113,13 @@
       "LICENSE.txt": "sha384-Or7VAD6R0Ftu5RYAk5uAO3Tedf4Hg3mAt4kdNACpj3p3k14j3+ja8GRzmJ4C9Hp0"
     }
   },
+  "@gera2ld/jsx-dom@2.1.1": {
+    "license": "ISC",
+    "files": {
+      "LICENSE": "sha384-zwjb2UMizG1zjGrmzrSePSKn+NjztyMhCH/AKUq0rFKL6UfUduAgfpe/IMpALCo7"
+    },
+    "source": "https://registry.npmjs.org/@gera2ld/jsx-dom/-/jsx-dom-2.1.1.tgz"
+  },
   "@iconify/utils@3.1.8": {
     "license": "MIT",
     "files": {
@@ -272,6 +279,13 @@
       "LICENSE.md": "sha384-OkVNKEzJVHeD+74l3M5PpGUZo41MILTzZ1HFy8WjsWiTBQKiieUUB7mWw69IBHFS"
     }
   },
+  "chroma-js@2.4.2": {
+    "license": "(BSD-3-Clause AND Apache-2.0)",
+    "files": {
+      "LICENSE": "sha384-yUReUyq6wKTMbxUkmYElew2oCVFayYobRl9I64dsMB7xECqfZbWiSswTIo3YAAeu"
+    },
+    "source": "https://registry.npmjs.org/chroma-js/-/chroma-js-2.4.2.tgz"
+  },
   "cose-base@1.0.3": {
     "license": "MIT",
     "files": {
@@ -391,6 +405,13 @@
     "files": {
       "LICENSE": "sha384-BrFZggw9jQYgqxj4R8oRAh9EJklKrfBUSUQRuBQBdHgBo4SwZETA2YnuQYqAYESc"
     }
+  },
+  "d3-flextree@2.1.2": {
+    "license": "WTFPL",
+    "files": {
+      "LICENSE": "sha384-YtlUDTGdsR2WicLiNTz+av/scFomgfxVTmYf0TdqUqeks0ObIzjRRq3m3Icjnl6N"
+    },
+    "source": "https://registry.npmjs.org/d3-flextree/-/d3-flextree-2.1.2.tgz"
   },
   "d3-force@3.0.1": {
     "license": "ISC",
@@ -518,6 +539,13 @@
       "LICENSE": "sha384-RzjqpDzINd8Iv36dey7qwPpeSzyWNQ763xV9oE3Tlxo5wRfZv/71WUKVP3tKQ36z"
     }
   },
+  "d3@6.7.0": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "sha384-10jXiA09XOPO6ii18H7ks3C4zf1y993MTXvdVVePyNDzfkXYMWhQNXGe6GHiliTz"
+    },
+    "source": "https://registry.npmjs.org/d3/-/d3-6.7.0.tgz"
+  },
   "d3@7.9.2": {
     "license": "ISC",
     "files": {
@@ -564,6 +592,13 @@
       "NOTICE": "sha384-YoxA8jRg3Kc1caXWwwIh2xvz5XBYDF/+DrZfFPZ5uuGxPfxv2tSpAlpxV+wDHbIN"
     }
   },
+  "eve-raphael@0.5.0": {
+    "license": "Apache-2.0",
+    "files": {
+      "LICENSE": "sha384-D+ujcoHXwiS7tqsGb3fE3CElod27q1NEP7/Uascdug+RWxJrhE8lXVH3Lzu2q+f8"
+    },
+    "source": "https://registry.npmjs.org/eve-raphael/-/eve-raphael-0.5.0.tgz"
+  },
   "eventsource-parser@3.1.1": {
     "license": "MIT",
     "files": {
@@ -575,6 +610,13 @@
     "files": {
       "LICENSE": "sha384-8PrFFS5wUE0KlGZjDTZMzUxOVBvJaf/NN3UplccYKi81OzMKYE0aEwCTxZpjLURC"
     }
+  },
+  "expat@2.2.5": {
+    "license": "MIT",
+    "files": {
+      "COPYING": "sha384-l9rQVbYsX3lXactShnRkoXGpH8crtyHlzsoNkptPEmyIREzdjtensZKwmWRNVe7m"
+    },
+    "source": "https://raw.githubusercontent.com/libexpat/libexpat/R_2_2_5/expat/COPYING"
   },
   "fastdom@1.0.12": {
     "license": "MIT",
@@ -589,6 +631,13 @@
       "license": "sha384-BMhIOYhlekLGLv09kOXY5yAz6JykzVKlTMP8/6cC2Y2DnAxV5BHya+kX/A5o0gOj"
     },
     "source": "https://registry.npmjs.org/flowchart.js/-/flowchart.js-1.14.1.tgz"
+  },
+  "graphviz@2.40.1": {
+    "license": "EPL-1.0",
+    "files": {
+      "COPYING": "sha384-Yxxw9ApPJ9dLSdZWCQjYn3JgIHnK0PyijK0ZhAykXNIBZsQdNiruYEB70AqLKg7M"
+    },
+    "source": "https://gitlab.com/graphviz/graphviz/-/raw/2.40.1/COPYING"
   },
   "highlight.js@11.7.0": {
     "license": "BSD-3-Clause",
@@ -622,6 +671,20 @@
     "files": {
       "LICENSE.md": "sha384-OTUdf/iqRZkusCv2tUiNJUGPcyvPy82w7BDkd1wCQQDCY36naHQqXPyPQQNSANcE"
     }
+  },
+  "js-yaml@4.1.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-bOepbHz1e8RntObsh3XiffSySsEdk0AXo+vu1C5OxugH2RpmK00j07CYuD2ekGQq"
+    },
+    "source": "https://registry.npmjs.org/js-yaml/-/js-yaml-4.1.0.tgz"
+  },
+  "katex@0.16.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-8/FKNbIH5mozwy+sV5pgpgutNbMMGyLRBrS03uW5zky5crMM84tQVBEjiOEkDuqL"
+    },
+    "source": "https://registry.npmjs.org/katex/-/katex-0.16.0.tgz"
   },
   "katex@0.16.9": {
     "license": "MIT",
@@ -704,6 +767,13 @@
       "LICENSE": "sha384-61EZB/aHzoKVT71zYfgKtxFiu+RWPSi9UH34kVJPMyzaTcFdbvH0liFiUwpiBNqY"
     }
   },
+  "markmap-common@0.14.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-zwjb2UMizG1zjGrmzrSePSKn+NjztyMhCH/AKUq0rFKL6UfUduAgfpe/IMpALCo7"
+    },
+    "source": "https://registry.npmjs.org/markmap-common/-/markmap-common-0.14.2.tgz"
+  },
   "markmap-lib@0.14.3": {
     "license": "MIT",
     "files": {
@@ -731,6 +801,20 @@
       "LICENSE": "sha384-FCnkWxNcDqSeMyGV7DzhA4eWHiIbf8mNLMrlPTH+aJ/u2mGjKQSvwo10hu5IH0DC"
     }
   },
+  "onml@2.1.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-vwU1mXUgXMklgCtdluzYyk3U/l9ojRrp+dpqXsPhxdQgG5PxxbcECqNgRf/4ixFw"
+    },
+    "source": "https://registry.npmjs.org/onml/-/onml-2.1.0.tgz"
+  },
+  "pako@1.0.3": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-UEI1gah/tArjZ9Vouzsu4MGk+9GYPbrBlkmKvkfnPNzgKF0d2jVNMj00Ud30eT87"
+    },
+    "source": "https://registry.npmjs.org/pako/-/pako-1.0.3.tgz"
+  },
   "pkce-challenge@5.0.1": {
     "license": "MIT",
     "files": {
@@ -744,11 +828,25 @@
     },
     "source": "https://registry.npmjs.org/plantuml-encoder/-/plantuml-encoder-1.2.6.tgz"
   },
+  "raphael@2.3.0": {
+    "license": "MIT",
+    "files": {
+      "license.txt": "sha384-lXO5DlSlBmtOStrAIantFLxvCfNX7jzJZ3OBlfGd1DUH8dsVb6ZG2zXMMwzSm0Ra"
+    },
+    "source": "https://registry.npmjs.org/raphael/-/raphael-2.3.0.tgz"
+  },
   "redos-detector@6.1.4": {
     "license": "MIT",
     "files": {
       "LICENSE": "sha384-AhdoUL3nFksN6m9JG/p+3qTMtFIzipY6/hVaSTIIQXXbEtWGXR4efV29vlXBQChV"
     }
+  },
+  "remarkable@2.0.1": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-ieDtjd9/46uK77IAE3YZz5u8RiXmJ7/9XkQWWf7ZPdQuBGwUctGjOZteJE88oKV/"
+    },
+    "source": "https://registry.npmjs.org/remarkable/-/remarkable-2.0.1.tgz"
   },
   "roughjs@4.6.6": {
     "license": "MIT",
@@ -792,6 +890,13 @@
     "files": {
       "LICENSE": "sha384-eZsMvvgTT5kqY6gg9cn2yip3v5zMrMFsHUvSoLAO+nvbGpXNweCYtGuZWPn55h8M"
     }
+  },
+  "utf8-bytes@0.0.1": {
+    "license": "MIT",
+    "files": {
+      "LICENSE": "sha384-U3NMKwvqccGarYIIz6T56xeJHipNL2Q8QC8/am2j7NawFpbTp1xbsNVE1Z/M1drk"
+    },
+    "source": "https://registry.npmjs.org/utf8-bytes/-/utf8-bytes-0.0.1.tgz"
   },
   "uuid@14.0.3": {
     "license": "MIT",
@@ -854,5 +959,12 @@
     "files": {
       "LICENSE": "sha384-IMdChM4hCop9G0/hhpVHXkxkLhK949WmcROPB9rFAlhZQR+RdB7x5npN/xMxAUXU"
     }
+  },
+  "zrender@5.6.0": {
+    "license": "BSD-3-Clause",
+    "files": {
+      "LICENSE": "sha384-a6KXiAKw2/oD+RH+4ca770QxTcDIISAdNUks6UD9oWuxx922RtRWCG2FIHtDpLJW"
+    },
+    "source": "https://registry.npmjs.org/zrender/-/zrender-5.6.0.tgz"
   }
 }

@@ -280,19 +280,41 @@ export const ASSETS = [
          * own must be declared, so the next vditor bump that changes one
          * fails here. An entry with a `source` is not on npm. A null
          * `version` is a library whose release could not be identified.
-         * Prebuilt files may bundle further libraries (zrender in echarts,
-         * Raphael in flowchart.js, d3 and js-yaml in markmap); those are
-         * not listed.
+         *
+         * `contains` lists the libraries a prebuilt file holds in turn, for the
+         * SBOM (#332, specs/sbom.prd.md section 3). Each is proved present by
+         * a `marker` its code puts in the file. Its `version` is proved when
+         * the marker carries it. Otherwise it is null, and `declared` is what
+         * the parent's package.json asks for, with `licenseVersion` the
+         * release whose license text is saved. A declared dependency with no
+         * code found in the file is not listed, and the entry's note says so.
+         * An entry with a `licenseUrl` is not on npm.
          */
         bundled: [
             { name: "abcjs", version: "5.10.3", file: "dist/js/abcjs/abcjs_basic.min.js",
                 marker: "abcjs_basic v5.10.3" },
             { name: "echarts", version: "5.5.1", file: "dist/js/echarts/echarts.min.js",
-                marker: "t.version=\"5.5.1\"" },
+                marker: "t.version=\"5.5.1\"",
+                contains: [
+                    { name: "zrender", version: "5.6.0", marker: "t.dependencies={zrender:\"5.6.0\"}" },
+                ] },
             { name: "flowchart.js", version: "1.14.1", file: "dist/js/flowchart.js/flowchart.min.js",
-                marker: "flowchart.js, v1.14.1" },
+                marker: "flowchart.js, v1.14.1",
+                contains: [
+                    { name: "raphael", version: "2.3.0", marker: "e.version=\"2.3.0\",e.eve=t" },
+                    // Its package.json names no license. Its LICENSE file and eve.js's header are Apache 2.0.
+                    { name: "eve-raphael", version: "0.5.0", license: "Apache-2.0",
+                        marker: "x.version=\"0.5.0\",x.toString=function(){return\"You are running Eve" },
+                ] },
             { name: "viz.js", version: "2.1.2", file: "dist/js/graphviz/viz.js",
-                marker: "Viz.js 2.1.2 (Graphviz 2.40.1" },
+                marker: "Viz.js 2.1.2 (Graphviz 2.40.1",
+                // Its header names the two libraries it holds in object code.
+                contains: [
+                    { name: "graphviz", version: "2.40.1", marker: "Graphviz 2.40.1", license: "EPL-1.0",
+                        licenseUrl: "https://gitlab.com/graphviz/graphviz/-/raw/2.40.1/COPYING" },
+                    { name: "expat", version: "2.2.5", marker: "Expat 2.2.5", license: "MIT",
+                        licenseUrl: "https://raw.githubusercontent.com/libexpat/libexpat/R_2_2_5/expat/COPYING" },
+                ] },
             { name: "highlight.js", version: "11.7.0", file: "dist/js/highlight.js/highlight.min.js",
                 marker: "Highlight.js v11.7.0" },
             { name: "highlightjs-sap-abap", version: "0.2.0", file: "dist/js/highlight.js/third-languages.js",
@@ -305,19 +327,50 @@ export const ASSETS = [
                 source: "https://github.com/88250/lute", license: "MulanPSL-2.0",
                 marker: "{k:\"Version\",v:new $String(\"1.7.6\")}" },
             { name: "markmap-lib", version: "0.14.3", file: "dist/js/markmap/markmap.min.js",
-                marker: "markmap-lib v0.14.3" },
+                marker: "markmap-lib v0.14.3",
+                // markmap-lib and markmap-view share one file. Each holds what its own package.json asks for, and
+                // markmap-lib holds markmap-common, their shared peer.
+                contains: [
+                    { name: "markmap-common", version: "0.14.2", marker: "markmap-common v0.14.2" },
+                    { name: "@gera2ld/jsx-dom", version: "2.1.1", marker: "@gera2ld/jsx-dom v2.1.1" },
+                    { name: "js-yaml", version: "4.1.0", marker: "js-yaml 4.1.0" },
+                    { name: "katex", version: "0.16.0", marker: "{version:\"0.16.0\",render:" },
+                    { name: "remarkable", version: null, declared: "^2.0.1", licenseVersion: "2.0.1",
+                        marker: "Wrong `remarkable` preset" },
+                ] },
             { name: "markmap-view", version: "0.14.3", file: "dist/js/markmap/markmap.min.js",
-                marker: "markmap-view v0.14.3" },
+                marker: "markmap-view v0.14.3",
+                contains: [
+                    { name: "d3", version: "6.7.0", marker: "t.version=\"6.7.0\",t.window=" },
+                    { name: "d3-flextree", version: "2.1.2",
+                        marker: "name: \"d3-flextree\",\n        version: \"2.1.2\"" },
+                ] },
             { name: "mathjax", version: "3.1.2", file: "dist/js/mathjax/tex-svg-full.js",
                 marker: "MathJax={version:\"3.1.2\"" },
             { name: "plantuml-encoder", version: null, file: "dist/js/plantuml/plantuml-encoder.min.js",
                 sha256: "42c936291042379a95657ec1fbcfb622f425d40a9cef6dea575b41090695a2aa",
                 licenseVersion: "1.2.6",
-                note: "its modules match the 1.2.6 release, but its bytes match no release" },
+                note: "its modules match the 1.2.6 release, but its bytes match no release",
+                // The versions are what plantuml-encoder 1.2.6's package.json pins.
+                contains: [
+                    { name: "pako", version: null, declared: "1.0.3", licenseVersion: "1.0.3",
+                        marker: "pako deflate (from Nodeca project)" },
+                    { name: "utf8-bytes", version: null, declared: "0.0.1", licenseVersion: "0.0.1",
+                        marker: "\"utf8-bytes\":" },
+                ] },
             { name: "wavedrom", version: "3.6.2", file: "dist/js/wavedrom/wavedrom.min.js",
-                marker: "/*! wavedrom 3.6.2 " },
+                marker: "/*! wavedrom 3.6.2 ",
+                note: "its package.json also declares bit-field, json5, logidrom and tspan, whose code is not found "
+                    + "in the file",
+                contains: [
+                    { name: "onml", version: null, declared: "^2.1.0", licenseVersion: "2.1.0",
+                        marker: "onml={stringify:" },
+                ] },
             { name: "smiles-drawer", version: "2.1.7", file: "dist/js/smiles-drawer/smiles-drawer.min.js",
-                sha256: "955285fac52a7017b3c3658e2cb84bef7f1f76732f3f7cd565d1bb0903232dc2" },
+                sha256: "955285fac52a7017b3c3658e2cb84bef7f1f76732f3f7cd565d1bb0903232dc2",
+                contains: [
+                    { name: "chroma-js", version: "2.4.2", marker: "chroma$k.version=\"2.4.2\"" },
+                ] },
         ],
         // vditor's own language packs and icon sets.
         ownDirs: ["dist/js/i18n", "dist/js/icons"],
@@ -542,6 +595,13 @@ export function bundledOf(asset, baseDir)
             : bytes.toString("utf8").includes(b.marker);
 
         if (!proved) { problems.push(`${b.name}: ${b.file} no longer carries ${b.sha256 ? "its hash" : b.marker}`); }
+
+        const text = bytes.toString("utf8");
+
+        for (const c of (b.contains ?? []).filter((c) => !text.includes(c.marker)))
+        {
+            problems.push(`${b.name} holds ${c.name}: ${b.file} no longer carries ${c.marker}`);
+        }
     }
 
     const declared = new Set([...asset.ownDirs, ...asset.bundled.map((b) => dirname(b.file)),
@@ -560,13 +620,20 @@ export function bundledOf(asset, baseDir)
             + `Update \`bundled\` in scripts/vendor-closure.mjs:\n  ${problems.join("\n  ")}`);
     }
 
-    return Object.fromEntries(asset.bundled.map(({ name, version, file, source, licenseVersion, note }) => [name, {
-        version,
-        url: `/lib/${asset.name}-${asset.version}/${file}`,
-        ...(source ? { source } : {}),
-        ...(licenseVersion ? { licenseVersion } : {}),
-        ...(note ? { note } : {}),
-    }]));
+    return Object.fromEntries(asset.bundled.map(({ name, version, file, source, licenseVersion, note, contains }) =>
+        [name, {
+            version,
+            url: `/lib/${asset.name}-${asset.version}/${file}`,
+            ...(source ? { source } : {}),
+            ...(licenseVersion ? { licenseVersion } : {}),
+            ...(note ? { note } : {}),
+            ...(contains ? { contains: Object.fromEntries(contains.map((c) => [c.name, {
+                version: c.version,
+                ...(c.declared ? { declared: c.declared } : {}),
+                ...(c.licenseVersion ? { licenseVersion: c.licenseVersion } : {}),
+                ...(c.licenseUrl ? { source: c.licenseUrl } : {}),
+            }])) } : {}),
+        }]));
 }
 
 function packageOf(asset)
@@ -1101,6 +1168,11 @@ async function main()
             for (const [name, b] of Object.entries(asset.bundled ?? {}))
             {
                 b.licenses = licensesField({ [name]: b.licenseVersion ?? b.version }, index);
+
+                for (const [inner, c] of Object.entries(b.contains ?? {}))
+                {
+                    c.licenses = licensesField({ [inner]: c.licenseVersion ?? c.version }, index);
+                }
             }
         }
 

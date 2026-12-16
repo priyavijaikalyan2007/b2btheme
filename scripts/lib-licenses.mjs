@@ -268,22 +268,27 @@ export function otherLicensesField(otherVersions, index)
 }
 
 /**
- * The license key of each library a `bundled` field lists. A library whose release could not be identified
- * (`version: null`) names the release whose license it carries in `licenseVersion`.
+ * The license key of each library a `bundled` field lists, and of each library in an entry's `contains`. A library
+ * whose release could not be identified (`version: null`) names the release whose license it carries in
+ * `licenseVersion`.
  *
  * @param {Object<string, {version: string|null, licenseVersion?: string}>} bundled - A manifest asset's `bundled`.
  * @returns {string[]}
  */
 export function bundledKeys(bundled)
 {
-    return Object.entries(bundled).map(([name, b]) =>
+    const keyOf = (name, b) =>
     {
         const version = b.licenseVersion ?? b.version;
 
         if (!version) { throw new Error(`[lib-licenses] bundled ${name} has no version and no \`licenseVersion\`.`); }
 
         return licenseKey(name, version);
-    });
+    };
+
+    // A prebuilt file's `contains` (#332) are served too, so each needs its text as well.
+    return Object.entries(bundled).flatMap(([name, b]) =>
+        [keyOf(name, b), ...Object.entries(b.contains ?? {}).map(([inner, c]) => keyOf(inner, c))]);
 }
 
 /** Reads files. The index, as committed. */
