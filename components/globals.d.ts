@@ -191,6 +191,7 @@ import type { SiteFooter, createSiteFooter } from "./sitefooter/sitefooter";
 import type { SizesPicker, createSizesPicker } from "./sizespicker/sizespicker";
 import type { SkeletonLoader, createSkeletonLoader } from "./skeletonloader/skeletonloader";
 import type { createSlider } from "./slider/slider";
+import type { createSplitButton } from "./splitbutton/splitbutton";
 import type { SmartTextInputEngine, createSmartTextInput } from "./smarttextinput/smarttextinput";
 import type { createSpacingPicker } from "./spacingpicker/spacingpicker";
 import type { createSpineMap } from "./spinemap/spinemap";
@@ -724,6 +725,9 @@ declare global
 
         /** Published by the Slider component. */
         createSlider?: typeof createSlider;
+
+        /** Published by the SplitButton component. */
+        createSplitButton?: typeof createSplitButton;
 
         /** Published by the Smarttextinput component. */
         createSmartTextInput?: typeof createSmartTextInput;

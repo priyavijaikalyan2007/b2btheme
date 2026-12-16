@@ -10507,6 +10507,19 @@ function renderNumberInput(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- SplitButton ------------------------------------------------------------
+
+function renderSplitButton(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const arrow = Math.min(b.height, 30);
+
+    uiButton(g, b.x, b.y, b.width - arrow, b.height, "Save", { fill: C_PRIMARY, textFill: C_BG });
+    uiButton(g, b.x + b.width - arrow, b.y, arrow, b.height, "\u25BE", { fill: C_PRIMARY, textFill: C_BG });
+    return g;
+}
+
 // --- ColorPicker ------------------------------------------------------------
 
 function renderColorSwatches(g: SVGElement, x: number, y: number, w: number): void
@@ -11559,6 +11572,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["datepicker",        "Date Picker",        "\u2636", 250, 40,  renderDatePicker],
     ["slider",            "Slider",             "\u2500", 200, 40,  renderSlider],
     ["numberinput",       "Number Input",       "\u00B1", 200, 38,  renderNumberInput],
+    ["splitbutton",       "Split Button",       "\u25BE", 160, 38,  renderSplitButton],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
@@ -25726,6 +25740,7 @@ const INPUT_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["symbolpicker",      entry("createSymbolPicker",      "Symbol Picker",      "bi-emoji-smile",       "input", 320, 300)],
     ["slider",            entry("createSlider",            "Slider",             "bi-sliders",           "input", 200, 40)],
     ["numberinput",       entry("createNumberInput",       "Number Input",       "bi-123", "input", 200, 38)],
+    ["splitbutton",       entry("createSplitButton",       "Split Button",    "bi-menu-button-wide", "input", 160, 38)],
     ["fileupload",        entry("createFileUpload",        "File Upload",        "bi-cloud-upload",      "input", 300, 200)],
     ["tagger",            entry("createTagger",            "Tagger",             "bi-tags",              "input", 250, 34)],
     ["richtextinput",     entry("createRichTextInput",     "Rich Text Input",    "bi-text-paragraph",    "input", 300, 100)],

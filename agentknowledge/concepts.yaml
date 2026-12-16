@@ -362,6 +362,11 @@
   anchor_file: "components/numberinput/numberinput.ts"
   related: ["Slider", "MaskedEntry", "FormDialog", "DynamicFormSwitcher"]
 
+- name: "SplitButton"
+  definition: "A standalone button in two parts: the main part runs the default action, and the arrow part opens a ContextMenu of related actions and checkbox options. Optional rememberLast makes a menu pick the main action. Surface in the agent catalog with an action event of { id, options }. Spec: specs/splitbutton.prd.md."
+  anchor_file: "components/splitbutton/splitbutton.ts"
+  related: ["ContextMenu", "Toolbar", "Ribbon"]
+
 - name: "SplitLayout"
   definition: "Draggable, resizable split pane container dividing space into N panes with pointer-capture drag on dividers. Flexbox-based with horizontal/vertical orientation, pane collapse/expand, nested layout support, keyboard accessibility, localStorage persistence, and dynamic pane add/remove. Uses splitlayout- CSS prefix."
   anchor_file: "components/splitlayout/splitlayout.ts"

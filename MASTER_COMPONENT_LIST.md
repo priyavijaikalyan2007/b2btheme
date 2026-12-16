@@ -3975,7 +3975,7 @@ convention (ADR-146, D5).
 | 30.3.5 | Pill (20.4) | Workflow System | NEW (extension) |
 | 30.3.6 | Event Timeline (11.1) and Immutable Audit Log Viewer (16.2) | Workflow System | NEW (extension) |
 | 31.2.1 | Rich Button | Buttons | NEW |
-| 31.2.2 | Split Button | Buttons | NEW |
+| 31.2.2 | Split Button | Buttons | DONE |
 | 31.2.3 | Progress Button | Buttons | NEW |
 | 31.2.4 | State Switch | Data Entry | NEW |
 | 31.2.5 | Choice Cards | Data Entry | NEW |
@@ -4011,7 +4011,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-16): 261 entries. 128 are implemented, 115 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 130 component directories. Each row's number is its heading number above.
+Library totals (2026-12-16): 261 entries. 129 are implemented, 114 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 131 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4328,7 +4328,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.6 Number Input is built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.2 Split Button and 31.2.6 Number Input are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4358,7 +4358,9 @@ Each entry names our nearest component, so a reader can see whether it is new or
 
 **Use Cases:** Empty-state actions, wizard first steps, a settings page's main actions, an app launcher's large tiles.
 
-### 31.2.2 Split Button (P1)
+### 31.2.2✅Split Button (P1)
+
+**Status:** built as SplitButton, `createSplitButton` (`components/splitbutton/`, `specs/splitbutton.prd.md`).
 
 **Description**: A standalone button with a primary action and a menu of related actions. Toolbar (7.1) and Ribbon (2.6) already draw split buttons inside themselves. This makes the same control usable anywhere, such as a form footer or a card.
 
