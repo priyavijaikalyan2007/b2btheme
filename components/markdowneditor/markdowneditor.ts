@@ -149,8 +149,8 @@ const LOG_PREFIX = "[MarkdownEditor]";
  * Pinned to the version this component was built against, for a page that
  * loads vditor from somewhere other than this library's /lib/. A page that
  * loads it from /lib/ gets that script's own tree (vditorTreeOfPage). A
- * Vditor upgrade must bump BOTH this constant and the vendored tree in
- * `scripts/vendor-closure.mjs`.
+ * Vditor upgrade must bump this constant, the ones in Conversation and
+ * ReasoningAccordion, and the vendored tree in `scripts/vendor-closure.mjs`.
  */
 const VDITOR_VERSION = "3.11.3";
 
@@ -779,6 +779,8 @@ export class MarkdownEditor implements MarkdownEditorHandle
             VditorClass.preview(this.previewArea, this.displayValue, {
                 // As in the editor: preview() fetches lute and its renderers too.
                 cdn: vditorCdn(),
+                // preview() defaults to zh_CN and sets the page's Vditor strings to it (#329).
+                lang: "en_US",
                 mode: isDark ? "dark" : "light",
                 hljs: {
                     enable: true,
@@ -1145,6 +1147,8 @@ export class MarkdownEditor implements MarkdownEditorHandle
             VditorClass.preview(this.previewArea, markdown, {
                 // As in the editor: preview() fetches lute and its renderers too.
                 cdn: vditorCdn(),
+                // preview() defaults to zh_CN and sets the page's Vditor strings to it (#329).
+                lang: "en_US",
                 mode: isDark ? "dark" : "light",
                 hljs: {
                     enable: true,
