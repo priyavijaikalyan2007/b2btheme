@@ -41,10 +41,11 @@ async function fetchBytes(url)
 
 /**
  * The license of one npm release: the SPDX expression of its package.json and each license file in its tarball.
+ * A release whose package.json names no license takes `stated`, the SPDX id its entry gives from its own text.
  *
  * @returns {Promise<{source: string, license: string, files: Object<string, Buffer>}>}
  */
-async function fromNpm(name, version)
+async function fromNpm(name, version, stated)
 {
     const meta = JSON.parse((await fetchBytes(`${REGISTRY}/${name}/${version}`)).toString("utf8"));
     const tarball = meta.dist.tarball;
@@ -55,7 +56,16 @@ async function fromNpm(name, version)
         writeFileSync(join(dir, "release.tgz"), await fetchBytes(tarball));
         execFileSync("tar", ["-xzf", "release.tgz"], { cwd: dir });
 
-        const { license, files } = readLicenseSource(join(dir, "package"));
+        const read = readLicenseSource(join(dir, "package"));
+        const files = read.files;
+
+        if (stated && read.license !== null && read.license !== stated)
+        {
+            throw new Error(`[lib-bundled-licenses] ${name}@${version}'s entry says ${stated}, but its package.json `
+                + `says ${read.license}.`);
+        }
+
+        const license = read.license ?? stated ?? null;
 
         if (license === null || Object.keys(files).length === 0)
         {
@@ -69,6 +79,12 @@ async function fromNpm(name, version)
     {
         rmSync(dir, { recursive: true });
     }
+}
+
+/** The license file at a URL its entry names, for a library inside a prebuilt file that is not on npm. */
+async function fromUrl(url, license)
+{
+    return { source: url, license, files: { [url.split("/").at(-1)]: await fetchBytes(url) } };
 }
 
 /** The LICENSE file of a GitHub repository at the tag `v<version>`, for a library that is not on npm. */
@@ -87,21 +103,23 @@ async function main()
 
     for (const asset of ASSETS.filter((a) => a.bundled))
     {
-        for (const b of asset.bundled)
+        // Each prebuilt library, then the libraries it holds in turn (#332).
+        for (const b of asset.bundled.flatMap((entry) => [entry, ...(entry.contains ?? [])]))
         {
             const version = b.licenseVersion ?? b.version;
             const key = licenseKey(b.name, version);
 
             if (index[key]) { continue; }
 
-            if (b.source && !b.license)
+            if ((b.source || b.licenseUrl) && !b.license)
             {
                 throw new Error(`[lib-bundled-licenses] ${b.name} is not on npm, so its entry in `
                     + "scripts/vendor-closure.mjs must give its SPDX `license`.");
             }
 
-            const found = b.source
-                ? await fromRepository(b.source, version, b.license) : await fromNpm(b.name, version);
+            const found = b.licenseUrl ? await fromUrl(b.licenseUrl, b.license)
+                : b.source ? await fromRepository(b.source, version, b.license)
+                    : await fromNpm(b.name, version, b.license);
             const dir = join(LICENSES_DIR, key);
 
             mkdirSync(dir, { recursive: true });

@@ -780,6 +780,18 @@ else
 fi
 echo ""
 
+# ── 33. The built SBOM is valid, and the manifest's hash names it (#332) ──
+# specs/sbom.prd.md section 6. Valid CycloneDX 1.6, lib-manifest.json's
+# sbom.integrity matches its bytes, and Mermaid lists its dependencies by
+# version, the apps team's own check.
+echo "[33] The SBOM is valid CycloneDX and matches the manifest (specs/sbom.prd.md)"
+if node scripts/check-sbom.mjs; then
+    pass "dist/sbom.cdx.json is valid, and lib-manifest.json's hash matches it"
+else
+    fail "dist/sbom.cdx.json is not valid, or does not match lib-manifest.json (see above)"
+fi
+echo ""
+
 # ── Summary ──
 echo "==============================="
 echo "  PASS: $PASS"

@@ -83,6 +83,30 @@ describe("bundledOf", () =>
             .toThrow(/two: dist\/js\/two\/two\.min\.js no longer carries its hash/);
     });
 
+    test("lists the libraries a file holds, with a proved or a declared version", () =>
+    {
+        const files = { ...FILES, "dist/js/one/one.min.js": "/*! one v2.0.0 */ inner.version=\"1.2.0\" deflate" };
+        const one = { ...ONE, contains: [
+            { name: "inner", version: "1.2.0", marker: "inner.version=\"1.2.0\"" },
+            { name: "deflater", version: null, declared: "^4.0.0", licenseVersion: "4.0.0", marker: "deflate" },
+            { name: "native", version: "2.0.0", marker: "inner", licenseUrl: "https://example.com/COPYING" },
+        ] };
+
+        expect(bundledOf(asset([one, TWO]), tree(files))?.one.contains).toEqual({
+            inner: { version: "1.2.0" },
+            deflater: { version: null, declared: "^4.0.0", licenseVersion: "4.0.0" },
+            native: { version: "2.0.0", source: "https://example.com/COPYING" },
+        });
+    });
+
+    test("fails when a file no longer carries the marker of a library it holds", () =>
+    {
+        const one = { ...ONE, contains: [{ name: "inner", version: "1.2.0", marker: "inner.version=\"1.2.0\"" }] };
+
+        expect(() => bundledOf(asset([one, TWO]), tree(FILES)))
+            .toThrow(/one holds inner: dist\/js\/one\/one\.min\.js no longer carries inner\.version="1\.2\.0"/);
+    });
+
     test("fails when a served directory is not declared", () =>
     {
         expect(() => bundledOf(asset([ONE]), tree(FILES)))

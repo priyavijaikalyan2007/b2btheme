@@ -482,6 +482,7 @@ Find the start of the message in the left column.
 | `… is served, but cdn/licenses.json has no license text for it` | A package version inside an asset has no saved license text. | Run `npm run lib:record`. `lib:deprecate` does this for you. |
 | `… is in cdn/licenses.json, but no current or deprecated asset holds it` | A license text is left over. | Run `npm run lib:record`. `lib:retire` does this for you. |
 | `… ships no license file` | The package on npm has no license text. | Operation F, step 5. |
+| `… holds …: … no longer carries …` | A vditor upgrade changed a prebuilt file, and a library listed in its `contains` is gone or moved. | Search the new file for that library, as `specs/sbom.prd.md` section 3 says, and update `contains` in `vendor-closure.mjs`. Then run `npm run lib:bundled-licenses` and `npm run lib:record`. |
 | `… is bundled in a served file, but cdn/licenses.json has no text for it` | A vditor upgrade changed a library it ships prebuilt (`bundled` in `vendor-closure.mjs`). | Run `npm run lib:bundled-licenses`, then `npm run lib:record`. It reads the network, so check each `source` it prints. |
 | `cdn/licenses/… is missing`, `… does not match its hash` or `… is not named in cdn/licenses.json`, or `… differ from the package's own` | Someone changed a license text or the index by hand. | Undo your changes to `cdn/` (see below). |
 | `lib:deprecate: … is still X in node_modules` | A bundle's address would not change. | Operation C. Nothing was changed. |

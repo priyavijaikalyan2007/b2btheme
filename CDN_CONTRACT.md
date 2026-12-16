@@ -206,6 +206,7 @@ control.
 | Caching | `max-age=31536000, immutable` — the version is in the path, so content never changes |
 | CORS | `Access-Control-Allow-Origin: *` — **required**, not cosmetic (see below) |
 | Manifest | `https://static.knobby.io/lib-manifest.json`, `no-cache` |
+| SBOM | `https://static.knobby.io/sbom.cdx.json`, CycloneDX 1.6 JSON, built with every deploy. The manifest's `sbom` field gives its URL and hash (#332). |
 | Closure | Each file is self-contained. No runtime module fetches. Asserted at build time from esbuild's metafile, not claimed. |
 
 ### Consuming it
@@ -311,7 +312,9 @@ tarball, or from Lute's repository at tag `v1.7.6`, since Lute is not on
 npm. Each entry in `cdn/licenses.json` names that `source`, and the build
 checks each text against its hash like any other. `plantuml-encoder` has
 `version: null`, so it carries the text of 1.2.6, the release its modules
-match, and says so in `licenseVersion`.
+match, and says so in `licenseVersion`. The same command saves the texts of
+the libraries inside those files (`contains`, below). Graphviz and Expat,
+inside viz.js, are not on npm, so their entries name a `licenseUrl`.
 
 ### Currently served
 
@@ -516,9 +519,47 @@ Exceptions:
 - A `version` of `null` means the release could not be identified; a `note`
   says why. Today that is `plantuml-encoder`.
 
-A prebuilt file can itself bundle further libraries, such as zrender in
-echarts, Raphael in flowchart.js, and d3 and js-yaml in markmap. Those are not
-listed. Mermaid's are, since it is built here.
+A prebuilt file can itself hold further libraries, such as zrender in
+echarts, Raphael in flowchart.js, and d3 and js-yaml in markmap. Each one the
+file proves is in its entry's `contains`, with its version and `licenses`
+(#332, `specs/sbom.prd.md` section 3):
+
+- Each is proved present by a string its code puts in the file, and the build
+  fails when the string is missing.
+- A `version` is proved by the file. When only the parent's `package.json`
+  names it, `version` is `null`, `declared` is what that `package.json` asks
+  for, and `licenseVersion` is the release whose text is served.
+- A declared dependency with no code found in the file is not listed. The
+  parent's `note` says so, as wavedrom's does.
+
+```json
+"markmap-lib": { "version": "0.14.3", "url": "…/dist/js/markmap/markmap.min.js",
+  "contains": {
+    "js-yaml":    { "version": "4.1.0", "licenses": { "js-yaml": { "license": "MIT", "files": ["…"] } } },
+    "remarkable": { "version": null, "declared": "^2.0.1", "licenseVersion": "2.0.1", "licenses": { "…": "…" } }
+  } }
+```
+
+Mermaid's own dependencies need none of this, since it is built here.
+
+### The SBOM (#332)
+
+Every build writes `/sbom.cdx.json`, a CycloneDX 1.6 JSON bill of materials of
+what the site serves under `/lib/`, `/components/` and `/icons/`:
+
+- Each `/lib/` asset is a component with its SHA-384 hash. The npm packages
+  built into it are nested components with purls, and a `dependencies` graph
+  links each package to the ones it needs, by version.
+- Each prebuilt file and each library in its `contains` is a nested component.
+  `evidence.identity` says whether its version was read from the file or only
+  declared.
+- Each file under `/components/` and each icon pack under `/icons/` is a
+  component.
+
+`lib-manifest.json` carries `"sbom": { "url": "/sbom.cdx.json", "format":
+"CycloneDX 1.6 JSON", "integrity": "sha384-…" }`. The SBOM does not list the
+manifest, so the hash has no cycle. `npm run test:structure` validates the
+built SBOM against the CycloneDX schema.
 
 ### Everything in the original request is now served
 
