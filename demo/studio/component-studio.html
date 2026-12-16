@@ -139,6 +139,7 @@
     <link rel="stylesheet" href="../../dist/components/sizespicker/sizespicker.css">
     <link rel="stylesheet" href="../../dist/components/skeletonloader/skeletonloader.css">
     <link rel="stylesheet" href="../../dist/components/slider/slider.css">
+    <link rel="stylesheet" href="../../dist/components/numberinput/numberinput.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -640,6 +641,7 @@
     <script src="../../dist/components/sizespicker/sizespicker.js"></script>
     <script src="../../dist/components/skeletonloader/skeletonloader.js"></script>
     <script src="../../dist/components/slider/slider.js"></script>
+    <script src="../../dist/components/numberinput/numberinput.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -805,6 +807,10 @@
               category: "Input", factory: "createSlider", width: 200, height: 40,
               pattern: "id-opts",
               defaults: { min: 0, max: 100, value: 50 } },
+            { name: "numberinput", label: "NumberInput", icon: "bi-123",
+              category: "Input", factory: "createNumberInput", width: 200, height: 40,
+              pattern: "id-opts",
+              defaults: { value: 250, min: 0, max: 10000, step: 50, unit: "ms", ariaLabel: "Timeout" } },
             { name: "colorpicker", label: "ColorPicker", icon: "bi-palette",
               category: "Input", factory: "createColorPicker", width: 280, height: 360,
               pattern: "id-opts",
@@ -1631,6 +1637,22 @@
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "value": 3600,\n  "showSeconds": true\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["numberinput"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">NumberInput</h4>' +
+            '<p>A field for one number, with a unit, locale separators, limits and step buttons.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>value</code> — The value, or null for empty (number)</li>' +
+            '<li><code>min</code>, <code>max</code>, <code>step</code> — Limits and step (number)</li>' +
+            '<li><code>unit</code> — Shown in the field, such as "ms" (string)</li>' +
+            '<li><code>buttons</code> — "plus-minus", "up-down", "left-right" or "none"</li>' +
+            '<li><code>locale</code> — Separators, such as "de-DE" (string)</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "value": 250,\n  "min": 0,\n  "step": 50,\n  "unit": "ms"\n}' +
             '</pre>';
 
         COMPONENT_HELP["slider"] =

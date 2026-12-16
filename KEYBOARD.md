@@ -88,6 +88,18 @@ Shortcuts for `MarkdownEditor`, `CodeEditor`, and `SmartTextInputEngine`.
 | `Alt + ↑` | **Move Up** one place, into a group above or out at a group's top | `moveUp` |
 | `Alt + ↓` | **Move Down** one place, into a group below or out at a group's bottom | `moveDown` |
 
+### Number Input
+
+[[NumberInput]] has the spinbutton role. The wheel does not change the value.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowUp` / `ArrowDown` | **Step** up or down by one step | [[NumberInput]] |
+| `PageUp` / `PageDown` | **Large Step**, 10 steps by default, as in Slider | [[NumberInput]] |
+| `Home` / `End` | **Go to the Limit**, when the minimum or maximum is set | [[NumberInput]] |
+| `Enter` | **Commit** the typed text. The key goes on to a form. | [[NumberInput]] |
+| `Escape` | **Put Back** the value when the text has changed. Otherwise the key goes on to a dialog. | [[NumberInput]] |
+
 ## 5. AI & Agent Interactions
 
 Specific to `Conversation` and agentic monitoring tools.

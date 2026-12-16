@@ -152,6 +152,7 @@ import type { MaskedEntry, createMaskedEntry } from "./maskedentry/maskedentry";
 import type { MetricCard, createMetricCard } from "./metriccard/metriccard";
 import type { MultiselectCombo, createMultiselectCombo } from "./multiselectcombo/multiselectcombo";
 import type { NavRail, NavRailManager, createNavRail } from "./navrail/navrail";
+import type { createNumberInput } from "./numberinput/numberinput";
 import type { createNotificationCenter } from "./notificationcenter/notificationcenter";
 import type { createOrientationPicker } from "./orientationpicker/orientationpicker";
 import type { PeoplePicker, createPeoplePicker } from "./peoplepicker/peoplepicker";
@@ -617,6 +618,9 @@ declare global
          */
         __navRailManager?: NavRailManager;
         createNavRail?: typeof createNavRail;
+
+        /** Published by the NumberInput component. */
+        createNumberInput?: typeof createNumberInput;
 
         /** Published by the NotificationCenter component. */
         createNotificationCenter?: typeof createNotificationCenter;

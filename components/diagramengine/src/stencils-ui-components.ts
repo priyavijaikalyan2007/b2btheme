@@ -585,6 +585,23 @@ function renderSlider(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- NumberInput ------------------------------------------------------------
+
+function renderNumberInput(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const btn = Math.min(b.height, 34);
+    const midY = b.y + b.height / 2;
+
+    uiRect(g, b.x, b.y, b.width, b.height, C_BG, C_BORDER, 3);
+    uiButton(g, b.x, b.y, btn, b.height, "\u2212");
+    uiButton(g, b.x + b.width - btn, b.y, btn, b.height, "+");
+    uiText(g, b.x + b.width - btn - 28, midY + 4, "250", { size: 11, anchor: "end" });
+    uiText(g, b.x + b.width - btn - 8, midY + 4, "ms", { size: 10, fill: C_TEXT_SEC, anchor: "end" });
+    return g;
+}
+
 // --- ColorPicker ------------------------------------------------------------
 
 function renderColorSwatches(g: SVGElement, x: number, y: number, w: number): void
@@ -1636,6 +1653,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["editablecombobox",  "Editable Combo Box", "\u25BE", 200, 34,  renderEditableComboBox],
     ["datepicker",        "Date Picker",        "\u2636", 250, 40,  renderDatePicker],
     ["slider",            "Slider",             "\u2500", 200, 40,  renderSlider],
+    ["numberinput",       "Number Input",       "\u00B1", 200, 38,  renderNumberInput],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
