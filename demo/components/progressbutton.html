@@ -1,0 +1,214 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-ProgressButton
+  PURPOSE: Standalone demo page for the ProgressButton component (specs/progressbutton.prd.md).
+  RELATES: [[ProgressButton]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProgressButton - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/progressbutton/progressbutton.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            ProgressButton
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="progressbutton-section">
+            <h2><i class="bi bi-hourglass-split"></i> ProgressButton</h2>
+            <p class="text-muted">A button that starts a long action and shows its progress in itself. It cannot be
+                pressed again while it runs, and it shows the end for a few seconds.</p>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h3 class="h5">Export, with known progress</h3>
+                    <p class="text-muted small">The action reports how far it has got. It takes about two
+                        seconds.</p>
+                    <div id="progressbutton-demo-export"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Generate report, open-ended, with Cancel</h3>
+                    <p class="text-muted small">The action cannot say how far it has got. Cancel stops it.</p>
+                    <div id="progressbutton-demo-report"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Sync, which fails, then works</h3>
+                    <p class="text-muted small">The first press fails and shows the reason until the next press.
+                        The second press works.</p>
+                    <div id="progressbutton-demo-sync"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Circular, small, default and large</h3>
+                    <p class="text-muted small">An icon button inside a ring, with its label below.</p>
+                    <div class="d-flex gap-4 align-items-start">
+                        <div id="progressbutton-demo-ring-sm"></div>
+                        <div id="progressbutton-demo-ring"></div>
+                        <div id="progressbutton-demo-ring-lg"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Driven by the host</h3>
+                    <p class="text-muted small">The page starts the run and reports its end, as for a task the
+                        server reports.</p>
+                    <div class="d-flex flex-wrap gap-2 align-items-start">
+                        <div id="progressbutton-demo-host"></div>
+                        <button type="button" class="btn btn-outline-secondary" id="progressbutton-host-start">
+                            Start</button>
+                        <button type="button" class="btn btn-outline-secondary" id="progressbutton-host-half">
+                            Half way</button>
+                        <button type="button" class="btn btn-outline-secondary" id="progressbutton-host-done">
+                            Succeed</button>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Disabled</h3>
+                    <div id="progressbutton-demo-disabled"></div>
+                </div>
+            </div>
+
+            <p class="small mt-4 mb-0">Last change: <code id="progressbutton-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/progressbutton/progressbutton.js"></script>
+
+    <script>
+    // ProgressButton demos. Each change of state writes to the log line, as text.
+    var log = document.getElementById("progressbutton-log");
+
+    function logStatus(name)
+    {
+        return function(status) { log.textContent = name + " " + status; };
+    }
+
+    /** Resolves after ms milliseconds, or rejects when the signal aborts. */
+    function wait(ms, signal)
+    {
+        return new Promise(function(resolve, reject)
+        {
+            var timer = setTimeout(resolve, ms);
+            signal.addEventListener("abort", function()
+            {
+                clearTimeout(timer);
+                reject(new Error("Cancelled"));
+            });
+        });
+    }
+
+    /** Ten steps of ms each, reporting progress after each. */
+    async function steps(run, ms)
+    {
+        for (var i = 1; i <= 10; i++)
+        {
+            await wait(ms, run.signal);
+            run.setProgress(i * 10);
+        }
+    }
+
+    createProgressButton("progressbutton-demo-export", {
+        label: "Export",
+        icon: "download",
+        labels: { running: "Exporting", done: "Exported", failed: "Export failed" },
+        onRun: function(run) { return steps(run, 200); },
+        onStatusChange: logStatus("export"),
+    });
+
+    createProgressButton("progressbutton-demo-report", {
+        label: "Generate report",
+        variant: "outline-primary",
+        cancellable: true,
+        labels: { running: "Generating", done: "Report ready" },
+        onRun: function(run) { return wait(4000, run.signal); },
+        onCancel: function() { log.textContent = "report cancelled"; },
+    });
+
+    var syncs = 0;
+    createProgressButton("progressbutton-demo-sync", {
+        label: "Sync",
+        icon: "arrow-repeat",
+        variant: "secondary",
+        resetAfter: 0,
+        labels: { running: "Syncing", done: "Synced", failed: "Sync failed" },
+        onRun: async function(run)
+        {
+            syncs++;
+            await wait(800, run.signal);
+            if (syncs % 2 === 1) { throw new Error("The server did not answer."); }
+        },
+        onStatusChange: logStatus("sync"),
+    });
+
+    ["sm", "default", "lg"].forEach(function(size)
+    {
+        createProgressButton("progressbutton-demo-ring" + (size === "default" ? "" : "-" + size), {
+            label: "Upload",
+            icon: "cloud-upload",
+            type: "circular",
+            size: size,
+            labels: { running: "Uploading", done: "Uploaded" },
+            onRun: function(run) { return steps(run, 150); },
+        });
+    });
+
+    var host = createProgressButton("progressbutton-demo-host", {
+        label: "Deploy",
+        variant: "success",
+        labels: { running: "Deploying", done: "Deployed" },
+        onStatusChange: logStatus("deploy"),
+    });
+    document.getElementById("progressbutton-host-start").addEventListener("click", function() { host.start(); });
+    document.getElementById("progressbutton-host-half").addEventListener("click", function() { host.setProgress(50); });
+    document.getElementById("progressbutton-host-done").addEventListener("click", function() { host.succeed(); });
+
+    createProgressButton("progressbutton-demo-disabled", { label: "Export", disabled: true });
+    </script>
+</body>
+</html>

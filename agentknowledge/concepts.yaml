@@ -362,6 +362,11 @@
   anchor_file: "components/numberinput/numberinput.ts"
   related: ["Slider", "MaskedEntry", "FormDialog", "DynamicFormSwitcher"]
 
+- name: "ProgressButton"
+  definition: "A button that starts a long action and shows its progress in itself: a bar along the bottom edge, or a ring around an icon button. States idle, running, done and failed; a press enters running at once. onRun({ setProgress, signal }) may return a promise that ends the run; the host can also drive start, setProgress, succeed and fail. Optional Cancel aborts the signal. Surface in the agent catalog with run and cancel events and state { status, progress, message }. Spec: specs/progressbutton.prd.md."
+  anchor_file: "components/progressbutton/progressbutton.ts"
+  related: ["ProgressModal", "FileUpload", "SplitButton"]
+
 - name: "SplitButton"
   definition: "A standalone button in two parts: the main part runs the default action, and the arrow part opens a ContextMenu of related actions and checkbox options. Optional rememberLast makes a menu pick the main action. Surface in the agent catalog with an action event of { id, options }. Spec: specs/splitbutton.prd.md."
   anchor_file: "components/splitbutton/splitbutton.ts"

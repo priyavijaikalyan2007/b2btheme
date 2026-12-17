@@ -181,6 +181,8 @@ components/pill/pill.css — pill component CSS
 components/pill/pill.js  — pill component JS
 components/presenceindicator/presenceindicator.css — presenceindicator component CSS
 components/presenceindicator/presenceindicator.js  — presenceindicator component JS
+components/progressbutton/progressbutton.css — progressbutton component CSS
+components/progressbutton/progressbutton.js  — progressbutton component JS
 components/progressmodal/progressmodal.css — progressmodal component CSS
 components/progressmodal/progressmodal.js  — progressmodal component JS
 components/prompttemplatemanager/prompttemplatemanager.css — prompttemplatemanager component CSS
@@ -1208,6 +1210,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/presenceindicator/presenceindicator.js`
 - Globals: `createPresenceIndicator()`
 - Exports: `type PresenceSize`, `interface PersonData`, `interface PresenceIndicatorOptions`, `interface PresenceIndicatorHandle`, `class PresenceIndicator`, `function createPresenceIndicator`
+
+### progressbutton
+
+- CSS: `components/progressbutton/progressbutton.css`
+- JS: `components/progressbutton/progressbutton.js`
+- Globals: `createProgressButton()`
+- Exports: `type ProgressButtonStatus`, `interface ProgressButtonRun`, `type ProgressButtonVariant`, `interface ProgressButtonLabels`, `interface ProgressButtonOptions`, `interface ProgressButtonHandle`, `function createProgressButton`
 
 ### progressmodal
 

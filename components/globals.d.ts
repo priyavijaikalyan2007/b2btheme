@@ -192,6 +192,7 @@ import type { SizesPicker, createSizesPicker } from "./sizespicker/sizespicker";
 import type { SkeletonLoader, createSkeletonLoader } from "./skeletonloader/skeletonloader";
 import type { createSlider } from "./slider/slider";
 import type { createSplitButton } from "./splitbutton/splitbutton";
+import type { createProgressButton } from "./progressbutton/progressbutton";
 import type { SmartTextInputEngine, createSmartTextInput } from "./smarttextinput/smarttextinput";
 import type { createSpacingPicker } from "./spacingpicker/spacingpicker";
 import type { createSpineMap } from "./spinemap/spinemap";
@@ -728,6 +729,9 @@ declare global
 
         /** Published by the SplitButton component. */
         createSplitButton?: typeof createSplitButton;
+
+        /** Published by the ProgressButton component. */
+        createProgressButton?: typeof createProgressButton;
 
         /** Published by the Smarttextinput component. */
         createSmartTextInput?: typeof createSmartTextInput;

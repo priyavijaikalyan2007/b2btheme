@@ -3976,7 +3976,7 @@ convention (ADR-146, D5).
 | 30.3.6 | Event Timeline (11.1) and Immutable Audit Log Viewer (16.2) | Workflow System | NEW (extension) |
 | 31.2.1 | Rich Button | Buttons | NEW |
 | 31.2.2 | Split Button | Buttons | DONE |
-| 31.2.3 | Progress Button | Buttons | NEW |
+| 31.2.3 | Progress Button | Buttons | DONE |
 | 31.2.4 | State Switch | Data Entry | NEW |
 | 31.2.5 | Choice Cards | Data Entry | NEW |
 | 31.2.6 | Number Input | Data Entry | DONE |
@@ -4011,7 +4011,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-16): 261 entries. 129 are implemented, 114 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 131 component directories. Each row's number is its heading number above.
+Library totals (2026-12-16): 261 entries. 130 are implemented, 113 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 132 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4328,7 +4328,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.2 Split Button and 31.2.6 Number Input are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.2 Split Button, 31.2.3 Progress Button and 31.2.6 Number Input are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4378,7 +4378,9 @@ Each entry names our nearest component, so a reader can see whether it is new or
 
 **Use Cases:** Save and Save as, Merge and Squash and merge, Export as PDF and other formats, Send and Schedule send.
 
-### 31.2.3 Progress Button (P1)
+### 31.2.3✅Progress Button (P1)
+
+**Status:** built as ProgressButton, `createProgressButton` (`components/progressbutton/`, `specs/progressbutton.prd.md`).
 
 **Description**: A button that starts a long action and shows its progress in itself, as a thin bar or as a ring around an icon. The person can see the action is running without another indicator, and the button cannot be pressed twice by mistake.
 

@@ -805,7 +805,8 @@ export const BASELINES = {
     // NumberInput (2026-12-16): 32313 -> 32332, its Layout Studio stencil and its embed entry, which
     // AGENTS.md asks of every new component.
     // SplitButton (2026-12-16): 32332 -> 32347, its stencil and its embed entry, for the same reason.
-    diagramengineLines: 32347,
+    // ProgressButton (2026-12-16): 32347 -> 32364, its stencil and its embed entry, for the same reason.
+    diagramengineLines: 32364,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

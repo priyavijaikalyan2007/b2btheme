@@ -141,6 +141,7 @@
     <link rel="stylesheet" href="../../dist/components/slider/slider.css">
     <link rel="stylesheet" href="../../dist/components/numberinput/numberinput.css">
     <link rel="stylesheet" href="../../dist/components/splitbutton/splitbutton.css">
+    <link rel="stylesheet" href="../../dist/components/progressbutton/progressbutton.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -644,6 +645,7 @@
     <script src="../../dist/components/slider/slider.js"></script>
     <script src="../../dist/components/numberinput/numberinput.js"></script>
     <script src="../../dist/components/splitbutton/splitbutton.js"></script>
+    <script src="../../dist/components/progressbutton/progressbutton.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -817,6 +819,10 @@
               category: "Input", factory: "createSplitButton", width: 160, height: 40,
               pattern: "id-opts",
               defaults: { actions: [{ id: "save", label: "Save", icon: "save" }, { id: "save-as", label: "Save as" }] } },
+            { name: "progressbutton", label: "ProgressButton", icon: "bi-hourglass-split",
+              category: "Input", factory: "createProgressButton", width: 140, height: 40,
+              pattern: "id-opts",
+              defaults: { label: "Export", icon: "download", labels: { running: "Exporting", done: "Exported" } } },
             { name: "colorpicker", label: "ColorPicker", icon: "bi-palette",
               category: "Input", factory: "createColorPicker", width: 280, height: 360,
               pattern: "id-opts",
@@ -1674,6 +1680,21 @@
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "actions": [\n    { "id": "save", "label": "Save" },\n    { "id": "save-as", "label": "Save as" }\n  ]\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["progressbutton"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ProgressButton</h4>' +
+            '<p>A button that shows the progress of the action it starts, then done or failed.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The action, such as "Export" (string)</li>' +
+            '<li><code>type</code> — "linear" bar or "circular" ring (string)</li>' +
+            '<li><code>labels</code> — { running, done, failed, cancel } words</li>' +
+            '<li><code>cancellable</code> — Shows Cancel while running (boolean)</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "label": "Export",\n  "labels": { "running": "Exporting" }\n}' +
             '</pre>';
 
         COMPONENT_HELP["slider"] =
