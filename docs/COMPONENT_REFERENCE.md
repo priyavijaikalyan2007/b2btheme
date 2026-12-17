@@ -99,6 +99,8 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [prompttemplatemanager](#prompttemplatemanager) | `components/prompttemplatemanager/prompttemplatemanager.css` | `components/prompttemplatemanager/prompttemplatemanager.js` |
 | [propertyinspector](#propertyinspector) | `components/propertyinspector/propertyinspector.css` | `components/propertyinspector/propertyinspector.js` |
 | [querylanguage](#querylanguage) | `components/querylanguage/querylanguage.css` | `components/querylanguage/querylanguage.js` |
+| [readout](#readout) | `components/readout/readout.css` | `components/readout/readout.js` |
+| [readoutlist](#readoutlist) | `components/readoutlist/readoutlist.css` | `components/readoutlist/readoutlist.js` |
 | [reasoningaccordion](#reasoningaccordion) | `components/reasoningaccordion/reasoningaccordion.css` | `components/reasoningaccordion/reasoningaccordion.js` |
 | [relationshipmanager](#relationshipmanager) | `components/relationshipmanager/relationshipmanager.css` | `components/relationshipmanager/relationshipmanager.js` |
 | [ribbon](#ribbon) | `components/ribbon/ribbon.css` | `components/ribbon/ribbon.js` |
@@ -16449,6 +16451,169 @@ The grammar here was copied from knobbyio/apps commit `37b357a5` (16 November 20
 
 - The ANTLR 4.13.1 JavaScript runtime, from `/lib/antlr4-4.13.1.js` (BSD-3-Clause).
 - Nothing else. It does not need Bootstrap.
+
+
+---
+
+<a id="readout"></a>
+
+# Readout
+
+A compact display of one live value: its label, its unit, its source, and optionally a target and a suggested value. A value can be marked **stale**, **estimated** or **invalid**. It then looks different and says so in words, on screen and to a screen reader. A value can also be in an alert, which the host decides from its own thresholds.
+
+For many values, use ReadoutList, which lines up their columns. For a headline number with a trend, use MetricCard. For a value on a scale, use Gauge.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/readout/readout.css">
+
+<div id="cpu"></div>
+<script src="components/readout/readout.js"></script>
+<script>
+    const cpu = createReadout("cpu", { label: "CPU", value: 72.4, unit: "%", target: 80, source: "node-4" });
+
+    // Later, as readings arrive:
+    cpu.update({ value: 91.2, alert: "warning" });
+    cpu.update({ quality: "stale" });
+</script>
+```
+
+## Quality and alert
+
+| `quality` | Looks like | Word |
+|-----------|------------|------|
+| `"good"` | Normal | none |
+| `"stale"` | Dimmed, with a clock | Stale |
+| `"estimated"` | Italic, with a tilde before the value | Estimated |
+| `"invalid"` | Struck through | Invalid |
+
+| `alert` | Looks like | Word |
+|---------|------------|------|
+| `"none"` | Normal | none |
+| `"warning"` | An amber edge and a warning icon | Warning |
+| `"critical"` | A red edge and a stop icon | Critical |
+
+The host decides the alert. Readout holds no thresholds.
+
+A change into `warning` or `critical` is announced through a polite live region. A change of value is not, because a live value can change every second.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | What the value is, such as "CPU". |
+| `value` | `number \| string \| null` | `null` | A number, formatted for the locale, a string shown as given, or `null`, shown as a dash and read as "No value". |
+| `unit` | `string` | none | The unit, such as `"%"` or `"ms"`. |
+| `source` | `string` | none | Where the value comes from, such as "Sensor 4". |
+| `target` | `number \| string` | none | The value the host aims for. |
+| `suggested` | `number \| string` | none | A value the system suggests. |
+| `quality` | `string` | `"good"` | `"good"`, `"stale"`, `"estimated"` or `"invalid"`. |
+| `alert` | `string` | `"none"` | `"none"`, `"warning"` or `"critical"`. |
+| `layout` | `"vertical" \| "horizontal"` | `"vertical"` | The label above a large value, or everything in one row. |
+| `decimals` | `number` | up to 2 | Decimals for a number, from 0 to 20. |
+| `locale` | `string` | the browser's | The locale for numbers, such as `"de-DE"`. |
+| `labels` | `object` | English | The words: `target`, `suggested`, `stale`, `estimated`, `invalid`, `warning`, `critical` and `noValue`. |
+| `announceAlerts` | `boolean` | `true` | Announces a change into an alert. ReadoutList turns it off and announces for its rows. |
+| `cssClass` | `string` | none | More classes for the root element. |
+
+`createReadout` throws when the container is missing, when `label` is empty, or when `quality`, `alert`, `layout`, `decimals` or a number `value` is not valid.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(partial)` | `void` | Changes any part of the reading, without a rebuild. |
+| `getReading()` | `ReadoutReading` | The whole reading, as last set. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the readout. A second call does nothing. |
+
+## Agent catalog
+
+It is `Readout` in the A2UI and MCP Apps catalog, at `display` conformance. A changed prop builds it again, which is cheap. `cssClass` is host-only.
+
+## Accessibility
+
+- A Readout is a `role="group"` named by its label.
+- The quality and the alert are words with an icon, never color alone.
+- The tilde of an estimate and the dash of no value are hidden from a screen reader, which reads "Estimated" and "No value" instead.
+- Nothing moves, so nothing changes under `prefers-reduced-motion`.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not live values.
+
+
+---
+
+<a id="readoutlist"></a>
+
+# ReadoutList
+
+Live values stacked as rows, such as a device's sensors or a service's health. Each row is a horizontal [Readout](../readout/README.md), so it shows the same quality and alert words. The label, value, unit, target, source and status columns line up across rows.
+
+## Quick Start
+
+Each row is a Readout, so load it first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/readout/readout.css">
+<link rel="stylesheet" href="components/readoutlist/readoutlist.css">
+
+<div id="sensors"></div>
+<script src="components/readout/readout.js"></script>
+<script src="components/readoutlist/readoutlist.js"></script>
+<script>
+    const sensors = createReadoutList("sensors", {
+        label: "Sensors",
+        decimals: 1,
+        items: [
+            { id: "temp", label: "Temperature", value: 21.4, unit: "°C", target: 22, source: "Sensor 1" },
+            { id: "co2", label: "CO2", value: 612, unit: "ppm", quality: "estimated" },
+        ],
+    });
+
+    sensors.update("temp", { value: 26.5, alert: "critical" });
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The list's name for a screen reader, such as "Sensors". |
+| `items` | `ReadoutListItem[]` | required | The rows: `{ id, label }` and any part of a Readout's reading. |
+| `decimals` | `number` | up to 2 | Decimals for a number, in every row. |
+| `locale` | `string` | the browser's | The locale for numbers, in every row. |
+| `labels` | `object` | English | The words, in every row, as Readout takes them. |
+| `cssClass` | `string` | none | More classes for the root element. |
+
+`createReadoutList` throws when the container is missing, when `label` is empty, when two items share an id, or when Readout is not loaded.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(id, partial)` | `void` | Changes any part of one row's reading. Throws on an unknown id. |
+| `setItems(items)` | `void` | Replaces the rows. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the list and its rows. A second call does nothing. |
+
+## Agent catalog
+
+It is `ReadoutList` in the A2UI and MCP Apps catalog, at `display` conformance. Readout is a declared dependency, so the adapter loads it. `cssClass` is host-only.
+
+## Accessibility
+
+- The list is a `role="list"` named by its label, and each row is a `role="listitem"` that holds a Readout group.
+- One polite live region announces a row's change into an alert, as "Temperature: Critical". The rows have none of their own, so a screen reader hears each alert once.
+- The columns line up through CSS subgrid. A column that no row uses takes no space.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not live values.
 
 
 ---

@@ -144,6 +144,8 @@
     <link rel="stylesheet" href="../../dist/components/progressbutton/progressbutton.css">
     <link rel="stylesheet" href="../../dist/components/richbutton/richbutton.css">
     <link rel="stylesheet" href="../../dist/components/choicecards/choicecards.css">
+    <link rel="stylesheet" href="../../dist/components/readout/readout.css">
+    <link rel="stylesheet" href="../../dist/components/readoutlist/readoutlist.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -650,6 +652,8 @@
     <script src="../../dist/components/progressbutton/progressbutton.js"></script>
     <script src="../../dist/components/richbutton/richbutton.js"></script>
     <script src="../../dist/components/choicecards/choicecards.js"></script>
+    <script src="../../dist/components/readout/readout.js"></script>
+    <script src="../../dist/components/readoutlist/readoutlist.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -1108,6 +1112,16 @@
               category: "Feedback", factory: "createGauge", width: 200, height: 200,
               pattern: "opts-id",
               defaults: { value: 72, max: 100, shape: "ring", label: "CPU" } },
+            { name: "readout", label: "Readout", icon: "bi-speedometer",
+              category: "Feedback", factory: "createReadout", width: 160, height: 100,
+              pattern: "id-opts",
+              defaults: { label: "CPU", value: 72.4, unit: "%", target: 80, source: "node-4" } },
+            { name: "readoutlist", label: "ReadoutList", icon: "bi-list-columns",
+              category: "Feedback", factory: "createReadoutList", width: 420, height: 140,
+              pattern: "id-opts",
+              defaults: { label: "Sensors", items: [
+                  { id: "temp", label: "Temperature", value: 21.4, unit: "°C", source: "Sensor 1" },
+                  { id: "co2", label: "CO2", value: 612, unit: "ppm", quality: "estimated" }] } },
             { name: "metriccard", label: "MetricCard", icon: "bi-card-text",
               category: "Feedback", factory: "createMetricCard", width: 220, height: 120,
               pattern: "opts",
@@ -1741,6 +1755,25 @@
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "label": "Plan",\n  "value": ["team"],\n  "choices": [\n    { "id": "team", "title": "Team" }\n  ]\n}' +
             '</pre>';
+
+        COMPONENT_HELP["readout"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">Readout</h4>' +
+            '<p>One live value with its unit, source and target, and whether it can be trusted.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code>, <code>value</code>, <code>unit</code>, <code>source</code>, <code>target</code></li>' +
+            '<li><code>quality</code> — "good", "stale", "estimated" or "invalid"</li>' +
+            '<li><code>alert</code> — "none", "warning" or "critical"</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["readoutlist"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ReadoutList</h4>' +
+            '<p>Live values as rows, with their columns lined up. Needs Readout.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The list name (string)</li>' +
+            '<li><code>items</code> — { id, label, value, unit, quality, alert } list</li>' +
+            '</ul>';
 
         COMPONENT_HELP["slider"] =
             '<h4 style="margin:0 0 4px;font-size:13px;">Slider</h4>' +

@@ -195,6 +195,8 @@ import type { createSplitButton } from "./splitbutton/splitbutton";
 import type { createProgressButton } from "./progressbutton/progressbutton";
 import type { createRichButton } from "./richbutton/richbutton";
 import type { createChoiceCards } from "./choicecards/choicecards";
+import type { createReadout } from "./readout/readout";
+import type { createReadoutList } from "./readoutlist/readoutlist";
 import type { SmartTextInputEngine, createSmartTextInput } from "./smarttextinput/smarttextinput";
 import type { createSpacingPicker } from "./spacingpicker/spacingpicker";
 import type { createSpineMap } from "./spinemap/spinemap";
@@ -740,6 +742,12 @@ declare global
 
         /** Published by the ChoiceCards component. */
         createChoiceCards?: typeof createChoiceCards;
+
+        /** Published by the Readout component. */
+        createReadout?: typeof createReadout;
+
+        /** Published by the ReadoutList component. */
+        createReadoutList?: typeof createReadoutList;
 
         /** Published by the Smarttextinput component. */
         createSmartTextInput?: typeof createSmartTextInput;
