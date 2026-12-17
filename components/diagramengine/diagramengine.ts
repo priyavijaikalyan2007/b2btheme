@@ -10520,6 +10520,20 @@ function renderSplitButton(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- RichButton -------------------------------------------------------------
+
+function renderRichButton(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiRect(g, b.x, b.y, b.width, b.height, C_BG, C_BORDER, 6);
+    uiIcon(g, b.x + 12, b.y + b.height / 2 + 6, "\u21E7", { size: 18 });
+    uiText(g, b.x + 40, b.y + b.height / 2 - 4, "Import from CSV", { size: 11, weight: 600 });
+    uiText(g, b.x + 40, b.y + b.height / 2 + 12, "Columns are matched by name.", { size: 9, fill: C_TEXT_SEC });
+    return g;
+}
+
 // --- ProgressButton ---------------------------------------------------------
 
 function renderProgressButton(ctx: ShapeRenderContext): SVGElement
@@ -11589,6 +11603,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["numberinput",       "Number Input",       "\u00B1", 200, 38,  renderNumberInput],
     ["splitbutton",       "Split Button",       "\u25BE", 160, 38,  renderSplitButton],
     ["progressbutton",    "Progress Button",    "\u231B", 140, 38,  renderProgressButton],
+    ["richbutton",        "Rich Button",        "\u25A4", 280, 72,  renderRichButton],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
@@ -25758,6 +25773,7 @@ const INPUT_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["numberinput",       entry("createNumberInput",       "Number Input",       "bi-123", "input", 200, 38)],
     ["splitbutton",       entry("createSplitButton",       "Split Button",    "bi-menu-button-wide", "input", 160, 38)],
     ["progressbutton",    entry("createProgressButton",    "Progress Button", "bi-hourglass-split", "input", 140, 38)],
+    ["richbutton",        entry("createRichButton",        "Rich Button",     "bi-card-text",       "input", 280, 72)],
     ["fileupload",        entry("createFileUpload",        "File Upload",        "bi-cloud-upload",      "input", 300, 200)],
     ["tagger",            entry("createTagger",            "Tagger",             "bi-tags",              "input", 250, 34)],
     ["richtextinput",     entry("createRichTextInput",     "Rich Text Input",    "bi-text-paragraph",    "input", 300, 100)],

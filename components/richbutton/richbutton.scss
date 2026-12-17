@@ -1,0 +1,166 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: RichButtonStyles
+ * 📜 PURPOSE: Styles for RichButton (specs/richbutton.prd.md). A bordered
+ *    surface with a label and a description cut at two lines, beside or
+ *    below its icon. Colors come from the theme's variables.
+ * 🔗 RELATES: [[RichButton]], [[HelpTooltip]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.richbutton {
+    display: inline-flex;
+    max-width: 100%;
+}
+
+.richbutton-full-width {
+    display: flex;
+    width: 100%;
+}
+
+.richbutton-full-height {
+    height: 100%;
+}
+
+.richbutton-control {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: $sp-12;
+    min-width: 0;
+    padding: $sp-12 $sp-16;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease-in-out, background-color 0.15s ease-in-out;
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+}
+
+// A hover would stick after a tap on a touch screen (TOUCH_EXPERIENCE.md).
+@media (hover: hover) {
+    .richbutton:not(.richbutton-disabled) .richbutton-control:hover {
+        border-color: var(--bs-primary);
+        background: var(--bs-tertiary-bg);
+        color: var(--bs-body-color);
+    }
+}
+
+.richbutton-primary .richbutton-control {
+    border-color: var(--bs-primary);
+}
+
+.richbutton-primary .richbutton-icon {
+    color: var(--bs-primary-text-emphasis);
+}
+
+.richbutton-icon {
+    flex: 0 0 auto;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.richbutton-trailing {
+    flex: 0 0 auto;
+    margin-inline-start: auto;
+    color: var(--bs-secondary-color);
+    line-height: 1;
+}
+
+.richbutton-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: $sp-2;
+    min-width: 0;
+}
+
+.richbutton-label {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+// R2. Two lines on screen; the element holds the whole text for a screen reader.
+.richbutton-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+}
+
+.richbutton-description[hidden] {
+    display: none;
+}
+
+// ============================================================================
+// VERTICAL: the icon above the text, for a tile
+// ============================================================================
+
+.richbutton-vertical .richbutton-control {
+    flex-direction: column;
+    justify-content: center;
+    padding: $sp-16;
+    text-align: center;
+}
+
+.richbutton-vertical .richbutton-text {
+    align-items: center;
+    width: 100%;
+}
+
+.richbutton-vertical .richbutton-label {
+    max-width: 100%;
+}
+
+.richbutton-vertical .richbutton-icon {
+    font-size: 2rem;
+}
+
+.richbutton-vertical .richbutton-trailing {
+    margin-inline-start: 0;
+}
+
+// ============================================================================
+// DISABLED: still focusable, so its reason can be read (R8)
+// ============================================================================
+
+.richbutton-disabled .richbutton-control {
+    background: var(--bs-secondary-bg);
+    color: var(--bs-secondary-color);
+    cursor: not-allowed;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .richbutton-control {
+        min-height: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .richbutton-control {
+        transition: none;
+    }
+}

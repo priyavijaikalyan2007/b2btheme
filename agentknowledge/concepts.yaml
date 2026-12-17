@@ -367,6 +367,11 @@
   anchor_file: "components/progressbutton/progressbutton.ts"
   related: ["ProgressModal", "FileUpload", "SplitButton"]
 
+- name: "RichButton"
+  definition: "A button with a label, a description of up to two lines and optional leading and trailing icons, horizontal for a list or vertical for a tile; fullWidth and fullHeight fill a grid. The description is cut on screen only and is the accessible description. With href it is a link. Disabled uses aria-disabled, and disabledReason is shown through HelpTooltip. Surface in the agent catalog with a press event and no state. Spec: specs/richbutton.prd.md."
+  anchor_file: "components/richbutton/richbutton.ts"
+  related: ["HelpTooltip", "EmptyState", "ChoiceCards"]
+
 - name: "SplitButton"
   definition: "A standalone button in two parts: the main part runs the default action, and the arrow part opens a ContextMenu of related actions and checkbox options. Optional rememberLast makes a menu pick the main action. Surface in the agent catalog with an action event of { id, options }. Spec: specs/splitbutton.prd.md."
   anchor_file: "components/splitbutton/splitbutton.ts"

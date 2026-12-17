@@ -2,7 +2,7 @@
 
 # Component Index
 
-132 implemented components. Use this file for quick lookup; see each component's README for full API details.
+133 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -202,6 +202,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | relationshipmanager | Component for creating, viewing, and managing typed relationships between entities. | `createRelationshipManager()` | [README](components/relationshipmanager/README.md) |
 | ribbon | A Microsoft Office-style tabbed toolbar for organizing commands and controls into logical groups. | `createRibbon()` | [README](components/ribbon/README.md) |
 | ribbonbuilder | Visual WYSIWYG editor for composing Ribbon toolbar layouts via drag-and-drop. | `createRibbonBuilder()` | [README](components/ribbonbuilder/README.md) |
+| richbutton | A button with a label, a description of up to two lines, and optional icons before and after the text. | `createRichButton()` | [README](components/richbutton/README.md) |
 | richtextinput | A lightweight `contenteditable`-based rich text input that composes STIE and Pill for per-row editing contexts — todo... | `createRichTextInput()` | [README](components/richtextinput/README.md) |
 | ruler | A canvas-based calibrated ruler with cursor tracking, multiple unit systems, and DPI-aware rendering. | `createRuler()` | [README](components/ruler/README.md) |
 | sharedialog | A modal dialog for sharing resources with configurable access levels. | `createShareDialog()`, `showShareDialog()` | [README](components/sharedialog/README.md) |

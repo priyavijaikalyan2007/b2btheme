@@ -142,6 +142,7 @@
     <link rel="stylesheet" href="../../dist/components/numberinput/numberinput.css">
     <link rel="stylesheet" href="../../dist/components/splitbutton/splitbutton.css">
     <link rel="stylesheet" href="../../dist/components/progressbutton/progressbutton.css">
+    <link rel="stylesheet" href="../../dist/components/richbutton/richbutton.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -646,6 +647,7 @@
     <script src="../../dist/components/numberinput/numberinput.js"></script>
     <script src="../../dist/components/splitbutton/splitbutton.js"></script>
     <script src="../../dist/components/progressbutton/progressbutton.js"></script>
+    <script src="../../dist/components/richbutton/richbutton.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -823,6 +825,10 @@
               category: "Input", factory: "createProgressButton", width: 140, height: 40,
               pattern: "id-opts",
               defaults: { label: "Export", icon: "download", labels: { running: "Exporting", done: "Exported" } } },
+            { name: "richbutton", label: "RichButton", icon: "bi-card-text",
+              category: "Input", factory: "createRichButton", width: 280, height: 72,
+              pattern: "id-opts",
+              defaults: { label: "Import from CSV", description: "Columns are matched by name.", icon: "filetype-csv" } },
             { name: "colorpicker", label: "ColorPicker", icon: "bi-palette",
               category: "Input", factory: "createColorPicker", width: 280, height: 360,
               pattern: "id-opts",
@@ -1695,6 +1701,21 @@
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "label": "Export",\n  "labels": { "running": "Exporting" }\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["richbutton"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">RichButton</h4>' +
+            '<p>A button with a label and a description, for an action a short label cannot explain.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The action (string)</li>' +
+            '<li><code>description</code> — Up to two lines on screen (string)</li>' +
+            '<li><code>icon</code> / <code>trailingIcon</code> — Bootstrap Icons names</li>' +
+            '<li><code>layout</code> — "horizontal" for a list, "vertical" for a tile</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "label": "Import from CSV",\n  "description": "Columns are matched by name."\n}' +
             '</pre>';
 
         COMPONENT_HELP["slider"] =

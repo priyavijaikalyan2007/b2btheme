@@ -199,6 +199,8 @@ components/ribbon/ribbon.css — ribbon component CSS
 components/ribbon/ribbon.js  — ribbon component JS
 components/ribbonbuilder/ribbonbuilder.css — ribbonbuilder component CSS
 components/ribbonbuilder/ribbonbuilder.js  — ribbonbuilder component JS
+components/richbutton/richbutton.css — richbutton component CSS
+components/richbutton/richbutton.js  — richbutton component JS
 components/richtextinput/richtextinput.css — richtextinput component CSS
 components/richtextinput/richtextinput.js  — richtextinput component JS
 components/ruler/ruler.css — ruler component CSS
@@ -1273,6 +1275,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/ribbonbuilder/ribbonbuilder.js`
 - Globals: `createRibbonBuilder()`
 - Exports: `type RibbonButtonSize`, `type RibbonControlType`, `interface RibbonControlBase`, `interface RibbonGroup`, `interface RibbonTab`, `interface RibbonOptions`, `interface RibbonBuilderOptions`, `interface RibbonBuilderHandle`, `function createRibbonBuilder`
+
+### richbutton
+
+- CSS: `components/richbutton/richbutton.css`
+- JS: `components/richbutton/richbutton.js`
+- Globals: `createRichButton()`
+- Exports: `interface RichButtonOptions`, `interface RichButtonHandle`, `function createRichButton`
 
 ### richtextinput
 

@@ -1,0 +1,180 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-RichButton
+  PURPOSE: Standalone demo page for the RichButton component (specs/richbutton.prd.md).
+  RELATES: [[RichButton]], [[HelpTooltip]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RichButton - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/helptooltip/helptooltip.css">
+    <link rel="stylesheet" href="../../dist/components/richbutton/richbutton.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            RichButton
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="richbutton-section">
+            <h2><i class="bi bi-card-text"></i> RichButton</h2>
+            <p class="text-muted">A button with a label and a description, for an action that a short label cannot
+                explain. Its icon sits beside the text in a list, or above it in a tile.</p>
+
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <h3 class="h5">A list of ways to begin</h3>
+                    <p class="text-muted small">Horizontal, full width, with a chevron for an action that goes
+                        somewhere. The last one is disabled, with its reason in a help tooltip.</p>
+                    <div class="d-flex flex-column gap-2">
+                        <div id="richbutton-demo-csv"></div>
+                        <div id="richbutton-demo-blank"></div>
+                        <div id="richbutton-demo-template"></div>
+                        <div id="richbutton-demo-sync"></div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <h3 class="h5">Tiles in a grid</h3>
+                    <p class="text-muted small">Vertical and full height, so each row has an even height. The first
+                        is the recommended action. The last is a link.</p>
+                    <div class="richbutton-demo-grid" id="richbutton-demo-grid">
+                        <div id="richbutton-demo-tile-project"></div>
+                        <div id="richbutton-demo-tile-team"></div>
+                        <div id="richbutton-demo-tile-report"></div>
+                        <div id="richbutton-demo-tile-docs"></div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="small mt-4 mb-0">Last press: <code id="richbutton-log">none</code></p>
+        </div>
+
+    </main>
+
+    <style>
+        .richbutton-demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+    </style>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/helptooltip/helptooltip.js"></script>
+    <script src="../../dist/components/richbutton/richbutton.js"></script>
+
+    <script>
+    // RichButton demos. Each press writes its name to the log line, as text.
+    var log = document.getElementById("richbutton-log");
+
+    function logPress(name)
+    {
+        return function() { log.textContent = name; };
+    }
+
+    createRichButton("richbutton-demo-csv", {
+        label: "Import from CSV",
+        description: "Columns are matched by name. Rows with an unknown column are skipped, and a report lists "
+            + "each one with its line number, so the file can be fixed and imported again.",
+        icon: "filetype-csv",
+        trailingIcon: "chevron-right",
+        fullWidth: true,
+        onClick: logPress("csv"),
+    });
+
+    createRichButton("richbutton-demo-blank", {
+        label: "Start from a blank project",
+        description: "An empty project with the default settings.",
+        icon: "file-earmark-plus",
+        trailingIcon: "chevron-right",
+        fullWidth: true,
+        onClick: logPress("blank"),
+    });
+
+    createRichButton("richbutton-demo-template", {
+        label: "Use a template",
+        icon: "grid-1x2",
+        trailingIcon: "chevron-right",
+        fullWidth: true,
+        onClick: logPress("template"),
+    });
+
+    createRichButton("richbutton-demo-sync", {
+        label: "Sync with the warehouse",
+        description: "Brings in the tables the warehouse shares with this workspace.",
+        icon: "database",
+        fullWidth: true,
+        disabled: true,
+        disabledReason: "An administrator has to connect the warehouse first.",
+        onClick: logPress("sync"),
+    });
+
+    var TILES = [
+        { id: "project", label: "New project", description: "Plan work with a board and a timeline.",
+          icon: "kanban", variant: "primary" },
+        { id: "team", label: "Invite your team", description: "By email.",
+          icon: "people" },
+        { id: "report", label: "Build a report", description: "Pick the data, then a chart or a table.",
+          icon: "bar-chart" },
+        { id: "docs", label: "Read the guide", description: "Opens the getting started guide.",
+          icon: "book", href: "#richbutton-section" },
+    ];
+
+    TILES.forEach(function(t)
+    {
+        createRichButton("richbutton-demo-tile-" + t.id, {
+            label: t.label,
+            description: t.description,
+            icon: t.icon,
+            variant: t.variant,
+            href: t.href,
+            layout: "vertical",
+            fullWidth: true,
+            fullHeight: true,
+            onClick: logPress(t.id),
+        });
+    });
+    </script>
+</body>
+</html>
