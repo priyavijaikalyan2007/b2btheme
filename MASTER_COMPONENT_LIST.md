@@ -4006,12 +4006,12 @@ convention (ADR-146, D5).
 | 31.5.2 | Escalation Policy Editor | Operations | NEW |
 | 31.5.3 | Alert Console | Operations | NEW |
 | 31.5.4 | Incident Header and Responder Roster | Operations | NEW |
-| 31.5.5 | Uptime Bar | Operations | NEW |
+| 31.5.5 | Uptime Bar | Operations | DONE |
 | 31.5.6 | Service Status Board | Operations | NEW |
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-16): 261 entries. 134 are implemented, 110 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 136 component directories. Each row's number is its heading number above.
+Library totals (2026-12-16): 261 entries. 135 are implemented, 109 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 137 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4328,7 +4328,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, and 31.3.5 ConfirmDialog slide to confirm are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.3.5 ConfirmDialog slide to confirm, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4791,7 +4791,9 @@ The list already has much of what an incident tool needs: Event Timeline (11.1),
 
 **Use Cases:** Incident pages, a major support case, a security event, an outage review.
 
-### 31.5.5 Uptime Bar (P1)
+### 31.5.5✅Uptime Bar (P1)
+
+**Status:** built as UptimeBar, `createUptimeBar` (`components/uptimebar/`, `specs/uptimebar.prd.md`).
 
 **Description**: A row of thin segments, one per day or hour, each colored by availability, with the overall percentage. It shows a service's recent history at a glance.
 

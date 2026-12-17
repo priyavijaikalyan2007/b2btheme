@@ -1,0 +1,114 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: UptimeBarStyles
+ * 📜 PURPOSE: Styles for UptimeBar (specs/uptimebar.prd.md). Each status has
+ *    StatusBadge's color and its own pattern, so the bar does not depend on
+ *    color alone (U5).
+ * 🔗 RELATES: [[UptimeBar]], [[StatusBadge]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// The gap matches SEGMENT_GAP_PX in uptimebar.ts, which decides when segments join.
+$uptimebar-gap: 2px;
+$uptimebar-height: 32px;
+
+.uptimebar {
+    display: flex;
+    flex-direction: column;
+    gap: $sp-6;
+    min-width: 0;
+}
+
+.uptimebar-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $sp-8;
+}
+
+.uptimebar-label {
+    font-weight: 600;
+}
+
+.uptimebar-overall {
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+    font-variant-numeric: tabular-nums;
+}
+
+.uptimebar-track {
+    display: flex;
+    gap: $uptimebar-gap;
+    height: $uptimebar-height;
+}
+
+.uptimebar-seg {
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 2px;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+}
+
+// ============================================================================
+// STATUS: StatusBadge's colors, each with its own pattern (U5)
+// ============================================================================
+
+.uptimebar-operational {
+    background: $green-600;
+}
+
+.uptimebar-degraded {
+    background: repeating-linear-gradient(45deg, $yellow-500 0 3px, $yellow-100 3px 5px);
+}
+
+.uptimebar-down {
+    background:
+        repeating-linear-gradient(45deg, transparent 0 3px, rgba(0, 0, 0, 0.35) 3px 4px),
+        repeating-linear-gradient(-45deg, $red-600 0 3px, rgba(0, 0, 0, 0.35) 3px 4px);
+}
+
+.uptimebar-maintenance {
+    background-color: $orange-500;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.7) 1px, transparent 1.5px);
+    background-size: 4px 4px;
+}
+
+.uptimebar-unknown {
+    border: 1px solid $gray-400;
+    background: transparent;
+}
+
+.uptimebar-foot {
+    display: flex;
+    justify-content: space-between;
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+}
+
+// ============================================================================
+// TOUCH: a whole segment is a tap target, and the bar is tall enough to hit
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .uptimebar-track {
+        height: 44px;
+    }
+}
+
+// A hover would stick after a tap on a touch screen (TOUCH_EXPERIENCE.md).
+@media (hover: hover) {
+    .uptimebar-seg:hover {
+        filter: brightness(1.15);
+    }
+}

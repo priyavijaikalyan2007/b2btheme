@@ -2,7 +2,7 @@
 
 # Component Index
 
-136 implemented components. Use this file for quick lookup; see each component's README for full API details.
+137 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -219,6 +219,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | themeinit | A tiny (~1.2 KB minified), dependency-free script that sets `data-bs-theme`. | — | [README](components/themeinit/README.md) |
 | themetoggle | Compact three-state theme switcher — **Light**, **Auto** (OS preference), and **Dark**. | `createThemeToggle()` | [README](components/themetoggle/README.md) |
 | typebadge | Small inline chip/badge that visually identifies an ontology type via icon, color, and label. | `createTypeBadge()` | [README](components/typebadge/README.md) |
+| uptimebar | A row of thin segments, one per day or hour, each colored by a service's status in that period, with the overall avai... | `createUptimeBar()` | [README](components/uptimebar/README.md) |
 | visualtableeditor | A compact, embeddable table component for editing and viewing styled tabular data. | `createVisualTableEditor()` | [README](components/visualtableeditor/README.md) |
 | workspaceshell | Chrome for the **workspace tier** of a dynamic UI: canvas tabs with pinning, a new-canvas control, a content region f... | `createWorkspaceShell()` | [README](components/workspaceshell/README.md) |
 

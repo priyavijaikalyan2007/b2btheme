@@ -108,9 +108,11 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * Six: createChoiceCards's label. Its control call throws first on the
  * stub's empty choices, since a group with no cards has nothing to choose,
  * which is a stricter check than presence. Its unit tests prove the label
- * refusal.
+ * refusal. Seven: createUptimeBar's label and segments. Its control call
+ * throws first on the missing window.createHoverCard its hover card needs,
+ * by the dependency rule. Its unit tests prove both refusals.
  */
-const VERDICT_UNREACHABLE = 8;
+const VERDICT_UNREACHABLE = 10;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]
