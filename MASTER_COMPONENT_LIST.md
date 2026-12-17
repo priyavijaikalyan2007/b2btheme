@@ -1951,7 +1951,9 @@ This section identifies generic, reusable components distilled from patterns fou
 * IT incident management (detection → triage → resolution → post-mortem).  
 * Any entity with a defined lifecycle and stage-based progression.
 
-### 22.3.2 SLA Timer / Countdown Display
+### 22.3.2✅SLA Timer / Countdown Display
+
+**Status:** built as SlaTimer, `createSlaTimer` (`components/slatimer/`, `specs/slatimer.prd.md`). The 31.5.4 incident header will use it.
 
 **Description**: A visual countdown or elapsed-time indicator showing time remaining against a Service Level Agreement. Supports multiple SLA types per entity (first response, resolution, follow-up), color-coded urgency states, and breach notifications.
 
@@ -3900,7 +3902,7 @@ convention (ADR-146, D5).
 | 22.2.3 | Sprint / Cycle Board | Planning & Tracking | NEW |
 | 22.2.4 | Roadmap / Initiative View | Planning & Tracking | NEW |
 | 22.3.1 | Case Lifecycle Stage Tracker | Case & Lifecycle | NEW |
-| 22.3.2 | SLA Timer / Countdown Display | Case & Lifecycle | NEW |
+| 22.3.2 | SLA Timer / Countdown Display | Case & Lifecycle | DONE |
 | 22.3.3 | Triage / Inbox Queue | Case & Lifecycle | NEW |
 | 22.4.1 | Snippet / Template Manager | Automation & Policy | NEW |
 | 22.4.2 | Agent Workflow Monitor (Live) | Automation & Policy | NEW |
@@ -4011,7 +4013,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-16): 261 entries. 135 are implemented, 109 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 137 component directories. Each row's number is its heading number above.
+Library totals (2026-12-17): 261 entries. 136 are implemented, 108 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 138 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 

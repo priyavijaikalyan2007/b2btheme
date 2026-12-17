@@ -372,6 +372,11 @@
   anchor_file: "components/choicecards/choicecards.ts"
   related: ["RichButton", "HelpTooltip", "DynamicFormSwitcher", "FormDialog"]
 
+- name: "SlaTimer"
+  definition: "One or more timers for one record. Each counts down to due or up from start; with due it is within, warning (warnBefore minutes, default a quarter of the span), breached (the due time has passed), paused (pausedAt) or met (stoppedAt before due); without due it is running or stopped. Optional business hours in one IANA zone with days, hours and holidays; every time is counted in business time, and outside the hours the clock waits with an Outside hours note, which is not a state change. Changes into warning, breached, met or stopped call onStateChange, send stateChange and are announced; creation and setTimers are not changes. Surface conformance. Spec: specs/slatimer.prd.md."
+  anchor_file: "components/slatimer/slatimer.ts"
+  related: ["Readout", "DurationPicker", "UptimeBar"]
+
 - name: "UptimeBar"
   definition: "A row of segments, one per day or hour, colored by status with StatusBadge's colors (operational, degraded, down, maintenance) or an outline for unknown, each status also with its own pattern; the overall availability is given or the mean of known segments. One shared HoverCard per bar (declared dependency, no fallback); one tab stop with roving focus, arrows, Home and End; click or Enter selects through onSelect and the select event. A ResizeObserver joins neighbors when segments would be under 3 px: worst status, mean availability, all incidents. Segment start is a Date. Surface conformance. Spec: specs/uptimebar.prd.md."
   anchor_file: "components/uptimebar/uptimebar.ts"

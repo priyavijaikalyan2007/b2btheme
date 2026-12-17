@@ -1,0 +1,171 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-SlaTimer
+  PURPOSE: Standalone demo page for the SlaTimer component (specs/slatimer.prd.md).
+  RELATES: [[SlaTimer]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlaTimer - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/slatimer/slatimer.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            SlaTimer
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="slatimer-section">
+            <h2><i class="bi bi-stopwatch"></i> SlaTimer</h2>
+            <p class="text-muted">Time left or time passed against a target. Each state has a color, an icon and a
+                word. The times are made up, relative to when the page loaded, so each state shows.</p>
+
+            <h3 class="h5 mt-4">A ticket's targets</h3>
+            <div id="slatimer-demo-ticket"></div>
+            <div class="d-flex gap-2 mt-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="slatimer-demo-reply">
+                    Send the first reply</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="slatimer-demo-reset">
+                    Start again</button>
+            </div>
+
+            <h3 class="h5 mt-4">Every state, stacked</h3>
+            <div id="slatimer-demo-states"></div>
+
+            <h3 class="h5 mt-4">An incident's two clocks</h3>
+            <p class="text-muted small">The time since the incident began, and the time since its last update. An
+                update is due every 30 minutes, so the second clock warns at 25 minutes.</p>
+            <div id="slatimer-demo-incident"></div>
+
+            <h3 class="h5 mt-4">In business hours</h3>
+            <p class="text-muted small">Monday to Friday, 09:00 to 17:00 in New York. Outside those hours the clock
+                waits, and says so.</p>
+            <div id="slatimer-demo-business"></div>
+
+            <p class="small mt-4 mb-0">Last change: <code id="slatimer-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/slatimer/slatimer.js"></script>
+
+    <script>
+    // SlaTimer demos. Every time is relative to the moment the page loaded.
+    var log = document.getElementById("slatimer-log");
+    var MIN = 60000;
+    var HOUR = 3600000;
+
+    function ago(ms) { return new Date(Date.now() - ms); }
+    function from(ms) { return new Date(Date.now() + ms); }
+
+    function logChange(change)
+    {
+        log.textContent = change.id + ": " + change.previous + " to " + change.state;
+    }
+
+    function ticketTimers()
+    {
+        return [
+            { id: "first-response", label: "First response", start: ago(50 * MIN), due: from(70 * MIN + 20000),
+              warnBefore: 70 },
+            { id: "next-reply", label: "Next reply", start: ago(3 * HOUR), due: from(2 * HOUR + 14 * MIN) },
+            { id: "resolution", label: "Resolution", start: ago(26 * HOUR), due: from(3 * 24 * HOUR) },
+        ];
+    }
+
+    var ticket = createSlaTimer("slatimer-demo-ticket", {
+        label: "Ticket targets",
+        timers: ticketTimers(),
+        onStateChange: logChange,
+    });
+
+    document.getElementById("slatimer-demo-reply").addEventListener("click", function()
+    {
+        ticket.update("first-response", { stoppedAt: new Date() });
+    });
+
+    document.getElementById("slatimer-demo-reset").addEventListener("click", function()
+    {
+        ticket.setTimers(ticketTimers());
+    });
+
+    createSlaTimer("slatimer-demo-states", {
+        label: "Every state",
+        layout: "stacked",
+        timers: [
+            { id: "within", label: "Within target", start: ago(HOUR), due: from(3 * HOUR) },
+            { id: "warning", label: "Warning", start: ago(3 * HOUR), due: from(25 * MIN) },
+            { id: "breached", label: "Breached", start: ago(5 * HOUR), due: ago(35 * MIN) },
+            { id: "paused", label: "Paused", start: ago(2 * HOUR), due: from(2 * HOUR), pausedAt: ago(20 * MIN) },
+            { id: "met", label: "Met", start: ago(3 * HOUR), due: from(HOUR), stoppedAt: ago(90 * MIN) },
+            { id: "running", label: "Running", start: ago(42 * MIN) },
+            { id: "stopped", label: "Stopped", start: ago(2 * HOUR), stoppedAt: ago(HOUR) },
+        ],
+        onStateChange: logChange,
+    });
+
+    var lastUpdate = ago(24 * MIN + 50000);
+    createSlaTimer("slatimer-demo-incident", {
+        label: "Incident clocks",
+        timers: [
+            { id: "elapsed", label: "Since it began", start: ago(2 * HOUR + 17 * MIN) },
+            { id: "update", label: "Since the last update", start: lastUpdate,
+              due: new Date(lastUpdate.getTime() + 30 * MIN), show: "elapsed", warnBefore: 5 },
+        ],
+        onStateChange: logChange,
+    });
+
+    createSlaTimer("slatimer-demo-business", {
+        label: "Business-hours targets",
+        layout: "stacked",
+        businessHours: { timeZone: "America/New_York", holidays: ["2026-12-25"] },
+        timers: [
+            { id: "reply", label: "Reply", start: ago(26 * HOUR), due: from(30 * HOUR) },
+            { id: "open", label: "Open for", start: ago(5 * 24 * HOUR) },
+        ],
+        onStateChange: logChange,
+    });
+    </script>
+</body>
+</html>

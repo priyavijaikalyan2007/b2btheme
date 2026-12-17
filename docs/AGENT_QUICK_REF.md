@@ -223,6 +223,8 @@ components/sizespicker/sizespicker.css — sizespicker component CSS
 components/sizespicker/sizespicker.js  — sizespicker component JS
 components/skeletonloader/skeletonloader.css — skeletonloader component CSS
 components/skeletonloader/skeletonloader.js  — skeletonloader component JS
+components/slatimer/slatimer.css — slatimer component CSS
+components/slatimer/slatimer.js  — slatimer component JS
 components/slider/slider.css — slider component CSS
 components/slider/slider.js  — slider component JS
 components/smarttextinput/smarttextinput.css — smarttextinput component CSS
@@ -1367,6 +1369,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/skeletonloader/skeletonloader.js`
 - Globals: `createSkeletonLoader()`
 - Exports: `interface SkeletonLoaderOptions`, `interface SkeletonLoaderHandle`, `class SkeletonLoader`, `function createSkeletonLoader`
+
+### slatimer
+
+- CSS: `components/slatimer/slatimer.css`
+- JS: `components/slatimer/slatimer.js`
+- Globals: `createSlaTimer()`
+- Exports: `type SlaState`, `interface SlaTimerItem`, `interface SlaBusinessHours`, `interface SlaTimerLabels`, `interface SlaStateChange`, `interface SlaTimerReading`, `interface SlaTimerOptions`, `interface SlaTimerHandle`, `function createSlaTimer`
 
 ### slider
 

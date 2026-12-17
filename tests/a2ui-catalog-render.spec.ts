@@ -64,6 +64,9 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
     // initialVariant must name one of the variants, which independent samples cannot arrange.
     DynamicFormSwitcher: { initialVariant: "a", variants: { a: { label: "A",
         fields: [{ name: "a", label: "A", type: "text" }] } } },
+    // businessHours holds a time zone and "HH:MM" times, which generic string samples are not; the sampler's
+    // real time zones are only for a prop named timezone, not a field inside an object.
+    SlaTimer: { businessHours: { timeZone: "Europe/London" } },
 };
 
 /**

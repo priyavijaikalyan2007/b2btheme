@@ -147,6 +147,7 @@
     <link rel="stylesheet" href="../../dist/components/readout/readout.css">
     <link rel="stylesheet" href="../../dist/components/readoutlist/readoutlist.css">
     <link rel="stylesheet" href="../../dist/components/uptimebar/uptimebar.css">
+    <link rel="stylesheet" href="../../dist/components/slatimer/slatimer.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -656,6 +657,7 @@
     <script src="../../dist/components/readout/readout.js"></script>
     <script src="../../dist/components/readoutlist/readoutlist.js"></script>
     <script src="../../dist/components/uptimebar/uptimebar.js"></script>
+    <script src="../../dist/components/slatimer/slatimer.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -1132,6 +1134,14 @@
                   { start: new Date("2026-03-11"), status: "degraded", availability: 98.5 },
                   { start: new Date("2026-03-12"), status: "down", availability: 92 },
                   { start: new Date("2026-03-13"), status: "operational", availability: 100 }] } },
+            { name: "slatimer", label: "SlaTimer", icon: "bi-stopwatch",
+              category: "Feedback", factory: "createSlaTimer", width: 420, height: 48,
+              pattern: "id-opts",
+              defaults: { timers: [
+                  { id: "first-response", label: "First response", start: new Date(Date.now() - 3600000),
+                    due: new Date(Date.now() + 840000) },
+                  { id: "resolution", label: "Resolution", start: new Date(Date.now() - 3600000),
+                    due: new Date(Date.now() + 8040000) }] } },
             { name: "metriccard", label: "MetricCard", icon: "bi-card-text",
               category: "Feedback", factory: "createMetricCard", width: 220, height: 120,
               pattern: "opts",
@@ -1793,6 +1803,16 @@
             '<li><code>label</code> — The service (string)</li>' +
             '<li><code>segments</code> — { start: Date, status, availability?, incidents? } list</li>' +
             '<li><code>period</code> — "day" or "hour"</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["slatimer"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SlaTimer</h4>' +
+            '<p>Time left or time passed against a service target, with its state.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>timers</code> — { id, label, start: Date, due?: Date, warnBefore?, pausedAt?, stoppedAt? } list</li>' +
+            '<li><code>layout</code> — "inline" or "stacked"</li>' +
+            '<li><code>businessHours</code> — { timeZone, days?, start?, end?, holidays? }</li>' +
             '</ul>';
 
         COMPONENT_HELP["slider"] =

@@ -198,6 +198,7 @@ import type { createChoiceCards } from "./choicecards/choicecards";
 import type { createReadout } from "./readout/readout";
 import type { createReadoutList } from "./readoutlist/readoutlist";
 import type { createUptimeBar } from "./uptimebar/uptimebar";
+import type { createSlaTimer } from "./slatimer/slatimer";
 import type { SmartTextInputEngine, createSmartTextInput } from "./smarttextinput/smarttextinput";
 import type { createSpacingPicker } from "./spacingpicker/spacingpicker";
 import type { createSpineMap } from "./spinemap/spinemap";
@@ -752,6 +753,7 @@ declare global
 
         /** Published by the UptimeBar component. */
         createUptimeBar?: typeof createUptimeBar;
+        createSlaTimer?: typeof createSlaTimer;
 
         /** Published by the Smarttextinput component. */
         createSmartTextInput?: typeof createSmartTextInput;

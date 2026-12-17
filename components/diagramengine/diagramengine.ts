@@ -10520,6 +10520,29 @@ function renderSplitButton(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- SlaTimer ---------------------------------------------------------------
+
+function renderSlaTimer(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const y = b.y + b.height / 2 + 4;
+    const timers: Array<[string, string, string]> = [
+        ["First response", "14m left", C_WARNING],
+        ["Resolution", "2h 14m left", C_SUCCESS],
+    ];
+    let x = b.x + 8;
+
+    for (const [label, time, color] of timers)
+    {
+        uiCircle(g, x + 5, y - 4, 5, "none", color, 2);
+        uiText(g, x + 15, y, label, { size: 9, fill: C_TEXT_SEC });
+        uiText(g, x + 15 + label.length * 5, y, time, { size: 11, weight: 600 });
+        x += 24 + label.length * 5 + time.length * 6.5;
+    }
+    return g;
+}
+
 // --- UptimeBar --------------------------------------------------------------
 
 function renderUptimeBar(ctx: ShapeRenderContext): SVGElement
@@ -11680,6 +11703,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["readout",           "Readout",            "\u2116", 160, 90,  renderReadout],
     ["readoutlist",       "Readout List",       "\u2261", 420, 160, renderReadoutList],
     ["uptimebar",         "Uptime Bar",         "\u2759", 480, 80,  renderUptimeBar],
+    ["slatimer",          "SLA Timer",          "\u23F1", 420, 48,  renderSlaTimer],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
@@ -25820,6 +25844,7 @@ const DATA_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["readout",           entry("createReadout",           "Readout",         "bi-speedometer",     "data", 160, 90)],
     ["readoutlist",       entry("createReadoutList",       "Readout List",    "bi-list-columns",    "data", 420, 160)],
     ["uptimebar",         entry("createUptimeBar",         "Uptime Bar",      "bi-bar-chart-steps", "data", 480, 80)],
+    ["slatimer",          entry("createSlaTimer",          "SLA Timer",       "bi-stopwatch",       "data", 420, 48)],
     ["propertyinspector", entry("createPropertyInspector", "Property Inspector", "bi-card-list",     "data", 300, 400)],
     ["spinemap",          entry("createSpineMap",          "Spine Map",          "bi-bezier2",       "data", 500, 350)],
     ["graphcanvas",       entry("createGraphCanvas",       "Graph Canvas",       "bi-share",         "data", 500, 400)],

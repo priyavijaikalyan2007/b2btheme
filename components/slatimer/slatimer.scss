@@ -1,0 +1,129 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: SlaTimerStyles
+ * 📜 PURPOSE: Styles for SlaTimer (specs/slatimer.prd.md). Each state has a
+ *    color, an icon and, apart from the default, a word, so color is never
+ *    the only sign. Stacked timers line up their parts through subgrid.
+ * 🔗 RELATES: [[SlaTimer]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.slatimer {
+    color: var(--bs-body-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.slatimer-item {
+    align-items: baseline;
+    column-gap: $sp-6;
+    white-space: nowrap;
+}
+
+.slatimer-icon {
+    align-self: center;
+    color: var(--bs-secondary-color);
+}
+
+.slatimer-label {
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+}
+
+.slatimer-time {
+    font-weight: 600;
+}
+
+.slatimer-state,
+.slatimer-note {
+    font-size: $font-size-sm;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.slatimer-note {
+    color: var(--bs-secondary-color);
+    font-style: italic;
+}
+
+// ============================================================================
+// INLINE: the timers in one row, for a header (S11)
+// ============================================================================
+
+.slatimer-inline .slatimer-list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: $sp-16;
+    row-gap: $sp-4;
+}
+
+.slatimer-inline .slatimer-item {
+    display: inline-flex;
+}
+
+// ============================================================================
+// STACKED: a row each, the parts lined up across rows (S11)
+// ============================================================================
+
+.slatimer-stacked .slatimer-list {
+    display: grid;
+    grid-template-columns: max-content max-content max-content max-content 1fr;
+    row-gap: $sp-4;
+}
+
+.slatimer-stacked .slatimer-item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+
+    > .slatimer-icon { grid-column: 1; }
+    > .slatimer-label { grid-column: 2; }
+    > .slatimer-time { grid-column: 3; }
+    > .slatimer-state { grid-column: 4; }
+    > .slatimer-note { grid-column: 5; }
+}
+
+// ============================================================================
+// STATES (S3 to S6)
+// ============================================================================
+
+.slatimer-item[data-state="within"] .slatimer-icon,
+.slatimer-item[data-state="met"] .slatimer-icon,
+.slatimer-item[data-state="met"] .slatimer-state {
+    color: var(--bs-success-text-emphasis);
+}
+
+.slatimer-item[data-state="warning"] {
+    .slatimer-icon,
+    .slatimer-time,
+    .slatimer-state {
+        color: var(--bs-warning-text-emphasis);
+    }
+}
+
+.slatimer-item[data-state="breached"] {
+    .slatimer-icon,
+    .slatimer-time,
+    .slatimer-state {
+        color: var(--bs-danger-text-emphasis);
+    }
+}
+
+.slatimer-item[data-state="paused"],
+.slatimer-item[data-state="stopped"] {
+    .slatimer-time {
+        color: var(--bs-secondary-color);
+    }
+}
+
+// S7. Outside the working hours the time does not move, and looks held.
+.slatimer-outside .slatimer-time {
+    opacity: 0.7;
+}
