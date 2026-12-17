@@ -3980,7 +3980,7 @@ convention (ADR-146, D5).
 | 31.2.4 | State Switch | Data Entry | NEW |
 | 31.2.5 | Choice Cards | Data Entry | DONE |
 | 31.2.6 | Number Input | Data Entry | DONE |
-| 31.2.7 | Readout and Readout List | Metrics | NEW |
+| 31.2.7 | Readout and Readout List | Metrics | DONE |
 | 31.2.8 | Alert Frame | System Feedback | NEW |
 | 31.2.9 | Voice Recorder | AI and Communication | NEW |
 | 31.2.10 | Control Lock | Collaboration | NEW |
@@ -4006,12 +4006,12 @@ convention (ADR-146, D5).
 | 31.5.2 | Escalation Policy Editor | Operations | NEW |
 | 31.5.3 | Alert Console | Operations | NEW |
 | 31.5.4 | Incident Header and Responder Roster | Operations | NEW |
-| 31.5.5 | Uptime Bar | Operations | NEW |
+| 31.5.5 | Uptime Bar | Operations | DONE |
 | 31.5.6 | Service Status Board | Operations | NEW |
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-16): 261 entries. 132 are implemented, 111 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 134 component directories. Each row's number is its heading number above.
+Library totals (2026-12-16): 261 entries. 134 are implemented, 109 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 137 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4328,7 +4328,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards and 31.2.6 Number Input are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4457,7 +4457,9 @@ Each entry names our nearest component, so a reader can see whether it is new or
 
 **Use Cases:** Quotas, timeouts, prices, sizes, thresholds in alert rules.
 
-### 31.2.7 Readout and Readout List (P1)
+### 31.2.7✅Readout and Readout List (P1)
+
+**Status:** built as Readout, `createReadout` (`components/readout/`), and ReadoutList, `createReadoutList` (`components/readoutlist/`), both in `specs/readout.prd.md`.
 
 **Description**: A compact display of a live value with its label, unit and source, and optionally its target value. A Readout List stacks readouts as rows and lines up their columns. It is denser than a MetricCard (10.2), for a panel with many values.
 
@@ -4787,7 +4789,9 @@ The list already has much of what an incident tool needs: Event Timeline (11.1),
 
 **Use Cases:** Incident pages, a major support case, a security event, an outage review.
 
-### 31.5.5 Uptime Bar (P1)
+### 31.5.5✅Uptime Bar (P1)
+
+**Status:** built as UptimeBar, `createUptimeBar` (`components/uptimebar/`, `specs/uptimebar.prd.md`).
 
 **Description**: A row of thin segments, one per day or hour, each colored by availability, with the overall percentage. It shows a service's recent history at a glance.
 

@@ -10520,6 +10520,58 @@ function renderSplitButton(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- UptimeBar --------------------------------------------------------------
+
+function renderUptimeBar(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const count = 30;
+    const w = (b.width - 16 - (count - 1) * 2) / count;
+
+    uiText(g, b.x + 8, b.y + 16, "API", { size: 11, weight: 600 });
+    uiText(g, b.x + b.width - 8, b.y + 16, "99.95% uptime", { size: 9, fill: C_TEXT_SEC, anchor: "end" });
+
+    for (let i = 0; i < count; i++)
+    {
+        const fill = i === 18 ? C_DANGER : i === 9 ? C_WARNING : C_SUCCESS;
+        uiRect(g, b.x + 8 + i * (w + 2), b.y + 26, w, 28, fill, fill, 1);
+    }
+    return g;
+}
+
+// --- Readout and ReadoutList ------------------------------------------------
+
+function renderReadout(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiText(g, b.x + 8, b.y + 18, "CPU", { size: 10, fill: C_TEXT_SEC });
+    uiText(g, b.x + 8, b.y + 48, "72.4", { size: 24, weight: 600 });
+    uiText(g, b.x + 70, b.y + 48, "%", { size: 11, fill: C_TEXT_SEC });
+    uiText(g, b.x + 8, b.y + 68, "Target 80 %", { size: 9, fill: C_TEXT_SEC });
+    return g;
+}
+
+function renderReadoutList(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const rows = [["Temperature", "21.4", "\u00B0C"], ["Humidity", "47.2", "%"], ["CO2", "~612", "ppm"]];
+
+    rows.forEach(([label, value, unit], i) =>
+    {
+        const y = b.y + 22 + i * 28;
+
+        uiText(g, b.x + 8, y, label, { size: 10, fill: C_TEXT_SEC });
+        uiText(g, b.x + 150, y, value, { size: 11, weight: 600, anchor: "end" });
+        uiText(g, b.x + 158, y, unit, { size: 10, fill: C_TEXT_SEC });
+        if (i < rows.length - 1) { uiDivider(g, b.x, y + 10, b.width); }
+    });
+    return g;
+}
+
 // --- ChoiceCards ------------------------------------------------------------
 
 function renderChoiceCards(ctx: ShapeRenderContext): SVGElement
@@ -11625,6 +11677,9 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["progressbutton",    "Progress Button",    "\u231B", 140, 38,  renderProgressButton],
     ["richbutton",        "Rich Button",        "\u25A4", 280, 72,  renderRichButton],
     ["choicecards",       "Choice Cards",       "\u25C9", 360, 110, renderChoiceCards],
+    ["readout",           "Readout",            "\u2116", 160, 90,  renderReadout],
+    ["readoutlist",       "Readout List",       "\u2261", 420, 160, renderReadoutList],
+    ["uptimebar",         "Uptime Bar",         "\u2759", 480, 80,  renderUptimeBar],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
@@ -25762,6 +25817,9 @@ const DATA_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["datagrid",          entry("createDataGrid",          "Data Grid",          "bi-table",         "data", 400, 250)],
     ["treegrid",          entry("createTreeGrid",          "Tree Grid",          "bi-diagram-3",     "data", 350, 300)],
     ["treeview",          entry("createTreeView",          "Tree View",          "bi-list-nested",   "data", 280, 350)],
+    ["readout",           entry("createReadout",           "Readout",         "bi-speedometer",     "data", 160, 90)],
+    ["readoutlist",       entry("createReadoutList",       "Readout List",    "bi-list-columns",    "data", 420, 160)],
+    ["uptimebar",         entry("createUptimeBar",         "Uptime Bar",      "bi-bar-chart-steps", "data", 480, 80)],
     ["propertyinspector", entry("createPropertyInspector", "Property Inspector", "bi-card-list",     "data", 300, 400)],
     ["spinemap",          entry("createSpineMap",          "Spine Map",          "bi-bezier2",       "data", 500, 350)],
     ["graphcanvas",       entry("createGraphCanvas",       "Graph Canvas",       "bi-share",         "data", 500, 400)],

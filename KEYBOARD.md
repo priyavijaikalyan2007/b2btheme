@@ -109,6 +109,16 @@ Shortcuts for `MarkdownEditor`, `CodeEditor`, and `SmartTextInputEngine`.
 | `Enter` / `Space` / `ArrowDown` | **Open Menu** on the arrow part | [[SplitButton]] |
 | `Alt + ArrowDown` | **Open Menu** from the main part, as on a combobox | [[SplitButton]] |
 
+### Uptime Bar
+
+[[UptimeBar]]. The bar is one tab stop.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowLeft` / `ArrowRight` | **Move** to the segment before or after, with its hover card | [[UptimeBar]] |
+| `Home` / `End` | **Move** to the first or the last segment | [[UptimeBar]] |
+| `Enter` / `Space` | **Pick** the segment | [[UptimeBar]] |
+
 ### Choice Cards
 
 [[ChoiceCards]]. Each card holds the browser's own radio or checkbox, so these are the native keys.

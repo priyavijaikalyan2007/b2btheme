@@ -193,6 +193,10 @@ components/propertyinspector/propertyinspector.css — propertyinspector compone
 components/propertyinspector/propertyinspector.js  — propertyinspector component JS
 components/querylanguage/querylanguage.css — querylanguage component CSS
 components/querylanguage/querylanguage.js  — querylanguage component JS
+components/readout/readout.css — readout component CSS
+components/readout/readout.js  — readout component JS
+components/readoutlist/readoutlist.css — readoutlist component CSS
+components/readoutlist/readoutlist.js  — readoutlist component JS
 components/reasoningaccordion/reasoningaccordion.css — reasoningaccordion component CSS
 components/reasoningaccordion/reasoningaccordion.js  — reasoningaccordion component JS
 components/relationshipmanager/relationshipmanager.css — relationshipmanager component CSS
@@ -273,6 +277,8 @@ components/treeview/treeview.css — treeview component CSS
 components/treeview/treeview.js  — treeview component JS
 components/typebadge/typebadge.css — typebadge component CSS
 components/typebadge/typebadge.js  — typebadge component JS
+components/uptimebar/uptimebar.css — uptimebar component CSS
+components/uptimebar/uptimebar.js  — uptimebar component JS
 components/usermenu/usermenu.css — usermenu component CSS
 components/usermenu/usermenu.js  — usermenu component JS
 components/visualtableeditor/visualtableeditor.css — visualtableeditor component CSS
@@ -1257,6 +1263,20 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `colorQuery()`
 - Exports: `type QueryColorKind`, `interface QueryColorRange`, `function colorQuery`
 
+### readout
+
+- CSS: `components/readout/readout.css`
+- JS: `components/readout/readout.js`
+- Globals: `createReadout()`
+- Exports: `type ReadoutQuality`, `type ReadoutAlert`, `interface ReadoutLabels`, `interface ReadoutReading`, `interface ReadoutOptions`, `interface ReadoutHandle`, `function createReadout`
+
+### readoutlist
+
+- CSS: `components/readoutlist/readoutlist.css`
+- JS: `components/readoutlist/readoutlist.js`
+- Globals: `createReadoutList()`
+- Exports: `interface ReadoutListItem`, `interface ReadoutListOptions`, `interface ReadoutListHandle`, `function createReadoutList`
+
 ### reasoningaccordion
 
 - CSS: `components/reasoningaccordion/reasoningaccordion.css`
@@ -1536,6 +1556,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/typebadge/typebadge.js`
 - Globals: `createTypeBadge()`, `mountTypeBadge()`
 - Exports: `type TypeBadgeSize`, `type TypeBadgeVariant`, `interface TypeBadgeOptions`, `function createTypeBadge`, `interface TypeBadgeHandle`, `function mountTypeBadge`
+
+### uptimebar
+
+- CSS: `components/uptimebar/uptimebar.css`
+- JS: `components/uptimebar/uptimebar.js`
+- Globals: `createUptimeBar()`
+- Exports: `type UptimeStatus`, `interface UptimeSegment`, `interface UptimeBarLabels`, `interface UptimeBarOptions`, `interface UptimeBarHandle`, `function createUptimeBar`
 
 ### usermenu
 

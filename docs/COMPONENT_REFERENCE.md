@@ -99,6 +99,8 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [prompttemplatemanager](#prompttemplatemanager) | `components/prompttemplatemanager/prompttemplatemanager.css` | `components/prompttemplatemanager/prompttemplatemanager.js` |
 | [propertyinspector](#propertyinspector) | `components/propertyinspector/propertyinspector.css` | `components/propertyinspector/propertyinspector.js` |
 | [querylanguage](#querylanguage) | `components/querylanguage/querylanguage.css` | `components/querylanguage/querylanguage.js` |
+| [readout](#readout) | `components/readout/readout.css` | `components/readout/readout.js` |
+| [readoutlist](#readoutlist) | `components/readoutlist/readoutlist.css` | `components/readoutlist/readoutlist.js` |
 | [reasoningaccordion](#reasoningaccordion) | `components/reasoningaccordion/reasoningaccordion.css` | `components/reasoningaccordion/reasoningaccordion.js` |
 | [relationshipmanager](#relationshipmanager) | `components/relationshipmanager/relationshipmanager.css` | `components/relationshipmanager/relationshipmanager.js` |
 | [ribbon](#ribbon) | `components/ribbon/ribbon.css` | `components/ribbon/ribbon.js` |
@@ -139,6 +141,7 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [treegrid](#treegrid) | `components/treegrid/treegrid.css` | `components/treegrid/treegrid.js` |
 | [treeview](#treeview) | `components/treeview/treeview.css` | `components/treeview/treeview.js` |
 | [typebadge](#typebadge) | `components/typebadge/typebadge.css` | `components/typebadge/typebadge.js` |
+| [uptimebar](#uptimebar) | `components/uptimebar/uptimebar.css` | `components/uptimebar/uptimebar.js` |
 | [usermenu](#usermenu) | `components/usermenu/usermenu.css` | `components/usermenu/usermenu.js` |
 | [visualtableeditor](#visualtableeditor) | `components/visualtableeditor/visualtableeditor.css` | `components/visualtableeditor/visualtableeditor.js` |
 | [workspaceshell](#workspaceshell) | `components/workspaceshell/workspaceshell.css` | `components/workspaceshell/workspaceshell.js` |
@@ -16453,6 +16456,169 @@ The grammar here was copied from knobbyio/apps commit `37b357a5` (16 November 20
 
 ---
 
+<a id="readout"></a>
+
+# Readout
+
+A compact display of one live value: its label, its unit, its source, and optionally a target and a suggested value. A value can be marked **stale**, **estimated** or **invalid**. It then looks different and says so in words, on screen and to a screen reader. A value can also be in an alert, which the host decides from its own thresholds.
+
+For many values, use ReadoutList, which lines up their columns. For a headline number with a trend, use MetricCard. For a value on a scale, use Gauge.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/readout/readout.css">
+
+<div id="cpu"></div>
+<script src="components/readout/readout.js"></script>
+<script>
+    const cpu = createReadout("cpu", { label: "CPU", value: 72.4, unit: "%", target: 80, source: "node-4" });
+
+    // Later, as readings arrive:
+    cpu.update({ value: 91.2, alert: "warning" });
+    cpu.update({ quality: "stale" });
+</script>
+```
+
+## Quality and alert
+
+| `quality` | Looks like | Word |
+|-----------|------------|------|
+| `"good"` | Normal | none |
+| `"stale"` | Dimmed, with a clock | Stale |
+| `"estimated"` | Italic, with a tilde before the value | Estimated |
+| `"invalid"` | Struck through | Invalid |
+
+| `alert` | Looks like | Word |
+|---------|------------|------|
+| `"none"` | Normal | none |
+| `"warning"` | An amber edge and a warning icon | Warning |
+| `"critical"` | A red edge and a stop icon | Critical |
+
+The host decides the alert. Readout holds no thresholds.
+
+A change into `warning` or `critical` is announced through a polite live region. A change of value is not, because a live value can change every second.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | What the value is, such as "CPU". |
+| `value` | `number \| string \| null` | `null` | A number, formatted for the locale, a string shown as given, or `null`, shown as a dash and read as "No value". |
+| `unit` | `string` | none | The unit, such as `"%"` or `"ms"`. |
+| `source` | `string` | none | Where the value comes from, such as "Sensor 4". |
+| `target` | `number \| string` | none | The value the host aims for. |
+| `suggested` | `number \| string` | none | A value the system suggests. |
+| `quality` | `string` | `"good"` | `"good"`, `"stale"`, `"estimated"` or `"invalid"`. |
+| `alert` | `string` | `"none"` | `"none"`, `"warning"` or `"critical"`. |
+| `layout` | `"vertical" \| "horizontal"` | `"vertical"` | The label above a large value, or everything in one row. |
+| `decimals` | `number` | up to 2 | Decimals for a number, from 0 to 20. |
+| `locale` | `string` | the browser's | The locale for numbers, such as `"de-DE"`. |
+| `labels` | `object` | English | The words: `target`, `suggested`, `stale`, `estimated`, `invalid`, `warning`, `critical` and `noValue`. |
+| `announceAlerts` | `boolean` | `true` | Announces a change into an alert. ReadoutList turns it off and announces for its rows. |
+| `cssClass` | `string` | none | More classes for the root element. |
+
+`createReadout` throws when the container is missing, when `label` is empty, or when `quality`, `alert`, `layout`, `decimals` or a number `value` is not valid.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(partial)` | `void` | Changes any part of the reading, without a rebuild. |
+| `getReading()` | `ReadoutReading` | The whole reading, as last set. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the readout. A second call does nothing. |
+
+## Agent catalog
+
+It is `Readout` in the A2UI and MCP Apps catalog, at `display` conformance. A changed prop builds it again, which is cheap. `cssClass` is host-only.
+
+## Accessibility
+
+- A Readout is a `role="group"` named by its label.
+- The quality and the alert are words with an icon, never color alone.
+- The tilde of an estimate and the dash of no value are hidden from a screen reader, which reads "Estimated" and "No value" instead.
+- Nothing moves, so nothing changes under `prefers-reduced-motion`.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not live values.
+
+
+---
+
+<a id="readoutlist"></a>
+
+# ReadoutList
+
+Live values stacked as rows, such as a device's sensors or a service's health. Each row is a horizontal [Readout](../readout/README.md), so it shows the same quality and alert words. The label, value, unit, target, source and status columns line up across rows.
+
+## Quick Start
+
+Each row is a Readout, so load it first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/readout/readout.css">
+<link rel="stylesheet" href="components/readoutlist/readoutlist.css">
+
+<div id="sensors"></div>
+<script src="components/readout/readout.js"></script>
+<script src="components/readoutlist/readoutlist.js"></script>
+<script>
+    const sensors = createReadoutList("sensors", {
+        label: "Sensors",
+        decimals: 1,
+        items: [
+            { id: "temp", label: "Temperature", value: 21.4, unit: "°C", target: 22, source: "Sensor 1" },
+            { id: "co2", label: "CO2", value: 612, unit: "ppm", quality: "estimated" },
+        ],
+    });
+
+    sensors.update("temp", { value: 26.5, alert: "critical" });
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The list's name for a screen reader, such as "Sensors". |
+| `items` | `ReadoutListItem[]` | required | The rows: `{ id, label }` and any part of a Readout's reading. |
+| `decimals` | `number` | up to 2 | Decimals for a number, in every row. |
+| `locale` | `string` | the browser's | The locale for numbers, in every row. |
+| `labels` | `object` | English | The words, in every row, as Readout takes them. |
+| `cssClass` | `string` | none | More classes for the root element. |
+
+`createReadoutList` throws when the container is missing, when `label` is empty, when two items share an id, or when Readout is not loaded.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(id, partial)` | `void` | Changes any part of one row's reading. Throws on an unknown id. |
+| `setItems(items)` | `void` | Replaces the rows. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the list and its rows. A second call does nothing. |
+
+## Agent catalog
+
+It is `ReadoutList` in the A2UI and MCP Apps catalog, at `display` conformance. Readout is a declared dependency, so the adapter loads it. `cssClass` is host-only.
+
+## Accessibility
+
+- The list is a `role="list"` named by its label, and each row is a `role="listitem"` that holds a Readout group.
+- One polite live region announces a row's change into an alert, as "Temperature: Critical". The rows have none of their own, so a screen reader hears each alert once.
+- The columns line up through CSS subgrid. A column that no row uses takes no space.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not live values.
+
+
+---
+
 <a id="reasoningaccordion"></a>
 
 # ReasoningAccordion
@@ -24354,6 +24520,113 @@ window.mountTypeBadge(containerId, options)
 ## Pointer and touch
 
 - **Targets.** Under a coarse pointer a clickable badge is 44 px, and a small badge is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
+
+---
+
+<a id="uptimebar"></a>
+
+# UptimeBar
+
+A row of thin segments, one per day or hour, each colored by a service's status in that period, with the overall availability as a percentage. It shows a service's recent history at a glance, as a status page does.
+
+The status names and colors are StatusBadge's. Each status also has its own pattern, so the bar does not depend on color alone. A hover card per segment gives the date, the availability and the incidents.
+
+## Quick Start
+
+The hover card is a HoverCard, so load it first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/hovercard/hovercard.css">
+<link rel="stylesheet" href="components/uptimebar/uptimebar.css">
+
+<div id="api-uptime"></div>
+<script src="components/hovercard/hovercard.js"></script>
+<script src="components/uptimebar/uptimebar.js"></script>
+<script>
+    createUptimeBar("api-uptime", {
+        label: "API",
+        segments: days.map((d) => ({
+            start: new Date(d.date),
+            status: d.status,                 // "operational", "degraded", "down", "maintenance" or "unknown"
+            availability: d.availability,     // a percentage
+            incidents: d.incidentTitles,
+        })),
+        onSelect: (segment) => openDay(segment.start),
+    });
+</script>
+```
+
+## Statuses
+
+| `status` | Color | Pattern |
+|----------|-------|---------|
+| `"operational"` | Green | Solid |
+| `"degraded"` | Amber | Striped |
+| `"down"` | Red | Cross-hatched |
+| `"maintenance"` | Orange | Dotted |
+| `"unknown"` | None | An empty outline, for a period with no data |
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The service's name, such as "API". |
+| `segments` | `UptimeSegment[]` | required | The periods, oldest first: `{ start, status, availability?, incidents? }`. `start` is a `Date`. |
+| `period` | `"day" \| "hour"` | `"day"` | A day or an hour per segment. It decides how dates are shown. |
+| `overall` | `number` | the mean | The overall availability, a percentage. Default: the mean of the segments that have one, leaving out `unknown`. |
+| `decimals` | `number` | `2` | Decimals of a percentage, from 0 to 6. |
+| `locale` | `string` | the browser's | The locale for dates and numbers. |
+| `labels` | `object` | English | The words: each status, `uptime`, `incident`, `incidents`, `today`, `daysAgo` (with `{n}`) and `availability`. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onSelect` | `(segment) => void` | none | Fires when the person picks a segment. A joined segment covers several periods. |
+
+`createUptimeBar` throws when the container is missing, when `label` is empty, when a segment's `start` is not a valid `Date` or its `status` is not known, when an availability or `overall` is outside 0 to 100, or when HoverCard is not loaded.
+
+## A narrow bar
+
+When the bar is too narrow for each segment to be at least 3 pixels wide, it joins neighboring periods into fewer, wider segments. A joined segment takes the worst status of its periods, the mean of their availabilities, all their incidents, and a date range. The bar watches its width, so it joins and splits again as it resizes.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `setSegments(segments, overall?)` | `void` | Replaces the periods, and the overall percentage when given. |
+| `getOverall()` | `number \| null` | The overall percentage shown, or `null` when no segment has an availability. |
+| `focus()` | `void` | Focuses the current segment. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the bar and its hover card. A second call does nothing. |
+| `on("select", handler)` | unsubscribe | The handler receives the segment. |
+| `getState()` / `setState(state)` | | UptimeBar keeps no view state, so these are empty. |
+
+## Keyboard
+
+| Key | Action |
+|-----|--------|
+| `Tab` | Into the bar, onto the current segment. The bar is one tab stop |
+| `ArrowLeft` / `ArrowRight` | The segment before or after, with its hover card |
+| `Home` / `End` | The first or the last segment |
+| `Enter` / `Space` | Pick the segment |
+
+## Pointer and touch
+
+- A pointer over a segment opens its hover card. A tap opens it pinned, and also picks the segment.
+- Under a coarse pointer, the bar is 44 px high.
+
+## Agent catalog
+
+It is `UptimeBar` in the A2UI and MCP Apps catalog, at `surface` conformance. A pick sends the `select` event with the segment. Each segment's `start` is a date-time. HoverCard is a declared dependency, so the adapter loads it. `onSelect` and `cssClass` are host-only.
+
+## Accessibility
+
+- The bar is a `role="group"` named by the label and the overall percentage.
+- Each segment has `role="button"` and a name such as "Mar 12, 2026, Degraded, 98.00%, 1 incident".
+- Each status has its own pattern, not color alone.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not history.
 
 
 ---

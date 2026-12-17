@@ -1,0 +1,146 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-Readout
+  PURPOSE: Standalone demo page for the Readout and ReadoutList components (specs/readout.prd.md).
+  RELATES: [[Readout]], [[ReadoutList]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Readout - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/readout/readout.css">
+    <link rel="stylesheet" href="../../dist/components/readoutlist/readoutlist.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            Readout
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="readout-section">
+            <h2><i class="bi bi-speedometer"></i> Readout and ReadoutList</h2>
+            <p class="text-muted">Live values with their units and sources, and how far each can be trusted. A
+                stale, estimated or invalid value looks different and says so in words. The host decides an alert
+                from its own thresholds.</p>
+
+            <h3 class="h5 mt-4">Single readouts</h3>
+            <div class="d-flex flex-wrap gap-4 align-items-start">
+                <div id="readout-demo-cpu"></div>
+                <div id="readout-demo-latency"></div>
+                <div id="readout-demo-queue"></div>
+                <div id="readout-demo-disk"></div>
+            </div>
+            <div class="mt-3" id="readout-demo-horizontal"></div>
+
+            <h3 class="h5 mt-4">A list of sensors, updated every second</h3>
+            <p class="text-muted small">The columns line up across rows. When a row goes into an alert, the list
+                announces it once.</p>
+            <div class="d-flex gap-2 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="readout-demo-toggle">Pause</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="readout-demo-alert">
+                    Raise the temperature</button>
+            </div>
+            <div id="readout-demo-sensors" style="max-width: 760px"></div>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/readout/readout.js"></script>
+    <script src="../../dist/components/readoutlist/readoutlist.js"></script>
+
+    <script>
+    // Readout demos. The sensor list moves on a timer, which the Pause button stops.
+    createReadout("readout-demo-cpu", { label: "CPU", value: 72.4, unit: "%", target: 80, source: "node-4" });
+    createReadout("readout-demo-latency", {
+        label: "Latency", value: 142, unit: "ms", source: "Edge 3", quality: "stale",
+    });
+    createReadout("readout-demo-queue", {
+        label: "Queue depth", value: 1200, unit: "jobs", quality: "estimated", suggested: 800,
+    });
+    createReadout("readout-demo-disk", {
+        label: "Disk free", value: 3.2, unit: "GB", alert: "critical", source: "/var",
+    });
+    createReadout("readout-demo-horizontal", {
+        label: "Throughput", value: 18450, unit: "req/s", target: 20000, source: "Load balancer",
+        layout: "horizontal",
+    });
+
+    var sensors = createReadoutList("readout-demo-sensors", {
+        label: "Sensors",
+        decimals: 1,
+        items: [
+            { id: "temp", label: "Temperature", value: 21.4, unit: "°C", target: 22, source: "Sensor 1" },
+            { id: "hum", label: "Humidity", value: 47.2, unit: "%", source: "Sensor 1" },
+            { id: "co2", label: "CO2", value: 612, unit: "ppm", source: "Sensor 2", quality: "estimated" },
+            { id: "pressure", label: "Pressure", value: null, unit: "hPa", source: "Sensor 3", quality: "stale" },
+            { id: "flow", label: "Water flow", value: -3, unit: "L/min", source: "Meter A", quality: "invalid",
+              alert: "warning" },
+        ],
+    });
+
+    var temp = 21.4;
+    var hum = 47.2;
+    var timer = setInterval(tick, 1000);
+
+    function tick()
+    {
+        temp += (Math.random() - 0.5) * 0.4;
+        hum += (Math.random() - 0.5) * 0.6;
+        sensors.update("temp", { value: temp, alert: temp > 26 ? "critical" : temp > 24 ? "warning" : "none" });
+        sensors.update("hum", { value: hum });
+    }
+
+    document.getElementById("readout-demo-toggle").addEventListener("click", function(e)
+    {
+        if (timer) { clearInterval(timer); timer = null; e.target.textContent = "Resume"; }
+        else { timer = setInterval(tick, 1000); e.target.textContent = "Pause"; }
+    });
+
+    document.getElementById("readout-demo-alert").addEventListener("click", function()
+    {
+        temp = 26.5;
+        tick();
+    });
+    </script>
+</body>
+</html>
