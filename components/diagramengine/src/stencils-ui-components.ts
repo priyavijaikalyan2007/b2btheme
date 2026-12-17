@@ -661,6 +661,35 @@ function renderResponderRoster(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- Gantt ------------------------------------------------------------------
+
+function renderGantt(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const lane = b.x + 110;
+    const day = (b.width - 120) / 14;
+    const rows: Array<[string, number, number, string]> = [
+        ["Discovery", 0, 4, C_SUCCESS], ["Design", 3, 5, C_PRIMARY], ["Build", 6, 7, C_WARNING],
+    ];
+
+    uiRect(g, b.x, b.y, b.width, 24, C_HEADER_BG, C_BORDER, 0);
+    uiText(g, b.x + 8, b.y + 16, "Name", { size: 9, weight: 600 });
+    for (let i = 0; i < 14; i += 2)
+    {
+        uiText(g, lane + i * day + 2, b.y + 16, String(i + 2), { size: 8, fill: C_TEXT_SEC });
+    }
+
+    rows.forEach(([name, start, length, color], i) =>
+    {
+        const y = b.y + 32 + i * 30;
+        uiText(g, b.x + 8, y + 14, name, { size: 9 });
+        uiRect(g, lane + start * day, y + 4, length * day, 16, C_ACTIVE_BG, color, 3);
+    });
+    uiLine(g, lane + 5.5 * day, b.y + 24, lane + 5.5 * day, b.y + b.height, C_DANGER, 1.5);
+    return g;
+}
+
 // --- ControlLock ------------------------------------------------------------
 
 function renderControlLock(ctx: ShapeRenderContext): SVGElement
@@ -1865,6 +1894,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["controllock",       "Control Lock",       "\u26BF", 320, 96,  renderControlLock],
     ["incidentheader",    "Incident Header",    "\u2757", 720, 140, renderIncidentHeader],
     ["responderroster",   "Responder Roster",   "\u263A", 320, 360, renderResponderRoster],
+    ["gantt",             "Gantt",              "\u2630", 900, 320, renderGantt],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],

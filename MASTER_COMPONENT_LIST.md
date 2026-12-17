@@ -1840,7 +1840,9 @@ This section identifies generic, reusable components distilled from patterns fou
 
 ## 22.2. Planning & Tracking Views
 
-### 22.2.1 Gantt / Timeline Chart
+### 22.2.1✅Gantt / Timeline Chart
+
+**Status:** built as Gantt, `createGantt` (`components/gantt/`), in `specs/gantt.prd.md`. Built before 31.5.1 On-Call Schedule, which takes its time axis from it. The critical path is not in this version.
 
 **Description**: A horizontal time-axis chart showing items as bars spanning from start to end date. Supports nested hierarchies (expandable groups), dependency arrows between items, progress fill within bars, drag-to-resize dates, and zoom levels (day/week/month/quarter/year).
 
@@ -3897,7 +3899,7 @@ convention (ADR-146, D5).
 | 22.1.3 | Work Item Card (Configurable) | Work Item & Record | NEW |
 | 22.1.4 | Record Detail Page (Composable) | Work Item & Record | NEW |
 | 22.1.5 | Relationship / Link Manager | Work Item & Record | DONE |
-| 22.2.1 | Gantt / Timeline Chart | Planning & Tracking | NEW |
+| 22.2.1 | Gantt / Timeline Chart | Planning & Tracking | DONE |
 | 22.2.2 | Backlog / Priority List | Planning & Tracking | NEW |
 | 22.2.3 | Sprint / Cycle Board | Planning & Tracking | NEW |
 | 22.2.4 | Roadmap / Initiative View | Planning & Tracking | NEW |
@@ -4013,7 +4015,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-17): 261 entries. 138 are implemented, 106 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 141 component directories. Each row's number is its heading number above.
+Library totals (2026-12-17): 261 entries. 139 are implemented, 105 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 142 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 

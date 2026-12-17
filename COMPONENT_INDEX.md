@@ -2,7 +2,7 @@
 
 # Component Index
 
-141 implemented components. Use this file for quick lookup; see each component's README for full API details.
+142 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -178,6 +178,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | feedback | A rating (thumbs or stars), an optional comment and problem reports for anything a page shows: an AI result, a docume... | `createFeedback()`, `showFeedbackDialog()` | [README](components/feedback/README.md) |
 | fontdropdown | A dropdown where each font name renders in its own typeface, similar to the font picker in Google Docs. | `createFontDropdown()` | [README](components/fontdropdown/README.md) |
 | formdialog | A modal dialog optimized for form-based workflows (create, edit, invite, assign). | `createFormDialog()` | [README](components/formdialog/README.md) |
+| gantt | Bars on a horizontal time axis. | `createGantt()` | [README](components/gantt/README.md) |
 | gesturerecognizer | The shared gesture recognizer that `TOUCH_EXPERIENCE.md` requires (section 9, item 3, and section 13, item 1). | `createGestureRecognizer()`, `createLiftDrag()` | [README](components/gesturerecognizer/README.md) |
 | graphcanvas | Interactive SVG graph visualization with multiple layout algorithms, zoom/pan, selection, edge creation, keyboard sho... | `createGraphCanvas()` | [README](components/graphcanvas/README.md) |
 | graphlegend | Collapsible legend panel showing color/icon/shape key for graph node types and edge types. | `createGraphLegend()` | [README](components/graphlegend/README.md) |

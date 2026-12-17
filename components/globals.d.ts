@@ -202,6 +202,7 @@ import type { createSlaTimer } from "./slatimer/slatimer";
 import type { createControlLock } from "./controllock/controllock";
 import type { createIncidentHeader } from "./incidentheader/incidentheader";
 import type { createResponderRoster } from "./responderroster/responderroster";
+import type { createGantt } from "./gantt/gantt";
 import type { SmartTextInputEngine, createSmartTextInput } from "./smarttextinput/smarttextinput";
 import type { createSpacingPicker } from "./spacingpicker/spacingpicker";
 import type { createSpineMap } from "./spinemap/spinemap";
@@ -760,6 +761,7 @@ declare global
         createControlLock?: typeof createControlLock;
         createIncidentHeader?: typeof createIncidentHeader;
         createResponderRoster?: typeof createResponderRoster;
+        createGantt?: typeof createGantt;
 
         /** Published by the Smarttextinput component. */
         createSmartTextInput?: typeof createSmartTextInput;

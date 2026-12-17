@@ -116,9 +116,13 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * prove the label refusal. Nine: createIncidentHeader's title, state and
  * startedAt. Its control call throws first on the missing
  * window.createSlaTimer, createPill and createContextMenu it is built from,
- * by the same rule. Its unit tests prove all three refusals.
+ * by the same rule. Its unit tests prove all three refusals. Ten:
+ * createGantt's rows. Its control call throws first on the missing
+ * window.createGestureRecognizer, createHoverCard, attachHoverCard and
+ * showToast its pointer, cards and Undo toast need, by the same rule. Its
+ * unit tests prove the rows refusal.
  */
-const VERDICT_UNREACHABLE = 14;
+const VERDICT_UNREACHABLE = 15;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]

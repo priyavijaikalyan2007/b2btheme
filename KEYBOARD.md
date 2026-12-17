@@ -171,6 +171,22 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 | `N` | **Create New Item** (Task/Event) | [[Kanban]], [[Backlog]] |
 | `T` | **Scroll to "Today"** | [[Timeline]], [[Gantt]] |
 
+### Gantt
+
+[[Gantt]]. The chart is one tab stop, with a roving focus over the row labels and the bars. The zoom and Today keys are in the table above.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowUp` / `ArrowDown` | **Move** to the row above or below, to the bar nearest in time | [[Gantt]] |
+| `ArrowLeft` / `ArrowRight` | **Move** between the bars of a row, and between a label and its first bar | [[Gantt]] |
+| `ArrowRight` / `ArrowLeft` on a group label | **Expand** or **collapse** the group. On a child row, `ArrowLeft` goes to its group | [[Gantt]] |
+| `Home` / `End` | **Move** to the first or the last bar of the row | [[Gantt]] |
+| `Space` | **Select** the bar | [[Gantt]] |
+| `Enter` | **Open** the bar, or expand or collapse a group | [[Gantt]] |
+| `Alt + ArrowLeft` / `Alt + ArrowRight` | **Ask** to move the bar by one snap, in edit mode | [[Gantt]] |
+| `Alt + Shift + ArrowLeft` / `Alt + Shift + ArrowRight` | **Ask** to move the bar's end by one snap, in edit mode | [[Gantt]] |
+| `L`, then `Enter` on another bar | **Ask** for a link from the first bar to the second, in edit mode. `Escape` stops | [[Gantt]] |
+
 ---
 
 ## Overriding Key Bindings

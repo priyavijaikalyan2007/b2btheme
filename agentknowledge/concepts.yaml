@@ -372,6 +372,11 @@
   anchor_file: "components/choicecards/choicecards.ts"
   related: ["RichButton", "HelpTooltip", "DynamicFormSwitcher", "FormDialog"]
 
+- name: "Gantt"
+  definition: "Bars on a shared time axis in rows that form a tree of groups (a group holds no bars and shows a summary of everything beneath it). Rows and bars are separate lists, so a row holds one bar or many: a project plan or a rota. Milestones are bars with no length; links are finishToStart or startToStart elbow arrows. The axis is hour, day, week, month or quarter in one IANA zone, scrolled with a sticky header and label column, or stretched with fit. In edit mode a move, a new end, a link or a range asks the host (onChange, onLink, onRangeSelect); the bar shows the request until the callback or its promise settles, then what Gantt holds, so the host accepts with updateBar. renderBar and describeBar let a host fill bars and cards, as On-Call Schedule does."
+  anchor_file: "components/gantt/gantt.ts"
+  related: ["Timeline", "GestureRecognizer", "HoverCard", "Toast"]
+
 - name: "IncidentHeader"
   definition: "The top of an incident page: reference, title, state, severity and priority (each a value of a host-replaceable choice list, toned and labelled, changed through a ContextMenu that asks the host), two SlaTimer clocks (Elapsed, and Since update with an Update due and Update overdue state), affected services as Pills, and host-chosen actions. A choice or action calls onChange or onAction and sends change or action; the host calls update. sticky keeps it at stickyTop and shrinks it to one line through an IntersectionObserver on a marker. Surface conformance. Spec: specs/incidentheader.prd.md."
   anchor_file: "components/incidentheader/incidentheader.ts"

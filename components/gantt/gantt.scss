@@ -1,0 +1,434 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: GanttStyles
+ * 📜 PURPOSE: Styles for Gantt (specs/gantt.prd.md). One element scrolls
+ *    both ways; the header sticks to the top and the label column to the
+ *    left, so the labels and the bars never drift apart.
+ * 🔗 RELATES: [[Gantt]], [[Timeline]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+$gantt-bar-height: 24px;
+$gantt-tier-height: 24px;
+$gantt-edge-width: 8px;
+$gantt-link-handle: 10px;
+
+.gantt {
+    --gantt-row-height: 36px;
+
+    display: flex;
+    flex-direction: column;
+    gap: $sp-6;
+    min-width: 0;
+    min-height: 0;
+}
+
+.gantt-toolbar {
+    display: flex;
+    gap: $sp-4;
+}
+
+.gantt-scroller {
+    position: relative;
+    overflow: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+    border: 1px solid var(--bs-border-color);
+    background: var(--bs-body-bg);
+}
+
+.gantt-grid {
+    width: max-content;
+    min-width: 100%;
+}
+
+.gantt-fit .gantt-grid {
+    width: 100%;
+}
+
+.gantt-head,
+.gantt-row {
+    display: flex;
+}
+
+.gantt-headgroup {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: var(--bs-tertiary-bg);
+    border-bottom: 1px solid var(--bs-border-color);
+}
+
+.gantt-corner,
+.gantt-label {
+    flex: 0 0 var(--gantt-label-width);
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    border-right: 1px solid var(--bs-border-color);
+}
+
+.gantt-corner {
+    display: flex;
+    align-items: flex-end;
+    padding: $sp-4 $sp-8;
+    background: var(--bs-tertiary-bg);
+    font-weight: 600;
+}
+
+.gantt-axis,
+.gantt-lane {
+    position: relative;
+    flex: 0 0 var(--gantt-axis-width);
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.gantt-fit .gantt-axis,
+.gantt-fit .gantt-lane {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.gantt-tier {
+    position: relative;
+    height: $gantt-tier-height;
+}
+
+.gantt-tier-upper {
+    border-bottom: 1px solid var(--bs-border-color-translucent);
+    font-weight: 600;
+}
+
+.gantt-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    overflow: hidden;
+    padding: 0 $sp-4;
+    border-left: 1px solid var(--bs-border-color-translucent);
+    font-size: $font-size-sm;
+    line-height: $gantt-tier-height;
+    white-space: nowrap;
+    text-overflow: clip;
+}
+
+.gantt-body {
+    position: relative;
+}
+
+.gantt-row {
+    height: var(--gantt-row-height);
+    border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.gantt-label {
+    display: flex;
+    align-items: center;
+    gap: $sp-4;
+    min-width: 0;
+    padding: 0 $sp-8 0 calc(#{$sp-8} + var(--gantt-level) * 16px);
+    background: var(--bs-body-bg);
+    cursor: default;
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: -2px;
+    }
+}
+
+.gantt-group > .gantt-label {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gantt-label-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.gantt-toggle {
+    flex: 0 0 auto;
+    font-size: 0.75em;
+}
+
+// ============================================================================
+// OVERLAY: the column lines, the line for now and the arrows (G6, G22)
+// ============================================================================
+
+.gantt-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--gantt-label-width);
+    width: var(--gantt-axis-width);
+    pointer-events: none;
+}
+
+.gantt-fit .gantt-overlay {
+    right: 0;
+    width: auto;
+}
+
+.gantt-lines,
+.gantt-links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.gantt-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--bs-border-color-translucent);
+}
+
+.gantt-now {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 2;
+    border-left: 2px solid var(--bs-danger);
+}
+
+.gantt-links {
+    z-index: 2;
+
+    path {
+        fill: none;
+        stroke: var(--bs-secondary-color);
+        stroke-width: 1.5;
+    }
+
+    marker path {
+        fill: var(--bs-secondary-color);
+        stroke: none;
+    }
+}
+
+.gantt-link-draft {
+    stroke-dasharray: 4 3;
+}
+
+// ============================================================================
+// BARS: a tone each, with progress, a milestone diamond and the handles (G3)
+// ============================================================================
+
+.gantt-bar,
+.gantt-summary {
+    position: absolute;
+    top: calc((var(--gantt-row-height) - #{$gantt-bar-height}) / 2);
+    height: $gantt-bar-height;
+    min-width: 2px;
+}
+
+.gantt-bar {
+    z-index: 1;
+    border: 1px solid var(--gantt-edge);
+    border-radius: 4px;
+    background: var(--gantt-bg);
+    color: var(--gantt-fg);
+    font-size: $font-size-sm;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-primary);
+        outline-offset: 2px;
+    }
+
+    &[aria-current="true"] {
+        box-shadow: 0 0 0 2px var(--bs-primary);
+    }
+
+    &[aria-busy="true"] {
+        opacity: 0.6;
+    }
+}
+
+.gantt-tone-danger {
+    --gantt-bg: var(--bs-danger-bg-subtle);
+    --gantt-fg: var(--bs-danger-text-emphasis);
+    --gantt-edge: var(--bs-danger);
+}
+
+.gantt-tone-warning {
+    --gantt-bg: var(--bs-warning-bg-subtle);
+    --gantt-fg: var(--bs-warning-text-emphasis);
+    --gantt-edge: var(--bs-warning);
+}
+
+.gantt-tone-info {
+    --gantt-bg: var(--bs-info-bg-subtle);
+    --gantt-fg: var(--bs-info-text-emphasis);
+    --gantt-edge: var(--bs-info);
+}
+
+.gantt-tone-success {
+    --gantt-bg: var(--bs-success-bg-subtle);
+    --gantt-fg: var(--bs-success-text-emphasis);
+    --gantt-edge: var(--bs-success);
+}
+
+.gantt-tone-neutral {
+    --gantt-bg: var(--bs-secondary-bg);
+    --gantt-fg: var(--bs-body-color);
+    --gantt-edge: var(--bs-secondary-color);
+}
+
+.gantt-progress {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    background: var(--gantt-edge);
+    opacity: 0.3;
+    pointer-events: none;
+}
+
+.gantt-bar-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    overflow: hidden;
+    padding: 0 $sp-6;
+    white-space: nowrap;
+}
+
+.gantt-bar-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gantt-milestone {
+    min-width: 0;
+    border: 0;
+    background: transparent;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 14px;
+        height: 14px;
+        border: 1px solid var(--gantt-edge);
+        background: var(--gantt-edge);
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .gantt-bar-content {
+        position: absolute;
+        left: 10px;
+        overflow: visible;
+    }
+}
+
+.gantt-summary {
+    top: calc((var(--gantt-row-height) - 8px) / 2);
+    height: 8px;
+    border-radius: 2px;
+    background: var(--bs-emphasis-color);
+    opacity: 0.6;
+}
+
+.gantt-movable {
+    cursor: grab;
+}
+
+.gantt-dragging {
+    cursor: grabbing;
+    z-index: 3;
+}
+
+.gantt-edge {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: $gantt-edge-width;
+    cursor: ew-resize;
+}
+
+.gantt-edge-start {
+    left: 0;
+}
+
+.gantt-edge-end {
+    right: 0;
+}
+
+.gantt-link-handle {
+    position: absolute;
+    top: 50%;
+    width: $gantt-link-handle;
+    height: $gantt-link-handle;
+    border: 2px solid var(--bs-primary);
+    border-radius: 50%;
+    background: var(--bs-body-bg);
+    cursor: crosshair;
+    opacity: 0;
+    transform: translateY(-50%);
+}
+
+.gantt-link-start {
+    left: -$gantt-link-handle - 2px;
+}
+
+.gantt-link-end {
+    right: -$gantt-link-handle - 2px;
+}
+
+.gantt-bar:focus-visible .gantt-link-handle,
+.gantt-linking .gantt-link-handle {
+    opacity: 1;
+}
+
+.gantt-linking {
+    outline: 2px dashed var(--bs-primary);
+    outline-offset: 2px;
+}
+
+// The range a primary drag chooses on a row (G14).
+.gantt-band {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    border: 1px dashed var(--bs-primary);
+    background: rgba(var(--bs-primary-rgb), 0.12);
+    pointer-events: none;
+}
+
+// ============================================================================
+// TOUCH AND HOVER (TOUCH_EXPERIENCE.md section 9)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .gantt {
+        --gantt-row-height: 44px;
+    }
+
+    .gantt-edge {
+        width: 16px;
+    }
+}
+
+@media (hover: hover) {
+    .gantt-bar:hover .gantt-link-handle {
+        opacity: 1;
+    }
+
+    .gantt-group > .gantt-label:hover {
+        background: var(--bs-tertiary-bg);
+    }
+}

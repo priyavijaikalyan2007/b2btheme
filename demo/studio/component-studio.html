@@ -151,6 +151,7 @@
     <link rel="stylesheet" href="../../dist/components/controllock/controllock.css">
     <link rel="stylesheet" href="../../dist/components/incidentheader/incidentheader.css">
     <link rel="stylesheet" href="../../dist/components/responderroster/responderroster.css">
+    <link rel="stylesheet" href="../../dist/components/gantt/gantt.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -664,6 +665,7 @@
     <script src="../../dist/components/controllock/controllock.js"></script>
     <script src="../../dist/components/incidentheader/incidentheader.js"></script>
     <script src="../../dist/components/responderroster/responderroster.js"></script>
+    <script src="../../dist/components/gantt/gantt.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -1169,6 +1171,16 @@
                         requestedAt: new Date(Date.now() - 240000) },
                       { id: "r2", person: { id: "u4", name: "Lee Wong" }, status: "noAnswer",
                         requestedAt: new Date(Date.now() - 1500000) }] } },
+            { name: "gantt", label: "Gantt", icon: "bi-bar-chart-steps",
+              category: "Data", factory: "createGantt", width: 900, height: 320,
+              pattern: "id-opts",
+              defaults: { rows: [{ id: "design", label: "Design" }, { id: "build", label: "Build" }],
+                  bars: [
+                      { id: "d", row: "design", start: new Date(Date.now() - 2 * 86400000),
+                        end: new Date(Date.now() + 2 * 86400000), progress: 0.5 },
+                      { id: "b", row: "build", start: new Date(Date.now() + 2 * 86400000),
+                        end: new Date(Date.now() + 9 * 86400000), tone: "info" }],
+                  links: [{ id: "l", from: "d", to: "b" }] } },
             { name: "metriccard", label: "MetricCard", icon: "bi-card-text",
               category: "Feedback", factory: "createMetricCard", width: 220, height: 120,
               pattern: "opts",
@@ -1872,6 +1884,16 @@
             '<li><code>me</code> — the person using the page</li>' +
             '<li><code>roles</code> — { id, label, holder } list</li>' +
             '<li><code>responders</code> — { id, person, status, requestedAt: Date } list</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["gantt"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">Gantt</h4>' +
+            '<p>Bars on a time axis. Needs GestureRecognizer, HoverCard and Toast.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>rows</code> — { id, label, parentId } list; a row with children is a group</li>' +
+            '<li><code>bars</code> — { id, row, start: Date, end: Date, progress, tone } list</li>' +
+            '<li><code>links</code>, <code>scale</code>, <code>fit</code>, <code>interactionMode</code></li>' +
             '</ul>';
 
         COMPONENT_HELP["slider"] =

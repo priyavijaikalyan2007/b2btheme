@@ -88,6 +88,7 @@ const DATA_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["incidentheader",    entry("createIncidentHeader",    "Incident Header", "bi-exclamation-octagon", "data",
         720, 140)],
     ["responderroster",   entry("createResponderRoster",   "Responder Roster", "bi-people",         "data", 320, 360)],
+    ["gantt",             entry("createGantt",             "Gantt",           "bi-bar-chart-steps", "data", 900, 320)],
     ["propertyinspector", entry("createPropertyInspector", "Property Inspector", "bi-card-list",     "data", 300, 400)],
     ["spinemap",          entry("createSpineMap",          "Spine Map",          "bi-bezier2",       "data", 500, 350)],
     ["graphcanvas",       entry("createGraphCanvas",       "Graph Canvas",       "bi-share",         "data", 500, 400)],

@@ -105,6 +105,8 @@ components/fontdropdown/fontdropdown.css — fontdropdown component CSS
 components/fontdropdown/fontdropdown.js  — fontdropdown component JS
 components/formdialog/formdialog.css — formdialog component CSS
 components/formdialog/formdialog.js  — formdialog component JS
+components/gantt/gantt.css — gantt component CSS
+components/gantt/gantt.js  — gantt component JS
 components/gauge/gauge.css — gauge component CSS
 components/gauge/gauge.js  — gauge component JS
 components/gesturerecognizer/gesturerecognizer.css — gesturerecognizer component CSS
@@ -962,6 +964,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/formdialog/formdialog.js`
 - Globals: `FormDialog()`, `createFormDialog()`
 - Exports: `type FormFieldType`, `interface FormFieldDef`, `interface FormSection`, `interface FormStep`, `interface FormDialogPanel`, `interface FormDialogOptions`, `type FormDialogChannel`, `interface FormDialogSubmit`, `interface FormDialog`, `function createFormDialog`
+
+### gantt
+
+- CSS: `components/gantt/gantt.css`
+- JS: `components/gantt/gantt.js`
+- Globals: `createGantt()`
+- Exports: `type GanttScale`, `type GanttTone`, `type GanttLinkType`, `type GanttInteractionMode`, `interface GanttRow`, `interface GanttBar`, `interface GanttLink`, `interface GanttLabels`, `interface GanttChange`, `interface GanttLinkRequest`, `interface GanttRange`, `interface GanttOptions`, `interface GanttHandle`, `function createGantt`
 
 ### gauge
 

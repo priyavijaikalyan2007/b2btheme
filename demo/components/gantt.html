@@ -1,0 +1,250 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-Gantt
+  PURPOSE: Standalone demo page for the Gantt component (specs/gantt.prd.md).
+  RELATES: [[Gantt]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gantt - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/hovercard/hovercard.css">
+    <link rel="stylesheet" href="../../dist/components/toast/toast.css">
+    <link rel="stylesheet" href="../../dist/components/gantt/gantt.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+    <style>
+        #gantt-demo-plan { height: 380px; }
+        #gantt-demo-rota { height: 260px; }
+    </style>
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            Gantt
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="gantt-section">
+            <h2><i class="bi bi-bar-chart-steps"></i> Gantt</h2>
+            <p class="text-muted">Bars on a shared time axis, in rows that form a tree of groups. In edit mode a
+                person moves a bar, changes an end, links two bars or chooses a range, and the host decides. The
+                plan is made up, relative to the week the page loaded in.</p>
+
+            <h3 class="h5 mt-4">A release plan</h3>
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="gantt-demo-edit">
+                <label class="form-check-label" for="gantt-demo-edit">Edit mode</label>
+            </div>
+            <p class="text-muted small">In edit mode, drag a bar or its ends, drag from a round handle to another
+                bar to link them, or drag across a row. The made-up host takes half a second to accept a change, and
+                refuses to move anything into a weekend.</p>
+            <div id="gantt-demo-plan"></div>
+
+            <h3 class="h5 mt-4">A week that fits its panel</h3>
+            <p class="text-muted small">A rota with many shifts on a row, stretched to the width. The shifts cannot
+                be moved, and the host moves the week.</p>
+            <div class="d-flex gap-2 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="gantt-demo-prev">
+                    <i class="bi bi-chevron-left" aria-hidden="true"></i> Previous week</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="gantt-demo-next">
+                    Next week <i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            </div>
+            <div id="gantt-demo-rota"></div>
+
+            <p class="small mt-4 mb-0">Last request: <code id="gantt-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
+    <script src="../../dist/components/hovercard/hovercard.js"></script>
+    <script src="../../dist/components/toast/toast.js"></script>
+    <script src="../../dist/components/gantt/gantt.js"></script>
+
+    <script>
+    // Gantt demos. Every date is relative to the Monday of the week the page loaded in.
+    var log = document.getElementById("gantt-log");
+    var DAY = 86400000;
+    var monday = new Date();
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+
+    function day(n, hour) { return new Date(monday.getTime() + n * DAY + (hour || 0) * 3600000); }
+    function show(text) { log.textContent = text; }
+    function weekend(date) { return date.getDay() === 0 || date.getDay() === 6; }
+
+    var planRows = [
+        { id: "discovery", label: "Discovery" },
+        { id: "interviews", label: "Interviews", parentId: "discovery" },
+        { id: "synthesis", label: "Synthesis", parentId: "discovery" },
+        { id: "design", label: "Design" },
+        { id: "flows", label: "Flows", parentId: "design" },
+        { id: "visual", label: "Visual design", parentId: "design" },
+        { id: "build", label: "Build" },
+        { id: "api", label: "API", parentId: "build" },
+        { id: "client", label: "Client", parentId: "build" },
+        { id: "launch", label: "Launch" },
+    ];
+
+    var planBars = [
+        { id: "interviews", row: "interviews", start: day(-7), end: day(-2), progress: 1, tone: "success" },
+        { id: "synthesis", row: "synthesis", start: day(-2), end: day(1), progress: 0.8, tone: "success" },
+        { id: "flows", row: "flows", start: day(1), end: day(5), progress: 0.4, tone: "info" },
+        { id: "visual", row: "visual", start: day(4), end: day(11), progress: 0.1, tone: "info" },
+        { id: "api", row: "api", start: day(7), end: day(18), tone: "warning", label: "API, at risk" },
+        { id: "client", row: "client", start: day(11), end: day(22) },
+        { id: "go-live", row: "launch", start: day(23), end: day(23), label: "Go live" },
+    ];
+
+    var planLinks = [
+        { id: "l1", from: "interviews", to: "synthesis" },
+        { id: "l2", from: "synthesis", to: "flows" },
+        { id: "l3", from: "flows", to: "visual", type: "startToStart" },
+        { id: "l4", from: "flows", to: "api" },
+        { id: "l5", from: "client", to: "go-live" },
+    ];
+
+    var plan = null;
+    var nextLink = 6;
+
+    function mountPlan(edit)
+    {
+        if (plan) { plan.destroy(); }
+
+        plan = createGantt("gantt-demo-plan", {
+            label: "Release plan",
+            rows: planRows,
+            bars: planBars,
+            links: planLinks,
+            interactionMode: edit ? "edit" : "view",
+            onSelect: function(bar) { show("select " + bar.id); },
+            onOpen: function(bar) { show("open " + bar.id + ": a host would show its form here"); },
+            onChange: function(change)
+            {
+                show("change " + change.bar + " to " + change.start.toDateString() + " - " + change.end.toDateString());
+
+                // A made-up host: it takes half a second, and keeps work out of the weekends.
+                return new Promise(function(resolve)
+                {
+                    setTimeout(function()
+                    {
+                        if (weekend(change.start) || (change.end > change.start && weekend(new Date(change.end - 1))))
+                        {
+                            show("refused: " + change.bar + " would start or end in a weekend");
+                            resolve();
+                            return;
+                        }
+
+                        planBars = planBars.map(function(b)
+                        {
+                            if (b.id !== change.bar) { return b; }
+                            return Object.assign({}, b, { start: change.start, end: change.end });
+                        });
+                        plan.updateBar(change.bar, { start: change.start, end: change.end });
+                        resolve();
+                    }, 500);
+                });
+            },
+            onLink: function(link)
+            {
+                show("link " + link.from + " to " + link.to + " (" + link.type + ")");
+                planLinks = planLinks.concat([{ id: "l" + nextLink++, from: link.from, to: link.to, type: link.type }]);
+                plan.setLinks(planLinks);
+            },
+            onRangeSelect: function(range)
+            {
+                show("range on " + range.row + ": " + range.start.toDateString() + " - " + range.end.toDateString());
+            },
+        });
+    }
+
+    mountPlan(false);
+    document.getElementById("gantt-demo-edit").addEventListener("change", function(e)
+    {
+        mountPlan(e.target.checked);
+    });
+
+    // The rota: three people, each with shifts across the week.
+    var people = ["Ana Diaz", "Sam Lee", "Kim Park"];
+    var weekStart = day(0);
+
+    function shifts(from)
+    {
+        var bars = [];
+
+        for (var d = 0; d < 7; d++)
+        {
+            for (var p = 0; p < people.length; p++)
+            {
+                var hour = (p * 8 + d * 8) % 24;
+                var start = new Date(from.getTime() + d * DAY + hour * 3600000);
+                bars.push({ id: "s" + d + "-" + p, row: "p" + p, start: start,
+                    end: new Date(start.getTime() + 8 * 3600000), label: people[p], draggable: false,
+                    tone: ["info", "success", "warning"][p] });
+            }
+        }
+
+        return bars;
+    }
+
+    var rota = createGantt("gantt-demo-rota", {
+        label: "Support rota",
+        rows: people.map(function(name, i) { return { id: "p" + i, label: name }; }),
+        bars: shifts(weekStart),
+        start: weekStart,
+        end: new Date(weekStart.getTime() + 7 * DAY),
+        scale: "day",
+        fit: true,
+        onSelect: function(bar) { show("select " + bar.id); },
+    });
+
+    function moveWeek(by)
+    {
+        weekStart = new Date(weekStart.getTime() + by * 7 * DAY);
+        rota.setBars(shifts(weekStart));
+        rota.setRange(weekStart, new Date(weekStart.getTime() + 7 * DAY));
+    }
+
+    document.getElementById("gantt-demo-prev").addEventListener("click", function() { moveWeek(-1); });
+    document.getElementById("gantt-demo-next").addEventListener("click", function() { moveWeek(1); });
+    </script>
+</body>
+</html>

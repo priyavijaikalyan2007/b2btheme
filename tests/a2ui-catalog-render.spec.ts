@@ -67,6 +67,13 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
     // businessHours holds a time zone and "HH:MM" times, which generic string samples are not; the sampler's
     // real time zones are only for a prop named timezone, not a field inside an object.
     SlaTimer: { businessHours: { timeZone: "Europe/London" } },
+    // A sampled bar names row "a", a link from "a" to "a" links a bar to itself, and one sampled date cannot be
+    // both start and end, so Gantt gets rows, bars and an axis that agree, as its conformance glue holds them.
+    Gantt: {
+        rows: [{ id: "work", label: "Work" }, { id: "design", label: "Design", parentId: "work" }],
+        bars: [{ id: "d1", row: "design", start: "2026-01-02T00:00:00.000Z", end: "2026-01-04T00:00:00.000Z" }],
+        links: [], start: "2026-01-01T00:00:00.000Z", end: "2026-01-08T00:00:00.000Z",
+    },
 };
 
 /**
