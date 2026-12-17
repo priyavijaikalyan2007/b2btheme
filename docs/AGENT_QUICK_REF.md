@@ -129,6 +129,8 @@ components/helptooltip/helptooltip.css — helptooltip component CSS
 components/helptooltip/helptooltip.js  — helptooltip component JS
 components/hovercard/hovercard.css — hovercard component CSS
 components/hovercard/hovercard.js  — hovercard component JS
+components/incidentheader/incidentheader.css — incidentheader component CSS
+components/incidentheader/incidentheader.js  — incidentheader component JS
 components/inlinetoolbar/inlinetoolbar.css — inlinetoolbar component CSS
 components/inlinetoolbar/inlinetoolbar.js  — inlinetoolbar component JS
 components/latexeditor/latexeditor.css — latexeditor component CSS
@@ -203,6 +205,8 @@ components/reasoningaccordion/reasoningaccordion.css — reasoningaccordion comp
 components/reasoningaccordion/reasoningaccordion.js  — reasoningaccordion component JS
 components/relationshipmanager/relationshipmanager.css — relationshipmanager component CSS
 components/relationshipmanager/relationshipmanager.js  — relationshipmanager component JS
+components/responderroster/responderroster.css — responderroster component CSS
+components/responderroster/responderroster.js  — responderroster component JS
 components/ribbon/ribbon.css — ribbon component CSS
 components/ribbon/ribbon.js  — ribbon component JS
 components/ribbonbuilder/ribbonbuilder.css — ribbonbuilder component CSS
@@ -1043,6 +1047,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `attachHoverCard()`, `createHoverCard()`
 - Exports: `interface HoverCardContent`, `type HoverCardInput`, `type HoverCardAnchor`, `interface HoverCardOptions`, `interface HoverCardShowOptions`, `interface HoverCardHandle`, `function renderCardContent`, `interface PositionResult`, `function resolveAnchorRect`, `function computePosition`, `function createHoverCard`, `interface AttachHoverCardOptions`, `function attachHoverCard`
 
+### incidentheader
+
+- CSS: `components/incidentheader/incidentheader.css`
+- JS: `components/incidentheader/incidentheader.js`
+- Globals: `createIncidentHeader()`
+- Exports: `type IncidentTone`, `interface IncidentChoice`, `type IncidentField`, `type IncidentAction`, `interface IncidentHeaderLabels`, `interface IncidentChange`, `interface IncidentHeaderOptions`, `type IncidentHeaderUpdate`, `interface IncidentHeaderHandle`, `function createIncidentHeader`
+
 ### inlinetoolbar
 
 - CSS: `components/inlinetoolbar/inlinetoolbar.css`
@@ -1301,6 +1312,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/relationshipmanager/relationshipmanager.js`
 - Globals: `createRelationshipManager()`
 - Exports: `interface RelationshipDefinitionSummary`, `type RelationshipSortMode`, `type RelationshipCollapseState`, `interface RelationshipInstance`, `interface CreateRelationshipRequest`, `interface ResourceSearchResult`, `interface ResourceSearchRequest`, `interface RelationshipManagerOptions`, `interface RelationshipManager`, `function createRelationshipManager`
+
+### responderroster
+
+- CSS: `components/responderroster/responderroster.css`
+- JS: `components/responderroster/responderroster.js`
+- Globals: `createResponderRoster()`
+- Exports: `type ResponderStatus`, `interface IncidentRole`, `interface IncidentResponder`, `interface ResponderRosterLabels`, `interface RoleActionChange`, `interface ResponderRosterOptions`, `interface ResponderRosterHandle`, `function createResponderRoster`
 
 ### ribbon
 

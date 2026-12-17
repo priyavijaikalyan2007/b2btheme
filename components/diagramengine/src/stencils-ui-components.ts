@@ -615,6 +615,52 @@ function renderSplitButton(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- IncidentHeader and ResponderRoster -------------------------------------
+
+function renderIncidentHeader(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const fields: Array<[string, string]> = [["Investigating", C_WARNING], ["SEV1", C_DANGER], ["P2", C_WARNING]];
+    let x = b.x + 12;
+
+    uiText(g, b.x + 12, b.y + 22, "INC-1042", { size: 9, fill: C_TEXT_SEC });
+    uiText(g, b.x + 66, b.y + 22, "Checkout errors in eu-west", { size: 13, weight: 600 });
+
+    for (const [label, color] of fields)
+    {
+        const w = label.length * 6.5 + 14;
+        uiRect(g, x, b.y + 34, w, 20, C_BG, color, 1);
+        uiText(g, x + 7, b.y + 48, label, { size: 9, weight: 600, fill: C_TEXT });
+        x += w + 6;
+    }
+    uiText(g, x + 8, b.y + 48, "Elapsed 2h 17m", { size: 9, fill: C_TEXT_SEC });
+    uiRect(g, b.x + 12, b.y + 66, 80, 22, C_PRIMARY, C_PRIMARY, 4);
+    uiText(g, b.x + 52, b.y + 81, "Post update", { size: 9, fill: "#ffffff", anchor: "middle" });
+    return g;
+}
+
+function renderResponderRoster(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const rows: Array<[string, string, string]> = [
+        ["Sam Lee", "Accepted", C_SUCCESS], ["Lee Wong", "No answer", C_WARNING], ["Jo Kay", "Declined", C_DANGER],
+    ];
+
+    uiText(g, b.x + 8, b.y + 20, "Incident commander", { size: 10, weight: 600 });
+    uiText(g, b.x + 8, b.y + 36, "Kim Park", { size: 9, fill: C_TEXT_SEC });
+
+    rows.forEach(([name, status, color], i) =>
+    {
+        const y = b.y + 62 + i * 24;
+        uiCircle(g, b.x + 16, y - 4, 7, C_ACTIVE_BG, C_PRIMARY, 1);
+        uiText(g, b.x + 28, y, name, { size: 9 });
+        uiText(g, b.x + 100, y, status, { size: 9, weight: 600, fill: color });
+    });
+    return g;
+}
+
 // --- ControlLock ------------------------------------------------------------
 
 function renderControlLock(ctx: ShapeRenderContext): SVGElement
@@ -1817,6 +1863,8 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["uptimebar",         "Uptime Bar",         "\u2759", 480, 80,  renderUptimeBar],
     ["slatimer",          "SLA Timer",          "\u23F1", 420, 48,  renderSlaTimer],
     ["controllock",       "Control Lock",       "\u26BF", 320, 96,  renderControlLock],
+    ["incidentheader",    "Incident Header",    "\u2757", 720, 140, renderIncidentHeader],
+    ["responderroster",   "Responder Roster",   "\u263A", 320, 360, renderResponderRoster],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],

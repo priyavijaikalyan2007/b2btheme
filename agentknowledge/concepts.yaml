@@ -372,6 +372,16 @@
   anchor_file: "components/choicecards/choicecards.ts"
   related: ["RichButton", "HelpTooltip", "DynamicFormSwitcher", "FormDialog"]
 
+- name: "IncidentHeader"
+  definition: "The top of an incident page: reference, title, state, severity and priority (each a value of a host-replaceable choice list, toned and labelled, changed through a ContextMenu that asks the host), two SlaTimer clocks (Elapsed, and Since update with an Update due and Update overdue state), affected services as Pills, and host-chosen actions. A choice or action calls onChange or onAction and sends change or action; the host calls update. sticky keeps it at stickyTop and shrinks it to one line through an IntersectionObserver on a marker. Surface conformance. Spec: specs/incidentheader.prd.md."
+  anchor_file: "components/incidentheader/incidentheader.ts"
+  related: ["SlaTimer", "Pill", "ContextMenu", "ResponderRoster"]
+
+- name: "ResponderRoster"
+  definition: "An incident's roles, each a ControlLock for me, and the responders, each a PersonChip with requested, accepted, declined or noAnswer (icon and word) and the time since the request through Intl.RelativeTimeFormat, refreshed each minute. Request again for declined and noAnswer. onRoleAction and onRequestAgain ask the host; updateRole and updateResponder apply the outcome, and a new answer is announced. Surface conformance. Spec: specs/incidentheader.prd.md."
+  anchor_file: "components/responderroster/responderroster.ts"
+  related: ["ControlLock", "PersonChip", "IncidentHeader"]
+
 - name: "ControlLock"
   definition: "Shows who holds control of one shared thing (an edit lock, an incident role, a session) with take, release, request, cancel, hand over, keep and take over. Status free, mine, other or requested, derived from holder, me and request. The host owns the holder: a press calls onAction and sends action, and the host calls update with the outcome; a returned promise keeps the buttons busy. The holder is a PersonChip (declared dependency). A new holder and a new request are announced. Surface conformance. Spec: specs/controllock.prd.md."
   anchor_file: "components/controllock/controllock.ts"

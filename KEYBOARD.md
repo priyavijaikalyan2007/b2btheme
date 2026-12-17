@@ -119,6 +119,17 @@ Shortcuts for `MarkdownEditor`, `CodeEditor`, and `SmartTextInputEngine`.
 | `Home` / `End` | **Move** to the first or the last segment | [[UptimeBar]] |
 | `Enter` / `Space` | **Pick** the segment | [[UptimeBar]] |
 
+### Incident Header
+
+[[IncidentHeader]]. The state, severity and priority are menu buttons.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` on a field | **Open** its menu, with the current value marked | [[IncidentHeader]] |
+| `ArrowUp` / `ArrowDown` in the menu | **Move** between the choices | [[IncidentHeader]] |
+| `Enter` in the menu | **Ask** the host for that choice | [[IncidentHeader]] |
+| `Escape` in the menu | **Close** it, and the focus goes back to the field | [[IncidentHeader]] |
+
 ### Confirm Dialog slide to confirm
 
 [[ConfirmDialog]] with `slide`. A pointer drags the handle to the end; these keys are the path without a pointer.

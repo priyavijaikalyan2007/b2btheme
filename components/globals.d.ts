@@ -200,6 +200,8 @@ import type { createReadoutList } from "./readoutlist/readoutlist";
 import type { createUptimeBar } from "./uptimebar/uptimebar";
 import type { createSlaTimer } from "./slatimer/slatimer";
 import type { createControlLock } from "./controllock/controllock";
+import type { createIncidentHeader } from "./incidentheader/incidentheader";
+import type { createResponderRoster } from "./responderroster/responderroster";
 import type { SmartTextInputEngine, createSmartTextInput } from "./smarttextinput/smarttextinput";
 import type { createSpacingPicker } from "./spacingpicker/spacingpicker";
 import type { createSpineMap } from "./spinemap/spinemap";
@@ -756,6 +758,8 @@ declare global
         createUptimeBar?: typeof createUptimeBar;
         createSlaTimer?: typeof createSlaTimer;
         createControlLock?: typeof createControlLock;
+        createIncidentHeader?: typeof createIncidentHeader;
+        createResponderRoster?: typeof createResponderRoster;
 
         /** Published by the Smarttextinput component. */
         createSmartTextInput?: typeof createSmartTextInput;

@@ -113,9 +113,12 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * by the dependency rule. Its unit tests prove both refusals. Eight:
  * createControlLock's label. Its control call throws first on the missing
  * window.createPersonChip its holder needs, by the same rule. Its unit tests
- * prove the label refusal.
+ * prove the label refusal. Nine: createIncidentHeader's title, state and
+ * startedAt. Its control call throws first on the missing
+ * window.createSlaTimer, createPill and createContextMenu it is built from,
+ * by the same rule. Its unit tests prove all three refusals.
  */
-const VERDICT_UNREACHABLE = 11;
+const VERDICT_UNREACHABLE = 14;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]

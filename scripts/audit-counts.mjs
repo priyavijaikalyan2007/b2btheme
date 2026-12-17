@@ -812,7 +812,8 @@ export const BASELINES = {
     // UptimeBar (2026-12-16): 32438 -> 32460, its stencil and its embed entry, for the same reason.
     // SlaTimer (2026-12-17): 32460 -> 32485, its stencil and its embed entry, for the same reason.
     // ControlLock (2026-12-17): 32485 -> 32504, its stencil and its embed entry, for the same reason.
-    diagramengineLines: 32504,
+    // IncidentHeader and ResponderRoster (2026-12-17): 32504 -> 32555, their two stencils and embed entries.
+    diagramengineLines: 32555,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

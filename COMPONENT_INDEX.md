@@ -2,7 +2,7 @@
 
 # Component Index
 
-139 implemented components. Use this file for quick lookup; see each component's README for full API details.
+141 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -186,6 +186,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | helpdrawer | Right-side sliding panel for in-context documentation display. | `createHelpDrawer()` | [README](components/helpdrawer/README.md) |
 | helptooltip | A small `?` icon that attaches to any element for in-context help. | `createHelpTooltip()` | [README](components/helptooltip/README.md) |
 | hovercard | Informational floating card that surfaces dense detail on pointer hover or keyboard focus. | `createHoverCard()` | [README](components/hovercard/README.md) |
+| incidentheader | The top of an incident's page. | `createIncidentHeader()` | [README](components/incidentheader/README.md) |
 | inlinetoolbar | A compact inline toolbar that renders INSIDE a container element as a flex row. | `createInlineToolbar()` | [README](components/inlinetoolbar/README.md) |
 | latexeditor | A LaTeX equation editor component. | `createLatexEditor()` | [README](components/latexeditor/README.md) |
 | logutility | A non-visual, centralised logging utility that replaces per-component `logInfo`/`logWarn`/`logError`/`logDebug` helpe... | `createLogUtility()` | [README](components/logutility/README.md) |
@@ -204,6 +205,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | readout | A compact display of one live value: its label, its unit, its source, and optionally a target and a suggested value. | `createReadout()` | [README](components/readout/README.md) |
 | readoutlist | Live values stacked as rows, such as a device's sensors or a service's health. | `createReadoutList()` | [README](components/readoutlist/README.md) |
 | relationshipmanager | Component for creating, viewing, and managing typed relationships between entities. | `createRelationshipManager()` | [README](components/relationshipmanager/README.md) |
+| responderroster | An incident's roles and the people asked to respond. | `createResponderRoster()` | [README](components/responderroster/README.md) |
 | ribbon | A Microsoft Office-style tabbed toolbar for organizing commands and controls into logical groups. | `createRibbon()` | [README](components/ribbon/README.md) |
 | ribbonbuilder | Visual WYSIWYG editor for composing Ribbon toolbar layouts via drag-and-drop. | `createRibbonBuilder()` | [README](components/ribbonbuilder/README.md) |
 | richbutton | A button with a label, a description of up to two lines, and optional icons before and after the text. | `createRichButton()` | [README](components/richbutton/README.md) |

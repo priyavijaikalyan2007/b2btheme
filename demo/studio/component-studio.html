@@ -149,6 +149,8 @@
     <link rel="stylesheet" href="../../dist/components/uptimebar/uptimebar.css">
     <link rel="stylesheet" href="../../dist/components/slatimer/slatimer.css">
     <link rel="stylesheet" href="../../dist/components/controllock/controllock.css">
+    <link rel="stylesheet" href="../../dist/components/incidentheader/incidentheader.css">
+    <link rel="stylesheet" href="../../dist/components/responderroster/responderroster.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -660,6 +662,8 @@
     <script src="../../dist/components/uptimebar/uptimebar.js"></script>
     <script src="../../dist/components/slatimer/slatimer.js"></script>
     <script src="../../dist/components/controllock/controllock.js"></script>
+    <script src="../../dist/components/incidentheader/incidentheader.js"></script>
+    <script src="../../dist/components/responderroster/responderroster.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -1149,6 +1153,22 @@
               pattern: "id-opts",
               defaults: { label: "Incident commander", me: { id: "u1", name: "Ana Diaz" },
                   holder: { id: "u2", name: "Sam Lee" }, reason: "Since 14:05", allowTakeOver: true } },
+            { name: "incidentheader", label: "IncidentHeader", icon: "bi-exclamation-octagon",
+              category: "Feedback", factory: "createIncidentHeader", width: 720, height: 140,
+              pattern: "id-opts",
+              defaults: { reference: "INC-1042", title: "Checkout errors", state: "investigating", severity: "sev1",
+                  priority: "p2", startedAt: new Date(Date.now() - 8220000), lastUpdateAt: new Date(Date.now() - 1440000),
+                  services: ["Checkout", "Payments"] } },
+            { name: "responderroster", label: "ResponderRoster", icon: "bi-people",
+              category: "Feedback", factory: "createResponderRoster", width: 320, height: 360,
+              pattern: "id-opts",
+              defaults: { me: { id: "u1", name: "Ana Diaz" },
+                  roles: [{ id: "ic", label: "Incident commander", holder: { id: "u3", name: "Kim Park" } }],
+                  responders: [
+                      { id: "r1", person: { id: "u2", name: "Sam Lee" }, status: "accepted",
+                        requestedAt: new Date(Date.now() - 240000) },
+                      { id: "r2", person: { id: "u4", name: "Lee Wong" }, status: "noAnswer",
+                        requestedAt: new Date(Date.now() - 1500000) }] } },
             { name: "metriccard", label: "MetricCard", icon: "bi-card-text",
               category: "Feedback", factory: "createMetricCard", width: 220, height: 120,
               pattern: "opts",
@@ -1831,6 +1851,27 @@
             '<li><code>me</code>, <code>holder</code> — { id, name } people; holder null when free</li>' +
             '<li><code>request</code> — { by } a pending request</li>' +
             '<li><code>onAction</code> — asks the host, which calls update()</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["incidentheader"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">IncidentHeader</h4>' +
+            '<p>The top of an incident page. Needs SlaTimer, Pill and ContextMenu.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>state</code>, <code>startedAt</code> — required</li>' +
+            '<li><code>severity</code>, <code>priority</code> — values of their choices</li>' +
+            '<li><code>lastUpdateAt</code>, <code>updateEvery</code> — the update clock</li>' +
+            '<li><code>services</code>, <code>actions</code>, <code>sticky</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["responderroster"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ResponderRoster</h4>' +
+            '<p>An incident\'s roles and responders. Needs ControlLock and PersonChip.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>me</code> — the person using the page</li>' +
+            '<li><code>roles</code> — { id, label, holder } list</li>' +
+            '<li><code>responders</code> — { id, person, status, requestedAt: Date } list</li>' +
             '</ul>';
 
         COMPONENT_HELP["slider"] =

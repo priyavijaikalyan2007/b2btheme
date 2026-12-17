@@ -28,6 +28,30 @@ if (typeof globalThis.ResizeObserver === "undefined")
 }
 
 /**
+ * IntersectionObserver is not available in jsdom either. Provide the same
+ * kind of no-op, which never calls back; a test that needs an intersection
+ * stubs its own.
+ */
+if (typeof globalThis.IntersectionObserver === "undefined")
+{
+    globalThis.IntersectionObserver = class IntersectionObserver
+    {
+        readonly root = null;
+        readonly rootMargin = "0px";
+        readonly thresholds: ReadonlyArray<number> = [0];
+        private callback: IntersectionObserverCallback;
+        constructor(callback: IntersectionObserverCallback)
+        {
+            this.callback = callback;
+        }
+        observe(): void { /* no-op */ }
+        unobserve(): void { /* no-op */ }
+        disconnect(): void { /* no-op */ }
+        takeRecords(): IntersectionObserverEntry[] { return []; }
+    };
+}
+
+/**
  * Web Storage is missing under Node 22 and later.
  *
  * Node ships its own experimental `localStorage` global. It SHADOWS the one

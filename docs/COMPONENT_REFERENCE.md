@@ -67,6 +67,7 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [helpdrawer](#helpdrawer) | `components/helpdrawer/helpdrawer.css` | `components/helpdrawer/helpdrawer.js` |
 | [helptooltip](#helptooltip) | `components/helptooltip/helptooltip.css` | `components/helptooltip/helptooltip.js` |
 | [hovercard](#hovercard) | `components/hovercard/hovercard.css` | `components/hovercard/hovercard.js` |
+| [incidentheader](#incidentheader) | `components/incidentheader/incidentheader.css` | `components/incidentheader/incidentheader.js` |
 | [inlinetoolbar](#inlinetoolbar) | `components/inlinetoolbar/inlinetoolbar.css` | `components/inlinetoolbar/inlinetoolbar.js` |
 | [latexeditor](#latexeditor) | `components/latexeditor/latexeditor.css` | `components/latexeditor/latexeditor.js` |
 | [layerlayout](#layerlayout) | `components/layerlayout/layerlayout.css` | `components/layerlayout/layerlayout.js` |
@@ -104,6 +105,7 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [readoutlist](#readoutlist) | `components/readoutlist/readoutlist.css` | `components/readoutlist/readoutlist.js` |
 | [reasoningaccordion](#reasoningaccordion) | `components/reasoningaccordion/reasoningaccordion.css` | `components/reasoningaccordion/reasoningaccordion.js` |
 | [relationshipmanager](#relationshipmanager) | `components/relationshipmanager/relationshipmanager.css` | `components/relationshipmanager/relationshipmanager.js` |
+| [responderroster](#responderroster) | `components/responderroster/responderroster.css` | `components/responderroster/responderroster.js` |
 | [ribbon](#ribbon) | `components/ribbon/ribbon.css` | `components/ribbon/ribbon.js` |
 | [ribbonbuilder](#ribbonbuilder) | `components/ribbonbuilder/ribbonbuilder.css` | `components/ribbonbuilder/ribbonbuilder.js` |
 | [richbutton](#richbutton) | `components/richbutton/richbutton.css` | `components/richbutton/richbutton.js` |
@@ -11399,6 +11401,130 @@ const handle = createHoverCard({
 
 ---
 
+<a id="incidentheader"></a>
+
+# IncidentHeader
+
+The top of an incident's page. It shows the incident's reference and title, its state, severity and priority, how long it has run, how long since the last status update, and the affected services, with the main actions.
+
+The host decides every change. A choice from a menu or a press on a button asks the host, and the host answers with `update`. ResponderRoster shows the incident's roles and responders beside it.
+
+## Quick Start
+
+The clocks are a SlaTimer, the services Pills, and the menus ContextMenus, so load them first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/slatimer/slatimer.css">
+<link rel="stylesheet" href="components/pill/pill.css">
+<link rel="stylesheet" href="components/contextmenu/contextmenu.css">
+<link rel="stylesheet" href="components/incidentheader/incidentheader.css">
+
+<div id="incident-header"></div>
+<script src="components/slatimer/slatimer.js"></script>
+<script src="components/pill/pill.js"></script>
+<script src="components/contextmenu/contextmenu.js"></script>
+<script src="components/incidentheader/incidentheader.js"></script>
+<script>
+    const header = createIncidentHeader("incident-header", {
+        reference: "INC-1042",
+        title: "Checkout errors in eu-west",
+        state: "investigating",
+        severity: "sev1",
+        priority: "p2",
+        startedAt: new Date(incident.startedAt),
+        lastUpdateAt: new Date(incident.lastUpdateAt),
+        services: ["Checkout", "Payments"],
+        actions: ["postUpdate", "escalate", "addResponders", "resolve"],
+        sticky: true,
+        onChange: async ({ field, value }) =>
+        {
+            await api.patch(`/incidents/${incident.id}`, { [field]: value });
+            header.update({ [field]: value });
+        },
+        onAction: (action) => openActionForm(action),
+    });
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | `string` | required | The incident's title. |
+| `state` | `string` | required | The state's value, one of `stateChoices`. |
+| `startedAt` | `Date` | required | When the incident began. |
+| `reference` | `string` | none | The incident's reference, such as "INC-1042". |
+| `headingLevel` | `number` | `1` | The heading level of the title, 1 to 6. |
+| `severity` | `string` | none | The severity's value. Without it, no severity shows. |
+| `priority` | `string` | none | The priority's value. Without it, no priority shows. |
+| `stateChoices` | `IncidentChoice[]` | see below | The states, each `{ value, label, tone }`. |
+| `severityChoices` | `IncidentChoice[]` | SEV1 to SEV4 | The severities, as `"sev1"` to `"sev4"`. |
+| `priorityChoices` | `IncidentChoice[]` | P1 to P5 | The priorities, as `"p1"` to `"p5"`. |
+| `editable` | `boolean` | `true` | Lets the person change the state, severity and priority from menus. |
+| `lastUpdateAt` | `Date` | none | When the last status update was posted. Without it, the update clock is left out. |
+| `updateEvery` | `number` | `30` | Minutes between status updates. |
+| `resolvedAt` | `Date` | none | Stops the clock, shows "Resolved", and leaves out the update clock. |
+| `services` | `string[]` | none | The affected services, each shown as a Pill. |
+| `actions` | `IncidentAction[]` | all five | The buttons, in order: `"acknowledge"`, `"escalate"`, `"addResponders"`, `"postUpdate"` and `"resolve"`. The first is the primary button. |
+| `sticky` | `boolean` | `false` | Keeps the header at the top as the page scrolls, shrunk to one line. |
+| `stickyTop` | `number` | `0` | Where a sticky header stops, in pixels from the top, such as under an app bar. |
+| `locale` | `string` | the browser's | The locale for the clocks. |
+| `labels` | `object` | English | The words, so a host can translate them. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onChange` | `({ field, value }) => void` | none | Asks the host to change a field. |
+| `onAction` | `(action) => void` | none | Asks the host to act. |
+
+The default states are triggered, acknowledged, investigating, identified, monitoring and resolved. A tone is `"danger"`, `"warning"`, `"info"`, `"success"` or `"neutral"`. Each value shows its label too, so color is never the only sign.
+
+`createIncidentHeader` throws when the container is missing, when `title` is empty, when a date is not a valid `Date`, when `updateEvery` is not more than 0, when the state, severity or priority is not one of its choices, when a choice list is empty or repeats a value, when an action is not known, when `headingLevel` is not 1 to 6, when `stickyTop` is negative, or when SlaTimer, Pill or ContextMenu is not loaded. It does not check the order of the dates.
+
+## The clocks
+
+The clocks are one SlaTimer. "Elapsed" counts from `startedAt`. "Since update" counts from `lastUpdateAt`, and an update is due `updateEvery` minutes later. Five minutes before, it shows "Update due", and after, "Update overdue", and each change is announced.
+
+## Sticky
+
+With `sticky: true` the header stays at the top as the page scrolls. Once the page has scrolled under it, it shrinks to one line: the reference, the title, the state, the severity and the elapsed time. A sticky element only sticks inside its parent, so the header's container becomes the sticky element, and a marker goes just before it. Place the container where the header should stay, such as at the top of the page's main region. An IntersectionObserver watches the marker, so no scroll handler runs. `destroy` gives the container back as it was. On a page with its own sticky app bar, pass the bar's height as `stickyTop`, so the header stops under it and shrinks at that line.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(partial)` | `void` | Applies the host's outcome, such as a new state or a new last update. A new state is announced. |
+| `isCompact()` | `boolean` | True while the sticky header is shrunk to one line. |
+| `getElement()` | `HTMLElement` | The `<header>` element. |
+| `destroy()` | `void` | Removes the header, its clocks, pills and menu. A second call does nothing. |
+| `on("change" \| "action", handler)` | unsubscribe | The handler receives `{ field, value }` or `{ action }`. |
+| `getState()` / `setState(state)` | | IncidentHeader keeps no view state, so these are empty. |
+
+## Keyboard
+
+| Key | Action |
+|-----|--------|
+| `Enter` / `Space` on a field | Opens its menu, with the current value marked |
+| `ArrowUp` / `ArrowDown` in the menu | Moves between the choices |
+| `Enter` in the menu | Asks the host for that choice |
+| `Escape` in the menu | Closes it, and the focus goes back to the field |
+
+## Agent catalog
+
+It is `IncidentHeader` in the A2UI and MCP Apps catalog, at `surface` conformance, with the `change` and `action` events. SlaTimer, Pill and ContextMenu are declared dependencies, so the adapter loads them. The callbacks and `cssClass` are host-only.
+
+## Accessibility
+
+- The header is a `<header>` named by the title, and the title is a real heading.
+- Each field is a button named such as "State: Investigating", with `aria-haspopup="menu"` and `aria-expanded`. When not editable, the field name is read before its value.
+- The services are a list named "Affected services".
+- A new state is announced, such as "State: Identified".
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings for a document, and an incident's header is the page's own heading, with its actions beside it.
+
+
+---
+
 <a id="inlinetoolbar"></a>
 
 # InlineToolbar
@@ -17051,6 +17177,112 @@ All text colours use `var(--theme-*)` CSS custom properties that automatically a
 ```javascript
 window.createRelationshipManager(options)
 ```
+
+
+---
+
+<a id="responderroster"></a>
+
+# ResponderRoster
+
+An incident's roles and the people asked to respond. Each role, such as incident commander, is a ControlLock, so the person can take it, release it or ask for it. Each responder shows as a PersonChip with their answer: requested, accepted, declined or no answer, and the time since they were asked. A responder who declined or did not answer can be asked again.
+
+The host decides every change, and answers with `updateRole` and `updateResponder`. It sits beside IncidentHeader, or under it on a narrow screen.
+
+## Quick Start
+
+Each role is a ControlLock and each person a PersonChip, so load them first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/personchip/personchip.css">
+<link rel="stylesheet" href="components/controllock/controllock.css">
+<link rel="stylesheet" href="components/responderroster/responderroster.css">
+
+<div id="incident-roster"></div>
+<script src="components/personchip/personchip.js"></script>
+<script src="components/controllock/controllock.js"></script>
+<script src="components/responderroster/responderroster.js"></script>
+<script>
+    const roster = createResponderRoster("incident-roster", {
+        me: { id: user.id, name: user.name },
+        roles: [
+            { id: "ic", label: "Incident commander", holder: incident.commander, allowTakeOver: true },
+            { id: "comms", label: "Communications lead", holder: null },
+        ],
+        responders: incident.pages.map((p) => ({
+            id: p.id, person: p.person, status: p.status, requestedAt: new Date(p.requestedAt),
+        })),
+        onRoleAction: async ({ role, action }) =>
+        {
+            const result = await api.post(`/incidents/${incident.id}/roles/${role}`, { action });
+            roster.updateRole(role, { holder: result.holder, request: result.request });
+        },
+        onRequestAgain: (id) => api.post(`/incidents/${incident.id}/pages/${id}/repeat`),
+    });
+
+    socket.on("page", (p) => roster.updateResponder(p.id, { status: p.status }));
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `me` | `ControlLockPerson` | required | The person using the page. |
+| `roles` | `IncidentRole[]` | none | `{ id, label, holder, request, allowTakeOver }`, each shown as a ControlLock. |
+| `responders` | `IncidentResponder[]` | none | `{ id, person, status, requestedAt }`. |
+| `label` | `string` | "Roles and responders" | The region's name. |
+| `locale` | `string` | the browser's | The locale for the times. |
+| `labels` | `object` | English | The words, so a host can translate them. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onRoleAction` | `({ role, action }) => void \| Promise` | none | Asks the host to act on a role. A promise keeps the role's buttons busy. |
+| `onRequestAgain` | `(id) => void` | none | Asks the host to page a responder again. |
+
+A person is `{ id, name, avatarUrl?, email?, role?, status? }`, as for ControlLock.
+
+`createResponderRoster` throws when the container is missing, when `me` or a person has no id or name, when a role has no id or label, when two roles or two responders share an id, when a status is not known, when `requestedAt` is not a valid `Date`, or when ControlLock or PersonChip is not loaded.
+
+## Responders
+
+| `status` | Shown as | Request again |
+|----------|----------|---------------|
+| `"requested"` | An hourglass and "Requested" | No |
+| `"accepted"` | A green check and "Accepted" | No |
+| `"declined"` | A red cross and "Declined" | Yes |
+| `"noAnswer"` | A phone and "No answer" | Yes |
+
+The time since the request reads "asked 4 minutes ago", in the locale's words, and refreshes once a minute.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `updateRole(id, partial)` | `void` | Applies the host's outcome for a role: `holder` or `request`. An unknown id throws. |
+| `updateResponder(id, partial)` | `void` | Changes one responder. A new answer is announced. An unknown id throws. |
+| `setResponders(responders)` | `void` | Replaces the responders, with no announcement. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the roster, its locks and chips, and stops the refresh. A second call does nothing. |
+| `on("roleAction" \| "requestAgain", handler)` | unsubscribe | The handler receives `{ role, action }` or `{ id }`. |
+| `getState()` / `setState(state)` | | ResponderRoster keeps no view state, so these are empty. |
+
+## Keyboard
+
+The buttons are native buttons, reached with `Tab` and pressed with `Enter` or `Space`. When a responder's Request again goes away, the focus moves to the responder's row.
+
+## Agent catalog
+
+It is `ResponderRoster` in the A2UI and MCP Apps catalog, at `surface` conformance, with the `roleAction` and `requestAgain` events. ControlLock and PersonChip are declared dependencies, so the adapter loads them. The callbacks and `cssClass` are host-only.
+
+## Accessibility
+
+- The roster is a `role="region"` with a list of roles and a list of responders, each named.
+- Each Request again button is named with the person, such as "Request again: Kim Park".
+- A new answer is announced, such as "Sam Lee: Accepted". A refreshed time is not.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings for a document, not the people on an incident.
 
 
 ---
