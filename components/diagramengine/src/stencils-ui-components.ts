@@ -615,6 +615,23 @@ function renderSplitButton(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- ControlLock ------------------------------------------------------------
+
+function renderControlLock(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiRect(g, b.x + 8, b.y + 13, 10, 8, C_TEXT_SEC, C_TEXT_SEC, 1);
+    uiText(g, b.x + 24, b.y + 20, "Incident commander", { size: 11, weight: 600 });
+    uiCircle(g, b.x + 152, b.y + 16, 8, C_ACTIVE_BG, C_PRIMARY, 1);
+    uiText(g, b.x + 166, b.y + 20, "Sam Lee", { size: 10 });
+    uiText(g, b.x + 8, b.y + 40, "Since 14:05", { size: 9, fill: C_TEXT_SEC });
+    uiRect(g, b.x + 8, b.y + 52, 64, 24, C_PRIMARY, C_PRIMARY, 4);
+    uiText(g, b.x + 40, b.y + 68, "Request", { size: 10, fill: "#ffffff", anchor: "middle" });
+    return g;
+}
+
 // --- SlaTimer ---------------------------------------------------------------
 
 function renderSlaTimer(ctx: ShapeRenderContext): SVGElement
@@ -1799,6 +1816,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["readoutlist",       "Readout List",       "\u2261", 420, 160, renderReadoutList],
     ["uptimebar",         "Uptime Bar",         "\u2759", 480, 80,  renderUptimeBar],
     ["slatimer",          "SLA Timer",          "\u23F1", 420, 48,  renderSlaTimer],
+    ["controllock",       "Control Lock",       "\u26BF", 320, 96,  renderControlLock],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],

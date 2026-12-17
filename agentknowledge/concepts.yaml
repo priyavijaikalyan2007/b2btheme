@@ -372,6 +372,11 @@
   anchor_file: "components/choicecards/choicecards.ts"
   related: ["RichButton", "HelpTooltip", "DynamicFormSwitcher", "FormDialog"]
 
+- name: "ControlLock"
+  definition: "Shows who holds control of one shared thing (an edit lock, an incident role, a session) with take, release, request, cancel, hand over, keep and take over. Status free, mine, other or requested, derived from holder, me and request. The host owns the holder: a press calls onAction and sends action, and the host calls update with the outcome; a returned promise keeps the buttons busy. The holder is a PersonChip (declared dependency). A new holder and a new request are announced. Surface conformance. Spec: specs/controllock.prd.md."
+  anchor_file: "components/controllock/controllock.ts"
+  related: ["PersonChip", "PresenceIndicator", "SlaTimer"]
+
 - name: "SlaTimer"
   definition: "One or more timers for one record. Each counts down to due or up from start; with due it is within, warning (warnBefore minutes, default a quarter of the span), breached (the due time has passed), paused (pausedAt) or met (stoppedAt before due); without due it is running or stopped. Optional business hours in one IANA zone with days, hours and holidays; every time is counted in business time, and outside the hours the clock waits with an Outside hours note, which is not a state change. Changes into warning, breached, met or stopped call onStateChange, send stateChange and are announced; creation and setTimers are not changes. Surface conformance. Spec: specs/slatimer.prd.md."
   anchor_file: "components/slatimer/slatimer.ts"

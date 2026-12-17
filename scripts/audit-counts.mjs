@@ -811,7 +811,8 @@ export const BASELINES = {
     // Readout and ReadoutList (2026-12-16): 32402 -> 32438, two stencils and two embed entries, for the same reason.
     // UptimeBar (2026-12-16): 32438 -> 32460, its stencil and its embed entry, for the same reason.
     // SlaTimer (2026-12-17): 32460 -> 32485, its stencil and its embed entry, for the same reason.
-    diagramengineLines: 32485,
+    // ControlLock (2026-12-17): 32485 -> 32504, its stencil and its embed entry, for the same reason.
+    diagramengineLines: 32504,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

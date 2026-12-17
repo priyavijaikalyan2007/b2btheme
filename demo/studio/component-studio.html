@@ -148,6 +148,7 @@
     <link rel="stylesheet" href="../../dist/components/readoutlist/readoutlist.css">
     <link rel="stylesheet" href="../../dist/components/uptimebar/uptimebar.css">
     <link rel="stylesheet" href="../../dist/components/slatimer/slatimer.css">
+    <link rel="stylesheet" href="../../dist/components/controllock/controllock.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -658,6 +659,7 @@
     <script src="../../dist/components/readoutlist/readoutlist.js"></script>
     <script src="../../dist/components/uptimebar/uptimebar.js"></script>
     <script src="../../dist/components/slatimer/slatimer.js"></script>
+    <script src="../../dist/components/controllock/controllock.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -1142,6 +1144,11 @@
                     due: new Date(Date.now() + 840000) },
                   { id: "resolution", label: "Resolution", start: new Date(Date.now() - 3600000),
                     due: new Date(Date.now() + 8040000) }] } },
+            { name: "controllock", label: "ControlLock", icon: "bi-lock",
+              category: "Feedback", factory: "createControlLock", width: 320, height: 96,
+              pattern: "id-opts",
+              defaults: { label: "Incident commander", me: { id: "u1", name: "Ana Diaz" },
+                  holder: { id: "u2", name: "Sam Lee" }, reason: "Since 14:05", allowTakeOver: true } },
             { name: "metriccard", label: "MetricCard", icon: "bi-card-text",
               category: "Feedback", factory: "createMetricCard", width: 220, height: 120,
               pattern: "opts",
@@ -1813,6 +1820,17 @@
             '<li><code>timers</code> — { id, label, start: Date, due?: Date, warnBefore?, pausedAt?, stoppedAt? } list</li>' +
             '<li><code>layout</code> — "inline" or "stacked"</li>' +
             '<li><code>businessHours</code> — { timeZone, days?, start?, end?, holidays? }</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["controllock"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ControlLock</h4>' +
+            '<p>Who holds control of a shared thing, with take, release and request. Needs PersonChip.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — What is held (string)</li>' +
+            '<li><code>me</code>, <code>holder</code> — { id, name } people; holder null when free</li>' +
+            '<li><code>request</code> — { by } a pending request</li>' +
+            '<li><code>onAction</code> — asks the host, which calls update()</li>' +
             '</ul>';
 
         COMPONENT_HELP["slider"] =

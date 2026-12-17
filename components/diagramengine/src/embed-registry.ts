@@ -84,6 +84,7 @@ const DATA_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["readoutlist",       entry("createReadoutList",       "Readout List",    "bi-list-columns",    "data", 420, 160)],
     ["uptimebar",         entry("createUptimeBar",         "Uptime Bar",      "bi-bar-chart-steps", "data", 480, 80)],
     ["slatimer",          entry("createSlaTimer",          "SLA Timer",       "bi-stopwatch",       "data", 420, 48)],
+    ["controllock",       entry("createControlLock",       "Control Lock",    "bi-lock",            "data", 320, 96)],
     ["propertyinspector", entry("createPropertyInspector", "Property Inspector", "bi-card-list",     "data", 300, 400)],
     ["spinemap",          entry("createSpineMap",          "Spine Map",          "bi-bezier2",       "data", 500, 350)],
     ["graphcanvas",       entry("createGraphCanvas",       "Graph Canvas",       "bi-share",         "data", 500, 400)],

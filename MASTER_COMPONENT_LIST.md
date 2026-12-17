@@ -3985,7 +3985,7 @@ convention (ADR-146, D5).
 | 31.2.7 | Readout and Readout List | Metrics | DONE |
 | 31.2.8 | Alert Frame | System Feedback | NEW |
 | 31.2.9 | Voice Recorder | AI and Communication | NEW |
-| 31.2.10 | Control Lock | Collaboration | NEW |
+| 31.2.10 | Control Lock | Collaboration | DONE |
 | 31.2.11 | Verdict Toggle | Data Entry | NEW |
 | 31.2.12 | On-Screen Number Pad | Data Entry | NEW |
 | 31.3.1 | NotificationCenter alerts | Communication | NEW (extension) |
@@ -4013,7 +4013,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-17): 261 entries. 136 are implemented, 108 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 138 component directories. Each row's number is its heading number above.
+Library totals (2026-12-17): 261 entries. 137 are implemented, 107 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 139 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4330,7 +4330,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.3.5 ConfirmDialog slide to confirm, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.5 ConfirmDialog slide to confirm, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4512,7 +4512,9 @@ Each entry names our nearest component, so a reader can see whether it is new or
 
 **Use Cases:** A spoken prompt to an AI assistant, a voice note in a comment thread, a dictated incident note.
 
-### 31.2.10 Control Lock (P2)
+### 31.2.10✅Control Lock (P2)
+
+**Status:** built as ControlLock, `createControlLock` (`components/controllock/`, `specs/controllock.prd.md`). The 31.5.4 responder roster will use it.
 
 **Description**: A control that shows who holds control of a shared thing, and lets a person take or release it. It can be an edit lock, or the ownership of an incident or a session.
 

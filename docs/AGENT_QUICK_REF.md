@@ -57,6 +57,8 @@ components/confirmdialog/confirmdialog.css — confirmdialog component CSS
 components/confirmdialog/confirmdialog.js  — confirmdialog component JS
 components/contextmenu/contextmenu.css — contextmenu component CSS
 components/contextmenu/contextmenu.js  — contextmenu component JS
+components/controllock/controllock.css — controllock component CSS
+components/controllock/controllock.js  — controllock component JS
 components/conversation/conversation.css — conversation component CSS
 components/conversation/conversation.js  — conversation component JS
 components/cronpicker/cronpicker.css — cronpicker component CSS
@@ -788,6 +790,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/contextmenu/contextmenu.js`
 - Globals: `attachLongPress()`, `createContextMenu()`
 - Exports: `interface ContextMenuItem`, `interface ContextMenuOptions`, `interface ContextMenu`, `function createContextMenu`, `function attachLongPress`
+
+### controllock
+
+- CSS: `components/controllock/controllock.css`
+- JS: `components/controllock/controllock.js`
+- Globals: `createControlLock()`
+- Exports: `type ControlLockStatus`, `type ControlLockAction`, `interface ControlLockPerson`, `interface ControlLockRequest`, `interface ControlLockLabels`, `interface ControlLockOptions`, `interface ControlLockUpdate`, `interface ControlLockHandle`, `function createControlLock`
 
 ### conversation
 
