@@ -110,6 +110,7 @@ const INPUT_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["symbolpicker",      entry("createSymbolPicker",      "Symbol Picker",      "bi-emoji-smile",       "input", 320, 300)],
     ["slider",            entry("createSlider",            "Slider",             "bi-sliders",           "input", 200, 40)],
     ["numberinput",       entry("createNumberInput",       "Number Input",       "bi-123", "input", 200, 38)],
+    ["splitbutton",       entry("createSplitButton",       "Split Button",    "bi-menu-button-wide", "input", 160, 38)],
     ["fileupload",        entry("createFileUpload",        "File Upload",        "bi-cloud-upload",      "input", 300, 200)],
     ["tagger",            entry("createTagger",            "Tagger",             "bi-tags",              "input", 250, 34)],
     ["richtextinput",     entry("createRichTextInput",     "Rich Text Input",    "bi-text-paragraph",    "input", 300, 100)],

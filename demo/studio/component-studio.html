@@ -140,6 +140,7 @@
     <link rel="stylesheet" href="../../dist/components/skeletonloader/skeletonloader.css">
     <link rel="stylesheet" href="../../dist/components/slider/slider.css">
     <link rel="stylesheet" href="../../dist/components/numberinput/numberinput.css">
+    <link rel="stylesheet" href="../../dist/components/splitbutton/splitbutton.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -642,6 +643,7 @@
     <script src="../../dist/components/skeletonloader/skeletonloader.js"></script>
     <script src="../../dist/components/slider/slider.js"></script>
     <script src="../../dist/components/numberinput/numberinput.js"></script>
+    <script src="../../dist/components/splitbutton/splitbutton.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -811,6 +813,10 @@
               category: "Input", factory: "createNumberInput", width: 200, height: 40,
               pattern: "id-opts",
               defaults: { value: 250, min: 0, max: 10000, step: 50, unit: "ms", ariaLabel: "Timeout" } },
+            { name: "splitbutton", label: "SplitButton", icon: "bi-menu-button-wide",
+              category: "Input", factory: "createSplitButton", width: 160, height: 40,
+              pattern: "id-opts",
+              defaults: { actions: [{ id: "save", label: "Save", icon: "save" }, { id: "save-as", label: "Save as" }] } },
             { name: "colorpicker", label: "ColorPicker", icon: "bi-palette",
               category: "Input", factory: "createColorPicker", width: 280, height: 360,
               pattern: "id-opts",
@@ -1653,6 +1659,21 @@
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "value": 250,\n  "min": 0,\n  "step": 50,\n  "unit": "ms"\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["splitbutton"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SplitButton</h4>' +
+            '<p>A button with a default action and a menu of related actions. Needs ContextMenu.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>actions</code> — { id, label, icon? } list; the first is the main action</li>' +
+            '<li><code>rememberLast</code> — A menu pick becomes the main action (boolean)</li>' +
+            '<li><code>options</code> — { id, label, checked? } checkboxes for every action</li>' +
+            '<li><code>variant</code> — Bootstrap color, such as "primary" (string)</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "actions": [\n    { "id": "save", "label": "Save" },\n    { "id": "save-as", "label": "Save as" }\n  ]\n}' +
             '</pre>';
 
         COMPONENT_HELP["slider"] =

@@ -221,6 +221,8 @@ components/spacingpicker/spacingpicker.css — spacingpicker component CSS
 components/spacingpicker/spacingpicker.js  — spacingpicker component JS
 components/spinemap/spinemap.css — spinemap component CSS
 components/spinemap/spinemap.js  — spinemap component JS
+components/splitbutton/splitbutton.css — splitbutton component CSS
+components/splitbutton/splitbutton.js  — splitbutton component JS
 components/splitlayout/splitlayout.css — splitlayout component CSS
 components/splitlayout/splitlayout.js  — splitlayout component JS
 components/sprintpicker/sprintpicker.css — sprintpicker component CSS
@@ -1346,6 +1348,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/spinemap/spinemap.js`
 - Globals: `createSpineMap()`
 - Exports: `type NodeStatus`, `type LayoutMode`, `type ConnectionType`, `type SpinePopoverFieldType`, `interface SpinePopoverFieldConfig`, `interface SpineBranch`, `interface SpineHub`, `interface SpineConnection`, `interface SpineMapData`, `interface SpineFieldAdapter`, `interface SpineMapOptions`, `interface SpineMapHandle`, `class SpineMap`, `function createSpineMap`
+
+### splitbutton
+
+- CSS: `components/splitbutton/splitbutton.css`
+- JS: `components/splitbutton/splitbutton.js`
+- Globals: `createSplitButton()`
+- Exports: `interface SplitButtonAction`, `interface SplitButtonOption`, `type SplitButtonVariant`, `interface SplitButtonOptions`, `interface SplitButtonHandle`, `function createSplitButton`
 
 ### splitlayout
 

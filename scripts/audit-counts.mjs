@@ -804,7 +804,8 @@ export const BASELINES = {
     // #283 (2026-12-11): 32309 -> 32313, two keydown handlers return first on a keydown with no key.
     // NumberInput (2026-12-16): 32313 -> 32332, its Layout Studio stencil and its embed entry, which
     // AGENTS.md asks of every new component.
-    diagramengineLines: 32332,
+    // SplitButton (2026-12-16): 32332 -> 32347, its stencil and its embed entry, for the same reason.
+    diagramengineLines: 32347,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

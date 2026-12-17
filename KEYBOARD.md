@@ -100,6 +100,15 @@ Shortcuts for `MarkdownEditor`, `CodeEditor`, and `SmartTextInputEngine`.
 | `Enter` | **Commit** the typed text. The key goes on to a form. | [[NumberInput]] |
 | `Escape` | **Put Back** the value when the text has changed. Otherwise the key goes on to a dialog. | [[NumberInput]] |
 
+### Split Button
+
+[[SplitButton]]. The menu is a [[ContextMenu]], so its own keys apply inside it.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` / `ArrowDown` | **Open Menu** on the arrow part | [[SplitButton]] |
+| `Alt + ArrowDown` | **Open Menu** from the main part, as on a combobox | [[SplitButton]] |
+
 ## 5. AI & Agent Interactions
 
 Specific to `Conversation` and agentic monitoring tools.

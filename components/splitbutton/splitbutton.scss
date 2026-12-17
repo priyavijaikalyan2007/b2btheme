@@ -1,0 +1,40 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: SplitButtonStyles
+ * 📜 PURPOSE: Styles for SplitButton (specs/splitbutton.prd.md). The button
+ *    is Bootstrap's split button dropdown, so its colors come from the theme.
+ *    The menu is a ContextMenu, styled by contextmenu.css.
+ * 🔗 RELATES: [[SplitButton]], [[ContextMenu]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.splitbutton-main {
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-6;
+}
+
+.splitbutton-icon {
+    line-height: 1;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .splitbutton-main,
+    .splitbutton-toggle {
+        min-height: 44px;
+    }
+
+    .splitbutton-toggle {
+        min-width: 44px;
+    }
+}
