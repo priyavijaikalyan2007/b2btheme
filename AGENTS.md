@@ -101,6 +101,13 @@ we will build custom components where necessary. For that:
   always dogfood the library — never use raw HTML for UI that a library component can provide.
 - Every new component MUST have a corresponding entry in the `Component Studio` app so users can model their
   applications visually (to some extend) and understand the look and feel of each component.
+- Every new component MUST be checked for a Ribbon version. Ask whether the Ribbon (`components/ribbon/`)
+  has, or needs, a control that does the same job. The Ribbon's `number` control does the job of NumberInput,
+  and its `split-button` does the job of SplitButton. Record the answer in the component's PRD, in a section
+  named "Ribbon". When a Ribbon version is needed, the Ribbon control matches the new component in its keys,
+  its value and its behavior, in the Ribbon's own sizes. Build it in the same change, or file an issue for it
+  and name the issue in the PRD. Hosting the component through the Ribbon's `custom` control is not a Ribbon
+  version, because its height and the Ribbon's KeyTips do not fit a Ribbon row.
 - Every element a component gives a scrolling overflow (`overflow: auto` or
   `scroll`, on either axis) MUST carry `data-dui-region="<component>:<region>"`,
   and a component with a manifest MUST list those names in `regions` (ADR-162).
@@ -366,6 +373,8 @@ The PR is incomplete unless every box is ticked:
       `trigger` to drive its channels.
 - [ ] Everything already required elsewhere in this file: Layout Studio
       stencil, Component Studio entry, README, dark mode, keyboard, demo page.
+- [ ] The Ribbon check: the PRD's "Ribbon" section says whether the Ribbon
+      needs a version of the component, and the version is built or filed.
 
 **If your component scrolls its own content**, know that the canvas records a
 mark's position as a fraction of a scrolling region plus `within` — the index
