@@ -19,6 +19,19 @@
 // TYPES AND INTERFACES
 // ============================================================================
 
+/** The words and icon of slide to confirm. */
+export interface ConfirmDialogSlide
+{
+    /** The text on the track, such as "Slide to delete 12 records". Default "Slide to confirm". */
+    label?: string;
+
+    /** A Bootstrap Icons name for the handle, such as "trash". Default: an arrow. */
+    icon?: string;
+
+    /** Shown and announced after a first press of the handle. Default "Press again to confirm". */
+    pressAgain?: string;
+}
+
 /**
  * Configuration options for the ConfirmDialog component.
  * Only `message` is required; all other fields have sensible defaults.
@@ -71,6 +84,14 @@ export interface ConfirmDialogOptions
 
     /** Where a contained dialog renders. Required when `contained` is true. */
     container?: HTMLElement;
+
+    /**
+     * Confirm by sliding a handle to the end of a track, in place of the
+     * confirm button, for an action that must not happen by accident. Pass
+     * it, even empty, to turn it on. The handle is also a button: a first
+     * press asks for a second one within 3 seconds.
+     */
+    slide?: ConfirmDialogSlide;
 }
 
 /** The answer an agent surface receives on the "confirm" and "cancel" channels. */
@@ -168,6 +189,21 @@ const DEFAULT_KEY_BINDINGS: Record<string, string> = {
 };
 
 const CHANNELS: readonly string[] = ["confirm", "cancel"];
+
+/** S2. The share of the handle's travel past which a drag confirms. */
+const SLIDE_THRESHOLD = 0.85;
+
+/** S3. How long, in milliseconds, a first press of the handle waits for the second. */
+const SLIDE_ARM_MS = 3000;
+
+/** S4. A pointer that moves this many pixels is a drag, and its click is not a press. */
+const SLIDE_DRAG_PX = 4;
+
+const SLIDE_DEFAULTS: Required<ConfirmDialogSlide> = {
+    label: "Slide to confirm",
+    icon: "arrow-right",
+    pressAgain: "Press again to confirm",
+};
 
 /** Maps variant to default Bootstrap icon class. */
 const VARIANT_ICONS: Record<string, string> = {
@@ -270,7 +306,8 @@ function matchesKeyCombo(
 /**
  * Merges user-supplied options with sensible defaults.
  */
-type MergedOptions = Required<Omit<ConfirmDialogOptions, "container">> & { container: HTMLElement | null };
+type MergedOptions = Required<Omit<ConfirmDialogOptions, "container" | "slide">>
+    & { container: HTMLElement | null; slide: Required<ConfirmDialogSlide> | null };
 
 function mergeOptions(options: ConfirmDialogOptions): MergedOptions
 {
@@ -291,6 +328,7 @@ function mergeOptions(options: ConfirmDialogOptions): MergedOptions
         keyBindings: options.keyBindings ?? {},
         contained: options.contained ?? false,
         container: options.container ?? null,
+        slide: options.slide ? { ...SLIDE_DEFAULTS, ...options.slide } : null,
     };
 }
 
@@ -347,7 +385,7 @@ function buildBody(
 /**
  * Builds the footer with cancel and confirm buttons.
  */
-function buildFooter(opts: MergedOptions): HTMLElement
+function buildFooter(id: string, opts: MergedOptions): HTMLElement
 {
     const footer = createElement("div", ["confirmdialog-footer"]);
 
@@ -363,6 +401,12 @@ function buildFooter(opts: MergedOptions): HTMLElement
         footer.appendChild(cancelBtn);
     }
 
+    if (opts.slide)
+    {
+        footer.appendChild(buildSlide(id, opts, opts.slide));
+        return footer;
+    }
+
     // Confirm button
     const btnClass = VARIANT_BTN_CLASS[opts.variant] ?? VARIANT_BTN_CLASS["default"];
     const confirmBtn = createElement(
@@ -374,6 +418,35 @@ function buildFooter(opts: MergedOptions): HTMLElement
     footer.appendChild(confirmBtn);
 
     return footer;
+}
+
+/**
+ * S1, S3. The track in place of the confirm button: its label, the handle,
+ * which is a button named by confirmLabel, and a live region for the press.
+ */
+function buildSlide(id: string, opts: MergedOptions, slide: Required<ConfirmDialogSlide>): HTMLElement
+{
+    const track = createElement("div", ["confirmdialog-slide"]);
+
+    const label = createElement("span", ["confirmdialog-slide-label"], slide.label);
+    setAttr(label, "id", `${id}-slide-label`);
+
+    const handle = createElement("button", ["confirmdialog-slide-handle"]);
+    setAttr(handle, "type", "button");
+    setAttr(handle, "aria-label", opts.confirmLabel);
+    setAttr(handle, "aria-describedby", `${id}-slide-label`);
+
+    const icon = createElement("i", ["bi", `bi-${slide.icon}`]);
+    setAttr(icon, "aria-hidden", "true");
+    handle.appendChild(icon);
+
+    const live = createElement("span", ["visually-hidden", "confirmdialog-slide-live"]);
+    setAttr(live, "role", "status");
+    setAttr(live, "aria-live", "polite");
+
+    track.append(label, handle, live);
+
+    return track;
 }
 
 /**
@@ -415,7 +488,7 @@ function buildDialogDOM(
 
     dialog.appendChild(buildHeader(id, opts));
     dialog.appendChild(buildBody(id, opts));
-    dialog.appendChild(buildFooter(opts));
+    dialog.appendChild(buildFooter(id, opts));
 
     backdrop.appendChild(dialog);
 
@@ -432,7 +505,8 @@ function buildDialogDOM(
 function getFocusableButtons(dialogEl: HTMLElement): HTMLElement[]
 {
     const buttons = dialogEl.querySelectorAll<HTMLElement>(
-        "button.confirmdialog-confirm, button.confirmdialog-cancel, button.confirmdialog-close"
+        "button.confirmdialog-confirm, button.confirmdialog-cancel, button.confirmdialog-close, "
+        + "button.confirmdialog-slide-handle"
     );
 
     return Array.from(buttons);
@@ -500,6 +574,13 @@ export class ConfirmDialog implements ConfirmDialogHandle
     private pending: Promise<boolean> | null = null;
     private readonly handlers = new Map<string, Set<(payload: Record<string, never>) => void>>();
     private destroyed = false;
+
+    // Slide to confirm (specs/confirmdialog-slide.prd.md).
+    private slideHandleEl: HTMLElement | null = null;
+    private slideArmTimer: ReturnType<typeof setTimeout> | null = null;
+    private slideDrag: { pointerId: number; startX: number; max: number; sign: number; x: number;
+        moved: boolean } | null = null;
+    private slideClickIsDrag = false;
 
     constructor(options: ConfirmDialogOptions)
     {
@@ -624,6 +705,7 @@ export class ConfirmDialog implements ConfirmDialogHandle
         this.dialogEl = this.backdropEl.querySelector(".confirmdialog") as HTMLElement;
         this.confirmBtnEl = this.backdropEl.querySelector(".confirmdialog-confirm") as HTMLElement;
         this.cancelBtnEl = this.backdropEl.querySelector(".confirmdialog-cancel") as HTMLElement;
+        this.slideHandleEl = this.backdropEl.querySelector<HTMLElement>(".confirmdialog-slide-handle");
 
         (this.options.container ?? document.body).appendChild(this.backdropEl);
 
@@ -635,10 +717,10 @@ export class ConfirmDialog implements ConfirmDialogHandle
      */
     private focusConfirmButton(): void
     {
-        if (this.confirmBtnEl)
-        {
-            this.confirmBtnEl.focus();
-        }
+        // S5. One press of the handle only arms it, so it can take the focus as the button did.
+        const target = this.slideHandleEl ?? this.confirmBtnEl;
+
+        target?.focus();
     }
 
     // ====================================================================
@@ -679,6 +761,7 @@ export class ConfirmDialog implements ConfirmDialogHandle
         }
 
         this.bindCloseButton();
+        this.bindSlide();
     }
 
     /**
@@ -737,6 +820,146 @@ export class ConfirmDialog implements ConfirmDialogHandle
     private keyTarget(): HTMLElement | Document
     {
         return (this.options.contained && this.backdropEl) ? this.backdropEl : document;
+    }
+
+    // ====================================================================
+    // PRIVATE: SLIDE TO CONFIRM (specs/confirmdialog-slide.prd.md)
+    // ====================================================================
+
+    /** S2, S3. The handle is dragged by a pointer, and pressed by a key or a screen reader. */
+    private bindSlide(): void
+    {
+        const handle = this.slideHandleEl;
+
+        if (!handle) { return; }
+
+        handle.addEventListener("pointerdown", (e) => this.onSlideDown(e));
+        handle.addEventListener("pointermove", (e) => this.onSlideMove(e));
+        handle.addEventListener("pointerup", (e) => this.onSlideUp(e));
+        handle.addEventListener("pointercancel", () => this.endSlideDrag(false));
+        handle.addEventListener("lostpointercapture", () => this.endSlideDrag(false));
+        handle.addEventListener("click", () => this.onSlideClick());
+    }
+
+    private onSlideDown(e: PointerEvent): void
+    {
+        if (e.button !== 0 || !this.slideHandleEl) { return; }
+
+        const handle = this.slideHandleEl;
+        const track = handle.parentElement as HTMLElement;
+        const style = getComputedStyle(track);
+        const inner = track.clientWidth - parseFloat(style.paddingLeft || "0") - parseFloat(style.paddingRight || "0");
+
+        this.slideDrag = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            max: Math.max(0, inner - handle.offsetWidth),
+            // S7. The handle moves toward the end of the line.
+            sign: style.direction === "rtl" ? -1 : 1,
+            x: 0,
+            moved: false,
+        };
+        this.slideClickIsDrag = false;
+        handle.setPointerCapture(e.pointerId);
+        track.classList.add("confirmdialog-slide-dragging");
+    }
+
+    private onSlideMove(e: PointerEvent): void
+    {
+        const drag = this.slideDrag;
+
+        if (!drag || e.pointerId !== drag.pointerId) { return; }
+
+        logTrace("slide pointermove:", { x: e.clientX });
+
+        const dx = (e.clientX - drag.startX) * drag.sign;
+
+        if (Math.abs(dx) > SLIDE_DRAG_PX) { drag.moved = true; }
+
+        drag.x = Math.min(drag.max, Math.max(0, dx));
+        this.placeSlideHandle(drag.x, drag.max, drag.sign);
+    }
+
+    private onSlideUp(e: PointerEvent): void
+    {
+        const drag = this.slideDrag;
+
+        if (!drag || e.pointerId !== drag.pointerId) { return; }
+
+        this.endSlideDrag(drag.max > 0 && drag.x >= drag.max * SLIDE_THRESHOLD);
+    }
+
+    /** S2, S4. Past the threshold confirms; anything else springs back. A drag's click is not a press. */
+    private endSlideDrag(confirmed: boolean): void
+    {
+        const drag = this.slideDrag;
+
+        if (!drag) { return; }
+
+        this.slideDrag = null;
+        this.slideClickIsDrag = drag.moved;
+        this.slideHandleEl?.parentElement?.classList.remove("confirmdialog-slide-dragging");
+
+        if (confirmed)
+        {
+            logDebug("Slid to the end — confirming");
+            this.resolve(true);
+            return;
+        }
+
+        this.placeSlideHandle(0, drag.max, drag.sign);
+    }
+
+    private placeSlideHandle(x: number, max: number, sign: number): void
+    {
+        const handle = this.slideHandleEl;
+
+        if (!handle) { return; }
+
+        handle.style.transform = x === 0 ? "" : `translateX(${sign * x}px)`;
+
+        const label = handle.parentElement?.querySelector<HTMLElement>(".confirmdialog-slide-label");
+
+        if (label) { label.style.opacity = max > 0 && x > 0 ? String(1 - x / max) : ""; }
+    }
+
+    /** S3. A first press arms the handle for 3 seconds; a second press within them confirms. */
+    private onSlideClick(): void
+    {
+        if (this.slideClickIsDrag)
+        {
+            this.slideClickIsDrag = false;
+            return;
+        }
+
+        if (this.slideArmTimer !== null)
+        {
+            logDebug("Second press of the handle — confirming");
+            this.resolve(true);
+            return;
+        }
+
+        this.setSlideArmed(true);
+        this.slideArmTimer = setTimeout(() => this.setSlideArmed(false), SLIDE_ARM_MS);
+    }
+
+    private setSlideArmed(armed: boolean): void
+    {
+        const slide = this.options.slide;
+        const track = this.slideHandleEl?.parentElement;
+
+        if (!armed && this.slideArmTimer !== null)
+        {
+            clearTimeout(this.slideArmTimer);
+        }
+        if (!armed) { this.slideArmTimer = null; }
+
+        if (!slide || !track) { return; }
+
+        logDebug(armed ? "Handle armed" : "Handle disarmed");
+        track.classList.toggle("confirmdialog-slide-armed", armed);
+        track.querySelector(".confirmdialog-slide-label")!.textContent = armed ? slide.pressAgain : slide.label;
+        track.querySelector(".confirmdialog-slide-live")!.textContent = armed ? slide.pressAgain : "";
     }
 
     // ====================================================================
@@ -810,13 +1033,16 @@ export class ConfirmDialog implements ConfirmDialogHandle
         parts.push(`[Title] ${opts.title}`);
         parts.push(`[Message] ${opts.message}`);
 
+        // A slide dialog's confirm control is the track, so its label is copied.
+        const confirmText = opts.slide ? opts.slide.label : opts.confirmLabel;
+
         if (opts.showCancel)
         {
-            parts.push(`[${opts.cancelLabel}] [${opts.confirmLabel}]`);
+            parts.push(`[${opts.cancelLabel}] [${confirmText}]`);
         }
         else
         {
-            parts.push(`[${opts.confirmLabel}]`);
+            parts.push(`[${confirmText}]`);
         }
 
         return parts;
@@ -883,9 +1109,17 @@ export class ConfirmDialog implements ConfirmDialogHandle
             this.backdropEl = null;
         }
 
+        if (this.slideArmTimer !== null)
+        {
+            clearTimeout(this.slideArmTimer);
+            this.slideArmTimer = null;
+        }
+
         this.dialogEl = null;
         this.confirmBtnEl = null;
         this.cancelBtnEl = null;
+        this.slideHandleEl = null;
+        this.slideDrag = null;
 
         logDebug("Dialog torn down:", this.instanceId);
     }

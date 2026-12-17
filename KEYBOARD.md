@@ -109,6 +109,14 @@ Shortcuts for `MarkdownEditor`, `CodeEditor`, and `SmartTextInputEngine`.
 | `Enter` / `Space` / `ArrowDown` | **Open Menu** on the arrow part | [[SplitButton]] |
 | `Alt + ArrowDown` | **Open Menu** from the main part, as on a combobox | [[SplitButton]] |
 
+### Confirm Dialog slide to confirm
+
+[[ConfirmDialog]] with `slide`. A pointer drags the handle to the end; these keys are the path without a pointer.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` on the handle | **Arm**, then **Confirm** with a second press within 3 seconds | [[ConfirmDialog]] |
+
 ### Choice Cards
 
 [[ChoiceCards]]. Each card holds the browser's own radio or checkbox, so these are the native keys.

@@ -3839,6 +3839,20 @@
                 }
               ]
             },
+            "slide": {
+              "description": "Confirm by sliding a handle to the end of a track, in place of the\nconfirm button, for an action that must not happen by accident. Pass\nit, even empty, to turn it on. The handle is also a button: a first\npress asks for a second one within 3 seconds.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ConfirmDialog__ConfirmDialogSlide"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "eventData": {
               "description": "Bind to a path. The component writes each event's payload to <path>/<channel>, and each request to <path>/<request>, before sending the matching action.",
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
@@ -30949,6 +30963,26 @@
         "columns"
       ],
       "description": "A single column layout preset.",
+      "additionalProperties": false
+    },
+    "ConfirmDialog__ConfirmDialogSlide": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "description": "The text on the track, such as \"Slide to delete 12 records\". Default \"Slide to confirm\"."
+        },
+        "icon": {
+          "type": "string",
+          "description": "A Bootstrap Icons name for the handle, such as \"trash\". Default: an arrow."
+        },
+        "pressAgain": {
+          "type": "string",
+          "description": "Shown and announced after a first press of the handle. Default \"Press again to confirm\"."
+        }
+      },
+      "required": [],
+      "description": "The words and icon of slide to confirm.",
       "additionalProperties": false
     },
     "Conversation__PartialRecordstringstring": {

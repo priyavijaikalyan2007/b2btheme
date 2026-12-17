@@ -3990,7 +3990,7 @@ convention (ADR-146, D5).
 | 31.3.2 | Gauge trend | Metrics | NEW (extension) |
 | 31.3.3 | Calendar compact forms | Layout | NEW (extension) |
 | 31.3.4 | Stepper dots and run states | Workflows | NEW (extension) |
-| 31.3.5 | ConfirmDialog slide to confirm | Progress | NEW (extension) |
+| 31.3.5 | ConfirmDialog slide to confirm | Progress | DONE |
 | 31.3.6 | Shell clock | Navigation | NEW (extension) |
 | 31.3.7 | Toolbar icon-pair toggles | Toolbars | NEW (extension) |
 | 31.4.1 | ChartPanel kinds | Metrics | NEW (extension) |
@@ -4011,7 +4011,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-16): 261 entries. 133 are implemented, 110 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 136 component directories. Each row's number is its heading number above.
+Library totals (2026-12-16): 261 entries. 134 are implemented, 110 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 136 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4328,7 +4328,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input and 31.2.7 Readout and Readout List are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, and 31.3.5 ConfirmDialog slide to confirm are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4580,7 +4580,9 @@ The planned calendar should include two compact forms: a **week strip** with eve
 * A **dots** form for a carousel or a short onboarding.
 * **Live states** on each step (waiting, running, done, failed and skipped) with a connector between steps, for the run of an automation or a pipeline.
 
-### 31.3.5 ConfirmDialog (2.3): slide to confirm (P1)
+### 31.3.5✅ConfirmDialog (2.3): slide to confirm (P1)
+
+**Status:** built as the `slide` option of ConfirmDialog (`components/confirmdialog/`, `specs/confirmdialog-slide.prd.md`).
 
 A slide mode for an action that must not happen by accident. In place of the confirm button, the dialog shows a track with a handle that the person drags to the end. It is a deliberate gesture, and it suits touch better than a second click.
 
