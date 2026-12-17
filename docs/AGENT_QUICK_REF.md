@@ -778,7 +778,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/confirmdialog/confirmdialog.css`
 - JS: `components/confirmdialog/confirmdialog.js`
 - Globals: `createConfirmDialog()`, `showConfirmDialog()`, `showDangerConfirmDialog()`
-- Exports: `interface ConfirmDialogOptions`, `type ConfirmDialogChannel`, `interface ConfirmDialogHandle`, `class ConfirmDialog`, `function showConfirmDialog`, `function createConfirmDialog`, `function showDangerConfirmDialog`
+- Exports: `interface ConfirmDialogSlide`, `interface ConfirmDialogOptions`, `type ConfirmDialogChannel`, `interface ConfirmDialogHandle`, `class ConfirmDialog`, `function showConfirmDialog`, `function createConfirmDialog`, `function showDangerConfirmDialog`
 
 ### contextmenu
 

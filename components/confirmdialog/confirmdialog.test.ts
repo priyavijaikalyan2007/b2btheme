@@ -714,3 +714,187 @@ describe("createConfirmDialog refuses bad options (ERR-1, ERR-2)", () =>
             .toThrow(/options.container must be an element/);
     });
 });
+
+// ============================================================================
+// SLIDE TO CONFIRM (specs/confirmdialog-slide.prd.md)
+// ============================================================================
+
+describe("slide to confirm", () =>
+{
+    function handle(): HTMLElement
+    {
+        return document.querySelector<HTMLElement>(".confirmdialog-slide-handle")!;
+    }
+
+    function slideLabel(): HTMLElement
+    {
+        return document.querySelector<HTMLElement>(".confirmdialog-slide-label")!;
+    }
+
+    function live(): string
+    {
+        return document.querySelector(".confirmdialog-slide-live")!.textContent ?? "";
+    }
+
+    /** jsdom lays nothing out: a 300 px track with a 36 px handle leaves 264 px of travel. */
+    function sizeTrack(): void
+    {
+        Object.defineProperty(handle().parentElement!, "clientWidth", { configurable: true, value: 300 });
+        Object.defineProperty(handle(), "offsetWidth", { configurable: true, value: 36 });
+    }
+
+    function pointer(type: string, x: number): void
+    {
+        handle().dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1,
+            pointerType: "touch", clientX: x, clientY: 10 }));
+    }
+
+    beforeEach(() =>
+    {
+        HTMLElement.prototype.setPointerCapture = vi.fn();
+    });
+
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+        document.querySelectorAll(".confirmdialog-backdrop").forEach((el) => el.remove());
+    });
+
+    test("without slide, the dialog has its confirm button and no track", () =>
+    {
+        const dialog = createConfirmDialog({ message: "Delete?" });
+        void dialog.show();
+
+        expect(getConfirmButton()).not.toBeNull();
+        expect(document.querySelector(".confirmdialog-slide")).toBeNull();
+        dialog.destroy();
+    });
+
+    test("with slide, a track replaces the confirm button, and its handle is named and described", () =>
+    {
+        const dialog = createConfirmDialog({ message: "Purge?", confirmLabel: "Purge", variant: "danger",
+            slide: { label: "Slide to purge 12 records", icon: "trash" } });
+        void dialog.show();
+
+        expect(getConfirmButton()).toBeNull();
+        expect(handle().tagName).toBe("BUTTON");
+        expect(handle().getAttribute("aria-label")).toBe("Purge");
+        expect(document.getElementById(handle().getAttribute("aria-describedby")!)!.textContent)
+            .toBe("Slide to purge 12 records");
+        expect(handle().querySelector(".bi-trash")).not.toBeNull();
+        expect(document.activeElement).toBe(handle());
+        dialog.destroy();
+    });
+
+    test("an empty slide uses the English defaults", () =>
+    {
+        const dialog = createConfirmDialog({ message: "Purge?", slide: {} });
+        void dialog.show();
+
+        expect(slideLabel().textContent).toBe("Slide to confirm");
+        expect(handle().querySelector(".bi-arrow-right")).not.toBeNull();
+        dialog.destroy();
+    });
+
+    test("a first press arms and announces, and a second press confirms", async () =>
+    {
+        const onConfirm = vi.fn();
+        const dialog = createConfirmDialog({ message: "Purge?", onConfirm,
+            slide: { pressAgain: "Press again to purge" } });
+        const answer = dialog.show();
+
+        handle().click();
+        expect(onConfirm).not.toHaveBeenCalled();
+        expect(slideLabel().textContent).toBe("Press again to purge");
+        expect(live()).toBe("Press again to purge");
+
+        handle().click();
+        await expect(answer).resolves.toBe(true);
+        expect(onConfirm).toHaveBeenCalledTimes(1);
+    });
+
+    test("the arm runs out after 3 seconds, and the next press arms again", () =>
+    {
+        vi.useFakeTimers();
+        const onConfirm = vi.fn();
+        const dialog = createConfirmDialog({ message: "Purge?", onConfirm, slide: {} });
+        void dialog.show();
+
+        handle().click();
+        vi.advanceTimersByTime(3000);
+        expect(slideLabel().textContent).toBe("Slide to confirm");
+        expect(live()).toBe("");
+
+        handle().click();
+        expect(onConfirm).not.toHaveBeenCalled();
+        expect(live()).toBe("Press again to confirm");
+        dialog.destroy();
+    });
+
+    test("a drag past most of the track confirms", async () =>
+    {
+        const dialog = createConfirmDialog({ message: "Purge?", slide: {} });
+        const answer = dialog.show();
+
+        sizeTrack();
+        pointer("pointerdown", 0);
+        pointer("pointermove", 240);
+        pointer("pointerup", 240);
+
+        await expect(answer).resolves.toBe(true);
+        expect(getBackdrop()).toBeNull();
+    });
+
+    test("a short drag springs back, and its click does not arm the handle", () =>
+    {
+        const onConfirm = vi.fn();
+        const dialog = createConfirmDialog({ message: "Purge?", onConfirm, slide: {} });
+        void dialog.show();
+
+        sizeTrack();
+        pointer("pointerdown", 0);
+        pointer("pointermove", 150);
+        expect(handle().style.transform).toBe("translateX(150px)");
+
+        pointer("pointerup", 150);
+        handle().click();
+
+        expect(handle().style.transform).toBe("");
+        expect(live()).toBe("");
+        expect(onConfirm).not.toHaveBeenCalled();
+        dialog.destroy();
+    });
+
+    test("pointercancel springs back, even past the threshold", () =>
+    {
+        const onConfirm = vi.fn();
+        const dialog = createConfirmDialog({ message: "Purge?", onConfirm, slide: {} });
+        void dialog.show();
+
+        sizeTrack();
+        pointer("pointerdown", 0);
+        pointer("pointermove", 260);
+        pointer("pointercancel", 260);
+
+        expect(handle().style.transform).toBe("");
+        expect(onConfirm).not.toHaveBeenCalled();
+        dialog.destroy();
+    });
+
+    test("the handle is in the focus trap, and Ctrl+C copies the track label", () =>
+    {
+        const writeText = vi.fn(() => Promise.resolve());
+        Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+        const dialog = createConfirmDialog({ message: "Purge?", slide: { label: "Slide to purge" } });
+        void dialog.show();
+
+        getCloseButton()!.focus();
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true,
+            cancelable: true }));
+        expect(document.activeElement).toBe(handle());
+
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true }));
+        expect(writeText).toHaveBeenCalledWith("[Title] Confirm\n[Message] Purge?\n[Cancel] [Slide to purge]");
+        dialog.destroy();
+    });
+});

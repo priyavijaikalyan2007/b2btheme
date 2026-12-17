@@ -145,6 +145,89 @@
 }
 
 // ============================================================================
+// SLIDE TO CONFIRM (specs/confirmdialog-slide.prd.md)
+// ============================================================================
+
+$confirmdialog-slide-height: 44px;
+$confirmdialog-slide-inset: 4px;
+
+// S6. The track takes the variant's color.
+.confirmdialog {
+    --confirmdialog-slide-tone: var(--bs-primary);
+    --confirmdialog-slide-ink: #fff;
+}
+
+.confirmdialog-danger {
+    --confirmdialog-slide-tone: var(--bs-danger);
+}
+
+.confirmdialog-warning {
+    --confirmdialog-slide-tone: var(--bs-warning);
+    --confirmdialog-slide-ink: #000;
+}
+
+.confirmdialog-slide {
+    position: relative;
+    display: flex;
+    flex: 1 1 16rem;
+    align-items: center;
+    min-width: 12rem;
+    height: $confirmdialog-slide-height;
+    padding: $confirmdialog-slide-inset;
+    border: 1px solid var(--confirmdialog-slide-tone);
+    border-radius: var(--bs-border-radius-pill);
+    background: var(--bs-tertiary-bg);
+    // S2. A vertical swipe still scrolls (TOUCH_EXPERIENCE.md).
+    touch-action: pan-y;
+}
+
+.confirmdialog-slide-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 $confirmdialog-slide-height;
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.confirmdialog-slide-armed .confirmdialog-slide-label {
+    color: var(--bs-body-color);
+    font-weight: 600;
+}
+
+.confirmdialog-slide-handle {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: $confirmdialog-slide-height - 2 * $confirmdialog-slide-inset;
+    height: $confirmdialog-slide-height - 2 * $confirmdialog-slide-inset;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--confirmdialog-slide-tone);
+    color: var(--confirmdialog-slide-ink);
+    cursor: grab;
+    touch-action: pan-y;
+    transition: transform 0.2s ease-out;
+
+    &:focus-visible {
+        outline: 2px solid $blue-500;
+        outline-offset: 2px;
+    }
+}
+
+.confirmdialog-slide-dragging .confirmdialog-slide-handle {
+    cursor: grabbing;
+    transition: none;
+}
+
+// ============================================================================
 // ANIMATIONS
 // ============================================================================
 
@@ -172,6 +255,11 @@
 
     .confirmdialog {
         animation: none;
+    }
+
+    // S8. The spring back is instant.
+    .confirmdialog-slide-handle {
+        transition: none;
     }
 }
 

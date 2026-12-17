@@ -3722,6 +3722,32 @@ const confirmed = await dialog.show();
 | `closeOnBackdrop` | `boolean` | `true` | Close the dialog when the backdrop is clicked |
 | `cssClass` | `string` | -- | Additional CSS class on the dialog root |
 | `keyBindings` | `Partial<Record<string, string>>` | -- | Override default key combos |
+| `slide` | `{ label?, icon?, pressAgain? }` | -- | Confirm by sliding a handle, in place of the confirm button. See below |
+
+## Slide to confirm
+
+For an action that must not happen by accident, such as a purge or a forced deploy, pass `slide`. The dialog then shows a track with a handle in place of the confirm button, and the person drags the handle to the end. Pass it even empty to use the defaults.
+
+```js
+showConfirmDialog({
+    title: "Purge records",
+    message: "This deletes 12 records and their history. It cannot be undone.",
+    variant: "danger",
+    confirmLabel: "Purge",
+    slide: { label: "Slide to purge 12 records", icon: "trash", pressAgain: "Press again to purge" },
+}).then((purged) => { /* ... */ });
+```
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| `label` | `"Slide to confirm"` | The text on the track |
+| `icon` | `"arrow-right"` | A Bootstrap Icons name for the handle |
+| `pressAgain` | `"Press again to confirm"` | Shown and announced after a first press |
+
+- **A drag** past 85 percent of the track confirms. A shorter drag, or a canceled one, springs back. A vertical swipe on the track still scrolls the page.
+- **The handle is a button**, named by `confirmLabel`. A press, by `Enter`, `Space`, a click or a screen reader, arms it: the track shows `pressAgain`, and a live region announces it. A second press within 3 seconds confirms. So a single stray press never confirms, and the dialog never needs a pointer.
+- The track takes the variant's color. In a right-to-left page, the handle slides to the left.
+- Without `slide`, the dialog works as it always has.
 
 ## Contained mode and the handle (ADR-246)
 
@@ -3761,6 +3787,7 @@ ConfirmDialog is in the A2UI catalog. It is always contained, so it renders in i
 | `Escape` | Cancel (resolve `false`) |
 | `Enter` | Confirm -- only when the confirm button is focused |
 | `Tab` | Cycle focus between cancel and confirm buttons (focus trap) |
+| `Enter` / `Space` | With `slide`, on the handle: the first press arms it, and a second within 3 seconds confirms |
 
 Key bindings can be overridden via the `keyBindings` option:
 
@@ -3777,7 +3804,7 @@ showConfirmDialog({
 - Title linked via `aria-labelledby`
 - Message linked via `aria-describedby`
 - Focus is trapped within the dialog buttons (Tab cycles between them)
-- On open, focus moves to the confirm button
+- On open, focus moves to the confirm button, or with `slide` to the handle, where one press only arms it
 - On close, focus returns to the previously focused element
 - Close button has `aria-label="Close"`
 - Animations respect `prefers-reduced-motion: reduce`
