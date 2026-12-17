@@ -113,6 +113,7 @@ const INPUT_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["splitbutton",       entry("createSplitButton",       "Split Button",    "bi-menu-button-wide", "input", 160, 38)],
     ["progressbutton",    entry("createProgressButton",    "Progress Button", "bi-hourglass-split", "input", 140, 38)],
     ["richbutton",        entry("createRichButton",        "Rich Button",     "bi-card-text",       "input", 280, 72)],
+    ["choicecards",       entry("createChoiceCards",       "Choice Cards",    "bi-ui-radios-grid",  "input", 360, 220)],
     ["fileupload",        entry("createFileUpload",        "File Upload",        "bi-cloud-upload",      "input", 300, 200)],
     ["tagger",            entry("createTagger",            "Tagger",             "bi-tags",              "input", 250, 34)],
     ["richtextinput",     entry("createRichTextInput",     "Rich Text Input",    "bi-text-paragraph",    "input", 300, 100)],

@@ -807,7 +807,8 @@ export const BASELINES = {
     // SplitButton (2026-12-16): 32332 -> 32347, its stencil and its embed entry, for the same reason.
     // ProgressButton (2026-12-16): 32347 -> 32364, its stencil and its embed entry, for the same reason.
     // RichButton (2026-12-16): 32364 -> 32380, its stencil and its embed entry, for the same reason.
-    diagramengineLines: 32380,
+    // ChoiceCards (2026-12-16): 32380 -> 32402, its stencil and its embed entry, for the same reason.
+    diagramengineLines: 32402,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

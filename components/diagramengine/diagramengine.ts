@@ -10520,6 +10520,26 @@ function renderSplitButton(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- ChoiceCards ------------------------------------------------------------
+
+function renderChoiceCards(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const w = (b.width - 8) / 2;
+
+    ["Free", "Team"].forEach((title, i) =>
+    {
+        const x = b.x + i * (w + 8);
+
+        uiRect(g, x, b.y, w, b.height, C_BG, i === 1 ? C_PRIMARY : C_BORDER, 6);
+        uiCircle(g, x + 14, b.y + 16, 5, i === 1 ? C_PRIMARY : C_BG, i === 1 ? C_PRIMARY : C_BORDER);
+        uiText(g, x + 26, b.y + 20, title, { size: 11, weight: 600 });
+        uiText(g, x + 26, b.y + 36, i === 1 ? "For a team" : "For one person", { size: 9, fill: C_TEXT_SEC });
+    });
+    return g;
+}
+
 // --- RichButton -------------------------------------------------------------
 
 function renderRichButton(ctx: ShapeRenderContext): SVGElement
@@ -11604,6 +11624,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["splitbutton",       "Split Button",       "\u25BE", 160, 38,  renderSplitButton],
     ["progressbutton",    "Progress Button",    "\u231B", 140, 38,  renderProgressButton],
     ["richbutton",        "Rich Button",        "\u25A4", 280, 72,  renderRichButton],
+    ["choicecards",       "Choice Cards",       "\u25C9", 360, 110, renderChoiceCards],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
@@ -25774,6 +25795,7 @@ const INPUT_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["splitbutton",       entry("createSplitButton",       "Split Button",    "bi-menu-button-wide", "input", 160, 38)],
     ["progressbutton",    entry("createProgressButton",    "Progress Button", "bi-hourglass-split", "input", 140, 38)],
     ["richbutton",        entry("createRichButton",        "Rich Button",     "bi-card-text",       "input", 280, 72)],
+    ["choicecards",       entry("createChoiceCards",       "Choice Cards",    "bi-ui-radios-grid",  "input", 360, 220)],
     ["fileupload",        entry("createFileUpload",        "File Upload",        "bi-cloud-upload",      "input", 300, 200)],
     ["tagger",            entry("createTagger",            "Tagger",             "bi-tags",              "input", 250, 34)],
     ["richtextinput",     entry("createRichTextInput",     "Rich Text Input",    "bi-text-paragraph",    "input", 300, 100)],

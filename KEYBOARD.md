@@ -109,6 +109,16 @@ Shortcuts for `MarkdownEditor`, `CodeEditor`, and `SmartTextInputEngine`.
 | `Enter` / `Space` / `ArrowDown` | **Open Menu** on the arrow part | [[SplitButton]] |
 | `Alt + ArrowDown` | **Open Menu** from the main part, as on a combobox | [[SplitButton]] |
 
+### Choice Cards
+
+[[ChoiceCards]]. Each card holds the browser's own radio or checkbox, so these are the native keys.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowDown` / `ArrowRight` | **Choose Next** card of one choice, skipping a disabled one | [[ChoiceCards]] |
+| `ArrowUp` / `ArrowLeft` | **Choose Previous** card of one choice | [[ChoiceCards]] |
+| `Space` | **Check** or uncheck a card of several | [[ChoiceCards]] |
+
 ## 5. AI & Agent Interactions
 
 Specific to `Conversation` and agentic monitoring tools.

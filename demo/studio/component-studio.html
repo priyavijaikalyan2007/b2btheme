@@ -143,6 +143,7 @@
     <link rel="stylesheet" href="../../dist/components/splitbutton/splitbutton.css">
     <link rel="stylesheet" href="../../dist/components/progressbutton/progressbutton.css">
     <link rel="stylesheet" href="../../dist/components/richbutton/richbutton.css">
+    <link rel="stylesheet" href="../../dist/components/choicecards/choicecards.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -648,6 +649,7 @@
     <script src="../../dist/components/splitbutton/splitbutton.js"></script>
     <script src="../../dist/components/progressbutton/progressbutton.js"></script>
     <script src="../../dist/components/richbutton/richbutton.js"></script>
+    <script src="../../dist/components/choicecards/choicecards.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -829,6 +831,12 @@
               category: "Input", factory: "createRichButton", width: 280, height: 72,
               pattern: "id-opts",
               defaults: { label: "Import from CSV", description: "Columns are matched by name.", icon: "filetype-csv" } },
+            { name: "choicecards", label: "ChoiceCards", icon: "bi-ui-radios-grid",
+              category: "Input", factory: "createChoiceCards", width: 360, height: 220,
+              pattern: "id-opts",
+              defaults: { label: "Plan", value: ["team"], choices: [
+                  { id: "free", title: "Free", description: "For one person." },
+                  { id: "team", title: "Team", description: "For a team of up to 20.", badge: "Recommended" }] } },
             { name: "colorpicker", label: "ColorPicker", icon: "bi-palette",
               category: "Input", factory: "createColorPicker", width: 280, height: 360,
               pattern: "id-opts",
@@ -1716,6 +1724,22 @@
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "label": "Import from CSV",\n  "description": "Columns are matched by name."\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["choicecards"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ChoiceCards</h4>' +
+            '<p>Options shown as cards, for one choice or several.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The group name (string)</li>' +
+            '<li><code>choices</code> — { id, title, description?, icon?, badge?, meta? } list</li>' +
+            '<li><code>multiple</code> — Several can be chosen (boolean)</li>' +
+            '<li><code>value</code> — The chosen ids (array)</li>' +
+            '<li><code>layout</code> — "list" or "grid"</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "label": "Plan",\n  "value": ["team"],\n  "choices": [\n    { "id": "team", "title": "Team" }\n  ]\n}' +
             '</pre>';
 
         COMPONENT_HELP["slider"] =

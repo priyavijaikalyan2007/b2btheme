@@ -41,6 +41,8 @@ components/chartpanel/chartpanel.css — chartpanel component CSS
 components/chartpanel/chartpanel.js  — chartpanel component JS
 components/chatdock/chatdock.css — chatdock component CSS
 components/chatdock/chatdock.js  — chatdock component JS
+components/choicecards/choicecards.css — choicecards component CSS
+components/choicecards/choicecards.js  — choicecards component JS
 components/codeeditor/codeeditor.css — codeeditor component CSS
 components/codeeditor/codeeditor.js  — codeeditor component JS
 components/colorpicker/colorpicker.css — colorpicker component CSS
@@ -722,6 +724,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/chatdock/chatdock.js`
 - Globals: `createChatDock()`
 - Exports: `interface ChatTurn`, `interface ChatDockOptions`, `interface ChatDockHandle`, `function createChatDock`
+
+### choicecards
+
+- CSS: `components/choicecards/choicecards.css`
+- JS: `components/choicecards/choicecards.js`
+- Globals: `createChoiceCards()`
+- Exports: `interface ChoiceCard`, `interface ChoiceCardsOptions`, `interface ChoiceCardsHandle`, `function createChoiceCards`
 
 ### codeeditor
 

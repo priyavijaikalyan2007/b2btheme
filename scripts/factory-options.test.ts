@@ -105,8 +105,12 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * Five: createTimeline's start and end (#181). Every Timeline reads its
  * pointer through GestureRecognizer, so its control call throws first on the
  * missing window.createGestureRecognizer. Its unit tests prove both refusals.
+ * Six: createChoiceCards's label. Its control call throws first on the
+ * stub's empty choices, since a group with no cards has nothing to choose,
+ * which is a stricter check than presence. Its unit tests prove the label
+ * refusal.
  */
-const VERDICT_UNREACHABLE = 7;
+const VERDICT_UNREACHABLE = 8;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]

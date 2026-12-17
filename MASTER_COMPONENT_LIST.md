@@ -3978,7 +3978,7 @@ convention (ADR-146, D5).
 | 31.2.2 | Split Button | Buttons | DONE |
 | 31.2.3 | Progress Button | Buttons | DONE |
 | 31.2.4 | State Switch | Data Entry | NEW |
-| 31.2.5 | Choice Cards | Data Entry | NEW |
+| 31.2.5 | Choice Cards | Data Entry | DONE |
 | 31.2.6 | Number Input | Data Entry | DONE |
 | 31.2.7 | Readout and Readout List | Metrics | NEW |
 | 31.2.8 | Alert Frame | System Feedback | NEW |
@@ -4011,7 +4011,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-16): 261 entries. 131 are implemented, 112 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 133 component directories. Each row's number is its heading number above.
+Library totals (2026-12-16): 261 entries. 132 are implemented, 111 are planned components, and 18 are planned extensions to existing components (30.3 and §31). The library has 134 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4328,7 +4328,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button and 31.2.6 Number Input are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards and 31.2.6 Number Input are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4417,7 +4417,9 @@ Each entry names our nearest component, so a reader can see whether it is new or
 
 **Use Cases:** Maintenance mode, a kill switch for a feature flag, start or stop a pipeline, take a service out of rotation.
 
-### 31.2.5 Choice Cards (P1)
+### 31.2.5✅Choice Cards (P1)
+
+**Status:** built as ChoiceCards, `createChoiceCards` (`components/choicecards/`, `specs/choicecards.prd.md`).
 
 **Description**: A set of options shown as raised cards, where the person picks one, or several when allowed. Each card can carry a title, a description, an icon and a badge. It is a radio group or checkbox group with room to explain each option.
 

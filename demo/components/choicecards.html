@@ -1,0 +1,166 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-ChoiceCards
+  PURPOSE: Standalone demo page for the ChoiceCards component (specs/choicecards.prd.md).
+  RELATES: [[ChoiceCards]], [[HelpTooltip]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChoiceCards - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/helptooltip/helptooltip.css">
+    <link rel="stylesheet" href="../../dist/components/choicecards/choicecards.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            ChoiceCards
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="choicecards-section">
+            <h2><i class="bi bi-ui-radios-grid"></i> ChoiceCards</h2>
+            <p class="text-muted">Options shown as cards, for one choice or several. Each card has room to explain
+                its option. The arrow keys move among the cards of one choice, and Space checks a card of
+                several.</p>
+
+            <div class="row g-4">
+                <div class="col-12">
+                    <h3 class="h5">A plan, in a grid</h3>
+                    <p class="text-muted small">One choice, with a badge and a price on each card. Enterprise is
+                        disabled, with its reason in a help tooltip.</p>
+                    <div id="choicecards-demo-plan"></div>
+                </div>
+
+                <div class="col-lg-6">
+                    <h3 class="h5">Notifications, several at once</h3>
+                    <div id="choicecards-demo-notify"></div>
+                </div>
+
+                <div class="col-lg-6">
+                    <h3 class="h5">In a form, required</h3>
+                    <p class="text-muted small">The form will not send until a sharing level is chosen.</p>
+                    <form id="choicecards-demo-form" novalidate>
+                        <div id="choicecards-demo-share"></div>
+                        <button type="submit" class="btn btn-primary mt-3">Share</button>
+                    </form>
+                </div>
+            </div>
+
+            <p class="small mt-4 mb-0">Last value: <code id="choicecards-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/helptooltip/helptooltip.js"></script>
+    <script src="../../dist/components/choicecards/choicecards.js"></script>
+
+    <script>
+    // ChoiceCards demos. Each change writes its value to the log line, as text.
+    var log = document.getElementById("choicecards-log");
+
+    function logValue(name)
+    {
+        return function(value) { log.textContent = name + " " + JSON.stringify(value); };
+    }
+
+    createChoiceCards("choicecards-demo-plan", {
+        label: "Plan",
+        layout: "grid",
+        value: ["team"],
+        choices: [
+            { id: "free", title: "Free", icon: "person", meta: "$0",
+              description: "For one person, with three projects." },
+            { id: "team", title: "Team", icon: "people", meta: "$12 a month per person", badge: "Recommended",
+              description: "For a team of up to 20, with shared projects and comments." },
+            { id: "business", title: "Business", icon: "building", meta: "$24 a month per person",
+              description: "For several teams, with single sign-on and an audit log." },
+            { id: "enterprise", title: "Enterprise", icon: "bank", meta: "Talk to us",
+              description: "For a whole company, with a contract and a support plan.",
+              disabled: true, disabledReason: "Enterprise plans are set up by the sales team." },
+        ],
+        onChange: logValue("plan"),
+    });
+
+    createChoiceCards("choicecards-demo-notify", {
+        label: "Tell me about",
+        multiple: true,
+        value: ["mentions"],
+        choices: [
+            { id: "mentions", title: "Mentions", icon: "at", description: "When someone names you." },
+            { id: "replies", title: "Replies", icon: "reply", description: "When someone answers your comment." },
+            { id: "changes", title: "Changes", icon: "pencil",
+              description: "When a page you follow changes. This can be many messages a day." },
+        ],
+        onChange: logValue("notify"),
+    });
+
+    var share = createChoiceCards("choicecards-demo-share", {
+        label: "Who can open it",
+        name: "share",
+        required: true,
+        choices: [
+            { id: "private", title: "Only me", icon: "lock" },
+            { id: "team", title: "My team", icon: "people", description: "Everyone in Design." },
+            { id: "link", title: "Anyone with the link", icon: "link-45deg",
+              description: "People outside the company too." },
+        ],
+        onChange: function(value)
+        {
+            share.setError(null);
+            logValue("share")(value);
+        },
+    });
+
+    document.getElementById("choicecards-demo-form").addEventListener("submit", function(e)
+    {
+        e.preventDefault();
+        if (!e.target.checkValidity())
+        {
+            share.setError("Choose who can open it.");
+            return;
+        }
+        log.textContent = "submitted " + JSON.stringify(new FormData(e.target).getAll("share"));
+    });
+    </script>
+</body>
+</html>
