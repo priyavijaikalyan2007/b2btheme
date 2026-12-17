@@ -198,10 +198,13 @@ describe("value", () =>
         expect(h.getValue()).toEqual(["free"]);
     });
 
-    test("setValue chooses without onChange, and an unknown id throws", () =>
+    test("setValue fires onChange when the choice changes, and not when it stays the same", () =>
     {
         const onChange = vi.fn();
         const h = mount({ value: ["free"], onChange });
+
+        h.setValue(["free"]);
+        expect(onChange).not.toHaveBeenCalled();
 
         h.setValue(["org"]);
         expect(h.getValue()).toEqual(["org"]);
@@ -209,7 +212,7 @@ describe("value", () =>
 
         h.setValue([]);
         expect(h.getValue()).toEqual([]);
-        expect(onChange).not.toHaveBeenCalled();
+        expect(onChange.mock.calls).toEqual([[["org"]], [[]]]);
         expect(() => h.setValue(["pro"])).toThrow('no choice has the id "pro"');
     });
 
