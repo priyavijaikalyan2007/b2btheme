@@ -2548,7 +2548,7 @@ The value is always an array of the chosen ids, in the order of the choices:
 - For one choice, it is `[]` before a choice, then `["team"]`. Read `value[0]`.
 - With `multiple`, it holds any number of ids.
 
-One shape in every mode keeps DynamicFormSwitcher and the agent catalog simple. `onChange` fires when the person changes the choice, never on `setValue`.
+One shape in every mode keeps DynamicFormSwitcher and the agent catalog simple. `onChange` fires on every change, by the person or by `setValue`, and not when `setValue` leaves the choice the same.
 
 ## In a form
 
@@ -2584,7 +2584,7 @@ In DynamicFormSwitcher, use `type: "choice-cards"`. Pass `label` in `componentOp
 | `required` | `boolean` | `false` | A choice must be made before a form submits. |
 | `disabled` | `boolean` | `false` | Disables every card. |
 | `cssClass` | `string` | none | More classes for the root element. |
-| `onChange` | `(value: string[]) => void` | none | Fires when the person changes the choice. |
+| `onChange` | `(value: string[]) => void` | none | Fires when the choice changes, by the person or by `setValue`. |
 
 Each choice is `{ id, title, description?, icon?, badge?, meta?, disabled?, disabledReason? }`:
 - `icon` is a Bootstrap Icons name, such as `"rocket"`, or icon classes.
@@ -2605,7 +2605,7 @@ Each choice is `{ id, title, description?, icon?, badge?, meta?, disabled?, disa
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `getValue()` | `string[]` | The chosen ids, in the order of the choices. |
-| `setValue(ids)` | `void` | Chooses by id. Throws on an unknown id, or on more than one without `multiple`. Does not fire `onChange`. |
+| `setValue(ids)` | `void` | Chooses by id, and fires `onChange` when the choice changes. Throws on an unknown id, or on more than one without `multiple`. |
 | `setChoiceDisabled(id, disabled, reason?)` | `void` | Disables or enables one card, with an optional reason. |
 | `setError(message)` | `void` | Shows a message below the cards and marks them invalid. `null` clears it. |
 | `enable()` / `disable()` | `void` | Enables or disables every card. A card disabled on its own stays disabled. |
