@@ -372,6 +372,11 @@
   anchor_file: "components/choicecards/choicecards.ts"
   related: ["RichButton", "HelpTooltip", "DynamicFormSwitcher", "FormDialog"]
 
+- name: "UptimeBar"
+  definition: "A row of segments, one per day or hour, colored by status with StatusBadge's colors (operational, degraded, down, maintenance) or an outline for unknown, each status also with its own pattern; the overall availability is given or the mean of known segments. One shared HoverCard per bar (declared dependency, no fallback); one tab stop with roving focus, arrows, Home and End; click or Enter selects through onSelect and the select event. A ResizeObserver joins neighbors when segments would be under 3 px: worst status, mean availability, all incidents. Segment start is a Date. Surface conformance. Spec: specs/uptimebar.prd.md."
+  anchor_file: "components/uptimebar/uptimebar.ts"
+  related: ["StatusBadge", "HoverCard", "Readout"]
+
 - name: "Readout"
   definition: "A compact display of one live value with label, unit, source, target and suggested value. quality good, stale, estimated or invalid, and alert none, warning or critical (decided by the host), each shown as a word with an icon, never color alone. A change into an alert is announced politely; a change of value is not. update(partial) and getReading(); no getValue/setValue, as it is not a field. Display conformance. Spec: specs/readout.prd.md."
   anchor_file: "components/readout/readout.ts"

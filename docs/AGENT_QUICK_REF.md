@@ -277,6 +277,8 @@ components/treeview/treeview.css — treeview component CSS
 components/treeview/treeview.js  — treeview component JS
 components/typebadge/typebadge.css — typebadge component CSS
 components/typebadge/typebadge.js  — typebadge component JS
+components/uptimebar/uptimebar.css — uptimebar component CSS
+components/uptimebar/uptimebar.js  — uptimebar component JS
 components/usermenu/usermenu.css — usermenu component CSS
 components/usermenu/usermenu.js  — usermenu component JS
 components/visualtableeditor/visualtableeditor.css — visualtableeditor component CSS
@@ -1554,6 +1556,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/typebadge/typebadge.js`
 - Globals: `createTypeBadge()`, `mountTypeBadge()`
 - Exports: `type TypeBadgeSize`, `type TypeBadgeVariant`, `interface TypeBadgeOptions`, `function createTypeBadge`, `interface TypeBadgeHandle`, `function mountTypeBadge`
+
+### uptimebar
+
+- CSS: `components/uptimebar/uptimebar.css`
+- JS: `components/uptimebar/uptimebar.js`
+- Globals: `createUptimeBar()`
+- Exports: `type UptimeStatus`, `interface UptimeSegment`, `interface UptimeBarLabels`, `interface UptimeBarOptions`, `interface UptimeBarHandle`, `function createUptimeBar`
 
 ### usermenu
 

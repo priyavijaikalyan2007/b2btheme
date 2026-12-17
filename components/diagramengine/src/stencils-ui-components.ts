@@ -615,6 +615,26 @@ function renderSplitButton(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- UptimeBar --------------------------------------------------------------
+
+function renderUptimeBar(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const count = 30;
+    const w = (b.width - 16 - (count - 1) * 2) / count;
+
+    uiText(g, b.x + 8, b.y + 16, "API", { size: 11, weight: 600 });
+    uiText(g, b.x + b.width - 8, b.y + 16, "99.95% uptime", { size: 9, fill: C_TEXT_SEC, anchor: "end" });
+
+    for (let i = 0; i < count; i++)
+    {
+        const fill = i === 18 ? C_DANGER : i === 9 ? C_WARNING : C_SUCCESS;
+        uiRect(g, b.x + 8 + i * (w + 2), b.y + 26, w, 28, fill, fill, 1);
+    }
+    return g;
+}
+
 // --- Readout and ReadoutList ------------------------------------------------
 
 function renderReadout(ctx: ShapeRenderContext): SVGElement
@@ -1754,6 +1774,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["choicecards",       "Choice Cards",       "\u25C9", 360, 110, renderChoiceCards],
     ["readout",           "Readout",            "\u2116", 160, 90,  renderReadout],
     ["readoutlist",       "Readout List",       "\u2261", 420, 160, renderReadoutList],
+    ["uptimebar",         "Uptime Bar",         "\u2759", 480, 80,  renderUptimeBar],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
