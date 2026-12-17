@@ -151,7 +151,7 @@ export interface ChoiceCardsOptions
     /** More CSS classes for the root element. */
     cssClass?: string;
 
-    /** Fires when the person changes the choice, with the chosen ids in the order of the choices. */
+    /** Fires when the choice changes, by the person or by setValue, with the chosen ids in the order of the choices. */
     onChange?: (value: string[]) => void;
 }
 
@@ -160,7 +160,7 @@ export interface ChoiceCardsHandle
 {
     /** The chosen ids, in the order of the choices: none or one, unless multiple. */
     getValue(): string[];
-    /** Chooses by id. Throws on an unknown id, or on more than one without multiple. Does not fire onChange. */
+    /** Chooses by id, and fires onChange when the choice changes. Throws on an unknown id, or two without multiple. */
     setValue(value: string[]): void;
     /** Disables or enables one card, with an optional reason, which needs HelpTooltip. */
     setChoiceDisabled(id: string, disabled: boolean, reason?: string): void;
@@ -292,10 +292,15 @@ class ChoiceCardsImpl implements ChoiceCardsHandle
         return this.cards.filter((c) => c.input.checked).map((c) => c.choice.id);
     }
 
+    /** ADR-134. onChange fires on a change from the program too, but not when the choice stays the same. */
     setValue(value: string[]): void
     {
         checkValue(value, this.opts.choices, this.multiple, "setValue");
+
+        const before = JSON.stringify(this.getValue());
+
         this.applyValue(value);
+        if (JSON.stringify(this.getValue()) !== before) { this.notifyChange(); }
     }
 
     setChoiceDisabled(id: string, disabled: boolean, reason?: string): void
@@ -445,7 +450,11 @@ class ChoiceCardsImpl implements ChoiceCardsHandle
         for (const parts of this.cards) { parts.card.classList.toggle(`${CLS}-chosen`, parts.input.checked); }
 
         this.renderRequired();
+        this.notifyChange();
+    }
 
+    private notifyChange(): void
+    {
         const value = this.getValue();
 
         logDebug("change", value);
