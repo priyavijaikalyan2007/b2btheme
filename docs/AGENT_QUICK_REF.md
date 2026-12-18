@@ -1214,7 +1214,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/notificationcenter/notificationcenter.css`
 - JS: `components/notificationcenter/notificationcenter.js`
 - Globals: `createNotificationCenter()`
-- Exports: `interface NotificationItem`, `interface NotificationCategory`, `interface NotificationCenterOptions`, `interface NotificationCenterHandle`, `function createNotificationCenter`
+- Exports: `type NotificationKind`, `type AlertSeverity`, `type AlertCounts`, `interface NotificationItem`, `interface NotificationCategory`, `interface NotificationCenterOptions`, `interface NotificationCenterHandle`, `function createNotificationCenter`
 
 ### numberinput
 

@@ -3990,7 +3990,7 @@ convention (ADR-146, D5).
 | 31.2.10 | Control Lock | Collaboration | DONE |
 | 31.2.11 | Verdict Toggle | Data Entry | NEW |
 | 31.2.12 | On-Screen Number Pad | Data Entry | NEW |
-| 31.3.1 | NotificationCenter alerts | Communication | NEW (extension) |
+| 31.3.1 | NotificationCenter alerts | Communication | DONE |
 | 31.3.2 | Gauge trend | Metrics | NEW (extension) |
 | 31.3.3 | Calendar compact forms | Layout | NEW (extension) |
 | 31.3.4 | Stepper dots and run states | Workflows | NEW (extension) |
@@ -4332,7 +4332,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.5 ConfirmDialog slide to confirm, 31.4.5 Heatmap, 31.5.1 On-Call Schedule, 31.5.4 Incident Header and Responder Roster, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.1 NotificationCenter alerts, 31.3.5 ConfirmDialog slide to confirm, 31.4.5 Heatmap, 31.5.1 On-Call Schedule, 31.5.4 Incident Header and Responder Roster, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4562,7 +4562,7 @@ Each entry names our nearest component, so a reader can see whether it is new or
 
 ## 31.3 Extensions to Existing Components
 
-### 31.3.1 NotificationCenter (17.1): alerts that need acknowledgment (P1)
+### 31.3.1✅NotificationCenter (17.1): alerts that need acknowledgment (P1)
 
 Monitoring tools separate three kinds of message: **alerts** that need a person to act, **notifications** that inform, and **advice**, which is the system's suggestion with actions. Our NotificationCenter treats all messages alike. It gains:
 
@@ -4572,6 +4572,8 @@ Monitoring tools separate three kinds of message: **alerts** that need a person 
 * An "advice" kind for the system's or an agent's suggestions, each with accept and dismiss actions, which ties into the AI components of section 9.
 
 NotificationCenter keeps this light form. 31.5.3 Alert Console is the full form for operations tools.
+
+**Built** (specs/notificationcenter.prd.md section 7). The owner dropped sound and Silence on 18 December 2026, so there is no sound to silence. The host removes an alert once its cause has ended, and acknowledging only marks it.
 
 ### 31.3.2 Gauge (10.1): a trend variant (P2)
 

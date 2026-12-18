@@ -15095,6 +15095,8 @@ right-edge, sub-pages, paired with DockLayout, dark-mode parity).
 
 Aggregated notification panel with bell trigger, unread badge, category filters, read/unread state, dismiss per item, date grouping, and deep-link navigation.
 
+It also holds **alerts**, which need a person to act, and **advice**, a suggestion with Accept and Dismiss. See [Alerts and advice](#alerts-and-advice).
+
 ## Assets
 
 | Asset | Path |
@@ -15151,6 +15153,10 @@ Aggregated notification panel with bell trigger, unread badge, category filters,
 | `onUnreadCountChange` | `(count) => void` | — | Callback when unread count changes |
 | `onMarkAllRead` | `() => void` | — | Callback when "Mark all read" is clicked |
 | `emptyMessage` | `string` | `"No notifications"` | Empty state text |
+| `shelveMinutes` | `number[]` | `[15, 60, 240]` | The lengths a person can shelve an alert for, in minutes |
+| `onAcknowledge` | `(ids) => void` | — | A person acknowledged these alerts |
+| `onShelve` | `(id, until) => void` | — | A person shelved an alert until a `Date`, or unshelved it, with `null` |
+| `onAccept` | `(n) => void` | — | A person accepted a piece of advice, which then leaves the list |
 
 ### NotificationItem
 
@@ -15165,6 +15171,10 @@ Aggregated notification panel with bell trigger, unread badge, category filters,
 | `timestamp` | `string \| Date` | ISO string or Date (required) |
 | `read` | `boolean` | Read state. Default: `false` |
 | `data` | `unknown` | Arbitrary payload |
+| `kind` | `"notification" \| "alert" \| "advice"` | The kind of message. Default: `"notification"` |
+| `severity` | `"alarm" \| "warning" \| "caution"` | An alert's severity. Required for an alert, and only for an alert |
+| `acknowledged` | `boolean` | Whether a person has acknowledged the alert. Only for an alert |
+| `shelvedUntil` | `string \| Date` | The alert is hidden until this time. Only for an alert |
 
 ### NotificationCategory
 
@@ -15189,6 +15199,32 @@ Aggregated notification panel with bell trigger, unread badge, category filters,
 | `open()` / `close()` / `toggle()` | `void` | Panel visibility |
 | `getElement()` | `HTMLElement` | Return bell button element |
 | `destroy()` | `void` | Tear down DOM and listeners |
+| `acknowledge(id)` / `acknowledgeAll()` | `void` | Acknowledge one alert, or every unacknowledged alert that is not shelved |
+| `shelve(id, minutes)` / `unshelve(id)` | `void` | Hide an alert for a number of minutes, or bring it back now |
+| `getAlertCounts()` | `{ alarm, warning, caution }` | The unacknowledged alerts of each severity that are not shelved |
+| `on(channel, handler)` | unsubscribe | `notificationClick`, `dismiss`, `markAllRead`, `acknowledge` (the ids), `shelve` (`{ id, until }`) or `accept` (the advice) |
+
+## Alerts and advice
+
+A notification informs. An **alert** needs a person to act, and **advice** is the system's or an agent's suggestion. A host that passes no `kind` sees no change.
+
+```js
+nc.addNotification({ id: "a1", kind: "alert", severity: "alarm", title: "Disk full on db-2",
+    timestamp: new Date() });
+nc.addNotification({ id: "v1", kind: "advice", title: "Scale web to 6 pods", timestamp: new Date() });
+```
+
+- **Pinned on top.** Alerts come first, most severe first, then unacknowledged before acknowledged, then newest first. Advice comes next, and then the notifications by date.
+- **Severities.** Alarm, warning and caution use the `danger`, `warning` and `info` tones, each with its own icon. The row says the severity in words too.
+- **The bell** keeps its unread badge and adds a count for each severity with unacknowledged alerts. Its name says them, such as "Notifications, 2 alarms, 1 warning".
+- **Acknowledge**, one or all. An acknowledged alert stays, quieter, with the word "Acknowledged". Acknowledge all acknowledges each unacknowledged alert in the list shown.
+- **The host removes alerts.** An alert has no dismiss button, and `Delete` does not remove it. The host calls `removeNotification` once the alert's cause has ended and a person has seen it.
+- **Shelve** hides an alert for one of the `shelveMinutes`. It leaves the list and the counts, and comes back at the end of the time, read out as it returns. The **Shelved** line lists the shelved alerts, each with its return time and an Unshelve button.
+- **No read state for alerts.** `getUnreadCount`, the unread badge and `markAllRead` count notifications and advice only.
+- **Advice** shows a sparkle icon unless it has its own `icon`, with Accept and Dismiss buttons.
+- **A host's own calls** to `acknowledge`, `shelve` and `unshelve` do not call the callbacks, since the host already knows.
+
+`createNotificationCenter`, `addNotification` and `setNotifications` throw for an unknown `kind`, for an alert with no known `severity`, for a `severity`, `acknowledged` or `shelvedUntil` on an item that is not an alert, and for a `shelvedUntil` that is not a date. `acknowledge`, `shelve` and `unshelve` throw for an id that is not an alert, and `shelve` and `shelveMinutes` throw for a length that is not a positive number.
 
 ## Pointer and touch
 
@@ -15204,14 +15240,18 @@ Aggregated notification panel with bell trigger, unread badge, category filters,
 | `Enter` / `Space` | Toggle panel from bell |
 | `Escape` | Close panel |
 | `Arrow Down` / `Arrow Up` | Navigate notification items |
-| `Delete` | Dismiss focused notification |
+| `Delete` | Dismiss focused notification or advice. An alert is not dismissed: the host removes it |
+| `Tab` | Reach a row's buttons: Dismiss, Acknowledge, Shelve and its lengths, Unshelve, Accept |
 
 ## Accessibility
 
 - Bell: `aria-label="Notifications"`, `aria-haspopup`, `aria-expanded`
 - Panel: `role="region"`, `aria-label="Notification Center"`
 - List: `role="list"`, items `role="listitem"`
-- Live region: `aria-live="polite"` announces new notifications
+- Live region: `aria-live="polite"` announces new notifications, advice, warnings and cautions
+- An alarm is announced through an `aria-live="assertive"` region, since it needs action now
+- Bell: while there are unacknowledged alerts, its name gives the count for each severity
+- A key on a button in a row belongs to that button, so `Enter` on Dismiss dismisses (#345)
 
 
 ---

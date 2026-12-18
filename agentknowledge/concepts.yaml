@@ -918,9 +918,9 @@
   related: ["Breadcrumb", "EnterpriseTheme"]
 
 - name: "NotificationCenter"
-  definition: "In-app notification bell with slide-out panel. Bell trigger with unread badge (capped 99+), pulse animation on new notification. Panel: position:fixed z-1070, header with title/mark-all-read/close, category filter tabs (All + configurable), scrollable notification list grouped by date (Today/Yesterday/Earlier), read/unread state (accent bar + bold), per-item dismiss, relative timestamps, empty state. Programmatic API: addNotification, removeNotification, markRead, markAllRead, setNotifications, open/close/toggle. Keyboard: Escape, ArrowDown/Up, Delete. ~530 lines TS."
+  definition: "In-app notification bell with slide-out panel. Bell trigger with unread badge (capped 99+), pulse animation on new notification. Panel: position:fixed z-1070, header with title/mark-all-read/close, category filter tabs (All + configurable), scrollable notification list grouped by date (Today/Yesterday/Earlier), read/unread state (accent bar + bold), per-item dismiss, relative timestamps, empty state. Programmatic API: addNotification, removeNotification, markRead, markAllRead, setNotifications, open/close/toggle. Keyboard: Escape, ArrowDown/Up, Delete. Alerts and advice (31.3.1): an item's kind is notification, alert or advice. Alerts have a severity (alarm, warning, caution, in the danger, warning and info tones), are pinned on top, are acknowledged or shelved for a set time, have no read state and no dismiss, and the host removes them. The bell adds a count per severity. Advice has Accept and Dismiss. No sound, by the owner's choice."
   anchor_file: "components/notificationcenter/notificationcenter.ts"
-  related: ["Toast", "EnterpriseTheme"]
+  related: ["Toast", "EnterpriseTheme", "AlertConsole"]
 
 - name: "NotificationCenterStyles"
   definition: "SCSS styles for NotificationCenter with notificationcenter- prefixed classes. Bell button with badge absolute-positioned, pulse keyframe animation, slide-out panel with translateX transition, header with flex layout, category tabs with active border-bottom, notification items with unread accent bar and hover dismiss reveal, date group labels uppercase, avatar/icon slot, message 2-line clamp, empty state with bell-slash icon, size variants (sm/lg), reduced-motion support."

@@ -196,6 +196,17 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 | `Space` | **Select** the bar, for Add override and Request swap | [[OnCallSchedule]] |
 | `Enter` | **Open** the bar, so the host can show it or change an override | [[OnCallSchedule]] |
 
+### Notification Center
+
+[[NotificationCenter]]. The arrow keys move between the rows. `Tab` reaches the buttons in a row, and a key on a button belongs to that button (#345).
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` on a row | **Open** the notification, the alert or the advice | [[NotificationCenter]] |
+| `ArrowUp` / `ArrowDown` | **Move** to the row before or after | [[NotificationCenter]] |
+| `Delete` on a row | **Dismiss** a notification or advice. An alert is not dismissed, since the host removes it | [[NotificationCenter]] |
+| `Escape` | **Close** the panel, and the focus goes back to the bell | [[NotificationCenter]] |
+
 ### Heatmap
 
 [[Heatmap]]. The chart is one tab stop over its canvas. Each move draws a ring round the cell, opens its hover card and reads the cell out. The legend's bands are native buttons.

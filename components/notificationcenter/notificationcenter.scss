@@ -65,6 +65,51 @@
 }
 
 // ============================================================================
+// SEVERITY TONES (31.3.1): alarm is danger, warning is warning, caution is info
+// ============================================================================
+
+$notificationcenter-tones: (alarm: danger, warning: warning, caution: info);
+
+@each $severity, $tone in $notificationcenter-tones {
+    .notificationcenter-severity-#{$severity} {
+        --nc-tone: rgb(var(--bs-#{$tone}-rgb));
+        --nc-tone-bg: var(--bs-#{$tone}-bg-subtle);
+        --nc-tone-fg: var(--bs-#{$tone}-text-emphasis);
+    }
+
+    .notificationcenter-alert-#{$severity} {
+        --nc-tone: rgb(var(--bs-#{$tone}-rgb));
+    }
+}
+
+// The unacknowledged count for each severity, beside the bell icon.
+.notificationcenter-severities {
+    display: inline-flex;
+    gap: $sp-4;
+    margin-left: $sp-6;
+    // Room at the right for the unread badge, which sits over the bell's corner.
+    margin-right: $sp-8;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.notificationcenter-severity {
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-2;
+    padding: 0 $sp-4;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    line-height: 18px;
+    color: var(--nc-tone-fg);
+    background: var(--nc-tone-bg);
+    border: 1px solid var(--nc-tone);
+    border-radius: $border-radius-pill;
+}
+
+// ============================================================================
 // BELL PULSE ANIMATION
 // ============================================================================
 
@@ -379,6 +424,111 @@
 }
 
 // ============================================================================
+// ALERTS AND ADVICE (31.3.1)
+// ============================================================================
+
+.notificationcenter-alerts > .notificationcenter-group-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.notificationcenter-item.notificationcenter-alert {
+    border-left-color: var(--nc-tone);
+}
+
+.notificationcenter-item-avatar[class*="notificationcenter-severity-"] {
+    color: var(--nc-tone-fg);
+    background: var(--nc-tone-bg);
+}
+
+// An acknowledged or shelved alert stays, quieter, until the host removes it.
+.notificationcenter-acknowledged,
+.notificationcenter-shelved {
+    .notificationcenter-item-title {
+        color: var(--theme-text-secondary);
+    }
+}
+
+.notificationcenter-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $sp-6;
+    margin-top: $sp-6;
+}
+
+.notificationcenter-item-state {
+    flex-basis: 100%;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+    color: var(--theme-text-secondary);
+}
+
+.notificationcenter-shelve-choices {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: $sp-4;
+}
+
+.notificationcenter-action {
+    padding: $sp-2 $sp-8;
+    font: inherit;
+    font-size: $font-size-xs;
+    // A heading's capitals and spacing stop at its buttons.
+    font-weight: $font-weight-normal;
+    letter-spacing: normal;
+    text-transform: none;
+    color: var(--theme-text-primary);
+    background: var(--theme-surface-bg);
+    border: 1px solid var(--theme-border-color);
+    cursor: pointer;
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-hover-bg);
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: 2px;
+    }
+}
+
+.notificationcenter-action-primary {
+    color: $gray-50;
+    background: $primary;
+    border-color: $primary;
+
+    @media (hover: hover) {
+        &:hover {
+            background: $blue-700;
+        }
+    }
+}
+
+.notificationcenter-ack-all,
+.notificationcenter-shelved-toggle {
+    padding: 0;
+    color: var(--theme-primary-text);
+    background: none;
+    border: none;
+
+    @media (hover: hover) {
+        &:hover {
+            background: none;
+            text-decoration: underline;
+        }
+    }
+}
+
+.notificationcenter-shelved-toggle {
+    margin: $sp-4 $sp-16 $sp-8;
+}
+
+// ============================================================================
 // EMPTY STATE
 // ============================================================================
 
@@ -424,7 +574,8 @@
     .notificationcenter-close,
     .notificationcenter-item-dismiss,
     .notificationcenter-mark-all,
-    .notificationcenter-tab {
+    .notificationcenter-tab,
+    .notificationcenter-action {
         min-width: 44px;
         min-height: 44px;
     }
