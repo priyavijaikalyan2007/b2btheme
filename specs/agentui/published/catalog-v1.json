@@ -10558,6 +10558,20 @@
                 }
               ]
             },
+            "linkable": {
+              "description": "False keeps a person from linking bars in edit mode: no link handles and no L key. Default true.",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "locale": {
               "description": "The locale for the dates. Default the browser's.",
               "anyOf": [

@@ -599,6 +599,23 @@ describe("changes", () =>
         expect(live()).toBe("Linking stopped.");
         expect(onLink).not.toHaveBeenCalled();
     });
+
+    test("with linkable false, edit mode shows no link handles and L starts no link", () =>
+    {
+        const onLink = vi.fn();
+        const onOpen = vi.fn();
+
+        mount({ interactionMode: "edit", linkable: false, onLink, onOpen });
+        expect(container.querySelectorAll("[data-link-from]").length).toBe(0);
+        expect(container.querySelectorAll("[data-edge]").length).toBeGreaterThan(0);
+
+        key(bar("b2"), "l");
+        key(bar("m1"), "Enter");
+
+        expect(onLink).not.toHaveBeenCalled();
+        expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: "m1" }));
+        expect(live()).toBe("");
+    });
 });
 
 // ============================================================================

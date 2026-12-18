@@ -62,6 +62,7 @@ A project plan gives each task its own row with one bar. A rota gives each perso
 | `snap` | `number` | `1440`, or `15` on the hour scale | Minutes a move snaps to, 1 to 1440, counted from local midnight. |
 | `labelWidth` | `number` | `200` | The label column's width in pixels. |
 | `interactionMode` | `"view" \| "comment" \| "edit"` | `"view"` | Only `edit` lets a person change or link bars, or choose a range. Gantt has no comments, so `comment` is the same as `view`. |
+| `linkable` | `boolean` | `true` | `false` keeps a person from linking bars in edit mode: no link handles and no `L` key. The links the host passes still show. |
 | `locale` | `string` | the browser's | The locale for the dates. |
 | `labels` | `GanttLabels` | English | The words shown and read. |
 | `cssClass` | `string` | none | More classes for the root element. |
