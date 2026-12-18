@@ -74,6 +74,18 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
         bars: [{ id: "d1", row: "design", start: "2026-01-02T00:00:00.000Z", end: "2026-01-04T00:00:00.000Z" }],
         links: [], start: "2026-01-01T00:00:00.000Z", end: "2026-01-08T00:00:00.000Z",
     },
+    // One sampled date cannot be both a shift's start and its end, and two sampled shifts share the id "a", so
+    // the shifts are held as their conformance glue holds them. The sampler's real zones are only for a prop
+    // named timezone, so the schedule's own zone is held too.
+    OnCallSchedule: {
+        layers: [{ id: "primary", label: "Primary", shifts: [{ id: "p1", person: { id: "u1", name: "Ana Diaz" },
+            start: "2026-01-05T00:00:00.000Z", end: "2026-01-07T00:00:00.000Z" }] }],
+        overrides: [], date: "2026-01-06T00:00:00.000Z", scheduleTimezone: "Europe/London",
+    },
+    OnCallNow: {
+        shifts: [{ person: { id: "u1", name: "Ana Diaz" }, start: "2026-01-05T00:00:00.000Z",
+            end: "2026-01-07T00:00:00.000Z" }],
+    },
 };
 
 /**

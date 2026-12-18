@@ -152,6 +152,8 @@
     <link rel="stylesheet" href="../../dist/components/incidentheader/incidentheader.css">
     <link rel="stylesheet" href="../../dist/components/responderroster/responderroster.css">
     <link rel="stylesheet" href="../../dist/components/gantt/gantt.css">
+    <link rel="stylesheet" href="../../dist/components/oncallnow/oncallnow.css">
+    <link rel="stylesheet" href="../../dist/components/oncallschedule/oncallschedule.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -666,6 +668,8 @@
     <script src="../../dist/components/incidentheader/incidentheader.js"></script>
     <script src="../../dist/components/responderroster/responderroster.js"></script>
     <script src="../../dist/components/gantt/gantt.js"></script>
+    <script src="../../dist/components/oncallnow/oncallnow.js"></script>
+    <script src="../../dist/components/oncallschedule/oncallschedule.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -1181,6 +1185,24 @@
                       { id: "b", row: "build", start: new Date(Date.now() + 2 * 86400000),
                         end: new Date(Date.now() + 9 * 86400000), tone: "info" }],
                   links: [{ id: "l", from: "d", to: "b" }] } },
+            { name: "oncallschedule", label: "OnCallSchedule", icon: "bi-calendar-week",
+              category: "Data", factory: "createOnCallSchedule", width: 900, height: 280,
+              pattern: "id-opts",
+              defaults: { label: "Payments on call", layers: [{ id: "primary", label: "Primary", shifts: [
+                      { id: "p1", person: { id: "u1", name: "Ana Diaz" }, start: new Date(Date.now() - 3 * 86400000),
+                        end: new Date(Date.now() + 86400000) },
+                      { id: "p2", person: { id: "u2", name: "Sam Lee" }, start: new Date(Date.now() + 86400000),
+                        end: new Date(Date.now() + 2 * 86400000) }] }],
+                  overrides: [{ id: "o1", person: { id: "u3", name: "Kim Park" },
+                      start: new Date(Date.now() - 86400000), end: new Date(Date.now() - 43200000) }] } },
+            { name: "oncallnow", label: "OnCallNow", icon: "bi-telephone-inbound",
+              category: "Data", factory: "createOnCallNow", width: 320, height: 120,
+              pattern: "id-opts",
+              defaults: { label: "Payments primary", shifts: [
+                  { person: { id: "u1", name: "Ana Diaz" }, start: new Date(Date.now() - 3600000),
+                    end: new Date(Date.now() + 10800000) },
+                  { person: { id: "u2", name: "Sam Lee" }, start: new Date(Date.now() + 10800000),
+                    end: new Date(Date.now() + 39600000) }] } },
             { name: "metriccard", label: "MetricCard", icon: "bi-card-text",
               category: "Feedback", factory: "createMetricCard", width: 220, height: 120,
               pattern: "opts",
@@ -1894,6 +1916,25 @@
             '<li><code>rows</code> — { id, label, parentId } list; a row with children is a group</li>' +
             '<li><code>bars</code> — { id, row, start: Date, end: Date, progress, tone } list</li>' +
             '<li><code>links</code>, <code>scale</code>, <code>fit</code>, <code>interactionMode</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["oncallschedule"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">OnCallSchedule</h4>' +
+            '<p>Who is on call: layers, overrides, the final schedule and its gaps. Needs Gantt and PersonChip.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>layers</code> — { id, label, shifts } list; a later layer takes precedence</li>' +
+            '<li><code>overrides</code> — { id, person, start: Date, end: Date } list</li>' +
+            '<li><code>view</code>, <code>date</code>, <code>layout</code>, <code>interactionMode</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["oncallnow"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">OnCallNow</h4>' +
+            '<p>Who is on call now and next. Needs PersonChip.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>shifts</code> — { person, start: Date, end: Date } list</li>' +
+            '<li><code>label</code>, <code>timezone</code></li>' +
             '</ul>';
 
         COMPONENT_HELP["slider"] =

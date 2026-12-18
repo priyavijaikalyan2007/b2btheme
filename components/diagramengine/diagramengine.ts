@@ -10595,6 +10595,57 @@ function renderGantt(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- OnCallSchedule ---------------------------------------------------------
+
+function renderOnCallSchedule(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const lane = b.x + 110;
+    const day = (b.width - 120) / 7;
+    const rows: Array<[string, Array<[number, number, string]>]> = [
+        ["Primary", [[0, 3, C_PRIMARY], [3, 2, C_PRIMARY]]],
+        ["Weekend", [[5, 1.5, C_PRIMARY]]],
+        ["Overrides", [[1, 0.5, C_SUCCESS]]],
+        ["Final schedule", [[0, 1, C_SUCCESS], [1, 0.5, C_SUCCESS], [1.5, 5, C_SUCCESS], [6.5, 0.5, C_DANGER]]],
+    ];
+
+    uiText(g, b.x + 8, b.y + 16, "Mar 9 to Mar 15, 2026", { size: 10, weight: 600 });
+    uiText(g, b.x + b.width - 96, b.y + 16, "1 gap", { size: 9, weight: 600, fill: C_DANGER });
+
+    rows.forEach(([name, bars], i) =>
+    {
+        const y = b.y + 32 + i * 30;
+        uiText(g, b.x + 8, y + 14, name, { size: 9 });
+        for (const [start, length, color] of bars)
+        {
+            uiRect(g, lane + start * day, y + 4, length * day - 2, 16, C_ACTIVE_BG, color, 3);
+        }
+    });
+    return g;
+}
+
+// --- OnCallNow --------------------------------------------------------------
+
+function renderOnCallNow(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiText(g, b.x + 8, b.y + 18, "Payments primary", { size: 10, weight: 600 });
+    const rows = [["On call now", "Ana Diaz", "until 5:00 PM"], ["Next", "Sam Lee", "from 5:00 PM"]];
+
+    rows.forEach(([term, name, when], i) =>
+    {
+        const y = b.y + 46 + i * 28;
+        uiText(g, b.x + 8, y, term, { size: 9, fill: C_TEXT_SEC });
+        uiCircle(g, b.x + 92, y - 4, 7, C_ACTIVE_BG, C_PRIMARY, 1);
+        uiText(g, b.x + 104, y, name, { size: 9 });
+        uiText(g, b.x + 170, y, when, { size: 9, fill: C_TEXT_SEC });
+    });
+    return g;
+}
+
 // --- ControlLock ------------------------------------------------------------
 
 function renderControlLock(ctx: ShapeRenderContext): SVGElement
@@ -11800,6 +11851,8 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["incidentheader",    "Incident Header",    "\u2757", 720, 140, renderIncidentHeader],
     ["responderroster",   "Responder Roster",   "\u263A", 320, 360, renderResponderRoster],
     ["gantt",             "Gantt",              "\u2630", 900, 320, renderGantt],
+    ["oncallschedule",    "On-Call Schedule",   "\u2630", 900, 280, renderOnCallSchedule],
+    ["oncallnow",         "On Call Now",        "\u260E", 320, 120, renderOnCallNow],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
@@ -25946,6 +25999,9 @@ const DATA_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
         720, 140)],
     ["responderroster",   entry("createResponderRoster",   "Responder Roster", "bi-people",         "data", 320, 360)],
     ["gantt",             entry("createGantt",             "Gantt",           "bi-bar-chart-steps", "data", 900, 320)],
+    ["oncallschedule",    entry("createOnCallSchedule",    "On-Call Schedule", "bi-calendar-week",  "data", 900, 280)],
+    ["oncallnow",         entry("createOnCallNow",         "On Call Now",     "bi-telephone-inbound", "data",
+        320, 120)],
     ["propertyinspector", entry("createPropertyInspector", "Property Inspector", "bi-card-list",     "data", 300, 400)],
     ["spinemap",          entry("createSpineMap",          "Spine Map",          "bi-bezier2",       "data", 500, 350)],
     ["graphcanvas",       entry("createGraphCanvas",       "Graph Canvas",       "bi-share",         "data", 500, 400)],

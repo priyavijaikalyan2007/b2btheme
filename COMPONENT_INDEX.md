@@ -2,7 +2,7 @@
 
 # Component Index
 
-142 implemented components. Use this file for quick lookup; see each component's README for full API details.
+144 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -197,6 +197,8 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | metriccard | Single-value KPI card for dashboard "KPI strips". | `createMetricCard()` | [README](components/metriccard/README.md) |
 | navrail | App-level **primary navigation** component. | `createNavRail()` | [README](components/navrail/README.md) |
 | notificationcenter | Aggregated notification panel with bell trigger, unread badge, category filters, read/unread state, dismiss per item,... | `createNotificationCenter()` | [README](components/notificationcenter/README.md) |
+| oncallnow | A small panel that says who is on call now and until when, and who is next and from when. | `createOnCallNow()` | [README](components/oncallnow/README.md) |
+| oncallschedule | Who is on call over a day, a week or a month. | `createOnCallSchedule()` | [README](components/oncallschedule/README.md) |
 | personchip | A compact inline element displaying a person's identity: circular avatar (image or deterministic initials), name, opt... | `createPersonChip()` | [README](components/personchip/README.md) |
 | pill | A reusable inline pill element for mentions, issues, documents, tags, and other entity references. | `createPill()` | [README](components/pill/README.md) |
 | presenceindicator | A compact overlapping avatar stack showing who is actively viewing or editing a shared resource. | `createPresenceIndicator()` | [README](components/presenceindicator/README.md) |

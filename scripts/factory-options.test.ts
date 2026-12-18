@@ -120,9 +120,13 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * createGantt's rows. Its control call throws first on the missing
  * window.createGestureRecognizer, createHoverCard, attachHoverCard and
  * showToast its pointer, cards and Undo toast need, by the same rule. Its
- * unit tests prove the rows refusal.
+ * unit tests prove the rows refusal. Eleven: createOnCallSchedule's layers
+ * and createOnCallNow's shifts. Their control calls throw first on the
+ * missing window.createGantt and createPersonChip, and createPersonChip,
+ * that they are built from, by the same rule. Their unit tests prove both
+ * refusals.
  */
-const VERDICT_UNREACHABLE = 15;
+const VERDICT_UNREACHABLE = 17;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]

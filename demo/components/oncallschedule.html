@@ -1,0 +1,249 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-OnCallSchedule
+  PURPOSE: Standalone demo page for OnCallSchedule and OnCallNow (specs/oncallschedule.prd.md).
+  RELATES: [[OnCallSchedule]], [[OnCallNow]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnCallSchedule and OnCallNow - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/hovercard/hovercard.css">
+    <link rel="stylesheet" href="../../dist/components/toast/toast.css">
+    <link rel="stylesheet" href="../../dist/components/personchip/personchip.css">
+    <link rel="stylesheet" href="../../dist/components/gantt/gantt.css">
+    <link rel="stylesheet" href="../../dist/components/oncallnow/oncallnow.css">
+    <link rel="stylesheet" href="../../dist/components/oncallschedule/oncallschedule.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+    <style>
+        #oncall-demo-schedule { height: 320px; }
+        .oncall-demo-panels { display: flex; flex-wrap: wrap; gap: 16px; }
+        .oncall-demo-panel { flex: 0 1 320px; padding: 12px; border: 1px solid var(--bs-border-color); }
+    </style>
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            OnCallSchedule and OnCallNow
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="oncall-section">
+            <h2><i class="bi bi-calendar-week"></i> OnCallSchedule</h2>
+            <p class="text-muted">Who is on call. Each layer is a rotation, a later layer takes precedence over an
+                earlier one, and an override takes precedence over every layer. The final schedule is the result,
+                and a gap, where no one is on call, is red. The rota is made up, relative to the week the page
+                loaded in.</p>
+
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch" id="oncall-demo-edit">
+                <label class="form-check-label" for="oncall-demo-edit">Edit mode</label>
+            </div>
+            <p class="text-muted small">The Primary layer covers the weekdays and the Weekend layer covers most of
+                the weekend, which leaves a gap on Sunday night. In edit mode, drag across a range, or select a bar
+                and press Add override, and the made-up host adds an override for Kim Park. Open an override to
+                remove it.</p>
+            <div id="oncall-demo-schedule"></div>
+
+            <h3 class="h5 mt-4">Who is on call now</h3>
+            <p class="text-muted small">On the left, the same schedule in its summary layout. On the right, OnCallNow
+                on its own, with shifts the host passes.</p>
+            <div class="oncall-demo-panels">
+                <div class="oncall-demo-panel"><div id="oncall-demo-summary"></div></div>
+                <div class="oncall-demo-panel"><div id="oncall-demo-now"></div></div>
+            </div>
+
+            <p class="small mt-4 mb-0">Last request: <code id="oncall-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
+    <script src="../../dist/components/hovercard/hovercard.js"></script>
+    <script src="../../dist/components/toast/toast.js"></script>
+    <script src="../../dist/components/personchip/personchip.js"></script>
+    <script src="../../dist/components/gantt/gantt.js"></script>
+    <script src="../../dist/components/oncallnow/oncallnow.js"></script>
+    <script src="../../dist/components/oncallschedule/oncallschedule.js"></script>
+
+    <script>
+    // A made-up host. Its scheduler expands two rotations into shifts for any span, in the viewer's own zone.
+    var log = document.getElementById("oncall-log");
+    var DAY = 86400000;
+    var HOUR = 3600000;
+    var people = [
+        { id: "u1", name: "Ana Diaz", email: "ana@example.com" },
+        { id: "u2", name: "Sam Lee", email: "sam@example.com" },
+        { id: "u3", name: "Kim Park", email: "kim@example.com" },
+        { id: "u4", name: "Lee Chen", email: "lee@example.com" },
+    ];
+    var monday = new Date();
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+
+    function show(text) { log.textContent = text; }
+    function at(day, hour) { var d = new Date(monday); d.setDate(d.getDate() + day); d.setHours(hour); return d; }
+    function dayNumber(d) { return Math.round((d.getTime() - monday.getTime()) / DAY); }
+
+    // Primary: a day each, from 9 AM, Monday to Friday, rotating through the first three people.
+    // Weekend: Saturday 9 AM to Sunday 9 PM, alternating the last two. Sunday night is left uncovered.
+    function layersFor(start, end)
+    {
+        var primary = [];
+        var weekend = [];
+        var day = new Date(start);
+        day.setHours(0, 0, 0, 0);
+        day.setDate(day.getDate() - 2);
+
+        for (; day < end; day.setDate(day.getDate() + 1))
+        {
+            var n = dayNumber(day);
+            var from = new Date(day);
+            from.setHours(9);
+
+            if (day.getDay() >= 1 && day.getDay() <= 5)
+            {
+                var to = new Date(from);
+                to.setDate(to.getDate() + 1);
+                primary.push({ id: "p" + n, person: people[((n % 3) + 3) % 3], start: from, end: to });
+            }
+            else if (day.getDay() === 6)
+            {
+                var until = new Date(from);
+                until.setDate(until.getDate() + 1);
+                until.setHours(21);
+                weekend.push({ id: "w" + n, person: people[2 + (((Math.floor(n / 7) % 2) + 2) % 2)], start: from,
+                    end: until });
+            }
+        }
+
+        return [
+            { id: "primary", label: "Primary", shifts: primary },
+            { id: "weekend", label: "Weekend", shifts: weekend },
+        ];
+    }
+
+    var overrides = [{ id: "o1", person: people[3], start: at(1, 12), end: at(1, 18) }];
+    var nextOverride = 2;
+    var schedule = null;
+
+    function addOverride(range)
+    {
+        var start = range.start || new Date(Math.ceil(Date.now() / HOUR) * HOUR);
+        var end = range.end || new Date(start.getTime() + 4 * HOUR);
+
+        show("override for Kim Park, " + start.toLocaleString() + " to " + end.toLocaleString());
+        overrides = overrides.concat([{ id: "o" + nextOverride++, person: people[2], start: start, end: end }]);
+        schedule.setOverrides(overrides);
+        summary.setOverrides(overrides);
+    }
+
+    function mountSchedule(edit)
+    {
+        var range = schedule ? schedule.getRange() : null;
+
+        if (schedule) { schedule.destroy(); }
+
+        schedule = createOnCallSchedule("oncall-demo-schedule", {
+            label: "Payments on call",
+            layers: range ? layersFor(range.start, range.end) : layersFor(monday, at(7, 0)),
+            overrides: overrides,
+            view: range ? range.view : "week",
+            date: range ? range.start : new Date(),
+            scheduleTimezone: "Europe/London",
+            interactionMode: edit ? "edit" : "view",
+            onRangeChange: function(r)
+            {
+                show("range " + r.view + " from " + r.start.toDateString());
+                schedule.setLayers(layersFor(r.start, r.end));
+            },
+            onOverrideRequest: function(r)
+            {
+                // A real host shows its own form to choose the person; this one picks Kim Park after a moment.
+                setTimeout(function() { addOverride(r); }, 300);
+            },
+            onSwapRequest: function(item)
+            {
+                show("swap asked for " + item.person.name + ", " + item.start.toLocaleString());
+            },
+            onOpen: function(item)
+            {
+                if (item.kind !== "override")
+                {
+                    show("open " + item.kind + " " + item.id + ": a host would show it here");
+                    return;
+                }
+
+                show("removed override " + item.id);
+                overrides = overrides.filter(function(o) { return o.id !== item.id; });
+                schedule.setOverrides(overrides);
+                summary.setOverrides(overrides);
+            },
+        });
+    }
+
+    var summary = createOnCallSchedule("oncall-demo-summary", {
+        label: "Payments on call",
+        layout: "summary",
+        layers: layersFor(new Date(Date.now() - 2 * DAY), new Date(Date.now() + 7 * DAY)),
+        overrides: overrides,
+    });
+
+    mountSchedule(false);
+    document.getElementById("oncall-demo-edit").addEventListener("change", function(e)
+    {
+        mountSchedule(e.target.checked);
+    });
+
+    // OnCallNow on its own: a host that already knows the final schedule.
+    var hour = new Date();
+    hour.setMinutes(0, 0, 0);
+    createOnCallNow("oncall-demo-now", {
+        label: "Database on call",
+        shifts: [
+            { person: people[1], start: new Date(hour.getTime() - 2 * HOUR), end: new Date(hour.getTime() + 3 * HOUR) },
+            { person: people[0], start: new Date(hour.getTime() + 3 * HOUR),
+                end: new Date(hour.getTime() + 15 * HOUR) },
+        ],
+    });
+    </script>
+</body>
+</html>

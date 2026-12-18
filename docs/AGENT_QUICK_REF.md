@@ -175,6 +175,10 @@ components/notificationcenter/notificationcenter.css — notificationcenter comp
 components/notificationcenter/notificationcenter.js  — notificationcenter component JS
 components/numberinput/numberinput.css — numberinput component CSS
 components/numberinput/numberinput.js  — numberinput component JS
+components/oncallnow/oncallnow.css — oncallnow component CSS
+components/oncallnow/oncallnow.js  — oncallnow component JS
+components/oncallschedule/oncallschedule.css — oncallschedule component CSS
+components/oncallschedule/oncallschedule.js  — oncallschedule component JS
 components/orientationpicker/orientationpicker.css — orientationpicker component CSS
 components/orientationpicker/orientationpicker.js  — orientationpicker component JS
 components/peoplepicker/peoplepicker.css — peoplepicker component CSS
@@ -1209,6 +1213,20 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/numberinput/numberinput.js`
 - Globals: `createNumberInput()`
 - Exports: `type NumberInputButtons`, `interface NumberInputLabels`, `interface NumberInputOptions`, `interface NumberInputHandle`, `function createNumberInput`
+
+### oncallnow
+
+- CSS: `components/oncallnow/oncallnow.css`
+- JS: `components/oncallnow/oncallnow.js`
+- Globals: `createOnCallNow()`
+- Exports: `interface OnCallPerson`, `interface OnCallNowShift`, `interface OnCallNowLabels`, `interface OnCallNowOptions`, `interface OnCallNowHandle`, `function createOnCallNow`
+
+### oncallschedule
+
+- CSS: `components/oncallschedule/oncallschedule.css`
+- JS: `components/oncallschedule/oncallschedule.js`
+- Globals: `createOnCallSchedule()`
+- Exports: `interface OnCallShift`, `interface OnCallLayer`, `type OnCallView`, `type OnCallItemKind`, `interface OnCallItem`, `interface OnCallOverrideRequest`, `interface OnCallRange`, `interface OnCallScheduleLabels`, `interface OnCallScheduleOptions`, `interface OnCallScheduleHandle`, `function createOnCallSchedule`
 
 ### orientationpicker
 

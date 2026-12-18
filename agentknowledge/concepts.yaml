@@ -377,6 +377,16 @@
   anchor_file: "components/gantt/gantt.ts"
   related: ["Timeline", "GestureRecognizer", "HoverCard", "Toast"]
 
+- name: "OnCallSchedule"
+  definition: "Who is on call over a day, a week or a month, on Gantt's axis with fit: a row per layer, a row of overrides, and the final schedule. The host passes each layer's shifts for the span (no rotation expansion in the library). The final schedule is computed: at each moment the last covering override, else the last layer with a covering shift, else a gap; one person's adjacent pieces join. Shifts show PersonChips through renderBar; the hover card gives the times in the viewer's zone and the scheduleTimezone. The toolbar moves the span (rangeChange, so the host passes new shifts) and counts the gaps. In edit mode a range drag or Add override asks for an override, and Request swap asks for cover; Gantt's linkable false keeps links out. layout summary shows an OnCallNow from the final schedule. Surface conformance. Spec: specs/oncallschedule.prd.md."
+  anchor_file: "components/oncallschedule/oncallschedule.ts"
+  related: ["Gantt", "PersonChip", "OnCallNow"]
+
+- name: "OnCallNow"
+  definition: "A small panel of who is on call now, until when, and who is next, from when. The host passes the final schedule's shifts; each minute it picks the covering shift and the next one. No covering shift is No one on call, an error with an icon. A change of person is announced. No events, no state. Surface conformance. Spec: specs/oncallschedule.prd.md."
+  anchor_file: "components/oncallnow/oncallnow.ts"
+  related: ["PersonChip", "OnCallSchedule"]
+
 - name: "IncidentHeader"
   definition: "The top of an incident page: reference, title, state, severity and priority (each a value of a host-replaceable choice list, toned and labelled, changed through a ContextMenu that asks the host), two SlaTimer clocks (Elapsed, and Since update with an Update due and Update overdue state), affected services as Pills, and host-chosen actions. A choice or action calls onChange or onAction and sends change or action; the host calls update. sticky keeps it at stickyTop and shrinks it to one line through an IntersectionObserver on a marker. Surface conformance. Spec: specs/incidentheader.prd.md."
   anchor_file: "components/incidentheader/incidentheader.ts"

@@ -187,6 +187,15 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 | `Alt + Shift + ArrowLeft` / `Alt + Shift + ArrowRight` | **Ask** to move the bar's end by one snap, in edit mode | [[Gantt]] |
 | `L`, then `Enter` on another bar | **Ask** for a link from the first bar to the second, in edit mode. `Escape` stops | [[Gantt]] |
 
+### OnCallSchedule
+
+[[OnCallSchedule]]. The chart is a [[Gantt]] that fills its width, so the keys to move between the rows and the bars are Gantt's, above. No shift moves and nothing links, so `Alt` with the arrows and `L` do nothing, and the zoom keys are off. The toolbar is native buttons. Add override is the keyboard's way to ask for an override, in place of a drag.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Space` | **Select** the bar, for Add override and Request swap | [[OnCallSchedule]] |
+| `Enter` | **Open** the bar, so the host can show it or change an override | [[OnCallSchedule]] |
+
 ---
 
 ## Overriding Key Bindings
