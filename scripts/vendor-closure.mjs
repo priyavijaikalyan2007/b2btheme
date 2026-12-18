@@ -198,6 +198,13 @@ export const ASSETS = [
         note: "also served unversioned at /vendor/chart.js/ for existing consumers",
     },
     {
+        name: "chartjs-chart-matrix",
+        kind: "copy",
+        from: "node_modules/chartjs-chart-matrix/dist/chartjs-chart-matrix.min.js",
+        global: "chartjs-chart-matrix",
+        note: "registers the matrix chart type with window.Chart, so chart.js loads first; Heatmap draws with it",
+    },
+    {
         // The stylesheet is copied VERBATIM — never rewritten to drop the
         // .ttf fallbacks it references, even though no browser that supports
         // woff2 will ever fetch one. Byte-identical output means anyone can

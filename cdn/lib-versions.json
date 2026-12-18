@@ -48,6 +48,12 @@
         "/lib/chart.js-4.5.1.js": "sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
       }
     },
+    "chartjs-chart-matrix": {
+      "version": "3.1.0",
+      "files": {
+        "/lib/chartjs-chart-matrix-3.1.0.js": "sha384-Hh/MCM+3iQXRFUJvnuv7MmFpbVQ3biiOR8WRrhkzCFZRwvfe4QQEix4qCHIVyWNI"
+      }
+    },
     "vditor": {
       "version": "3.11.3",
       "files": {

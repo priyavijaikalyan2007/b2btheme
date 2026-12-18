@@ -518,6 +518,7 @@ git clean -fd cdn/lib-retained cdn/licenses
 | `signalr` | `@microsoft/signalr` | 8.0.0 | `/lib/signalr-8.0.0.js` |
 | `cytoscape` | `cytoscape` | 3.26.0 | `/lib/cytoscape-3.26.0.js` |
 | `chart.js` | `chart.js` | 4.5.1 | `/lib/chart.js-4.5.1.js` |
+| `chartjs-chart-matrix` | `chartjs-chart-matrix` | 3.1.0 | `/lib/chartjs-chart-matrix-3.1.0.js` |
 | `vditor` | `vditor` (and `mermaid`, built into the tree) | 3.11.3 | `/lib/vditor-3.11.3/` (421 files) |
 | `vditor-css` | `vditor` | 3.11.3 | `/lib/vditor-css-3.11.3/index.css` |
 | `vditor-integrity` | `vditor` | 3.11.3 | `/lib/vditor-integrity-3.11.3.js` |
