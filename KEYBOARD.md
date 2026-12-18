@@ -196,6 +196,17 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 | `Space` | **Select** the bar, for Add override and Request swap | [[OnCallSchedule]] |
 | `Enter` | **Open** the bar, so the host can show it or change an override | [[OnCallSchedule]] |
 
+### Heatmap
+
+[[Heatmap]]. The chart is one tab stop over its canvas. Each move draws a ring round the cell, opens its hover card and reads the cell out. The legend's bands are native buttons.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowLeft` / `ArrowRight` / `ArrowUp` / `ArrowDown` | **Move** to the next cell. A move off the grid, or to a day outside the calendar's span, stays put | [[Heatmap]] |
+| `Home` / `End` | **Move** to the first or the last cell of the row | [[Heatmap]] |
+| `Ctrl + Home` / `Ctrl + End` | **Move** to the first or the last cell of the grid | [[Heatmap]] |
+| `Enter` / `Space` | **Select** the cell | [[Heatmap]] |
+
 ---
 
 ## Overriding Key Bindings

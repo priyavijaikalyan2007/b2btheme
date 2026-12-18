@@ -51,7 +51,7 @@ describe("DiagramEngine — UI Component Stencils", () =>
 
         const after = engine.getAvailableShapes().length;
 
-        expect(after).toBe(before + 161);
+        expect(after).toBe(before + 162);
     });
 
     test("ui-components pack includes datagrid shape", () =>
@@ -73,7 +73,7 @@ describe("DiagramEngine — UI Component Stencils", () =>
         const shapes = engine.getAvailableShapes();
         const uiShapes = shapes.filter((s) => s.category === "ui-components");
 
-        expect(uiShapes.length).toBe(134);
+        expect(uiShapes.length).toBe(135);
     });
 
     test("ui-component shapes have valid defaultSize", () =>
@@ -380,7 +380,7 @@ describe("DiagramEngine — Embed Pack", () =>
 
         const registry = engine.getEmbeddableComponents();
 
-        expect(registry.size).toBe(122);
+        expect(registry.size).toBe(123);
     });
 
     test("enterprise-theme embed pack includes datagrid", () =>
@@ -755,7 +755,7 @@ describe("DiagramEngine — Stencil + Embed Integration", () =>
 
         const after = engine.getAvailableShapes().length;
 
-        expect(after).toBe(before + 161 + 12);
+        expect(after).toBe(before + 162 + 12);
     });
 
     test("loading embed pack with ui-component stencils", () =>
@@ -766,8 +766,8 @@ describe("DiagramEngine — Stencil + Embed Integration", () =>
         const shapes = engine.getAvailableShapes();
         const embeds = engine.getEmbeddableComponents();
 
-        expect(shapes.filter((s) => s.category === "ui-components").length).toBe(134);
-        expect(embeds.size).toBe(122);
+        expect(shapes.filter((s) => s.category === "ui-components").length).toBe(135);
+        expect(embeds.size).toBe(123);
     });
 
     // "logs warning" IS AN EFFECT AND NOTHING LOOKED FOR IT. The

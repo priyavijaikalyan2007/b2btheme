@@ -4001,7 +4001,7 @@ convention (ADR-146, D5).
 | 31.4.2 | ChartPanel lines, bands and markers | Metrics | NEW (extension) |
 | 31.4.3 | ChartPanel time axis, zoom and linking | Metrics | NEW (extension) |
 | 31.4.4 | ChartPanel export and patterns | Metrics | NEW (extension) |
-| 31.4.5 | Heatmap and Calendar Heatmap | Metrics | NEW |
+| 31.4.5 | Heatmap and Calendar Heatmap | Metrics | DONE |
 | 31.4.6 | Treemap and Sunburst | Metrics | NEW |
 | 31.4.7 | Funnel | Metrics | NEW |
 | 31.4.8 | Box Plot | Metrics | NEW |
@@ -4015,7 +4015,7 @@ convention (ADR-146, D5).
 | 31.5.7 | Maintenance Window | Operations | NEW |
 | 31.5.8 | Event Timeline incident log | Operations | NEW (extension) |
 
-Library totals (2026-12-18): 261 entries. 140 are implemented, 104 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 144 component directories. Each row's number is its heading number above.
+Library totals (2026-12-18): 261 entries. 141 are implemented, 103 are planned components, and 17 are planned extensions to existing components (30.3 and §31). The library has 145 component directories. Each row's number is its heading number above.
 
 # 30\. Workflow System Components
 
@@ -4332,7 +4332,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.5 ConfirmDialog slide to confirm, 31.5.1 On-Call Schedule, 31.5.4 Incident Header and Responder Roster, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.5 ConfirmDialog slide to confirm, 31.4.5 Heatmap, 31.5.1 On-Call Schedule, 31.5.4 Incident Header and Responder Roster, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4656,7 +4656,9 @@ Chart.js, which ChartPanel wraps, draws these without a plugin. Each is a new `k
 
 **Drawn with**: Chart.js alone.
 
-### 31.4.5 Heatmap and Calendar Heatmap (P1)
+### 31.4.5✅Heatmap and Calendar Heatmap (P1)
+
+**Status:** built as Heatmap, `createHeatmap` (`components/heatmap/`), in `specs/heatmap.prd.md`. One configurable component with `form: "matrix"` or `"calendar"`, as the owner chose on 18 December 2026. It draws with `chartjs-chart-matrix` 3.1.0, served in `/lib/`.
 
 **Description**: A grid of cells whose color shows a value, with a continuous or stepped color legend. The calendar form lays a year out as days in weeks.
 

@@ -124,9 +124,12 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * and createOnCallNow's shifts. Their control calls throw first on the
  * missing window.createGantt and createPersonChip, and createPersonChip,
  * that they are built from, by the same rule. Their unit tests prove both
- * refusals.
+ * refusals. Twelve: createHeatmap's label. Its control call throws first on
+ * the missing window.Chart, the chartjs-chart-matrix plugin and
+ * createHoverCard it draws and shows its cards with, by the same rule. Its
+ * unit tests prove the label refusal.
  */
-const VERDICT_UNREACHABLE = 17;
+const VERDICT_UNREACHABLE = 18;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]

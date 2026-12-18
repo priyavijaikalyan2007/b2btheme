@@ -1,0 +1,147 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-Heatmap
+  PURPOSE: Standalone demo page for the Heatmap component (specs/heatmap.prd.md).
+  RELATES: [[Heatmap]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heatmap - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/hovercard/hovercard.css">
+    <link rel="stylesheet" href="../../dist/components/heatmap/heatmap.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+    <style>
+        #heatmap-demo-pages { height: 300px; }
+    </style>
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            Heatmap
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="heatmap-section">
+            <h2><i class="bi bi-grid-3x3"></i> Heatmap</h2>
+            <p class="text-muted">Values as colors in a grid, in one of two forms. The data is made up, and the same
+                on every load.</p>
+
+            <h3 class="h5 mt-4">A matrix: pages by hour and weekday</h3>
+            <p class="text-muted small">A continuous ramp. Tab to the chart, then move with the arrow keys. A
+                cell with no data is an empty square.</p>
+            <div id="heatmap-demo-pages"></div>
+
+            <h3 class="h5 mt-4">A calendar: deploys over the year</h3>
+            <p class="text-muted small">Stepped bands. Press a band in the legend to show only its days, and press
+                it again to show them all.</p>
+            <div id="heatmap-demo-deploys"></div>
+
+            <p class="small mt-4 mb-0">Last event: <code id="heatmap-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/lib/chart.js-4.5.1.js"></script>
+    <script src="../../dist/lib/chartjs-chart-matrix-3.1.0.js"></script>
+    <script src="../../dist/components/hovercard/hovercard.js"></script>
+    <script src="../../dist/components/heatmap/heatmap.js"></script>
+
+    <script>
+    // Heatmap demos. A small seeded generator makes the same data on every load.
+    var log = document.getElementById("heatmap-log");
+    var seed = 7;
+    function random() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    function show(text) { log.textContent = text; }
+
+    var days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    var rows = days.map(function(day) { return { id: day.toLowerCase(), label: day }; });
+    var columns = [];
+    for (var h = 0; h < 24; h++) { columns.push({ id: "h" + h, label: (h < 10 ? "0" : "") + h + ":00" }); }
+
+    // Pages: busy in working hours on weekdays, with Sunday night's maintenance window missing.
+    var pageCells = [];
+    rows.forEach(function(row, d)
+    {
+        columns.forEach(function(column, hour)
+        {
+            if (d === 6 && hour >= 22) { return; }
+            var busy = d < 5 && hour >= 9 && hour < 18 ? 8 : 1;
+            pageCells.push({ row: row.id, column: column.id, value: Math.round(random() * busy * 3) });
+        });
+    });
+
+    createHeatmap("heatmap-demo-pages", {
+        label: "Pages by hour and weekday",
+        rows: rows,
+        columns: columns,
+        cells: pageCells,
+        unit: "pages",
+        tone: "danger",
+        onSelect: function(cell) { show("select " + cell.row + " " + cell.column + ": " + cell.value); },
+    });
+
+    // Deploys: most weekdays have a few, weekends almost none.
+    var deployCells = [];
+    var today = new Date();
+    for (var back = 0; back < 371; back++)
+    {
+        var day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back, 12);
+        var weekend = day.getDay() === 0 || day.getDay() === 6;
+        var r = random();
+        if (r < 0.15) { continue; }
+        deployCells.push({ date: day, value: weekend ? (r > 0.9 ? 1 : 0) : Math.round(r * 12) });
+    }
+
+    createHeatmap("heatmap-demo-deploys", {
+        label: "Deploys over the year",
+        form: "calendar",
+        cells: deployCells,
+        scale: "stepped",
+        steps: [1, 3, 6, 10],
+        tone: "success",
+        unit: "deploys",
+        onSelect: function(cell) { show("select " + cell.date.toDateString() + ": " + cell.value); },
+        onFilter: function(range) { show("filter " + JSON.stringify(range)); },
+    });
+    </script>
+</body>
+</html>

@@ -10646,6 +10646,30 @@ function renderOnCallNow(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- Heatmap ----------------------------------------------------------------
+
+function renderHeatmap(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const columns = 12;
+    const rows = 5;
+    const cell = Math.min((b.width - 50) / columns, (b.height - 40) / rows) - 2;
+    const shades = ["#e7f1ff", "#b6d4fe", "#6ea8fe", "#3d8bfd", C_PRIMARY];
+
+    for (let y = 0; y < rows; y++)
+    {
+        uiText(g, b.x + 6, b.y + 12 + y * (cell + 2) + cell / 2, ["Mon", "Tue", "Wed", "Thu", "Fri"][y],
+            { size: 8, fill: C_TEXT_SEC });
+        for (let x = 0; x < columns; x++)
+        {
+            const shade = shades[(x * 3 + y * 7) % shades.length];
+            uiRect(g, b.x + 40 + x * (cell + 2), b.y + 8 + y * (cell + 2), cell, cell, shade, shade, 2);
+        }
+    }
+    return g;
+}
+
 // --- ControlLock ------------------------------------------------------------
 
 function renderControlLock(ctx: ShapeRenderContext): SVGElement
@@ -11853,6 +11877,7 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["gantt",             "Gantt",              "\u2630", 900, 320, renderGantt],
     ["oncallschedule",    "On-Call Schedule",   "\u2630", 900, 280, renderOnCallSchedule],
     ["oncallnow",         "On Call Now",        "\u260E", 320, 120, renderOnCallNow],
+    ["heatmap",           "Heatmap",            "\u25A6", 640, 240, renderHeatmap],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
@@ -26002,6 +26027,7 @@ const DATA_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["oncallschedule",    entry("createOnCallSchedule",    "On-Call Schedule", "bi-calendar-week",  "data", 900, 280)],
     ["oncallnow",         entry("createOnCallNow",         "On Call Now",     "bi-telephone-inbound", "data",
         320, 120)],
+    ["heatmap",           entry("createHeatmap",           "Heatmap",         "bi-grid-3x3",       "data", 640, 240)],
     ["propertyinspector", entry("createPropertyInspector", "Property Inspector", "bi-card-list",     "data", 300, 400)],
     ["spinemap",          entry("createSpineMap",          "Spine Map",          "bi-bezier2",       "data", 500, 350)],
     ["graphcanvas",       entry("createGraphCanvas",       "Graph Canvas",       "bi-share",         "data", 500, 400)],

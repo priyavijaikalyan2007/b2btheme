@@ -2,7 +2,7 @@
 
 # Component Index
 
-144 implemented components. Use this file for quick lookup; see each component's README for full API details.
+145 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -184,6 +184,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | graphlegend | Collapsible legend panel showing color/icon/shape key for graph node types and edge types. | `createGraphLegend()` | [README](components/graphlegend/README.md) |
 | graphminimap | A small, always-visible overview widget that shows a miniaturised view of the entire graph canvas. | `createGraphMinimap()` | [README](components/graphminimap/README.md) |
 | guidedtour | Product walkthrough component wrapping Driver.js. | `createGuidedTour()` | [README](components/guidedtour/README.md) |
+| heatmap | Values as colors in a grid, with a legend of the colors. | `createHeatmap()` | [README](components/heatmap/README.md) |
 | helpdrawer | Right-side sliding panel for in-context documentation display. | `createHelpDrawer()` | [README](components/helpdrawer/README.md) |
 | helptooltip | A small `?` icon that attaches to any element for in-context help. | `createHelpTooltip()` | [README](components/helptooltip/README.md) |
 | hovercard | Informational floating card that surfaces dense detail on pointer hover or keyboard focus. | `createHoverCard()` | [README](components/hovercard/README.md) |

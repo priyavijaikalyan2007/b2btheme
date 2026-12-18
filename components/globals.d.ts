@@ -205,6 +205,7 @@ import type { createResponderRoster } from "./responderroster/responderroster";
 import type { createGantt } from "./gantt/gantt";
 import type { createOnCallNow } from "./oncallnow/oncallnow";
 import type { createOnCallSchedule } from "./oncallschedule/oncallschedule";
+import type { createHeatmap } from "./heatmap/heatmap";
 import type { SmartTextInputEngine, createSmartTextInput } from "./smarttextinput/smarttextinput";
 import type { createSpacingPicker } from "./spacingpicker/spacingpicker";
 import type { createSpineMap } from "./spinemap/spinemap";
@@ -305,6 +306,13 @@ declare global
          * decides who ships the file, not what the global looks like here.
          */
         Chart?: new (ctx: unknown, config: unknown) => { destroy(): void; update(): void };
+
+        /**
+         * Vendored into `dist/lib`. The chartjs-chart-matrix plugin, which
+         * registers the `matrix` chart type with `Chart` when it loads.
+         * Heatmap reads it only to know the plugin is loaded.
+         */
+        "chartjs-chart-matrix"?: unknown;
 
         /**
          * Vendored into `dist/lib`. The Markdown editor that RichTextInput and
@@ -766,6 +774,7 @@ declare global
         createGantt?: typeof createGantt;
         createOnCallNow?: typeof createOnCallNow;
         createOnCallSchedule?: typeof createOnCallSchedule;
+        createHeatmap?: typeof createHeatmap;
 
         /** Published by the Smarttextinput component. */
         createSmartTextInput?: typeof createSmartTextInput;

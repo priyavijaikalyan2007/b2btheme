@@ -154,6 +154,7 @@
     <link rel="stylesheet" href="../../dist/components/gantt/gantt.css">
     <link rel="stylesheet" href="../../dist/components/oncallnow/oncallnow.css">
     <link rel="stylesheet" href="../../dist/components/oncallschedule/oncallschedule.css">
+    <link rel="stylesheet" href="../../dist/components/heatmap/heatmap.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -602,6 +603,7 @@
     <!-- Chart.js (loaded BEFORE chartpanel.js — see ADR-130) -->
     <!-- Vendored from node_modules/chart.js by `npm run copy:js`. -->
     <script src="../../dist/vendor/chart.js/chart.umd.min.js"></script>
+    <script src="../../dist/lib/chartjs-chart-matrix-3.1.0.js"></script>
     <script src="../../dist/components/metriccard/metriccard.js"></script>
     <script src="../../dist/components/stickynote/stickynote.js"></script>
     <script src="../../dist/components/chatdock/chatdock.js"></script>
@@ -670,6 +672,7 @@
     <script src="../../dist/components/gantt/gantt.js"></script>
     <script src="../../dist/components/oncallnow/oncallnow.js"></script>
     <script src="../../dist/components/oncallschedule/oncallschedule.js"></script>
+    <script src="../../dist/components/heatmap/heatmap.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -1195,6 +1198,14 @@
                         end: new Date(Date.now() + 2 * 86400000) }] }],
                   overrides: [{ id: "o1", person: { id: "u3", name: "Kim Park" },
                       start: new Date(Date.now() - 86400000), end: new Date(Date.now() - 43200000) }] } },
+            { name: "heatmap", label: "Heatmap", icon: "bi-grid-3x3",
+              category: "Data", factory: "createHeatmap", width: 640, height: 240,
+              pattern: "id-opts",
+              defaults: { label: "Pages by hour", rows: [{ id: "mon", label: "Mon" }, { id: "tue", label: "Tue" }],
+                  columns: [{ id: "h9", label: "09:00" }, { id: "h10", label: "10:00" }, { id: "h11", label: "11:00" }],
+                  cells: [{ row: "mon", column: "h9", value: 2 }, { row: "mon", column: "h10", value: 7 },
+                      { row: "tue", column: "h9", value: 4 }, { row: "tue", column: "h11", value: 9 }],
+                  unit: "pages" } },
             { name: "oncallnow", label: "OnCallNow", icon: "bi-telephone-inbound",
               category: "Data", factory: "createOnCallNow", width: 320, height: 120,
               pattern: "id-opts",
@@ -1926,6 +1937,17 @@
             '<li><code>layers</code> — { id, label, shifts } list; a later layer takes precedence</li>' +
             '<li><code>overrides</code> — { id, person, start: Date, end: Date } list</li>' +
             '<li><code>view</code>, <code>date</code>, <code>layout</code>, <code>interactionMode</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["heatmap"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">Heatmap</h4>' +
+            '<p>Values as colors in a grid. Needs Chart.js, chartjs-chart-matrix and HoverCard.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>form</code> — matrix or calendar</li>' +
+            '<li><code>rows</code>, <code>columns</code> — { id, label } lists, for a matrix</li>' +
+            '<li><code>cells</code> — { row, column, value } or { date, value } list</li>' +
+            '<li><code>scale</code>, <code>steps</code>, <code>tone</code>, <code>unit</code></li>' +
             '</ul>';
 
         COMPONENT_HELP["oncallnow"] =

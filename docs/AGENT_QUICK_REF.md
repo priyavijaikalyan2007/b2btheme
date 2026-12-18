@@ -125,6 +125,8 @@ components/gridlayout/gridlayout.css — gridlayout component CSS
 components/gridlayout/gridlayout.js  — gridlayout component JS
 components/guidedtour/guidedtour.css — guidedtour component CSS
 components/guidedtour/guidedtour.js  — guidedtour component JS
+components/heatmap/heatmap.css — heatmap component CSS
+components/heatmap/heatmap.js  — heatmap component JS
 components/helpdrawer/helpdrawer.css — helpdrawer component CSS
 components/helpdrawer/helpdrawer.js  — helpdrawer component JS
 components/helptooltip/helptooltip.css — helptooltip component CSS
@@ -1038,6 +1040,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/guidedtour/guidedtour.js`
 - Globals: `createGuidedTour()`
 - Exports: `interface TourStep`, `interface GuidedTourOptions`, `interface GuidedTourHandle`, `function createGuidedTour`
+
+### heatmap
+
+- CSS: `components/heatmap/heatmap.css`
+- JS: `components/heatmap/heatmap.js`
+- Globals: `createHeatmap()`
+- Exports: `type HeatmapForm`, `type HeatmapScale`, `type HeatmapTone`, `interface HeatmapAxisItem`, `interface HeatmapCell`, `interface HeatmapRange`, `interface HeatmapLabels`, `interface HeatmapOptions`, `interface HeatmapHandle`, `function createHeatmap`
 
 ### helpdrawer
 

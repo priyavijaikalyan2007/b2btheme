@@ -816,7 +816,8 @@ export const BASELINES = {
     // Gantt (2026-12-17): 32555 -> 32586, its stencil and its embed entry, for the same reason.
     // OnCallSchedule and OnCallNow (2026-12-18): 32586 -> 32642, their stencils and embed entries, for the
     // same reason.
-    diagramengineLines: 32642,
+    // Heatmap (2026-12-18): 32642 -> 32668, its stencil and its embed entry, for the same reason.
+    diagramengineLines: 32668,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

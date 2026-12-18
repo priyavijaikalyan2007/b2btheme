@@ -382,6 +382,11 @@
   anchor_file: "components/oncallschedule/oncallschedule.ts"
   related: ["Gantt", "PersonChip", "OnCallNow"]
 
+- name: "Heatmap"
+  definition: "Values as colors in a grid, one configurable component: form matrix (rows by columns, each { id, label }) or calendar (days in weeks from weekStart, 53 weeks ending today's week by default, counted in an IANA zone). One cells slot: { row, column, value } or { date, value }; null or missing is no data, an outlined square. Continuous ramp or stepped bands from the theme's tone tokens, redrawn on a theme change. A stepped band is a button that filters; setFilter takes any { min, max } (max exclusive). Drawn with Chart.js and the chartjs-chart-matrix plugin; the chart is rebuilt on each change. One tab stop with role application: arrows move a ring, read the cell out and open its HoverCard; a hidden table holds every value. Surface conformance. Spec: specs/heatmap.prd.md."
+  anchor_file: "components/heatmap/heatmap.ts"
+  related: ["ChartPanel", "HoverCard", "UptimeBar"]
+
 - name: "OnCallNow"
   definition: "A small panel of who is on call now, until when, and who is next, from when. The host passes the final schedule's shifts; each minute it picks the covering shift and the next one. No covering shift is No one on call, an error with an icon. A change of person is announced. No events, no state. Surface conformance. Spec: specs/oncallschedule.prd.md."
   anchor_file: "components/oncallnow/oncallnow.ts"

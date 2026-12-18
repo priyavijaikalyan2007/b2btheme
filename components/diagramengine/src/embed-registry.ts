@@ -92,6 +92,7 @@ const DATA_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["oncallschedule",    entry("createOnCallSchedule",    "On-Call Schedule", "bi-calendar-week",  "data", 900, 280)],
     ["oncallnow",         entry("createOnCallNow",         "On Call Now",     "bi-telephone-inbound", "data",
         320, 120)],
+    ["heatmap",           entry("createHeatmap",           "Heatmap",         "bi-grid-3x3",       "data", 640, 240)],
     ["propertyinspector", entry("createPropertyInspector", "Property Inspector", "bi-card-list",     "data", 300, 400)],
     ["spinemap",          entry("createSpineMap",          "Spine Map",          "bi-bezier2",       "data", 500, 350)],
     ["graphcanvas",       entry("createGraphCanvas",       "Graph Canvas",       "bi-share",         "data", 500, 400)],

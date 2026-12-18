@@ -82,6 +82,12 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
             start: "2026-01-05T00:00:00.000Z", end: "2026-01-07T00:00:00.000Z" }] }],
         overrides: [], date: "2026-01-06T00:00:00.000Z", scheduleTimezone: "Europe/London",
     },
+    // A sampled cell names row "a" and column "a" twice, so Heatmap gets rows, columns and cells that agree.
+    // One sampled number cannot be both min and below max, nor steps in ascending order, so those are held too.
+    Heatmap: {
+        form: "matrix", rows: [{ id: "mon", label: "Mon" }], columns: [{ id: "h0", label: "00:00" }],
+        cells: [{ row: "mon", column: "h0", value: 3 }], min: 0, max: 10, steps: [2, 5],
+    },
     OnCallNow: {
         shifts: [{ person: { id: "u1", name: "Ana Diaz" }, start: "2026-01-05T00:00:00.000Z",
             end: "2026-01-07T00:00:00.000Z" }],
