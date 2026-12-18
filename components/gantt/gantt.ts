@@ -287,6 +287,8 @@ export interface GanttOptions
     labelWidth?: number;
     /** "view", "comment" or "edit". Only edit lets a person change or link bars, or choose a range. Default "view". */
     interactionMode?: GanttInteractionMode;
+    /** False keeps a person from linking bars in edit mode: no link handles and no L key. Default true. */
+    linkable?: boolean;
     /** The locale for the dates. Default the browser's. */
     locale?: string;
     /** The words shown and read, so a host can translate them. Default English. */
@@ -1142,6 +1144,11 @@ class GanttImpl implements GanttHandle
         return this.mode() === "edit";
     }
 
+    private linking(): boolean
+    {
+        return this.editing() && this.opts.linkable !== false;
+    }
+
     private snapMinutes(): number
     {
         return this.opts.snap ?? (this.scale === "hour" ? HOUR_SNAP : DEFAULT_SNAP);
@@ -1394,7 +1401,7 @@ class GanttImpl implements GanttHandle
             }
         }
 
-        if (this.editing())
+        if (this.linking())
         {
             for (const from of ["start", "end"] as const)
             {
@@ -2191,7 +2198,7 @@ class GanttImpl implements GanttHandle
                 return true;
             case " ": this.choose(id); return true;
             case "l": case "L":
-                if (!this.editing()) { return false; }
+                if (!this.linking()) { return false; }
                 this.linkFrom = id;
                 this.announce(fill(this.labels.linkStart, { label: bar.label ?? this.rowById.get(bar.row)!.label }));
                 this.render();
