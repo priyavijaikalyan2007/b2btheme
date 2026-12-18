@@ -125,6 +125,17 @@ test.describe("B6 data views under @a2ui/lit", () =>
         await sent(page, [["open", expect.objectContaining({ id: "n1", title: "Build failed" })], ["gone", "n2"]]);
     });
 
+    test("NotificationCenter: Acknowledge on an alert sends onAcknowledge with its id", async ({ page }) =>
+    {
+        await mount(page, "NotificationCenter", { ...EV, onAcknowledge: act("ack", "acknowledge"), notifications: [{
+            id: "a1", title: "Disk full", timestamp: "2026-10-29T10:00:00.000Z", kind: "alert", severity: "alarm" }] });
+
+        await page.getByRole("button", { name: "Notifications, 1 alarm" }).click();
+        await page.getByRole("button", { name: "Acknowledge", exact: true }).click();
+
+        await sent(page, [["ack", ["a1"]]]);
+    });
+
     test("FacetSearch: typing and pressing Enter sends onSearch with the parsed query", async ({ page }) =>
     {
         await mount(page, "FacetSearch", { ...EV, onSearch: act("search", "search"),

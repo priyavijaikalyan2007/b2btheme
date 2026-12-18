@@ -20,8 +20,9 @@ import type { CapabilityManifest } from "../../runtime/src/types";
 
 /**
  * Declared at `surface` conformance (readiness step 2 B6): clicking,
- * dismissing and marking all read emit through an additive on(). Nothing to
- * restore (ADR-229).
+ * dismissing, marking all read, acknowledging, shelving and accepting emit
+ * through an additive on(). Nothing to restore (ADR-229): an alert's
+ * acknowledgment and shelf live on its item, which the host owns.
  */
 export const NOTIFICATIONCENTER_MANIFEST: CapabilityManifest =
 {
@@ -35,8 +36,8 @@ export const NOTIFICATIONCENTER_MANIFEST: CapabilityManifest =
 
     // What an agent's model reads to choose this component (ADR-222).
     agent: {
-        useWhen: "Show a bell with a list of notifications the user can open, dismiss or mark read; the agent hears "
-            + "each.",
+        useWhen: "Show a bell with a list of notifications the user can open, dismiss or mark read, alerts by "
+            + "severity the user acknowledges or shelves, and advice the user accepts; the agent hears each.",
         avoidWhen: "For a passive timeline use ActivityFeed; for one message use Text or a Modal.",
     },
 
@@ -45,6 +46,9 @@ export const NOTIFICATIONCENTER_MANIFEST: CapabilityManifest =
         { name: "notificationClick", payload: "record", multi: false, legacyOption: "onNotificationClick" },
         { name: "dismiss", payload: "scalar", multi: false, legacyOption: "onDismiss" },
         { name: "markAllRead", payload: "collection", multi: false, legacyOption: "onMarkAllRead" },
+        { name: "acknowledge", payload: "collection", multi: false, legacyOption: "onAcknowledge" },
+        { name: "shelve", payload: "record", multi: false, legacyOption: "onShelve" },
+        { name: "accept", payload: "record", multi: false, legacyOption: "onAccept" },
     ],
     accepts: [],
     actions: [],

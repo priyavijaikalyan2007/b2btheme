@@ -729,3 +729,314 @@ describe("NotificationCenter outside press", () =>
         handle.destroy();
     });
 });
+
+// ============================================================================
+// ALERTS AND ADVICE (31.3.1, specs/notificationcenter.prd.md section 7)
+// ============================================================================
+
+describe("NotificationCenter alerts and advice", () =>
+{
+    const NOW = new Date("2026-12-18T12:00:00.000Z");
+    let handles: NotificationCenterHandle[] = [];
+
+    function make(overrides?: Partial<NotificationCenterOptions>): NotificationCenterHandle
+    {
+        const handle = createNotificationCenter(defaultOptions(overrides));
+        handles.push(handle);
+
+        return handle;
+    }
+
+    function alert(id: string, severity: "alarm" | "warning" | "caution",
+        overrides?: Partial<NotificationItem>): NotificationItem
+    {
+        return { id, title: `Alert ${id}`, timestamp: NOW.toISOString(), kind: "alert", severity, ...overrides };
+    }
+
+    function advice(id: string): NotificationItem
+    {
+        return { id, title: `Advice ${id}`, timestamp: NOW.toISOString(), kind: "advice", data: { secret: 1 } };
+    }
+
+    function rowIds(): string[]
+    {
+        return getItems().map(r => r.dataset.id as string);
+    }
+
+    function row(id: string): HTMLElement
+    {
+        return document.querySelector(`.notificationcenter-item[data-id="${id}"]`) as HTMLElement;
+    }
+
+    function chips(): string[]
+    {
+        return Array.from(container.querySelectorAll<HTMLElement>(".notificationcenter-severity"))
+            .map(c => `${c.dataset.severity} ${c.textContent}`);
+    }
+
+    function click(selector: string, scope: ParentNode = document): void
+    {
+        (scope.querySelector(selector) as HTMLElement).click();
+    }
+
+    beforeEach(() =>
+    {
+        vi.setSystemTime(NOW);
+        handles = [];
+    });
+
+    afterEach(() =>
+    {
+        handles.forEach(h => h.destroy());
+    });
+
+    test("an item with no kind renders as before, with its dismiss button and no alert parts", () =>
+    {
+        const handle = make({ notifications: [makeNotification("n1")] });
+        handle.open();
+
+        expect(row("n1").className).toBe("notificationcenter-item unread");
+        expect(row("n1").querySelector(".notificationcenter-item-dismiss")).not.toBeNull();
+        expect(row("n1").querySelector(".notificationcenter-item-actions")).toBeNull();
+        expect(getBell()!.getAttribute("aria-label")).toBe("Notifications");
+        expect(chips()).toEqual([]);
+    });
+
+    test("an unknown kind, an alert with no severity, and an alert field on another kind all throw", () =>
+    {
+        expect(() => make({ notifications: [{ ...makeNotification("x"), kind: "memo" as never }] }))
+            .toThrow(/kind "memo"/);
+        expect(() => make({ notifications: [{ ...makeNotification("x"), kind: "alert" }] }))
+            .toThrow(/severity "undefined"/);
+        expect(() => make({ notifications: [{ ...makeNotification("x"), severity: "alarm" }] }))
+            .toThrow(/only an alert takes/);
+
+        const handle = make();
+
+        expect(() => handle.addNotification({ ...advice("v"), acknowledged: true })).toThrow(/acknowledged/);
+        expect(() => handle.setNotifications([alert("a", "alarm", { shelvedUntil: "soon" })]))
+            .toThrow(/not a date/);
+    });
+
+    test("shelveMinutes must be one or more positive numbers", () =>
+    {
+        expect(() => make({ shelveMinutes: [] })).toThrow(/one or more/);
+        expect(() => make({ shelveMinutes: [15, 0] })).toThrow(/0 is not a positive number/);
+    });
+
+    test("alerts have no read state, so the unread count and Mark all read leave them out", () =>
+    {
+        const onMarkAllRead = vi.fn();
+        const handle = make({ notifications: [alert("a1", "alarm"), makeNotification("n1"), advice("v1")] });
+        handle.on("markAllRead", onMarkAllRead);
+
+        expect(handle.getUnreadCount()).toBe(2);
+        handle.markAllRead();
+        expect(onMarkAllRead).toHaveBeenCalledWith(["n1", "v1"]);
+    });
+
+    test("the bell shows a count for each severity, and its name says them", () =>
+    {
+        make({ notifications: [alert("a1", "alarm"), alert("a2", "alarm"), alert("w1", "warning"),
+            alert("c1", "caution", { acknowledged: true })] });
+
+        expect(chips()).toEqual(["alarm 2", "warning 1"]);
+        expect(getBell()!.getAttribute("aria-label")).toBe("Notifications, 2 alarms, 1 warning");
+    });
+
+    test("alerts are pinned on top by severity, unacknowledged first, then newest, then advice, then the rest", () =>
+    {
+        const older = new Date(NOW.getTime() - 60000).toISOString();
+        const handle = make({ notifications: [
+            makeNotification("n1"), advice("v1"),
+            alert("c1", "caution"), alert("a-old", "alarm", { timestamp: older }),
+            alert("a-ack", "alarm", { acknowledged: true }), alert("a-new", "alarm"), alert("w1", "warning"),
+        ] });
+        handle.open();
+
+        expect(rowIds()).toEqual(["a-new", "a-old", "a-ack", "w1", "c1", "v1", "n1"]);
+        expect(Array.from(document.querySelectorAll(".notificationcenter-group-label"))
+            .map(l => l.firstChild!.textContent)).toEqual(["Alerts", "Advice", "Today"]);
+    });
+
+    test("Acknowledge calls onAcknowledge before on, keeps the alert, and drops its count", () =>
+    {
+        const order: string[] = [];
+        const handle = make({ notifications: [alert("a1", "alarm")],
+            onAcknowledge: (ids) => order.push(`option ${ids.join()}`) });
+        handle.on("acknowledge", (ids) => order.push(`on ${(ids as string[]).join()}`));
+        handle.open();
+
+        expect(row("a1").querySelector(".notificationcenter-item-dismiss")).toBeNull();
+        click(".notificationcenter-ack", row("a1"));
+
+        expect(order).toEqual(["option a1", "on a1"]);
+        expect(row("a1").classList.contains("notificationcenter-acknowledged")).toBe(true);
+        expect(row("a1").querySelector(".notificationcenter-item-state")!.textContent).toBe("Alarm, acknowledged");
+        expect(row("a1").querySelector(".notificationcenter-ack")).toBeNull();
+        expect(chips()).toEqual([]);
+        expect(handle.getNotifications()[0].acknowledged).toBe(true);
+    });
+
+    test("Acknowledge all acknowledges each unacknowledged alert in the list, and not a shelved one", () =>
+    {
+        const onAcknowledge = vi.fn();
+        const later = new Date(NOW.getTime() + 3600000).toISOString();
+        const handle = make({ onAcknowledge, notifications: [alert("a1", "alarm"), alert("w1", "warning"),
+            alert("s1", "caution", { shelvedUntil: later })] });
+        handle.open();
+
+        click(".notificationcenter-ack-all");
+
+        expect(onAcknowledge).toHaveBeenCalledWith(["a1", "w1"]);
+        expect(document.querySelector(".notificationcenter-ack-all")).toBeNull();
+        expect(handle.getNotifications().find(n => n.id === "s1")!.acknowledged).toBeUndefined();
+    });
+
+    test("Shelve hides the alert for the chosen length, lists it under Shelved, and brings it back", () =>
+    {
+        const onShelve = vi.fn();
+        const shelved = vi.fn();
+        const handle = make({ onShelve, notifications: [alert("a1", "alarm"), alert("w1", "warning")] });
+        handle.on("shelve", shelved);
+        handle.open();
+
+        click(".notificationcenter-shelve", row("a1"));
+        expect(row("a1").querySelector(".notificationcenter-shelve")!.getAttribute("aria-expanded")).toBe("true");
+        (row("a1").querySelector("[aria-label=\"Shelve for 1 hour\"]") as HTMLElement).click();
+
+        const until = new Date(NOW.getTime() + 3600000);
+        expect(onShelve).toHaveBeenCalledWith("a1", until);
+        expect(shelved).toHaveBeenCalledWith({ id: "a1", until: until.toISOString() });
+        expect(rowIds()).toEqual(["w1"]);
+        expect(chips()).toEqual(["warning 1"]);
+        expect(handle.getAlertCounts()).toEqual({ alarm: 0, warning: 1, caution: 0 });
+
+        click(".notificationcenter-shelved-toggle");
+        expect(rowIds()).toEqual(["w1", "a1"]);
+        expect(row("a1").querySelector(".notificationcenter-item-state")!.textContent).toMatch(/^Alarm, back at /);
+
+        vi.advanceTimersByTime(3600000);
+
+        expect(chips()).toEqual(["alarm 1", "warning 1"]);
+        expect(rowIds()).toEqual(["a1", "w1"]);
+        expect(document.querySelector(".notificationcenter-sr-alarm")!.textContent).toBe("Alarm back: Alert a1");
+    });
+
+    test("Unshelve brings a shelved alert back at once and sends a null time", () =>
+    {
+        const onShelve = vi.fn();
+        const later = new Date(NOW.getTime() + 3600000).toISOString();
+        const handle = make({ onShelve, notifications: [alert("a1", "caution", { shelvedUntil: later })] });
+        handle.open();
+
+        click(".notificationcenter-shelved-toggle");
+        click(".notificationcenter-unshelve", row("a1"));
+
+        expect(onShelve).toHaveBeenCalledWith("a1", null);
+        expect(handle.getNotifications()[0].shelvedUntil).toBeUndefined();
+        expect(chips()).toEqual(["caution 1"]);
+    });
+
+    test("the shelve choices come from shelveMinutes", () =>
+    {
+        const handle = make({ shelveMinutes: [5, 120], notifications: [alert("a1", "alarm")] });
+        handle.open();
+
+        click(".notificationcenter-shelve", row("a1"));
+
+        expect(Array.from(row("a1").querySelectorAll(".notificationcenter-shelve-choice"))
+            .map(c => c.getAttribute("aria-label"))).toEqual(["Shelve for 5 minutes", "Shelve for 2 hours"]);
+    });
+
+    test("a shelf longer than a timer can hold keeps the alert shelved until its time", () =>
+    {
+        const later = new Date(NOW.getTime() + 30 * 86400000).toISOString();
+        const handle = make({ notifications: [alert("a1", "alarm", { shelvedUntil: later })] });
+
+        vi.advanceTimersByTime(25 * 86400000);
+        expect(handle.getAlertCounts().alarm).toBe(0);
+
+        vi.advanceTimersByTime(5 * 86400000);
+        expect(handle.getAlertCounts().alarm).toBe(1);
+    });
+
+    test("Accept removes the advice and sends it without its data; Dismiss removes it as before", () =>
+    {
+        const onAccept = vi.fn();
+        const onDismiss = vi.fn();
+        const accepted = vi.fn();
+        const handle = make({ onAccept, onDismiss, notifications: [advice("v1"), advice("v2")] });
+        handle.on("accept", accepted);
+        handle.open();
+
+        expect(row("v1").querySelector(".bi-stars")).not.toBeNull();
+        click(".notificationcenter-accept", row("v1"));
+
+        expect(onAccept).toHaveBeenCalledWith(expect.objectContaining({ id: "v1", data: { secret: 1 } }));
+        expect(accepted).toHaveBeenCalledWith({ id: "v1", title: "Advice v1", timestamp: NOW.toISOString(),
+            kind: "advice" });
+
+        click(".notificationcenter-advice-dismiss", row("v2"));
+        expect(onDismiss).toHaveBeenCalledWith("v2");
+        expect(rowIds()).toEqual([]);
+    });
+
+    test("Delete dismisses advice but not an alert, which only the host removes", () =>
+    {
+        const handle = make({ notifications: [alert("a1", "alarm"), advice("v1")] });
+        handle.open();
+
+        row("a1").dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
+        row("v1").dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", bubbles: true }));
+
+        expect(rowIds()).toEqual(["a1"]);
+    });
+
+    test("the handle methods change the alert without calling the callbacks", () =>
+    {
+        const onAcknowledge = vi.fn();
+        const onShelve = vi.fn();
+        const handle = make({ onAcknowledge, onShelve,
+            notifications: [alert("a1", "alarm"), alert("w1", "warning"), makeNotification("n1")] });
+
+        handle.shelve("w1", 15);
+        expect(handle.getAlertCounts()).toEqual({ alarm: 1, warning: 0, caution: 0 });
+        handle.unshelve("w1");
+        handle.acknowledge("a1");
+        expect(handle.getAlertCounts()).toEqual({ alarm: 0, warning: 1, caution: 0 });
+        handle.acknowledgeAll();
+        expect(handle.getAlertCounts()).toEqual({ alarm: 0, warning: 0, caution: 0 });
+
+        expect(onAcknowledge).not.toHaveBeenCalled();
+        expect(onShelve).not.toHaveBeenCalled();
+        expect(() => handle.acknowledge("n1")).toThrow(/no alert with id "n1"/);
+        expect(() => handle.unshelve("gone")).toThrow(/no alert with id "gone"/);
+        expect(() => handle.shelve("a1", 0)).toThrow(/0 is not a positive number/);
+    });
+
+    test("a new alarm is read out assertively, and a warning or advice politely", () =>
+    {
+        const handle = make();
+
+        handle.addNotification(alert("a1", "alarm"));
+        expect(document.querySelector(".notificationcenter-sr-alarm")!.textContent).toBe("Alarm: Alert a1");
+
+        handle.addNotification(alert("w1", "warning"));
+        expect(document.querySelector(".notificationcenter-sr-live")!.textContent).toBe("Warning: Alert w1");
+
+        handle.addNotification(advice("v1"));
+        expect(document.querySelector(".notificationcenter-sr-live")!.textContent).toBe("New advice: Advice v1");
+    });
+
+    test("destroy stops the shelf timer and removes the alarm region", () =>
+    {
+        const later = new Date(NOW.getTime() + 60000).toISOString();
+        const handle = make({ notifications: [alert("a1", "alarm", { shelvedUntil: later })] });
+
+        handle.destroy();
+
+        expect(vi.getTimerCount()).toBe(0);
+        expect(document.querySelector(".notificationcenter-sr-alarm")).toBeNull();
+    });
+});
