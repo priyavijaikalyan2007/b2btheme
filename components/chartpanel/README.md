@@ -152,6 +152,10 @@ There is no `disabled` or read-only state. A chart takes no input that changes d
 - ResizeObserver on the container, debounced at 100 ms.
 - `setData` with the same series IDs reuses the Chart.js instance and calls `update("none")` — single-frame swap, no animation.
 - Initial render < 50 ms for 30 datapoints (target).
+- Large data. Three limits keep a large chart usable on a slow computer. Each comes from the benchmark on #347 (`npm run bench:chartpanel`):
+  - Above 2000 values (series times points), the chart draws without animating.
+  - Above 2000 points in a series, a line has no dots and no curve. The tooltip still marks the point under the pointer.
+  - Above 1000 values, the screen-reader table holds a summary of each series in place of every value (see Accessibility).
 - Wrapper is ≤ 8 KB gzip; Chart.js itself is the consumer's load (caches across apps).
 
 ## Accessibility
@@ -160,6 +164,7 @@ There is no `disabled` or read-only state. A chart takes no input that changes d
 - The canvas wrap has `role="img"` and the `ariaLabel`. The root is a `figure` with the same label, so the expand button and the table sit beside the image. An image's children are presentational in ARIA.
 - The expand button's name is "Expand the chart", and "Close the expanded chart" while open, with `aria-expanded`.
 - A visually-hidden `<table>` (`fallbackTable: true`, default) renders the same data for screen-reader users. Disable only if the data is also presented elsewhere on the page.
+- Above 1000 values, the table lists a summary of each series: its number of points, lowest, highest, mean, first and last value. Its caption says the chart has too many values to list. A table that long took seconds to lay out on a slow computer, and no one reads it out in full. A host whose readers need every value should offer the data as a download or a grid.
 - With the system's reduced-motion setting on, the chart draws and redraws without animation.
 - Tooltips are themed (`--theme-surface-raised-bg` / `--theme-border-color` / `--theme-text-primary`).
 
