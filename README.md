@@ -322,6 +322,7 @@ See [docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md) for the complete token refere
 | `npm run test:unit` | Run Vitest test suite |
 | `npm run test:unit:coverage` | Run tests with coverage report |
 | `npm run dev` | Build and watch for SCSS changes |
+| `npm run bench:chartpanel` | Time ChartPanel on a slowed CPU at many data sizes (run `npm run build` first) |
 
 ## Browser Support
 

@@ -70,4 +70,5 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 - `agentknowledge/concepts.yaml` — `ChartPanel` concept.
 
 ## Tech-debt
+- Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs are the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw.
 - None tracked. Future adopters will likely surface real-world tunables (e.g. bar value labels, axis tick formatters for currencies / percentages); we'll add when an adopter asks rather than speculatively.
