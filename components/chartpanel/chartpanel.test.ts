@@ -847,3 +847,130 @@ describe("ChartPanel expand", () =>
         handle.destroy();
     });
 });
+
+// ============================================================================
+// LARGE DATA (#347)
+// ============================================================================
+
+describe("ChartPanel large data", () =>
+{
+    /** A series of `n` values, 1, 2, 3 and so on. */
+    function series(id: string, n: number): { id: string; label: string; data: number[] }
+    {
+        return { id, label: "Series " + id, data: Array.from({ length: n }, (_, i) => i + 1) };
+    }
+
+    function categories(n: number): string[]
+    {
+        return Array.from({ length: n }, (_, i) => "c" + i);
+    }
+
+    async function make(kind: "bar" | "line", n: number, count = 1): Promise<ReturnType<
+        typeof import("./chartpanel")["createChartPanel"]>>
+    {
+        const { createChartPanel } = await loadModule();
+        const list = Array.from({ length: count }, (_, i) => series("s" + i, n));
+        return createChartPanel({ container, kind, ariaLabel: "demo", categories: categories(n), series: list });
+    }
+
+    function table(handle: { getRootElement(): HTMLElement | null }): HTMLTableElement
+    {
+        return handle.getRootElement()!.querySelector("table.chartpanel-sr-table") as HTMLTableElement;
+    }
+
+    function dataset(i = 0): Record<string, unknown>
+    {
+        return MockChart.instances[0].config.data.datasets[i] as unknown as Record<string, unknown>;
+    }
+
+    test("a table of 1000 values lists every value", async () =>
+    {
+        const handle = await make("bar", 500, 2);
+
+        expect(table(handle).querySelectorAll("td").length).toBe(1000);
+        expect(table(handle).querySelector("caption")).toBeNull();
+        handle.destroy();
+    });
+
+    test("a table of more than 1000 values lists a summary of each series", async () =>
+    {
+        const handle = await make("bar", 1001);
+        const rows = Array.from(table(handle).querySelectorAll("tr"))
+            .map(tr => Array.from(tr.children).map(c => c.textContent));
+
+        expect(table(handle).querySelector("caption")!.textContent)
+            .toBe("A summary of each series. The chart has 1001 values, too many to list.");
+        expect(rows).toEqual([
+            ["Series", "Points", "Lowest", "Highest", "Mean", "First", "Last"],
+            ["Series s0", "1001", "1", "1001", "501", "1", "1001"],
+        ]);
+        handle.destroy();
+    });
+
+    test("the summary counts all the series together", async () =>
+    {
+        const handle = await make("bar", 400, 3);
+
+        expect(table(handle).querySelectorAll("tbody tr").length).toBe(3);
+        expect(table(handle).querySelector("caption")!.textContent).toContain("1200 values");
+        handle.destroy();
+    });
+
+    test("the summary leaves out a gap and rounds the mean", async () =>
+    {
+        const { createChartPanel } = await loadModule();
+        const data = [...Array.from({ length: 1000 }, () => 1), Number.NaN, 2];
+        const handle = createChartPanel({ container, kind: "line", ariaLabel: "demo",
+            categories: categories(1002), series: [{ id: "g", label: "Gappy", data }] });
+        const cells = Array.from(table(handle).querySelectorAll("tbody td")).map(c => c.textContent);
+
+        expect(cells).toEqual(["1001", "1", "2", "1", "1", "2"]);
+        handle.destroy();
+    });
+
+    test("setData moves between the full table and the summary", async () =>
+    {
+        const handle = await make("bar", 10);
+
+        handle.setData(categories(2000), [series("s0", 2000)]);
+        expect(table(handle).querySelector("caption")).not.toBeNull();
+        handle.setData(categories(3), [series("s0", 3)]);
+        expect(table(handle).querySelector("caption")).toBeNull();
+        expect(table(handle).querySelectorAll("td").length).toBe(3);
+        handle.destroy();
+    });
+
+    test("a chart of 2000 values animates, and one of more does not", async () =>
+    {
+        const small = await make("line", 1000, 2);
+        expect(MockChart.instances[0].config.options.animation).toBeUndefined();
+        small.destroy();
+        MockChart.reset();
+
+        const large = await make("line", 667, 3);
+        expect(MockChart.instances[0].config.options.animation).toBe(false);
+        large.destroy();
+    });
+
+    test("a line of 2000 points has dots and a curve, and one of more has neither", async () =>
+    {
+        const handle = await make("line", 2000);
+        expect([dataset().pointRadius, dataset().tension]).toEqual([2, 0.35]);
+        handle.destroy();
+        MockChart.reset();
+
+        const dense = await make("line", 2001);
+        expect([dataset().pointRadius, dataset().tension, dataset().pointHoverRadius]).toEqual([0, 0, 4]);
+        dense.destroy();
+    });
+
+    test("the dots go only from the dense series", async () =>
+    {
+        const { createChartPanel } = await loadModule();
+        const handle = createChartPanel({ container, kind: "line", ariaLabel: "demo", categories: categories(2001),
+            series: [series("long", 2001), { id: "short", label: "Short", data: [1, 2, 3] }] });
+
+        expect([dataset(0).pointRadius, dataset(1).pointRadius]).toEqual([0, 2]);
+        handle.destroy();
+    });
+});

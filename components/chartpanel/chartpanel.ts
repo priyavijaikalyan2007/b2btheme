@@ -153,6 +153,27 @@ const RESIZE_DEBOUNCE_MS = 100;
 const EXPAND_LABEL = "Expand the chart";
 const COLLAPSE_LABEL = "Close the expanded chart";
 
+/**
+ * Above this many values (series times points), the chart draws without animating. With the CPU slowed 4 times,
+ * the first animation of 5000 values blocked input for 500 to 660 ms on a line, area or sparkline. At 2000 it
+ * blocked none (the benchmark on #347).
+ */
+const ANIMATE_MAX_VALUES = 2000;
+
+/**
+ * Above this many points, a line has no dots and no curve. With the CPU slowed 4 times, the dots and the curve
+ * doubled the time to redraw 10,000 points, from 116 to 216 ms. At 2000 points they cost nothing measurable. At that
+ * density on a chart of usual width, the dots merge into the line anyway.
+ */
+const DOTS_MAX_POINTS = 2000;
+
+/**
+ * Above this many values, the hidden table holds a summary of each series in place of every value. With the CPU
+ * slowed 4 times, a full table of 10,000 values made the first frame 1.2 seconds slower, and a table of 1000 values
+ * about 50 ms slower (the benchmark on #347).
+ */
+const TABLE_MAX_VALUES = 1000;
+
 const PALETTE_INTENTS: ChartPanelIntent[] =
     ["primary", "info", "success", "warning", "danger", "neutral"];
 
@@ -335,6 +356,14 @@ function pickIntentForIndex(
     return PALETTE_INTENTS[idx % PALETTE_INTENTS.length];
 }
 
+/** The number of values in all the series together. */
+function countValues(series: ChartPanelSeries[]): number
+{
+    let n = 0;
+    for (const s of series) { n += s.data.length; }
+    return n;
+}
+
 function buildDataset(
     s: ChartPanelSeries, idx: number, kind: ChartPanelKind,
     smoothing: "none" | "monotone"
@@ -344,6 +373,7 @@ function buildDataset(
     const colour = resolveIntentColour(intent);
     const isLineLike = kind === "line" || kind === "area"
         || kind === "sparkline";
+    const dense = s.data.length > DOTS_MAX_POINTS;
     return {
         label: s.label,
         data: s.data,
@@ -351,8 +381,8 @@ function buildDataset(
         borderColor: colour,
         borderWidth: isLineLike ? 2 : 0,
         fill: kind === "area",
-        tension: smoothing === "monotone" ? 0.35 : 0,
-        pointRadius: kind === "sparkline" ? 0 : 2,
+        tension: (smoothing === "monotone" && !dense) ? 0.35 : 0,
+        pointRadius: (kind === "sparkline" || dense) ? 0 : 2,
         pointHoverRadius: kind === "sparkline" ? 0 : 4,
     };
 }
@@ -435,6 +465,62 @@ function buildChartConfig(
             plugins: buildPlugins(opts, theme),
         },
     };
+}
+
+// ============================================================================
+// SCREEN-READER TABLE
+// ============================================================================
+
+const SUMMARY_COLUMNS = ["Points", "Lowest", "Highest", "Mean", "First", "Last"];
+
+/** A header row of column headers. */
+function headerRow(labels: string[]): HTMLTableRowElement
+{
+    const tr = document.createElement("tr");
+    for (const label of labels)
+    {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = label;
+        tr.appendChild(th);
+    }
+    return tr;
+}
+
+/** A body row: the series label as a row header, then one cell for each text. */
+function seriesRow(label: string, cells: string[]): HTMLTableRowElement
+{
+    const tr = document.createElement("tr");
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = label;
+    tr.appendChild(th);
+    for (const text of cells)
+    {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+    }
+    return tr;
+}
+
+/** The SUMMARY_COLUMNS cells for a series. A value that is not a finite number, such as a gap, is not counted. */
+function summarise(data: number[]): string[]
+{
+    const values = data.filter(v => Number.isFinite(v));
+    if (values.length === 0) { return ["0", "", "", "", "", ""]; }
+    let low = values[0];
+    let high = values[0];
+    let sum = 0;
+    for (const v of values)
+    {
+        if (v < low) { low = v; }
+        if (v > high) { high = v; }
+        sum += v;
+    }
+    const mean = Math.round((sum / values.length) * 100) / 100;
+    return [String(values.length), String(low), String(high), String(mean),
+        String(values[0]), String(values[values.length - 1])];
 }
 
 // ============================================================================
@@ -753,42 +839,53 @@ export class ChartPanel implements ChartPanelHandle
         logDebug(expanded ? "Expanded:" : "Collapsed:", this.instanceId);
     }
 
+    /**
+     * The table lists every value, one row for each series. Above TABLE_MAX_VALUES it lists a summary of each series
+     * instead, and its caption says so: a list that long costs seconds to lay out, and no one reads it out in full.
+     */
     private refreshFallbackTable(): void
     {
         if (!this.tableEl) { return; }
-        // Wipe and re-build the table; small surface, simple correctness.
         while (this.tableEl.firstChild)
         {
             this.tableEl.removeChild(this.tableEl.firstChild);
         }
+        const total = countValues(this.opts.series);
+        const body = (total > TABLE_MAX_VALUES) ? this.buildSummaryRows(total) : this.buildValueRows();
+        this.tableEl.appendChild(body);
+    }
+
+    private buildValueRows(): DocumentFragment
+    {
+        const frag = document.createDocumentFragment();
         const thead = document.createElement("thead");
-        const headRow = document.createElement("tr");
-        headRow.appendChild(document.createElement("th"));
-        for (const c of this.opts.categories)
-        {
-            const th = document.createElement("th");
-            th.textContent = c;
-            headRow.appendChild(th);
-        }
-        thead.appendChild(headRow);
-        this.tableEl.appendChild(thead);
+        thead.appendChild(headerRow(["", ...this.opts.categories]));
+        frag.appendChild(thead);
         const tbody = document.createElement("tbody");
         for (const s of this.opts.series)
         {
-            const tr = document.createElement("tr");
-            const labelCell = document.createElement("th");
-            labelCell.scope = "row";
-            labelCell.textContent = s.label;
-            tr.appendChild(labelCell);
-            for (const v of s.data)
-            {
-                const td = document.createElement("td");
-                td.textContent = String(v);
-                tr.appendChild(td);
-            }
-            tbody.appendChild(tr);
+            tbody.appendChild(seriesRow(s.label, s.data.map(v => String(v))));
         }
-        this.tableEl.appendChild(tbody);
+        frag.appendChild(tbody);
+        return frag;
+    }
+
+    private buildSummaryRows(total: number): DocumentFragment
+    {
+        const frag = document.createDocumentFragment();
+        const caption = document.createElement("caption");
+        caption.textContent = `A summary of each series. The chart has ${total} values, too many to list.`;
+        frag.appendChild(caption);
+        const thead = document.createElement("thead");
+        thead.appendChild(headerRow(["Series", ...SUMMARY_COLUMNS]));
+        frag.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        for (const s of this.opts.series)
+        {
+            tbody.appendChild(seriesRow(s.label, summarise(s.data)));
+        }
+        frag.appendChild(tbody);
+        return frag;
     }
 
     // ------------------------------------------------------------------------
@@ -949,8 +1046,8 @@ export class ChartPanel implements ChartPanelHandle
         }
         try
         {
-            const cfg = buildChartConfig(this.opts,
-                readThemeColours(), animate && !prefersReducedMotion());
+            const calm = prefersReducedMotion() || countValues(this.opts.series) > ANIMATE_MAX_VALUES;
+            const cfg = buildChartConfig(this.opts, readThemeColours(), animate && !calm);
             this.chart = new Ctor(this.canvasEl, cfg);
         }
         catch (e)

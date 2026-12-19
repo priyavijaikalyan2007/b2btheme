@@ -69,6 +69,20 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 - `agentknowledge/decisions.yaml` — ADR-130 (with hex-fallback amendment).
 - `agentknowledge/concepts.yaml` — `ChartPanel` concept.
 
+## Large data (2026-12-19, part 2 of #347)
+
+The benchmark on #347 found that ChartPanel slowed past 100 ms at about 1000 values with the CPU slowed 4 times. The hidden table was the largest single cost. These decisions follow from it.
+
+| # | Decision | Choice |
+|---|---|---|
+| L1 | Limits as constants or options | Module constants, not options. An option is permanent API, and the right limits may move once #347 sets its budgets. Each constant's comment names the measurement behind it. |
+| L2 | Animation | Off above 2000 values (`ANIMATE_MAX_VALUES`). At 5000 values the first animation blocked input for 500 to 660 ms on a line, area or sparkline. At 2000 it blocked none. |
+| L3 | Dots and curve | Off above 2000 points in one series (`DOTS_MAX_POINTS`). At 10,000 points they doubled the redraw, from 116 to 216 ms. At 2000 they cost nothing measurable. The hover dot stays, so the tooltip still marks its point. Each series is judged alone. |
+| L4 | Screen-reader table | Above 1000 values (`TABLE_MAX_VALUES`), a summary row for each series: points, lowest, highest, mean (to two places), first and last, with a caption that says why. A cut-down list of the first values was the other choice. It would read as complete when it is not, and the first values of a time series are seldom the ones that matter. A full table of 10,000 values cost 1.2 seconds. A gap (a value that is not a finite number) is left out of the summary. |
+| L5 | Downsampling | Not here. Chart.js's decimation needs a linear or time x axis, and ChartPanel's x axis is a category axis. It comes with the time axis (31.4.3). |
+
+Ribbon: no change. These are internal limits, with no new option or control.
+
 ## Tech-debt
-- Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs are the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw.
+- Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs were the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw. Part 2 (the Large data section) dealt with all but downsampling.
 - None tracked. Future adopters will likely surface real-world tunables (e.g. bar value labels, axis tick formatters for currencies / percentages); we'll add when an adopter asks rather than speculatively.
