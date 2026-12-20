@@ -69,12 +69,14 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
         hostOnly: {
             "yAxis.format": "A formatting function; the default number format applies over A2UI.",
             "y2Axis.format": "A formatting function; the default number format applies over A2UI.",
+            "xAxis.format": "A formatting function; a medium date and time applies over A2UI.",
             id: "Every A2UI component already has an id of its own, so this option cannot be set separately.",
         },
-        // Chart.js draws the chart; without it the panel shows an error (ADR-230). The annotation plugin draws the
-        // lines, bands and markers, HoverCard shows a marker's details, and a chart that needs either shows an error
-        // without it.
-        dependencies: { libraries: ["chart.js", "chartjs-plugin-annotation"], components: ["hovercard"] },
+        // Chart.js draws the chart; without it the panel shows an error (ADR-230). The date adapter places a time
+        // axis, the annotation plugin draws the lines, bands and markers, HoverCard shows a marker's details, and a
+        // chart that needs one shows an error without it.
+        dependencies: { libraries: ["chart.js", "chartjs-adapter-date-fns", "chartjs-plugin-annotation"],
+            components: ["hovercard"] },
     },
 
     // weight.js is overwritten by the build from the compiled bundle size.

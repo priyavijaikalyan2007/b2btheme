@@ -224,7 +224,7 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 
 | Shortcut | Action | Component |
 | :--- | :--- | :--- |
-| `ArrowLeft` / `ArrowRight` | **Move** to the item before or after in the series. A move past either end stays put | [[ChartPanel]] |
+| `ArrowLeft` / `ArrowRight` | **Move** to the item before or after in the series. A move past either end stays put. On a downsampled time axis, the items are the drawn points | [[ChartPanel]] |
 | `ArrowUp` / `ArrowDown` | **Move** to the series before or after, at the same place. `ArrowDown` past the last series moves to the markers, at the first one at or after that place. `ArrowUp` from the markers moves back to the last series | [[ChartPanel]] |
 | `ArrowLeft` / `ArrowRight` (on the markers) | **Move** to the marker before or after | [[ChartPanel]] |
 | `Home` / `End` | **Move** to the first or the last item of the series, or the first or the last marker | [[ChartPanel]] |

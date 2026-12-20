@@ -32950,8 +32950,15 @@
           "type": "string"
         },
         "at": {
-          "type": "string",
-          "description": "The category the event is at. A category the chart does not have is not drawn."
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "description": "The category the event is at, or on a time axis its time in milliseconds since 1970. A category the chart does\nnot have, or a time outside the data, is not drawn."
         },
         "label": {
           "type": "string",
@@ -32997,7 +33004,8 @@
       "type": "object",
       "properties": {
         "x": {
-          "type": "number"
+          "type": "number",
+          "description": "On a time axis, the time in milliseconds since 1970, as Date.getTime() gives."
         },
         "y": {
           "type": "number"
@@ -33011,7 +33019,7 @@
         "x",
         "y"
       ],
-      "description": "One item in a scatter or bubble chart.",
+      "description": "One item in a scatter or bubble chart, or one sample on a time axis.",
       "additionalProperties": false
     },
     "ChartPanel__ChartPanelPointSeries": {
@@ -33058,7 +33066,7 @@
         "label",
         "points"
       ],
-      "description": "A series of a scatter or bubble chart: items placed by two or three measures, in place of one value per category.",
+      "description": "A series of a scatter or bubble chart, items placed by two or three measures, or of a chart with a time axis, samples\nin time order. Either takes it in place of one value per category.",
       "additionalProperties": false
     },
     "ChartPanel__ChartPanelSeries": {
@@ -33151,6 +33159,21 @@
               "const": 90
             }
           ]
+        },
+        "type": {
+          "oneOf": [
+            {
+              "const": "category"
+            },
+            {
+              "const": "time"
+            }
+          ],
+          "description": "\"time\" places each point at its time, on a line, area, sparkline or bar chart whose series take points, with x\na time in milliseconds since 1970. Default: \"category\". Other kinds ignore it."
+        },
+        "maxGap": {
+          "type": "number",
+          "description": "On a time axis, breaks a line where two points are more than this many milliseconds apart."
         }
       },
       "required": [],

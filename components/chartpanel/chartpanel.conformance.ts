@@ -36,8 +36,8 @@ export const CONFORMANCE_GLUE =
     // A kind decides the shape its series take: a sampled kind such as scatter would refuse these values, and a
     // sampled series could carry points. So the kind and its data are held. A sampled line or band could sit on an
     // axis the kind does not have, or name a category where the axis takes numbers, so they are held too. A sampled
-    // marker could have no label.
-    heldProps: { kind: "bar", categories: ["a"], series: SERIES, lines: [], bands: [], markers: [] },
+    // marker could have no label. A sampled xAxis could ask for a time axis, which takes points, not these values.
+    heldProps: { kind: "bar", categories: ["a"], series: SERIES, lines: [], bands: [], markers: [], xAxis: {} },
 
     // A person can choose only on a selectable chart, as on an agent's chart with an onSelect action.
     eventProps: { selectable: true },

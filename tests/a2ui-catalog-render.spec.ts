@@ -82,6 +82,10 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
             start: "2026-01-05T00:00:00.000Z", end: "2026-01-07T00:00:00.000Z" }] }],
         overrides: [], date: "2026-01-06T00:00:00.000Z", scheduleTimezone: "Europe/London",
     },
+    // A sampled marker's time cannot sit on an axis of categories, and a sampled line or band can name an axis the kind
+    // does not have, so ChartPanel's are held as its conformance glue holds them. A sampled xAxis could ask for a
+    // time axis, which takes points, not the sampled values.
+    ChartPanel: { lines: [], bands: [], markers: [], xAxis: {} },
     // A sampled cell names row "a" and column "a" twice, so Heatmap gets rows, columns and cells that agree.
     // One sampled number cannot be both min and below max, nor steps in ascending order, so those are held too.
     Heatmap: {

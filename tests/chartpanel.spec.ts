@@ -7,7 +7,8 @@
  *    each new kind as its own chart type, the axis labels become titles and value labels print (#349), a click on a
  *    bar reaches onSelect through Chart.js's own hit test, and the keyboard moves a highlight and chooses. Lines and
  *    bands (31.4.2) draw through the real annotation plugin, on the axis each names. Markers (31.4.2) show the real
- *    HoverCard, and a click or the keyboard reaches onMarker and not onSelect.
+ *    HoverCard, and a click or the keyboard reaches onMarker and not onSelect. A time axis (31.4.3) places points by
+ *    their time through the real date adapter, and Chart.js downsamples a long line.
  *
  *    Each test makes its own chart on the demo page, so what it checks is the component, not the page.
  */
@@ -57,6 +58,9 @@ function pixels(page: Page, id: string): Promise<string>
 {
     return page.locator(`#${id} canvas`).evaluate((c: HTMLCanvasElement) => c.toDataURL());
 }
+
+const T0 = Date.UTC(2026, 11, 1);
+const HOUR = 3_600_000;
 
 const TWO = { categories: ["Mon", "Tue", "Wed"], series: [
     { id: "err", label: "Errors", data: [4, 9, 3] },
@@ -342,6 +346,88 @@ test.describe("ChartPanel kinds and choices", () =>
         expect(await chart(page, id, (c) => [c.scales.x.getLabels(),
             (window as any)["chartjs-plugin-annotation"].getAnnotations(c).map((e: any) => e.options.id)]))
             .toEqual([["Mon", "Tue", "Wed"], ["marker-tue"]]);
+    });
+
+    test("a time axis places points by their time, so a long gap shows as distance", async ({ page }) =>
+    {
+        const id = await make(page, "spaced", { kind: "line", categories: [], xAxis: { type: "time" },
+            series: [{ id: "p", label: "p95", points: [{ x: T0, y: 1 }, { x: T0 + HOUR, y: 2 },
+                { x: T0 + 25 * HOUR, y: 3 }] }] });
+
+        const [a, b, c] = await chart(page, id, (ch) => ch.getDatasetMeta(0).data.map((e: any) => e.x));
+
+        expect(Math.round((c - b) / (b - a))).toBe(24);
+    });
+
+    test("a time axis labels a few times, not each of 200 points", async ({ page }) =>
+    {
+        const points = Array.from({ length: 200 }, (_, i) => ({ x: T0 + i * HOUR, y: i % 7 }));
+        const id = await make(page, "ticked", { kind: "line", categories: [], xAxis: { type: "time" },
+            series: [{ id: "p", label: "p95", points }] });
+
+        expect(await chart(page, id, (c) => [c.scales.x.type, c.scales.x.ticks.length < 30])).toEqual(["time", true]);
+    });
+
+    test("maxGap breaks the line where two points are further apart", async ({ page }) =>
+    {
+        const id = await make(page, "broken", { kind: "line", categories: [], xAxis: { type: "time", maxGap: 2 * HOUR },
+            series: [{ id: "p", label: "p95", points: [{ x: T0, y: 1 }, { x: T0 + HOUR, y: 2 },
+                { x: T0 + 25 * HOUR, y: 3 }, { x: T0 + 26 * HOUR, y: 2 }] }] });
+
+        expect(await chart(page, id, (c) => c.getDatasetMeta(0).dataset.segments.length)).toBe(2);
+    });
+
+    test("a line of 10000 points is downsampled, and End then Enter chooses the host last point", async ({ page }) =>
+    {
+        const points = Array.from({ length: 10000 }, (_, i) => ({ x: T0 + i * 60000, y: (i * 37) % 101 }));
+        await make(page, "dense", { kind: "line", categories: [], xAxis: { type: "time" },
+            series: [{ id: "p", label: "rps", points }] }, true);
+        const target = page.getByRole("application", { name: "dense" });
+
+        expect(await chart(page, "dense", (c) => c.data.datasets[0].data.length)).toBeLessThan(10000);
+        await target.focus();
+        await target.press("End");
+        await target.press("Enter");
+
+        expect(await page.evaluate(() => (window as any).__chosen)).toEqual([{ seriesId: "p", seriesLabel: "rps",
+            index: 9999, category: null, value: points[9999].y, point: points[9999] }]);
+    });
+
+    test("a click on a downsampled line chooses a point of the host series", async ({ page }) =>
+    {
+        const points = Array.from({ length: 10000 }, (_, i) => ({ x: T0 + i * 60000, y: (i * 37) % 101 }));
+        const id = await make(page, "clicked-dense", { kind: "line", categories: [], xAxis: { type: "time" },
+            series: [{ id: "p", label: "rps", points }] }, true);
+        const at = await chart(page, id, (c) =>
+        {
+            const el = c.getDatasetMeta(0).data[40];
+
+            return { x: el.x, y: el.y };
+        });
+
+        await page.locator(`#${id} canvas`).click({ position: at });
+
+        await expect.poll(() => page.evaluate(() => (window as any).__chosen.length)).toBe(1);
+        const chosen = await page.evaluate(() => (window as any).__chosen[0]);
+        expect(chosen.point).toEqual(points[chosen.index]);
+    });
+
+    test("bars on a time axis of uneven days do not overlap, are whole, and each has its own label", async ({ page }) =>
+    {
+        const id = await make(page, "time-bars", { kind: "bar", categories: [], xAxis: { type: "time" },
+            series: [{ id: "d", label: "Deploys", points: [{ x: T0, y: 3 }, { x: T0 + 24 * HOUR, y: 5 },
+                { x: T0 + 72 * HOUR, y: 2 }, { x: T0 + 168 * HOUR, y: 6 }] }] });
+
+        const [bars, area, labels] = await chart(page, id, (c) => [
+            c.getDatasetMeta(0).data.map((b: any) => [b.x, b.width]), [c.chartArea.left, c.chartArea.right],
+            c.scales.x.ticks.map((t: any) => t.label)]);
+
+        expect(bars.slice(1).every(([x, w], k) => bars[k][0] + bars[k][1] / 2 <= x - w / 2)).toBe(true);
+        expect(bars.every(([, w]) => w > 2)).toBe(true);
+        // The first and the last bar are whole, inside the plot.
+        expect(bars[0][0] - bars[0][1] / 2 >= area[0] && bars.at(-1)![0] + bars.at(-1)![1] / 2 <= area[1]).toBe(true);
+        // Bars days apart are labelled by their day, not each by the same hour.
+        expect(new Set(labels).size).toBe(labels.length);
     });
 
     test("a chart with no onSelect stays an image out of the tab order", async ({ page }) =>

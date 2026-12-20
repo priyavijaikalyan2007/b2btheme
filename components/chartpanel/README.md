@@ -28,6 +28,11 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
 <!-- not immutable and cannot be hashed. -->
 <script src="vendor/chart.js/chart.umd.min.js"></script>
 
+<!-- Only for a time axis: the date adapter, after Chart.js. -->
+<script src="https://static.knobby.io/lib/chartjs-adapter-date-fns-3.0.0.js"
+        integrity="sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws"
+        crossorigin="anonymous"></script>
+
 <!-- Only for lines, bands and markers: the annotation plugin, after Chart.js. -->
 <script src="https://static.knobby.io/lib/chartjs-plugin-annotation-3.1.0.js"
         integrity="sha384-3N9GHhCtN3CQef6tNfqgZlv7sQLYIkcChN+uaTZ7xVdzKYp/SjBNPxa92+hM7EAY"
@@ -44,6 +49,8 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
 If Chart.js is missing at instantiation time, the panel renders a literate error block instead of throwing — the same shape as `CodeEditor` does for missing CodeMirror.
 
 A chart with lines, bands or markers also needs the `chartjs-plugin-annotation` plugin, loaded after Chart.js. It registers itself with Chart.js as it loads. A chart without them does not need it. If a chart has lines, bands or markers and the plugin is missing, the panel shows "The chart annotation plugin is not loaded." in place of the chart. It does not draw the chart without them.
+
+A chart with a time axis also needs the date adapter, `chartjs-adapter-date-fns`, loaded after Chart.js. It sets Chart.js's date adapter as it loads, and publishes no global. A chart without a time axis does not need it. If a chart has a time axis and no date adapter is loaded, the panel shows "The Chart.js date adapter is not loaded." in place of the chart.
 
 A chart with markers also needs the HoverCard component, which shows a marker's details. A chart without markers does not need it. If a chart has markers and `window.createHoverCard` is missing, the panel shows "HoverCard is not loaded." in place of the chart. Once the lines, bands or markers that need a missing part are gone, the chart draws again.
 
@@ -92,7 +99,7 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `categories`        | `string[]`                                                | required       | x-axis labels, or the slices of a pie, donut or polar chart, or the spokes of a radar. A scatter or bubble chart ignores them: pass `[]`. |
 | `series`            | `Array<ChartPanelSeries \| ChartPanelPointSeries>`        | required       | One or more series. A scatter or bubble chart takes `ChartPanelPointSeries`, every other kind `ChartPanelSeries`. A pie, donut, polar or waterfall chart takes exactly one. |
 | `yAxis`             | `{min?, max?, integer?, label?, format?, grid?}`          | —              | The value axis. `label` is drawn as the axis title. On a horizontal bar chart it is the axis along the bottom. On a radar or polar chart it is the round axis. |
-| `xAxis`             | `{label?, grid?, rotate?}`                                | —              | The category axis, or the x axis of a scatter or bubble chart. `label` is drawn as the axis title. |
+| `xAxis`             | `{label?, grid?, rotate?, type?, maxGap?, format?}`       | —              | The category axis, or the x axis of a scatter or bubble chart. `label` is drawn as the axis title. `type: "time"` makes it a time axis on a line, area, sparkline or bar chart, with `maxGap` and `format`. See [Time axis](#time-axis). |
 | `showLegend`        | `boolean`                                                 | `series.length > 1`, and always on a pie, donut or polar chart, never on a waterfall | Show legend. |
 | `showValueLabels`   | `boolean`                                                 | `false`        | Prints each value over its bar or point, in a bar, line, area, scatter, bubble, waterfall or combo chart. Other kinds ignore it. A series of more than 2000 values gets none. |
 | `stack`             | `"stacked" \| "percent"`                                  | —              | Stacks the series of a bar or area chart. `"percent"` shows each as its share of the category's total, from 0 to 100, and needs values of 0 or more. Other kinds ignore it. |
@@ -130,13 +137,13 @@ Factory: constructs a panel and mounts it into `options.container`.
 
 #### `ChartPanelPointSeries`
 
-For a scatter or bubble chart.
+For a scatter or bubble chart, and for a chart with a time axis.
 
 | Field    | Type                                  | Notes |
 |----------|---------------------------------------|-------|
 | `id`     | `string`                              | Stable ID, as in `ChartPanelSeries`. |
 | `label`  | `string`                              | Shown in the legend and the screen-reader table. |
-| `points` | `Array<{x: number, y: number, r?: number}>` | The items. `r` is the bubble's radius in pixels: required in a bubble chart, ignored in a scatter chart. |
+| `points` | `Array<{x: number, y: number, r?: number}>` | The items. `r` is the bubble's radius in pixels: required in a bubble chart, ignored in a scatter chart. On a time axis, `x` is a time in milliseconds since 1970, and the points are in time order. |
 | `intent` | as above                              | The series colour. |
 
 #### `ChartPanelSelection`
@@ -148,9 +155,9 @@ What `onSelect` and the `select` event receive.
 | `seriesId`    | `string`                      | The series' id. |
 | `seriesLabel` | `string`                      | The series' label. |
 | `index`       | `number`                      | The item's place in its series. |
-| `category`    | `string \| null`              | The item's category, or `null` in a scatter or bubble chart. |
-| `value`       | `number \| null`              | The value as given, or `null` in a scatter or bubble chart. In a waterfall, the change, or the running total for a total. In a percent stack, the value, not the share. |
-| `point`       | `{x, y, r?} \| null`          | The item in a scatter or bubble chart, or `null`. |
+| `category`    | `string \| null`              | The item's category, or `null` in a scatter or bubble chart and on a time axis. |
+| `value`       | `number \| null`              | The value as given, or `null` in a scatter or bubble chart. In a waterfall, the change, or the running total for a total. In a percent stack, the value, not the share. On a time axis, the point's `y`. |
+| `point`       | `{x, y, r?} \| null`          | The item in a scatter or bubble chart or on a time axis, or `null`. |
 
 #### `ChartPanelLine`
 
@@ -178,7 +185,7 @@ What `onSelect` and the `select` event receive.
 | Field         | Type                     | Notes |
 |---------------|--------------------------|-------|
 | `id`          | `string`                 | Unique among the markers. |
-| `at`          | `string`                 | The category the event is at. |
+| `at`          | `string \| number`       | The category the event is at, or on a time axis its time in milliseconds since 1970. |
 | `label`       | `string`                 | Required. The event's name: at the top of its line, the title of its card, and in the read-out. |
 | `description` | `string`                 | More about the event, in its card and in the hidden table. |
 | `intent`      | as in `ChartPanelSeries` | The line's colour. Default `"primary"`. |
@@ -299,6 +306,27 @@ createChartPanel({
 - **Changes.** `setData("markers", markers)` replaces them in place, with no animation. New categories redraw them.
 - **Screen readers.** Each drawn marker is a row of the "Reference lines, bands and markers" table: its label, "Marker", its category, and its description, under "Details".
 
+## Time axis
+
+With `xAxis: { type: "time" }`, a line, area, sparkline or bar chart places each point at its time. Each series takes `points`, with `x` a time in milliseconds since 1970, as `Date.getTime()` gives, and `categories` is ignored.
+
+```js
+createChartPanel({
+    container, kind: "line", ariaLabel: "p95 response time", categories: [],
+    xAxis: { type: "time", maxGap: 2 * 3600000 },
+    yAxis: { format: (v) => `${v} ms` },
+    series: [{ id: "p95", label: "p95", points: samples.map((s) => ({ x: s.time, y: s.p95 })) }],
+});
+```
+
+- **Gaps.** A gap in the samples shows as distance along the axis. With `maxGap`, in milliseconds, a line breaks where two points are further apart than that. By default it joins every point.
+- **Labels.** Chart.js chooses the tick unit, in the viewer's time zone. The tooltip's title, the read-out and the table write a time with `xAxis.format` when given, and otherwise as a medium date and time. Bars take one label each, in the unit of their spacing.
+- **Downsampling.** A line, area or sparkline of more than 2000 points is drawn with Chart.js's decimation, by `min-max`, which keeps each peak and trough. The arrow keys walk the drawn points, and a choice gives the host's own point and its place in the series. Bars are never downsampled.
+- **Lines, bands and markers.** A line's `value`, a band's `from` and `to` with `axis: "x"`, and a marker's `at` are times. The axis stretches to show a line or band, as a value axis does. A marker outside the times of the data is not drawn, and is not in the table.
+- **Errors.** These throw, from the factory and from `setData`: a series of `data` in place of `points`, an `x` or `y` that is not a finite number, and points out of time order. Equal times are allowed.
+- **Ignored.** `stack` and `horizontal` are ignored on a time axis. Combo, waterfall, scatter and bubble charts ignore `xAxis.type`.
+- **Screen readers.** The table has a row for each point: the series, the time and the value.
+
 ## Choosing an item
 
 With `onSelect`, or with `selectable: true`, a person can choose a bar, a point or a slice. A listener on the `select` event alone does not do it, since an agent's host listens to every channel, whether or not the agent asked for the event. Over A2UI, an agent sets `selectable` with its `onSelect` action.
@@ -327,6 +355,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
   - Above 2000 values (series times points), the chart draws without animating.
   - Above 2000 points in a series, a line has no dots and no curve. The tooltip still marks the point under the pointer.
   - Above 1000 values, the screen-reader table holds a summary of each series in place of every value (see Accessibility).
+- On a time axis, a line of more than 2000 points is downsampled by Chart.js, keeping each peak and trough (see [Time axis](#time-axis)).
 - Wrapper is ≤ 8 KB gzip; Chart.js itself is the consumer's load (caches across apps).
 
 ## Accessibility
@@ -348,7 +377,8 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - A pie, donut or polar chart takes one series, so there are no rings of several series.
 - A waterfall's `totals` are set when the chart is made. `setData` cannot change them, and it throws if a total is no longer one of the categories. To change the totals, destroy the chart and make a new one.
 - `exportSVG` not provided.
-- Linked charts, zoom and a time axis are not provided yet. `onSelect` lets a host filter other charts on a choice.
+- Zoom, pan, brushing and linked charts are not provided yet. `onSelect` lets a host filter other charts on a choice.
+- A time axis takes times as numbers, in milliseconds since 1970, not as strings or `Date` objects. Combo, waterfall, scatter and bubble charts have no time axis.
 
 ## See also
 
