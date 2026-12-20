@@ -31,6 +31,13 @@ const VALID = [
 const INVALID = [VALID[0], { version: V, updateComponents: { surfaceId: "s", components: [{ id: "root",
     component: "Nope" }] } }];
 
+/**
+ * The limit for a test that runs the whole check. Each run parses the 1.5 MB built catalog and links it into a
+ * web_core MessageProcessor: about 45 ms locally, but 307 ms, 5.2 s and 412 ms for three runs in a row on CI under
+ * coverage, which failed the second at the default 5 s (#362).
+ */
+const RUN_LIMIT = 60_000;
+
 let dir = "";
 
 function file(name: string, text: string): string
@@ -68,7 +75,7 @@ describe("check-a2ui", () =>
         const r = await cli([file("ok.json", JSON.stringify(VALID))]);
 
         expect(r).toEqual({ code: 0, out: "OK: 3 message(s), no findings\n", err: "" });
-    });
+    }, RUN_LIMIT);
 
     test("an invalid .jsonl exits 1 and prints the findings", async () =>
     {
@@ -77,7 +84,7 @@ describe("check-a2ui", () =>
         expect(r.code).toBe(1);
         expect(r.out.startsWith('#1 updateComponents.components[0].component: unknown component "Nope"')).toBe(true);
         expect(r.out).toMatch(/1 finding\(s\) in 2 message\(s\)\n$/);
-    });
+    }, RUN_LIMIT);
 
     test("a scenario file checks only its a2ui lines", async () =>
     {
@@ -86,7 +93,7 @@ describe("check-a2ui", () =>
         const r = await cli([file("scenario.jsonl", lines.map((l) => JSON.stringify(l)).join("\n"))]);
 
         expect(r).toEqual({ code: 0, out: "OK: 3 message(s), no findings\n", err: "" });
-    });
+    }, RUN_LIMIT);
 
     test("a blank line in .jsonl exits 2", async () =>
     {
@@ -149,5 +156,5 @@ describe("check-a2ui", () =>
             file("ok3.json", JSON.stringify(VALID))], { encoding: "utf8" });
 
         expect(out).toBe("OK: 3 message(s), no findings\n");
-    });
+    }, RUN_LIMIT);
 });
