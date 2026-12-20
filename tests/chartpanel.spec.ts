@@ -6,7 +6,8 @@
  * ⚓ TESTS: ChartPanel kinds and choices in a real browser (specs/chartpanel.md, 31.4.1): the real Chart.js draws
  *    each new kind as its own chart type, the axis labels become titles and value labels print (#349), a click on a
  *    bar reaches onSelect through Chart.js's own hit test, and the keyboard moves a highlight and chooses. Lines and
- *    bands (31.4.2) draw through the real annotation plugin, on the axis each names.
+ *    bands (31.4.2) draw through the real annotation plugin, on the axis each names. Markers (31.4.2) show the real
+ *    HoverCard, and a click or the keyboard reaches onMarker and not onSelect.
  *
  *    Each test makes its own chart on the demo page, so what it checks is the component, not the page.
  */
@@ -15,11 +16,12 @@ import { test, expect, type Page } from "@playwright/test";
 
 /**
  * Makes a chart in a fresh 600 by 300 box, waits until Chart.js has sized it, and returns the box's id. Choices land
- * in window.__chosen.
+ * in window.__chosen, and chosen markers in window.__markers.
  */
-async function make(page: Page, id: string, options: Record<string, unknown>, selectable = false): Promise<string>
+async function make(page: Page, id: string, options: Record<string, unknown>, selectable = false,
+    markers = false): Promise<string>
 {
-    await page.evaluate(({ id, options, selectable }) =>
+    await page.evaluate(({ id, options, selectable, markers }) =>
     {
         const w = window as unknown as Record<string, any>;
         const box = document.createElement("div");
@@ -28,9 +30,11 @@ async function make(page: Page, id: string, options: Record<string, unknown>, se
         box.style.cssText = "width:600px;height:300px";
         document.querySelector("main")!.prepend(box);
         w.__chosen = [];
+        w.__markers = [];
         w.createChartPanel({ container: box, ariaLabel: id, ...options,
-            ...(selectable ? { onSelect: (s: unknown) => w.__chosen.push(s) } : {}) });
-    }, { id, options, selectable });
+            ...(selectable ? { onSelect: (s: unknown) => w.__chosen.push(s) } : {}),
+            ...(markers ? { onMarker: (m: unknown) => w.__markers.push(m) } : {}) });
+    }, { id, options, selectable, markers });
 
     // Chart.js sizes the chart to its box once the box is laid out, a frame or more later.
     await expect.poll(() => page.evaluate((box) =>
@@ -253,6 +257,91 @@ test.describe("ChartPanel kinds and choices", () =>
         expect(await chart(page, id, (c) => [c.scales.x.getLabels(),
             (window as any)["chartjs-plugin-annotation"].getAnnotations(c).map((e: any) => e.options.id)]))
             .toEqual([["Mon", "Tue", "Wed"], ["line-tue"]]);
+    });
+
+    test("the pointer on a marker shows its card, even with a band under it", async ({ page }) =>
+    {
+        const id = await make(page, "hovered", { kind: "bar", ...TWO,
+            bands: [{ id: "tue", from: "Tue", to: "Tue", axis: "x" }],
+            markers: [{ id: "deploy", at: "Tue", label: "Deploy", description: "Rolled out v2" }] });
+        const at = await chart(page, id, (c) =>
+        {
+            const line = (window as any)["chartjs-plugin-annotation"].getAnnotations(c)
+                .find((e: any) => e.options.id === "marker-deploy");
+
+            return { x: line.x, y: (line.y + line.y2) / 2 };
+        });
+
+        await page.locator(`#${id} canvas`).hover({ position: at });
+
+        await expect(page.locator(".hovercard-title")).toHaveText("Deploy");
+        await expect(page.locator(".hovercard")).toContainText("Rolled out v2");
+    });
+
+    test("a click on a marker over a bar chooses the marker and not the bar", async ({ page }) =>
+    {
+        // One series, so the bar is centred on its category, where the marker is.
+        const id = await make(page, "pinned", { kind: "bar", categories: TWO.categories, series: [TWO.series[1]],
+            markers: [{ id: "deploy", at: "Wed", label: "Deploy" }] }, true, true);
+        const at = await chart(page, id, (c) =>
+        {
+            const bar = c.getDatasetMeta(0).data[2];
+            const line = (window as any)["chartjs-plugin-annotation"].getAnnotations(c)[0];
+
+            return { x: line.x, y: (bar.y + bar.base) / 2, onBar: Math.abs(line.x - bar.x) < 1 };
+        });
+
+        expect(at.onBar).toBe(true);
+
+        await page.locator(`#${id} canvas`).click({ position: { x: at.x, y: at.y } });
+
+        await expect.poll(() => page.evaluate(() => (window as any).__markers)).toEqual([
+            { id: "deploy", at: "Wed", label: "Deploy" }]);
+        expect(await page.evaluate(() => (window as any).__chosen)).toEqual([]);
+    });
+
+    test("ArrowDown past the last series reaches a marker, shows its card, and Enter chooses it", async ({ page }) =>
+    {
+        await make(page, "walked", { kind: "bar", ...TWO,
+            markers: [{ id: "deploy", at: "Tue", label: "Deploy" }] }, false, true);
+        const target = page.getByRole("application", { name: "walked" });
+
+        await target.focus();
+        await target.press("ArrowDown");
+        await target.press("ArrowDown");
+
+        await expect(page.locator("#walked .chartpanel-sr-live")).toHaveText("Marker: Deploy, Tue");
+        await expect(page.locator(".hovercard-title")).toHaveText("Deploy");
+
+        await target.press("Enter");
+
+        expect(await page.evaluate(() => (window as any).__markers)).toEqual([
+            { id: "deploy", at: "Tue", label: "Deploy" }]);
+    });
+
+    test("on a horizontal bar chart a marker lies across, at its category", async ({ page }) =>
+    {
+        const id = await make(page, "across", { kind: "bar", horizontal: true, ...TWO,
+            markers: [{ id: "deploy", at: "Tue", label: "Deploy" }] });
+
+        const [y, y2, at] = await chart(page, id, (c) =>
+        {
+            const line = (window as any)["chartjs-plugin-annotation"].getAnnotations(c)[0];
+
+            return [line.y, line.y2, c.scales.y.getPixelForValue(1)].map(Math.round);
+        });
+
+        expect([y, y2]).toEqual([at, at]);
+    });
+
+    test("a marker at a category the chart does not have adds nothing to the axis", async ({ page }) =>
+    {
+        const id = await make(page, "later", { kind: "bar", ...TWO, markers: [
+            { id: "tue", at: "Tue", label: "Deploy" }, { id: "sun", at: "Sun", label: "Later" }] });
+
+        expect(await chart(page, id, (c) => [c.scales.x.getLabels(),
+            (window as any)["chartjs-plugin-annotation"].getAnnotations(c).map((e: any) => e.options.id)]))
+            .toEqual([["Mon", "Tue", "Wed"], ["marker-tue"]]);
     });
 
     test("a chart with no onSelect stays an image out of the tab order", async ({ page }) =>

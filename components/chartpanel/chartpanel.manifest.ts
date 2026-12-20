@@ -21,7 +21,8 @@ import type { CapabilityManifest } from "../../runtime/src/types";
 /**
  * Declared at `surface` conformance: it draws with Chart.js, which the
  * adapter loads first (ADR-230), emits "select" when a person chooses a bar,
- * point or slice, and takes its series in place (ADR-234).
+ * point or slice, and "marker" when a person chooses a marker, and takes its
+ * series, lines, bands and markers in place (ADR-234).
  */
 export const CHARTPANEL_MANIFEST: CapabilityManifest =
 {
@@ -37,7 +38,7 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
     agent: {
         useWhen: "Show numbers as a chart: bars, lines, areas or a sparkline, stacked or not, "
             + "pie, donut or polar slices, a radar, scatter or bubble points, a waterfall, "
-            + "or bars and lines on two axes, with target lines and bands.",
+            + "or bars and lines on two axes, with target lines, bands and event markers.",
         avoidWhen: "For one value against a target use Gauge; for one number with a trend use MetricCard.",
     },
 
@@ -51,12 +52,14 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
     ],
     emits: [
         { name: "select", payload: "record", multi: false, legacyOption: "onSelect" },
+        { name: "marker", payload: "record", multi: false, legacyOption: "onMarker" },
     ],
     // The data an agent rewrites, replaced in place over the current categories (ADR-234).
     accepts: [
         { name: "series", payload: "collection", required: false },
         { name: "lines", payload: "collection", required: false },
         { name: "bands", payload: "collection", required: false },
+        { name: "markers", payload: "collection", required: false },
     ],
     actions: [],
     stateKeys: [],
@@ -69,8 +72,9 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
             id: "Every A2UI component already has an id of its own, so this option cannot be set separately.",
         },
         // Chart.js draws the chart; without it the panel shows an error (ADR-230). The annotation plugin draws the
-        // lines and bands, and a chart with any shows an error without it.
-        dependencies: { libraries: ["chart.js", "chartjs-plugin-annotation"] },
+        // lines, bands and markers, HoverCard shows a marker's details, and a chart that needs either shows an error
+        // without it.
+        dependencies: { libraries: ["chart.js", "chartjs-plugin-annotation"], components: ["hovercard"] },
     },
 
     // weight.js is overwritten by the build from the compiled bundle size.

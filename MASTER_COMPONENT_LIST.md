@@ -3998,7 +3998,7 @@ convention (ADR-146, D5).
 | 31.3.6 | Shell clock | Navigation | NEW (extension) |
 | 31.3.7 | Toolbar icon-pair toggles | Toolbars | NEW (extension) |
 | 31.4.1 | ChartPanel kinds | Metrics | DONE |
-| 31.4.2 | ChartPanel lines, bands and markers | Metrics | NEW (extension) |
+| 31.4.2 | ChartPanel lines, bands and markers | Metrics | DONE |
 | 31.4.3 | ChartPanel time axis, zoom and linking | Metrics | NEW (extension) |
 | 31.4.4 | ChartPanel export and patterns | Metrics | NEW (extension) |
 | 31.4.5 | Heatmap and Calendar Heatmap | Metrics | DONE |
@@ -4332,7 +4332,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.1 NotificationCenter alerts, 31.3.5 ConfirmDialog slide to confirm, 31.4.1 ChartPanel kinds, 31.4.5 Heatmap, 31.5.1 On-Call Schedule, 31.5.4 Incident Header and Responder Roster, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.1 NotificationCenter alerts, 31.3.5 ConfirmDialog slide to confirm, 31.4.1 ChartPanel kinds, 31.4.2 ChartPanel lines, bands and markers, 31.4.5 Heatmap, 31.5.1 On-Call Schedule, 31.5.4 Incident Header and Responder Roster, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4632,7 +4632,7 @@ Chart.js, which ChartPanel wraps, draws these without a plugin. Each is a new `k
 * **Polar area**, where each sector's radius shows its value.
 * **Waterfall**, drawn as floating bars, for a total and the changes that make it.
 
-### 31.4.2 ChartPanel: reference lines, bands and event markers (P1)
+### 31.4.2✅ChartPanel: reference lines, bands and event markers (P1)
 
 * **Lines** for a threshold, a target or a service level objective, each with a label.
 * **Bands** for a range, such as the normal range or an incident's time window.

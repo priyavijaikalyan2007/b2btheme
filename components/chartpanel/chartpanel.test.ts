@@ -10,6 +10,8 @@
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
+// The real HoverCard, which shows a marker's details (ADR-203: a suite tests the dependency it mounts).
+import "../hovercard/hovercard";
 
 // ============================================================================
 // CHART.JS MOCK
@@ -1598,14 +1600,14 @@ describe("ChartPanel surface contract", () =>
     test("setData on another slot throws", async () =>
     {
         const handle = await mount({});
-        expect(() => handle.setData("rows", [])).toThrow(/the slots are "series", "lines" and "bands"/);
+        expect(() => handle.setData("rows", [])).toThrow(/the slots are "series", "lines", "bands" and "markers"/);
         handle.destroy();
     });
 
     test("on another channel throws", async () =>
     {
         const handle = await mount({});
-        expect(() => handle.on("click", () => undefined)).toThrow(/the only channel is "select"/);
+        expect(() => handle.on("click", () => undefined)).toThrow(/the channels are "select" and "marker"/);
         handle.destroy();
     });
 
@@ -1855,5 +1857,290 @@ describe("ChartPanel lines and bands", () =>
         expect(plain.getRootElement()!.querySelector(".chartpanel-error-missing-dep")).not.toBeNull();
         plain.destroy();
         lined.destroy();
+    });
+
+    test("taking the last line off a chart with no plugin drops the error and draws the chart", async () =>
+    {
+        delete (window as unknown as Record<string, unknown>)[PLUGIN];
+        const handle = await mount({ lines: [{ id: "t", value: 15 }] });
+
+        handle.setData("lines", []);
+        expect(handle.getRootElement()!.querySelector(".chartpanel-error")).toBeNull();
+        expect(MockChart.instances).toHaveLength(1);
+        handle.destroy();
+    });
+});
+
+describe("ChartPanel markers", () =>
+{
+    const PLUGIN = "chartjs-plugin-annotation";
+    const win = window as unknown as Record<string, unknown>;
+    const anns = (n = 0): Record<string, Record<string, any>> => config(n).options.plugins.annotation.annotations;
+    const refs = (handle: Handle): string[] => Array.from(
+        handle.getRootElement()!.querySelectorAll(".chartpanel-sr-refs tbody tr"), r => r.textContent ?? "");
+    const wrap = (handle: Handle): HTMLElement =>
+        handle.getRootElement()!.querySelector(".chartpanel-canvas-wrap") as HTMLElement;
+    const key = (el: HTMLElement, k: string): void =>
+    {
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+    };
+    const DAYS = ["Mon", "Tue", "Wed", "Thu"];
+    const SERIES = [{ id: "v", label: "Visits", data: [1, 2, 3, 4] }];
+    const DEPLOY = { id: "d", at: "Wed", label: "Deploy", description: "Rolled out v2" };
+    const INCIDENT = { id: "i", at: "Tue", label: "Incident" };
+    /** The line the plugin drew for a marker: from the top of the chart to its bottom, at x 30. */
+    const ELEMENT = { x: 30, y: 10, x2: 30, y2: 110, options: { id: "marker-d" } };
+
+    /** The open HoverCard, after its open delay. */
+    const openCard = (): Element | null =>
+    {
+        vi.advanceTimersByTime(300);
+        return document.querySelector(".hovercard.hovercard-open");
+    };
+
+    beforeEach(() =>
+    {
+        vi.useFakeTimers();
+        win[PLUGIN] = { getAnnotations: () => [ELEMENT] };
+    });
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+        delete win[PLUGIN];
+        document.querySelectorAll(".hovercard").forEach(n => n.remove());
+    });
+
+    async function days(extra: Partial<Opts>): Promise<Handle>
+    {
+        return mount({ categories: DAYS, series: SERIES, ...extra });
+    }
+
+    test("a marker becomes a solid line across the categories with its label at the start", async () =>
+    {
+        const handle = await days({ markers: [DEPLOY] });
+
+        expect(anns()["marker-d"]).toMatchObject({ type: "line", scaleID: "x", value: 2, borderWidth: 2,
+            hitTolerance: 8, drawTime: "afterDatasetsDraw",
+            label: { display: true, content: "Deploy", position: "start" } });
+        expect(anns()["marker-d"].borderDash).toBeUndefined();
+        expect(config().options.plugins.annotation.interaction).toEqual({ mode: "point", intersect: true });
+        handle.destroy();
+    });
+
+    test("on a horizontal bar chart a marker lies across, on the axis of categories", async () =>
+    {
+        const handle = await days({ horizontal: true, markers: [DEPLOY] });
+
+        expect(anns()["marker-d"].scaleID).toBe("y");
+        handle.destroy();
+    });
+
+    test("a marker at a category the chart does not have is not drawn and not in the table", async () =>
+    {
+        const handle = await days({ markers: [{ id: "z", at: "Sun", label: "Later" }, INCIDENT] });
+
+        expect(Object.keys(anns())).toEqual(["marker-i"]);
+        expect(refs(handle)).toEqual(["IncidentMarkerTue"]);
+        handle.destroy();
+    });
+
+    test("scatter and pie charts ignore markers, even ones a bar chart would refuse", async () =>
+    {
+        const bad = [{ id: "m", at: 3, label: "Deploy" }] as never;
+        await expect(days({ markers: bad })).rejects.toThrow(/category name/);
+        const pie = await mount({ kind: "pie", markers: bad });
+        const scatter = await mount({ kind: "scatter", categories: [], markers: bad,
+            series: [{ id: "p", label: "P", points: [{ x: 1, y: 2 }] }] });
+
+        expect([anns(0), anns(1)]).toEqual([{}, {}]);
+        pie.destroy();
+        scatter.destroy();
+    });
+
+    test("markers a kind cannot draw throw, from the factory and from setData", async () =>
+    {
+        await expect(days({ markers: [{ id: "m", at: 2, label: "Deploy" }] as never }))
+            .rejects.toThrow(/category name/);
+        await expect(days({ markers: [{ id: "m", at: "Wed" }] as never })).rejects.toThrow(/needs a label/);
+        await expect(days({ markers: [DEPLOY, { ...INCIDENT, id: "d" }] })).rejects.toThrow(/two have the id/);
+        const handle = await days({});
+        expect(() => handle.setData("markers", { id: "m" })).toThrow(/markers must be an array/);
+        handle.destroy();
+    });
+
+    test("the table lists each marker in the order of its category, with its description", async () =>
+    {
+        const handle = await days({ markers: [DEPLOY, INCIDENT], lines: [{ id: "t", value: 3, label: "Target" }] });
+        const table = handle.getRootElement()!.querySelector(".chartpanel-sr-refs")!;
+
+        expect(table.querySelector("caption")!.textContent).toBe("Reference lines, bands and markers");
+        expect(Array.from(table.querySelectorAll("thead th"), th => th.textContent)).toEqual(
+            ["Label", "Sort", "Where", "Details"]);
+        expect(refs(handle)).toEqual(["TargetLine3", "IncidentMarkerTue", "DeployMarkerWedRolled out v2"]);
+        handle.destroy();
+    });
+
+    test("the pointer on a marker shows its card, leaving it hides the card, and destroy removes it", async () =>
+    {
+        const handle = await days({ markers: [DEPLOY] });
+
+        anns()["marker-d"].enter({ element: ELEMENT });
+        const card = openCard();
+        expect(card!.querySelector(".hovercard-title")!.textContent).toBe("Deploy");
+        expect(card!.textContent).toContain("Wed");
+        expect(card!.textContent).toContain("Rolled out v2");
+        anns()["marker-d"].leave();
+        vi.advanceTimersByTime(300);
+        expect(document.querySelector(".hovercard.hovercard-open")).toBeNull();
+        handle.destroy();
+        expect(document.querySelector(".hovercard")).toBeNull();
+    });
+
+    test("a click on a marker hands a copy to onMarker, then to each listener, and chooses no bar", async () =>
+    {
+        const heard: unknown[] = [];
+        const chosen: unknown[] = [];
+        const handle = await days({ markers: [DEPLOY], onMarker: m => heard.push(m), onSelect: s => chosen.push(s) });
+        const off = handle.on("marker", m => heard.push(m));
+        const native = new MouseEvent("click");
+
+        anns()["marker-d"].click({ element: ELEMENT }, { native });
+        config().options.onClick({ native }, [{ datasetIndex: 0, index: 2 }]);
+
+        expect(heard).toEqual([DEPLOY, DEPLOY]);
+        expect(heard[0]).not.toBe(DEPLOY);
+        expect(chosen).toEqual([]);
+        off();
+        anns()["marker-d"].click({ element: ELEMENT }, { native: new MouseEvent("click") });
+        expect(heard).toHaveLength(3);
+        handle.destroy();
+    });
+
+    test("markers alone leave the chart an image, and a click on one does nothing", async () =>
+    {
+        const heard: unknown[] = [];
+        const handle = await days({ markers: [DEPLOY] });
+
+        handle.on("marker", m => heard.push(m));
+        anns()["marker-d"].click({ element: ELEMENT }, { native: new MouseEvent("click") });
+        expect(heard).toEqual([]);
+        expect(wrap(handle).getAttribute("role")).toBe("img");
+        handle.destroy();
+    });
+
+    test("onMarker makes the chart an application in the tab order, and Enter on a bar chooses nothing", async () =>
+    {
+        const chosen: unknown[] = [];
+        const handle = await days({ markers: [DEPLOY], onMarker: () => undefined });
+
+        handle.on("select", s => chosen.push(s));
+        expect(wrap(handle).tabIndex).toBe(0);
+        expect(wrap(handle).getAttribute("role")).toBe("application");
+        key(wrap(handle), "Enter");
+        expect(chosen).toEqual([]);
+        handle.destroy();
+    });
+
+    test("ArrowDown past the last series reaches the markers, which the arrow keys walk and Enter chooses", async () =>
+    {
+        const heard: string[] = [];
+        const handle = await days({ markers: [DEPLOY, INCIDENT], onMarker: m => heard.push(m.id) });
+        const live = handle.getRootElement()!.querySelector(".chartpanel-sr-live")!;
+
+        wrap(handle).focus();
+        key(wrap(handle), "ArrowRight");
+        key(wrap(handle), "ArrowRight");
+        key(wrap(handle), "ArrowDown");
+        expect(live.textContent).toBe("Marker: Deploy, Wed");
+        expect(openCard()!.querySelector(".hovercard-title")!.textContent).toBe("Deploy");
+        expect(MockChart.instances[0].active).toEqual([]);
+        key(wrap(handle), "Enter");
+        key(wrap(handle), "Home");
+        expect(live.textContent).toBe("Marker: Incident, Tue");
+        key(wrap(handle), " ");
+        expect(heard).toEqual(["d", "i"]);
+        handle.destroy();
+    });
+
+    test("ArrowUp leaves the markers for the last series, at the marker category", async () =>
+    {
+        const chosen: unknown[] = [];
+        const handle = await days({ markers: [DEPLOY], onMarker: () => undefined,
+            onSelect: s => chosen.push((s as { category: string }).category) });
+
+        key(wrap(handle), "ArrowDown");
+        key(wrap(handle), "ArrowUp");
+        key(wrap(handle), "Enter");
+        expect(chosen).toEqual(["Wed"]);
+        handle.destroy();
+    });
+
+    test("selectable lets a person choose a marker for the marker event, with no onMarker", async () =>
+    {
+        const heard: unknown[] = [];
+        const handle = await days({ markers: [DEPLOY], selectable: true });
+
+        handle.on("marker", m => heard.push(m));
+        key(wrap(handle), "ArrowDown");
+        key(wrap(handle), "Enter");
+        expect(heard).toEqual([DEPLOY]);
+        handle.destroy();
+    });
+
+    test("setData replaces the markers in place, and the hooks survive new series and a theme change", async () =>
+    {
+        const heard: string[] = [];
+        const handle = await days({ markers: [DEPLOY], onMarker: m => heard.push(m.label) });
+
+        handle.setData("markers", [{ ...DEPLOY, label: "Rollback" }]);
+        expect(MockChart.instances).toHaveLength(1);
+        expect(MockChart.updateAnimateCalls).toEqual(["none"]);
+        expect(refs(handle)).toEqual(["RollbackMarkerWedRolled out v2"]);
+
+        handle.setData("series", [{ id: "v", label: "Visits", data: [4, 3, 2, 1] }]);
+        anns()["marker-d"].click({ element: ELEMENT }, { native: new MouseEvent("click") });
+        const before = config().options;
+        document.documentElement.setAttribute("data-bs-theme", "dark");
+        await vi.advanceTimersByTimeAsync(1);
+        document.documentElement.removeAttribute("data-bs-theme");
+        expect(config().options).not.toBe(before);
+        anns()["marker-d"].click({ element: ELEMENT }, { native: new MouseEvent("click") });
+
+        expect(heard).toEqual(["Rollback", "Rollback"]);
+        handle.destroy();
+    });
+
+    test("a chart made without markers shows the card of a marker set later", async () =>
+    {
+        const handle = await days({});
+
+        handle.setData("markers", [DEPLOY]);
+        anns()["marker-d"].enter({ element: ELEMENT });
+        expect(openCard()?.querySelector(".hovercard-title")?.textContent).toBe("Deploy");
+        handle.destroy();
+    });
+
+    test("without HoverCard a chart with markers shows the missing HoverCard error, and draws once they go", async () =>
+    {
+        const real = win.createHoverCard;
+        delete win.createHoverCard;
+        try
+        {
+            const plain = await days({});
+            const marked = await days({ markers: [DEPLOY] });
+            const error = (h: Handle): string | null | undefined =>
+                h.getRootElement()!.querySelector(".chartpanel-error-missing-dep strong")?.textContent;
+
+            expect(MockChart.instances).toHaveLength(1);
+            expect(error(marked)).toBe("HoverCard is not loaded.");
+            plain.setData("markers", [DEPLOY]);
+            expect(error(plain)).toBe("HoverCard is not loaded.");
+            plain.setData("markers", []);
+            expect(error(plain)).toBeUndefined();
+            expect(MockChart.instances).toHaveLength(2);
+            plain.destroy();
+            marked.destroy();
+        }
+        finally { win.createHoverCard = real; }
     });
 });

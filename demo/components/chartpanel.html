@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
     <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
     <link rel="stylesheet" href="../../dist/components/chartpanel/chartpanel.css">
+    <link rel="stylesheet" href="../../dist/components/hovercard/hovercard.css">
     <link rel="stylesheet" href="../shared/demo-shell.css">
 </head>
 <body class="demo-shell-body">
@@ -196,6 +197,16 @@
                     </p>
                     <div id="cp-demo-lines" style="height:260px;"></div>
                 </div>
+                <div class="col-12">
+                    <h3 class="h5">Markers</h3>
+                    <p class="text-muted small">
+                        A marker is an event at a category, such as a deploy or an incident. Point at a marker to
+                        see its card. Click it, or Tab to the chart, press Down past the last series, and press
+                        Enter. Markers need the annotation plugin and HoverCard.
+                    </p>
+                    <div id="cp-demo-markers" style="height:260px;"></div>
+                    <p class="mt-2 mb-0" id="cp-demo-markers-out" aria-live="polite">No marker chosen yet.</p>
+                </div>
 
             </div>
         </div>
@@ -205,8 +216,10 @@
     <!-- Chart.js (UMD) loaded BEFORE chartpanel.js — see ADR-130. -->
     <!-- Vendored from node_modules/chart.js by `npm run copy:js`. -->
     <script src="../../dist/vendor/chart.js/chart.umd.min.js"></script>
-    <!-- Only for lines and bands: the annotation plugin, after Chart.js. -->
+    <!-- Only for lines, bands and markers: the annotation plugin, after Chart.js. -->
     <script src="../../dist/lib/chartjs-plugin-annotation-3.1.0.js"></script>
+    <!-- Only for markers: HoverCard shows a marker's details. -->
+    <script src="../../dist/components/hovercard/hovercard.js"></script>
 
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../dist/components/themetoggle/themetoggle.js"></script>
@@ -443,6 +456,22 @@
                 { id: "normal", from: 150, to: 250, label: "Normal", intent: "success" },
                 { id: "incident", from: "Wed", to: "Wed", axis: "x", label: "Incident", intent: "warning" }
             ]
+        });
+
+        // Markers
+        var markersOut = document.getElementById("cp-demo-markers-out");
+        createChartPanel({
+            container: document.getElementById("cp-demo-markers"),
+            kind: "line", ariaLabel: "Demo chart of errors by day, with a deploy and an incident",
+            categories: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+            series: [{ id: "err", label: "Errors", data: [12, 14, 48, 31, 13] }],
+            markers: [
+                { id: "deploy", at: "Tue", label: "Deploy v2.4", description: "Rolled out the new checkout service." },
+                { id: "incident", at: "Wed", label: "Incident", intent: "danger",
+                    description: "Checkout errors rose after the deploy. Rolled back on Thursday." },
+                { id: "rollback", at: "Thu", label: "Rollback", intent: "success" }
+            ],
+            onMarker: function(m) { markersOut.textContent = "Chosen: " + m.label + ", " + m.at; }
         });
     })();
     </script>

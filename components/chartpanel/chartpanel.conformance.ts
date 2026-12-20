@@ -6,7 +6,8 @@
  * ----------------------------------------------------------------------------
  * COMPONENT: ChartPanel / ConformanceGlue
  * PURPOSE: Supplies the minimum options this component needs to MOUNT during
- *    the conformance run, and the trigger that makes it emit "select".
+ *    the conformance run, and the trigger that makes it emit "select" and
+ *    "marker".
  *
  *    These are test fixtures and deliberately do NOT live in the manifest's
  *    defaultOptions: that field is shipped to consumers via
@@ -23,6 +24,7 @@
 interface ChartPanelLike
 {
     getRootElement(): HTMLElement | null;
+    setData(slot: string, value: unknown): void;
 }
 
 const SERIES = [{ id: "s", label: "S", data: [1] }];
@@ -33,8 +35,9 @@ export const CONFORMANCE_GLUE =
 
     // A kind decides the shape its series take: a sampled kind such as scatter would refuse these values, and a
     // sampled series could carry points. So the kind and its data are held. A sampled line or band could sit on an
-    // axis the kind does not have, or name a category where the axis takes numbers, so they are held too.
-    heldProps: { kind: "bar", categories: ["a"], series: SERIES, lines: [], bands: [] },
+    // axis the kind does not have, or name a category where the axis takes numbers, so they are held too. A sampled
+    // marker could have no label.
+    heldProps: { kind: "bar", categories: ["a"], series: SERIES, lines: [], bands: [], markers: [] },
 
     // A person can choose only on a selectable chart, as on an agent's chart with an onSelect action.
     eventProps: { selectable: true },
@@ -43,19 +46,32 @@ export const CONFORMANCE_GLUE =
         series: [{ id: "s", label: "S", data: [2] }],
         lines: [{ id: "l", value: 1, label: "Target" }],
         bands: [{ id: "b", from: 0, to: 1, label: "Normal" }],
+        markers: [{ id: "m", at: "a", label: "Deploy" }],
     },
 
-    // Enter on the focused chart chooses the item under the cursor, the first bar.
+    // Enter on the focused chart chooses the item under the cursor, the first bar. ArrowUp first leaves a marker the
+    // cursor is on. For "marker", the chart takes a marker, ArrowDown moves the cursor to it, and Enter chooses it.
     trigger: (
         channel: string,
         handle: Record<string, unknown>): boolean =>
     {
-        const wrap = (handle as unknown as ChartPanelLike).getRootElement()
-            ?.querySelector<HTMLElement>(".chartpanel-canvas-wrap");
+        const chart = handle as unknown as ChartPanelLike;
+        const wrap = chart.getRootElement()?.querySelector<HTMLElement>(".chartpanel-canvas-wrap");
+        const press = (key: string): void =>
+        {
+            wrap!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+        };
 
-        if (channel !== "select" || !wrap) { return false; }
+        if ((channel !== "select" && channel !== "marker") || !wrap) { return false; }
 
-        wrap.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        if (channel === "marker")
+        {
+            chart.setData("markers", [{ id: "m", at: "a", label: "Deploy" }]);
+            press("ArrowDown");
+        }
+        else { press("ArrowUp"); }
+
+        press("Enter");
 
         return true;
     },
