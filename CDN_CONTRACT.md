@@ -326,6 +326,7 @@ inside viz.js, are not on npm, so their entries name a `licenseUrl`.
 | `cytoscape` | 3.26.0 | Was missing from the original request |
 | `chart.js` | 4.5.1 | Also still at `/vendor/chart.js/` unversioned, for existing consumers |
 | `chartjs-chart-matrix` | 3.1.0 | The matrix chart type for Chart.js. It registers itself with `window.Chart`, so `chart.js` loads first. Heatmap draws with it |
+| `chartjs-plugin-annotation` | 3.1.0 | The annotation plugin for Chart.js. It registers itself with `window.Chart`, so `chart.js` loads first. ChartPanel draws its lines, bands and event markers with it |
 | `font-awesome` | 6.5.1 | CSS + webfonts at `/lib/font-awesome-6.5.1/`. Consolidates the two versions the apps load — verified a strict superset of all 92 `fa-` classes in use |
 | `marked` | 18.1.3 | MarkdownRenderer's parser (`window.marked`). The A2UI adapter loads it for DocViewer (ADR-230) |
 | `katex` | 0.19.1 | LaTeX rendering (`window.katex`). Every KaTeX advisory was patched by 0.18.2. 0.19.0 is deprecated until 2027-01-13 (Dependabot #168) |

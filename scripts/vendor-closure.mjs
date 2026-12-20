@@ -205,6 +205,13 @@ export const ASSETS = [
         note: "registers the matrix chart type with window.Chart, so chart.js loads first; Heatmap draws with it",
     },
     {
+        name: "chartjs-plugin-annotation",
+        kind: "copy",
+        from: "node_modules/chartjs-plugin-annotation/dist/chartjs-plugin-annotation.min.js",
+        global: "chartjs-plugin-annotation",
+        note: "registers itself with window.Chart, so chart.js loads first; ChartPanel lines, bands and markers use it",
+    },
+    {
         // The stylesheet is copied VERBATIM — never rewritten to drop the
         // .ttf fallbacks it references, even though no browser that supports
         // woff2 will ever fetch one. Byte-identical output means anyone can
