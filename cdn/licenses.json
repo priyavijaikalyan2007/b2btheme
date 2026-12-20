@@ -285,6 +285,12 @@
       "LICENSE": "sha384-Q6GXjfwtflFdPutayTkn4axhHMdlFIy1FUjcwG1I2ch2xT62iBLlZNGz8H9h1tMX"
     }
   },
+  "chartjs-plugin-annotation@3.1.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.md": "sha384-O/FnbbJwLBJKfPNLEAbVG03+iqp4p4wQhgLPZ0fkuWXzkd9/YgwPewB5d/NHB6zT"
+    }
+  },
   "chroma-js@2.4.2": {
     "license": "(BSD-3-Clause AND Apache-2.0)",
     "files": {
