@@ -54,6 +54,12 @@
         "/lib/chartjs-chart-matrix-3.1.0.js": "sha384-Hh/MCM+3iQXRFUJvnuv7MmFpbVQ3biiOR8WRrhkzCFZRwvfe4QQEix4qCHIVyWNI"
       }
     },
+    "chartjs-adapter-date-fns": {
+      "version": "3.0.0",
+      "files": {
+        "/lib/chartjs-adapter-date-fns-3.0.0.js": "sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws"
+      }
+    },
     "chartjs-plugin-annotation": {
       "version": "3.1.0",
       "files": {

@@ -279,6 +279,12 @@
       "LICENSE.md": "sha384-OkVNKEzJVHeD+74l3M5PpGUZo41MILTzZ1HFy8WjsWiTBQKiieUUB7mWw69IBHFS"
     }
   },
+  "chartjs-adapter-date-fns@3.0.0": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.md": "sha384-yKsxw3zgZxJNMQJge4aQZI8XVdeoS5qDXZ9I3nCg+p+JyWSYg2DGu5XDi1h4fEXu"
+    }
+  },
   "chartjs-chart-matrix@3.1.0": {
     "license": "MIT",
     "files": {
