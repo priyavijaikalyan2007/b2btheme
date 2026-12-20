@@ -220,14 +220,15 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 
 ### ChartPanel
 
-[[ChartPanel]]. A chart with `onSelect` or `selectable` is one tab stop over its canvas. Each move highlights the bar, point or slice as a hover does, with its tooltip, and reads it out. A chart that takes no choice is not in the tab order. The expand button is a native button.
+[[ChartPanel]]. A chart with `onSelect`, `onMarker` or `selectable` is one tab stop over its canvas. Each move highlights the bar, point or slice as a hover does, with its tooltip, and reads it out. The markers are a row after the last series. On a marker, its card shows and it is read out. A chart that takes no choice is not in the tab order. The expand button is a native button.
 
 | Shortcut | Action | Component |
 | :--- | :--- | :--- |
 | `ArrowLeft` / `ArrowRight` | **Move** to the item before or after in the series. A move past either end stays put | [[ChartPanel]] |
-| `ArrowUp` / `ArrowDown` | **Move** to the series before or after, at the same place | [[ChartPanel]] |
-| `Home` / `End` | **Move** to the first or the last item of the series | [[ChartPanel]] |
-| `Enter` / `Space` | **Choose** the item: `onSelect`, then the `select` event | [[ChartPanel]] |
+| `ArrowUp` / `ArrowDown` | **Move** to the series before or after, at the same place. `ArrowDown` past the last series moves to the markers, at the first one at or after that place. `ArrowUp` from the markers moves back to the last series | [[ChartPanel]] |
+| `ArrowLeft` / `ArrowRight` (on the markers) | **Move** to the marker before or after | [[ChartPanel]] |
+| `Home` / `End` | **Move** to the first or the last item of the series, or the first or the last marker | [[ChartPanel]] |
+| `Enter` / `Space` | **Choose** the item: `onSelect`, then the `select` event. On a marker: `onMarker`, then the `marker` event | [[ChartPanel]] |
 | `Escape` | **Close** an expanded chart, wherever the focus is | [[ChartPanel]] |
 
 ---

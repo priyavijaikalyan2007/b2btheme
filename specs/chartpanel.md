@@ -44,7 +44,7 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 ## Open / parked
 
 - Pie, donut, radar and stacked bars are no longer parked: 31.4.1 built them (see Kinds and choices).
-- Event markers are part 2 of 31.4.2, after lines and bands. A marker's `at` takes a category name until 31.4.3 adds a time axis, and a time after that, so the time axis does not change the field.
+- A marker's `at` takes a category name until 31.4.3 adds a time axis, and a time after that, so the time axis widens the field's type and keeps its name.
 - Linked charts, zoom and a time axis are 31.4.3. `onSelect` lets a host filter other charts on a choice today.
 - Server-side SVG export path — out of scope; document if/when an adopter needs it.
 
@@ -120,6 +120,28 @@ MASTER_COMPONENT_LIST 31.4.2 asks for reference lines, bands and event markers, 
 | R7 | Look | A line is dashed, 2 pixels wide, in its intent's colour (default neutral), drawn over the data, with its label at the end in a themed box. A band is its intent's colour at 12% over the background, drawn under the data, with its label at the top left in the muted text colour. The plugin stretches the value axis to show a line or band past the data, so a target above every value still shows. |
 | R8 | Changes | `setData("lines", lines)` and `setData("bands", bands)` replace them in place, with no animation, and so do the agent slots. New categories redraw them, so R5 holds after every update. |
 | R9 | Screen-reader table | A second hidden table, "Reference lines and bands", one row for each drawn line or band: its label, "Line" or "Band", and its value or "from to", in the axis's format. It stays when the main table becomes a summary. |
+
+Ribbon: no change. A chart is not a Ribbon control.
+
+## Markers (2026-12-20, part 2 of 2 of 31.4.2)
+
+Part 2 of 31.4.2 builds event markers, such as deploys, incidents and config changes. The owner chose the `markers` option, a new `marker` event with `onMarker`, markers in the arrow walk, and HoverCard for a marker's details.
+
+| # | Decision | Choice |
+|---|---|---|
+| M1 | Shape | `markers: ChartPanelMarker[]`, each `{ id, at, label, description?, intent? }`. `at` is a category name. 31.4.3 adds a time axis, and then `at` takes a time as well, so the type widens and the name stays. `label` is required: it is the marker's name on the chart, in the card, in the read-out and in the table. |
+| M2 | Kinds | Bar, line, area, sparkline, waterfall and combo draw them: the kinds with an axis of categories. Scatter and bubble have no categories, and pie, donut, polar and radar no straight axis, so they ignore markers, as K4 ignores an option a kind does not read. |
+| M3 | Values that cannot be drawn | Throw, from the factory and from `setData`: a list that is not an array, two markers with one id, an `at` that is not a string, and a `label` that is not a string. A marker at a category the chart does not have is not drawn and is not in the table, as R5. |
+| M4 | Look | A solid line, 2 pixels wide, across the plot at the marker's category, in its intent's colour, drawn over the data. The default intent is primary, so a marker stands apart from a dashed reference line, which defaults to neutral. The label sits at the start of the line, at the top, in a themed box with a border in the intent's colour. The description shows only in the card. A horizontal bar chart lays the line across, at its category. |
+| M5 | Card | HoverCard shows a marker's label as the title, its `at` as the subtitle, and its description. It shows when the pointer is over the line or its label, and when the arrow keys reach the marker. A host-supplied card, as Heatmap's `describeCell`, is not in this part. |
+| M6 | HoverCard is optional | A chart with no markers to draw needs no HoverCard, as before. A chart with any shows ChartPanel's missing dependency error when `window.createHoverCard` is absent, as R6 does for the plugin. The card is made when the chart first draws a marker, and destroyed with the chart. |
+| M7 | Event | A marker is chosen by a click on its line or label, or by Enter or Space when the arrow keys are on it. `onMarker` hears the choice first, then each `marker` listener. The payload is a fresh copy of the marker. A click on a marker does not also choose the bar under it: the plugin's click hook runs before Chart.js's own, and Chart.js's skips that event. A choice is an event, not state, so `getState()` stays `{}`. |
+| M8 | Who can choose | A person can choose a marker with `onMarker` or `selectable: true`, as K10. With `selectable`, an agent's chart sends `select` and `marker` both. The chart is `role="application"` in the tab order with any of `onSelect`, `onMarker` or `selectable`. Markers alone do not make it a tab stop: every agent's chart with a deploy marker would become an application whose Enter went nowhere. A chart that takes no choice still shows a marker's card on hover, and its table lists the markers. |
+| M9 | Keyboard | The markers are a row after the last series, in the order of their categories. ArrowDown past the last series enters the row, at the first marker at or after the cursor's category. ArrowUp leaves it, to the last series at that marker's category. ArrowLeft, ArrowRight, Home and End move along the row. A focused marker shows its card and is read out as "Marker: label, category". Enter or Space chooses it when markers can be chosen. |
+| M10 | Changes | `setData("markers", markers)` replaces them in place, with no animation, and so does the agent slot. New categories redraw them, so M3 holds after every update. The hover and click hooks are passed to every rebuild of the plugin's options, so a marker keeps its card and its click after new series or a theme change. |
+| M11 | Screen-reader table | The second hidden table, now "Reference lines, bands and markers", gains a row for each drawn marker: its label, "Marker", its category, and its description in a new "Details" column, which is empty for a line or a band. |
+| M12 | Hit testing | The plugin's interaction mode is `point`, so every line, band and marker under the pointer hears it. Its default, `nearest`, hands each move to one element only, so a band or a reference line could take a marker's hover. Each marker line has a hit tolerance of 8 pixels. |
+| M13 | Agents | The manifest adds the `marker` channel, the `markers` slot, and HoverCard to its components, so the A2UI adapter loads hovercard.js for every agent's chart. |
 
 Ribbon: no change. A chart is not a Ribbon control.
 

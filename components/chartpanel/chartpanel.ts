@@ -11,10 +11,12 @@
  *    MutationObserver. Includes loading/error/empty states and a screen-
  *    reader fallback table.
  * RELATES: [[EnterpriseTheme]], [[CustomComponents]], [[ADR-130]],
- *    [[CodeEditor (ADR-028 precedent)]]
+ *    [[CodeEditor (ADR-028 precedent)]], [[HoverCard]]
  * FLOW: [Consumer] -> [createChartPanel()] -> [DOM root + canvas + Chart.js]
  * ----------------------------------------------------------------------------
  */
+
+import type { HoverCardHandle, createHoverCard } from "../hovercard/hovercard";
 
 // @entrypoint
 
@@ -123,6 +125,20 @@ export interface ChartPanelBand
     intent?: ChartPanelIntent;
 }
 
+/** An event at one category, such as a deploy, an incident or a config change, with a card of its details. */
+export interface ChartPanelMarker
+{
+    id: string;
+    /** The category the event is at. A category the chart does not have is not drawn. */
+    at: string;
+    /** The event's name, shown at the top of its line, as the title of its card, and in the read-out. */
+    label: string;
+    /** More about the event, shown in its card and in the screen-reader table. */
+    description?: string;
+    /** The line's colour. Default: "primary". */
+    intent?: ChartPanelIntent;
+}
+
 export interface ChartPanelYAxis
 {
     min?: number;
@@ -197,6 +213,12 @@ export interface ChartPanelOptions
      * as draw lines, and they need the same script.
      */
     bands?: ChartPanelBand[];
+    /**
+     * Events at categories, such as deploys and incidents, each a solid line with its label and a card of its
+     * details. Bar, line, area, sparkline, waterfall and combo charts draw them. They need the
+     * chartjs-plugin-annotation script, as lines and bands do, and the HoverCard component.
+     */
+    markers?: ChartPanelMarker[];
 
     /**
      * Called when a person chooses a bar, point or slice, by a click, or by Enter or Space after the arrow keys.
@@ -204,8 +226,13 @@ export interface ChartPanelOptions
      */
     onSelect?: (selection: ChartPanelSelection) => void;
     /**
-     * Lets a person choose a bar, point or slice for the "select" event when there is no onSelect, as an agent's
-     * chart does. Default: false. With onSelect, the chart takes choices anyway.
+     * Called when a person chooses a marker, by a click on its line or label, or by Enter or Space after the arrow
+     * keys. With it, the chart takes the keyboard focus. The "marker" event hears the same choice after it.
+     */
+    onMarker?: (marker: ChartPanelMarker) => void;
+    /**
+     * Lets a person choose a bar, point or slice for the "select" event, and a marker for the "marker" event, when
+     * there is no onSelect or onMarker, as an agent's chart does. Default: false.
      */
     selectable?: boolean;
     /** Line smoothing for line and area charts: "none" or "monotone". Default: "monotone". */
@@ -246,16 +273,17 @@ export interface ChartPanelHandle
 {
     setData(categories: string[], series: Array<ChartPanelSeries | ChartPanelPointSeries>): void;
     /**
-     * The slots: "series", drawn over the current categories, and "lines" and "bands", which replace the lines or
-     * bands in place. The agent surface sets the same slots.
+     * The slots: "series", drawn over the current categories, and "lines", "bands" and "markers", which replace
+     * them in place. The agent surface sets the same slots.
      */
     setData(slot: string, value: unknown): void;
     setState(state: ChartPanelState, errorText?: string): void;
     /** The surface contract (additive): nothing to restore, so a record does nothing. */
     setState(state: Record<string, unknown>): void;
     /**
-     * Subscribes to "select": the bar, point or slice a person chose. Returns the unsubscribe. A person can choose
-     * only on a chart with onSelect or selectable.
+     * Subscribes to "select", the bar, point or slice a person chose, or to "marker", the marker a person chose.
+     * Returns the unsubscribe. A person can choose a bar only with onSelect or selectable, and a marker only with
+     * onMarker or selectable.
      */
     on(channel: string, handler: (payload: unknown) => void): () => void;
     /** Nothing to restore: returns {}. */
@@ -300,6 +328,22 @@ interface ChartLike
     setActiveElements(active: ActiveElement[]): void;
     render(): void;
     tooltip?: { setActiveElements(active: ActiveElement[], at: { x: number; y: number }): void };
+}
+
+/** A drawn annotation, as chartjs-plugin-annotation hands it to a hook: its two ends, and the id it was given. */
+interface AnnotationElementLike
+{
+    x: number;
+    y: number;
+    x2: number;
+    y2: number;
+    options: { id: string };
+}
+
+/** The part of the chartjs-plugin-annotation global ChartPanel calls. */
+interface AnnotationPluginLike
+{
+    getAnnotations(chart: ChartLike): AnnotationElementLike[];
 }
 
 /** What the inline plugins read from the chart. */
@@ -544,6 +588,13 @@ const CHART_TYPE: Record<ChartPanelKind, string> =
 /** The kinds with straight axes, which draw lines and bands. */
 const REFERENCE_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(
     ["bar", "line", "area", "sparkline", "scatter", "bubble", "waterfall", "combo"]);
+
+/** The kinds with an axis of categories, which draw markers. */
+const MARKER_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(
+    ["bar", "line", "area", "sparkline", "waterfall", "combo"]);
+
+/** How far, in pixels, a pointer can be from a marker's line and still be on it. The line is 2 pixels wide. */
+const MARKER_HIT_TOLERANCE = 8;
 
 /** The three looks of a waterfall bar. */
 const WATERFALL_INTENTS: Record<"up" | "down" | "total", ChartPanelIntent> =
@@ -841,10 +892,25 @@ function onChart(opts: ChartPanelOptions, value: number | string): boolean
     return typeof value === "number" || opts.categories.includes(value);
 }
 
-/** True when the chart is asked for any line or band, on a kind that draws them, drawn or not. */
+/** True when the chart is asked for any line, band or marker, on a kind that draws it, drawn or not. */
 function wantsReferences(opts: ChartPanelOptions): boolean
 {
-    return REFERENCE_KINDS.has(opts.kind) && ((opts.lines?.length ?? 0) + (opts.bands?.length ?? 0)) > 0;
+    const lines = REFERENCE_KINDS.has(opts.kind) && ((opts.lines?.length ?? 0) + (opts.bands?.length ?? 0)) > 0;
+    return lines || wantsMarkers(opts);
+}
+
+/** True when the chart is asked for any marker, on a kind that draws them, drawn or not. */
+function wantsMarkers(opts: ChartPanelOptions): boolean
+{
+    return MARKER_KINDS.has(opts.kind) && (opts.markers?.length ?? 0) > 0;
+}
+
+/** The markers the chart draws, in the order of their categories: none at a category the chart does not have. */
+function drawnMarkers(opts: ChartPanelOptions): ChartPanelMarker[]
+{
+    if (!MARKER_KINDS.has(opts.kind)) { return []; }
+    const place = (m: ChartPanelMarker): number => opts.categories.indexOf(m.at);
+    return (opts.markers ?? []).filter(m => place(m) >= 0).sort((a, b) => place(a) - place(b));
 }
 
 /** The lines the chart draws: none on a kind with no straight axis, and none at a category it does not have. */
@@ -862,10 +928,22 @@ function drawnBands(opts: ChartPanelOptions): ChartPanelBand[]
 }
 
 /**
- * The plugin's annotations for the lines and bands. A category becomes its index, so the plugin never adds a name to
- * the axis. A band over categories reaches the outer edges of its first and last, so it covers their bars whole.
+ * The plugin's options: the annotations, and the point mode, so every line, band and marker under the pointer hears
+ * it. The plugin's default mode hands each move to the nearest one only, so a band could take a marker's hover.
  */
-function buildAnnotations(opts: ChartPanelOptions, theme: ThemeColours): Record<string, Record<string, unknown>>
+function annotationOptions(opts: ChartPanelOptions, theme: ThemeColours, hooks?: MarkerHooks): Record<string, unknown>
+{
+    return { interaction: { mode: "point", intersect: true }, annotations: buildAnnotations(opts, theme, hooks) };
+}
+
+/**
+ * The plugin's annotations for the lines, bands and markers. A category becomes its index, so the plugin never adds
+ * a name to the axis. A band over categories reaches the outer edges of its first and last, so it covers their bars
+ * whole. A marker is a solid line across the axis of categories, with hooks for its card and its click.
+ */
+function buildAnnotations(
+    opts: ChartPanelOptions, theme: ThemeColours, hooks?: MarkerHooks
+): Record<string, Record<string, unknown>>
 {
     const at = (v: number | string): number => (typeof v === "number" ? v : opts.categories.indexOf(v));
     const out: Record<string, Record<string, unknown>> = {};
@@ -902,7 +980,34 @@ function buildAnnotations(opts: ChartPanelOptions, theme: ThemeColours): Record<
                 borderColor: colour, borderWidth: 1, color: theme.text, font: { size: 11 } },
         };
     }
+    for (const m of drawnMarkers(opts))
+    {
+        const colour = resolveIntentColour(m.intent ?? "primary");
+        out[`marker-${m.id}`] = {
+            type: "line",
+            drawTime: "afterDatasetsDraw",
+            scaleID: scaleIdOf(opts, "x"),
+            value: at(m.at),
+            borderColor: colour,
+            borderWidth: 2,
+            hitTolerance: MARKER_HIT_TOLERANCE,
+            label: { display: true, content: m.label, position: "start", backgroundColor: theme.surfaceRaised,
+                borderColor: colour, borderWidth: 1, color: theme.text, font: { size: 11 } },
+            ...markerHooks(m.id, hooks),
+        };
+    }
     return out;
+}
+
+/** The plugin's hooks for one marker. None returns true, which would make the plugin redraw the chart. */
+function markerHooks(id: string, hooks?: MarkerHooks): Record<string, unknown>
+{
+    if (!hooks) { return {}; }
+    return {
+        enter: (ctx: { element: AnnotationElementLike }): void => { hooks.enter(id, ctx.element); },
+        leave: (): void => { hooks.leave(); },
+        click: (_ctx: unknown, event: { native: unknown }): void => { hooks.click(id, event.native); },
+    };
 }
 
 /** A line's or band's position as the table reads it: a category as named, a value in its axis's format. */
@@ -992,14 +1097,14 @@ function centerLabelPlugin(opts: ChartPanelOptions): Record<string, unknown>
 }
 
 function buildPlugins(
-    opts: ChartPanelOptions, theme: ThemeColours
+    opts: ChartPanelOptions, theme: ThemeColours, hooks?: MarkerHooks
 ): Record<string, unknown>
 {
     const slices = SLICE_KINDS.has(opts.kind);
     const wantLegend = opts.showLegend ?? (opts.kind !== "waterfall" && (slices || opts.series.length > 1));
     const isSpark = opts.kind === "sparkline";
     return {
-        annotation: { annotations: buildAnnotations(opts, theme) },
+        annotation: annotationOptions(opts, theme, hooks),
         legend: {
             display: !isSpark && wantLegend,
             labels: { color: theme.text },
@@ -1022,8 +1127,18 @@ function buildPlugins(
 /** What a chart does with a pointer, when the chart takes a choice. */
 interface ChartPanelPointer
 {
-    onClick: (event: unknown, elements: Array<{ datasetIndex: number; index: number }>) => void;
+    onClick: (event: { native: unknown }, elements: Array<{ datasetIndex: number; index: number }>) => void;
     onHover: (event: unknown, elements: Array<{ datasetIndex: number; index: number }>) => void;
+    marker: MarkerHooks;
+}
+
+/** What a chart does when the pointer comes onto a marker, leaves it, or clicks it. */
+interface MarkerHooks
+{
+    enter: (id: string, element: AnnotationElementLike) => void;
+    leave: () => void;
+    /** `native` is the browser's event, which Chart.js's own click handler hears after this. */
+    click: (id: string, native: unknown) => void;
 }
 
 function buildChartConfig(
@@ -1045,7 +1160,7 @@ function buildChartConfig(
             indexAxis: (opts.kind === "bar" && opts.horizontal) ? "y" : "x",
             cutout: opts.kind === "donut" ? "60%" : undefined,
             scales: buildScales(opts, theme),
-            plugins: buildPlugins(opts, theme),
+            plugins: buildPlugins(opts, theme, pointer?.marker),
             onClick: pointer?.onClick,
             onHover: pointer?.onHover,
         },
@@ -1115,6 +1230,7 @@ function summarise(data: number[]): string[]
 // @entrypoint
 // ⚓ ChartPanel
 // @dependency: window.Chart (Chart.js >=4.4 <5; loaded by host app per ADR-130)
+// @dependency: window["chartjs-plugin-annotation"] and window.createHoverCard, only for lines, bands or markers
 export class ChartPanel implements ChartPanelHandle
 {
     private readonly instanceId: string;
@@ -1133,19 +1249,53 @@ export class ChartPanel implements ChartPanelHandle
     private liveEl: HTMLElement | null = null;
     /** The bar, point or slice the arrow keys are on. */
     private cursor: ActiveElement = { datasetIndex: 0, index: 0 };
+    /** The place in drawnMarkers of the marker the arrow keys are on, or null while they are on the items. */
+    private markerCursor: number | null = null;
     private readonly selectHandlers = new Set<(payload: unknown) => void>();
+    private readonly markerHandlers = new Set<(payload: unknown) => void>();
+    /** The card of a marker's details, made when the chart first draws a marker. */
+    private card: HoverCardHandle | null = null;
+    /** True while the pointer is on a marker's line or label. */
+    private markerHovered = false;
+    /** The browser event of the last click a marker took, so Chart.js's own click handler skips it. */
+    private markerClick: unknown = null;
     private readonly pointer: ChartPanelPointer =
     {
-        onClick: (_e, elements) =>
+        onClick: (e, elements) =>
         {
+            if (e.native === this.markerClick) { return; }
             if (!this.selectable() || elements.length === 0) { return; }
+            this.markerCursor = null;
             this.cursor = { datasetIndex: elements[0].datasetIndex, index: elements[0].index };
             this.select();
         },
+        // The marker hooks run first, in the plugin's beforeEvent, so markerHovered is already up to date.
         onHover: (_e, elements) =>
         {
             if (!this.canvasEl) { return; }
-            this.canvasEl.style.cursor = this.selectable() && elements.length > 0 ? "pointer" : "";
+            const onItem = this.selectable() && elements.length > 0;
+            this.canvasEl.style.cursor = onItem || (this.markerHovered && this.markersChoosable()) ? "pointer" : "";
+        },
+        marker:
+        {
+            enter: (id, element) =>
+            {
+                this.markerHovered = true;
+                const m = drawnMarkers(this.opts).find(x => x.id === id);
+                if (m) { this.showCard(m, element); }
+            },
+            leave: () =>
+            {
+                this.markerHovered = false;
+                this.card?.hide();
+            },
+            click: (id, native) =>
+            {
+                if (!this.markersChoosable()) { return; }
+                this.markerClick = native;
+                this.markerCursor = drawnMarkers(this.opts).findIndex(x => x.id === id);
+                this.chooseMarker();
+            },
         },
     };
 
@@ -1169,6 +1319,7 @@ export class ChartPanel implements ChartPanelHandle
         checkData(this.opts.kind, this.opts.categories, this.opts.series, this.opts);
         checkReferences(this.opts.kind, "lines", this.opts.lines ?? []);
         checkReferences(this.opts.kind, "bands", this.opts.bands ?? []);
+        checkMarkers(this.opts.kind, this.opts.markers ?? []);
         this.build();
         this.opts.container.appendChild(this.rootEl as HTMLElement);
         logInfo("Initialised:", this.instanceId,
@@ -1195,9 +1346,16 @@ export class ChartPanel implements ChartPanelHandle
                 this.applyReferences(categories, series);
                 return;
             }
+            if (categories === "markers")
+            {
+                checkMarkers(this.opts.kind, series);
+                this.applyReferences(categories, series);
+                return;
+            }
             if (categories !== "series")
             {
-                throw new Error(`${LOG_PREFIX} setData("${categories}"): the slots are "series", "lines" and "bands".`);
+                throw new Error(`${LOG_PREFIX} setData("${categories}"): `
+                    + "the slots are \"series\", \"lines\", \"bands\" and \"markers\".");
             }
             this.setData(this.opts.categories, series);
             return;
@@ -1231,37 +1389,50 @@ export class ChartPanel implements ChartPanelHandle
                 datasets: Array<Record<string, unknown>> } } }).config;
         existing.data.labels = cfg.data.labels;
         existing.data.datasets = cfg.data.datasets;
-        // New categories can bring a line or band onto the chart, or take one off it.
+        // New categories can bring a line, band or marker onto the chart, or take one off it.
         this.redrawReferences();
         this.chart.update("none");
         this.keepCursorShown();
     }
 
-    /** Replaces the lines or the bands, in place and with no animation. */
-    private applyReferences(slot: "lines" | "bands", list: Array<ChartPanelLine | ChartPanelBand>): void
+    /** Replaces the lines, the bands or the markers, in place and with no animation. */
+    private applyReferences(
+        slot: "lines" | "bands" | "markers", list: Array<ChartPanelLine | ChartPanelBand | ChartPanelMarker>
+    ): void
     {
         if (slot === "lines") { this.opts.lines = list as ChartPanelLine[]; }
-        else { this.opts.bands = list as ChartPanelBand[]; }
+        else if (slot === "bands") { this.opts.bands = list as ChartPanelBand[]; }
+        else { this.opts.markers = list as ChartPanelMarker[]; }
+        this.clampCursor();
         this.refreshReferenceTable();
         // A chart in another state draws them when it is ready again.
         if (this.opts.state !== "ready") { return; }
-        // A chart that has none yet may now need the plugin, and rebuilding is what checks for it.
-        if (!this.chart || (wantsReferences(this.opts) && !annotationPluginLoaded()))
+        // A chart that has none yet may now need the plugin or HoverCard, and rebuilding is what checks for them.
+        if (!this.chart || this.missingPart() !== null)
         {
             this.rebuildChart(false);
+            this.keepCursorShown();
             return;
         }
+        this.ensureCard();
         this.redrawReferences();
         this.chart.update("none");
         this.keepCursorShown();
     }
 
-    /** Puts the current lines and bands into the chart's options, for its next update. */
+    /** Makes the card of a marker's details when the chart first has a marker. Callers have checked for HoverCard. */
+    private ensureCard(): void
+    {
+        if (!wantsMarkers(this.opts)) { return; }
+        this.card ??= (window.createHoverCard as typeof createHoverCard)({ placement: "top" });
+    }
+
+    /** Puts the current lines, bands and markers into the chart's options, for its next update. */
     private redrawReferences(): void
     {
         const options = (this.chart as unknown as { config: { options: { plugins: Record<string, unknown> } } })
             .config.options;
-        options.plugins.annotation = { annotations: buildAnnotations(this.opts, readThemeColours()) };
+        options.plugins.annotation = annotationOptions(this.opts, readThemeColours(), this.pointer.marker);
     }
 
     /** New data drops the highlight, so a chart with the focus shows it again, on the item the cursor kept. */
@@ -1286,17 +1457,18 @@ export class ChartPanel implements ChartPanelHandle
     }
 
     /**
-     * Subscribes to "select"; returns the unsubscribe. A listener does not make a chart take choices: an agent's host
-     * listens to every channel, so onSelect or selectable says whether a person can choose.
+     * Subscribes to "select" or "marker"; returns the unsubscribe. A listener does not make a chart take choices: an
+     * agent's host listens to every channel, so onSelect, onMarker or selectable says whether a person can choose.
      */
     public on(channel: string, handler: (payload: unknown) => void): () => void
     {
-        if (channel !== "select")
+        if (channel !== "select" && channel !== "marker")
         {
-            throw new Error(`${LOG_PREFIX} on("${channel}"): the only channel is "select".`);
+            throw new Error(`${LOG_PREFIX} on("${channel}"): the channels are "select" and "marker".`);
         }
-        this.selectHandlers.add(handler);
-        return () => { this.selectHandlers.delete(handler); };
+        const handlers = channel === "select" ? this.selectHandlers : this.markerHandlers;
+        handlers.add(handler);
+        return () => { handlers.delete(handler); };
     }
 
     /** Nothing to restore: a choice is an event, not state. */
@@ -1366,9 +1538,12 @@ export class ChartPanel implements ChartPanelHandle
         }
         this.destroyed = true;
         this.selectHandlers.clear();
+        this.markerHandlers.clear();
         document.removeEventListener("keydown", this.boundKeydown, true);
         this.tearDownObservers();
         this.destroyChartOnly();
+        this.card?.destroy();
+        this.card = null;
         if (this.rootEl && this.rootEl.parentNode)
         {
             this.rootEl.remove();
@@ -1462,21 +1637,33 @@ export class ChartPanel implements ChartPanelHandle
         this.applyInteractivity();
     }
 
-    /** True when a person can choose: the chart has an onSelect, or is made selectable. */
+    /** True when a person can choose a bar, point or slice: the chart has an onSelect, or is made selectable. */
     private selectable(): boolean
     {
         return this.opts.onSelect !== undefined || this.opts.selectable === true;
     }
 
+    /** True when a person can choose a marker: the chart has an onMarker, or is made selectable. */
+    private markersChoosable(): boolean
+    {
+        return this.opts.onMarker !== undefined || this.opts.selectable === true;
+    }
+
+    /** True when the chart takes a choice of either sort, and so the keyboard focus. */
+    private interactive(): boolean
+    {
+        return this.selectable() || this.markersChoosable();
+    }
+
     /**
      * A chart that takes a choice is an application a person moves through with the arrow keys. One that does not
-     * stays an image, out of the tab order.
+     * stays an image, out of the tab order. Markers alone do not make it take one.
      */
     private applyInteractivity(): void
     {
         const wrap = this.wrapEl;
         if (!wrap) { return; }
-        if (this.selectable())
+        if (this.interactive())
         {
             wrap.tabIndex = 0;
             setAttr(wrap, "role", "application");
@@ -1489,15 +1676,39 @@ export class ChartPanel implements ChartPanelHandle
     }
 
     /**
-     * The arrow keys move along the items of a series (Left, Right, Home, End) and between series (Up, Down). Enter
-     * or Space chooses the item.
+     * The arrow keys move along the items of a series (Left, Right, Home, End) and between series (Up, Down). Down
+     * past the last series reaches the row of markers. Enter or Space chooses the item or the marker.
      */
     private handleChartKey(e: KeyboardEvent): void
     {
         // Chrome autofill sends a keydown with no key (#283).
         if (typeof e.key !== "string") { return; }
-        if (!this.selectable() || this.opts.series.length === 0) { return; }
+        if (!this.interactive() || this.opts.series.length === 0) { return; }
+        if (e.key === "Enter" || e.key === " ")
+        {
+            e.preventDefault();
+            if (this.markerCursor !== null) { this.chooseMarker(); }
+            else if (this.selectable()) { this.select(); }
+            return;
+        }
+        const moved = this.markerCursor === null ? this.moveOverItems(e.key) : this.moveOverMarkers(e.key);
+        if (!moved) { return; }
+        e.preventDefault();
+        this.showCursor();
+    }
+
+    /** Moves the cursor over the items for a key, or down into the markers. False for a key it does not take. */
+    private moveOverItems(key: string): boolean
+    {
         const { datasetIndex: d, index: i } = this.cursor;
+        const lastSeries = this.opts.series.length - 1;
+        const markers = drawnMarkers(this.opts);
+        if (key === "ArrowDown" && d === lastSeries && markers.length > 0)
+        {
+            const after = markers.findIndex(m => this.opts.categories.indexOf(m.at) >= i);
+            this.markerCursor = after < 0 ? markers.length - 1 : after;
+            return true;
+        }
         const last = seriesLength(this.opts.series[d]) - 1;
         const moves: Record<string, ActiveElement> =
         {
@@ -1505,36 +1716,64 @@ export class ChartPanel implements ChartPanelHandle
             ArrowLeft: { datasetIndex: d, index: Math.max(i - 1, 0) },
             Home: { datasetIndex: d, index: 0 },
             End: { datasetIndex: d, index: last },
-            ArrowDown: { datasetIndex: Math.min(d + 1, this.opts.series.length - 1), index: i },
+            ArrowDown: { datasetIndex: Math.min(d + 1, lastSeries), index: i },
             ArrowUp: { datasetIndex: Math.max(d - 1, 0), index: i },
         };
-        if (e.key === "Enter" || e.key === " ")
-        {
-            e.preventDefault();
-            this.select();
-            return;
-        }
-        const next = moves[e.key];
-        if (!next) { return; }
-        e.preventDefault();
+        const next = moves[key];
+        if (!next) { return false; }
         this.cursor = next;
         this.clampCursor();
-        this.showCursor();
+        return true;
     }
 
-    /** Keeps the cursor on an item that exists, after a key or new data. */
+    /** Moves the cursor along the markers for a key, or up to the last series. False for a key it does not take. */
+    private moveOverMarkers(key: string): boolean
+    {
+        const markers = drawnMarkers(this.opts);
+        const m = this.markerCursor as number;
+        if (key === "ArrowUp")
+        {
+            this.cursor = { datasetIndex: this.opts.series.length - 1,
+                index: this.opts.categories.indexOf(markers[m].at) };
+            this.markerCursor = null;
+            this.card?.hide();
+            this.clampCursor();
+            return true;
+        }
+        const moves: Record<string, number> =
+        {
+            ArrowRight: Math.min(m + 1, markers.length - 1),
+            ArrowLeft: Math.max(m - 1, 0),
+            Home: 0,
+            End: markers.length - 1,
+        };
+        if (!(key in moves)) { return false; }
+        this.markerCursor = moves[key];
+        return true;
+    }
+
+    /** Keeps the cursor on an item or a marker that exists, after a key or new data. */
     private clampCursor(): void
     {
         const count = this.opts.series.length;
         const d = Math.min(this.cursor.datasetIndex, Math.max(count - 1, 0));
         const length = count === 0 ? 0 : seriesLength(this.opts.series[d]);
         this.cursor = { datasetIndex: d, index: Math.min(this.cursor.index, Math.max(length - 1, 0)) };
+        if (this.markerCursor === null) { return; }
+        const markers = drawnMarkers(this.opts).length;
+        this.markerCursor = markers === 0 ? null : Math.min(this.markerCursor, markers - 1);
+        if (this.markerCursor === null) { this.card?.hide(); }
     }
 
     /** Highlights the item under the cursor as a hover does, with its tooltip, and reads it out. */
     private showCursor(): void
     {
-        if (!this.selectable() || !this.chart || this.opts.series.length === 0) { return; }
+        if (!this.interactive() || !this.chart || this.opts.series.length === 0) { return; }
+        if (this.markerCursor !== null)
+        {
+            this.showMarkerCursor(this.chart, drawnMarkers(this.opts)[this.markerCursor]);
+            return;
+        }
         const { datasetIndex: d, index: i } = this.cursor;
         if (seriesLength(this.opts.series[d]) === 0) { return; }
         const el = this.chart.getDatasetMeta(d).data[i];
@@ -1547,8 +1786,36 @@ export class ChartPanel implements ChartPanelHandle
         logTrace("cursor", d, i);
     }
 
+    /** Drops the highlight of an item, shows the marker's card, and reads the marker out. */
+    private showMarkerCursor(chart: ChartLike, m: ChartPanelMarker): void
+    {
+        chart.setActiveElements([]);
+        chart.tooltip?.setActiveElements([], { x: 0, y: 0 });
+        chart.render();
+        const plugin = window["chartjs-plugin-annotation"] as AnnotationPluginLike;
+        const element = plugin.getAnnotations(chart).find(a => a.options.id === `marker-${m.id}`);
+        if (element) { this.showCard(m, element); }
+        if (this.liveEl) { this.liveEl.textContent = `Marker: ${m.label}, ${m.at}`; }
+        logTrace("marker cursor", m.id);
+    }
+
+    /** Shows a marker's card above its line, or beside it when the line lies across. */
+    private showCard(m: ChartPanelMarker, element: AnnotationElementLike): void
+    {
+        if (!this.card || !this.canvasEl) { return; }
+        const canvas = this.canvasEl.getBoundingClientRect();
+        const anchor = {
+            x: canvas.left + Math.min(element.x, element.x2),
+            y: canvas.top + Math.min(element.y, element.y2),
+            width: Math.max(Math.abs(element.x2 - element.x), 1),
+            height: Math.max(Math.abs(element.y2 - element.y), 1),
+        };
+        this.card.show(anchor, { title: m.label, subtitle: m.at, description: m.description });
+    }
+
     private hideCursor(): void
     {
+        this.card?.hide();
         if (!this.chart) { return; }
         this.chart.setActiveElements([]);
         this.chart.tooltip?.setActiveElements([], { x: 0, y: 0 });
@@ -1573,6 +1840,17 @@ export class ChartPanel implements ChartPanelHandle
         logDebug("select", s.id, i);
         this.opts.onSelect?.(make());
         for (const handler of this.selectHandlers) { handler(make()); }
+    }
+
+    /** Hands the marker under the cursor to onMarker first, then to each listener, when markers can be chosen. */
+    private chooseMarker(): void
+    {
+        if (!this.markersChoosable() || this.markerCursor === null) { return; }
+        const m = drawnMarkers(this.opts)[this.markerCursor];
+        if (!m) { return; }
+        logDebug("marker", m.id);
+        this.opts.onMarker?.({ ...m });
+        for (const handler of this.markerHandlers) { handler({ ...m }); }
     }
 
     private buildFallbackTable(): void
@@ -1676,16 +1954,19 @@ export class ChartPanel implements ChartPanelHandle
     }
 
     /**
-     * A second hidden table, one row for each line and band the chart draws: its label, its sort, and where it is.
-     * It is there only while the chart draws one, and it stays when the main table becomes a summary.
+     * A second hidden table, one row for each line, band and marker the chart draws: its label, its sort, where it
+     * is, and a marker's description. It is there only while the chart draws one, and it stays when the main table
+     * becomes a summary.
      */
     private refreshReferenceTable(): void
     {
         if (!this.tableEl) { return; }
         const rows: string[][] = [
-            ...drawnLines(this.opts).map(l => [l.label ?? "", "Line", positionText(this.opts, l.axis ?? "y", l.value)]),
+            ...drawnLines(this.opts).map(l => [l.label ?? "", "Line",
+                positionText(this.opts, l.axis ?? "y", l.value), ""]),
             ...drawnBands(this.opts).map(b => [b.label ?? "", "Band", positionText(this.opts, b.axis ?? "y", b.from)
-                + " to " + positionText(this.opts, b.axis ?? "y", b.to)]),
+                + " to " + positionText(this.opts, b.axis ?? "y", b.to), ""]),
+            ...drawnMarkers(this.opts).map(m => [m.label, "Marker", m.at, m.description ?? ""]),
         ];
         if (rows.length === 0)
         {
@@ -1701,11 +1982,11 @@ export class ChartPanel implements ChartPanelHandle
         }
         this.refsEl.replaceChildren();
         const caption = document.createElement("caption");
-        caption.textContent = "Reference lines and bands";
+        caption.textContent = "Reference lines, bands and markers";
         const thead = document.createElement("thead");
-        thead.appendChild(headerRow(["Label", "Sort", "Where"]));
+        thead.appendChild(headerRow(["Label", "Sort", "Where", "Details"]));
         const tbody = document.createElement("tbody");
-        for (const [label, sort, where] of rows) { tbody.appendChild(seriesRow(label, [sort, where])); }
+        for (const [label, ...cells] of rows) { tbody.appendChild(seriesRow(label, cells)); }
         this.refsEl.append(caption, thead, tbody);
     }
 
@@ -1937,11 +2218,16 @@ export class ChartPanel implements ChartPanelHandle
         {
             return;
         }
-        if (wantsReferences(this.opts) && !annotationPluginLoaded())
+        const missing = this.missingPart();
+        if (missing !== null)
         {
-            this.renderMissingPluginError();
+            this.renderMissingPartError(missing);
             return;
         }
+        // A chart that no longer needs a missing part draws again, and its error goes (#359). A loading, empty or error
+        // state keeps its overlay.
+        if (this.overlayEl?.classList.contains("chartpanel-error-missing-dep")) { this.removeOverlay(); }
+        this.ensureCard();
         try
         {
             const calm = prefersReducedMotion() || countValues(this.opts.series) > ANIMATE_MAX_VALUES;
@@ -1964,6 +2250,9 @@ export class ChartPanel implements ChartPanelHandle
 
     private destroyChartOnly(): void
     {
+        // The plugin's hover state goes with the chart, so no leave hook follows.
+        this.markerHovered = false;
+        this.card?.hide();
         if (this.chart)
         {
             try { this.chart.destroy(); }
@@ -2014,18 +2303,37 @@ export class ChartPanel implements ChartPanelHandle
         logError("window.Chart is missing — Chart.js not loaded.");
     }
 
-    private renderMissingPluginError(): void
+    /** The part the chart's lines, bands or markers need that is not loaded, or null when nothing is missing. */
+    private missingPart(): "plugin" | "hovercard" | null
+    {
+        if (wantsReferences(this.opts) && !annotationPluginLoaded()) { return "plugin"; }
+        if (wantsMarkers(this.opts) && window.createHoverCard === undefined) { return "hovercard"; }
+        return null;
+    }
+
+    private renderMissingPartError(part: "plugin" | "hovercard"): void
     {
         if (!this.rootEl) { return; }
         this.removeOverlay();
         const wrap = createElement("div", ["chartpanel-error", "chartpanel-error-missing-dep"]);
-        wrap.appendChild(createElement("strong", [], "The chart annotation plugin is not loaded."));
-        wrap.appendChild(createElement("div", ["chartpanel-error-detail"],
-            "A chart with lines or bands needs window[\"chartjs-plugin-annotation\"]. "
-            + "Add /lib/chartjs-plugin-annotation after Chart.js and before chartpanel.js."));
+        if (part === "plugin")
+        {
+            wrap.appendChild(createElement("strong", [], "The chart annotation plugin is not loaded."));
+            wrap.appendChild(createElement("div", ["chartpanel-error-detail"],
+                "A chart with lines, bands or markers needs window[\"chartjs-plugin-annotation\"]. "
+                + "Add /lib/chartjs-plugin-annotation after Chart.js and before chartpanel.js."));
+            logError("window[\"chartjs-plugin-annotation\"] is missing, and the chart has lines, bands or markers.");
+        }
+        else
+        {
+            wrap.appendChild(createElement("strong", [], "HoverCard is not loaded."));
+            wrap.appendChild(createElement("div", ["chartpanel-error-detail"],
+                "A chart with markers shows their details in a HoverCard, and needs window.createHoverCard. "
+                + "Add hovercard.js and hovercard.css before chartpanel.js."));
+            logError("window.createHoverCard is missing, and the chart has markers.");
+        }
         this.rootEl.appendChild(wrap);
         this.overlayEl = wrap;
-        logError("window[\"chartjs-plugin-annotation\"] is missing, and the chart has lines or bands.");
     }
 
     private renderRuntimeError(e: unknown): void
@@ -2116,7 +2424,6 @@ function checkWaterfall(categories: string[], series: ChartPanelSeries[], totals
     }
 }
 
-/** The choice of item `index` in series `dataset`, a fresh object each time. */
 /** True when the chartjs-plugin-annotation script has loaded. It registers itself with Chart.js as it loads. */
 function annotationPluginLoaded(): boolean
 {
@@ -2165,6 +2472,38 @@ function checkReferences(
     }
 }
 
+/**
+ * Throws on markers a kind cannot draw: a list that is not an array, two with one id, an `at` that is not a category
+ * name, and a label that is not a string. A kind with no axis of categories ignores them, as it ignores an option it
+ * does not read.
+ */
+function checkMarkers(kind: ChartPanelKind, list: unknown): asserts list is ChartPanelMarker[]
+{
+    if (!Array.isArray(list))
+    {
+        throw new Error(`${LOG_PREFIX} markers must be an array.`);
+    }
+    if (!MARKER_KINDS.has(kind)) { return; }
+    const ids = new Set<string>();
+    for (const m of list as ChartPanelMarker[])
+    {
+        if (ids.has(m.id))
+        {
+            throw new Error(`${LOG_PREFIX} markers: two have the id "${m.id}". Give each its own id.`);
+        }
+        ids.add(m.id);
+        if (typeof m.at !== "string")
+        {
+            throw new Error(`${LOG_PREFIX} markers "${m.id}": at is a category name.`);
+        }
+        if (typeof m.label !== "string")
+        {
+            throw new Error(`${LOG_PREFIX} markers "${m.id}": a marker needs a label, its name.`);
+        }
+    }
+}
+
+/** The choice of item `index` in series `dataset`, a fresh object each time. */
 function selectionOf(opts: ChartPanelOptions, dataset: number, index: number): ChartPanelSelection
 {
     const s = opts.series[dataset];

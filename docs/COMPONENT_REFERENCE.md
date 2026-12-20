@@ -2260,10 +2260,14 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
 <!-- not immutable and cannot be hashed. -->
 <script src="vendor/chart.js/chart.umd.min.js"></script>
 
-<!-- Only for lines and bands: the annotation plugin, after Chart.js. -->
+<!-- Only for lines, bands and markers: the annotation plugin, after Chart.js. -->
 <script src="https://static.knobby.io/lib/chartjs-plugin-annotation-3.1.0.js"
         integrity="sha384-3N9GHhCtN3CQef6tNfqgZlv7sQLYIkcChN+uaTZ7xVdzKYp/SjBNPxa92+hM7EAY"
         crossorigin="anonymous"></script>
+
+<!-- Only for markers: HoverCard shows a marker's details. -->
+<link rel="stylesheet" href="components/hovercard/hovercard.css">
+<script src="components/hovercard/hovercard.js"></script>
 
 <link rel="stylesheet" href="components/chartpanel/chartpanel.css">
 <script src="components/chartpanel/chartpanel.js"></script>
@@ -2271,7 +2275,9 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
 
 If Chart.js is missing at instantiation time, the panel renders a literate error block instead of throwing — the same shape as `CodeEditor` does for missing CodeMirror.
 
-A chart with lines or bands also needs the `chartjs-plugin-annotation` plugin, loaded after Chart.js. It registers itself with Chart.js as it loads. A chart without lines or bands does not need it. If a chart has lines or bands and the plugin is missing, the panel shows "The chart annotation plugin is not loaded." in place of the chart. It does not draw the chart without them.
+A chart with lines, bands or markers also needs the `chartjs-plugin-annotation` plugin, loaded after Chart.js. It registers itself with Chart.js as it loads. A chart without them does not need it. If a chart has lines, bands or markers and the plugin is missing, the panel shows "The chart annotation plugin is not loaded." in place of the chart. It does not draw the chart without them.
+
+A chart with markers also needs the HoverCard component, which shows a marker's details. A chart without markers does not need it. If a chart has markers and `window.createHoverCard` is missing, the panel shows "HoverCard is not loaded." in place of the chart. Once the lines, bands or markers that need a missing part are gone, the chart draws again.
 
 If Chart.js cannot get a drawing context from the canvas, it only logs. The panel then shows "ChartPanel failed to render." with the reason, and keeps no chart.
 
@@ -2328,8 +2334,10 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `totals`            | `string[]`                                                | —              | The categories of a waterfall that show the running total. Each one's value must be 0. Other kinds ignore it. Set when the chart is made: `setData` does not change it. To change the totals, destroy the chart and make a new one. |
 | `lines`             | `ChartPanelLine[]`                                        | —              | Lines across the chart at a value, such as a threshold or a target. Needs the annotation plugin. See [Lines and bands](#lines-and-bands). |
 | `bands`             | `ChartPanelBand[]`                                        | —              | Shaded ranges across the chart, such as a normal range. Needs the annotation plugin. See [Lines and bands](#lines-and-bands). |
+| `markers`           | `ChartPanelMarker[]`                                      | —              | Events at categories, such as deploys and incidents, each with a card of its details. Needs the annotation plugin and HoverCard. See [Markers](#markers). |
 | `onSelect`          | `(selection: ChartPanelSelection) => void`                | —              | Called when a person chooses a bar, point or slice, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Choosing an item](#choosing-an-item). |
-| `selectable`        | `boolean`                                                 | `false`        | Lets a person choose for the `select` event when there is no `onSelect`, as on an agent's chart. With `onSelect`, a chart takes choices anyway. |
+| `onMarker`          | `(marker: ChartPanelMarker) => void`                      | —              | Called with a copy of a marker when a person chooses it, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Markers](#markers). |
+| `selectable`        | `boolean`                                                 | `false`        | Lets a person choose a bar, point or slice for the `select` event, and a marker for the `marker` event, when there is no `onSelect` or `onMarker`, as on an agent's chart. |
 | `smoothing`         | `"none" \| "monotone"`                                    | `"monotone"`   | Line/area only. |
 | `state`             | `"ready" \| "loading" \| "error" \| "empty"`              | `"ready"`      | Lifecycle state. |
 | `errorText`         | `string`                                                  | —              | Shown when `state === "error"`. |
@@ -2397,6 +2405,16 @@ What `onSelect` and the `select` event receive.
 | `axis`   | `"y"\|"y2"\|"x"`        | The axis the range is on. Default `"y"`. |
 | `intent` | as in `ChartPanelSeries` | The band's colour, drawn faint under the data. Default `"neutral"`. |
 
+#### `ChartPanelMarker`
+
+| Field         | Type                     | Notes |
+|---------------|--------------------------|-------|
+| `id`          | `string`                 | Unique among the markers. |
+| `at`          | `string`                 | The category the event is at. |
+| `label`       | `string`                 | Required. The event's name: at the top of its line, the title of its card, and in the read-out. |
+| `description` | `string`                 | More about the event, in its card and in the hidden table. |
+| `intent`      | as in `ChartPanelSeries` | The line's colour. Default `"primary"`. |
+
 ### Kinds
 
 | Kind        | Draws | Data |
@@ -2424,8 +2442,10 @@ An option that a kind does not read is ignored. Data that a kind cannot draw thr
 | `setData("series", series)`           | The surface contract: the same, over the current categories. |
 | `setData("lines", lines)`             | Replaces the lines, in place with no animation. Checks them as the factory does. |
 | `setData("bands", bands)`             | Replaces the bands, in the same way. |
+| `setData("markers", markers)`         | Replaces the markers, in the same way. |
 | `setState(state, errorText?)`         | Switch lifecycle state. Drops the chart instance for non-`ready` states; re-creates it on the way back to `ready`. Handed a record (the surface contract), it does nothing. |
-| `on("select", handler)`               | Subscribes to choices: the handler gets a `ChartPanelSelection`, after `onSelect`. Returns the unsubscribe. A listener alone does not let a person choose: set `onSelect` or `selectable`. Any other channel throws. |
+| `on("select", handler)`               | Subscribes to choices: the handler gets a `ChartPanelSelection`, after `onSelect`. Returns the unsubscribe. A listener alone does not let a person choose: set `onSelect` or `selectable`. A channel other than `select` and `marker` throws. |
+| `on("marker", handler)`               | Subscribes to chosen markers: the handler gets a copy of the `ChartPanelMarker`, after `onMarker`. Returns the unsubscribe. A listener alone does not let a person choose: set `onMarker` or `selectable`. |
 | `getState()`                          | Returns `{}`: a choice is an event, not state. |
 | `resize()`                            | Force a Chart.js resize (already handled automatically via `ResizeObserver` debounced 100 ms). |
 | `exportPNG()`                         | `Promise<Blob>` — canvas PNG. |
@@ -2482,7 +2502,34 @@ createChartPanel({
 - **Categories.** A band over categories covers its first and last category whole, so a band from `"Wed"` to `"Wed"` covers Wednesday's bar. A line or band that names a category the chart does not have is not drawn, and is not in the table. So a dashboard that rolls its categories forward keeps its lines, and each shows again once its category is back.
 - **Errors.** These throw, from the factory and from `setData`: a position that is not a finite number on a value axis or a scatter or bubble chart's x axis, a position that is not a category name on an axis of categories, `"y2"` on a kind other than combo, and two lines or two bands with one id.
 - **Changes.** `setData("lines", lines)` and `setData("bands", bands)` replace them in place, with no animation. New categories redraw them.
-- **Screen readers.** A second hidden table, "Reference lines and bands", lists each line and band the chart draws: its label, "Line" or "Band", and where it is, in the axis's format. It stays when the main table becomes a summary.
+- **Screen readers.** A second hidden table, "Reference lines, bands and markers", lists each line and band the chart draws: its label, "Line" or "Band", and where it is, in the axis's format. It stays when the main table becomes a summary.
+
+## Markers
+
+A marker is an event at a category, such as a deploy, an incident or a config change. Each is a solid line across the plot with its label at the top, and a card of its details.
+
+```js
+createChartPanel({
+    container, kind: "line", ariaLabel: "Errors by day",
+    categories: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    series: [{ id: "err", label: "Errors", data: [12, 14, 48, 31, 13] }],
+    markers: [
+        { id: "deploy", at: "Tue", label: "Deploy v2.4", description: "Rolled out the new checkout service." },
+        { id: "incident", at: "Wed", label: "Incident", intent: "danger" },
+    ],
+    onMarker: (m) => openTimeline(m.id),
+});
+```
+
+- **Kinds.** Bar, line, area, sparkline, waterfall and combo charts draw them: the kinds with an axis of categories. Scatter, bubble, pie, donut, polar and radar charts ignore them. On a horizontal bar chart, a marker's line lies across, at its category.
+- **Look.** A marker's line is solid, in its intent's colour, over the data, so it stands apart from a dashed reference line. Its label is at the top of the line, or at the left on a horizontal bar chart. Its description shows only in its card.
+- **Card.** HoverCard shows the label, the category and the description, when the pointer is on the line or its label, and when the arrow keys reach the marker.
+- **Choosing.** With `onMarker`, or with `selectable: true`, a click on a marker's line or label chooses it, and so do `Enter` and `Space` when the arrow keys are on it. `onMarker` hears first, then each `marker` listener, each with its own copy. A click on a marker never also chooses the bar under it. Markers alone do not put the chart in the tab order: a chart with markers but no `onSelect`, `onMarker` or `selectable` stays an image, and its card shows on hover.
+- **Keyboard.** The markers are a row after the last series, in the order of their categories. `ArrowDown` past the last series reaches the first marker at or after the highlighted category. `ArrowLeft`, `ArrowRight`, `Home` and `End` move along the markers, and `ArrowUp` goes back to the last series, at the marker's category. A live region reads the marker out, such as "Marker: Deploy v2.4, Tue".
+- **Categories.** A marker at a category the chart does not have is not drawn, and is not in the table, as a line or band is not. 31.4.3 adds a time axis, and then `at` also takes a time.
+- **Errors.** These throw, from the factory and from `setData`: a list that is not an array, two markers with one id, an `at` that is not a string, and a `label` that is not a string.
+- **Changes.** `setData("markers", markers)` replaces them in place, with no animation. New categories redraw them.
+- **Screen readers.** Each drawn marker is a row of the "Reference lines, bands and markers" table: its label, "Marker", its category, and its description, under "Details".
 
 ## Choosing an item
 
@@ -2500,7 +2547,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - **Tooltip.** A tap on a bar or a point pins Chart.js's tooltip, and a tap on the plot's background removes it. A tap outside the plot, on an axis or the padding, leaves it. With a mouse, the tooltip follows the pointer.
 - **Legend.** A tap or a click on a legend item shows or hides its series.
 - **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`, wherever the focus is. `Escape` then goes no further, so a dialog around the chart stays open. Focus moves to the button. The page behind the chart is not locked, and a chart inside an element with a `transform` fills that element, not the window, as MarkdownEditor's full screen does. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
-- **Choose.** With `onSelect`, a tap or a click on a bar, point or slice chooses it (see [Choosing an item](#choosing-an-item)).
+- **Choose.** With `onSelect`, a tap or a click on a bar, point or slice chooses it (see [Choosing an item](#choosing-an-item)). With `onMarker`, a tap or a click on a marker's line or label chooses it (see [Markers](#markers)).
 - **Not provided.** The chart has no zoom of its own, so it has no zoom buttons. It has no drag, so it needs no non-drag alternative.
 
 ## Performance
@@ -2523,7 +2570,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - Above 1000 values, the table lists a summary of each series: its number of points, lowest, highest, mean, first and last value. Its caption says the chart has too many values to list. A table that long took seconds to lay out on a slow computer, and no one reads it out in full. A host whose readers need every value should offer the data as a download or a grid.
 - With the system's reduced-motion setting on, the chart draws and redraws without animation.
 - A chart that takes a choice is an application in the tab order, moved through with the arrow keys and read out by a live region (see [Choosing an item](#choosing-an-item)). One that does not stays an image.
-- Lines and bands are in a second hidden table (see [Lines and bands](#lines-and-bands)).
+- Lines, bands and markers are in a second hidden table (see [Lines and bands](#lines-and-bands) and [Markers](#markers)). The arrow keys reach the markers on a chart that takes a choice.
 - A scatter or bubble chart's table lists each point with its measures. A waterfall's table lists the changes and the running total.
 - Tooltips are themed (`--theme-surface-raised-bg` / `--theme-border-color` / `--theme-text-primary`).
 
@@ -2539,6 +2586,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 
 - [`gauge`](../gauge/) — single-value radial/linear/tile gauge for a single metric (use this when a chart would be overkill).
 - [`metriccard`](../metriccard/) — KPI strip cards (often paired with ChartPanel on dashboards; ADR-129).
+- [`hovercard`](../hovercard/) — the card that shows a marker's details.
 
 
 ---
