@@ -142,7 +142,8 @@ export interface ChartPanelOptions
     centerLabel?: string;
     /**
      * The categories of a waterfall chart that show a running total, such as "Start" and "End". Each one's value
-     * must be 0: the chart works out the total. Other kinds ignore it.
+     * must be 0: the chart works out the total. Other kinds ignore it. Set when the chart is made: setData does not
+     * change it. To change the totals, destroy the chart and make a new one.
      */
     totals?: string[];
 
