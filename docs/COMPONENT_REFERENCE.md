@@ -2318,7 +2318,7 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `horizontal`        | `boolean`                                                 | `false`        | Draws a bar chart's bars across. Other kinds ignore it. |
 | `y2Axis`            | `{min?, max?, integer?, label?, format?, grid?}`          | —              | The second value axis of a combo chart, on the right, for the series with `axis: "y2"`. Its grid lines are not drawn across the plot. |
 | `centerLabel`       | `string`                                                  | —              | Text in the hole of a donut, such as the total. The chart's label says it too, for screen readers. Other kinds ignore it. |
-| `totals`            | `string[]`                                                | —              | The categories of a waterfall that show the running total. Each one's value must be 0. Other kinds ignore it. |
+| `totals`            | `string[]`                                                | —              | The categories of a waterfall that show the running total. Each one's value must be 0. Other kinds ignore it. Set when the chart is made: `setData` does not change it. To change the totals, destroy the chart and make a new one. |
 | `onSelect`          | `(selection: ChartPanelSelection) => void`                | —              | Called when a person chooses a bar, point or slice, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Choosing an item](#choosing-an-item). |
 | `selectable`        | `boolean`                                                 | `false`        | Lets a person choose for the `select` event when there is no `onSelect`, as on an agent's chart. With `onSelect`, a chart takes choices anyway. |
 | `smoothing`         | `"none" \| "monotone"`                                    | `"monotone"`   | Line/area only. |
@@ -2472,6 +2472,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 
 - Grouped bars are the default for several series. There is no grouped-and-stacked mix.
 - A pie, donut or polar chart takes one series, so there are no rings of several series.
+- A waterfall's `totals` are set when the chart is made. `setData` cannot change them, and it throws if a total is no longer one of the categories. To change the totals, destroy the chart and make a new one.
 - `exportSVG` not provided.
 - Linked charts, zoom and a time axis are not provided yet. `onSelect` lets a host filter other charts on a choice.
 

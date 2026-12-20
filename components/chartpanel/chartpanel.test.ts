@@ -1293,6 +1293,15 @@ describe("ChartPanel waterfall", () =>
         await expect(mount({ ...steps, totals: ["Finish"] })).rejects.toThrow(/not one of the categories/);
     });
 
+    test("setData keeps the totals the chart was made with", async () =>
+    {
+        const handle = await mount(steps);
+
+        expect(() => handle.setData(["Start", "Sales", "Finish"], [{ id: "w", label: "R", data: [10, 5, 0] }]))
+            .toThrow(/totals names "End"/);
+        handle.destroy();
+    });
+
     test("a waterfall of two series throws", async () =>
     {
         await expect(mount({ ...steps, series: [...steps.series, { id: "x", label: "X", data: [1, 1, 1, 0] }] }))
