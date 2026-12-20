@@ -19,8 +19,9 @@
 import type { CapabilityManifest } from "../../runtime/src/types";
 
 /**
- * Declared at `display` conformance (readiness step 2 B6): it draws with
- * Chart.js, which the adapter loads first (ADR-230), and emits nothing.
+ * Declared at `surface` conformance: it draws with Chart.js, which the
+ * adapter loads first (ADR-230), emits "select" when a person chooses a bar,
+ * point or slice, and takes its series in place (ADR-234).
  */
 export const CHARTPANEL_MANIFEST: CapabilityManifest =
 {
@@ -34,7 +35,9 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
 
     // What an agent's model reads to choose this component (ADR-222).
     agent: {
-        useWhen: "Show numbers as a bar, line, area or sparkline chart across categories, with a legend and axes.",
+        useWhen: "Show numbers as a chart: bars, lines, areas or a sparkline across categories, stacked or not, "
+            + "or pie, donut or polar slices, a radar profile, scatter or bubble points, a waterfall of changes, "
+            + "or bars and lines together on two axes.",
         avoidWhen: "For one value against a target use Gauge; for one number with a trend use MetricCard.",
     },
 
@@ -46,8 +49,13 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
             minViewport: { w: 320, h: 200 },
         },
     ],
-    emits: [],
-    accepts: [],
+    emits: [
+        { name: "select", payload: "record", multi: false, legacyOption: "onSelect" },
+    ],
+    // The data an agent rewrites, replaced in place over the current categories (ADR-234).
+    accepts: [
+        { name: "series", payload: "collection", required: false },
+    ],
     actions: [],
     stateKeys: [],
 
@@ -55,6 +63,7 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
     protocol: {
         hostOnly: {
             "yAxis.format": "A formatting function; the default number format applies over A2UI.",
+            "y2Axis.format": "A formatting function; the default number format applies over A2UI.",
             id: "Every A2UI component already has an id of its own, so this option cannot be set separately.",
         },
         // Chart.js draws the chart; without it the panel shows an error (ADR-230).
@@ -67,6 +76,6 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
     defaultSize: { w: 320, h: 240 },
     defaultOptions: { kind: "bar", ariaLabel: "Chart", categories: [], series: [] },
 
-    conformance: "display",
+    conformance: "surface",
     priority: 50,
 };

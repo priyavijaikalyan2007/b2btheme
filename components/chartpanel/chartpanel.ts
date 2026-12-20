@@ -22,7 +22,9 @@
 // PUBLIC TYPES
 // ============================================================================
 
-export type ChartPanelKind = "bar" | "line" | "area" | "sparkline";
+export type ChartPanelKind = "bar" | "line" | "area" | "sparkline"
+    | "pie" | "donut" | "polar" | "radar"
+    | "scatter" | "bubble" | "waterfall" | "combo";
 
 export type ChartPanelState = "ready" | "loading" | "error" | "empty";
 
@@ -36,8 +38,49 @@ export interface ChartPanelSeries
     /** y-values; one per category */
     data: number[];
     /** Maps to a --theme-* token. If omitted, the wrapper cycles a
-     *  stable palette across seriesIndex. */
+     *  stable palette across seriesIndex. A pie, donut or polar chart colors each slice instead, and ignores it. */
     intent?: ChartPanelIntent;
+    /** In a combo chart, draws this series as bars or as a line. Default: "bar". Other kinds ignore it. */
+    type?: "bar" | "line";
+    /** In a combo chart, "y2" puts this series on the second value axis, on the right. Default: "y". */
+    axis?: "y" | "y2";
+}
+
+/** One item in a scatter or bubble chart. */
+export interface ChartPanelPoint
+{
+    x: number;
+    y: number;
+    /** The bubble's radius in pixels. Required in a bubble chart, ignored in a scatter chart. */
+    r?: number;
+}
+
+/** A series of a scatter or bubble chart: items placed by two or three measures, in place of one value per category. */
+export interface ChartPanelPointSeries
+{
+    id: string;
+    label: string;
+    points: ChartPanelPoint[];
+    /** Maps to a --theme-* token. If omitted, the series takes the next color in the palette. */
+    intent?: ChartPanelIntent;
+}
+
+/** What onSelect and the "select" event receive: the bar, point or slice a person chose. */
+export interface ChartPanelSelection
+{
+    seriesId: string;
+    seriesLabel: string;
+    /** The item's place in its series. */
+    index: number;
+    /** The item's category, or null in a scatter or bubble chart. */
+    category: string | null;
+    /**
+     * The item's value as given, or null in a scatter or bubble chart. In a waterfall, the change, or the running
+     * total for a total.
+     */
+    value: number | null;
+    /** The item in a scatter or bubble chart, or null in the other kinds. */
+    point: ChartPanelPoint | null;
 }
 
 export interface ChartPanelYAxis
@@ -60,13 +103,21 @@ export interface ChartPanelXAxis
 export interface ChartPanelOptions
 {
     container: HTMLElement;
-    /** Chart type: "bar", "line", "area" or "sparkline". Required. */
+    /**
+     * Chart type. Required. "bar", "line", "area" and "sparkline" draw values across categories. "pie", "donut" and
+     * "polar" draw each category as a slice. "radar" draws each category as a spoke. "scatter" and "bubble" place
+     * points by two or three measures. "waterfall" draws a total and the changes that make it. "combo" draws bars and
+     * lines together.
+     */
     kind: ChartPanelKind;
 
-    /** The x-axis labels, one per data point. Required. */
+    /** The x-axis labels, one per data point. Required. A scatter or bubble chart ignores them: pass []. */
     categories: string[];
-    /** The data series: each has an id, a label, one number per category, and an optional colour intent. */
-    series: ChartPanelSeries[];
+    /**
+     * The data series: each has an id, a label, one number per category, and an optional colour intent. A scatter
+     * or bubble chart takes points in place of numbers. A waterfall takes one series.
+     */
+    series: Array<ChartPanelSeries | ChartPanelPointSeries>;
 
     /** The y-axis: min, max, whole numbers only, a label, and grid lines. */
     yAxis?: ChartPanelYAxis;
@@ -75,8 +126,36 @@ export interface ChartPanelOptions
 
     /** Shows the legend. Default: shown when there is more than one series. */
     showLegend?: boolean;
-    /** Prints each value on its bar or point. */
+    /** Prints each value on its bar or point, in a bar, line, area, scatter, bubble, waterfall or combo chart. */
     showValueLabels?: boolean;
+
+    /**
+     * Stacks the series of a bar or area chart. "stacked" adds them up. "percent" shows each as its share of the
+     * category's total, and needs values of 0 or more. Other kinds ignore it.
+     */
+    stack?: "stacked" | "percent";
+    /** Draws a bar chart's bars across, from the left. The yAxis options then describe the axis along the bottom. */
+    horizontal?: boolean;
+    /** The second value axis of a combo chart, on the right, for the series with axis "y2". */
+    y2Axis?: ChartPanelYAxis;
+    /** Text in the hole of a donut chart, such as the total. Other kinds ignore it. */
+    centerLabel?: string;
+    /**
+     * The categories of a waterfall chart that show a running total, such as "Start" and "End". Each one's value
+     * must be 0: the chart works out the total. Other kinds ignore it.
+     */
+    totals?: string[];
+
+    /**
+     * Called when a person chooses a bar, point or slice, by a click, or by Enter or Space after the arrow keys.
+     * With it, the chart takes the keyboard focus. The "select" event hears the same choice after it.
+     */
+    onSelect?: (selection: ChartPanelSelection) => void;
+    /**
+     * Lets a person choose a bar, point or slice for the "select" event when there is no onSelect, as an agent's
+     * chart does. Default: false. With onSelect, the chart takes choices anyway.
+     */
+    selectable?: boolean;
     /** Line smoothing for line and area charts: "none" or "monotone". Default: "monotone". */
     smoothing?: "none" | "monotone";
 
@@ -113,8 +192,19 @@ export interface ChartPanelOptions
 
 export interface ChartPanelHandle
 {
-    setData(categories: string[], series: ChartPanelSeries[]): void;
+    setData(categories: string[], series: Array<ChartPanelSeries | ChartPanelPointSeries>): void;
+    /** The surface contract (additive): the one slot is "series", drawn over the current categories. */
+    setData(slot: string, value: unknown): void;
     setState(state: ChartPanelState, errorText?: string): void;
+    /** The surface contract (additive): nothing to restore, so a record does nothing. */
+    setState(state: Record<string, unknown>): void;
+    /**
+     * Subscribes to "select": the bar, point or slice a person chose. Returns the unsubscribe. A person can choose
+     * only on a chart with onSelect or selectable.
+     */
+    on(channel: string, handler: (payload: unknown) => void): () => void;
+    /** Nothing to restore: returns {}. */
+    getState(): Record<string, unknown>;
     resize(): void;
     exportPNG(): Promise<Blob>;
     getRootElement(): HTMLElement | null;
@@ -131,12 +221,39 @@ export interface ChartPanelHandle
 // MINIMAL CHART.JS SHAPE (we only call a tiny surface)
 // ============================================================================
 
+/** A drawn bar, point or slice. */
+interface ChartElementLike
+{
+    x: number;
+    y: number;
+    tooltipPosition(useFinalPosition: boolean): { x: number; y: number };
+}
+
+interface ActiveElement
+{
+    datasetIndex: number;
+    index: number;
+}
+
 interface ChartLike
 {
     update: (mode?: string) => void;
     resize: () => void;
     destroy: () => void;
     canvas: HTMLCanvasElement;
+    getDatasetMeta(index: number): { data: ChartElementLike[] };
+    setActiveElements(active: ActiveElement[]): void;
+    render(): void;
+    tooltip?: { setActiveElements(active: ActiveElement[], at: { x: number; y: number }): void };
+}
+
+/** What the inline plugins read from the chart. */
+interface PluginChart
+{
+    ctx: CanvasRenderingContext2D;
+    chartArea: { left: number; right: number; top: number; bottom: number };
+    getDatasetMeta(index: number): { data: ChartElementLike[] };
+    isDatasetVisible(index: number): boolean;
 }
 
 interface ChartCtor
@@ -174,8 +291,12 @@ const DOTS_MAX_POINTS = 2000;
  */
 const TABLE_MAX_VALUES = 1000;
 
+/**
+ * The colour order for series with no intent, and for slices. Info is not in it: the theme has no info colour of its
+ * own, so info draws in primary, and the first two series looked the same.
+ */
 const PALETTE_INTENTS: ChartPanelIntent[] =
-    ["primary", "info", "success", "warning", "danger", "neutral"];
+    ["primary", "success", "warning", "danger", "neutral"];
 
 /** Hard-coded fallbacks used when CSS vars are unavailable (jsdom, very
  *  early in page load, etc.). Mirrors the light defaults from
@@ -345,28 +466,115 @@ function readThemeColours(): ThemeColours
 // CONFIG BUILDERS (broken up for readability + 30-line rule)
 // ============================================================================
 
-function pickIntentForIndex(
-    s: ChartPanelSeries, idx: number
-): ChartPanelIntent
+type AnySeries = ChartPanelSeries | ChartPanelPointSeries;
+
+/** The kinds that draw each category as a slice, colored one by one. */
+const SLICE_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(["pie", "donut", "polar"]);
+
+/** The kinds that place points by measures, from series with points in place of data. */
+const POINT_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(["scatter", "bubble"]);
+
+/** The kinds whose values showValueLabels prints. */
+const VALUE_LABEL_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(
+    ["bar", "line", "area", "scatter", "bubble", "waterfall", "combo"]);
+
+/** The Chart.js chart type that draws each kind. */
+const CHART_TYPE: Record<ChartPanelKind, string> =
 {
-    if (s.intent)
-    {
-        return s.intent;
-    }
-    return PALETTE_INTENTS[idx % PALETTE_INTENTS.length];
+    bar: "bar", line: "line", area: "line", sparkline: "line",
+    pie: "pie", donut: "doughnut", polar: "polarArea", radar: "radar",
+    scatter: "scatter", bubble: "bubble", waterfall: "bar", combo: "bar",
+};
+
+/** The three looks of a waterfall bar. */
+const WATERFALL_INTENTS: Record<"up" | "down" | "total", ChartPanelIntent> =
+    { up: "success", down: "danger", total: "neutral" };
+
+function isPointSeries(s: AnySeries): s is ChartPanelPointSeries
+{
+    return Array.isArray((s as ChartPanelPointSeries).points);
+}
+
+/** The number of values or points in a series. */
+function seriesLength(s: AnySeries): number
+{
+    return isPointSeries(s) ? s.points.length : s.data.length;
 }
 
 /** The number of values in all the series together. */
-function countValues(series: ChartPanelSeries[]): number
+function countValues(series: AnySeries[]): number
 {
     let n = 0;
-    for (const s of series) { n += s.data.length; }
+    for (const s of series) { n += seriesLength(s); }
     return n;
+}
+
+function pickIntentForIndex(s: AnySeries, idx: number): ChartPanelIntent
+{
+    return s.intent ?? PALETTE_INTENTS[idx % PALETTE_INTENTS.length];
+}
+
+/** A theme colour, written #rgb, #rrggbb or rgb(), at an opacity. */
+function withAlpha(colour: string, alpha: number): string
+{
+    const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(colour);
+    if (hex)
+    {
+        const h = hex[1].length === 3 ? hex[1].split("").map(c => c + c).join("") : hex[1];
+        const n = parseInt(h, 16);
+        return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+    const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(colour);
+    if (rgb)
+    {
+        return `rgba(${rgb[1]}, ${rgb[2]}, ${rgb[3]}, ${alpha})`;
+    }
+    throw new Error(`${LOG_PREFIX} cannot shade the colour "${colour}". `
+        + "A theme colour must be #rgb, #rrggbb or rgb().");
+}
+
+/** Each value of a percent stack as its share of its category's total, from 0 to 100. */
+function percentShares(series: ChartPanelSeries[]): number[][]
+{
+    const length = Math.max(0, ...series.map(s => s.data.length));
+    const totals: number[] = [];
+    for (let i = 0; i < length; i += 1)
+    {
+        totals.push(series.reduce((sum, s) => sum + (Number.isFinite(s.data[i]) ? s.data[i] : 0), 0));
+    }
+    return series.map(s => s.data.map((v, i) => (totals[i] === 0 ? 0 : (v / totals[i]) * 100)));
+}
+
+interface WaterfallStep
+{
+    /** The bar, from its low end to its high end. */
+    bar: [number, number];
+    look: "up" | "down" | "total";
+    /** The running total after this step. */
+    running: number;
+}
+
+/** The floating bars of a waterfall: a change starts where the last one ended, and a total starts at 0. */
+function waterfallSteps(opts: ChartPanelOptions): WaterfallStep[]
+{
+    const series = opts.series[0] as ChartPanelSeries;
+    const totals = new Set(opts.totals ?? []);
+    let running = 0;
+    return series.data.map((v, i) =>
+    {
+        if (totals.has(opts.categories[i]))
+        {
+            return { bar: [0, running], look: "total", running };
+        }
+        const start = running;
+        running += v;
+        return { bar: [start, running], look: v < 0 ? "down" : "up", running };
+    });
 }
 
 function buildDataset(
     s: ChartPanelSeries, idx: number, kind: ChartPanelKind,
-    smoothing: "none" | "monotone"
+    smoothing: "none" | "monotone", data: number[], stacked: boolean
 ): Record<string, unknown>
 {
     const intent = pickIntentForIndex(s, idx);
@@ -376,26 +584,152 @@ function buildDataset(
     const dense = s.data.length > DOTS_MAX_POINTS;
     return {
         label: s.label,
-        data: s.data,
+        data,
         backgroundColor: colour,
         borderColor: colour,
         borderWidth: isLineLike ? 2 : 0,
-        fill: kind === "area",
+        fill: kind === "area" && (stacked ? (idx === 0 ? "origin" : "-1") : true),
         tension: (smoothing === "monotone" && !dense) ? 0.35 : 0,
         pointRadius: (kind === "sparkline" || dense) ? 0 : 2,
         pointHoverRadius: kind === "sparkline" ? 0 : 4,
     };
 }
 
-function buildYTicks(
-    opts: ChartPanelOptions, theme: ThemeColours
+/** A combo series: bars, or a line drawn over them, on the first or the second value axis. */
+function buildComboDataset(
+    s: ChartPanelSeries, idx: number, smoothing: "none" | "monotone"
 ): Record<string, unknown>
 {
-    const fmt = opts.yAxis?.format;
+    const line = s.type === "line";
+    const base = buildDataset(s, idx, line ? "line" : "bar", smoothing, s.data, false);
+    // A lower order draws later, so the lines sit on the bars.
+    return { ...base, type: line ? "line" : "bar", fill: false, yAxisID: s.axis === "y2" ? "y2" : "y",
+        order: line ? 1 : 2 };
+}
+
+/** A pie, donut or polar series: one slice for each category, each in the next colour of the palette. */
+function buildSliceDataset(s: ChartPanelSeries, theme: ThemeColours): Record<string, unknown>
+{
     return {
-        color: theme.textMuted,
-        stepSize: opts.yAxis?.integer ? 1 : undefined,
-        callback: fmt ? (v: unknown) => fmt(Number(v)) : undefined,
+        label: s.label,
+        data: s.data,
+        backgroundColor: s.data.map((_, i) => resolveIntentColour(PALETTE_INTENTS[i % PALETTE_INTENTS.length])),
+        borderColor: theme.surfaceRaised,
+        borderWidth: 2,
+    };
+}
+
+function buildRadarDataset(s: ChartPanelSeries, idx: number): Record<string, unknown>
+{
+    const colour = resolveIntentColour(pickIntentForIndex(s, idx));
+    return {
+        label: s.label, data: s.data, fill: true,
+        borderColor: colour, backgroundColor: withAlpha(colour, 0.2), borderWidth: 2,
+        pointBackgroundColor: colour, pointRadius: 2, pointHoverRadius: 4,
+    };
+}
+
+function buildPointDataset(s: ChartPanelPointSeries, idx: number, kind: ChartPanelKind): Record<string, unknown>
+{
+    const colour = resolveIntentColour(pickIntentForIndex(s, idx));
+    const bubble = kind === "bubble";
+    return {
+        label: s.label,
+        data: s.points.map(p => (bubble ? { x: p.x, y: p.y, r: p.r } : { x: p.x, y: p.y })),
+        borderColor: colour,
+        backgroundColor: bubble ? withAlpha(colour, 0.6) : colour,
+        borderWidth: bubble ? 1 : 0,
+        pointRadius: bubble ? undefined : 3,
+    };
+}
+
+function buildWaterfallDataset(opts: ChartPanelOptions): Record<string, unknown>
+{
+    const steps = waterfallSteps(opts);
+    const colours = steps.map(st => resolveIntentColour(WATERFALL_INTENTS[st.look]));
+    return {
+        label: opts.series[0].label,
+        data: steps.map(st => st.bar),
+        backgroundColor: colours,
+        borderColor: colours,
+        borderWidth: 0,
+    };
+}
+
+function buildDatasets(opts: ChartPanelOptions, theme: ThemeColours): Record<string, unknown>[]
+{
+    const kind = opts.kind;
+    const smoothing = opts.smoothing ?? "monotone";
+    if (POINT_KINDS.has(kind))
+    {
+        return (opts.series as ChartPanelPointSeries[]).map((s, i) => buildPointDataset(s, i, kind));
+    }
+    const series = opts.series as ChartPanelSeries[];
+    if (kind === "waterfall") { return [buildWaterfallDataset(opts)]; }
+    if (kind === "combo") { return series.map((s, i) => buildComboDataset(s, i, smoothing)); }
+    if (kind === "radar") { return series.map((s, i) => buildRadarDataset(s, i)); }
+    if (SLICE_KINDS.has(kind)) { return series.map(s => buildSliceDataset(s, theme)); }
+    const stack = stackOf(opts);
+    const shares = stack === "percent" ? percentShares(series) : null;
+    return series.map((s, i) => buildDataset(s, i, kind, smoothing, shares ? shares[i] : s.data, stack !== null));
+}
+
+/** The stack a bar or area chart asked for, or null: other kinds ignore the option. */
+function stackOf(opts: ChartPanelOptions): "stacked" | "percent" | null
+{
+    return (opts.kind === "bar" || opts.kind === "area") && opts.stack ? opts.stack : null;
+}
+
+function axisTitle(label: string | undefined, theme: ThemeColours): Record<string, unknown>
+{
+    return { display: label !== undefined && label !== "", text: label ?? "", color: theme.textMuted };
+}
+
+/** An axis of values, from a yAxis or y2Axis option. A percent stack runs from 0 to 100 unless it says otherwise. */
+function valueScale(
+    axis: ChartPanelYAxis | undefined, theme: ThemeColours, percent: boolean
+): Record<string, unknown>
+{
+    const fmt = axis?.format;
+    return {
+        min: axis?.min ?? (percent ? 0 : undefined),
+        max: axis?.max ?? (percent ? 100 : undefined),
+        grid: { display: axis?.grid ?? true, color: theme.grid },
+        title: axisTitle(axis?.label, theme),
+        ticks: {
+            color: theme.textMuted,
+            stepSize: axis?.integer ? 1 : undefined,
+            callback: fmt ? (v: unknown) => fmt(Number(v)) : (percent ? (v: unknown) => `${v}%` : undefined),
+        },
+    };
+}
+
+/** The axis of categories, or the x axis of a scatter or bubble chart, from the xAxis option. */
+function categoryScale(axis: ChartPanelXAxis | undefined, theme: ThemeColours): Record<string, unknown>
+{
+    return {
+        grid: { display: axis?.grid ?? false, color: theme.grid },
+        title: axisTitle(axis?.label, theme),
+        ticks: { color: theme.textMuted, maxRotation: axis?.rotate ?? 0, minRotation: axis?.rotate ?? 0 },
+    };
+}
+
+/** The one round axis of a radar or polar chart. */
+function radialScale(axis: ChartPanelYAxis | undefined, theme: ThemeColours): Record<string, unknown>
+{
+    const fmt = axis?.format;
+    return {
+        min: axis?.min,
+        max: axis?.max,
+        grid: { display: axis?.grid ?? true, color: theme.grid },
+        angleLines: { color: theme.grid },
+        pointLabels: { color: theme.text },
+        ticks: {
+            color: theme.textMuted,
+            backdropColor: "transparent",
+            stepSize: axis?.integer ? 1 : undefined,
+            callback: fmt ? (v: unknown) => fmt(Number(v)) : undefined,
+        },
     };
 }
 
@@ -403,23 +737,106 @@ function buildScales(
     opts: ChartPanelOptions, theme: ThemeColours
 ): Record<string, Record<string, unknown>>
 {
-    const isSpark = opts.kind === "sparkline";
+    const kind = opts.kind;
+    if (kind === "pie" || kind === "donut") { return {}; }
+    if (kind === "radar" || kind === "polar") { return { r: radialScale(opts.yAxis, theme) }; }
+    if (kind === "sparkline")
+    {
+        return { x: { ...categoryScale(opts.xAxis, theme), display: false },
+            y: { ...valueScale(opts.yAxis, theme, false), display: false } };
+    }
+    if (POINT_KINDS.has(kind))
+    {
+        return { x: { ...categoryScale(opts.xAxis, theme), type: "linear", position: "bottom" },
+            y: valueScale(opts.yAxis, theme, false) };
+    }
+    const stack = stackOf(opts);
+    const category = { ...categoryScale(opts.xAxis, theme), stacked: stack !== null && kind === "bar" };
+    const value = { ...valueScale(opts.yAxis, theme, stack === "percent"), stacked: stack !== null };
+    if (kind === "bar" && opts.horizontal) { return { x: value, y: category }; }
+    if (kind !== "combo") { return { x: category, y: value }; }
     return {
-        x: {
-            display: !isSpark,
-            grid: { display: opts.xAxis?.grid ?? false, color: theme.grid },
-            ticks: {
-                color: theme.textMuted,
-                maxRotation: opts.xAxis?.rotate ?? 0,
-                minRotation: opts.xAxis?.rotate ?? 0,
-            },
+        x: category,
+        y: value,
+        y2: { ...valueScale(opts.y2Axis, theme, false), position: "right",
+            grid: { display: opts.y2Axis?.grid ?? true, color: theme.grid, drawOnChartArea: false } },
+    };
+}
+
+/** The words for item `index` of series `dataset`: what the tooltip, a value label and the read-out say. */
+function valueText(opts: ChartPanelOptions, dataset: number, index: number): string
+{
+    const s = opts.series[dataset];
+    if (isPointSeries(s))
+    {
+        const p = s.points[index];
+        return `x ${p.x}, y ${p.y}` + (opts.kind === "bubble" ? `, r ${p.r}` : "");
+    }
+    const fmt = (s.axis === "y2" && opts.kind === "combo") ? opts.y2Axis?.format : opts.yAxis?.format;
+    const show = (v: number): string => (fmt ? fmt(v) : String(v));
+    if (opts.kind === "waterfall")
+    {
+        const step = waterfallSteps(opts)[index];
+        if (step.look === "total") { return `total ${show(step.running)}`; }
+        const v = s.data[index];
+        return `${v < 0 ? "" : "+"}${show(v)}, total ${show(step.running)}`;
+    }
+    if (stackOf(opts) === "percent")
+    {
+        const share = percentShares(opts.series as ChartPanelSeries[])[dataset][index];
+        return `${Math.round(share * 10) / 10}% (${show(s.data[index])})`;
+    }
+    return show(s.data[index]);
+}
+
+/** Prints each value above its bar or point, after the datasets draw. */
+function valueLabelsPlugin(opts: ChartPanelOptions): Record<string, unknown>
+{
+    return {
+        id: "chartpanelValueLabels",
+        afterDatasetsDraw(chart: PluginChart): void
+        {
+            const ctx = chart.ctx;
+            const across = opts.kind === "bar" && opts.horizontal === true;
+            ctx.save();
+            ctx.fillStyle = readThemeColours().text;
+            ctx.font = `12px ${resolveCssVar("--bs-body-font-family", "sans-serif")}`;
+            ctx.textAlign = across ? "left" : "center";
+            ctx.textBaseline = across ? "middle" : "bottom";
+            opts.series.forEach((_, d) =>
+            {
+                const meta = chart.getDatasetMeta(d);
+                if (!chart.isDatasetVisible(d) || meta.data.length > DOTS_MAX_POINTS) { return; }
+                meta.data.forEach((el, i) =>
+                {
+                    const p = el.tooltipPosition(true);
+                    const full = valueText(opts, d, i);
+                    // A waterfall bar shows its change. The running total is in the tooltip.
+                    const text = opts.kind === "waterfall" ? full.split(",")[0] : full;
+                    ctx.fillText(text, across ? p.x + 4 : p.x, across ? p.y : p.y - 4);
+                });
+            });
+            ctx.restore();
         },
-        y: {
-            display: !isSpark,
-            min: opts.yAxis?.min,
-            max: opts.yAxis?.max,
-            grid: { display: opts.yAxis?.grid ?? true, color: theme.grid },
-            ticks: buildYTicks(opts, theme),
+    };
+}
+
+/** Writes the centerLabel in the hole of a donut, after the chart draws. */
+function centerLabelPlugin(opts: ChartPanelOptions): Record<string, unknown>
+{
+    return {
+        id: "chartpanelCenterLabel",
+        afterDraw(chart: PluginChart): void
+        {
+            const area = chart.chartArea;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.fillStyle = readThemeColours().text;
+            ctx.font = `600 16px ${resolveCssVar("--bs-body-font-family", "sans-serif")}`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(opts.centerLabel ?? "", (area.left + area.right) / 2, (area.top + area.bottom) / 2);
+            ctx.restore();
         },
     };
 }
@@ -428,7 +845,8 @@ function buildPlugins(
     opts: ChartPanelOptions, theme: ThemeColours
 ): Record<string, unknown>
 {
-    const wantLegend = opts.showLegend ?? (opts.series.length > 1);
+    const slices = SLICE_KINDS.has(opts.kind);
+    const wantLegend = opts.showLegend ?? (opts.kind !== "waterfall" && (slices || opts.series.length > 1));
     const isSpark = opts.kind === "sparkline";
     return {
         legend: {
@@ -442,27 +860,43 @@ function buildPlugins(
             borderWidth: 1,
             titleColor: theme.text,
             bodyColor:  theme.text,
+            callbacks: {
+                label: (item: { datasetIndex: number; dataIndex: number; dataset: { label?: string } }): string =>
+                    `${item.dataset.label ?? ""}: ${valueText(opts, item.datasetIndex, item.dataIndex)}`,
+            },
         },
     };
 }
 
+/** What a chart does with a pointer, when the chart takes a choice. */
+interface ChartPanelPointer
+{
+    onClick: (event: unknown, elements: Array<{ datasetIndex: number; index: number }>) => void;
+    onHover: (event: unknown, elements: Array<{ datasetIndex: number; index: number }>) => void;
+}
+
 function buildChartConfig(
-    opts: ChartPanelOptions, theme: ThemeColours, animate: boolean
+    opts: ChartPanelOptions, theme: ThemeColours, animate: boolean, pointer?: ChartPanelPointer
 ): unknown
 {
-    const smoothing = opts.smoothing ?? "monotone";
-    const datasets = opts.series.map((s, i) =>
-        buildDataset(s, i, opts.kind, smoothing));
-    const cjsType = (opts.kind === "bar") ? "bar" : "line";
+    const plugins: Record<string, unknown>[] = [];
+    if (opts.showValueLabels && VALUE_LABEL_KINDS.has(opts.kind)) { plugins.push(valueLabelsPlugin(opts)); }
+    if (opts.kind === "donut" && opts.centerLabel) { plugins.push(centerLabelPlugin(opts)); }
+    const labels = POINT_KINDS.has(opts.kind) ? [] : opts.categories;
     return {
-        type: cjsType,
-        data: { labels: opts.categories, datasets },
+        type: CHART_TYPE[opts.kind],
+        data: { labels, datasets: buildDatasets(opts, theme) },
+        plugins,
         options: {
             responsive: true,
             maintainAspectRatio: false,
             animation: animate ? undefined : false,
+            indexAxis: (opts.kind === "bar" && opts.horizontal) ? "y" : "x",
+            cutout: opts.kind === "donut" ? "60%" : undefined,
             scales: buildScales(opts, theme),
             plugins: buildPlugins(opts, theme),
+            onClick: pointer?.onClick,
+            onHover: pointer?.onHover,
         },
     };
 }
@@ -542,6 +976,25 @@ export class ChartPanel implements ChartPanelHandle
     private expandBtn: HTMLButtonElement | null = null;
     private expanded = false;
     private readonly boundKeydown = (e: KeyboardEvent): void => this.handleKeydown(e);
+    private wrapEl: HTMLElement | null = null;
+    private liveEl: HTMLElement | null = null;
+    /** The bar, point or slice the arrow keys are on. */
+    private cursor: ActiveElement = { datasetIndex: 0, index: 0 };
+    private readonly selectHandlers = new Set<(payload: unknown) => void>();
+    private readonly pointer: ChartPanelPointer =
+    {
+        onClick: (_e, elements) =>
+        {
+            if (!this.selectable() || elements.length === 0) { return; }
+            this.cursor = { datasetIndex: elements[0].datasetIndex, index: elements[0].index };
+            this.select();
+        },
+        onHover: (_e, elements) =>
+        {
+            if (!this.canvasEl) { return; }
+            this.canvasEl.style.cursor = this.selectable() && elements.length > 0 ? "pointer" : "";
+        },
+    };
 
     private chart: ChartLike | null = null;
     private themeObserver: MutationObserver | null = null;
@@ -560,6 +1013,7 @@ export class ChartPanel implements ChartPanelHandle
             emptyText: "No data",
             ...options,
         };
+        checkData(this.opts.kind, this.opts.categories, this.opts.series, this.opts);
         this.build();
         this.opts.container.appendChild(this.rootEl as HTMLElement);
         logInfo("Initialised:", this.instanceId,
@@ -576,17 +1030,32 @@ export class ChartPanel implements ChartPanelHandle
         return this.rootEl;
     }
 
-    public setData(
-        categories: string[], series: ChartPanelSeries[]
-    ): void
+    public setData(categories: string[] | string, series: unknown): void
     {
-        const sameShape = this.sameSeriesIds(series);
+        if (!Array.isArray(categories))
+        {
+            if (categories !== "series")
+            {
+                throw new Error(`${LOG_PREFIX} setData("${categories}"): the one slot is "series".`);
+            }
+            this.setData(this.opts.categories, series);
+            return;
+        }
+        checkData(this.opts.kind, categories, series, this.opts);
+        this.applyData(categories, series);
+    }
+
+    private applyData(categories: string[], series: AnySeries[]): void
+    {
+        const sameShape = this.sameShape(series);
         this.opts.categories = categories;
         this.opts.series = series;
+        this.clampCursor();
         this.refreshFallbackTable();
         if (!this.chart || !sameShape)
         {
             this.rebuildChart(true);
+            this.keepCursorShown();
             return;
         }
         // Same series IDs: in-place update without animation.
@@ -602,16 +1071,48 @@ export class ChartPanel implements ChartPanelHandle
         existing.data.labels = cfg.data.labels;
         existing.data.datasets = cfg.data.datasets;
         this.chart.update("none");
+        this.keepCursorShown();
     }
 
-    public setState(state: ChartPanelState, errorText?: string): void
+    /** New data drops the highlight, so a chart with the focus shows it again, on the item the cursor kept. */
+    private keepCursorShown(): void
     {
+        if (this.wrapEl !== null && document.activeElement === this.wrapEl) { this.showCursor(); }
+    }
+
+    /**
+     * Switches the lifecycle state ("ready", "loading", "error", "empty"), as before. Handed a record instead (the
+     * surface contract), there is nothing to restore and it does nothing.
+     */
+    public setState(state: ChartPanelState | Record<string, unknown>, errorText?: string): void
+    {
+        if (typeof state !== "string") { return; }
         this.opts.state = state;
         if (state === "error")
         {
             this.opts.errorText = errorText;
         }
         this.refreshState();
+    }
+
+    /**
+     * Subscribes to "select"; returns the unsubscribe. A listener does not make a chart take choices: an agent's host
+     * listens to every channel, so onSelect or selectable says whether a person can choose.
+     */
+    public on(channel: string, handler: (payload: unknown) => void): () => void
+    {
+        if (channel !== "select")
+        {
+            throw new Error(`${LOG_PREFIX} on("${channel}"): the only channel is "select".`);
+        }
+        this.selectHandlers.add(handler);
+        return () => { this.selectHandlers.delete(handler); };
+    }
+
+    /** Nothing to restore: a choice is an event, not state. */
+    public getState(): Record<string, unknown>
+    {
+        return {};
     }
 
     public resize(): void
@@ -674,6 +1175,7 @@ export class ChartPanel implements ChartPanelHandle
             return;
         }
         this.destroyed = true;
+        this.selectHandlers.clear();
         document.removeEventListener("keydown", this.boundKeydown, true);
         this.tearDownObservers();
         this.destroyChartOnly();
@@ -685,6 +1187,8 @@ export class ChartPanel implements ChartPanelHandle
         this.canvasEl = null;
         this.overlayEl = null;
         this.tableEl = null;
+        this.wrapEl = null;
+        this.liveEl = null;
         this.expandBtn = null;
         this.expanded = false;
         logDebug("Destroyed:", this.instanceId);
@@ -749,13 +1253,136 @@ export class ChartPanel implements ChartPanelHandle
     private buildCanvas(): void
     {
         const wrap = createElement("div", ["chartpanel-canvas-wrap"]);
-        setAttr(wrap, "role", "img");
-        setAttr(wrap, "aria-label", this.opts.ariaLabel);
+        // A donut's center label is drawn on the canvas, so the label says it too.
+        const centre = this.opts.kind === "donut" && this.opts.centerLabel ? `. ${this.opts.centerLabel}` : "";
+        setAttr(wrap, "aria-label", this.opts.ariaLabel + centre);
         const canvas = document.createElement("canvas");
         canvas.classList.add("chartpanel-canvas");
         wrap.appendChild(canvas);
+        wrap.addEventListener("keydown", e => this.handleChartKey(e));
+        wrap.addEventListener("focus", () => this.showCursor());
+        wrap.addEventListener("blur", () => this.hideCursor());
+        const live = createElement("div", ["chartpanel-sr-live"]);
+        setAttr(live, "aria-live", "polite");
         (this.rootEl as HTMLElement).appendChild(wrap);
+        (this.rootEl as HTMLElement).appendChild(live);
         this.canvasEl = canvas;
+        this.wrapEl = wrap;
+        this.liveEl = live;
+        this.applyInteractivity();
+    }
+
+    /** True when a person can choose: the chart has an onSelect, or is made selectable. */
+    private selectable(): boolean
+    {
+        return this.opts.onSelect !== undefined || this.opts.selectable === true;
+    }
+
+    /**
+     * A chart that takes a choice is an application a person moves through with the arrow keys. One that does not
+     * stays an image, out of the tab order.
+     */
+    private applyInteractivity(): void
+    {
+        const wrap = this.wrapEl;
+        if (!wrap) { return; }
+        if (this.selectable())
+        {
+            wrap.tabIndex = 0;
+            setAttr(wrap, "role", "application");
+            setAttr(wrap, "aria-roledescription", "chart");
+            return;
+        }
+        wrap.removeAttribute("tabindex");
+        wrap.removeAttribute("aria-roledescription");
+        setAttr(wrap, "role", "img");
+    }
+
+    /**
+     * The arrow keys move along the items of a series (Left, Right, Home, End) and between series (Up, Down). Enter
+     * or Space chooses the item.
+     */
+    private handleChartKey(e: KeyboardEvent): void
+    {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
+        if (!this.selectable() || this.opts.series.length === 0) { return; }
+        const { datasetIndex: d, index: i } = this.cursor;
+        const last = seriesLength(this.opts.series[d]) - 1;
+        const moves: Record<string, ActiveElement> =
+        {
+            ArrowRight: { datasetIndex: d, index: Math.min(i + 1, last) },
+            ArrowLeft: { datasetIndex: d, index: Math.max(i - 1, 0) },
+            Home: { datasetIndex: d, index: 0 },
+            End: { datasetIndex: d, index: last },
+            ArrowDown: { datasetIndex: Math.min(d + 1, this.opts.series.length - 1), index: i },
+            ArrowUp: { datasetIndex: Math.max(d - 1, 0), index: i },
+        };
+        if (e.key === "Enter" || e.key === " ")
+        {
+            e.preventDefault();
+            this.select();
+            return;
+        }
+        const next = moves[e.key];
+        if (!next) { return; }
+        e.preventDefault();
+        this.cursor = next;
+        this.clampCursor();
+        this.showCursor();
+    }
+
+    /** Keeps the cursor on an item that exists, after a key or new data. */
+    private clampCursor(): void
+    {
+        const count = this.opts.series.length;
+        const d = Math.min(this.cursor.datasetIndex, Math.max(count - 1, 0));
+        const length = count === 0 ? 0 : seriesLength(this.opts.series[d]);
+        this.cursor = { datasetIndex: d, index: Math.min(this.cursor.index, Math.max(length - 1, 0)) };
+    }
+
+    /** Highlights the item under the cursor as a hover does, with its tooltip, and reads it out. */
+    private showCursor(): void
+    {
+        if (!this.selectable() || !this.chart || this.opts.series.length === 0) { return; }
+        const { datasetIndex: d, index: i } = this.cursor;
+        if (seriesLength(this.opts.series[d]) === 0) { return; }
+        const el = this.chart.getDatasetMeta(d).data[i];
+        this.chart.setActiveElements([this.cursor]);
+        // The final position, on the slice or at the bar's end, not where an animation starts.
+        if (el) { this.chart.tooltip?.setActiveElements([this.cursor], el.tooltipPosition(true)); }
+        // A redraw, not an update: an update re-reads every value, which costs on a chart of thousands.
+        this.chart.render();
+        if (this.liveEl) { this.liveEl.textContent = this.describe(d, i); }
+        logTrace("cursor", d, i);
+    }
+
+    private hideCursor(): void
+    {
+        if (!this.chart) { return; }
+        this.chart.setActiveElements([]);
+        this.chart.tooltip?.setActiveElements([], { x: 0, y: 0 });
+        this.chart.render();
+    }
+
+    /** The read-out for an item: its series, its category and its value. */
+    private describe(d: number, i: number): string
+    {
+        const s = this.opts.series[d];
+        const place = isPointSeries(s) ? s.label : `${s.label}, ${this.opts.categories[i] ?? ""}`;
+        return `${place}: ${valueText(this.opts, d, i)}`;
+    }
+
+    /** Hands the item under the cursor to onSelect first, then to each listener. */
+    private select(): void
+    {
+        const { datasetIndex: d, index: i } = this.cursor;
+        const s = this.opts.series[d];
+        if (!s || i >= seriesLength(s)) { return; }
+        const make = (): ChartPanelSelection => selectionOf(this.opts, d, i);
+        logDebug("select", s.id, i);
+        this.opts.onSelect?.(make());
+        for (const handler of this.selectHandlers) { handler(make()); }
     }
 
     private buildFallbackTable(): void
@@ -851,7 +1478,9 @@ export class ChartPanel implements ChartPanelHandle
             this.tableEl.removeChild(this.tableEl.firstChild);
         }
         const total = countValues(this.opts.series);
-        const body = (total > TABLE_MAX_VALUES) ? this.buildSummaryRows(total) : this.buildValueRows();
+        const body = (total > TABLE_MAX_VALUES) ? this.buildSummaryRows(total)
+            : POINT_KINDS.has(this.opts.kind) ? this.buildPointRows()
+                : this.opts.kind === "waterfall" ? this.buildWaterfallRows() : this.buildValueRows();
         this.tableEl.appendChild(body);
     }
 
@@ -862,10 +1491,48 @@ export class ChartPanel implements ChartPanelHandle
         thead.appendChild(headerRow(["", ...this.opts.categories]));
         frag.appendChild(thead);
         const tbody = document.createElement("tbody");
-        for (const s of this.opts.series)
+        for (const s of this.opts.series as ChartPanelSeries[])
         {
             tbody.appendChild(seriesRow(s.label, s.data.map(v => String(v))));
         }
+        frag.appendChild(tbody);
+        return frag;
+    }
+
+    /** One row for each point: its series, then x and y, and r in a bubble chart. */
+    private buildPointRows(): DocumentFragment
+    {
+        const bubble = this.opts.kind === "bubble";
+        const frag = document.createDocumentFragment();
+        const thead = document.createElement("thead");
+        thead.appendChild(headerRow(bubble ? ["Series", "x", "y", "r"] : ["Series", "x", "y"]));
+        frag.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        for (const s of this.opts.series as ChartPanelPointSeries[])
+        {
+            for (const p of s.points)
+            {
+                const cells = [String(p.x), String(p.y)];
+                tbody.appendChild(seriesRow(s.label, bubble ? [...cells, String(p.r)] : cells));
+            }
+        }
+        frag.appendChild(tbody);
+        return frag;
+    }
+
+    /** The changes as given, with each total filled in, then the running total. */
+    private buildWaterfallRows(): DocumentFragment
+    {
+        const steps = waterfallSteps(this.opts);
+        const s = this.opts.series[0] as ChartPanelSeries;
+        const frag = document.createDocumentFragment();
+        const thead = document.createElement("thead");
+        thead.appendChild(headerRow(["", ...this.opts.categories]));
+        frag.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        const shown = steps.map((st, i) => String(st.look === "total" ? st.running : s.data[i]));
+        tbody.appendChild(seriesRow(s.label, shown));
+        tbody.appendChild(seriesRow("Running total", steps.map(st => String(st.running))));
         frag.appendChild(tbody);
         return frag;
     }
@@ -874,7 +1541,8 @@ export class ChartPanel implements ChartPanelHandle
     {
         const frag = document.createDocumentFragment();
         const caption = document.createElement("caption");
-        caption.textContent = `A summary of each series. The chart has ${total} values, too many to list.`;
+        const what = POINT_KINDS.has(this.opts.kind) ? "the y values of each series" : "each series";
+        caption.textContent = `A summary of ${what}. The chart has ${total} values, too many to list.`;
         frag.appendChild(caption);
         const thead = document.createElement("thead");
         thead.appendChild(headerRow(["Series", ...SUMMARY_COLUMNS]));
@@ -882,7 +1550,7 @@ export class ChartPanel implements ChartPanelHandle
         const tbody = document.createElement("tbody");
         for (const s of this.opts.series)
         {
-            tbody.appendChild(seriesRow(s.label, summarise(s.data)));
+            tbody.appendChild(seriesRow(s.label, summarise(isPointSeries(s) ? s.points.map(p => p.y) : s.data)));
         }
         frag.appendChild(tbody);
         return frag;
@@ -946,7 +1614,7 @@ export class ChartPanel implements ChartPanelHandle
         }
         // Rebuild config in place; same data, new colours.
         const theme = readThemeColours();
-        const cfg = buildChartConfig(this.opts, theme, false) as {
+        const cfg = buildChartConfig(this.opts, theme, false, this.pointer) as {
             data: Record<string, unknown>;
             options: Record<string, unknown>;
         };
@@ -1047,8 +1715,15 @@ export class ChartPanel implements ChartPanelHandle
         try
         {
             const calm = prefersReducedMotion() || countValues(this.opts.series) > ANIMATE_MAX_VALUES;
-            const cfg = buildChartConfig(this.opts, readThemeColours(), animate && !calm);
-            this.chart = new Ctor(this.canvasEl, cfg);
+            const cfg = buildChartConfig(this.opts, readThemeColours(), animate && !calm, this.pointer);
+            const chart = new Ctor(this.canvasEl, cfg);
+            // Chart.js only logs when it gets no drawing context from the canvas, and hands back a chart with no
+            // canvas that throws on its next update. That is a failure to draw, so it shows as one.
+            if (!chart.canvas)
+            {
+                throw new Error("Chart.js could not get a drawing context from the canvas.");
+            }
+            this.chart = chart;
         }
         catch (e)
         {
@@ -1067,20 +1742,23 @@ export class ChartPanel implements ChartPanelHandle
         }
     }
 
-    private sameSeriesIds(series: ChartPanelSeries[]): boolean
+    /**
+     * True when new series can replace the old in place: the same ids, each the same sort of series, drawn the same
+     * way and on the same axis. Anything else rebuilds the chart.
+     */
+    private sameShape(series: AnySeries[]): boolean
     {
         if (series.length !== this.opts.series.length)
         {
             return false;
         }
-        for (let i = 0; i < series.length; i += 1)
+        return series.every((s, i) =>
         {
-            if (series[i].id !== this.opts.series[i].id)
-            {
-                return false;
-            }
-        }
-        return true;
+            const old = this.opts.series[i];
+            if (s.id !== old.id || isPointSeries(s) !== isPointSeries(old)) { return false; }
+            if (isPointSeries(s) || isPointSeries(old)) { return true; }
+            return s.type === old.type && s.axis === old.axis;
+        });
     }
 
     // ------------------------------------------------------------------------
@@ -1120,6 +1798,94 @@ export class ChartPanel implements ChartPanelHandle
         this.rootEl.appendChild(wrap);
         this.overlayEl = wrap;
     }
+}
+
+// ============================================================================
+// DATA CHECKS AND THE CHOICE
+// ============================================================================
+
+/**
+ * Throws on data the kind cannot draw: points where it takes values, or values where it takes points, a pie,
+ * donut, polar or waterfall chart with other than one series, a waterfall total that is not 0, a bubble with no
+ * radius, and a negative value in a percent stack. An option that a kind does not read is not an error, and is
+ * ignored.
+ */
+function checkData(
+    kind: ChartPanelKind, categories: string[], series: unknown, opts: ChartPanelOptions
+): asserts series is AnySeries[]
+{
+    if (!Array.isArray(series))
+    {
+        throw new Error(`${LOG_PREFIX} series must be an array of series.`);
+    }
+    const points = POINT_KINDS.has(kind);
+    for (const s of series as AnySeries[])
+    {
+        if (points !== isPointSeries(s))
+        {
+            throw new Error(`${LOG_PREFIX} series "${s.id}": a ${kind} chart takes `
+                + (points ? "points: [{ x, y }], in place of data."
+                    : "data: one number per category, not points."));
+        }
+        const noRadius = (p: ChartPanelPoint): boolean => !(Number.isFinite(p.r) && (p.r as number) >= 0);
+        if (isPointSeries(s) && kind === "bubble" && s.points.some(noRadius))
+        {
+            throw new Error(`${LOG_PREFIX} series "${s.id}": each point of a bubble chart needs r, `
+                + "its radius, of 0 or more.");
+        }
+    }
+    if (kind === "waterfall") { checkWaterfall(categories, series as ChartPanelSeries[], opts.totals ?? []); }
+    if (SLICE_KINDS.has(kind) && series.length !== 1)
+    {
+        throw new Error(`${LOG_PREFIX} a ${kind} chart takes one series, and was given ${series.length}. `
+            + "Each category is a slice of it.");
+    }
+    if ((kind === "bar" || kind === "area") && opts.stack === "percent")
+    {
+        const negative = (series as ChartPanelSeries[]).find(s => s.data.some(v => v < 0));
+        if (negative)
+        {
+            throw new Error(`${LOG_PREFIX} series "${negative.id}": a percent stack shows shares of a total, `
+                + "so its values must be 0 or more.");
+        }
+    }
+}
+
+function checkWaterfall(categories: string[], series: ChartPanelSeries[], totals: string[]): void
+{
+    if (series.length !== 1)
+    {
+        throw new Error(`${LOG_PREFIX} a waterfall chart takes one series, and was given ${series.length}.`);
+    }
+    for (const name of totals)
+    {
+        const at = categories.indexOf(name);
+        if (at < 0)
+        {
+            throw new Error(`${LOG_PREFIX} totals names "${name}", which is not one of the categories.`);
+        }
+        if (series[0].data[at] !== 0)
+        {
+            throw new Error(`${LOG_PREFIX} the total "${name}" has the value ${series[0].data[at]}. `
+                + "Give each total the value 0: the chart works out the running total.");
+        }
+    }
+}
+
+/** The choice of item `index` in series `dataset`, a fresh object each time. */
+function selectionOf(opts: ChartPanelOptions, dataset: number, index: number): ChartPanelSelection
+{
+    const s = opts.series[dataset];
+    if (isPointSeries(s))
+    {
+        const p = s.points[index];
+        return { seriesId: s.id, seriesLabel: s.label, index, category: null, value: null,
+            point: p.r === undefined ? { x: p.x, y: p.y } : { x: p.x, y: p.y, r: p.r } };
+    }
+    const step = opts.kind === "waterfall" ? waterfallSteps(opts)[index] : null;
+    const value = step && step.look === "total" ? step.running : s.data[index];
+    return { seriesId: s.id, seriesLabel: s.label, index, category: opts.categories[index] ?? null, value,
+        point: null };
 }
 
 // ============================================================================

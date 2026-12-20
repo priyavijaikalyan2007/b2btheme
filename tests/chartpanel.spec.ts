@@ -1,0 +1,196 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/**
+ * ⚓ TESTS: ChartPanel kinds and choices in a real browser (specs/chartpanel.md, 31.4.1): the real Chart.js draws
+ *    each new kind as its own chart type, the axis labels become titles and value labels print (#349), a click on a
+ *    bar reaches onSelect through Chart.js's own hit test, and the keyboard moves a highlight and chooses.
+ *
+ *    Each test makes its own chart on the demo page, so what it checks is the component, not the page.
+ */
+
+import { test, expect, type Page } from "@playwright/test";
+
+/**
+ * Makes a chart in a fresh 600 by 300 box, waits until Chart.js has sized it, and returns the box's id. Choices land
+ * in window.__chosen.
+ */
+async function make(page: Page, id: string, options: Record<string, unknown>, selectable = false): Promise<string>
+{
+    await page.evaluate(({ id, options, selectable }) =>
+    {
+        const w = window as unknown as Record<string, any>;
+        const box = document.createElement("div");
+
+        box.id = id;
+        box.style.cssText = "width:600px;height:300px";
+        document.querySelector("main")!.prepend(box);
+        w.__chosen = [];
+        w.createChartPanel({ container: box, ariaLabel: id, ...options,
+            ...(selectable ? { onSelect: (s: unknown) => w.__chosen.push(s) } : {}) });
+    }, { id, options, selectable });
+
+    // Chart.js sizes the chart to its box once the box is laid out, a frame or more later.
+    await expect.poll(() => page.evaluate((box) =>
+        (window as any).Chart.getChart(document.querySelector(`#${box} canvas`))?.width, id)).toBe(600);
+
+    return id;
+}
+
+/** Reads from the Chart.js chart in a box. */
+async function chart<T>(page: Page, id: string, read: (c: any) => T): Promise<T>
+{
+    const handle = await page.evaluateHandle((box) =>
+        (window as any).Chart.getChart(document.querySelector(`#${box} canvas`)), id);
+
+    return handle.evaluate(read);
+}
+
+/** The canvas of a box as a data URL, to compare two drawings. */
+function pixels(page: Page, id: string): Promise<string>
+{
+    return page.locator(`#${id} canvas`).evaluate((c: HTMLCanvasElement) => c.toDataURL());
+}
+
+const TWO = { categories: ["Mon", "Tue", "Wed"], series: [
+    { id: "err", label: "Errors", data: [4, 9, 3] },
+    { id: "warn", label: "Warnings", data: [12, 15, 10] },
+] };
+
+test.describe("ChartPanel kinds and choices", () =>
+{
+    test.beforeEach(async ({ page }) =>
+    {
+        // No animation, so a drawing is final as soon as it is made.
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/demo/components/chartpanel.html");
+    });
+
+    test("each new kind draws as its own Chart.js chart type", async ({ page }) =>
+    {
+        const slices = { categories: ["A", "B", "C"], series: [{ id: "s", label: "S", data: [1, 2, 3] }] };
+        const points = { categories: [], series: [{ id: "p", label: "P", points: [{ x: 1, y: 2, r: 4 }] }] };
+        const cases: [string, Record<string, unknown>, string][] = [
+            ["pie", slices, "pie"], ["donut", slices, "doughnut"], ["polar", slices, "polarArea"],
+            ["radar", slices, "radar"], ["scatter", points, "scatter"], ["bubble", points, "bubble"],
+            ["waterfall", { ...slices, totals: [] }, "bar"], ["combo", slices, "bar"],
+        ];
+
+        for (const [kind, data, type] of cases)
+        {
+            const id = await make(page, `kind-${kind}`, { kind, ...data });
+
+            expect(await chart(page, id, (c) => c.config.type), kind).toBe(type);
+        }
+    });
+
+    test("a waterfall floats its changes and a combo puts its line on the right axis", async ({ page }) =>
+    {
+        const fall = await make(page, "fall", { kind: "waterfall", categories: ["Start", "Up", "Down", "End"],
+            totals: ["End"], series: [{ id: "w", label: "W", data: [10, 5, -3, 0] }] });
+        const combo = await make(page, "combo", { kind: "combo", categories: ["A", "B"], series: [
+            { id: "c", label: "Count", data: [1, 2] },
+            { id: "r", label: "Rate", data: [5, 6], type: "line", axis: "y2" },
+        ] });
+
+        expect(await chart(page, fall, (c) => c.data.datasets[0].data)).toEqual([[0, 10], [10, 15], [15, 12], [0, 12]]);
+        expect(await chart(page, combo, (c) => [c.data.datasets[1].type, c.scales.y2.position]))
+            .toEqual(["line", "right"]);
+    });
+
+    test("a horizontal bar chart lays its bars across", async ({ page }) =>
+    {
+        const id = await make(page, "across", { kind: "bar", horizontal: true, ...TWO });
+
+        expect(await chart(page, id, (c) => [c.options.indexAxis, c.scales.y.type])).toEqual(["y", "category"]);
+    });
+
+    test("the axis labels are drawn as titles (#349)", async ({ page }) =>
+    {
+        const id = await make(page, "titled", { kind: "bar", ...TWO, xAxis: { label: "Day" },
+            yAxis: { label: "Count" } });
+
+        expect(await chart(page, id, (c) => [c.scales.x.options.title.display, c.scales.x.options.title.text,
+            c.scales.y.options.title.text])).toEqual([true, "Day", "Count"]);
+    });
+
+    test("showValueLabels prints the values on the chart (#349)", async ({ page }) =>
+    {
+        const plain = await make(page, "plain", { kind: "bar", ...TWO });
+        const labelled = await make(page, "labelled", { kind: "bar", ...TWO, showValueLabels: true });
+
+        expect(await pixels(page, labelled)).not.toBe(await pixels(page, plain));
+    });
+
+    test("a donut writes its center label", async ({ page }) =>
+    {
+        const data = { categories: ["A", "B"], series: [{ id: "s", label: "S", data: [1, 2] }] };
+        const bare = await make(page, "bare", { kind: "donut", ...data });
+        const centred = await make(page, "centred", { kind: "donut", ...data, centerLabel: "Total 3" });
+
+        expect(await pixels(page, centred)).not.toBe(await pixels(page, bare));
+        await expect(page.locator("#centred .chartpanel-canvas-wrap"))
+            .toHaveAttribute("aria-label", "centred. Total 3");
+    });
+
+    test("a click on a bar chooses it", async ({ page }) =>
+    {
+        const id = await make(page, "clicked", { kind: "bar", ...TWO }, true);
+        const at = await chart(page, id, (c) =>
+        {
+            const bar = c.getDatasetMeta(1).data[2];
+
+            return { x: bar.x, y: (bar.y + bar.base) / 2 };
+        });
+
+        await page.locator(`#${id} canvas`).click({ position: at });
+
+        // Chart.js handles a pointer event on the next animation frame.
+        await expect.poll(() => page.evaluate(() => (window as any).__chosen)).toEqual([{ seriesId: "warn",
+            seriesLabel: "Warnings", index: 2, category: "Wed", value: 10, point: null }]);
+    });
+
+    test("the keyboard moves a highlight with its tooltip, reads it out, and Enter chooses", async ({ page }) =>
+    {
+        const id = await make(page, "keyed", { kind: "bar", ...TWO }, true);
+        const target = page.getByRole("application", { name: "keyed" });
+        const before = await pixels(page, id);
+
+        await target.focus();
+        await target.press("ArrowRight");
+        await target.press("ArrowDown");
+
+        await expect(page.locator(`#${id} .chartpanel-sr-live`)).toHaveText("Warnings, Tue: 15");
+        expect(await chart(page, id, (c) => [c.getActiveElements().map((e: any) => [e.datasetIndex, e.index]),
+            c.tooltip.getActiveElements().length, c.tooltip.opacity > 0])).toEqual([[[1, 1]], 1, true]);
+        expect(await pixels(page, id)).not.toBe(before);
+
+        await target.press("Enter");
+
+        expect(await page.evaluate(() => (window as any).__chosen)).toEqual([{ seriesId: "warn",
+            seriesLabel: "Warnings", index: 1, category: "Tue", value: 15, point: null }]);
+    });
+
+    test("the keyboard moves across the slices of a pie", async ({ page }) =>
+    {
+        await make(page, "sliced", { kind: "pie", categories: ["A", "B", "C"],
+            series: [{ id: "s", label: "Share", data: [1, 2, 3] }] }, true);
+        const target = page.getByRole("application", { name: "sliced" });
+
+        await target.focus();
+        await target.press("ArrowRight");
+
+        await expect(page.locator("#sliced .chartpanel-sr-live")).toHaveText("Share, B: 2");
+        expect(await chart(page, "sliced", (c) => [c.getActiveElements().map((e: any) => [e.datasetIndex, e.index]),
+            c.tooltip.opacity > 0])).toEqual([[[0, 1]], true]);
+    });
+
+    test("a chart with no onSelect stays an image out of the tab order", async ({ page }) =>
+    {
+        await make(page, "still", { kind: "bar", ...TWO });
+
+        await expect(page.locator("#still .chartpanel-canvas-wrap")).toHaveAttribute("role", "img");
+        await expect(page.locator("#still .chartpanel-canvas-wrap")).not.toHaveAttribute("tabindex", /.*/);
+    });
+});

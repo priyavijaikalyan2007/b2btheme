@@ -55,8 +55,10 @@
         <div class="demo-section" id="chartpanel-section">
             <h2><i class="bi bi-bar-chart"></i> ChartPanel</h2>
             <p class="text-muted">
-                Theme-aware Chart.js wrapper. Supports <code>bar</code>, <code>line</code>,
-                <code>area</code>, and <code>sparkline</code> kinds. Reads
+                Theme-aware Chart.js wrapper. Kinds: <code>bar</code>, <code>line</code>,
+                <code>area</code>, <code>sparkline</code>, <code>pie</code>, <code>donut</code>,
+                <code>polar</code>, <code>radar</code>, <code>scatter</code>, <code>bubble</code>,
+                <code>waterfall</code> and <code>combo</code>. Reads
                 <code>window.Chart</code> from a CDN script tag &mdash; the consuming
                 application loads Chart.js separately, mirroring the
                 CodeMirror / marked / KaTeX pattern (ADR-028, ADR-130).
@@ -124,6 +126,66 @@
                         re-paint without remount.
                     </p>
                     <div id="cp-demo-multi" style="height:260px;"></div>
+                </div>
+                <div class="col-12">
+                    <h3 class="h5">More kinds</h3>
+                    <p class="text-muted small">
+                        Slices, a radar profile, points by two or three measures, a waterfall of changes,
+                        and bars with a line on a second axis.
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h4 class="h6">Pie</h4>
+                    <div id="cp-demo-pie" style="height:240px;"></div>
+                </div>
+                <div class="col-md-4">
+                    <h4 class="h6">Donut with a center label</h4>
+                    <div id="cp-demo-donut" style="height:240px;"></div>
+                </div>
+                <div class="col-md-4">
+                    <h4 class="h6">Polar</h4>
+                    <div id="cp-demo-polar" style="height:240px;"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="h6">Radar</h4>
+                    <div id="cp-demo-radar" style="height:260px;"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="h6">Scatter</h4>
+                    <div id="cp-demo-scatter" style="height:260px;"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="h6">Bubble</h4>
+                    <div id="cp-demo-bubble" style="height:260px;"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="h6">Waterfall</h4>
+                    <div id="cp-demo-waterfall" style="height:260px;"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="h6">Combo on two axes</h4>
+                    <div id="cp-demo-combo" style="height:260px;"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="h6">Stacked, with axis titles and value labels</h4>
+                    <div id="cp-demo-stacked" style="height:260px;"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="h6">100% stacked area</h4>
+                    <div id="cp-demo-percent" style="height:260px;"></div>
+                </div>
+                <div class="col-md-6">
+                    <h4 class="h6">Horizontal bar</h4>
+                    <div id="cp-demo-horizontal" style="height:260px;"></div>
+                </div>
+                <div class="col-12">
+                    <h3 class="h5">Choose a bar</h3>
+                    <p class="text-muted small">
+                        With <code>onSelect</code>, a click on a bar chooses it. So does <kbd>Tab</kbd> to the
+                        chart, the arrow keys, then <kbd>Enter</kbd>.
+                    </p>
+                    <div id="cp-demo-select" style="height:240px;"></div>
+                    <p class="mt-2 mb-0" id="cp-demo-select-out" aria-live="polite">Nothing chosen yet.</p>
                 </div>
 
             </div>
@@ -257,6 +319,105 @@
                 { id: "w", label: "Warning",  data: [12, 14, 18, 22, 26, 24], intent: "warning" },
                 { id: "d", label: "Danger",   data: [ 2,  4,  6,  8, 12, 18], intent: "danger" }
             ]
+        });
+
+        // More kinds
+        var regions = ["North", "South", "East", "West", "Central"];
+        createChartPanel({
+            container: document.getElementById("cp-demo-pie"),
+            kind: "pie", ariaLabel: "Demo pie of tickets by region", categories: regions,
+            series: [{ id: "t", label: "Tickets", data: [42, 28, 18, 30, 12] }]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-donut"),
+            kind: "donut", ariaLabel: "Demo donut of hosts by status", centerLabel: "180 hosts",
+            categories: ["Healthy", "Degraded", "Down"],
+            series: [{ id: "h", label: "Hosts", data: [150, 22, 8] }]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-polar"),
+            kind: "polar", ariaLabel: "Demo polar chart of alerts by region", categories: regions,
+            series: [{ id: "a", label: "Alerts", data: [11, 16, 7, 3, 14] }]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-radar"),
+            kind: "radar", ariaLabel: "Demo radar of two service scorecards", yAxis: { min: 0, max: 5 },
+            categories: ["Uptime", "Latency", "Docs", "On-call", "Tests", "Security"],
+            series: [
+                { id: "api", label: "API", data: [5, 4, 3, 4, 4, 5] },
+                { id: "web", label: "Web", data: [4, 3, 4, 2, 3, 4] }
+            ]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-scatter"),
+            kind: "scatter", ariaLabel: "Demo scatter of load against latency", categories: [],
+            xAxis: { label: "CPU load (%)" }, yAxis: { label: "Latency (ms)" },
+            series: [{ id: "hosts", label: "Hosts", points: [
+                { x: 12, y: 80 }, { x: 25, y: 95 }, { x: 38, y: 120 }, { x: 47, y: 118 },
+                { x: 55, y: 160 }, { x: 63, y: 190 }, { x: 72, y: 240 }, { x: 86, y: 330 }
+            ] }]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-bubble"),
+            kind: "bubble", ariaLabel: "Demo bubble chart of services by cost, errors and traffic", categories: [],
+            xAxis: { label: "Monthly cost ($k)" }, yAxis: { label: "Error rate (%)" },
+            series: [{ id: "svc", label: "Services", points: [
+                { x: 4, y: 0.5, r: 8 }, { x: 9, y: 1.8, r: 14 }, { x: 15, y: 0.9, r: 20 }, { x: 22, y: 2.6, r: 11 }
+            ] }]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-waterfall"),
+            kind: "waterfall", ariaLabel: "Demo waterfall of quarterly revenue", showValueLabels: true,
+            categories: ["Q1", "New sales", "Upsell", "Churn", "Refunds", "Q2"], totals: ["Q2"],
+            series: [{ id: "rev", label: "Revenue ($k)", data: [120, 45, 18, -30, -8, 0] }]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-combo"),
+            kind: "combo", ariaLabel: "Demo combo of requests and error rate",
+            yAxis: { label: "Requests" }, y2Axis: { label: "Error rate (%)" }, categories: months,
+            series: [
+                { id: "req", label: "Requests", data: [1200, 1500, 1350, 1800, 1700, 2100] },
+                { id: "err", label: "Error rate", data: [1.2, 0.8, 1.5, 0.6, 0.9, 0.4], type: "line", axis: "y2" }
+            ]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-stacked"),
+            kind: "bar", stack: "stacked", showValueLabels: true, ariaLabel: "Demo stacked bar of incidents",
+            xAxis: { label: "Month" }, yAxis: { label: "Incidents", integer: true }, categories: months,
+            series: [
+                { id: "s1", label: "Sev 1", data: [1, 0, 2, 1, 0, 1], intent: "danger" },
+                { id: "s2", label: "Sev 2", data: [3, 4, 2, 5, 3, 2], intent: "warning" },
+                { id: "s3", label: "Sev 3", data: [6, 5, 8, 4, 7, 6], intent: "neutral" }
+            ]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-percent"),
+            kind: "area", stack: "percent", ariaLabel: "Demo 100% stacked area of traffic by client",
+            categories: months,
+            series: [
+                { id: "web", label: "Web", data: [50, 48, 45, 44, 40, 38] },
+                { id: "ios", label: "iOS", data: [30, 31, 33, 34, 36, 37] },
+                { id: "and", label: "Android", data: [20, 21, 22, 22, 24, 25] }
+            ]
+        });
+        createChartPanel({
+            container: document.getElementById("cp-demo-horizontal"),
+            kind: "bar", horizontal: true, ariaLabel: "Demo horizontal bar of open tickets by team",
+            yAxis: { label: "Open tickets" }, categories: ["Platform", "Payments", "Search", "Mobile"],
+            series: [{ id: "open", label: "Open", data: [14, 9, 21, 6] }]
+        });
+
+        // Choose a bar
+        var out = document.getElementById("cp-demo-select-out");
+        createChartPanel({
+            container: document.getElementById("cp-demo-select"),
+            kind: "bar", ariaLabel: "Demo chart of errors by day, where a bar can be chosen",
+            categories: ["Mon", "Tue", "Wed", "Thu"],
+            series: [
+                { id: "err", label: "Errors", data: [4, 9, 3, 6] },
+                { id: "warn", label: "Warnings", data: [12, 15, 10, 8] }
+            ],
+            onSelect: function(s) { out.textContent = "Chosen: " + s.seriesLabel + ", " + s.category + ", " + s.value; }
         });
     })();
     </script>

@@ -218,6 +218,18 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 | `Ctrl + Home` / `Ctrl + End` | **Move** to the first or the last cell of the grid | [[Heatmap]] |
 | `Enter` / `Space` | **Select** the cell | [[Heatmap]] |
 
+### ChartPanel
+
+[[ChartPanel]]. A chart with `onSelect` or `selectable` is one tab stop over its canvas. Each move highlights the bar, point or slice as a hover does, with its tooltip, and reads it out. A chart that takes no choice is not in the tab order. The expand button is a native button.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowLeft` / `ArrowRight` | **Move** to the item before or after in the series. A move past either end stays put | [[ChartPanel]] |
+| `ArrowUp` / `ArrowDown` | **Move** to the series before or after, at the same place | [[ChartPanel]] |
+| `Home` / `End` | **Move** to the first or the last item of the series | [[ChartPanel]] |
+| `Enter` / `Space` | **Choose** the item: `onSelect`, then the `select` event | [[ChartPanel]] |
+| `Escape` | **Close** an expanded chart, wherever the focus is | [[ChartPanel]] |
+
 ---
 
 ## Overriding Key Bindings

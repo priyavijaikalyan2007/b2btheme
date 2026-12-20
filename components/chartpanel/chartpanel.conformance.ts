@@ -6,7 +6,7 @@
  * ----------------------------------------------------------------------------
  * COMPONENT: ChartPanel / ConformanceGlue
  * PURPOSE: Supplies the minimum options this component needs to MOUNT during
- *    the conformance run.
+ *    the conformance run, and the trigger that makes it emit "select".
  *
  *    These are test fixtures and deliberately do NOT live in the manifest's
  *    defaultOptions: that field is shipped to consumers via
@@ -19,7 +19,41 @@
 
 // @semantic-marker chartpanel-conformance-glue
 
+/** Minimal view of the handle, limited to what the trigger needs. */
+interface ChartPanelLike
+{
+    getRootElement(): HTMLElement | null;
+}
+
+const SERIES = [{ id: "s", label: "S", data: [1] }];
+
 export const CONFORMANCE_GLUE =
 {
-    options: { kind: "bar", ariaLabel: "Conformance fixture chart", categories: ["a"], series: [{ id: "s", label: "S", data: [1] }] },
+    options: { kind: "bar", ariaLabel: "Conformance fixture chart", categories: ["a"], series: SERIES },
+
+    // A kind decides the shape its series take: a sampled kind such as scatter would refuse these values, and a
+    // sampled series could carry points. So the kind and its data are held.
+    heldProps: { kind: "bar", categories: ["a"], series: SERIES },
+
+    // A person can choose only on a selectable chart, as on an agent's chart with an onSelect action.
+    eventProps: { selectable: true },
+
+    slotSamples: {
+        series: [{ id: "s", label: "S", data: [2] }],
+    },
+
+    // Enter on the focused chart chooses the item under the cursor, the first bar.
+    trigger: (
+        channel: string,
+        handle: Record<string, unknown>): boolean =>
+    {
+        const wrap = (handle as unknown as ChartPanelLike).getRootElement()
+            ?.querySelector<HTMLElement>(".chartpanel-canvas-wrap");
+
+        if (channel !== "select" || !wrap) { return false; }
+
+        wrap.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+        return true;
+    },
 };

@@ -38,6 +38,12 @@
     // An embedded chart never stops the page scroll. A vertical drag scrolls the page, a pinch zooms it, and a
     // horizontal drag moves Chart.js's tooltip (TOUCH_EXPERIENCE.md sections 6.5 and 9).
     touch-action: pan-y pinch-zoom;
+
+    // A chart that takes a choice takes the keyboard focus.
+    &:focus-visible {
+        outline: 2px solid var(--bs-focus-ring-color);
+        outline-offset: 2px;
+    }
 }
 
 .chartpanel-canvas {
@@ -140,7 +146,8 @@
 // SR-ONLY FALLBACK TABLE
 // ============================================================================
 
-.chartpanel-sr-table {
+.chartpanel-sr-table,
+.chartpanel-sr-live {
     position: absolute;
     width: 1px;
     height: 1px;

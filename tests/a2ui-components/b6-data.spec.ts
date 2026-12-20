@@ -172,6 +172,21 @@ test.describe("B6 data views under @a2ui/lit", () =>
         expect(await errors(page)).toEqual([]);
     });
 
+    test("ChartPanel: Enter on the focused chart sends select with the bar", async ({ page }) =>
+    {
+        await mount(page, "ChartPanel", { ...EV, onSelect: act("pick", "select"), selectable: true, kind: "bar",
+            ariaLabel: "Sales", categories: ["Q1", "Q2"], series: [{ id: "s", label: "Sales", data: [3, 5] }] });
+
+        const chart = page.getByRole("application", { name: "Sales" });
+
+        await chart.focus();
+        await chart.press("ArrowRight");
+        await chart.press("Enter");
+
+        await sent(page, [["pick", { seriesId: "s", seriesLabel: "Sales", index: 1, category: "Q2", value: 5,
+            point: null }]]);
+    });
+
     test("LogConsole: shows the entries the agent supplies", async ({ page }) =>
     {
         await mount(page, "LogConsole", {
