@@ -121,6 +121,7 @@ Read `lib.assets` rather than this table — it is generated, this is not.
 | `cytoscape` | `window.cytoscape` | |
 | `chart.js` | `window.Chart` | Also at `/vendor/chart.js/` unversioned, for existing consumers |
 | `chartjs-chart-matrix` | `window["chartjs-chart-matrix"]` | Registers the `matrix` chart type with `window.Chart`, so load `chart.js` first |
+| `chartjs-adapter-date-fns` | — (sets `Chart._adapters._date`) | The date adapter for Chart.js's time axis, with date-fns inside. Load `chart.js` first |
 | `chartjs-plugin-annotation` | `window["chartjs-plugin-annotation"]` | Registers the annotation plugin with `window.Chart`, so load `chart.js` first |
 | `font-awesome` | — (stylesheet) | `/lib/font-awesome-6.5.1/css/all.min.css`. See below. |
 | `bootstrap-icons` | — (stylesheet) | `/lib/bootstrap-icons-1.13.1/bootstrap-icons.min.css`, with its fonts beside it. Hashed and served with CORS, so a page that loads it with `crossorigin` can read its rules. `/icons/bootstrap-icons.css` stays for pages that need neither. |
