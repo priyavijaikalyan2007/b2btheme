@@ -43,9 +43,8 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 
 ## Open / parked
 
-- Pie / donut / radar charts — out of scope for v1 per spec.
-- Stacked / grouped bar variants — out of scope for v1.
-- Drill-down / linked charts — Tenant Admin doesn't need them for v1.
+- Pie, donut, radar and stacked bars are no longer parked: 31.4.1 built them (see Kinds and choices).
+- Linked charts, zoom and a time axis are 31.4.3. `onSelect` lets a host filter other charts on a choice today.
 - Server-side SVG export path — out of scope; document if/when an adopter needs it.
 
 ## Files
@@ -82,6 +81,28 @@ The benchmark on #347 found that ChartPanel slowed past 100 ms at about 1000 val
 | L5 | Downsampling | Not here. Chart.js's decimation needs a linear or time x axis, and ChartPanel's x axis is a category axis. It comes with the time axis (31.4.3). |
 
 Ribbon: no change. These are internal limits, with no new option or control.
+
+## Kinds and choices (2026-12-19, 31.4.1)
+
+MASTER_COMPONENT_LIST 31.4.1 asked for the kinds Chart.js draws without a plugin. After the benchmark on #347, the owner also asked for a way to react to a click, to filter or focus other charts.
+
+| # | Decision | Choice |
+|---|---|---|
+| K1 | Shapes and variants | The owner chose kinds for shapes and options for variants. New kinds: `pie`, `donut`, `polar`, `radar`, `scatter`, `bubble`, `waterfall`, `combo`. New options: `stack` (`"stacked"` or `"percent"`, bar and area), `horizontal` (bar), `y2Axis` with a series `type` and `axis` (combo), `centerLabel` (donut). |
+| K2 | Points | The owner chose a `points` field. Scatter and bubble take `ChartPanelPointSeries { id, label, points: [{ x, y, r? }], intent? }`, so `ChartPanelSeries.data` stays required for every other kind. `categories` stays required, and a point kind ignores it. |
+| K3 | Waterfall totals | The owner chose to name the total categories in `totals`. Each total's value must be 0, and the chart works out the running total. A rise is success, a fall danger, a total neutral. One series only. `totals` is set when the chart is made. |
+| K4 | Options a kind does not read | Ignored, and documented on each option. Data a kind cannot draw throws, from the factory and from `setData`. Throwing on an unread option would also break the catalog sampler, which varies every prop not held. |
+| K5 | Slice kinds | Pie, donut and polar take exactly one series and colour each slice from the palette order. Several series would draw rings whose labels the legend cannot show. A series `intent` there is ignored. |
+| K6 | Palette (#351) | The automatic order drops `info`, which draws in primary since the theme has no info colour, so the first two series were the same colour. The order is primary, success, warning, danger, neutral. A series that names `info` keeps its colour. This recolours the second and later series of an existing chart with no intents. |
+| K7 | Percent stack | ChartPanel works out each share. Chart.js has no percent stacking. The axis runs from 0 to 100 with a % sign. The tooltip gives the share and the value, the table and the choice give the value. Values must be 0 or more. |
+| K8 | Horizontal | `indexAxis: "y"`. `yAxis` still describes the value axis, now along the bottom, so a host's options mean the same thing either way. |
+| K9 | Value labels and the center label (#349) | Inline Chart.js plugins, with no new served library. Value labels print on bar, line, area, scatter, bubble, waterfall and combo, and skip a series of more than 2000 values. The donut's center label is also added to the chart's accessible label. The axis `label` options become Chart.js axis titles. |
+| K10 | Choosing (`onSelect`, `select`) | An event, not state: `getState()` is `{}`. The payload is `ChartPanelSelection`, with nulls for the fields a kind does not have. `onSelect` hears first, then each listener. The manifest moves to surface conformance, with one `series` slot drawn over the current categories. A person can choose only with `onSelect` or `selectable: true`, as MetricCard's `onClick` or `clickable`. A listener alone does not count: the A2UI adapter subscribes to every declared channel, so every agent's chart would have become a tab stop whose Enter went nowhere. An agent sets `selectable` with its `onSelect` action. |
+| K11 | Keyboard | A cursor of series and item. The arrow keys, Home and End move it, and Enter or Space chooses. The highlight is Chart.js's own active element and tooltip, so it works the same on a bar, a point and a slice. It redraws with `render()`, not `update("none")`, which would re-read every value on each key. |
+| K12 | Role | Only a chart that takes a choice becomes `role="application"` with `aria-roledescription="chart"`, in the tab order. A chart with neither `onSelect` nor `selectable` stays `role="img"`, so existing charts, and agents' charts, announce as before. |
+| K13 | No drawing context (#352) | Chart.js only logs when the canvas gives no context, and returns a chart that throws on its next update. ChartPanel now shows its render error and keeps no chart. |
+
+Ribbon: no change. A chart is not a Ribbon control, and none of these options needs one.
 
 ## Tech-debt
 - Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs were the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw. Part 2 (the Large data section) dealt with all but downsampling.

@@ -70,6 +70,35 @@ class MockChart
         return "data:image/png;base64,mock";
     }
 
+    /** The highlighted items, as setActiveElements left them. */
+    public active: Array<{ datasetIndex: number; index: number }> = [];
+
+    public tooltip = {
+        active: [] as Array<{ datasetIndex: number; index: number }>,
+        setActiveElements: (a: Array<{ datasetIndex: number; index: number }>): void => { this.tooltip.active = a; },
+    };
+
+    public setActiveElements(a: Array<{ datasetIndex: number; index: number }>): void
+    {
+        this.active = a;
+    }
+
+    /** Redraws without re-reading the data. */
+    public renders = 0;
+
+    public render(): void
+    {
+        this.renders += 1;
+    }
+
+    /** One element for each value, 10 px apart. */
+    public getDatasetMeta(i: number): { data: Array<{ x: number; y: number;
+        tooltipPosition: () => { x: number; y: number } }> }
+    {
+        const data = (this.config.data.datasets[i]?.data ?? []) as unknown[];
+        return { data: data.map((_, j) => ({ x: j * 10, y: 5, tooltipPosition: () => ({ x: j * 10, y: 5 }) })) };
+    }
+
     public static reset(): void
     {
         MockChart.instances = [];
@@ -971,6 +1000,676 @@ describe("ChartPanel large data", () =>
             series: [series("long", 2001), { id: "short", label: "Short", data: [1, 2, 3] }] });
 
         expect([dataset(0).pointRadius, dataset(1).pointRadius]).toEqual([0, 2]);
+        handle.destroy();
+    });
+});
+
+// ============================================================================
+// KINDS (31.4.1)
+// ============================================================================
+
+type Opts = Parameters<typeof import("./chartpanel")["createChartPanel"]>[0];
+type Handle = ReturnType<typeof import("./chartpanel")["createChartPanel"]>;
+
+/** Mounts a chart with the given options over a bar chart of two categories. */
+async function mount(extra: Partial<Opts>): Promise<Handle>
+{
+    const { createChartPanel } = await loadModule();
+    return createChartPanel({ container, kind: "bar", ariaLabel: "demo", categories: ["A", "B"],
+        series: [{ id: "v", label: "Visits", data: [10, 20] }], ...extra } as Opts);
+}
+
+function config(n = 0): { type: string; data: { labels: string[]; datasets: Array<Record<string, unknown>> };
+    options: Record<string, any>; plugins: Array<Record<string, any>> }
+{
+    return MockChart.instances[n].config as never;
+}
+
+/** A context that records what a plugin writes. */
+function fakeContext(): { texts: string[]; ctx: Record<string, unknown> }
+{
+    const texts: string[] = [];
+    const ctx = { save: () => undefined, restore: () => undefined, fillText: (t: string) => { texts.push(t); } };
+    return { texts, ctx };
+}
+
+/** Runs a plugin hook over the mock chart, as Chart.js would after drawing. */
+function runPlugin(id: string, hook: string): string[]
+{
+    const chart = MockChart.instances[0];
+    const plugin = config().plugins.find(p => p.id === id)!;
+    const { texts, ctx } = fakeContext();
+    plugin[hook]({ ctx, chartArea: { left: 0, right: 100, top: 0, bottom: 50 },
+        getDatasetMeta: (i: number) => chart.getDatasetMeta(i), isDatasetVisible: () => true });
+    return texts;
+}
+
+describe("ChartPanel kinds", () =>
+{
+    test.each([
+        ["pie", "pie"], ["donut", "doughnut"], ["polar", "polarArea"], ["radar", "radar"],
+        ["waterfall", "bar"], ["combo", "bar"],
+    ])("kind %s draws as the Chart.js type %s", async (kind, type) =>
+    {
+        const handle = await mount({ kind: kind as Opts["kind"] });
+        expect(config().type).toBe(type);
+        handle.destroy();
+    });
+
+    test.each([["scatter", "scatter"], ["bubble", "bubble"]])("kind %s draws as the Chart.js type %s",
+        async (kind, type) =>
+        {
+            const handle = await mount({ kind: kind as Opts["kind"], categories: [],
+                series: [{ id: "p", label: "P", points: [{ x: 1, y: 2, r: 3 }] }] });
+            expect(config().type).toBe(type);
+            handle.destroy();
+        });
+
+    test("a pie colors each slice, shows a legend for one series, and has no axes", async () =>
+    {
+        const handle = await mount({ kind: "pie", categories: ["A", "B", "C", "D", "E"],
+            series: [{ id: "v", label: "V", data: [1, 2, 3, 4, 5], intent: "danger" }] });
+        const colours = config().data.datasets[0].backgroundColor as string[];
+
+        expect(colours).toHaveLength(5);
+        expect(new Set(colours).size).toBe(5);
+        expect(config().options.plugins.legend.display).toBe(true);
+        expect(config().options.scales).toEqual({});
+        handle.destroy();
+    });
+
+    test("a donut has a hole, draws its center label, and its label says it", async () =>
+    {
+        const handle = await mount({ kind: "donut", centerLabel: "Total 30" });
+
+        expect(config().options.cutout).toBe("60%");
+        expect(runPlugin("chartpanelCenterLabel", "afterDraw")).toEqual(["Total 30"]);
+        expect(handle.getRootElement()!.querySelector(".chartpanel-canvas-wrap")!.getAttribute("aria-label"))
+            .toBe("demo. Total 30");
+        handle.destroy();
+    });
+
+    test("a pie ignores a center label", async () =>
+    {
+        const handle = await mount({ kind: "pie", centerLabel: "Total" });
+        expect(config().plugins).toEqual([]);
+        handle.destroy();
+    });
+
+    test("radar and polar charts have one round axis", async () =>
+    {
+        const radar = await mount({ kind: "radar", yAxis: { min: 0, max: 5 } });
+        expect(Object.keys(config().options.scales)).toEqual(["r"]);
+        expect([config().options.scales.r.min, config().options.scales.r.max]).toEqual([0, 5]);
+        radar.destroy();
+        MockChart.reset();
+
+        const polar = await mount({ kind: "polar" });
+        expect(Object.keys(config().options.scales)).toEqual(["r"]);
+        polar.destroy();
+    });
+
+    test("a scatter chart places its points on two number axes", async () =>
+    {
+        const handle = await mount({ kind: "scatter", categories: [], xAxis: { label: "Load" },
+            series: [{ id: "p", label: "Hosts", points: [{ x: 1, y: 2 }, { x: 3, y: 4, r: 9 }] }] });
+
+        expect(config().data.datasets[0].data).toEqual([{ x: 1, y: 2 }, { x: 3, y: 4 }]);
+        expect(config().data.labels).toEqual([]);
+        expect(config().options.scales.x.type).toBe("linear");
+        expect(config().options.scales.x.title).toMatchObject({ display: true, text: "Load" });
+        handle.destroy();
+    });
+
+    test("a bubble keeps each radius", async () =>
+    {
+        const handle = await mount({ kind: "bubble", categories: [],
+            series: [{ id: "p", label: "P", points: [{ x: 1, y: 2, r: 5 }] }] });
+        expect(config().data.datasets[0].data).toEqual([{ x: 1, y: 2, r: 5 }]);
+        handle.destroy();
+    });
+
+    test("a bubble with no radius throws", async () =>
+    {
+        await expect(mount({ kind: "bubble", categories: [],
+            series: [{ id: "p", label: "P", points: [{ x: 1, y: 2 }] }] })).rejects.toThrow(/needs r/);
+    });
+
+    test("points on a bar chart throw, and values on a scatter chart throw", async () =>
+    {
+        await expect(mount({ series: [{ id: "p", label: "P", points: [{ x: 1, y: 2 }] }] }))
+            .rejects.toThrow(/takes data/);
+        await expect(mount({ kind: "scatter" })).rejects.toThrow(/takes points/);
+    });
+});
+
+describe("ChartPanel stacks and axes", () =>
+{
+    const two = [{ id: "a", label: "A", data: [1, 3] }, { id: "b", label: "B", data: [3, 1] }];
+
+    test("a stacked bar chart stacks both axes", async () =>
+    {
+        const handle = await mount({ stack: "stacked", series: two });
+        expect([config().options.scales.x.stacked, config().options.scales.y.stacked]).toEqual([true, true]);
+        handle.destroy();
+    });
+
+    test("a stacked area fills each series down to the one below", async () =>
+    {
+        const handle = await mount({ kind: "area", stack: "stacked", series: two });
+        expect(config().data.datasets.map(d => d.fill)).toEqual(["origin", "-1"]);
+        expect(config().options.scales.y.stacked).toBe(true);
+        handle.destroy();
+    });
+
+    test("a percent stack draws shares from 0 to 100 and the tooltip gives the value too", async () =>
+    {
+        const handle = await mount({ stack: "percent", series: two });
+        const label = config().options.plugins.tooltip.callbacks.label;
+
+        expect(config().data.datasets.map(d => d.data)).toEqual([[25, 75], [75, 25]]);
+        expect([config().options.scales.y.min, config().options.scales.y.max]).toEqual([0, 100]);
+        expect(config().options.scales.y.ticks.callback(50)).toBe("50%");
+        expect(label({ datasetIndex: 0, dataIndex: 1, dataset: { label: "A" } })).toBe("A: 75% (3)");
+        handle.destroy();
+    });
+
+    test("a percent stack with a negative value throws", async () =>
+    {
+        await expect(mount({ stack: "percent", series: [{ id: "a", label: "A", data: [1, -1] }] }))
+            .rejects.toThrow(/0 or more/);
+    });
+
+    test("a line chart ignores stack", async () =>
+    {
+        const handle = await mount({ kind: "line", stack: "percent", series: two });
+        expect(config().data.datasets[0].data).toEqual([1, 3]);
+        expect(config().options.scales.y.stacked).toBe(false);
+        handle.destroy();
+    });
+
+    test("a horizontal bar chart puts the yAxis options on the axis along the bottom", async () =>
+    {
+        const handle = await mount({ horizontal: true, yAxis: { min: 5, label: "Visits" } });
+
+        expect(config().options.indexAxis).toBe("y");
+        expect(config().options.scales.x.min).toBe(5);
+        expect(config().options.scales.x.title.text).toBe("Visits");
+        expect(config().options.scales.y.min).toBeUndefined();
+        handle.destroy();
+    });
+
+    test("a combo chart draws bars and lines on two axes", async () =>
+    {
+        const handle = await mount({ kind: "combo", y2Axis: { label: "Rate" }, series: [
+            { id: "a", label: "Count", data: [1, 2] },
+            { id: "b", label: "Rate", data: [5, 6], type: "line", axis: "y2" },
+        ] });
+        const sets = config().data.datasets;
+
+        expect(sets.map(d => [d.type, d.yAxisID])).toEqual([["bar", "y"], ["line", "y2"]]);
+        expect(config().options.scales.y2.position).toBe("right");
+        expect(config().options.scales.y2.grid.drawOnChartArea).toBe(false);
+        expect(config().options.scales.y2.title.text).toBe("Rate");
+        handle.destroy();
+    });
+
+    test("the axis labels are drawn as axis titles (#349)", async () =>
+    {
+        const handle = await mount({ yAxis: { label: "Visits" }, xAxis: { label: "Month" } });
+
+        expect(config().options.scales.y.title).toMatchObject({ display: true, text: "Visits" });
+        expect(config().options.scales.x.title).toMatchObject({ display: true, text: "Month" });
+        handle.destroy();
+    });
+
+    test("with no axis label there is no title", async () =>
+    {
+        const handle = await mount({});
+        expect(config().options.scales.y.title.display).toBe(false);
+        handle.destroy();
+    });
+
+    test("showValueLabels prints each value over its bar (#349)", async () =>
+    {
+        const handle = await mount({ showValueLabels: true, yAxis: { format: v => `${v} visits` } });
+        expect(runPlugin("chartpanelValueLabels", "afterDatasetsDraw")).toEqual(["10 visits", "20 visits"]);
+        handle.destroy();
+    });
+
+    test("a pie ignores showValueLabels", async () =>
+    {
+        const handle = await mount({ kind: "pie", showValueLabels: true });
+        expect(config().plugins).toEqual([]);
+        handle.destroy();
+    });
+});
+
+describe("ChartPanel waterfall", () =>
+{
+    const steps = { kind: "waterfall" as const, categories: ["Start", "Sales", "Refunds", "End"], totals: ["End"],
+        series: [{ id: "w", label: "Revenue", data: [10, 5, -3, 0] }] };
+
+    test("each change floats from the last total, and a total stands on 0", async () =>
+    {
+        const handle = await mount(steps);
+        const colours = config().data.datasets[0].backgroundColor as string[];
+
+        expect(config().data.datasets[0].data).toEqual([[0, 10], [10, 15], [15, 12], [0, 12]]);
+        expect(colours[0]).toBe(colours[1]);
+        expect(new Set([colours[1], colours[2], colours[3]]).size).toBe(3);
+        expect(config().options.plugins.legend.display).toBe(false);
+        handle.destroy();
+    });
+
+    test("the tooltip gives the change and the running total", async () =>
+    {
+        const handle = await mount(steps);
+        const label = config().options.plugins.tooltip.callbacks.label;
+
+        expect(label({ datasetIndex: 0, dataIndex: 2, dataset: { label: "Revenue" } })).toBe("Revenue: -3, total 12");
+        expect(label({ datasetIndex: 0, dataIndex: 3, dataset: { label: "Revenue" } })).toBe("Revenue: total 12");
+        handle.destroy();
+    });
+
+    test("the table lists the changes and the running total", async () =>
+    {
+        const handle = await mount(steps);
+        const rows = Array.from(handle.getRootElement()!.querySelectorAll("tbody tr"))
+            .map(tr => Array.from(tr.children).map(c => c.textContent));
+
+        expect(rows).toEqual([["Revenue", "10", "5", "-3", "12"], ["Running total", "10", "15", "12", "12"]]);
+        handle.destroy();
+    });
+
+    test("a total that is not 0 throws", async () =>
+    {
+        await expect(mount({ ...steps, series: [{ id: "w", label: "R", data: [10, 5, -3, 12] }] }))
+            .rejects.toThrow(/value 0/);
+    });
+
+    test("a total that is not a category throws", async () =>
+    {
+        await expect(mount({ ...steps, totals: ["Finish"] })).rejects.toThrow(/not one of the categories/);
+    });
+
+    test("a waterfall of two series throws", async () =>
+    {
+        await expect(mount({ ...steps, series: [...steps.series, { id: "x", label: "X", data: [1, 1, 1, 0] }] }))
+            .rejects.toThrow(/one series/);
+    });
+});
+
+describe("ChartPanel palette (#351)", () =>
+{
+    test("the first two series with no intent differ when the theme defines its colours", async () =>
+    {
+        const root = document.documentElement.style;
+        const vars: Record<string, string> = { "--theme-primary": "#2563eb", "--theme-success": "#15803d",
+            "--theme-warning": "#eab308", "--theme-danger": "#dc2626", "--theme-text-muted": "#6b7280" };
+        for (const [k, v] of Object.entries(vars)) { root.setProperty(k, v); }
+        try
+        {
+            const handle = await mount({ series: [{ id: "a", label: "A", data: [1, 2] },
+                { id: "b", label: "B", data: [2, 1] }] });
+            const [first, second] = config().data.datasets.map(d => d.backgroundColor);
+
+            expect(first).toBe("#2563eb");
+            expect(second).not.toBe(first);
+            handle.destroy();
+        }
+        finally
+        {
+            for (const k of Object.keys(vars)) { root.removeProperty(k); }
+        }
+    });
+});
+
+describe("ChartPanel point and summary tables", () =>
+{
+    test("a bubble chart lists each point with its measures", async () =>
+    {
+        const handle = await mount({ kind: "bubble", categories: [],
+            series: [{ id: "p", label: "Hosts", points: [{ x: 1, y: 2, r: 3 }, { x: 4, y: 5, r: 6 }] }] });
+        const rows = Array.from(handle.getRootElement()!.querySelectorAll("tr"))
+            .map(tr => Array.from(tr.children).map(c => c.textContent));
+
+        expect(rows).toEqual([["Series", "x", "y", "r"], ["Hosts", "1", "2", "3"], ["Hosts", "4", "5", "6"]]);
+        handle.destroy();
+    });
+
+    test("more than 1000 points get a summary of the y values", async () =>
+    {
+        const points = Array.from({ length: 1001 }, (_, i) => ({ x: i, y: i + 1 }));
+        const handle = await mount({ kind: "scatter", categories: [], series: [{ id: "p", label: "P", points }] });
+
+        expect(handle.getRootElement()!.querySelector("caption")!.textContent)
+            .toBe("A summary of the y values of each series. The chart has 1001 values, too many to list.");
+        handle.destroy();
+    });
+});
+
+describe("ChartPanel setData shape", () =>
+{
+    test("a series that changes from bars to a line rebuilds the chart", async () =>
+    {
+        const handle = await mount({ kind: "combo" });
+
+        handle.setData(["A", "B"], [{ id: "v", label: "Visits", data: [1, 2], type: "line" }]);
+        expect(MockChart.instances).toHaveLength(2);
+        expect(config(1).data.datasets[0].type).toBe("line");
+        handle.destroy();
+    });
+
+    test("the same ids and the same kind of series update in place", async () =>
+    {
+        const handle = await mount({ kind: "combo" });
+
+        handle.setData(["A", "B"], [{ id: "v", label: "Visits", data: [3, 4] }]);
+        expect(MockChart.instances).toHaveLength(1);
+        handle.destroy();
+    });
+
+    test("setData checks the data as the factory does", async () =>
+    {
+        const handle = await mount({});
+        expect(() => handle.setData(["A"], [{ id: "p", label: "P", points: [{ x: 1, y: 1 }] }])).toThrow(/takes data/);
+        handle.destroy();
+    });
+});
+
+// ============================================================================
+// SELECTION AND THE SURFACE CONTRACT
+// ============================================================================
+
+describe("ChartPanel selection", () =>
+{
+    const two = [{ id: "a", label: "Errors", data: [1, 2, 3] }, { id: "b", label: "Warnings", data: [4, 5, 6] }];
+
+    function wrap(handle: Handle): HTMLElement
+    {
+        return handle.getRootElement()!.querySelector(".chartpanel-canvas-wrap") as HTMLElement;
+    }
+
+    function key(el: HTMLElement, k: string): void
+    {
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+    }
+
+    test("a click on a bar hands it to onSelect", async () =>
+    {
+        const chosen: unknown[] = [];
+        const handle = await mount({ categories: ["Mon", "Tue", "Wed"], series: two, onSelect: s => chosen.push(s) });
+
+        config().options.onClick({}, [{ datasetIndex: 1, index: 2 }]);
+        expect(chosen).toEqual([{ seriesId: "b", seriesLabel: "Warnings", index: 2, category: "Wed", value: 6,
+            point: null }]);
+        handle.destroy();
+    });
+
+    test("a click on empty space chooses nothing", async () =>
+    {
+        const chosen: unknown[] = [];
+        const handle = await mount({ onSelect: s => chosen.push(s) });
+
+        config().options.onClick({}, []);
+        expect(chosen).toEqual([]);
+        handle.destroy();
+    });
+
+    test("onSelect hears a choice first, then each select listener", async () =>
+    {
+        const heard: string[] = [];
+        const handle = await mount({ onSelect: () => heard.push("option") });
+
+        handle.on("select", () => heard.push("listener"));
+        config().options.onClick({}, [{ datasetIndex: 0, index: 0 }]);
+        expect(heard).toEqual(["option", "listener"]);
+        handle.destroy();
+    });
+
+    test("a chart that takes a choice is in the tab order as an application", async () =>
+    {
+        const handle = await mount({ onSelect: () => undefined });
+
+        expect(wrap(handle).tabIndex).toBe(0);
+        expect(wrap(handle).getAttribute("role")).toBe("application");
+        expect(wrap(handle).getAttribute("aria-roledescription")).toBe("chart");
+        handle.destroy();
+    });
+
+    test("a chart that takes no choice stays an image out of the tab order", async () =>
+    {
+        const handle = await mount({});
+
+        expect(wrap(handle).hasAttribute("tabindex")).toBe(false);
+        expect(wrap(handle).getAttribute("role")).toBe("img");
+        handle.destroy();
+    });
+
+    test("selectable makes the chart take choices for the select event, with no onSelect", async () =>
+    {
+        const heard: unknown[] = [];
+        const handle = await mount({ selectable: true });
+
+        handle.on("select", s => heard.push(s));
+        expect(wrap(handle).getAttribute("role")).toBe("application");
+        key(wrap(handle), "Enter");
+        expect(heard).toHaveLength(1);
+        handle.destroy();
+    });
+
+    test("a select listener alone does not make the chart take choices", async () =>
+    {
+        // An agent's host listens to every channel, whether or not the agent wants the event.
+        const heard: unknown[] = [];
+        const handle = await mount({});
+
+        handle.on("select", s => heard.push(s));
+        key(wrap(handle), "Enter");
+        config().options.onClick({}, [{ datasetIndex: 0, index: 0 }]);
+        expect(wrap(handle).getAttribute("role")).toBe("img");
+        expect(heard).toEqual([]);
+        handle.destroy();
+    });
+
+    test("the arrow keys move through items and series, read each out, and Enter chooses", async () =>
+    {
+        const chosen: Array<{ seriesId: string; index: number }> = [];
+        const handle = await mount({ categories: ["Mon", "Tue", "Wed"], series: two,
+            onSelect: s => chosen.push(s) });
+        const w = wrap(handle);
+        const live = handle.getRootElement()!.querySelector(".chartpanel-sr-live")!;
+
+        w.dispatchEvent(new FocusEvent("focus"));
+        expect(live.textContent).toBe("Errors, Mon: 1");
+        key(w, "ArrowRight");
+        key(w, "ArrowDown");
+        expect(live.textContent).toBe("Warnings, Tue: 5");
+        expect(MockChart.instances[0].active).toEqual([{ datasetIndex: 1, index: 1 }]);
+        expect(MockChart.instances[0].tooltip.active).toEqual([{ datasetIndex: 1, index: 1 }]);
+        key(w, "End");
+        key(w, "Enter");
+        expect(chosen.map(c => [c.seriesId, c.index])).toEqual([["b", 2]]);
+        handle.destroy();
+    });
+
+    test("the keys stop at the ends", async () =>
+    {
+        const handle = await mount({ categories: ["Mon", "Tue", "Wed"], series: two, onSelect: () => undefined });
+        const w = wrap(handle);
+        const live = handle.getRootElement()!.querySelector(".chartpanel-sr-live")!;
+
+        w.dispatchEvent(new FocusEvent("focus"));
+        key(w, "ArrowLeft");
+        key(w, "ArrowUp");
+        expect(live.textContent).toBe("Errors, Mon: 1");
+        handle.destroy();
+    });
+
+    test("leaving the chart clears the highlight", async () =>
+    {
+        const handle = await mount({ onSelect: () => undefined });
+        const w = wrap(handle);
+
+        w.dispatchEvent(new FocusEvent("focus"));
+        expect(MockChart.instances[0].active).toEqual([{ datasetIndex: 0, index: 0 }]);
+        w.dispatchEvent(new FocusEvent("blur"));
+        expect(MockChart.instances[0].active).toEqual([]);
+        handle.destroy();
+    });
+
+    test("a keydown with no key throws nothing, and Enter still chooses", async () =>
+    {
+        // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+        const chosen: unknown[] = [];
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const handle = await mount({ onSelect: s => chosen.push(s) });
+        const w = wrap(handle);
+
+        w.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+        key(w, "Enter");
+        expect(errors).toEqual([]);
+        expect(chosen).toHaveLength(1);
+        handle.destroy();
+    });
+
+    test("a point chooses with its measures", async () =>
+    {
+        const chosen: unknown[] = [];
+        const handle = await mount({ kind: "bubble", categories: [], onSelect: s => chosen.push(s),
+            series: [{ id: "p", label: "Hosts", points: [{ x: 1, y: 2, r: 3 }] }] });
+
+        key(wrap(handle), "Enter");
+        expect(chosen).toEqual([{ seriesId: "p", seriesLabel: "Hosts", index: 0, category: null, value: null,
+            point: { x: 1, y: 2, r: 3 } }]);
+        handle.destroy();
+    });
+
+    test("a waterfall total chooses with its running total", async () =>
+    {
+        const chosen: Array<{ value: number | null }> = [];
+        const handle = await mount({ kind: "waterfall", categories: ["A", "End"], totals: ["End"],
+            series: [{ id: "w", label: "W", data: [7, 0] }], onSelect: s => chosen.push(s) });
+
+        key(wrap(handle), "End");
+        key(wrap(handle), "Enter");
+        expect(chosen.map(c => c.value)).toEqual([7]);
+        handle.destroy();
+    });
+
+    test("new data keeps the cursor on an item that exists", async () =>
+    {
+        const chosen: Array<{ index: number }> = [];
+        const handle = await mount({ categories: ["Mon", "Tue", "Wed"], series: two, onSelect: s => chosen.push(s) });
+
+        key(wrap(handle), "End");
+        handle.setData(["Mon"], [{ id: "a", label: "Errors", data: [9] }]);
+        key(wrap(handle), "Enter");
+        expect(chosen.map(c => c.index)).toEqual([0]);
+        handle.destroy();
+    });
+});
+
+describe("ChartPanel surface contract", () =>
+{
+    test("setData on the series slot draws over the current categories", async () =>
+    {
+        const handle = await mount({});
+
+        handle.setData("series", [{ id: "v", label: "Visits", data: [7, 8] }]);
+        expect(config().data.datasets[0].data).toEqual([7, 8]);
+        expect(config().data.labels).toEqual(["A", "B"]);
+        handle.destroy();
+    });
+
+    test("setData on another slot throws", async () =>
+    {
+        const handle = await mount({});
+        expect(() => handle.setData("rows", [])).toThrow(/the one slot is "series"/);
+        handle.destroy();
+    });
+
+    test("on another channel throws", async () =>
+    {
+        const handle = await mount({});
+        expect(() => handle.on("click", () => undefined)).toThrow(/the only channel is "select"/);
+        handle.destroy();
+    });
+
+    test("getState is empty, and setState with a record changes nothing", async () =>
+    {
+        const handle = await mount({});
+
+        expect(handle.getState()).toEqual({});
+        handle.setState({});
+        expect(handle.getRootElement()!.getAttribute("data-state")).toBe("ready");
+        handle.destroy();
+    });
+});
+
+describe("ChartPanel with no drawing context", () =>
+{
+    test("a chart Chart.js could not create shows the error, and new data does not throw", async () =>
+    {
+        // Chart.js logs and returns a chart with no canvas when it gets no 2D context.
+        class NoContextChart extends MockChart
+        {
+            constructor(canvas: HTMLCanvasElement, cfg: MockChartConfig)
+            {
+                super(canvas, cfg);
+                (this as unknown as { canvas: null }).canvas = null;
+            }
+
+            public update(): void
+            {
+                throw new TypeError("Cannot read properties of null (reading 'ownerDocument')");
+            }
+        }
+        (window as unknown as Record<string, unknown>)["Chart"] = NoContextChart;
+        const handle = await mount({});
+
+        expect(handle.getRootElement()!.querySelector(".chartpanel-error-detail")!.textContent)
+            .toBe("Chart.js could not get a drawing context from the canvas.");
+        handle.setData(["A", "B"], [{ id: "v", label: "Visits", data: [3, 4] }]);
+        expect(handle.getRootElement()!.querySelectorAll(".chartpanel-error")).toHaveLength(1);
+        handle.destroy();
+    });
+});
+
+describe("ChartPanel slices and the cursor", () =>
+{
+    test("a pie of two series throws", async () =>
+    {
+        await expect(mount({ kind: "pie", series: [{ id: "a", label: "A", data: [1, 2] },
+            { id: "b", label: "B", data: [3, 4] }] })).rejects.toThrow(/takes one series/);
+    });
+
+    test("the arrow keys redraw the highlight without re-reading the data", async () =>
+    {
+        const handle = await mount({ onSelect: () => undefined });
+        const w = handle.getRootElement()!.querySelector(".chartpanel-canvas-wrap") as HTMLElement;
+        const chart = MockChart.instances[0];
+        const updates = MockChart.updateAnimateCalls.length;
+
+        w.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        expect(chart.renders).toBe(1);
+        expect(MockChart.updateAnimateCalls.length).toBe(updates);
+        handle.destroy();
+    });
+
+    test("new data shows the highlight again while the chart has the focus", async () =>
+    {
+        const handle = await mount({ onSelect: () => undefined });
+        const w = handle.getRootElement()!.querySelector(".chartpanel-canvas-wrap") as HTMLElement;
+
+        w.focus();
+        handle.setData(["A", "B"], [{ id: "other", label: "Other", data: [5, 6] }]);
+        expect(MockChart.instances[1].active).toEqual([{ datasetIndex: 0, index: 0 }]);
+        expect(handle.getRootElement()!.querySelector(".chartpanel-sr-live")!.textContent).toBe("Other, A: 5");
         handle.destroy();
     });
 });

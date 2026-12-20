@@ -34,6 +34,8 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
 
 If Chart.js is missing at instantiation time, the panel renders a literate error block instead of throwing — the same shape as `CodeEditor` does for missing CodeMirror.
 
+If Chart.js cannot get a drawing context from the canvas, it only logs. The panel then shows "ChartPanel failed to render." with the reason, and keeps no chart.
+
 ## Quick start
 
 ```html
@@ -73,13 +75,20 @@ Factory: constructs a panel and mounts it into `options.container`.
 | Option              | Type                                                      | Default        | Description |
 |---------------------|-----------------------------------------------------------|----------------|-------------|
 | `container`         | `HTMLElement`                                             | required       | Mount point. |
-| `kind`              | `"bar" \| "line" \| "area" \| "sparkline"`                | required       | Chart kind. `area` is `line` with fill. `sparkline` is `line` with no axes/legend. |
-| `categories`        | `string[]`                                                | required       | x-axis labels. |
-| `series`            | `ChartPanelSeries[]`                                      | required       | One or more series. |
-| `yAxis`             | `{min?, max?, integer?, label?, format?, grid?}`          | —              | y-axis options. |
-| `xAxis`             | `{label?, grid?, rotate?}`                                | —              | x-axis options. |
-| `showLegend`        | `boolean`                                                 | `series.length > 1` | Show legend. |
-| `showValueLabels`   | `boolean`                                                 | `false`        | Draw values atop bars/points. |
+| `kind`              | see [Kinds](#kinds)                                       | required       | Chart kind. |
+| `categories`        | `string[]`                                                | required       | x-axis labels, or the slices of a pie, donut or polar chart, or the spokes of a radar. A scatter or bubble chart ignores them: pass `[]`. |
+| `series`            | `Array<ChartPanelSeries \| ChartPanelPointSeries>`        | required       | One or more series. A scatter or bubble chart takes `ChartPanelPointSeries`, every other kind `ChartPanelSeries`. A pie, donut, polar or waterfall chart takes exactly one. |
+| `yAxis`             | `{min?, max?, integer?, label?, format?, grid?}`          | —              | The value axis. `label` is drawn as the axis title. On a horizontal bar chart it is the axis along the bottom. On a radar or polar chart it is the round axis. |
+| `xAxis`             | `{label?, grid?, rotate?}`                                | —              | The category axis, or the x axis of a scatter or bubble chart. `label` is drawn as the axis title. |
+| `showLegend`        | `boolean`                                                 | `series.length > 1`, and always on a pie, donut or polar chart, never on a waterfall | Show legend. |
+| `showValueLabels`   | `boolean`                                                 | `false`        | Prints each value over its bar or point, in a bar, line, area, scatter, bubble, waterfall or combo chart. Other kinds ignore it. A series of more than 2000 values gets none. |
+| `stack`             | `"stacked" \| "percent"`                                  | —              | Stacks the series of a bar or area chart. `"percent"` shows each as its share of the category's total, from 0 to 100, and needs values of 0 or more. Other kinds ignore it. |
+| `horizontal`        | `boolean`                                                 | `false`        | Draws a bar chart's bars across. Other kinds ignore it. |
+| `y2Axis`            | `{min?, max?, integer?, label?, format?, grid?}`          | —              | The second value axis of a combo chart, on the right, for the series with `axis: "y2"`. Its grid lines are not drawn across the plot. |
+| `centerLabel`       | `string`                                                  | —              | Text in the hole of a donut, such as the total. The chart's label says it too, for screen readers. Other kinds ignore it. |
+| `totals`            | `string[]`                                                | —              | The categories of a waterfall that show the running total. Each one's value must be 0. Other kinds ignore it. |
+| `onSelect`          | `(selection: ChartPanelSelection) => void`                | —              | Called when a person chooses a bar, point or slice, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Choosing an item](#choosing-an-item). |
+| `selectable`        | `boolean`                                                 | `false`        | Lets a person choose for the `select` event when there is no `onSelect`, as on an agent's chart. With `onSelect`, a chart takes choices anyway. |
 | `smoothing`         | `"none" \| "monotone"`                                    | `"monotone"`   | Line/area only. |
 | `state`             | `"ready" \| "loading" \| "error" \| "empty"`              | `"ready"`      | Lifecycle state. |
 | `errorText`         | `string`                                                  | —              | Shown when `state === "error"`. |
@@ -98,14 +107,62 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `id`     | `string`                                                              | Stable ID. Same ID across `setData` calls => no animation, just data swap. |
 | `label`  | `string`                                                              | Shown in legend and screen-reader table. |
 | `data`   | `number[]`                                                            | One value per category. |
-| `intent` | `"primary"\|"success"\|"warning"\|"danger"\|"info"\|"neutral"`        | Maps to a `--theme-*` colour. If omitted, the wrapper cycles a stable palette across series index. |
+| `intent` | `"primary"\|"success"\|"warning"\|"danger"\|"info"\|"neutral"`        | Maps to a `--theme-*` colour. If omitted, the series takes the next colour in the order primary, success, warning, danger, neutral. A pie, donut or polar chart colours each slice in that order instead, and ignores it. |
+| `type`   | `"bar"\|"line"`                                                       | In a combo chart, bars or a line. Default `"bar"`. A line draws over the bars. Other kinds ignore it. |
+| `axis`   | `"y"\|"y2"`                                                           | In a combo chart, `"y2"` puts the series on the second value axis. Default `"y"`. |
+
+#### `ChartPanelPointSeries`
+
+For a scatter or bubble chart.
+
+| Field    | Type                                  | Notes |
+|----------|---------------------------------------|-------|
+| `id`     | `string`                              | Stable ID, as in `ChartPanelSeries`. |
+| `label`  | `string`                              | Shown in the legend and the screen-reader table. |
+| `points` | `Array<{x: number, y: number, r?: number}>` | The items. `r` is the bubble's radius in pixels: required in a bubble chart, ignored in a scatter chart. |
+| `intent` | as above                              | The series colour. |
+
+#### `ChartPanelSelection`
+
+What `onSelect` and the `select` event receive.
+
+| Field         | Type                          | Notes |
+|---------------|-------------------------------|-------|
+| `seriesId`    | `string`                      | The series' id. |
+| `seriesLabel` | `string`                      | The series' label. |
+| `index`       | `number`                      | The item's place in its series. |
+| `category`    | `string \| null`              | The item's category, or `null` in a scatter or bubble chart. |
+| `value`       | `number \| null`              | The value as given, or `null` in a scatter or bubble chart. In a waterfall, the change, or the running total for a total. In a percent stack, the value, not the share. |
+| `point`       | `{x, y, r?} \| null`          | The item in a scatter or bubble chart, or `null`. |
+
+### Kinds
+
+| Kind        | Draws | Data |
+|-------------|-------|------|
+| `bar`       | Bars across categories. `stack` and `horizontal` apply. | `ChartPanelSeries` |
+| `line`      | Lines across categories. | `ChartPanelSeries` |
+| `area`      | Filled lines. `stack` applies. | `ChartPanelSeries` |
+| `sparkline` | A line with no axes, legend or expand button. | `ChartPanelSeries` |
+| `pie`       | Each category as a slice of a circle. | One `ChartPanelSeries` |
+| `donut`     | A pie with a hole, and `centerLabel` in it. | One `ChartPanelSeries` |
+| `polar`     | Each category as a sector whose radius shows its value. | One `ChartPanelSeries` |
+| `radar`     | Each category as a spoke, and each series as a shape over them, such as a scorecard. | `ChartPanelSeries` |
+| `scatter`   | Points by two measures. | `ChartPanelPointSeries` |
+| `bubble`    | Points by two measures, sized by a third. | `ChartPanelPointSeries` |
+| `waterfall` | A total and the changes that make it, as floating bars: a rise in the success colour, a fall in danger, a total in neutral. `totals` names the totals. | One `ChartPanelSeries` |
+| `combo`     | Bars and lines together, with each series' `type`, and an optional second value axis. | `ChartPanelSeries` |
+
+An option that a kind does not read is ignored. Data that a kind cannot draw throws, from the factory and from `setData`: points on a kind that takes values, values on a scatter or bubble chart, other than one series on a pie, donut, polar or waterfall chart, a waterfall total whose value is not 0 or that names no category, a bubble point with no `r`, and a negative value in a percent stack. A waterfall's `totals` are set when it is made, so a waterfall whose total categories change is made again.
 
 ### `ChartPanelHandle`
 
 | Method                                | Description |
 |---------------------------------------|-------------|
-| `setData(categories, series)`         | Update data. If series IDs match the previous shape, the chart updates in place with no animation; otherwise it rebuilds. |
-| `setState(state, errorText?)`         | Switch lifecycle state. Drops the chart instance for non-`ready` states; re-creates it on the way back to `ready`. |
+| `setData(categories, series)`         | Update data. If the series have the same ids, each the same sort of series with the same `type` and `axis`, the chart updates in place with no animation. Otherwise it rebuilds. Checks the data as the factory does. |
+| `setData("series", series)`           | The surface contract: the same, over the current categories. |
+| `setState(state, errorText?)`         | Switch lifecycle state. Drops the chart instance for non-`ready` states; re-creates it on the way back to `ready`. Handed a record (the surface contract), it does nothing. |
+| `on("select", handler)`               | Subscribes to choices: the handler gets a `ChartPanelSelection`, after `onSelect`. Returns the unsubscribe. A listener alone does not let a person choose: set `onSelect` or `selectable`. Any other channel throws. |
+| `getState()`                          | Returns `{}`: a choice is an event, not state. |
 | `resize()`                            | Force a Chart.js resize (already handled automatically via `ResizeObserver` debounced 100 ms). |
 | `exportPNG()`                         | `Promise<Blob>` — canvas PNG. |
 | `getRootElement()`                    | Returns the root `HTMLElement` (or `null` after `destroy`). |
@@ -137,6 +194,14 @@ The expand button shows only in `ready`. An expanded chart keeps its button in e
 
 There is no `disabled` or read-only state. A chart takes no input that changes data.
 
+## Choosing an item
+
+With `onSelect`, or with `selectable: true`, a person can choose a bar, a point or a slice. A listener on the `select` event alone does not do it, since an agent's host listens to every channel, whether or not the agent asked for the event. Over A2UI, an agent sets `selectable` with its `onSelect` action.
+
+- **Pointer.** A click or a tap on an item chooses it. The pointer is a hand over an item. A click on empty space chooses nothing.
+- **Keyboard.** The chart is in the tab order. On focus, the first item of the first series is highlighted, as a hover would, with its tooltip, and a live region reads it out, such as "Errors, Tue: 9". `ArrowLeft` and `ArrowRight` move along the series, `Home` and `End` go to its first and last item, and `ArrowUp` and `ArrowDown` move to the series before or after. The keys stop at the ends. `Enter` or `Space` chooses the item. New data keeps the highlight on an item that still exists.
+- **Roles.** A chart that takes a choice is `role="application"` with `aria-roledescription="chart"`, so a screen reader passes the arrow keys to it. A chart with neither `onSelect` nor `selectable` stays `role="img"`, out of the tab order, as before. The hidden table stays the way to read every value.
+
 ## Pointer and touch
 
 `TOUCH_EXPERIENCE.md` section 6.5 applies.
@@ -145,6 +210,7 @@ There is no `disabled` or read-only state. A chart takes no input that changes d
 - **Tooltip.** A tap on a bar or a point pins Chart.js's tooltip, and a tap on the plot's background removes it. A tap outside the plot, on an axis or the padding, leaves it. With a mouse, the tooltip follows the pointer.
 - **Legend.** A tap or a click on a legend item shows or hides its series.
 - **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`, wherever the focus is. `Escape` then goes no further, so a dialog around the chart stays open. Focus moves to the button. The page behind the chart is not locked, and a chart inside an element with a `transform` fills that element, not the window, as MarkdownEditor's full screen does. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
+- **Choose.** With `onSelect`, a tap or a click on a bar, point or slice chooses it (see [Choosing an item](#choosing-an-item)).
 - **Not provided.** The chart has no zoom of its own, so it has no zoom buttons. It has no drag, so it needs no non-drag alternative.
 
 ## Performance
@@ -166,13 +232,16 @@ There is no `disabled` or read-only state. A chart takes no input that changes d
 - A visually-hidden `<table>` (`fallbackTable: true`, default) renders the same data for screen-reader users. Disable only if the data is also presented elsewhere on the page.
 - Above 1000 values, the table lists a summary of each series: its number of points, lowest, highest, mean, first and last value. Its caption says the chart has too many values to list. A table that long took seconds to lay out on a slow computer, and no one reads it out in full. A host whose readers need every value should offer the data as a download or a grid.
 - With the system's reduced-motion setting on, the chart draws and redraws without animation.
+- A chart that takes a choice is an application in the tab order, moved through with the arrow keys and read out by a live region (see [Choosing an item](#choosing-an-item)). One that does not stays an image.
+- A scatter or bubble chart's table lists each point with its measures. A waterfall's table lists the changes and the running total.
 - Tooltips are themed (`--theme-surface-raised-bg` / `--theme-border-color` / `--theme-text-primary`).
 
 ## Limitations
 
-- Pie / donut / radar / stacked / grouped variants are out of scope for v1 (per spec).
+- Grouped bars are the default for several series. There is no grouped-and-stacked mix.
+- A pie, donut or polar chart takes one series, so there are no rings of several series.
 - `exportSVG` not provided.
-- Drill-down / linked charts not provided.
+- Linked charts, zoom and a time axis are not provided yet. `onSelect` lets a host filter other charts on a choice.
 
 ## See also
 

@@ -3997,7 +3997,7 @@ convention (ADR-146, D5).
 | 31.3.5 | ConfirmDialog slide to confirm | Progress | DONE |
 | 31.3.6 | Shell clock | Navigation | NEW (extension) |
 | 31.3.7 | Toolbar icon-pair toggles | Toolbars | NEW (extension) |
-| 31.4.1 | ChartPanel kinds | Metrics | NEW (extension) |
+| 31.4.1 | ChartPanel kinds | Metrics | DONE |
 | 31.4.2 | ChartPanel lines, bands and markers | Metrics | NEW (extension) |
 | 31.4.3 | ChartPanel time axis, zoom and linking | Metrics | NEW (extension) |
 | 31.4.4 | ChartPanel export and patterns | Metrics | NEW (extension) |
@@ -4332,7 +4332,7 @@ The addendum's contracts used kebab-case event names and snake_case fields. This
 
 # 31\. General Components, Charts and Operations
 
-**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.1 NotificationCenter alerts, 31.3.5 ConfirmDialog slide to confirm, 31.4.5 Heatmap, 31.5.1 On-Call Schedule, 31.5.4 Incident Header and Responder Roster, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
+**Status:** accepted by the owner on 15 December 2026. 31.2.1 Rich Button, 31.2.2 Split Button, 31.2.3 Progress Button, 31.2.5 Choice Cards, 31.2.6 Number Input, 31.2.7 Readout and Readout List, 31.2.10 Control Lock, 31.3.1 NotificationCenter alerts, 31.3.5 ConfirmDialog slide to confirm, 31.4.1 ChartPanel kinds, 31.4.5 Heatmap, 31.5.1 On-Call Schedule, 31.5.4 Incident Header and Responder Roster, and 31.5.5 Uptime Bar are built. Each heading gives the entry's priority. 31.7 records the owner's decisions.
 
 ## 31.1 Background
 
@@ -4620,7 +4620,7 @@ ChartPanel (10.2.1) draws four kinds today: bar, line, area and sparkline. It ha
 
 **Already in the list:** Gauge (10.1), GraphCanvas for network graphs (10.5), TreeView for trees (6.1), Reasoning Sankey (9.9), Gantt (22.2.1), burndown, velocity and cumulative flow (22.5), and the DORA dashboard (23.6.1).
 
-### 31.4.1 ChartPanel: more kinds that Chart.js draws (P1)
+### 31.4.1✅ChartPanel: more kinds that Chart.js draws (P1)
 
 Chart.js, which ChartPanel wraps, draws these without a plugin. Each is a new `kind` with the same options, theme and screen reader table.
 
