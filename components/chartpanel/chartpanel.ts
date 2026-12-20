@@ -83,6 +83,46 @@ export interface ChartPanelSelection
     point: ChartPanelPoint | null;
 }
 
+/**
+ * The axis a line or band sits on. "y" is the value axis, "y2" a combo chart's second value axis, and "x" the axis
+ * of categories, or the x axis of a scatter or bubble chart. As with yAxis and xAxis, a horizontal bar chart keeps
+ * these meanings.
+ */
+export type ChartPanelAxis = "x" | "y" | "y2";
+
+/** A straight line across the chart at one value, such as a threshold, a target or a service level objective. */
+export interface ChartPanelLine
+{
+    id: string;
+    /**
+     * Where the line sits: a number on a value axis or a scatter or bubble chart's x axis, or a category on an axis
+     * of categories. A category the chart does not have is not drawn.
+     */
+    value: number | string;
+    /** Text shown at the end of the line. */
+    label?: string;
+    /** The axis the value is on. Default: "y". */
+    axis?: ChartPanelAxis;
+    /** The line's colour. Default: "neutral". */
+    intent?: ChartPanelIntent;
+}
+
+/** A shaded range across the chart, such as the normal range of a value or the categories of an incident. */
+export interface ChartPanelBand
+{
+    id: string;
+    /** Where the range starts, as for ChartPanelLine value. */
+    from: number | string;
+    /** Where the range ends, as for ChartPanelLine value. */
+    to: number | string;
+    /** Text shown at the top left of the band. */
+    label?: string;
+    /** The axis the range is on. Default: "y". */
+    axis?: ChartPanelAxis;
+    /** The band's colour, drawn faint under the data. Default: "neutral". */
+    intent?: ChartPanelIntent;
+}
+
 export interface ChartPanelYAxis
 {
     min?: number;
@@ -146,6 +186,17 @@ export interface ChartPanelOptions
      * change it. To change the totals, destroy the chart and make a new one.
      */
     totals?: string[];
+    /**
+     * Lines across the chart at a value, such as a threshold or a target, each with an optional label. Bar, line,
+     * area, sparkline, scatter, bubble, waterfall and combo charts draw them. Needs the chartjs-plugin-annotation
+     * script, loaded after Chart.js.
+     */
+    lines?: ChartPanelLine[];
+    /**
+     * Shaded ranges across the chart, such as a normal range, each with an optional label. The same kinds draw them
+     * as draw lines, and they need the same script.
+     */
+    bands?: ChartPanelBand[];
 
     /**
      * Called when a person chooses a bar, point or slice, by a click, or by Enter or Space after the arrow keys.
@@ -194,7 +245,10 @@ export interface ChartPanelOptions
 export interface ChartPanelHandle
 {
     setData(categories: string[], series: Array<ChartPanelSeries | ChartPanelPointSeries>): void;
-    /** The surface contract (additive): the one slot is "series", drawn over the current categories. */
+    /**
+     * The slots: "series", drawn over the current categories, and "lines" and "bands", which replace the lines or
+     * bands in place. The agent surface sets the same slots.
+     */
     setData(slot: string, value: unknown): void;
     setState(state: ChartPanelState, errorText?: string): void;
     /** The surface contract (additive): nothing to restore, so a record does nothing. */
@@ -487,6 +541,10 @@ const CHART_TYPE: Record<ChartPanelKind, string> =
     scatter: "scatter", bubble: "bubble", waterfall: "bar", combo: "bar",
 };
 
+/** The kinds with straight axes, which draw lines and bands. */
+const REFERENCE_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(
+    ["bar", "line", "area", "sparkline", "scatter", "bubble", "waterfall", "combo"]);
+
 /** The three looks of a waterfall bar. */
 const WATERFALL_INTENTS: Record<"up" | "down" | "total", ChartPanelIntent> =
     { up: "success", down: "danger", total: "neutral" };
@@ -764,6 +822,97 @@ function buildScales(
     };
 }
 
+// ============================================================================
+// LINES AND BANDS
+// ============================================================================
+
+/** The Chart.js scale an axis is drawn as. A horizontal bar chart lays its values along x, its categories along y. */
+function scaleIdOf(opts: ChartPanelOptions, axis: ChartPanelAxis): string
+{
+    if (axis === "y2") { return "y2"; }
+    const across = opts.kind === "bar" && opts.horizontal === true;
+    if (axis === "y") { return across ? "x" : "y"; }
+    return across ? "y" : "x";
+}
+
+/** True when a position is on the chart: a number always is, and a category only when the chart has it. */
+function onChart(opts: ChartPanelOptions, value: number | string): boolean
+{
+    return typeof value === "number" || opts.categories.includes(value);
+}
+
+/** True when the chart is asked for any line or band, on a kind that draws them, drawn or not. */
+function wantsReferences(opts: ChartPanelOptions): boolean
+{
+    return REFERENCE_KINDS.has(opts.kind) && ((opts.lines?.length ?? 0) + (opts.bands?.length ?? 0)) > 0;
+}
+
+/** The lines the chart draws: none on a kind with no straight axis, and none at a category it does not have. */
+function drawnLines(opts: ChartPanelOptions): ChartPanelLine[]
+{
+    if (!REFERENCE_KINDS.has(opts.kind)) { return []; }
+    return (opts.lines ?? []).filter(l => onChart(opts, l.value));
+}
+
+/** The bands the chart draws, by the same rule as the lines, at both ends. */
+function drawnBands(opts: ChartPanelOptions): ChartPanelBand[]
+{
+    if (!REFERENCE_KINDS.has(opts.kind)) { return []; }
+    return (opts.bands ?? []).filter(b => onChart(opts, b.from) && onChart(opts, b.to));
+}
+
+/**
+ * The plugin's annotations for the lines and bands. A category becomes its index, so the plugin never adds a name to
+ * the axis. A band over categories reaches the outer edges of its first and last, so it covers their bars whole.
+ */
+function buildAnnotations(opts: ChartPanelOptions, theme: ThemeColours): Record<string, Record<string, unknown>>
+{
+    const at = (v: number | string): number => (typeof v === "number" ? v : opts.categories.indexOf(v));
+    const out: Record<string, Record<string, unknown>> = {};
+    for (const b of drawnBands(opts))
+    {
+        const id = scaleIdOf(opts, b.axis ?? "y");
+        const along = id === "x" ? "x" : "y";
+        const span = [at(b.from), at(b.to)].sort((p, q) => p - q);
+        const edge = typeof b.from === "string" ? 0.5 : 0;
+        out[`band-${b.id}`] = {
+            type: "box",
+            drawTime: "beforeDatasetsDraw",
+            [`${along}ScaleID`]: id,
+            [`${along}Min`]: span[0] - edge,
+            [`${along}Max`]: span[1] + edge,
+            backgroundColor: withAlpha(resolveIntentColour(b.intent ?? "neutral"), 0.12),
+            borderWidth: 0,
+            label: { display: !!b.label, content: b.label ?? "", position: { x: "start", y: "start" },
+                color: theme.textMuted, font: { size: 11 } },
+        };
+    }
+    for (const l of drawnLines(opts))
+    {
+        const colour = resolveIntentColour(l.intent ?? "neutral");
+        out[`line-${l.id}`] = {
+            type: "line",
+            drawTime: "afterDatasetsDraw",
+            scaleID: scaleIdOf(opts, l.axis ?? "y"),
+            value: at(l.value),
+            borderColor: colour,
+            borderWidth: 2,
+            borderDash: [6, 4],
+            label: { display: !!l.label, content: l.label ?? "", position: "end", backgroundColor: theme.surfaceRaised,
+                borderColor: colour, borderWidth: 1, color: theme.text, font: { size: 11 } },
+        };
+    }
+    return out;
+}
+
+/** A line's or band's position as the table reads it: a category as named, a value in its axis's format. */
+function positionText(opts: ChartPanelOptions, axis: ChartPanelAxis, v: number | string): string
+{
+    if (typeof v === "string") { return v; }
+    const fmt = axis === "y2" ? opts.y2Axis?.format : axis === "y" ? opts.yAxis?.format : undefined;
+    return fmt ? fmt(v) : String(v);
+}
+
 /** The words for item `index` of series `dataset`: what the tooltip, a value label and the read-out say. */
 function valueText(opts: ChartPanelOptions, dataset: number, index: number): string
 {
@@ -850,6 +999,7 @@ function buildPlugins(
     const wantLegend = opts.showLegend ?? (opts.kind !== "waterfall" && (slices || opts.series.length > 1));
     const isSpark = opts.kind === "sparkline";
     return {
+        annotation: { annotations: buildAnnotations(opts, theme) },
         legend: {
             display: !isSpark && wantLegend,
             labels: { color: theme.text },
@@ -974,6 +1124,8 @@ export class ChartPanel implements ChartPanelHandle
     private canvasEl: HTMLCanvasElement | null = null;
     private overlayEl: HTMLElement | null = null;
     private tableEl: HTMLTableElement | null = null;
+    /** The hidden table of lines and bands, while the chart draws any. */
+    private refsEl: HTMLTableElement | null = null;
     private expandBtn: HTMLButtonElement | null = null;
     private expanded = false;
     private readonly boundKeydown = (e: KeyboardEvent): void => this.handleKeydown(e);
@@ -1015,6 +1167,8 @@ export class ChartPanel implements ChartPanelHandle
             ...options,
         };
         checkData(this.opts.kind, this.opts.categories, this.opts.series, this.opts);
+        checkReferences(this.opts.kind, "lines", this.opts.lines ?? []);
+        checkReferences(this.opts.kind, "bands", this.opts.bands ?? []);
         this.build();
         this.opts.container.appendChild(this.rootEl as HTMLElement);
         logInfo("Initialised:", this.instanceId,
@@ -1035,9 +1189,15 @@ export class ChartPanel implements ChartPanelHandle
     {
         if (!Array.isArray(categories))
         {
+            if (categories === "lines" || categories === "bands")
+            {
+                checkReferences(this.opts.kind, categories, series);
+                this.applyReferences(categories, series);
+                return;
+            }
             if (categories !== "series")
             {
-                throw new Error(`${LOG_PREFIX} setData("${categories}"): the one slot is "series".`);
+                throw new Error(`${LOG_PREFIX} setData("${categories}"): the slots are "series", "lines" and "bands".`);
             }
             this.setData(this.opts.categories, series);
             return;
@@ -1071,8 +1231,37 @@ export class ChartPanel implements ChartPanelHandle
                 datasets: Array<Record<string, unknown>> } } }).config;
         existing.data.labels = cfg.data.labels;
         existing.data.datasets = cfg.data.datasets;
+        // New categories can bring a line or band onto the chart, or take one off it.
+        this.redrawReferences();
         this.chart.update("none");
         this.keepCursorShown();
+    }
+
+    /** Replaces the lines or the bands, in place and with no animation. */
+    private applyReferences(slot: "lines" | "bands", list: Array<ChartPanelLine | ChartPanelBand>): void
+    {
+        if (slot === "lines") { this.opts.lines = list as ChartPanelLine[]; }
+        else { this.opts.bands = list as ChartPanelBand[]; }
+        this.refreshReferenceTable();
+        // A chart in another state draws them when it is ready again.
+        if (this.opts.state !== "ready") { return; }
+        // A chart that has none yet may now need the plugin, and rebuilding is what checks for it.
+        if (!this.chart || (wantsReferences(this.opts) && !annotationPluginLoaded()))
+        {
+            this.rebuildChart(false);
+            return;
+        }
+        this.redrawReferences();
+        this.chart.update("none");
+        this.keepCursorShown();
+    }
+
+    /** Puts the current lines and bands into the chart's options, for its next update. */
+    private redrawReferences(): void
+    {
+        const options = (this.chart as unknown as { config: { options: { plugins: Record<string, unknown> } } })
+            .config.options;
+        options.plugins.annotation = { annotations: buildAnnotations(this.opts, readThemeColours()) };
     }
 
     /** New data drops the highlight, so a chart with the focus shows it again, on the item the cursor kept. */
@@ -1483,6 +1672,41 @@ export class ChartPanel implements ChartPanelHandle
             : POINT_KINDS.has(this.opts.kind) ? this.buildPointRows()
                 : this.opts.kind === "waterfall" ? this.buildWaterfallRows() : this.buildValueRows();
         this.tableEl.appendChild(body);
+        this.refreshReferenceTable();
+    }
+
+    /**
+     * A second hidden table, one row for each line and band the chart draws: its label, its sort, and where it is.
+     * It is there only while the chart draws one, and it stays when the main table becomes a summary.
+     */
+    private refreshReferenceTable(): void
+    {
+        if (!this.tableEl) { return; }
+        const rows: string[][] = [
+            ...drawnLines(this.opts).map(l => [l.label ?? "", "Line", positionText(this.opts, l.axis ?? "y", l.value)]),
+            ...drawnBands(this.opts).map(b => [b.label ?? "", "Band", positionText(this.opts, b.axis ?? "y", b.from)
+                + " to " + positionText(this.opts, b.axis ?? "y", b.to)]),
+        ];
+        if (rows.length === 0)
+        {
+            this.refsEl?.remove();
+            this.refsEl = null;
+            return;
+        }
+        if (!this.refsEl)
+        {
+            this.refsEl = document.createElement("table");
+            this.refsEl.classList.add("chartpanel-sr-table", "chartpanel-sr-refs");
+            this.tableEl.after(this.refsEl);
+        }
+        this.refsEl.replaceChildren();
+        const caption = document.createElement("caption");
+        caption.textContent = "Reference lines and bands";
+        const thead = document.createElement("thead");
+        thead.appendChild(headerRow(["Label", "Sort", "Where"]));
+        const tbody = document.createElement("tbody");
+        for (const [label, sort, where] of rows) { tbody.appendChild(seriesRow(label, [sort, where])); }
+        this.refsEl.append(caption, thead, tbody);
     }
 
     private buildValueRows(): DocumentFragment
@@ -1713,6 +1937,11 @@ export class ChartPanel implements ChartPanelHandle
         {
             return;
         }
+        if (wantsReferences(this.opts) && !annotationPluginLoaded())
+        {
+            this.renderMissingPluginError();
+            return;
+        }
         try
         {
             const calm = prefersReducedMotion() || countValues(this.opts.series) > ANIMATE_MAX_VALUES;
@@ -1783,6 +2012,20 @@ export class ChartPanel implements ChartPanelHandle
         this.rootEl.appendChild(wrap);
         this.overlayEl = wrap;
         logError("window.Chart is missing — Chart.js not loaded.");
+    }
+
+    private renderMissingPluginError(): void
+    {
+        if (!this.rootEl) { return; }
+        this.removeOverlay();
+        const wrap = createElement("div", ["chartpanel-error", "chartpanel-error-missing-dep"]);
+        wrap.appendChild(createElement("strong", [], "The chart annotation plugin is not loaded."));
+        wrap.appendChild(createElement("div", ["chartpanel-error-detail"],
+            "A chart with lines or bands needs window[\"chartjs-plugin-annotation\"]. "
+            + "Add /lib/chartjs-plugin-annotation after Chart.js and before chartpanel.js."));
+        this.rootEl.appendChild(wrap);
+        this.overlayEl = wrap;
+        logError("window[\"chartjs-plugin-annotation\"] is missing, and the chart has lines or bands.");
     }
 
     private renderRuntimeError(e: unknown): void
@@ -1874,6 +2117,54 @@ function checkWaterfall(categories: string[], series: ChartPanelSeries[], totals
 }
 
 /** The choice of item `index` in series `dataset`, a fresh object each time. */
+/** True when the chartjs-plugin-annotation script has loaded. It registers itself with Chart.js as it loads. */
+function annotationPluginLoaded(): boolean
+{
+    return window["chartjs-plugin-annotation"] !== undefined;
+}
+
+/**
+ * Throws on lines or bands a kind cannot draw: a position that is not a finite number on a value axis or a scatter
+ * or bubble chart's x axis, a position that is not a category name on an axis of categories, "y2" on a kind other
+ * than combo, and two with one id. A kind with no straight axis ignores them, as it ignores an option it does not
+ * read.
+ */
+function checkReferences(
+    kind: ChartPanelKind, slot: "lines" | "bands", list: unknown
+): asserts list is Array<ChartPanelLine | ChartPanelBand>
+{
+    if (!Array.isArray(list))
+    {
+        throw new Error(`${LOG_PREFIX} ${slot} must be an array.`);
+    }
+    if (!REFERENCE_KINDS.has(kind)) { return; }
+    const ids = new Set<string>();
+    for (const item of list as Array<ChartPanelLine & ChartPanelBand>)
+    {
+        if (ids.has(item.id))
+        {
+            throw new Error(`${LOG_PREFIX} ${slot}: two have the id "${item.id}". Give each its own id.`);
+        }
+        ids.add(item.id);
+        const axis = item.axis ?? "y";
+        if (axis === "y2" && kind !== "combo")
+        {
+            throw new Error(`${LOG_PREFIX} ${slot} "${item.id}": only a combo chart has the axis "y2".`);
+        }
+        const names = axis === "x" && !POINT_KINDS.has(kind);
+        const places = slot === "lines" ? [item.value] : [item.from, item.to];
+        for (const v of places)
+        {
+            const fits = names ? typeof v === "string" : (typeof v === "number" && Number.isFinite(v));
+            if (!fits)
+            {
+                throw new Error(`${LOG_PREFIX} ${slot} "${item.id}": on this axis a position is `
+                    + (names ? "a category name." : "a finite number."));
+            }
+        }
+    }
+}
+
 function selectionOf(opts: ChartPanelOptions, dataset: number, index: number): ChartPanelSelection
 {
     const s = opts.series[dataset];

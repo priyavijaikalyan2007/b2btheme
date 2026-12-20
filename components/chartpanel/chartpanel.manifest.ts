@@ -35,9 +35,9 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
 
     // What an agent's model reads to choose this component (ADR-222).
     agent: {
-        useWhen: "Show numbers as a chart: bars, lines, areas or a sparkline across categories, stacked or not, "
-            + "or pie, donut or polar slices, a radar profile, scatter or bubble points, a waterfall of changes, "
-            + "or bars and lines together on two axes.",
+        useWhen: "Show numbers as a chart: bars, lines, areas or a sparkline, stacked or not, "
+            + "pie, donut or polar slices, a radar, scatter or bubble points, a waterfall, "
+            + "or bars and lines on two axes, with target lines and bands.",
         avoidWhen: "For one value against a target use Gauge; for one number with a trend use MetricCard.",
     },
 
@@ -55,6 +55,8 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
     // The data an agent rewrites, replaced in place over the current categories (ADR-234).
     accepts: [
         { name: "series", payload: "collection", required: false },
+        { name: "lines", payload: "collection", required: false },
+        { name: "bands", payload: "collection", required: false },
     ],
     actions: [],
     stateKeys: [],
@@ -66,8 +68,9 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
             "y2Axis.format": "A formatting function; the default number format applies over A2UI.",
             id: "Every A2UI component already has an id of its own, so this option cannot be set separately.",
         },
-        // Chart.js draws the chart; without it the panel shows an error (ADR-230).
-        dependencies: { libraries: ["chart.js"] },
+        // Chart.js draws the chart; without it the panel shows an error (ADR-230). The annotation plugin draws the
+        // lines and bands, and a chart with any shows an error without it.
+        dependencies: { libraries: ["chart.js", "chartjs-plugin-annotation"] },
     },
 
     // weight.js is overwritten by the build from the compiled bundle size.

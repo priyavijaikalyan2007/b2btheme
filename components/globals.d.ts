@@ -315,6 +315,13 @@ declare global
         "chartjs-chart-matrix"?: unknown;
 
         /**
+         * Vendored into `dist/lib`. The chartjs-plugin-annotation plugin,
+         * which registers itself with `Chart` when it loads. ChartPanel reads
+         * it only to know the plugin is loaded, for its lines and bands.
+         */
+        "chartjs-plugin-annotation"?: unknown;
+
+        /**
          * Vendored into `dist/lib`. The Markdown editor that RichTextInput and
          * MarkdownEditor wrap. Only the members those two call are declared,
          * which is the rule the other third-party globals here follow.
