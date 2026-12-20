@@ -44,6 +44,7 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 ## Open / parked
 
 - Pie, donut, radar and stacked bars are no longer parked: 31.4.1 built them (see Kinds and choices).
+- Event markers are part 2 of 31.4.2, after lines and bands. A marker's `at` takes a category name until 31.4.3 adds a time axis, and a time after that, so the time axis does not change the field.
 - Linked charts, zoom and a time axis are 31.4.3. `onSelect` lets a host filter other charts on a choice today.
 - Server-side SVG export path — out of scope; document if/when an adopter needs it.
 
@@ -103,6 +104,24 @@ MASTER_COMPONENT_LIST 31.4.1 asked for the kinds Chart.js draws without a plugin
 | K13 | No drawing context (#352) | Chart.js only logs when the canvas gives no context, and returns a chart that throws on its next update. ChartPanel now shows its render error and keeps no chart. |
 
 Ribbon: no change. A chart is not a Ribbon control, and none of these options needs one.
+
+## Lines and bands (2026-12-20, part 1 of 2 of 31.4.2)
+
+MASTER_COMPONENT_LIST 31.4.2 asks for reference lines, bands and event markers, drawn with `chartjs-plugin-annotation`, which `/lib/` serves from #357. The owner chose three options, `lines`, `bands` and `markers`, a new `marker` event with `onMarker`, markers in the arrow walk, and HoverCard for a marker's details. This part builds lines and bands. Part 2 builds markers.
+
+| # | Decision | Choice |
+|---|---|---|
+| R1 | Shape | `lines: ChartPanelLine[]`, each `{ id, value, label?, axis?, intent? }`, and `bands: ChartPanelBand[]`, each `{ id, from, to, label?, axis?, intent? }`. The owner chose separate options over one `annotations` array, so each takes only the fields it reads. |
+| R2 | Axis | `axis` is `"y"` (the default), `"y2"` or `"x"`. As with `yAxis` and `xAxis`, `"y"` is the value axis and `"x"` the axis of categories, or the x axis of a scatter or bubble chart, so a horizontal bar chart means the same thing. `"y2"` is a combo chart's second value axis. |
+| R3 | Kinds | Bar, line, area, sparkline, scatter, bubble, waterfall and combo draw them. Pie, donut, polar and radar have no straight axis and ignore them, as K4 ignores an option a kind does not read. |
+| R4 | Values that cannot be drawn | Throw, from the factory and from `setData`: a value that is not a finite number on a value axis or a scatter's x axis, a value that is not a string on an axis of categories, and `"y2"` on a kind other than combo. The lines and bands are held in the conformance glue, since the sampler would make them throw. |
+| R5 | A category that is not on the chart | A line or band on the axis of categories that names a category the chart does not have is not drawn, and is not in the table. A dashboard that rolls its categories forward keeps its lines without a throw on each update. The plugin would otherwise add the name to the axis as a new category. |
+| R6 | The plugin is optional | A chart with no lines or bands needs only Chart.js, as before. A chart with any shows ChartPanel's missing dependency error when `window["chartjs-plugin-annotation"]` is absent. Chart.js ignores the options of a plugin it does not have, so the chart would otherwise draw without them, and say nothing. |
+| R7 | Look | A line is dashed, 2 pixels wide, in its intent's colour (default neutral), drawn over the data, with its label at the end in a themed box. A band is its intent's colour at 12% over the background, drawn under the data, with its label at the top left in the muted text colour. The plugin stretches the value axis to show a line or band past the data, so a target above every value still shows. |
+| R8 | Changes | `setData("lines", lines)` and `setData("bands", bands)` replace them in place, with no animation, and so do the agent slots. New categories redraw them, so R5 holds after every update. |
+| R9 | Screen-reader table | A second hidden table, "Reference lines and bands", one row for each drawn line or band: its label, "Line" or "Band", and its value or "from to", in the axis's format. It stays when the main table becomes a summary. |
+
+Ribbon: no change. A chart is not a Ribbon control.
 
 ## Tech-debt
 - Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs were the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw. Part 2 (the Large data section) dealt with all but downsampling.

@@ -1598,7 +1598,7 @@ describe("ChartPanel surface contract", () =>
     test("setData on another slot throws", async () =>
     {
         const handle = await mount({});
-        expect(() => handle.setData("rows", [])).toThrow(/the one slot is "series"/);
+        expect(() => handle.setData("rows", [])).toThrow(/the slots are "series", "lines" and "bands"/);
         handle.destroy();
     });
 
@@ -1680,5 +1680,180 @@ describe("ChartPanel slices and the cursor", () =>
         expect(MockChart.instances[1].active).toEqual([{ datasetIndex: 0, index: 0 }]);
         expect(handle.getRootElement()!.querySelector(".chartpanel-sr-live")!.textContent).toBe("Other, A: 5");
         handle.destroy();
+    });
+});
+
+// ============================================================================
+// LINES AND BANDS (31.4.2)
+// ============================================================================
+
+describe("ChartPanel lines and bands", () =>
+{
+    const PLUGIN = "chartjs-plugin-annotation";
+    const anns = (n = 0): Record<string, Record<string, any>> => config(n).options.plugins.annotation.annotations;
+    const refs = (handle: Handle): string[] => Array.from(
+        handle.getRootElement()!.querySelectorAll(".chartpanel-sr-refs tbody tr"), r => r.textContent ?? "");
+
+    beforeEach(() => { (window as unknown as Record<string, unknown>)[PLUGIN] = {}; });
+    afterEach(() => { delete (window as unknown as Record<string, unknown>)[PLUGIN]; });
+
+    test("a line and a band become the plugin annotations, the band under the data and the line over it", async () =>
+    {
+        const handle = await mount({ lines: [{ id: "t", value: 15, label: "Target", intent: "danger" }],
+            bands: [{ id: "n", from: 5, to: 12 }] });
+
+        expect(Object.keys(anns())).toEqual(["band-n", "line-t"]);
+        expect(anns()["line-t"]).toMatchObject({ type: "line", scaleID: "y", value: 15, drawTime: "afterDatasetsDraw",
+            label: { display: true, content: "Target" } });
+        expect(anns()["band-n"]).toMatchObject({ type: "box", yScaleID: "y", yMin: 5, yMax: 12,
+            drawTime: "beforeDatasetsDraw", label: { display: false } });
+        handle.destroy();
+    });
+
+    test("a horizontal bar chart keeps y as the value axis and x as the categories", async () =>
+    {
+        const handle = await mount({ horizontal: true,
+            lines: [{ id: "t", value: 15 }, { id: "c", value: "B", axis: "x" }] });
+
+        expect([anns()["line-t"].scaleID, anns()["line-c"].scaleID, anns()["line-c"].value]).toEqual(["x", "y", 1]);
+        handle.destroy();
+    });
+
+    test("a band over categories covers its first and last whole, in either order", async () =>
+    {
+        const handle = await mount({ bands: [{ id: "i", from: "B", to: "A", axis: "x" }] });
+
+        expect(anns()["band-i"]).toMatchObject({ xScaleID: "x", xMin: -0.5, xMax: 1.5 });
+        handle.destroy();
+    });
+
+    test("a combo chart draws a line on its second axis", async () =>
+    {
+        const handle = await mount({ kind: "combo", y2Axis: {}, lines: [{ id: "r", value: 3, axis: "y2" }] });
+
+        expect(anns()["line-r"].scaleID).toBe("y2");
+        handle.destroy();
+    });
+
+    test("a scatter chart takes numbers on its x axis", async () =>
+    {
+        const handle = await mount({ kind: "scatter", categories: [],
+            series: [{ id: "p", label: "P", points: [{ x: 1, y: 2 }] }],
+            bands: [{ id: "w", from: 0, to: 4, axis: "x" }] });
+
+        expect(anns()["band-w"]).toMatchObject({ xScaleID: "x", xMin: 0, xMax: 4 });
+        handle.destroy();
+    });
+
+    test("a category the chart does not have is not drawn and not in the table", async () =>
+    {
+        const handle = await mount({ lines: [{ id: "z", value: "Z", axis: "x" }],
+            bands: [{ id: "y", from: "A", to: "Z", axis: "x" }] });
+
+        expect(anns()).toEqual({});
+        expect(handle.getRootElement()!.querySelector(".chartpanel-sr-refs")).toBeNull();
+        handle.destroy();
+    });
+
+    test("positions a kind cannot draw throw", async () =>
+    {
+        await expect(mount({ lines: [{ id: "a", value: 1, axis: "x" }] })).rejects.toThrow(/a category name/);
+        await expect(mount({ lines: [{ id: "a", value: "A" }] })).rejects.toThrow(/a finite number/);
+        await expect(mount({ bands: [{ id: "a", from: 0, to: Number.NaN }] })).rejects.toThrow(/a finite number/);
+        await expect(mount({ lines: [{ id: "a", value: 1, axis: "y2" }] })).rejects.toThrow(/only a combo chart/);
+        await expect(mount({ lines: [{ id: "a", value: 1 }, { id: "a", value: 2 }] }))
+            .rejects.toThrow(/two have the id/);
+    });
+
+    test("a pie ignores lines and bands, even ones a bar chart would refuse", async () =>
+    {
+        const handle = await mount({ kind: "pie", lines: [{ id: "a", value: "A" }],
+            bands: [{ id: "b", from: 0, to: 1 }] });
+
+        expect(anns()).toEqual({});
+        expect(handle.getRootElement()!.querySelector(".chartpanel-sr-refs")).toBeNull();
+        handle.destroy();
+    });
+
+    test("the table lists each line and band in its axis format, beside a summary table", async () =>
+    {
+        const many = Array.from({ length: 1001 }, (_, i) => String(i));
+        const handle = await mount({ kind: "line", categories: many,
+            series: [{ id: "v", label: "Visits", data: many.map(Number) }], yAxis: { format: v => `${v} ms` },
+            lines: [{ id: "t", value: 300, label: "Budget" }], bands: [{ id: "n", from: "2", to: "5", axis: "x" }] });
+
+        expect(handle.getRootElement()!.querySelector(".chartpanel-sr-table caption")!.textContent).toMatch(/summary/);
+        expect(refs(handle)).toEqual(["BudgetLine300 ms", "Band2 to 5"]);
+        handle.destroy();
+    });
+
+    test("setData replaces the lines in place with no animation, and the table with them", async () =>
+    {
+        const handle = await mount({ lines: [{ id: "t", value: 15, label: "Old" }] });
+
+        handle.setData("lines", [{ id: "t", value: 18, label: "New" }]);
+
+        expect(MockChart.instances).toHaveLength(1);
+        expect(MockChart.updateAnimateCalls).toEqual(["none"]);
+        expect(anns()["line-t"].value).toBe(18);
+        expect(refs(handle)).toEqual(["NewLine18"]);
+
+        handle.setData("bands", [{ id: "n", from: 1, to: 2 }]);
+        handle.setData("lines", []);
+        expect(Object.keys(anns())).toEqual(["band-n"]);
+        expect(refs(handle)).toEqual(["Band1 to 2"]);
+        handle.destroy();
+    });
+
+    test("lines set while loading keep the overlay and draw when the chart is ready", async () =>
+    {
+        const handle = await mount({ state: "loading" });
+
+        handle.setData("lines", [{ id: "t", value: 15 }]);
+        expect(MockChart.instances).toHaveLength(0);
+        expect(handle.getRootElement()!.querySelector(".chartpanel-skeleton")).not.toBeNull();
+
+        handle.setState("ready");
+        expect(Object.keys(anns())).toEqual(["line-t"]);
+        handle.destroy();
+    });
+
+    test("setData of lines that are not an array, or that a kind cannot draw, throws", async () =>
+    {
+        const handle = await mount({});
+
+        expect(() => handle.setData("lines", { id: "t" })).toThrow(/lines must be an array/);
+        expect(() => handle.setData("bands", [{ id: "n", from: "A", to: 2 }])).toThrow(/a finite number/);
+        handle.destroy();
+    });
+
+    test("new categories bring a line onto the chart", async () =>
+    {
+        const handle = await mount({ lines: [{ id: "c", value: "C", axis: "x", label: "Deploy day" }] });
+
+        expect(anns()).toEqual({});
+        handle.setData(["B", "C"], [{ id: "v", label: "Visits", data: [1, 2] }]);
+
+        expect(MockChart.instances).toHaveLength(1);
+        expect(anns()["line-c"].value).toBe(1);
+        expect(refs(handle)).toEqual(["Deploy dayLineC"]);
+        handle.destroy();
+    });
+
+    test("without the plugin a chart with lines shows the missing plugin error, and a chart without draws", async () =>
+    {
+        delete (window as unknown as Record<string, unknown>)[PLUGIN];
+        const plain = await mount({});
+        const lined = await mount({ lines: [{ id: "t", value: 15 }] });
+
+        expect(MockChart.instances).toHaveLength(1);
+        expect(plain.getRootElement()!.querySelector(".chartpanel-error")).toBeNull();
+        expect(lined.getRootElement()!.querySelector(".chartpanel-error-missing-dep strong")!.textContent)
+            .toBe("The chart annotation plugin is not loaded.");
+
+        plain.setData("bands", [{ id: "n", from: 1, to: 2 }]);
+        expect(plain.getRootElement()!.querySelector(".chartpanel-error-missing-dep")).not.toBeNull();
+        plain.destroy();
+        lined.destroy();
     });
 });

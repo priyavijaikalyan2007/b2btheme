@@ -187,6 +187,15 @@
                     <div id="cp-demo-select" style="height:240px;"></div>
                     <p class="mt-2 mb-0" id="cp-demo-select-out" aria-live="polite">Nothing chosen yet.</p>
                 </div>
+                <div class="col-12">
+                    <h3 class="h5">Lines and bands</h3>
+                    <p class="text-muted small">
+                        A line marks a value, such as a service level objective. A band shades a range, such as
+                        the normal range, or the day of an incident. They need the annotation plugin, loaded after
+                        Chart.js.
+                    </p>
+                    <div id="cp-demo-lines" style="height:260px;"></div>
+                </div>
 
             </div>
         </div>
@@ -196,6 +205,8 @@
     <!-- Chart.js (UMD) loaded BEFORE chartpanel.js — see ADR-130. -->
     <!-- Vendored from node_modules/chart.js by `npm run copy:js`. -->
     <script src="../../dist/vendor/chart.js/chart.umd.min.js"></script>
+    <!-- Only for lines and bands: the annotation plugin, after Chart.js. -->
+    <script src="../../dist/lib/chartjs-plugin-annotation-3.1.0.js"></script>
 
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../dist/components/themetoggle/themetoggle.js"></script>
@@ -418,6 +429,20 @@
                 { id: "warn", label: "Warnings", data: [12, 15, 10, 8] }
             ],
             onSelect: function(s) { out.textContent = "Chosen: " + s.seriesLabel + ", " + s.category + ", " + s.value; }
+        });
+
+        // Lines and bands
+        createChartPanel({
+            container: document.getElementById("cp-demo-lines"),
+            kind: "line", ariaLabel: "Demo chart of p95 response time by day, with its objective and normal range",
+            categories: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+            series: [{ id: "p95", label: "p95", data: [210, 240, 520, 260, 230] }],
+            yAxis: { format: function(v) { return v + " ms"; } },
+            lines: [{ id: "slo", value: 300, label: "SLO", intent: "danger" }],
+            bands: [
+                { id: "normal", from: 150, to: 250, label: "Normal", intent: "success" },
+                { id: "incident", from: "Wed", to: "Wed", axis: "x", label: "Incident", intent: "warning" }
+            ]
         });
     })();
     </script>

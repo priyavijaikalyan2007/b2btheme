@@ -28,11 +28,18 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
 <!-- not immutable and cannot be hashed. -->
 <script src="vendor/chart.js/chart.umd.min.js"></script>
 
+<!-- Only for lines and bands: the annotation plugin, after Chart.js. -->
+<script src="https://static.knobby.io/lib/chartjs-plugin-annotation-3.1.0.js"
+        integrity="sha384-3N9GHhCtN3CQef6tNfqgZlv7sQLYIkcChN+uaTZ7xVdzKYp/SjBNPxa92+hM7EAY"
+        crossorigin="anonymous"></script>
+
 <link rel="stylesheet" href="components/chartpanel/chartpanel.css">
 <script src="components/chartpanel/chartpanel.js"></script>
 ```
 
 If Chart.js is missing at instantiation time, the panel renders a literate error block instead of throwing — the same shape as `CodeEditor` does for missing CodeMirror.
+
+A chart with lines or bands also needs the `chartjs-plugin-annotation` plugin, loaded after Chart.js. It registers itself with Chart.js as it loads. A chart without lines or bands does not need it. If a chart has lines or bands and the plugin is missing, the panel shows "The chart annotation plugin is not loaded." in place of the chart. It does not draw the chart without them.
 
 If Chart.js cannot get a drawing context from the canvas, it only logs. The panel then shows "ChartPanel failed to render." with the reason, and keeps no chart.
 
@@ -87,6 +94,8 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `y2Axis`            | `{min?, max?, integer?, label?, format?, grid?}`          | —              | The second value axis of a combo chart, on the right, for the series with `axis: "y2"`. Its grid lines are not drawn across the plot. |
 | `centerLabel`       | `string`                                                  | —              | Text in the hole of a donut, such as the total. The chart's label says it too, for screen readers. Other kinds ignore it. |
 | `totals`            | `string[]`                                                | —              | The categories of a waterfall that show the running total. Each one's value must be 0. Other kinds ignore it. Set when the chart is made: `setData` does not change it. To change the totals, destroy the chart and make a new one. |
+| `lines`             | `ChartPanelLine[]`                                        | —              | Lines across the chart at a value, such as a threshold or a target. Needs the annotation plugin. See [Lines and bands](#lines-and-bands). |
+| `bands`             | `ChartPanelBand[]`                                        | —              | Shaded ranges across the chart, such as a normal range. Needs the annotation plugin. See [Lines and bands](#lines-and-bands). |
 | `onSelect`          | `(selection: ChartPanelSelection) => void`                | —              | Called when a person chooses a bar, point or slice, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Choosing an item](#choosing-an-item). |
 | `selectable`        | `boolean`                                                 | `false`        | Lets a person choose for the `select` event when there is no `onSelect`, as on an agent's chart. With `onSelect`, a chart takes choices anyway. |
 | `smoothing`         | `"none" \| "monotone"`                                    | `"monotone"`   | Line/area only. |
@@ -135,6 +144,27 @@ What `onSelect` and the `select` event receive.
 | `value`       | `number \| null`              | The value as given, or `null` in a scatter or bubble chart. In a waterfall, the change, or the running total for a total. In a percent stack, the value, not the share. |
 | `point`       | `{x, y, r?} \| null`          | The item in a scatter or bubble chart, or `null`. |
 
+#### `ChartPanelLine`
+
+| Field    | Type                    | Notes |
+|----------|-------------------------|-------|
+| `id`     | `string`                | Unique among the lines. |
+| `value`  | `number \| string`      | Where the line sits: a number on a value axis or a scatter or bubble chart's x axis, a category name on an axis of categories. |
+| `label`  | `string`                | Shown at the end of the line. |
+| `axis`   | `"y"\|"y2"\|"x"`        | The axis `value` is on. Default `"y"`. See [Lines and bands](#lines-and-bands). |
+| `intent` | as in `ChartPanelSeries` | The line's colour. Default `"neutral"`. |
+
+#### `ChartPanelBand`
+
+| Field    | Type                    | Notes |
+|----------|-------------------------|-------|
+| `id`     | `string`                | Unique among the bands. |
+| `from`   | `number \| string`      | Where the range starts, as for a line's `value`. |
+| `to`     | `number \| string`      | Where the range ends. It may come before `from`. |
+| `label`  | `string`                | Shown at the top left of the band. |
+| `axis`   | `"y"\|"y2"\|"x"`        | The axis the range is on. Default `"y"`. |
+| `intent` | as in `ChartPanelSeries` | The band's colour, drawn faint under the data. Default `"neutral"`. |
+
 ### Kinds
 
 | Kind        | Draws | Data |
@@ -160,6 +190,8 @@ An option that a kind does not read is ignored. Data that a kind cannot draw thr
 |---------------------------------------|-------------|
 | `setData(categories, series)`         | Update data. If the series have the same ids, each the same sort of series with the same `type` and `axis`, the chart updates in place with no animation. Otherwise it rebuilds. Checks the data as the factory does. |
 | `setData("series", series)`           | The surface contract: the same, over the current categories. |
+| `setData("lines", lines)`             | Replaces the lines, in place with no animation. Checks them as the factory does. |
+| `setData("bands", bands)`             | Replaces the bands, in the same way. |
 | `setState(state, errorText?)`         | Switch lifecycle state. Drops the chart instance for non-`ready` states; re-creates it on the way back to `ready`. Handed a record (the surface contract), it does nothing. |
 | `on("select", handler)`               | Subscribes to choices: the handler gets a `ChartPanelSelection`, after `onSelect`. Returns the unsubscribe. A listener alone does not let a person choose: set `onSelect` or `selectable`. Any other channel throws. |
 | `getState()`                          | Returns `{}`: a choice is an event, not state. |
@@ -193,6 +225,32 @@ Transitioning back to `ready` recreates the Chart.js instance from the current `
 The expand button shows only in `ready`. An expanded chart keeps its button in every state, so a person can always close it.
 
 There is no `disabled` or read-only state. A chart takes no input that changes data.
+
+## Lines and bands
+
+A line marks one value across the chart, such as a threshold, a target or a service level objective. A band shades a range, such as the normal range of a value, or the days of an incident.
+
+```js
+createChartPanel({
+    container, kind: "line", ariaLabel: "Response time",
+    categories: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    series: [{ id: "p95", label: "p95", data: [210, 240, 520, 260, 230] }],
+    yAxis: { format: (v) => `${v} ms` },
+    lines: [{ id: "slo", value: 300, label: "SLO", intent: "danger" }],
+    bands: [
+        { id: "normal", from: 150, to: 250, label: "Normal", intent: "success" },
+        { id: "incident", from: "Wed", to: "Wed", axis: "x", label: "Incident", intent: "warning" },
+    ],
+});
+```
+
+- **Axis.** `"y"`, the default, is the value axis, and `"y2"` a combo chart's second value axis. `"x"` is the axis of categories, or a scatter or bubble chart's x axis. As with `yAxis` and `xAxis`, a horizontal bar chart keeps these meanings, so `"y"` is still the value axis, now along the bottom.
+- **Kinds.** Bar, line, area, sparkline, scatter, bubble, waterfall and combo charts draw them. Pie, donut, polar and radar charts have no straight axis and ignore them.
+- **Look.** A line is dashed, in its intent's colour, over the data, with its label at its end. A band is its intent's colour, faint, under the data, with its label at its top left. The value axis stretches to show a line or band past the data, so a target above every value still shows.
+- **Categories.** A band over categories covers its first and last category whole, so a band from `"Wed"` to `"Wed"` covers Wednesday's bar. A line or band that names a category the chart does not have is not drawn, and is not in the table. So a dashboard that rolls its categories forward keeps its lines, and each shows again once its category is back.
+- **Errors.** These throw, from the factory and from `setData`: a position that is not a finite number on a value axis or a scatter or bubble chart's x axis, a position that is not a category name on an axis of categories, `"y2"` on a kind other than combo, and two lines or two bands with one id.
+- **Changes.** `setData("lines", lines)` and `setData("bands", bands)` replace them in place, with no animation. New categories redraw them.
+- **Screen readers.** A second hidden table, "Reference lines and bands", lists each line and band the chart draws: its label, "Line" or "Band", and where it is, in the axis's format. It stays when the main table becomes a summary.
 
 ## Choosing an item
 
@@ -233,6 +291,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - Above 1000 values, the table lists a summary of each series: its number of points, lowest, highest, mean, first and last value. Its caption says the chart has too many values to list. A table that long took seconds to lay out on a slow computer, and no one reads it out in full. A host whose readers need every value should offer the data as a download or a grid.
 - With the system's reduced-motion setting on, the chart draws and redraws without animation.
 - A chart that takes a choice is an application in the tab order, moved through with the arrow keys and read out by a live region (see [Choosing an item](#choosing-an-item)). One that does not stays an image.
+- Lines and bands are in a second hidden table (see [Lines and bands](#lines-and-bands)).
 - A scatter or bubble chart's table lists each point with its measures. A waterfall's table lists the changes and the running total.
 - Tooltips are themed (`--theme-surface-raised-bg` / `--theme-border-color` / `--theme-text-primary`).
 

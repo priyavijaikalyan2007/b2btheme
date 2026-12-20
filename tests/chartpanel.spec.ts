@@ -5,7 +5,8 @@
 /**
  * ⚓ TESTS: ChartPanel kinds and choices in a real browser (specs/chartpanel.md, 31.4.1): the real Chart.js draws
  *    each new kind as its own chart type, the axis labels become titles and value labels print (#349), a click on a
- *    bar reaches onSelect through Chart.js's own hit test, and the keyboard moves a highlight and chooses.
+ *    bar reaches onSelect through Chart.js's own hit test, and the keyboard moves a highlight and chooses. Lines and
+ *    bands (31.4.2) draw through the real annotation plugin, on the axis each names.
  *
  *    Each test makes its own chart on the demo page, so what it checks is the component, not the page.
  */
@@ -184,6 +185,74 @@ test.describe("ChartPanel kinds and choices", () =>
         await expect(page.locator("#sliced .chartpanel-sr-live")).toHaveText("Share, B: 2");
         expect(await chart(page, "sliced", (c) => [c.getActiveElements().map((e: any) => [e.datasetIndex, e.index]),
             c.tooltip.opacity > 0])).toEqual([[[0, 1]], true]);
+    });
+
+    test("a line above every value stretches the value axis, and a band draws with it", async ({ page }) =>
+    {
+        const id = await make(page, "lined", { kind: "line", categories: ["Mon", "Tue", "Wed"],
+            series: [{ id: "p", label: "p95", data: [210, 240, 260] }],
+            lines: [{ id: "slo", value: 300, label: "SLO" }], bands: [{ id: "normal", from: 150, to: 250 }] });
+
+        expect(await chart(page, id, (c) => [c.scales.y.max >= 300,
+            (window as any)["chartjs-plugin-annotation"].getAnnotations(c).map((e: any) => e.options.id)]))
+            .toEqual([true, ["band-normal", "line-slo"]]);
+    });
+
+    test("a band over one category covers its bars whole", async ({ page }) =>
+    {
+        const id = await make(page, "banded", { kind: "bar", ...TWO,
+            bands: [{ id: "tue", from: "Tue", to: "Tue", axis: "x" }] });
+
+        expect(await chart(page, id, (c) =>
+        {
+            const band = (window as any)["chartjs-plugin-annotation"].getAnnotations(c)[0];
+            const bars = [c.getDatasetMeta(0).data[1], c.getDatasetMeta(1).data[1]];
+
+            return bars.every((b: any) => band.x <= b.x - b.width / 2 && b.x + b.width / 2 <= band.x2);
+        })).toBe(true);
+    });
+
+    test("a band on the first category covers it and leaves the axis as it was", async ({ page }) =>
+    {
+        const bars = (c: any): number[] => c.getDatasetMeta(0).data.map((b: any) => Math.round(b.x));
+        const plain = await make(page, "unbanded", { kind: "bar", ...TWO });
+        const edged = await make(page, "edged", { kind: "bar", ...TWO,
+            bands: [{ id: "mon", from: "Mon", to: "Mon", axis: "x" }] });
+        const covered = await chart(page, edged, (c) =>
+        {
+            const band = (window as any)["chartjs-plugin-annotation"].getAnnotations(c)[0];
+            const bar = c.getDatasetMeta(0).data[0];
+
+            return band.x <= bar.x - bar.width / 2 && bar.x + bar.width / 2 <= band.x2;
+        });
+
+        expect(covered).toBe(true);
+        expect(await chart(page, edged, bars)).toEqual(await chart(page, plain, bars));
+    });
+
+    test("on a horizontal bar chart a line on the value axis stands upright", async ({ page }) =>
+    {
+        const id = await make(page, "upright", { kind: "bar", horizontal: true, ...TWO,
+            lines: [{ id: "cap", value: 10 }] });
+
+        const [x, x2, at] = await chart(page, id, (c) =>
+        {
+            const line = (window as any)["chartjs-plugin-annotation"].getAnnotations(c)[0];
+
+            return [line.x, line.x2, c.scales.x.getPixelForValue(10)].map(Math.round);
+        });
+
+        expect([x, x2]).toEqual([at, at]);
+    });
+
+    test("a line at a category the chart does not have adds nothing to the axis", async ({ page }) =>
+    {
+        const id = await make(page, "rolled", { kind: "bar", ...TWO, lines: [
+            { id: "tue", value: "Tue", axis: "x" }, { id: "sun", value: "Sun", axis: "x" }] });
+
+        expect(await chart(page, id, (c) => [c.scales.x.getLabels(),
+            (window as any)["chartjs-plugin-annotation"].getAnnotations(c).map((e: any) => e.options.id)]))
+            .toEqual([["Mon", "Tue", "Wed"], ["line-tue"]]);
     });
 
     test("a chart with no onSelect stays an image out of the tab order", async ({ page }) =>

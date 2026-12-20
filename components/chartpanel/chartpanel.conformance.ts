@@ -32,14 +32,17 @@ export const CONFORMANCE_GLUE =
     options: { kind: "bar", ariaLabel: "Conformance fixture chart", categories: ["a"], series: SERIES },
 
     // A kind decides the shape its series take: a sampled kind such as scatter would refuse these values, and a
-    // sampled series could carry points. So the kind and its data are held.
-    heldProps: { kind: "bar", categories: ["a"], series: SERIES },
+    // sampled series could carry points. So the kind and its data are held. A sampled line or band could sit on an
+    // axis the kind does not have, or name a category where the axis takes numbers, so they are held too.
+    heldProps: { kind: "bar", categories: ["a"], series: SERIES, lines: [], bands: [] },
 
     // A person can choose only on a selectable chart, as on an agent's chart with an onSelect action.
     eventProps: { selectable: true },
 
     slotSamples: {
         series: [{ id: "s", label: "S", data: [2] }],
+        lines: [{ id: "l", value: 1, label: "Target" }],
+        bands: [{ id: "b", from: 0, to: 1, label: "Normal" }],
     },
 
     // Enter on the focused chart chooses the item under the cursor, the first bar.
