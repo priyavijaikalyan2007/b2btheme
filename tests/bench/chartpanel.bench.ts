@@ -11,7 +11,9 @@
  *    longer than STEP_LIMIT_MS ends its row, and the larger sizes are not run.
  *
  *    Run: npm run build && npm run bench:chartpanel
- *    Results: test-results/chartpanel-bench/<kind>.md and <kind>.json
+ *    Results: bench-results/chartpanel/<kind>.md and <kind>.json. Not under
+ *    test-results/, which Playwright empties at the start of every run, so a
+ *    later `npm run test:e2e` keeps them (#354).
  */
 
 import { test, type Page, type CDPSession } from "@playwright/test";
@@ -29,7 +31,7 @@ const STEP_LIMIT_MS = 60_000;
 /** How long to watch long tasks after the first draw, to catch the animation. */
 const SETTLE_MS = 1500;
 
-const OUT_DIR = path.join("test-results", "chartpanel-bench");
+const OUT_DIR = path.join("bench-results", "chartpanel");
 
 interface Row
 {
