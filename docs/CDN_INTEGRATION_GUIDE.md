@@ -124,6 +124,7 @@ Read `lib.assets` rather than this table — it is generated, this is not.
 | `luxon` | `window.luxon` | Dates and times with time zones |
 | `chartjs-adapter-luxon` | — (sets `Chart._adapters._date`) | The Luxon date adapter for Chart.js's time axis. Load `chart.js` and `luxon` first |
 | `chartjs-plugin-annotation` | `window["chartjs-plugin-annotation"]` | Registers the annotation plugin with `window.Chart`, so load `chart.js` first |
+| `chartjs-plugin-zoom` | `window.ChartZoom` | Registers the zoom plugin with `window.Chart`, so load `chart.js` first |
 | `font-awesome` | — (stylesheet) | `/lib/font-awesome-6.5.1/css/all.min.css`. See below. |
 | `bootstrap-icons` | — (stylesheet) | `/lib/bootstrap-icons-1.13.1/bootstrap-icons.min.css`, with its fonts beside it. Hashed and served with CORS, so a page that loads it with `crossorigin` can read its rules. `/icons/bootstrap-icons.css` stays for pages that need neither. |
 | `bootstrap` | `window.bootstrap` | Bootstrap's JS bundle with an SRI hash. A page that already loads `/js/bootstrap.bundle.min.js` must not load it again; a second copy doubles every `data-bs-toggle`. |

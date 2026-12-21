@@ -329,6 +329,7 @@ inside viz.js, are not on npm, so their entries name a `licenseUrl`.
 | `luxon` | 3.7.2 | Dates and times with time zones (`window.luxon`), its own global build. `chartjs-adapter-luxon` reads it, and ChartPanel reads times in a time zone with it |
 | `chartjs-adapter-luxon` | 1.3.1 | The Luxon adapter for Chart.js's time axis. It publishes no global: it sets `Chart._adapters._date` from `window.luxon`, so `chart.js` and `luxon` load first. ChartPanel's time axis uses it, with a time zone |
 | `chartjs-plugin-annotation` | 3.1.0 | The annotation plugin for Chart.js. It registers itself with `window.Chart`, so `chart.js` loads first. ChartPanel draws its lines, bands and event markers with it |
+| `chartjs-plugin-zoom` | 3.0.2 | The zoom plugin for Chart.js (`window.ChartZoom`), with wheel, pinch and drag zoom and panning on native pointer events. It registers itself with `window.Chart`, so `chart.js` loads first. ChartPanel zooms, pans and brushes its time axis with it |
 | `font-awesome` | 6.5.1 | CSS + webfonts at `/lib/font-awesome-6.5.1/`. Consolidates the two versions the apps load — verified a strict superset of all 92 `fa-` classes in use |
 | `marked` | 18.1.3 | MarkdownRenderer's parser (`window.marked`). The A2UI adapter loads it for DocViewer (ADR-230) |
 | `katex` | 0.19.1 | LaTeX rendering (`window.katex`). Every KaTeX advisory was patched by 0.18.2. 0.19.0 is deprecated until 2027-01-13 (Dependabot #168) |
