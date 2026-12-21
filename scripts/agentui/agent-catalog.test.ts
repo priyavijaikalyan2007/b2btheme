@@ -41,6 +41,16 @@ describe("the lean rendering of catalog v1", () =>
         expect(leanProblems(catalog, lean())).toEqual([]);
     });
 
+    // Feedback.summary is a union of two objects, written anyOf since #370. The notation's anyOf lists a value's arms,
+    // so the union stays one arm, nested, and the rendering stays lossless.
+    test("keeps a value that is itself an anyOf as one nested arm", () =>
+    {
+        const summary = lean().components.Feedback.properties.summary;
+
+        expect(summary.anyOf).toHaveLength(1);
+        expect(summary.anyOf[0].anyOf).toHaveLength(2);
+    });
+
     test("renders each of our components and lists each basic re-export by name", () =>
     {
         const l = lean();

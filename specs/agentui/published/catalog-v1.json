@@ -1055,7 +1055,7 @@
               "description": "What the annotation is attached to. Defaults to the canvas.",
               "anyOf": [
                 {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "type": "object",
                       "properties": {
@@ -2534,7 +2534,7 @@
                 {
                   "type": "array",
                   "items": {
-                    "oneOf": [
+                    "anyOf": [
                       {
                         "$ref": "#/$defs/ChartPanel__ChartPanelSeries"
                       },
@@ -8131,7 +8131,7 @@
               "description": "Everyone's ratings, shown beside the control. The caller supplies the numbers.",
               "anyOf": [
                 {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "type": "object",
                       "properties": {
@@ -26223,7 +26223,7 @@
               "description": "What the note is attached to. Defaults to the canvas.",
               "anyOf": [
                 {
-                  "oneOf": [
+                  "anyOf": [
                     {
                       "type": "object",
                       "properties": {
@@ -34145,15 +34145,15 @@
       "additionalProperties": false
     },
     "DiagramEngine__ContentRun": {
-      "oneOf": [
+      "description": "A content run is either styled text or an inline icon.",
+      "anyOf": [
         {
           "$ref": "#/$defs/DiagramEngine__TextRun"
         },
         {
           "$ref": "#/$defs/DiagramEngine__IconRun"
         }
-      ],
-      "description": "A content run is either styled text or an inline icon."
+      ]
     },
     "DiagramEngine__DataBinding": {
       "type": "object",

@@ -10,9 +10,12 @@
  * The input is typia 12.2.1's real output shape, observed 2026-10-25.
  */
 
+import { createRequire } from "node:module";
 import { describe, expect, test } from "vitest";
 
 import { DRAFT_2020_12, mapRefs, normaliseTypiaUnit } from "./normalise.mjs";
+
+const Ajv2020 = createRequire(import.meta.url)("ajv/dist/2020").default;
 
 const UNIT = {
     version: "3.1",
@@ -81,6 +84,29 @@ describe("normaliseTypiaUnit", () =>
             properties: { v: { oneOf: [{ type: "string" }, obj] } } } };
 
         expect(normaliseTypiaUnit(unit).properties.v.oneOf).toEqual([{ type: "string" }, obj]);
+    });
+
+    // TypeScript object types are open, so two arms can both match one value. ChartPanel's point series
+    // ({ x: number }) and time series ({ x: number | string }) both match a scatter series, and oneOf demands
+    // exactly one, so every agent's scatter chart failed (#370).
+    test("a union of overlapping objects, by $ref or by array, takes a value both arms match", () =>
+    {
+        const point = { type: "object", properties: { x: { type: "number" } }, required: ["x"] };
+        const time = { type: "object", properties: { x: { oneOf: [{ type: "number" }, { type: "string" }] } },
+            required: ["x"] };
+        const unit = { version: "3.1", components: { schemas: { Point: point, Time: time } }, schema: {
+            type: "object", properties: {
+                one: { oneOf: [{ $ref: "#/components/schemas/Point" }, { $ref: "#/components/schemas/Time" }] },
+                many: { oneOf: [{ type: "array", items: { type: "number" } }, { type: "array", items: {} }] } } } };
+        const out = normaliseTypiaUnit(unit);
+
+        expect(out.properties.one).toEqual({ anyOf: [{ $ref: "#/$defs/Point" }, { $ref: "#/$defs/Time" }] });
+        expect(out.properties.many.anyOf).toHaveLength(2);
+        const valid = new Ajv2020({ strict: false }).compile(out);
+        expect(valid({ one: { x: 1 }, many: [1, 2] })).toBe(true);
+        expect(valid({ one: { x: true } })).toBe(false);
+        // A union of scalars stays oneOf: its arms cannot overlap once covered format arms are gone.
+        expect(out.$defs.Time.properties.x).toEqual({ oneOf: [{ type: "number" }, { type: "string" }] });
     });
 
     // Date | string: every date string matches both arms, and oneOf demands
