@@ -17,7 +17,8 @@ import { test, expect, type Page } from "@playwright/test";
 
 /**
  * Makes a chart in a fresh 600 by 300 box, waits until Chart.js has sized it, and returns the box's id. Choices land
- * in window.__chosen, and chosen markers in window.__markers.
+ * in window.__chosen, chosen markers in window.__markers, and picked ranges in window.__ranges. The handle is
+ * window.__panels[id].
  */
 async function make(page: Page, id: string, options: Record<string, unknown>, selectable = false,
     markers = false): Promise<string>
@@ -32,7 +33,10 @@ async function make(page: Page, id: string, options: Record<string, unknown>, se
         document.querySelector("main")!.prepend(box);
         w.__chosen = [];
         w.__markers = [];
-        w.createChartPanel({ container: box, ariaLabel: id, ...options,
+        w.__ranges = [];
+        w.__panels = w.__panels ?? {};
+        w.__panels[id] = w.createChartPanel({ container: box, ariaLabel: id, ...options,
+            ...(options.zoomable ? { onRange: (r: unknown) => w.__ranges.push(r) } : {}),
             ...(selectable ? { onSelect: (s: unknown) => w.__chosen.push(s) } : {}),
             ...(markers ? { onMarker: (m: unknown) => w.__markers.push(m) } : {}) });
     }, { id, options, selectable, markers });
@@ -482,5 +486,266 @@ test.describe("ChartPanel time zones, for a viewer in India", () =>
             series: [{ id: "p", label: "p95", points: SAMPLES.slice(0, 2) }] });
 
         await expect(page.locator("#named .chartpanel-sr-table tbody td").first()).toHaveText(/^Dec 1, 2026, 12:00:00\sAM UTC$/);
+    });
+});
+
+test.describe("ChartPanel zoom and pan", () =>
+{
+    test.beforeEach(async ({ page }) =>
+    {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/demo/components/chartpanel.html");
+    });
+
+    /** Five days of hourly samples, on a chart that zooms. */
+    const HOURLY = { kind: "line", categories: [], xAxis: { type: "time" }, zoomable: true,
+        series: [{ id: "p", label: "p95", points: Array.from({ length: 120 }, (_, i) => ({ x: T0 + i * HOUR,
+            y: 10 + (i % 9) })) }] };
+
+    /** The times a chart in a box shows, as its handle gives them. */
+    function range(page: Page, id: string): Promise<{ from: number; to: number }>
+    {
+        return page.evaluate((box) => (window as any).__panels[box].getRange(), id);
+    }
+
+    /** Waits two frames: Chart.js hands a click to the chart in the next one. */
+    function frames(page: Page): Promise<void>
+    {
+        return page.evaluate(() => new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+    }
+
+    /** The middle of a box's canvas, in page pixels. */
+    async function middle(page: Page, id: string): Promise<{ x: number; y: number }>
+    {
+        const b = (await page.locator(`#${id} canvas`).boundingBox())!;
+
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    }
+
+    test("the zoom buttons halve and double the span around its middle, and Show all times goes back",
+        async ({ page }) =>
+    {
+        const id = await make(page, "buttons", HOURLY);
+        const all = await range(page, id);
+        const bar = page.locator(`#${id}`).getByRole("group", { name: "Zoom" });
+
+        await bar.getByRole("button", { name: "Zoom in" }).click();
+        const half = await range(page, id);
+
+        expect(half.to - half.from).toBe((all.to - all.from) / 2);
+        expect(half.from + half.to).toBe(all.from + all.to);
+        await bar.getByRole("button", { name: "Zoom out" }).click();
+        expect(await range(page, id)).toEqual(all);
+        await bar.getByRole("button", { name: "Zoom in" }).click();
+        await bar.getByRole("button", { name: "Show all times" }).click();
+        expect(await range(page, id)).toEqual(all);
+        await expect(bar.getByRole("button", { name: "Show all times" })).toHaveAttribute("aria-disabled", "true");
+    });
+
+    test("a drag pans a zoomed chart to later times, and the click that ends it chooses nothing", async ({ page }) =>
+    {
+        const id = await make(page, "panned", HOURLY, true);
+        await page.locator(`#${id}`).getByRole("button", { name: "Zoom in" }).click();
+        const before = await range(page, id);
+        const at = await middle(page, id);
+
+        await page.mouse.move(at.x, at.y);
+        await page.mouse.down();
+        await page.mouse.move(at.x - 150, at.y, { steps: 10 });
+        await page.mouse.up();
+        await frames(page);
+        const after = await range(page, id);
+
+        expect(after.from).toBeGreaterThan(before.from);
+        expect(after.to - after.from).toBeCloseTo(before.to - before.from, -3);
+        expect(await page.evaluate(() => (window as any).__chosen)).toEqual([]);
+        expect(await page.evaluate(() => (window as any).__ranges)).toEqual([]);
+    });
+
+    test("Shift and a drag picks a range, the chart zooms to it, and onRange hears it", async ({ page }) =>
+    {
+        const id = await make(page, "brushed", HOURLY);
+        const at = await middle(page, id);
+        const box = (await page.locator(`#${id} canvas`).boundingBox())!;
+        const want = await chart(page, id, (c) => [c.scales.x.getValueForPixel(c.width / 2 - 100),
+            c.scales.x.getValueForPixel(c.width / 2 + 100)]);
+
+        await page.keyboard.down("Shift");
+        await page.mouse.move(at.x - 100, at.y);
+        await page.mouse.down();
+        await page.mouse.move(at.x + 100, at.y, { steps: 10 });
+        await page.mouse.up();
+        await page.keyboard.up("Shift");
+        const picked = await range(page, id);
+
+        expect(box.width).toBe(600);
+        expect(Math.abs(picked.from - want[0])).toBeLessThan(HOUR);
+        expect(Math.abs(picked.to - want[1])).toBeLessThan(HOUR);
+        expect(await page.evaluate(() => (window as any).__ranges)).toEqual([picked]);
+        await expect(page.locator(`#${id} .chartpanel-sr-live`)).toHaveText(/^Showing .+ to .+$/);
+    });
+
+    test("with buttons alone, a person zooms in and picks the times shown", async ({ page }) =>
+    {
+        const id = await make(page, "picked", HOURLY);
+        const bar = page.locator(`#${id}`).getByRole("group", { name: "Zoom" });
+
+        await bar.getByRole("button", { name: "Zoom in" }).click();
+        await bar.getByRole("button", { name: "Pick the times shown" }).click();
+
+        expect(await page.evaluate(() => (window as any).__ranges)).toEqual([await range(page, id)]);
+    });
+
+    test("the wheel scrolls the page past an embedded chart, and Ctrl with the wheel zooms it expanded",
+        async ({ page }) =>
+    {
+        const id = await make(page, "wheeled", HOURLY);
+        const all = await range(page, id);
+        const at = await middle(page, id);
+
+        await page.mouse.move(at.x, at.y);
+        await page.mouse.wheel(0, 200);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+        expect(await range(page, id)).toEqual(all);
+
+        await page.evaluate((box) => (window as any).__panels[box].expand(), id);
+        const big = await middle(page, id);
+        await page.mouse.move(big.x, big.y);
+        await page.keyboard.down("Control");
+        await page.mouse.wheel(0, -200);
+        await page.keyboard.up("Control");
+
+        await expect.poll(async () => { const r = await range(page, id); return r.to - r.from; })
+            .toBeLessThan(all.to - all.from);
+    });
+
+    test("the plus, minus and 0 keys zoom, and End pans a zoomed chart to its last point", async ({ page }) =>
+    {
+        const id = await make(page, "keyed", HOURLY);
+        const all = await range(page, id);
+        const target = page.getByRole("application", { name: id });
+
+        await target.focus();
+        await target.press("+");
+        await target.press("+");
+        const quarter = await range(page, id);
+        expect(quarter.to - quarter.from).toBe((all.to - all.from) / 4);
+        await target.press("End");
+        expect((await range(page, id)).to).toBe(T0 + 119 * HOUR);
+        await target.press("-");
+        expect((await range(page, id)).to - (await range(page, id)).from).toBe((all.to - all.from) / 2);
+        await target.press("0");
+        expect(await range(page, id)).toEqual(all);
+    });
+
+    test("a pan that ends with the pointer on a marker does not choose the marker", async ({ page }) =>
+    {
+        const id = await make(page, "marked-pan", { ...HOURLY,
+            markers: [{ id: "deploy", at: T0 + 60 * HOUR, label: "Deploy" }] }, false, true);
+        await page.locator(`#${id}`).getByRole("button", { name: "Zoom in" }).click();
+        const box = (await page.locator(`#${id} canvas`).boundingBox())!;
+        const x = await chart(page, id, (c) => c.scales.x.getPixelForValue(c.scales.x.min + (c.scales.x.max
+            - c.scales.x.min) / 2));
+        const y = box.y + box.height / 2;
+
+        // The marker sits in the middle of the zoomed span. A drag from it carries it along under the pointer.
+        await page.mouse.move(box.x + x, y);
+        await page.mouse.down();
+        await page.mouse.move(box.x + x - 120, y, { steps: 10 });
+        await page.mouse.up();
+        await frames(page);
+        expect(await page.evaluate(() => (window as any).__markers)).toEqual([]);
+
+        // A click there, with no drag, does choose it, so the pan ended on the marker.
+        await page.mouse.click(box.x + x - 120, y);
+        await expect.poll(() => page.evaluate(() => (window as any).__markers.length)).toBe(1);
+    });
+
+    test("a new theme keeps the zoom", async ({ page }) =>
+    {
+        const id = await make(page, "themed", HOURLY);
+        await page.locator(`#${id}`).getByRole("button", { name: "Zoom in" }).click();
+        const zoomed = await range(page, id);
+
+        await page.evaluate(() => document.documentElement.setAttribute("data-bs-theme",
+            document.documentElement.getAttribute("data-bs-theme") === "dark" ? "light" : "dark"));
+        await expect.poll(() => chart(page, id, (c) => c.options.scales.x.min)).toBe(zoomed.from);
+
+        expect(await range(page, id)).toEqual(zoomed);
+    });
+});
+
+test.describe("ChartPanel zoom and pan with a finger", () =>
+{
+    test.use({ hasTouch: true });
+
+    test.beforeEach(async ({ page }) =>
+    {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/demo/components/chartpanel.html");
+    });
+
+    const HOURLY = { kind: "line", categories: [], xAxis: { type: "time" }, zoomable: true,
+        series: [{ id: "p", label: "p95", points: Array.from({ length: 120 }, (_, i) => ({ x: T0 + i * HOUR,
+            y: 10 + (i % 9) })) }] };
+
+    function range(page: Page, id: string): Promise<{ from: number; to: number }>
+    {
+        return page.evaluate((box) => (window as any).__panels[box].getRange(), id);
+    }
+
+    /** Moves fingers from their start points by dx each, as the browser hears a touch screen (TOUCH_EXPERIENCE 11). */
+    async function touch(page: Page, starts: Array<{ x: number; y: number }>, dxs: number[]): Promise<void>
+    {
+        const cdp = await page.context().newCDPSession(page);
+        const at = (k: number): Array<{ x: number; y: number; id: number }> =>
+            starts.map((p, i) => ({ x: p.x + (dxs[i] * k) / 10, y: p.y, id: i }));
+
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+        for (let k = 1; k <= 10; k++)
+        {
+            await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(k) });
+        }
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+
+    async function zoomedIn(page: Page, id: string): Promise<{ x: number; y: number }>
+    {
+        await make(page, id, HOURLY);
+        await page.locator(`#${id}`).getByRole("button", { name: "Zoom in" }).tap();
+        const b = (await page.locator(`#${id} canvas`).boundingBox())!;
+
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    }
+
+    test("an embedded chart leaves a pinch and a vertical drag to the page, and a sideways drag does not pan",
+        async ({ page }) =>
+    {
+        const at = await zoomedIn(page, "finger-embedded");
+        const before = await range(page, "finger-embedded");
+
+        await expect(page.locator("#finger-embedded canvas")).toHaveCSS("touch-action", "pan-y pinch-zoom");
+        await touch(page, [at], [-150]);
+
+        expect(await range(page, "finger-embedded")).toEqual(before);
+    });
+
+    test("an expanded chart pans with one finger and zooms with a pinch", async ({ page }) =>
+    {
+        await zoomedIn(page, "finger-expanded");
+        await page.evaluate(() => (window as any).__panels["finger-expanded"].expand());
+        await expect(page.locator("#finger-expanded canvas")).toHaveCSS("touch-action", "none");
+        const b = (await page.locator("#finger-expanded canvas").boundingBox())!;
+        const at = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+        const before = await range(page, "finger-expanded");
+
+        await touch(page, [at], [-150]);
+        const panned = await range(page, "finger-expanded");
+        expect(panned.from).toBeGreaterThan(before.from);
+
+        await touch(page, [{ x: at.x - 40, y: at.y }, { x: at.x + 40, y: at.y }], [-120, 120]);
+        const pinched = await range(page, "finger-expanded");
+        expect(pinched.to - pinched.from).toBeLessThan(panned.to - panned.from);
     });
 });

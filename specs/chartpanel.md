@@ -44,7 +44,7 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 ## Open / parked
 
 - Pie, donut, radar and stacked bars are no longer parked: 31.4.1 built them (see Kinds and choices).
-- Zoom, pan, the slider and the brush are step 4 of 31.4.3, and linked charts step 5. `onSelect` lets a host filter other charts on a choice today.
+- The range slider is part 2 of step 4 of 31.4.3, and linked charts step 5. `onRange` and `setRange` let a host keep charts in step today.
 - A time axis on combo, waterfall, scatter and bubble charts is not built. Ask when one is needed.
 - Server-side SVG export path — out of scope; document if/when an adopter needs it.
 
@@ -177,6 +177,31 @@ After #364 the owner asked for dates and timestamps, not only milliseconds, sinc
 | Z4 | Luxon is needed for strings and zones | A string time, `dataTimeZone` or `timeZone` needs `window.luxon`, and throws a literate error without it, from the factory and from `setData`. A time zone name that Luxon does not know throws. Numbers and `Date` objects need no Luxon. So a page that loads the date-fns adapter from #361 and gives numbers keeps working, while that adapter is retained. |
 | Z5 | The choice | `select` gives `point.x` in milliseconds, whatever form the host gave, so `ChartPanelSelection.point` keeps its type. `index` is the host's place in its series. A marker's payload is a copy of the marker as given. |
 | Z6 | Agents | The manifest's libraries change from `chartjs-adapter-date-fns` to `luxon` and `chartjs-adapter-luxon`, so the A2UI adapter loads about 25 KB for every agent's chart, against about 12 KB. Over A2UI, a time is a number or a string, since JSON has no `Date`. |
+
+Ribbon: no change. A chart is not a Ribbon control.
+
+## Zoom and pan (2026-12-21, part 1 of 2 of step 4 of 31.4.3)
+
+The owner chose a drag that pans, with Shift and a drag to brush a range, and a brush that sends a range event. `TOUCH_EXPERIENCE.md` section 6.5 gives a mouse drag on a chart to the brush, and keeps the wheel and a pinch off an embedded chart. So the mouse follows the owner's choice, and the wheel, a pinch and a finger follow section 6.5. The plugin is `chartjs-plugin-zoom` 3.0.2, served in `/lib/` (#368). Part 2 adds the range slider under the chart, through Slider.
+
+| # | Decision | Choice |
+|---|---|---|
+| V1 | Opt in | `zoomable: true`, default false, so the plugin is a dependency only of a chart that zooms. A zoomable chart with no `window.ChartZoom` shows the missing part error, as a missing annotation plugin does. |
+| V2 | Kinds | Line, area and bar charts with a time axis. A sparkline is too small to zoom and has no expand button. A chart of categories, and the other kinds, ignore `zoomable`, as K4 ignores an option a kind does not read. |
+| V3 | Mouse | A drag pans along x (the plugin's pan, at its 10 pixel threshold). `Shift` and a drag brush a range (the plugin's drag zoom, with `modifierKey: "shift"`): the chart zooms to it, and sends it. The click that ends a pan or a brush chooses nothing: the plugin swallows it, and a marker's click hook, which runs first, checks `isZoomingOrPanning()`. |
+| V4 | Wheel, pinch and finger | An embedded chart leaves the wheel, a pinch and a finger's drag to the page (section 6.5). The plugin pans with a finger unless `onPanStart` refuses a touch pointer, and it writes `touch-action: pan-y` on the canvas, which stops a pinch from zooming the page. So a small plugin of ChartPanel's own writes `pan-y pinch-zoom` on the canvas after each update, once the zoom plugin has written its value. An expanded chart turns on the wheel with `Ctrl` and the pinch, takes a finger's pan, and sets `touch-action: none`. |
+| V5 | The range event | `range` fires on a brush that changed the span, and on the "Pick the times shown" button, with `{ from, to }` in milliseconds, as `select` gives `point.x` (Z5). The button sends the span in view, or all the data's times from the first point to the last, and is the tap alternative to a brush that rule 4 of section 3 asks for. `onRange` hears first, then each listener, each with its own copy. A pan, the wheel, a pinch, the zoom buttons, the keys and the handle send nothing: they change the view, and the person picked nothing. `getRange()` reads the view. |
+| V6 | Buttons | Zoom in, zoom out, show all times and pick the times shown, in a row under the chart, as section 8 asks for a pinch and rule 4 for a brush. They halve and double the span around its middle. A button that would do nothing has `aria-disabled`, not `disabled`, so it keeps the focus. Under a coarse pointer they are 44 pixels. |
+| V7 | Keyboard | `+`, `-` and `0`, as Timeline's and Gantt's. A zoomable chart is a tab stop, as a chart that takes a choice is. When an arrow key moves past the edge of a zoomed chart, the chart pans just enough to show the item. On a downsampled line, Chart.js draws only the points in view, so the walk stops at the edge, and the buttons and keys pan on. |
+| V8 | Limits | `limits.x` is `original` at both ends, so the span stays within the data and any line or band beyond it. The narrowest span is the smallest gap between two points, so at least two points stay in view. `setRange` keeps a span within the same limits. |
+| V9 | The span is kept | The panel keeps the span in view, and draws it again after a rebuild (a state change, or new series of another shape), a new theme, which replaces the chart's options, and new data in place. A `setRange` before the chart is drawn waits for the first drawing. |
+
+Found on the way: a time-axis bar chart with `stack: "percent"` threw, because the percent check read the series' `data`, which a time series does not have (#369). It now skips the check on a time axis, as T4 says. Over A2UI, a series of points with a numeric `x` matches two arms of the catalog's `oneOf` (#370), so the conformance glue gives its times as ISO strings until that is fixed.
+
+Known gaps, not built:
+- Safari on macOS sends `gesturechange` for a trackpad pinch, not `Ctrl` and the wheel, and the plugin does not read it (rule 14 of section 9). There, the buttons, the keys and `Ctrl` with the wheel zoom an expanded chart.
+- Section 5 names `Cmd` and the wheel on macOS. The plugin takes one modifier key, so it is `Ctrl` everywhere. A trackpad pinch in Chrome and Firefox sends `Ctrl` and the wheel.
+- The plugin's pan threshold is 10 pixels for every pointer. Section 7 gives 4 pixels for a mouse.
 
 Ribbon: no change. A chart is not a Ribbon control.
 

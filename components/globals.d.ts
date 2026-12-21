@@ -322,6 +322,13 @@ declare global
         "chartjs-plugin-annotation"?: unknown;
 
         /**
+         * Vendored into `dist/lib`. The chartjs-plugin-zoom plugin, which
+         * registers itself with `Chart` when it loads. ChartPanel reads it
+         * only to know the plugin is loaded, for a zoomable chart.
+         */
+        ChartZoom?: unknown;
+
+        /**
          * Vendored into `dist/lib`. Luxon, which chartjs-adapter-luxon reads.
          * ChartPanel reads time strings and time zones with it.
          */

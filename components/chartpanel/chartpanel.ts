@@ -115,6 +115,13 @@ export interface ChartPanelSelection
     point: ChartPanelPoint | null;
 }
 
+/** A span of a time axis, in milliseconds since 1970: what a zoomed chart shows, or the range a person picked. */
+export interface ChartPanelRange
+{
+    from: number;
+    to: number;
+}
+
 /**
  * The axis a line or band sits on. "y" is the value axis, "y2" a combo chart's second value axis, and "x" the axis
  * of categories, or the x axis of a scatter or bubble chart. As with yAxis and xAxis, a horizontal bar chart keeps
@@ -284,6 +291,19 @@ export interface ChartPanelOptions
      * there is no onSelect or onMarker, as an agent's chart does. Default: false.
      */
     selectable?: boolean;
+    /**
+     * Lets a person zoom and pan a line, area or bar chart with a time axis. A drag pans, and Shift with a drag picks
+     * a range, which the chart zooms to and sends as the "range" event. Buttons under the chart, and the +, - and 0
+     * keys, zoom in, zoom out and show all times, and a button picks the times shown. An expanded chart also zooms
+     * with Ctrl and the wheel, or a pinch. Needs the chartjs-plugin-zoom script, loaded after Chart.js. Default: false.
+     * Other kinds ignore it.
+     */
+    zoomable?: boolean;
+    /**
+     * Called when a person picks a range, with Shift and a drag once the chart has zoomed to it, or with the button
+     * that picks the times shown, so a dashboard can filter its other panels. The "range" event hears it after.
+     */
+    onRange?: (range: ChartPanelRange) => void;
     /** Line smoothing for line and area charts: "none" or "monotone". Default: "monotone". */
     smoothing?: "none" | "monotone";
 
@@ -330,9 +350,9 @@ export interface ChartPanelHandle
     /** The surface contract (additive): nothing to restore, so a record does nothing. */
     setState(state: Record<string, unknown>): void;
     /**
-     * Subscribes to "select", the bar, point or slice a person chose, or to "marker", the marker a person chose.
-     * Returns the unsubscribe. A person can choose a bar only with onSelect or selectable, and a marker only with
-     * onMarker or selectable.
+     * Subscribes to "select", the bar, point or slice a person chose, to "marker", the marker a person chose, or to
+     * "range", the range a person picked on a zoomable chart. Returns the unsubscribe. A person can choose a bar only
+     * with onSelect or selectable, and a marker only with onMarker or selectable.
      */
     on(channel: string, handler: (payload: unknown) => void): () => void;
     /** Nothing to restore: returns {}. */
@@ -346,6 +366,12 @@ export interface ChartPanelHandle
     collapse(): void;
     /** True while the chart fills the window. */
     isExpanded(): boolean;
+    /** The times a zoomable chart shows, or null on a chart that does not zoom or is not drawn. */
+    getRange(): ChartPanelRange | null;
+    /** Zooms a zoomable chart to show from and to, kept within its data. Sends no event. */
+    setRange(from: ChartPanelTime, to: ChartPanelTime): void;
+    /** Zooms a zoomable chart out to all its times. Sends no event. */
+    resetZoom(): void;
     destroy(): void;
 }
 
@@ -379,6 +405,14 @@ interface ChartLike
     setActiveElements(active: ActiveElement[]): void;
     render(): void;
     tooltip?: { setActiveElements(active: ActiveElement[], at: { x: number; y: number }): void };
+    /** The drawn scales, each with the span it shows. */
+    scales?: Record<string, { min: number; max: number }>;
+    /** chartjs-plugin-zoom adds these to a chart. */
+    zoomScale?(id: string, range: { min: number; max: number }, mode: string): void;
+    resetZoom?(mode: string): void;
+    getInitialScaleBounds?(): Record<string, { min?: number; max?: number }>;
+    /** True during a pan or a brush, and until the click that ends it, which the plugin swallows. */
+    isZoomingOrPanning?(): boolean;
 }
 
 /** A drawn annotation, as chartjs-plugin-annotation hands it to a hook: its two ends, and the id it was given. */
@@ -653,6 +687,11 @@ const TIME_FORMS = "milliseconds since 1970, an ISO 8601 or SQL timestamp string
 /** The kinds that take a time axis (T2). */
 const TIME_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(["line", "area", "sparkline", "bar"]);
 
+/** The kinds that zoom and pan a time axis. A sparkline is too small to (V2). */
+const ZOOM_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(["line", "area", "bar"]);
+
+/** How much a zoom button or key changes the span in view. */
+const ZOOM_FACTOR = 2;
 
 /** The kinds with an axis of categories, which draw markers. */
 const MARKER_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(
@@ -677,6 +716,12 @@ function seriesLength(s: AnySeries): number
 }
 
 /** True on a kind that takes a time axis, asked for one (T1, T2). */
+/** True when a person can zoom and pan the chart: a zoomable line, area or bar chart with a time axis (V2). */
+function zooms(opts: GivenOptions): boolean
+{
+    return opts.zoomable === true && ZOOM_KINDS.has(opts.kind) && timeAxis(opts);
+}
+
 function timeAxis(opts: GivenOptions): boolean
 {
     return TIME_KINDS.has(opts.kind) && opts.xAxis?.type === "time";
@@ -1034,11 +1079,25 @@ const TIME_UNITS: Array<[string, number]> = [["millisecond", 1], ["second", 1000
  */
 function barUnit(opts: HeldOptions): string
 {
-    const gaps = (opts.series as ChartPanelPointSeries[]).flatMap(s =>
-        s.points.slice(1).map((p, k) => p.x - s.points[k].x)).filter(g => g > 0);
+    const gap = smallestGap(opts);
     // One bar, or bars all at one time, has no gap. Every unit reads it, and the smallest is the honest one.
-    const fits = gaps.length === 0 ? [] : TIME_UNITS.filter(([, ms]) => ms <= Math.min(...gaps));
+    const fits = gap === null ? [] : TIME_UNITS.filter(([, ms]) => ms <= gap);
     return fits.length === 0 ? "millisecond" : fits[fits.length - 1][0];
+}
+
+/** The smallest time between two points of a series on a time axis, or null when no two points are apart. */
+function smallestGap(opts: HeldOptions): number | null
+{
+    let gap = Infinity;
+    for (const s of opts.series as ChartPanelPointSeries[])
+    {
+        for (let k = 1; k < s.points.length; k++)
+        {
+            const g = s.points[k].x - s.points[k - 1].x;
+            if (g > 0 && g < gap) { gap = g; }
+        }
+    }
+    return gap === Infinity ? null : gap;
 }
 
 function buildScales(
@@ -1345,15 +1404,49 @@ interface TooltipItem
     raw: unknown;
 }
 
+/**
+ * chartjs-plugin-zoom's options for a zoomable chart (V3 to V5). A mouse drag pans, and Shift with a drag picks a
+ * range. An embedded chart leaves the wheel, a pinch and a finger's drag to the page, and an expanded one takes them.
+ */
+function zoomOptions(opts: HeldOptions, hooks: ZoomHooks, expanded: boolean): Record<string, unknown>
+{
+    const primary = resolveIntentColour("primary");
+    return {
+        limits: { x: { min: "original", max: "original", minRange: smallestGap(opts) ?? undefined } },
+        pan: {
+            enabled: true,
+            mode: "x",
+            onPanStart: (c: { event: { pointerType?: string } }): boolean =>
+                expanded || c.event.pointerType !== "touch",
+            onPan: (): void => hooks.moved(false),
+            onPanComplete: (): void => hooks.moved(false),
+        },
+        zoom: {
+            mode: "x",
+            wheel: { enabled: expanded, modifierKey: "ctrl" },
+            pinch: { enabled: expanded },
+            drag: { enabled: true, modifierKey: "shift", borderWidth: 1, borderColor: primary,
+                backgroundColor: withAlpha(primary, 0.15) },
+            // ChartPanel's own zooms, from the buttons, keys and handle, pass "api", and it handles them itself.
+            onZoom: (c: { trigger: string }): void =>
+            {
+                if (c.trigger !== "api") { hooks.moved(c.trigger === "drag"); }
+            },
+        },
+    };
+}
+
 function buildPlugins(
-    opts: HeldOptions, theme: ThemeColours, hooks?: MarkerHooks
+    opts: HeldOptions, theme: ThemeColours, pointer?: ChartPanelPointer, expanded = false
 ): Record<string, unknown>
 {
+    const hooks = pointer?.marker;
     const slices = SLICE_KINDS.has(opts.kind);
     const wantLegend = opts.showLegend ?? (opts.kind !== "waterfall" && (slices || opts.series.length > 1));
     const isSpark = opts.kind === "sparkline";
     return {
         annotation: annotationOptions(opts, theme, hooks),
+        ...(zooms(opts) && pointer ? { zoom: zoomOptions(opts, pointer.zoom, expanded) } : {}),
         // Above DOTS_MAX_POINTS points in view, a line on a time axis keeps each peak and trough (T7).
         decimation: { enabled: timeAxis(opts), algorithm: "min-max", threshold: DOTS_MAX_POINTS },
         legend: {
@@ -1384,6 +1477,31 @@ interface ChartPanelPointer
     onClick: (event: { native: unknown }, elements: Array<{ datasetIndex: number; index: number }>) => void;
     onHover: (event: unknown, elements: Array<{ datasetIndex: number; index: number }>) => void;
     marker: MarkerHooks;
+    zoom: ZoomHooks;
+}
+
+/** What a zoomable chart does when a person pans or zooms it. */
+interface ZoomHooks
+{
+    /** `brushed` is true for a range picked with Shift and a drag. */
+    moved: (brushed: boolean) => void;
+    /** The canvas's touch-action: an embedded chart's, or an expanded one's (V4). */
+    touchAction: () => string;
+}
+
+/**
+ * chartjs-plugin-zoom writes touch-action: pan-y on the canvas, on each update, which stops a pinch from zooming the
+ * page. This runs after it, on each update, and writes the chart's own (V4).
+ */
+function touchActionPlugin(hooks: ZoomHooks): Record<string, unknown>
+{
+    return {
+        id: "chartpanelTouchAction",
+        afterUpdate: (chart: { canvas: HTMLCanvasElement }): void =>
+        {
+            chart.canvas.style.touchAction = hooks.touchAction();
+        },
+    };
 }
 
 /** What a chart does when the pointer comes onto a marker, leaves it, or clicks it. */
@@ -1396,12 +1514,13 @@ interface MarkerHooks
 }
 
 function buildChartConfig(
-    opts: HeldOptions, theme: ThemeColours, animate: boolean, pointer?: ChartPanelPointer
+    opts: HeldOptions, theme: ThemeColours, animate: boolean, pointer?: ChartPanelPointer, expanded = false
 ): unknown
 {
     const plugins: Record<string, unknown>[] = [];
     if (opts.showValueLabels && VALUE_LABEL_KINDS.has(opts.kind)) { plugins.push(valueLabelsPlugin(opts)); }
     if (opts.kind === "donut" && opts.centerLabel) { plugins.push(centerLabelPlugin(opts)); }
+    if (zooms(opts) && pointer) { plugins.push(touchActionPlugin(pointer.zoom)); }
     const labels = takesPoints(opts) ? [] : opts.categories;
     const time = timeAxis(opts);
     return {
@@ -1418,7 +1537,7 @@ function buildChartConfig(
             normalized: time ? true : undefined,
             cutout: opts.kind === "donut" ? "60%" : undefined,
             scales: buildScales(opts, theme),
-            plugins: buildPlugins(opts, theme, pointer?.marker),
+            plugins: buildPlugins(opts, theme, pointer, expanded),
             onClick: pointer?.onClick,
             onHover: pointer?.onHover,
         },
@@ -1511,6 +1630,11 @@ export class ChartPanel implements ChartPanelHandle
     private markerCursor: number | null = null;
     private readonly selectHandlers = new Set<(payload: unknown) => void>();
     private readonly markerHandlers = new Set<(payload: unknown) => void>();
+    private readonly rangeHandlers = new Set<(payload: unknown) => void>();
+    /** The span a zoomable chart shows, or null while it shows all its times. A rebuild and a new theme keep it. */
+    private view: ChartPanelRange | null = null;
+    /** The zoom in, zoom out, show-all and pick buttons under a zoomable chart. */
+    private zoomButtons: Record<"in" | "out" | "all" | "pick", HTMLButtonElement> | null = null;
     /** The card of a marker's details, made when the chart first draws a marker. */
     private card: HoverCardHandle | null = null;
     /** True while the pointer is on a marker's line or label. */
@@ -1549,11 +1673,17 @@ export class ChartPanel implements ChartPanelHandle
             },
             click: (id, native) =>
             {
-                if (!this.markersChoosable()) { return; }
+                // The click that ends a pan or a brush over a marker is the end of that gesture, not a choice.
+                if (!this.markersChoosable() || this.chart?.isZoomingOrPanning?.()) { return; }
                 this.markerClick = native;
                 this.markerCursor = drawnMarkers(this.opts).findIndex(x => x.id === id);
                 this.chooseMarker();
             },
+        },
+        zoom: {
+            moved: brushed => this.viewMoved(brushed),
+            // An embedded chart leaves a vertical drag and a pinch to the page, and an expanded one takes every finger.
+            touchAction: () => (this.expanded ? "none" : "pan-y pinch-zoom"),
         },
     };
 
@@ -1652,6 +1782,8 @@ export class ChartPanel implements ChartPanelHandle
         // New categories can bring a line, band or marker onto the chart, or take one off it.
         this.redrawReferences();
         this.chart.update("none");
+        // A zoomed chart keeps its span, within the new times.
+        this.restoreView();
         this.keepCursorShown();
     }
 
@@ -1722,11 +1854,12 @@ export class ChartPanel implements ChartPanelHandle
      */
     public on(channel: string, handler: (payload: unknown) => void): () => void
     {
-        if (channel !== "select" && channel !== "marker")
+        if (channel !== "select" && channel !== "marker" && channel !== "range")
         {
-            throw new Error(`${LOG_PREFIX} on("${channel}"): the channels are "select" and "marker".`);
+            throw new Error(`${LOG_PREFIX} on("${channel}"): the channels are "select", "marker" and "range".`);
         }
-        const handlers = channel === "select" ? this.selectHandlers : this.markerHandlers;
+        const handlers = channel === "select" ? this.selectHandlers
+            : channel === "marker" ? this.markerHandlers : this.rangeHandlers;
         handlers.add(handler);
         return () => { handlers.delete(handler); };
     }
@@ -1765,6 +1898,38 @@ export class ChartPanel implements ChartPanelHandle
         return this.expanded;
     }
 
+    public getRange(): ChartPanelRange | null
+    {
+        const x = zooms(this.opts) ? this.chart?.scales?.x : undefined;
+        return x ? { from: x.min, to: x.max } : null;
+    }
+
+    public setRange(from: ChartPanelTime, to: ChartPanelTime): void
+    {
+        this.requireZoom("setRange()");
+        const a = timeOf(this.opts, from, "setRange()");
+        const b = timeOf(this.opts, to, "setRange()");
+        if (!(a < b))
+        {
+            throw new Error(`${LOG_PREFIX} setRange(): from must be a time before to. Give ${TIME_FORMS}.`);
+        }
+        this.showSpan(a, b);
+    }
+
+    public resetZoom(): void
+    {
+        this.requireZoom("resetZoom()");
+        this.showAll();
+    }
+
+    /** Throws for a call that needs a zoomable chart, on one that does not zoom. */
+    private requireZoom(what: string): void
+    {
+        if (zooms(this.opts)) { return; }
+        throw new Error(`${LOG_PREFIX} ${what} needs a zoomable chart: zoomable: true, on a line, area or bar chart `
+            + "with xAxis.type \"time\".");
+    }
+
     public exportPNG(): Promise<Blob>
     {
         return new Promise((resolve, reject) =>
@@ -1799,6 +1964,7 @@ export class ChartPanel implements ChartPanelHandle
         this.destroyed = true;
         this.selectHandlers.clear();
         this.markerHandlers.clear();
+        this.rangeHandlers.clear();
         document.removeEventListener("keydown", this.boundKeydown, true);
         this.tearDownObservers();
         this.destroyChartOnly();
@@ -1815,6 +1981,7 @@ export class ChartPanel implements ChartPanelHandle
         this.wrapEl = null;
         this.liveEl = null;
         this.expandBtn = null;
+        this.zoomButtons = null;
         this.expanded = false;
         logDebug("Destroyed:", this.instanceId);
     }
@@ -1846,6 +2013,7 @@ export class ChartPanel implements ChartPanelHandle
     {
         this.buildRoot();
         this.buildCanvas();
+        this.buildZoomBar();
         this.buildFallbackTable();
         this.buildExpandButton();
         this.installObservers();
@@ -1909,10 +2077,10 @@ export class ChartPanel implements ChartPanelHandle
         return this.opts.onMarker !== undefined || this.opts.selectable === true;
     }
 
-    /** True when the chart takes a choice of either sort, and so the keyboard focus. */
+    /** True when the chart takes a choice of either sort, or zooms, and so the keyboard focus. */
     private interactive(): boolean
     {
-        return this.selectable() || this.markersChoosable();
+        return this.selectable() || this.markersChoosable() || zooms(this.opts);
     }
 
     /**
@@ -1944,6 +2112,11 @@ export class ChartPanel implements ChartPanelHandle
         // Chrome autofill sends a keydown with no key (#283).
         if (typeof e.key !== "string") { return; }
         if (!this.interactive() || this.opts.series.length === 0) { return; }
+        if (zooms(this.opts) && this.zoomByKey(e.key))
+        {
+            e.preventDefault();
+            return;
+        }
         if (e.key === "Enter" || e.key === " ")
         {
             e.preventDefault();
@@ -1954,7 +2127,31 @@ export class ChartPanel implements ChartPanelHandle
         const moved = this.markerCursor === null ? this.moveOverItems(e.key) : this.moveOverMarkers(e.key);
         if (!moved) { return; }
         e.preventDefault();
+        this.followCursor();
         this.showCursor();
+    }
+
+    /** The zoom keys, as Timeline's (KEYBOARD.md): + zooms in, - zooms out, 0 shows all. False for another key. */
+    private zoomByKey(key: string): boolean
+    {
+        if (key === "+") { this.zoomBy(ZOOM_FACTOR); }
+        else if (key === "-") { this.zoomBy(1 / ZOOM_FACTOR); }
+        else if (key === "0") { this.showAll(); }
+        else { return false; }
+        return true;
+    }
+
+    /** Pans a zoomed chart just far enough to show the item or the marker the arrow keys moved to (V7). */
+    private followCursor(): void
+    {
+        const x = zooms(this.opts) && this.view !== null ? this.chart?.scales?.x : undefined;
+        if (!x) { return; }
+        const d = this.cursor.datasetIndex;
+        const at = this.markerCursor !== null ? placeOf(this.opts, drawnMarkers(this.opts)[this.markerCursor])
+            : this.placeOfItem(d, this.cursor.index);
+        if (!Number.isFinite(at)) { return; }
+        const shift = at < x.min ? at - x.min : at > x.max ? at - x.max : 0;
+        if (shift !== 0) { this.showSpan(x.min + shift, x.max + shift, false); }
     }
 
     /** Moves the cursor over the items for a key, or down into the markers. False for a key it does not take. */
@@ -2193,6 +2390,155 @@ export class ChartPanel implements ChartPanelHandle
     }
 
     /**
+     * The zoom buttons sit in a row under a zoomable chart, so a person with one finger or a mouse alone can zoom
+     * (TOUCH_EXPERIENCE.md section 8). A button that would do nothing says so with aria-disabled, and keeps the focus.
+     */
+    private buildZoomBar(): void
+    {
+        if (!zooms(this.opts)) { return; }
+        const bar = createElement("div", ["chartpanel-zoombar"]);
+        setAttr(bar, "role", "group");
+        setAttr(bar, "aria-label", "Zoom");
+        const button = (label: string, icon: string, act: () => void): HTMLButtonElement =>
+        {
+            const btn = createElement("button", ["chartpanel-zoom-btn"]) as HTMLButtonElement;
+            btn.type = "button";
+            const i = createElement("i", ["bi", icon]);
+            setAttr(i, "aria-hidden", "true");
+            btn.appendChild(i);
+            setAttr(btn, "aria-label", label);
+            setAttr(btn, "title", label);
+            btn.addEventListener("click", () =>
+            {
+                if (btn.getAttribute("aria-disabled") !== "true") { act(); }
+            });
+            bar.appendChild(btn);
+            return btn;
+        };
+        this.zoomButtons = {
+            in: button("Zoom in", "bi-zoom-in", () => this.zoomBy(ZOOM_FACTOR)),
+            out: button("Zoom out", "bi-zoom-out", () => this.zoomBy(1 / ZOOM_FACTOR)),
+            all: button("Show all times", "bi-arrow-counterclockwise", () => this.showAll()),
+            // The tap alternative to a brush (TOUCH_EXPERIENCE.md rule 4): zoom to the span, then pick it.
+            pick: button("Pick the times shown", "bi-funnel", () => this.pickShown()),
+        };
+        const root = this.rootEl as HTMLElement;
+        root.classList.add("chartpanel--zoomable");
+        root.appendChild(bar);
+        this.refreshZoomButtons(Infinity);
+    }
+
+    /** Sends the span in view as a picked range, as a brush does: the zoomed span, or all the data's times (V5). */
+    private pickShown(): void
+    {
+        const span = timeRange(this.opts);
+        const view = this.view ?? (span === null ? null : { from: span[0], to: span[1] });
+        if (view === null) { return; }
+        this.sendRange(view);
+    }
+
+    /** Hands a picked range to onRange first, then to each "range" listener, each with its own copy. */
+    private sendRange(view: ChartPanelRange): void
+    {
+        logDebug("range", view.from, view.to);
+        this.opts.onRange?.({ ...view });
+        for (const handler of this.rangeHandlers) { handler({ ...view }); }
+    }
+
+    /** Zooms around the middle of the view: a factor above 1 zooms in, below 1 zooms out. */
+    private zoomBy(factor: number): void
+    {
+        const x = this.chart?.scales?.x;
+        if (!x) { return; }
+        const middle = (x.min + x.max) / 2;
+        const half = (x.max - x.min) / factor / 2;
+        this.showSpan(middle - half, middle + half);
+    }
+
+    /**
+     * Shows from and to, kept within the chart's times and no narrower than the smallest gap between two points.
+     * Before the chart is drawn, it keeps the span for the first drawing.
+     */
+    private showSpan(from: number, to: number, announce = true): void
+    {
+        const chart = this.chart;
+        if (!chart?.zoomScale)
+        {
+            this.view = { from, to };
+            return;
+        }
+        const all = this.allTimes(chart);
+        const span = Math.min(Math.max(to - from, smallestGap(this.opts) ?? 0), all.max - all.min);
+        const start = Math.min(Math.max(from, all.min), all.max - span);
+        chart.zoomScale("x", { min: start, max: start + span }, "none");
+        this.viewMoved(false, announce);
+    }
+
+    /** Shows all the chart's times. */
+    private showAll(): void
+    {
+        this.view = null;
+        if (!this.chart?.resetZoom) { return; }
+        this.chart.resetZoom("none");
+        this.viewMoved(false, true);
+    }
+
+    /** The span the chart shows when it is not zoomed: its times, and any line, band or marker beyond them. */
+    private allTimes(chart: ChartLike): { min: number; max: number }
+    {
+        const x = (chart.scales as Record<string, { min: number; max: number }>).x;
+        const first = chart.getInitialScaleBounds?.().x;
+        return { min: first?.min ?? x.min, max: first?.max ?? x.max };
+    }
+
+    /**
+     * After any pan or zoom: keeps the span for a rebuild, updates the buttons, and reads the span out when asked.
+     * A brush that changed the span sends it to onRange, then to each "range" listener.
+     */
+    private viewMoved(brushed: boolean, announce = brushed): void
+    {
+        const chart = this.chart;
+        const x = chart?.scales?.x;
+        if (!chart || !x) { return; }
+        const all = this.allTimes(chart);
+        const before = this.view;
+        this.view = x.min <= all.min && x.max >= all.max ? null : { from: x.min, to: x.max };
+        this.refreshZoomButtons(x.max - x.min);
+        if (announce && this.liveEl)
+        {
+            this.liveEl.textContent = this.view === null ? "Showing all times"
+                : `Showing ${timeText(this.opts, x.min)} to ${timeText(this.opts, x.max)}`;
+        }
+        const view = this.view;
+        if (!brushed || view === null || (before?.from === view.from && before.to === view.to)) { return; }
+        this.sendRange(view);
+    }
+
+    /** Zoom in does nothing at the narrowest span, and zoom out and show all do nothing at all times. */
+    private refreshZoomButtons(span: number): void
+    {
+        const b = this.zoomButtons;
+        if (!b) { return; }
+        const narrowest = span <= (smallestGap(this.opts) ?? 0);
+        setAttr(b.in, "aria-disabled", String(narrowest));
+        setAttr(b.out, "aria-disabled", String(this.view === null));
+        setAttr(b.all, "aria-disabled", String(this.view === null));
+        setAttr(b.pick, "aria-disabled", String(timeRange(this.opts) === null));
+    }
+
+    /** Draws the kept span on a new chart, after a rebuild or a new theme, or the buttons for all times. */
+    private restoreView(): void
+    {
+        if (!zooms(this.opts) || !this.chart) { return; }
+        if (this.view === null)
+        {
+            this.refreshZoomButtons(Infinity);
+            return;
+        }
+        this.showSpan(this.view.from, this.view.to, false);
+    }
+
+    /**
      * Escape closes an expanded chart, and nothing outside hears it. The listener is on the document, in the capture
      * phase, while the chart is expanded: a click on the canvas sends the focus to the body, and a FormDialog around
      * the chart listens for Escape too.
@@ -2236,8 +2582,19 @@ export class ChartPanel implements ChartPanelHandle
         const icon = this.expandBtn.firstElementChild as HTMLElement;
         icon.className = expanded ? "bi bi-fullscreen-exit" : "bi bi-arrows-fullscreen";
         this.expandBtn.focus();
+        this.refreshZoomOptions();
         this.resize();
         logDebug(expanded ? "Expanded:" : "Collapsed:", this.instanceId);
+    }
+
+    /** An expanded chart takes the wheel and a pinch, and an embedded one leaves them to the page (V4). */
+    private refreshZoomOptions(): void
+    {
+        if (!zooms(this.opts) || !this.chart) { return; }
+        const options = (this.chart as unknown as { config: { options: { plugins: Record<string, unknown> } } })
+            .config.options;
+        options.plugins.zoom = zoomOptions(this.opts, this.pointer.zoom, this.expanded);
+        this.chart.update("none");
     }
 
     /**
@@ -2446,7 +2803,7 @@ export class ChartPanel implements ChartPanelHandle
         }
         // Rebuild config in place; same data, new colours.
         const theme = readThemeColours();
-        const cfg = buildChartConfig(this.opts, theme, false, this.pointer) as {
+        const cfg = buildChartConfig(this.opts, theme, false, this.pointer, this.expanded) as {
             data: Record<string, unknown>;
             options: Record<string, unknown>;
         };
@@ -2457,6 +2814,8 @@ export class ChartPanel implements ChartPanelHandle
         existing.data = cfg.data;
         existing.options = cfg.options;
         this.chart.update("none");
+        // New options drop the zoom, which the plugin keeps in the scale's options.
+        this.restoreView();
     }
 
     // ------------------------------------------------------------------------
@@ -2557,7 +2916,7 @@ export class ChartPanel implements ChartPanelHandle
         try
         {
             const calm = prefersReducedMotion() || countValues(this.opts.series) > ANIMATE_MAX_VALUES;
-            const cfg = buildChartConfig(this.opts, readThemeColours(), animate && !calm, this.pointer);
+            const cfg = buildChartConfig(this.opts, readThemeColours(), animate && !calm, this.pointer, this.expanded);
             const chart = new Ctor(this.canvasEl, cfg);
             // Chart.js only logs when it gets no drawing context from the canvas, and hands back a chart with no
             // canvas that throws on its next update. That is a failure to draw, so it shows as one.
@@ -2566,6 +2925,7 @@ export class ChartPanel implements ChartPanelHandle
                 throw new Error("Chart.js could not get a drawing context from the canvas.");
             }
             this.chart = chart;
+            this.restoreView();
         }
         catch (e)
         {
@@ -2630,15 +2990,16 @@ export class ChartPanel implements ChartPanelHandle
     }
 
     /** The part the chart's time axis, lines, bands or markers need and lacks, or null when none is missing. */
-    private missingPart(): "adapter" | "plugin" | "hovercard" | null
+    private missingPart(): "adapter" | "plugin" | "hovercard" | "zoom" | null
     {
         if (timeAxis(this.opts) && !dateAdapterLoaded()) { return "adapter"; }
+        if (zooms(this.opts) && window.ChartZoom === undefined) { return "zoom"; }
         if (wantsReferences(this.opts) && !annotationPluginLoaded()) { return "plugin"; }
         if (wantsMarkers(this.opts) && window.createHoverCard === undefined) { return "hovercard"; }
         return null;
     }
 
-    private renderMissingPartError(part: "adapter" | "plugin" | "hovercard"): void
+    private renderMissingPartError(part: "adapter" | "plugin" | "hovercard" | "zoom"): void
     {
         if (!this.rootEl) { return; }
         this.removeOverlay();
@@ -2658,6 +3019,14 @@ export class ChartPanel implements ChartPanelHandle
                 "A chart with lines, bands or markers needs window[\"chartjs-plugin-annotation\"]. "
                 + "Add /lib/chartjs-plugin-annotation after Chart.js and before chartpanel.js."));
             logError("window[\"chartjs-plugin-annotation\"] is missing, and the chart has lines, bands or markers.");
+        }
+        else if (part === "zoom")
+        {
+            wrap.appendChild(createElement("strong", [], "The chart zoom plugin is not loaded."));
+            wrap.appendChild(createElement("div", ["chartpanel-error-detail"],
+                "A zoomable chart needs window.ChartZoom. "
+                + "Add /lib/chartjs-plugin-zoom after Chart.js and before chartpanel.js."));
+            logError("window.ChartZoom is missing, and the chart is zoomable.");
         }
         else
         {
@@ -2728,7 +3097,8 @@ function checkData(
         throw new Error(`${LOG_PREFIX} a ${kind} chart takes one series, and was given ${series.length}. `
             + "Each category is a slice of it.");
     }
-    if ((kind === "bar" || kind === "area") && opts.stack === "percent")
+    // A time axis ignores stack (T4), and its series have points, not data (#369).
+    if ((kind === "bar" || kind === "area") && opts.stack === "percent" && !timeAxis(opts))
     {
         const negative = (series as ChartPanelSeries[]).find(s => s.data.some(v => v < 0));
         if (negative)

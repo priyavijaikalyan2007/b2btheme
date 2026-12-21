@@ -21,8 +21,9 @@ import type { CapabilityManifest } from "../../runtime/src/types";
 /**
  * Declared at `surface` conformance: it draws with Chart.js, which the
  * adapter loads first (ADR-230), emits "select" when a person chooses a bar,
- * point or slice, and "marker" when a person chooses a marker, and takes its
- * series, lines, bands and markers in place (ADR-234).
+ * point or slice, "marker" when a person chooses a marker, and "range" when a
+ * person picks a range on a zoomable chart, and takes its series, lines, bands
+ * and markers in place (ADR-234).
  */
 export const CHARTPANEL_MANIFEST: CapabilityManifest =
 {
@@ -53,6 +54,7 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
     emits: [
         { name: "select", payload: "record", multi: false, legacyOption: "onSelect" },
         { name: "marker", payload: "record", multi: false, legacyOption: "onMarker" },
+        { name: "range", payload: "record", multi: false, legacyOption: "onRange" },
     ],
     // The data an agent rewrites, replaced in place over the current categories (ADR-234).
     accepts: [
@@ -73,10 +75,10 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
             id: "Every A2UI component already has an id of its own, so this option cannot be set separately.",
         },
         // Chart.js draws the chart; without it the panel shows an error (ADR-230). Luxon and its adapter place a time
-        // axis in a time zone, the annotation plugin draws the lines, bands and markers, HoverCard shows a marker's
-        // details, and a chart that needs one shows an error without it.
-        dependencies: { libraries: ["chart.js", "luxon", "chartjs-adapter-luxon", "chartjs-plugin-annotation"],
-            components: ["hovercard"] },
+        // axis in a time zone, the annotation plugin draws the lines, bands and markers, the zoom plugin zooms and
+        // pans a time axis, HoverCard shows a marker's details, and a chart that needs one shows an error without it.
+        dependencies: { libraries: ["chart.js", "luxon", "chartjs-adapter-luxon", "chartjs-plugin-annotation",
+            "chartjs-plugin-zoom"], components: ["hovercard"] },
     },
 
     // weight.js is overwritten by the build from the compiled bundle size.

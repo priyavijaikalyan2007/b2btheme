@@ -55,6 +55,78 @@
     height: 100% !important;
 }
 
+// ============================================================================
+// ZOOM (TOUCH_EXPERIENCE.md sections 6.5 and 8, specs/chartpanel.md V3 to V6)
+// ============================================================================
+
+// A zoomable chart stacks its canvas over a row of zoom buttons.
+.chartpanel--zoomable {
+    display: flex;
+    flex-direction: column;
+}
+
+.chartpanel--zoomable .chartpanel-canvas-wrap {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+}
+
+// An expanded chart takes every finger: one pans it, and a pinch zooms it. chartpanel.ts writes the canvas's own
+// touch-action after chartjs-plugin-zoom writes pan-y on it, on each update (V4).
+.chartpanel--zoomable.chartpanel--expanded .chartpanel-canvas-wrap {
+    touch-action: none;
+}
+
+.chartpanel-zoombar {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: $sp-4;
+    padding-top: $sp-4;
+}
+
+.chartpanel:not([data-state="ready"]) .chartpanel-zoombar {
+    visibility: hidden;
+}
+
+.chartpanel-zoom-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--theme-border, #{$gray-300});
+    border-radius: $border-radius;
+    background-color: var(--theme-surface-raised-bg, #{$gray-50});
+    color: var(--theme-text-secondary, #{$gray-700});
+    cursor: pointer;
+}
+
+.chartpanel-zoom-btn[aria-disabled="true"] {
+    color: var(--theme-text-muted, #{$gray-500});
+    cursor: default;
+}
+
+.chartpanel-zoom-btn:focus-visible {
+    outline: 2px solid var(--theme-focus-border, #{$blue-500});
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .chartpanel-zoom-btn:not([aria-disabled="true"]):hover {
+        background-color: var(--theme-hover-bg, #{$gray-100});
+        color: var(--theme-text-primary, #{$gray-900});
+    }
+}
+
+@media (any-pointer: coarse) {
+    .chartpanel-zoom-btn {
+        width: 44px;
+        height: 44px;
+    }
+}
+
 // Hide the canvas while non-ready states own the surface.
 .chartpanel[data-state="loading"] .chartpanel-canvas-wrap,
 .chartpanel[data-state="error"]   .chartpanel-canvas-wrap,
