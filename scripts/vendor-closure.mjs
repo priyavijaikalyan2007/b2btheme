@@ -214,6 +214,21 @@ export const ASSETS = [
         note: "publishes no global; overrides Chart._adapters._date, so chart.js loads first; ChartPanel's time axis",
     },
     {
+        // Luxon's own global build. It publishes window.luxon, which chartjs-adapter-luxon reads, and ChartPanel
+        // reads times in a time zone with it.
+        name: "luxon",
+        kind: "copy",
+        from: "node_modules/luxon/build/global/luxon.min.js",
+        global: "luxon",
+        note: "date and time library with time zones; chartjs-adapter-luxon and ChartPanel's time axis use it",
+    },
+    {
+        name: "chartjs-adapter-luxon",
+        kind: "copy",
+        from: "node_modules/chartjs-adapter-luxon/dist/chartjs-adapter-luxon.umd.min.js",
+        note: "publishes no global; sets Chart._adapters._date from window.luxon, so chart.js and luxon load first",
+    },
+    {
         name: "chartjs-plugin-annotation",
         kind: "copy",
         from: "node_modules/chartjs-plugin-annotation/dist/chartjs-plugin-annotation.min.js",

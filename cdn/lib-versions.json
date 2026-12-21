@@ -60,6 +60,18 @@
         "/lib/chartjs-adapter-date-fns-3.0.0.js": "sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws"
       }
     },
+    "luxon": {
+      "version": "3.7.2",
+      "files": {
+        "/lib/luxon-3.7.2.js": "sha384-MPG/j0tMZel8D/wdSK2M2n+fUXFQ6lHE3r5wnJZ25xVC8KKtBOvT9BGMOmLfSxGT"
+      }
+    },
+    "chartjs-adapter-luxon": {
+      "version": "1.3.1",
+      "files": {
+        "/lib/chartjs-adapter-luxon-1.3.1.js": "sha384-7cWzHabR6ZyfMWzZgVssYaOQRTccHUWZ0F09AanlF3RAJ/JNyFnIma2JTYIVKEUP"
+      }
+    },
     "chartjs-plugin-annotation": {
       "version": "3.1.0",
       "files": {
