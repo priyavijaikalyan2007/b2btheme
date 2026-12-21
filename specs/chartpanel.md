@@ -165,6 +165,21 @@ MASTER_COMPONENT_LIST 31.4.3 asks for a real time axis, zoom and pan, brushing, 
 
 Ribbon: no change. A chart is not a Ribbon control.
 
+## Dates and time zones (2026-12-21, after step 2 of 31.4.3)
+
+After #364 the owner asked for dates and timestamps, not only milliseconds, since most backends store datetimes. They chose to read a time with no zone in UTC by default, with an option, and to show a chart's times in a chosen zone, through Luxon (`/lib/luxon`, `/lib/chartjs-adapter-luxon`, #365). This replaces T1's numbers-only rule and T6's viewer-only zone.
+
+| # | Decision | Choice |
+|---|---|---|
+| Z1 | Forms of a time | `ChartPanelTime` is a number (milliseconds since 1970), an ISO 8601 string (such as `"2026-12-01T10:00:00Z"`), an SQL timestamp string (such as `"2026-12-01 10:00:00"`, as a database writes one), or a `Date`. A time series takes `ChartPanelTimeSeries`, whose points are `ChartPanelTimePoint { x: ChartPanelTime, y }`. `ChartPanelPoint` keeps `x: number`, so a host that reads a scatter point's `x` as a number still compiles. A line's `value`, a band's `from` and `to` on the time axis, and a marker's `at` take a `ChartPanelTime` too. |
+| Z2 | Reading a time | A string with `Z` or an offset is exact. A string with no zone is read in `xAxis.dataTimeZone`: `"UTC"` (the default), `"local"` (the viewer's zone), or an IANA zone such as `"Asia/Kolkata"`. Most backends store UTC, and a database timestamp with no zone is UTC by convention. A string that is neither form, or a `Date` that is not valid, throws and names the point, from the factory and from `setData`. ChartPanel reads each time once, when the data is set, through Luxon, and keeps milliseconds. |
+| Z3 | Showing a time | `xAxis.timeZone` is the zone of the ticks, the tooltip, the read-out and the table: `"local"` (the default, the viewer's zone, as before), `"UTC"`, or an IANA zone. The ticks come from the Luxon adapter's `zone` option. The tooltip, read-out and table write a medium date and time, and add the zone's name when a zone is set. `xAxis.format` still wins. |
+| Z4 | Luxon is needed for strings and zones | A string time, `dataTimeZone` or `timeZone` needs `window.luxon`, and throws a literate error without it, from the factory and from `setData`. A time zone name that Luxon does not know throws. Numbers and `Date` objects need no Luxon. So a page that loads the date-fns adapter from #361 and gives numbers keeps working, while that adapter is retained. |
+| Z5 | The choice | `select` gives `point.x` in milliseconds, whatever form the host gave, so `ChartPanelSelection.point` keeps its type. `index` is the host's place in its series. A marker's payload is a copy of the marker as given. |
+| Z6 | Agents | The manifest's libraries change from `chartjs-adapter-date-fns` to `luxon` and `chartjs-adapter-luxon`, so the A2UI adapter loads about 25 KB for every agent's chart, against about 12 KB. Over A2UI, a time is a number or a string, since JSON has no `Date`. |
+
+Ribbon: no change. A chart is not a Ribbon control.
+
 ## Tech-debt
 - Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs were the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw. Part 2 (the Large data section) dealt with all but downsampling.
 - None tracked. Future adopters will likely surface real-world tunables (e.g. bar value labels, axis tick formatters for currencies / percentages); we'll add when an adopter asks rather than speculatively.

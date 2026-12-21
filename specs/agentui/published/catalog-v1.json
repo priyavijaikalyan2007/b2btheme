@@ -2539,6 +2539,9 @@
                         "$ref": "#/$defs/ChartPanel__ChartPanelSeries"
                       },
                       {
+                        "$ref": "#/$defs/ChartPanel__ChartPanelTimeSeries"
+                      },
+                      {
                         "$ref": "#/$defs/ChartPanel__ChartPanelPointSeries"
                       }
                     ]
@@ -32892,7 +32895,7 @@
               "type": "string"
             }
           ],
-          "description": "Where the line sits: a number on a value axis or a scatter or bubble chart's x axis, or a category on an axis\nof categories. A category the chart does not have is not drawn."
+          "description": "Where the line sits: a number on a value axis or a scatter or bubble chart's x axis, a category on an axis of\ncategories, or a time on a time axis. A category the chart does not have is not drawn."
         },
         "label": {
           "type": "string",
@@ -32958,7 +32961,7 @@
               "type": "string"
             }
           ],
-          "description": "The category the event is at, or on a time axis its time in milliseconds since 1970. A category the chart does\nnot have, or a time outside the data, is not drawn."
+          "description": "The category the event is at, or on a time axis its time. A category the chart does not have, or a time outside\nthe data, is not drawn."
         },
         "label": {
           "type": "string",
@@ -33138,6 +33141,81 @@
       ],
       "additionalProperties": false
     },
+    "ChartPanel__ChartPanelTime": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "description": "A time: milliseconds since 1970, an ISO 8601 string such as \"2026-12-01T10:00:00Z\", an SQL timestamp string such as\n\"2026-12-01 10:00:00\", or a Date. A string with no zone is read in xAxis.dataTimeZone."
+    },
+    "ChartPanel__ChartPanelTimePoint": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/ChartPanel__ChartPanelTime"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "description": "One sample of a series on a time axis.",
+      "additionalProperties": false
+    },
+    "ChartPanel__ChartPanelTimeSeries": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChartPanel__ChartPanelTimePoint"
+          }
+        },
+        "intent": {
+          "oneOf": [
+            {
+              "const": "danger"
+            },
+            {
+              "const": "info"
+            },
+            {
+              "const": "neutral"
+            },
+            {
+              "const": "primary"
+            },
+            {
+              "const": "success"
+            },
+            {
+              "const": "warning"
+            }
+          ],
+          "description": "Maps to a --theme-* token. If omitted, the series takes the next color in the palette."
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "points"
+      ],
+      "description": "A series on a time axis: samples in time order, in place of one value per category.",
+      "additionalProperties": false
+    },
     "ChartPanel__ChartPanelXAxis": {
       "type": "object",
       "properties": {
@@ -33169,7 +33247,15 @@
               "const": "time"
             }
           ],
-          "description": "\"time\" places each point at its time, on a line, area, sparkline or bar chart whose series take points, with x\na time in milliseconds since 1970. Default: \"category\". Other kinds ignore it."
+          "description": "\"time\" places each point at its time, on a line, area, sparkline or bar chart whose series are\nChartPanelTimeSeries. Default: \"category\". Other kinds ignore it."
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "On a time axis, the zone of the ticks, the tooltip, the read-out and the table: \"local\", the viewer's zone,\n\"UTC\", or an IANA zone such as \"Asia/Kolkata\". Default: \"local\". Needs Luxon."
+        },
+        "dataTimeZone": {
+          "type": "string",
+          "description": "On a time axis, the zone a time string with no zone is read in, as for timeZone. Default: \"UTC\". Needs Luxon."
         },
         "maxGap": {
           "type": "number",

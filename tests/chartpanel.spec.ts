@@ -438,3 +438,49 @@ test.describe("ChartPanel kinds and choices", () =>
         await expect(page.locator("#still .chartpanel-canvas-wrap")).not.toHaveAttribute("tabindex", /.*/);
     });
 });
+
+test.describe("ChartPanel time zones, for a viewer in India", () =>
+{
+    // The viewer's zone is not UTC, so a tick in UTC and a tick in the viewer's zone fall at different instants.
+    test.use({ timezoneId: "Asia/Kolkata" });
+
+    test.beforeEach(async ({ page }) =>
+    {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/demo/components/chartpanel.html");
+    });
+
+    const SAMPLES = Array.from({ length: 12 }, (_, i) => ({ x: new Date(T0 + i * HOUR).toISOString(), y: i % 5 }));
+
+    test("an ISO string, a string with an offset and a zone-less SQL string land at one instant", async ({ page }) =>
+    {
+        const id = await make(page, "instant", { kind: "line", categories: [], xAxis: { type: "time" },
+            series: [{ id: "p", label: "p95", points: [{ x: "2026-12-01T10:00:00Z", y: 1 },
+                { x: "2026-12-01T15:30:00+05:30", y: 2 }, { x: "2026-12-01 10:00:00", y: 3 },
+                { x: "2026-12-01T12:00:00Z", y: 4 }] }] });
+
+        const [a, b, c] = await chart(page, id, (ch) => ch.getDatasetMeta(0).data.map((e: any) => Math.round(e.x)));
+
+        expect([b, c]).toEqual([a, a]);
+    });
+
+    test("timeZone UTC puts the ticks on UTC hours, and the viewer zone puts them on India hours", async ({ page }) =>
+    {
+        const utc = await make(page, "in-utc", { kind: "line", categories: [], xAxis: { type: "time", timeZone: "UTC" },
+            series: [{ id: "p", label: "p95", points: SAMPLES }] });
+        const local = await make(page, "in-local", { kind: "line", categories: [], xAxis: { type: "time" },
+            series: [{ id: "p", label: "p95", points: SAMPLES }] });
+        const offsets = (c: any): number[] => [...new Set(c.scales.x.ticks.map((t: any) => t.value % 3_600_000))];
+
+        expect(await chart(page, utc, offsets)).toEqual([0]);
+        expect(await chart(page, local, offsets)).toEqual([1_800_000]);
+    });
+
+    test("with timeZone set, the table names the zone", async ({ page }) =>
+    {
+        await make(page, "named", { kind: "line", categories: [], xAxis: { type: "time", timeZone: "UTC" },
+            series: [{ id: "p", label: "p95", points: SAMPLES.slice(0, 2) }] });
+
+        await expect(page.locator("#named .chartpanel-sr-table tbody td").first()).toHaveText(/^Dec 1, 2026, 12:00:00\sAM UTC$/);
+    });
+});

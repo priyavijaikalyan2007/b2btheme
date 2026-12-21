@@ -12,6 +12,8 @@ import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
 // The real HoverCard, which shows a marker's details (ADR-203: a suite tests the dependency it mounts).
 import "../hovercard/hovercard";
+// The real Luxon, which reads time strings and zones (Z2, Z4). A test sets window.luxon when it needs it.
+import * as luxon from "luxon";
 
 // ============================================================================
 // CHART.JS MOCK
@@ -36,7 +38,7 @@ interface MockChartConfig
 class MockChart
 {
     public static instances: MockChart[] = [];
-    /** A date adapter, as /lib/chartjs-adapter-date-fns sets one. A test replaces it to take it away. */
+    /** A date adapter, as /lib/chartjs-adapter-luxon sets one. A test replaces it to take it away. */
     public static _adapters: { _date: new (o: object) => { formats(): unknown } } = {
         _date: class { public formats(): unknown { return {}; } },
     };
@@ -2242,7 +2244,7 @@ describe("ChartPanel time axis", () =>
         await expect(timed({ series: [{ id: "p", label: "P", points: [POINTS[1], POINTS[0]] }] }))
             .rejects.toThrow(/must be in time order. Point 1 comes before point 0/);
         await expect(timed({ series: [{ id: "p", label: "P", points: [{ x: Number.NaN, y: 1 }] }] }))
-            .rejects.toThrow(/must be finite numbers/);
+            .rejects.toThrow(/point 0.s x, NaN, is not a time/);
         const handle = await timed({});
         expect(() => handle.setData([], [{ id: "p", label: "P", data: [1] }])).toThrow(/takes points/);
         handle.destroy();
@@ -2305,14 +2307,16 @@ describe("ChartPanel time axis", () =>
             expect(config().options.plugins.annotation.annotations["marker-d"])
                 .toMatchObject({ scaleID: "x", value: T0 + HOUR, adjustScaleRange: false });
             expect(rows).toEqual(["DeployMarkert+1h", "RollbackMarkert+24h"]);
+            win().luxon = luxon;
             await expect(timed({ markers: [{ id: "m", at: "Tue", label: "M" }] }))
-                .rejects.toThrow(/a time, in milliseconds/);
+                .rejects.toThrow(/at is a time: milliseconds since 1970, an ISO 8601/);
             handle.destroy();
         }
         finally
         {
             delete win()["chartjs-plugin-annotation"];
             delete win().createHoverCard;
+            delete win().luxon;
         }
     });
 
@@ -2328,10 +2332,16 @@ describe("ChartPanel time axis", () =>
             expect(config().options.plugins.annotation.annotations["line-c"])
                 .toMatchObject({ scaleID: "x", value: T0 + HOUR });
             expect(rows).toEqual(["CutoverLinet+1h"]);
-            await expect(timed({ lines: [{ id: "c", value: "Tue", axis: "x" }] })).rejects.toThrow(/a finite number/);
+            win().luxon = luxon;
+            await expect(timed({ lines: [{ id: "c", value: "Tue", axis: "x" }] }))
+                .rejects.toThrow(/a time: milliseconds/);
             handle.destroy();
         }
-        finally { delete win()["chartjs-plugin-annotation"]; }
+        finally
+        {
+            delete win()["chartjs-plugin-annotation"];
+            delete win().luxon;
+        }
     });
 
     test("without a date adapter a time chart shows the missing adapter error, and another chart draws", async () =>
@@ -2354,5 +2364,115 @@ describe("ChartPanel time axis", () =>
             time.destroy();
         }
         finally { MockChart._adapters = real; }
+    });
+});
+
+describe("ChartPanel dates and time zones", () =>
+{
+    const T0 = Date.UTC(2026, 11, 1, 10);
+    const HOUR = 3_600_000;
+    const win = (): Record<string, unknown> => window as unknown as Record<string, unknown>;
+    const xs = (): number[] => (config().data.datasets[0].data as Array<{ x: number }>).map(d => d.x);
+
+    beforeEach(() => { win().luxon = luxon; });
+    afterEach(() => { delete win().luxon; });
+
+    async function timed(points: unknown[], xAxis: Record<string, unknown> = {}, extra: Partial<Opts> = {}):
+        Promise<Handle>
+    {
+        return mount({ kind: "line", categories: [], xAxis: { type: "time", ...xAxis },
+            series: [{ id: "p", label: "p95", points }] as never, ...extra });
+    }
+
+    test("a time is read from milliseconds, an ISO string with a zone or offset, an SQL string or a Date", async () =>
+    {
+        const handle = await timed([{ x: T0, y: 1 }, { x: "2026-12-01T11:00:00Z", y: 2 },
+            { x: "2026-12-01T17:30:00+05:30", y: 3 }, { x: "2026-12-01 13:00:00", y: 4 },
+            { x: new Date(T0 + 4 * HOUR), y: 5 }]);
+
+        expect(xs()).toEqual([T0, T0 + HOUR, T0 + 2 * HOUR, T0 + 3 * HOUR, T0 + 4 * HOUR]);
+        handle.destroy();
+    });
+
+    test("a time string with no zone is read in UTC, or in dataTimeZone", async () =>
+    {
+        const utc = await timed([{ x: "2026-12-01T10:00:00", y: 1 }]);
+        const india = await timed([{ x: "2026-12-01T15:30:00", y: 1 }], { dataTimeZone: "Asia/Kolkata" });
+
+        expect([(config(0).data.datasets[0].data[0] as { x: number }).x,
+            (config(1).data.datasets[0].data[0] as { x: number }).x]).toEqual([T0, T0]);
+        utc.destroy();
+        india.destroy();
+    });
+
+    test("timeZone puts the ticks in that zone and names it in the tooltip and the table", async () =>
+    {
+        const shown = await timed([{ x: T0, y: 1 }], { timeZone: "UTC" });
+        const viewer = await timed([{ x: T0, y: 1 }]);
+        const cell = shown.getRootElement()!.querySelector(".chartpanel-sr-table tbody td")!.textContent;
+
+        expect(config(0).options.scales.x.adapters).toEqual({ date: { zone: "UTC" } });
+        expect(config(1).options.scales.x.adapters).toBeUndefined();
+        expect(cell).toMatch(/10:00:00\sAM UTC/);
+        expect(config(0).options.plugins.tooltip.callbacks.title([{ raw: { x: T0, y: 1, i: 0 } }])).toBe(cell);
+        shown.destroy();
+        viewer.destroy();
+    });
+
+    test("a choice gives the point time in milliseconds, whatever form the host gave", async () =>
+    {
+        const chosen: unknown[] = [];
+        const handle = await timed([{ x: "2026-12-01T10:00:00Z", y: 7 }], {}, { onSelect: s => chosen.push(s) });
+
+        config().options.onClick({}, [{ datasetIndex: 0, index: 0 }]);
+        expect(chosen).toEqual([{ seriesId: "p", seriesLabel: "p95", index: 0, category: null, value: 7,
+            point: { x: T0, y: 7 } }]);
+        handle.destroy();
+    });
+
+    test("a string that is not a time, and a time zone Luxon does not know, throw", async () =>
+    {
+        await expect(timed([{ x: "yesterday", y: 1 }])).rejects.toThrow(/point 0.s x, "yesterday", is not a time/);
+        await expect(timed([{ x: T0, y: 1 }], { timeZone: "Mars/Olympus" }))
+            .rejects.toThrow(/xAxis.timeZone is "Mars\/Olympus", which is not a time zone/);
+        const handle = await timed([{ x: T0, y: 1 }]);
+        expect(() => handle.setData([], [{ id: "p", label: "P", points: [{ x: "soon", y: 1 }] }] as never))
+            .toThrow(/is not a time/);
+        handle.destroy();
+    });
+
+    test("a time string or a zone without Luxon throws and names Luxon, and numbers need none", async () =>
+    {
+        delete win().luxon;
+        await expect(timed([{ x: "2026-12-01T10:00:00Z", y: 1 }])).rejects.toThrow(/needs Luxon, which is not loaded/);
+        await expect(timed([{ x: T0, y: 1 }], { dataTimeZone: "UTC" }))
+            .rejects.toThrow(/xAxis.dataTimeZone needs Luxon/);
+        const handle = await timed([{ x: T0, y: 1 }, { x: new Date(T0 + HOUR), y: 2 }]);
+        expect(xs()).toEqual([T0, T0 + HOUR]);
+        handle.destroy();
+    });
+
+    test("markers, lines and bands take times as strings and Dates", async () =>
+    {
+        win()["chartjs-plugin-annotation"] = { getAnnotations: () => [] };
+        win().createHoverCard = (): Record<string, unknown> =>
+            ({ show: () => undefined, hide: () => undefined, destroy: () => undefined });
+        try
+        {
+            const handle = await timed([{ x: T0, y: 1 }, { x: T0 + 2 * HOUR, y: 2 }], {}, {
+                markers: [{ id: "d", at: "2026-12-01T11:00:00Z", label: "Deploy" }],
+                lines: [{ id: "c", value: new Date(T0 + HOUR), axis: "x" }],
+                bands: [{ id: "w", from: "2026-12-01 10:00:00", to: new Date(T0 + HOUR), axis: "x" }] });
+            const anns = config().options.plugins.annotation.annotations;
+
+            expect([anns["marker-d"].value, anns["line-c"].value, anns["band-w"].xMin, anns["band-w"].xMax])
+                .toEqual([T0 + HOUR, T0 + HOUR, T0, T0 + HOUR]);
+            handle.destroy();
+        }
+        finally
+        {
+            delete win()["chartjs-plugin-annotation"];
+            delete win().createHoverCard;
+        }
     });
 });

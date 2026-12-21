@@ -322,6 +322,12 @@ declare global
         "chartjs-plugin-annotation"?: unknown;
 
         /**
+         * Vendored into `dist/lib`. Luxon, which chartjs-adapter-luxon reads.
+         * ChartPanel reads time strings and time zones with it.
+         */
+        luxon?: unknown;
+
+        /**
          * Vendored into `dist/lib`. The Markdown editor that RichTextInput and
          * MarkdownEditor wrap. Only the members those two call are declared,
          * which is the rule the other third-party globals here follow.

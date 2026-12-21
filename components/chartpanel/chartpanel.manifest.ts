@@ -72,10 +72,10 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
             "xAxis.format": "A formatting function; a medium date and time applies over A2UI.",
             id: "Every A2UI component already has an id of its own, so this option cannot be set separately.",
         },
-        // Chart.js draws the chart; without it the panel shows an error (ADR-230). The date adapter places a time
-        // axis, the annotation plugin draws the lines, bands and markers, HoverCard shows a marker's details, and a
-        // chart that needs one shows an error without it.
-        dependencies: { libraries: ["chart.js", "chartjs-adapter-date-fns", "chartjs-plugin-annotation"],
+        // Chart.js draws the chart; without it the panel shows an error (ADR-230). Luxon and its adapter place a time
+        // axis in a time zone, the annotation plugin draws the lines, bands and markers, HoverCard shows a marker's
+        // details, and a chart that needs one shows an error without it.
+        dependencies: { libraries: ["chart.js", "luxon", "chartjs-adapter-luxon", "chartjs-plugin-annotation"],
             components: ["hovercard"] },
     },
 
