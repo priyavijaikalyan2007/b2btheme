@@ -72,6 +72,12 @@
         "/lib/chartjs-plugin-annotation-3.1.0.js": "sha384-3N9GHhCtN3CQef6tNfqgZlv7sQLYIkcChN+uaTZ7xVdzKYp/SjBNPxa92+hM7EAY"
       }
     },
+    "chartjs-plugin-zoom": {
+      "version": "3.0.2",
+      "files": {
+        "/lib/chartjs-plugin-zoom-3.0.2.js": "sha384-2Sy2OtYjj5HL+3RIPPXqceG6z7wB+96eO7Ud1ZMQiOBCNzt/WSq6zNPfwQWdtrVY"
+      }
+    },
     "vditor": {
       "version": "3.11.3",
       "files": {

@@ -303,6 +303,12 @@
       "LICENSE.md": "sha384-O/FnbbJwLBJKfPNLEAbVG03+iqp4p4wQhgLPZ0fkuWXzkd9/YgwPewB5d/NHB6zT"
     }
   },
+  "chartjs-plugin-zoom@3.0.2": {
+    "license": "MIT",
+    "files": {
+      "LICENSE.md": "sha384-ZVNnbasRowBGr/hEwNBz1aD7izZwOj8OtfpY4GiK/gsurBwQeXeLlq79ayBQYfHW"
+    }
+  },
   "chroma-js@2.4.2": {
     "license": "(BSD-3-Clause AND Apache-2.0)",
     "files": {

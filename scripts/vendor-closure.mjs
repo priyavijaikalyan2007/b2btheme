@@ -227,6 +227,13 @@ export const ASSETS = [
         note: "registers itself with window.Chart, so chart.js loads first; ChartPanel lines, bands and markers use it",
     },
     {
+        name: "chartjs-plugin-zoom",
+        kind: "copy",
+        from: "node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js",
+        global: "ChartZoom",
+        note: "registers itself with window.Chart, so chart.js loads first; ChartPanel zoom, pan and brush use it",
+    },
+    {
         // The stylesheet is copied VERBATIM — never rewritten to drop the
         // .ttf fallbacks it references, even though no browser that supports
         // woff2 will ever fetch one. Byte-identical output means anyone can
