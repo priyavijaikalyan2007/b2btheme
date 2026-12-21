@@ -327,6 +327,8 @@ inside viz.js, are not on npm, so their entries name a `licenseUrl`.
 | `chart.js` | 4.5.1 | Also still at `/vendor/chart.js/` unversioned, for existing consumers |
 | `chartjs-chart-matrix` | 3.1.0 | The matrix chart type for Chart.js. It registers itself with `window.Chart`, so `chart.js` loads first. Heatmap draws with it |
 | `chartjs-adapter-date-fns` | 3.0.0 | The date-fns adapter for Chart.js's time axis, as the package's bundle build, which holds date-fns 2.x. It publishes no global: it sets `Chart._adapters._date` on `window.Chart`, so `chart.js` loads first. ChartPanel's time axis uses it |
+| `luxon` | 3.7.2 | Dates and times with time zones (`window.luxon`), its own global build. `chartjs-adapter-luxon` reads it, and ChartPanel reads times in a time zone with it |
+| `chartjs-adapter-luxon` | 1.3.1 | The Luxon adapter for Chart.js's time axis. It publishes no global: it sets `Chart._adapters._date` from `window.luxon`, so `chart.js` and `luxon` load first. ChartPanel's time axis uses it, with a time zone |
 | `chartjs-plugin-annotation` | 3.1.0 | The annotation plugin for Chart.js. It registers itself with `window.Chart`, so `chart.js` loads first. ChartPanel draws its lines, bands and event markers with it |
 | `font-awesome` | 6.5.1 | CSS + webfonts at `/lib/font-awesome-6.5.1/`. Consolidates the two versions the apps load — verified a strict superset of all 92 `fa-` classes in use |
 | `marked` | 18.1.3 | MarkdownRenderer's parser (`window.marked`). The A2UI adapter loads it for DocViewer (ADR-230) |

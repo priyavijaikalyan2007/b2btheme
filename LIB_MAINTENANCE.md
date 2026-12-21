@@ -520,6 +520,8 @@ git clean -fd cdn/lib-retained cdn/licenses
 | `chart.js` | `chart.js` | 4.5.1 | `/lib/chart.js-4.5.1.js` |
 | `chartjs-chart-matrix` | `chartjs-chart-matrix` | 3.1.0 | `/lib/chartjs-chart-matrix-3.1.0.js` |
 | `chartjs-adapter-date-fns` | `chartjs-adapter-date-fns` | 3.0.0 | `/lib/chartjs-adapter-date-fns-3.0.0.js` |
+| `luxon` | `luxon` | 3.7.2 | `/lib/luxon-3.7.2.js` |
+| `chartjs-adapter-luxon` | `chartjs-adapter-luxon` | 1.3.1 | `/lib/chartjs-adapter-luxon-1.3.1.js` |
 | `chartjs-plugin-annotation` | `chartjs-plugin-annotation` | 3.1.0 | `/lib/chartjs-plugin-annotation-3.1.0.js` |
 | `vditor` | `vditor` (and `mermaid`, built into the tree) | 3.11.3 | `/lib/vditor-3.11.3/` (421 files) |
 | `vditor-css` | `vditor` | 3.11.3 | `/lib/vditor-css-3.11.3/index.css` |
