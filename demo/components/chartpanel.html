@@ -207,6 +207,18 @@
                     <div id="cp-demo-markers" style="height:260px;"></div>
                     <p class="mt-2 mb-0" id="cp-demo-markers-out" aria-live="polite">No marker chosen yet.</p>
                 </div>
+                <div class="col-12">
+                    <h3 class="h5">Time axis</h3>
+                    <p class="text-muted small">
+                        Each point sits at its time, so the six hours with no samples show as a gap, and the line
+                        breaks there (<code>maxGap</code>: two hours). The deploy is a marker at a time. The second
+                        chart has 20,000 points, drawn with each peak kept. Time axes need the date adapter, loaded
+                        after Chart.js.
+                    </p>
+                    <div id="cp-demo-time" style="height:260px;"></div>
+                    <div id="cp-demo-time-dense" class="mt-3" style="height:200px;"></div>
+                    <div id="cp-demo-time-bars" class="mt-3" style="height:200px;"></div>
+                </div>
 
             </div>
         </div>
@@ -216,6 +228,8 @@
     <!-- Chart.js (UMD) loaded BEFORE chartpanel.js — see ADR-130. -->
     <!-- Vendored from node_modules/chart.js by `npm run copy:js`. -->
     <script src="../../dist/vendor/chart.js/chart.umd.min.js"></script>
+    <!-- Only for a time axis: the date adapter, after Chart.js. -->
+    <script src="../../dist/lib/chartjs-adapter-date-fns-3.0.0.js"></script>
     <!-- Only for lines, bands and markers: the annotation plugin, after Chart.js. -->
     <script src="../../dist/lib/chartjs-plugin-annotation-3.1.0.js"></script>
     <!-- Only for markers: HoverCard shows a marker's details. -->
@@ -472,6 +486,53 @@
                 { id: "rollback", at: "Thu", label: "Rollback", intent: "success" }
             ],
             onMarker: function(m) { markersOut.textContent = "Chosen: " + m.label + ", " + m.at; }
+        });
+
+        // Time axis: two days of hourly p95 samples, with six hours missing.
+        var HOUR = 3600000;
+        var start = Date.UTC(2026, 11, 1);
+        var hourly = [];
+        for (var h = 0; h < 48; h++)
+        {
+            if (h >= 20 && h < 26) { continue; }
+            hourly.push({ x: start + h * HOUR, y: Math.round(220 + 60 * Math.sin(h / 4) + (h === 30 ? 180 : 0)) });
+        }
+        createChartPanel({
+            container: document.getElementById("cp-demo-time"),
+            kind: "line", ariaLabel: "Demo chart of p95 response time over two days, with a gap in the samples",
+            categories: [],
+            xAxis: { type: "time", maxGap: 2 * HOUR },
+            yAxis: { format: function(v) { return v + " ms"; } },
+            series: [{ id: "p95", label: "p95", points: hourly }],
+            markers: [{ id: "deploy", at: start + 29 * HOUR, label: "Deploy v2.5", intent: "danger",
+                description: "The p95 rose an hour after the deploy." }],
+            selectable: true
+        });
+
+        // Time axis: 20,000 points a minute apart, downsampled.
+        var dense = [];
+        for (var m = 0; m < 20000; m++)
+        {
+            dense.push({ x: start + m * 60000, y: Math.round(100 + 30 * Math.sin(m / 300) + (m % 997 === 0 ? 90 : 0)) });
+        }
+        createChartPanel({
+            container: document.getElementById("cp-demo-time-dense"),
+            kind: "line", ariaLabel: "Demo chart of 20,000 samples a minute apart",
+            categories: [],
+            xAxis: { type: "time" },
+            series: [{ id: "rps", label: "Requests a second", points: dense }]
+        });
+
+        // Time axis: deploys on uneven days, as bars.
+        createChartPanel({
+            container: document.getElementById("cp-demo-time-bars"),
+            kind: "bar", ariaLabel: "Demo chart of deploys on uneven days",
+            categories: [],
+            xAxis: { type: "time" },
+            series: [{ id: "deploys", label: "Deploys", points: [
+                { x: start, y: 3 }, { x: start + 24 * HOUR, y: 5 }, { x: start + 72 * HOUR, y: 2 },
+                { x: start + 96 * HOUR, y: 4 }, { x: start + 168 * HOUR, y: 6 }
+            ] }]
         });
     })();
     </script>

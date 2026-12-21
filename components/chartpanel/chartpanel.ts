@@ -48,16 +48,20 @@ export interface ChartPanelSeries
     axis?: "y" | "y2";
 }
 
-/** One item in a scatter or bubble chart. */
+/** One item in a scatter or bubble chart, or one sample on a time axis. */
 export interface ChartPanelPoint
 {
+    /** On a time axis, the time in milliseconds since 1970, as Date.getTime() gives. */
     x: number;
     y: number;
     /** The bubble's radius in pixels. Required in a bubble chart, ignored in a scatter chart. */
     r?: number;
 }
 
-/** A series of a scatter or bubble chart: items placed by two or three measures, in place of one value per category. */
+/**
+ * A series of a scatter or bubble chart, items placed by two or three measures, or of a chart with a time axis, samples
+ * in time order. Either takes it in place of one value per category.
+ */
 export interface ChartPanelPointSeries
 {
     id: string;
@@ -74,14 +78,14 @@ export interface ChartPanelSelection
     seriesLabel: string;
     /** The item's place in its series. */
     index: number;
-    /** The item's category, or null in a scatter or bubble chart. */
+    /** The item's category, or null in a scatter or bubble chart and on a time axis. */
     category: string | null;
     /**
      * The item's value as given, or null in a scatter or bubble chart. In a waterfall, the change, or the running
-     * total for a total.
+     * total for a total. On a time axis, the point's y.
      */
     value: number | null;
-    /** The item in a scatter or bubble chart, or null in the other kinds. */
+    /** The item in a scatter or bubble chart or on a time axis, or null in the other kinds. */
     point: ChartPanelPoint | null;
 }
 
@@ -129,8 +133,11 @@ export interface ChartPanelBand
 export interface ChartPanelMarker
 {
     id: string;
-    /** The category the event is at. A category the chart does not have is not drawn. */
-    at: string;
+    /**
+     * The category the event is at, or on a time axis its time in milliseconds since 1970. A category the chart does
+     * not have, or a time outside the data, is not drawn.
+     */
+    at: string | number;
     /** The event's name, shown at the top of its line, as the title of its card, and in the read-out. */
     label: string;
     /** More about the event, shown in its card and in the screen-reader table. */
@@ -154,6 +161,15 @@ export interface ChartPanelXAxis
     label?: string;
     grid?: boolean;
     rotate?: 0 | 45 | 90;
+    /**
+     * "time" places each point at its time, on a line, area, sparkline or bar chart whose series take points, with x
+     * a time in milliseconds since 1970. Default: "category". Other kinds ignore it.
+     */
+    type?: "category" | "time";
+    /** On a time axis, breaks a line where two points are more than this many milliseconds apart. */
+    maxGap?: number;
+    /** On a time axis, writes a time for the tooltip, the read-out and the table. Default: a medium date and time. */
+    format?: (time: number) => string;
 }
 
 export interface ChartPanelOptions
@@ -325,6 +341,8 @@ interface ChartLike
     destroy: () => void;
     canvas: HTMLCanvasElement;
     getDatasetMeta(index: number): { data: ChartElementLike[] };
+    /** The data as Chart.js holds it: on a downsampled time axis, the drawn points only, each with its `i`. */
+    data: { datasets: Array<{ data: unknown[] }> };
     setActiveElements(active: ActiveElement[]): void;
     render(): void;
     tooltip?: { setActiveElements(active: ActiveElement[], at: { x: number; y: number }): void };
@@ -349,6 +367,7 @@ interface AnnotationPluginLike
 /** What the inline plugins read from the chart. */
 interface PluginChart
 {
+    data: { datasets: Array<{ data: unknown[] }> };
     ctx: CanvasRenderingContext2D;
     chartArea: { left: number; right: number; top: number; bottom: number };
     getDatasetMeta(index: number): { data: ChartElementLike[] };
@@ -589,6 +608,12 @@ const CHART_TYPE: Record<ChartPanelKind, string> =
 const REFERENCE_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(
     ["bar", "line", "area", "sparkline", "scatter", "bubble", "waterfall", "combo"]);
 
+/** The kinds that take a time axis (T2). */
+const TIME_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(["line", "area", "sparkline", "bar"]);
+
+/** A time as the tooltip, the read-out and the table write it, when the host gives no xAxis.format. */
+const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" });
+
 /** The kinds with an axis of categories, which draw markers. */
 const MARKER_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(
     ["bar", "line", "area", "sparkline", "waterfall", "combo"]);
@@ -609,6 +634,32 @@ function isPointSeries(s: AnySeries): s is ChartPanelPointSeries
 function seriesLength(s: AnySeries): number
 {
     return isPointSeries(s) ? s.points.length : s.data.length;
+}
+
+/** True on a kind that takes a time axis, asked for one (T1, T2). */
+function timeAxis(opts: ChartPanelOptions): boolean
+{
+    return TIME_KINDS.has(opts.kind) && opts.xAxis?.type === "time";
+}
+
+/** True when the series take points: a scatter or bubble chart, or a time axis. */
+function takesPoints(opts: ChartPanelOptions): boolean
+{
+    return POINT_KINDS.has(opts.kind) || timeAxis(opts);
+}
+
+/** A time as the tooltip, the read-out and the table write it (T6). */
+function timeText(opts: ChartPanelOptions, time: number): string
+{
+    return opts.xAxis?.format ? opts.xAxis.format(time) : TIME_FORMAT.format(time);
+}
+
+/** A point as Chart.js takes it on a time axis, with `i` its place in the host's series (T7). */
+interface TimeDatum
+{
+    x: number;
+    y: number;
+    i: number;
 }
 
 /** The number of values in all the series together. */
@@ -683,15 +734,15 @@ function waterfallSteps(opts: ChartPanelOptions): WaterfallStep[]
 }
 
 function buildDataset(
-    s: ChartPanelSeries, idx: number, kind: ChartPanelKind,
-    smoothing: "none" | "monotone", data: number[], stacked: boolean
+    s: AnySeries, idx: number, kind: ChartPanelKind,
+    smoothing: "none" | "monotone", data: unknown[], stacked: boolean
 ): Record<string, unknown>
 {
     const intent = pickIntentForIndex(s, idx);
     const colour = resolveIntentColour(intent);
     const isLineLike = kind === "line" || kind === "area"
         || kind === "sparkline";
-    const dense = s.data.length > DOTS_MAX_POINTS;
+    const dense = seriesLength(s) > DOTS_MAX_POINTS;
     return {
         label: s.label,
         data,
@@ -766,10 +817,27 @@ function buildWaterfallDataset(opts: ChartPanelOptions): Record<string, unknown>
     };
 }
 
+/**
+ * A series on a time axis: its points as `{ x, y, i }`, in order, which Chart.js reads as they are and can downsample
+ * (T7). A line breaks where two points are more than xAxis.maxGap apart (T5).
+ */
+function buildTimeDataset(
+    s: ChartPanelPointSeries, idx: number, opts: ChartPanelOptions, smoothing: "none" | "monotone"
+): Record<string, unknown>
+{
+    const data: TimeDatum[] = s.points.map((p, i) => ({ x: p.x, y: p.y, i }));
+    const base = buildDataset(s, idx, opts.kind, smoothing, data, false);
+    return { ...base, spanGaps: opts.xAxis?.maxGap, fill: opts.kind === "area" };
+}
+
 function buildDatasets(opts: ChartPanelOptions, theme: ThemeColours): Record<string, unknown>[]
 {
     const kind = opts.kind;
     const smoothing = opts.smoothing ?? "monotone";
+    if (timeAxis(opts))
+    {
+        return (opts.series as ChartPanelPointSeries[]).map((s, i) => buildTimeDataset(s, i, opts, smoothing));
+    }
     if (POINT_KINDS.has(kind))
     {
         return (opts.series as ChartPanelPointSeries[]).map((s, i) => buildPointDataset(s, i, kind));
@@ -843,11 +911,49 @@ function radialScale(axis: ChartPanelYAxis | undefined, theme: ThemeColours): Re
     };
 }
 
+/**
+ * A time axis: Chart.js chooses the unit through the date adapter (T6). Bars sit inside its ends. Chart.js pads the
+ * ends by half the spacing of the ticks it makes, so bars take their ticks from the data, and the padding is half the
+ * spacing of the bars.
+ */
+function timeScale(opts: ChartPanelOptions, theme: ThemeColours): Record<string, unknown>
+{
+    const base = categoryScale(opts.xAxis, theme);
+    if (opts.kind !== "bar") { return { ...base, type: "time" }; }
+    return { ...base, type: "time", offset: true, ticks: { ...(base.ticks as object), source: "data" },
+        time: { minUnit: barUnit(opts) } };
+}
+
+/** Chart.js's time units, smallest first, with their length in milliseconds. */
+const TIME_UNITS: Array<[string, number]> = [["millisecond", 1], ["second", 1000], ["minute", 60_000],
+    ["hour", 3_600_000], ["day", 86_400_000], ["week", 604_800_000], ["month", 2_628_000_000],
+    ["quarter", 7_884_000_000], ["year", 31_536_000_000]];
+
+/**
+ * The unit a bar's label is written in: the largest no longer than the smallest gap between two bars. Ticks taken from
+ * the data are written in the unit Chart.js would choose for ticks it makes, which on a wide chart is the hour, so
+ * bars a day apart would each read "5 AM".
+ */
+function barUnit(opts: ChartPanelOptions): string
+{
+    const gaps = (opts.series as ChartPanelPointSeries[]).flatMap(s =>
+        s.points.slice(1).map((p, k) => p.x - s.points[k].x)).filter(g => g > 0);
+    // One bar, or bars all at one time, has no gap. Every unit reads it, and the smallest is the honest one.
+    const fits = gaps.length === 0 ? [] : TIME_UNITS.filter(([, ms]) => ms <= Math.min(...gaps));
+    return fits.length === 0 ? "millisecond" : fits[fits.length - 1][0];
+}
+
 function buildScales(
     opts: ChartPanelOptions, theme: ThemeColours
 ): Record<string, Record<string, unknown>>
 {
     const kind = opts.kind;
+    if (timeAxis(opts))
+    {
+        const hidden = kind === "sparkline" ? { display: false } : {};
+        return { x: { ...timeScale(opts, theme), ...hidden },
+            y: { ...valueScale(opts.yAxis, theme, false), ...hidden } };
+    }
     if (kind === "pie" || kind === "donut") { return {}; }
     if (kind === "radar" || kind === "polar") { return { r: radialScale(opts.yAxis, theme) }; }
     if (kind === "sparkline")
@@ -909,8 +1015,32 @@ function wantsMarkers(opts: ChartPanelOptions): boolean
 function drawnMarkers(opts: ChartPanelOptions): ChartPanelMarker[]
 {
     if (!MARKER_KINDS.has(opts.kind)) { return []; }
-    const place = (m: ChartPanelMarker): number => opts.categories.indexOf(m.at);
-    return (opts.markers ?? []).filter(m => place(m) >= 0).sort((a, b) => place(a) - place(b));
+    const range = timeRange(opts);
+    const shown = (m: ChartPanelMarker): boolean => (timeAxis(opts)
+        ? range !== null && typeof m.at === "number" && m.at >= range[0] && m.at <= range[1]
+        : placeOf(opts, m) >= 0);
+    return (opts.markers ?? []).filter(shown).sort((a, b) => placeOf(opts, a) - placeOf(opts, b));
+}
+
+/** Where a marker sits along the axis: its category's place, or on a time axis its time (T9). */
+function placeOf(opts: ChartPanelOptions, m: ChartPanelMarker): number
+{
+    return typeof m.at === "number" ? m.at : opts.categories.indexOf(m.at);
+}
+
+/** A marker's `at` as the card, the read-out and the table write it. */
+function atText(opts: ChartPanelOptions, m: ChartPanelMarker): string
+{
+    return typeof m.at === "number" ? timeText(opts, m.at) : m.at;
+}
+
+/** The first and the last time of the data on a time axis, or null with no points or no time axis. */
+function timeRange(opts: ChartPanelOptions): [number, number] | null
+{
+    if (!timeAxis(opts)) { return null; }
+    const xs = (opts.series as ChartPanelPointSeries[]).filter(s => s.points.length > 0)
+        .flatMap(s => [s.points[0].x, s.points[s.points.length - 1].x]);
+    return xs.length === 0 ? null : [Math.min(...xs), Math.max(...xs)];
 }
 
 /** The lines the chart draws: none on a kind with no straight axis, and none at a category it does not have. */
@@ -991,6 +1121,8 @@ function buildAnnotations(
             borderColor: colour,
             borderWidth: 2,
             hitTolerance: MARKER_HIT_TOLERANCE,
+            // Only a marker inside the data is drawn, so it never needs the axis stretched (T9).
+            adjustScaleRange: false,
             label: { display: true, content: m.label, position: "start", backgroundColor: theme.surfaceRaised,
                 borderColor: colour, borderWidth: 1, color: theme.text, font: { size: 11 } },
             ...markerHooks(m.id, hooks),
@@ -1014,6 +1146,7 @@ function markerHooks(id: string, hooks?: MarkerHooks): Record<string, unknown>
 function positionText(opts: ChartPanelOptions, axis: ChartPanelAxis, v: number | string): string
 {
     if (typeof v === "string") { return v; }
+    if (axis === "x" && timeAxis(opts)) { return timeText(opts, v); }
     const fmt = axis === "y2" ? opts.y2Axis?.format : axis === "y" ? opts.yAxis?.format : undefined;
     return fmt ? fmt(v) : String(v);
 }
@@ -1022,13 +1155,15 @@ function positionText(opts: ChartPanelOptions, axis: ChartPanelAxis, v: number |
 function valueText(opts: ChartPanelOptions, dataset: number, index: number): string
 {
     const s = opts.series[dataset];
+    const second = !isPointSeries(s) && s.axis === "y2" && opts.kind === "combo";
+    const fmt = second ? opts.y2Axis?.format : opts.yAxis?.format;
+    const show = (v: number): string => (fmt ? fmt(v) : String(v));
     if (isPointSeries(s))
     {
         const p = s.points[index];
+        if (timeAxis(opts)) { return show(p.y); }
         return `x ${p.x}, y ${p.y}` + (opts.kind === "bubble" ? `, r ${p.r}` : "");
     }
-    const fmt = (s.axis === "y2" && opts.kind === "combo") ? opts.y2Axis?.format : opts.yAxis?.format;
-    const show = (v: number): string => (fmt ? fmt(v) : String(v));
     if (opts.kind === "waterfall")
     {
         const step = waterfallSteps(opts)[index];
@@ -1065,7 +1200,9 @@ function valueLabelsPlugin(opts: ChartPanelOptions): Record<string, unknown>
                 meta.data.forEach((el, i) =>
                 {
                     const p = el.tooltipPosition(true);
-                    const full = valueText(opts, d, i);
+                    // On a downsampled time axis, element i is a drawn point that carries its place in the series (T8).
+                    const h = timeAxis(opts) ? (chart.data.datasets[d].data[i] as TimeDatum).i : i;
+                    const full = valueText(opts, d, h);
                     // A waterfall bar shows its change. The running total is in the tooltip.
                     const text = opts.kind === "waterfall" ? full.split(",")[0] : full;
                     ctx.fillText(text, across ? p.x + 4 : p.x, across ? p.y : p.y - 4);
@@ -1096,6 +1233,15 @@ function centerLabelPlugin(opts: ChartPanelOptions): Record<string, unknown>
     };
 }
 
+/** The part of a Chart.js tooltip item the callbacks read. */
+interface TooltipItem
+{
+    datasetIndex: number;
+    dataIndex: number;
+    dataset: { label?: string };
+    raw: unknown;
+}
+
 function buildPlugins(
     opts: ChartPanelOptions, theme: ThemeColours, hooks?: MarkerHooks
 ): Record<string, unknown>
@@ -1105,6 +1251,8 @@ function buildPlugins(
     const isSpark = opts.kind === "sparkline";
     return {
         annotation: annotationOptions(opts, theme, hooks),
+        // Above DOTS_MAX_POINTS points in view, a line on a time axis keeps each peak and trough (T7).
+        decimation: { enabled: timeAxis(opts), algorithm: "min-max", threshold: DOTS_MAX_POINTS },
         legend: {
             display: !isSpark && wantLegend,
             labels: { color: theme.text },
@@ -1117,8 +1265,11 @@ function buildPlugins(
             titleColor: theme.text,
             bodyColor:  theme.text,
             callbacks: {
-                label: (item: { datasetIndex: number; dataIndex: number; dataset: { label?: string } }): string =>
-                    `${item.dataset.label ?? ""}: ${valueText(opts, item.datasetIndex, item.dataIndex)}`,
+                label: (item: TooltipItem): string => `${item.dataset.label ?? ""}: `
+                    + valueText(opts, item.datasetIndex, timeAxis(opts) ? (item.raw as TimeDatum).i : item.dataIndex),
+                // On a time axis, the title is the point's time, written as the read-out and the table write it.
+                ...(timeAxis(opts) ? { title: (items: TooltipItem[]): string =>
+                    (items.length > 0 ? timeText(opts, (items[0].raw as TimeDatum).x) : "") } : {}),
             },
         },
     };
@@ -1148,7 +1299,8 @@ function buildChartConfig(
     const plugins: Record<string, unknown>[] = [];
     if (opts.showValueLabels && VALUE_LABEL_KINDS.has(opts.kind)) { plugins.push(valueLabelsPlugin(opts)); }
     if (opts.kind === "donut" && opts.centerLabel) { plugins.push(centerLabelPlugin(opts)); }
-    const labels = POINT_KINDS.has(opts.kind) ? [] : opts.categories;
+    const labels = takesPoints(opts) ? [] : opts.categories;
+    const time = timeAxis(opts);
     return {
         type: CHART_TYPE[opts.kind],
         data: { labels, datasets: buildDatasets(opts, theme) },
@@ -1157,7 +1309,10 @@ function buildChartConfig(
             responsive: true,
             maintainAspectRatio: false,
             animation: animate ? undefined : false,
-            indexAxis: (opts.kind === "bar" && opts.horizontal) ? "y" : "x",
+            indexAxis: (opts.kind === "bar" && opts.horizontal && !time) ? "y" : "x",
+            // A time axis hands Chart.js its points ready, in order, which its downsampling needs (T7).
+            parsing: time ? false : undefined,
+            normalized: time ? true : undefined,
             cutout: opts.kind === "donut" ? "60%" : undefined,
             scales: buildScales(opts, theme),
             plugins: buildPlugins(opts, theme, pointer?.marker),
@@ -1317,9 +1472,9 @@ export class ChartPanel implements ChartPanelHandle
             ...options,
         };
         checkData(this.opts.kind, this.opts.categories, this.opts.series, this.opts);
-        checkReferences(this.opts.kind, "lines", this.opts.lines ?? []);
-        checkReferences(this.opts.kind, "bands", this.opts.bands ?? []);
-        checkMarkers(this.opts.kind, this.opts.markers ?? []);
+        checkReferences(this.opts, "lines", this.opts.lines ?? []);
+        checkReferences(this.opts, "bands", this.opts.bands ?? []);
+        checkMarkers(this.opts, this.opts.markers ?? []);
         this.build();
         this.opts.container.appendChild(this.rootEl as HTMLElement);
         logInfo("Initialised:", this.instanceId,
@@ -1342,13 +1497,13 @@ export class ChartPanel implements ChartPanelHandle
         {
             if (categories === "lines" || categories === "bands")
             {
-                checkReferences(this.opts.kind, categories, series);
+                checkReferences(this.opts, categories, series);
                 this.applyReferences(categories, series);
                 return;
             }
             if (categories === "markers")
             {
-                checkMarkers(this.opts.kind, series);
+                checkMarkers(this.opts, series);
                 this.applyReferences(categories, series);
                 return;
             }
@@ -1705,11 +1860,12 @@ export class ChartPanel implements ChartPanelHandle
         const markers = drawnMarkers(this.opts);
         if (key === "ArrowDown" && d === lastSeries && markers.length > 0)
         {
-            const after = markers.findIndex(m => this.opts.categories.indexOf(m.at) >= i);
+            const at = this.placeOfItem(d, i);
+            const after = markers.findIndex(m => placeOf(this.opts, m) >= at);
             this.markerCursor = after < 0 ? markers.length - 1 : after;
             return true;
         }
-        const last = seriesLength(this.opts.series[d]) - 1;
+        const last = this.drawnCount(d) - 1;
         const moves: Record<string, ActiveElement> =
         {
             ArrowRight: { datasetIndex: d, index: Math.min(i + 1, last) },
@@ -1733,8 +1889,8 @@ export class ChartPanel implements ChartPanelHandle
         const m = this.markerCursor as number;
         if (key === "ArrowUp")
         {
-            this.cursor = { datasetIndex: this.opts.series.length - 1,
-                index: this.opts.categories.indexOf(markers[m].at) };
+            const d = this.opts.series.length - 1;
+            this.cursor = { datasetIndex: d, index: this.itemAtPlace(d, placeOf(this.opts, markers[m])) };
             this.markerCursor = null;
             this.card?.hide();
             this.clampCursor();
@@ -1757,7 +1913,7 @@ export class ChartPanel implements ChartPanelHandle
     {
         const count = this.opts.series.length;
         const d = Math.min(this.cursor.datasetIndex, Math.max(count - 1, 0));
-        const length = count === 0 ? 0 : seriesLength(this.opts.series[d]);
+        const length = count === 0 ? 0 : this.drawnCount(d);
         this.cursor = { datasetIndex: d, index: Math.min(this.cursor.index, Math.max(length - 1, 0)) };
         if (this.markerCursor === null) { return; }
         const markers = drawnMarkers(this.opts).length;
@@ -1775,7 +1931,7 @@ export class ChartPanel implements ChartPanelHandle
             return;
         }
         const { datasetIndex: d, index: i } = this.cursor;
-        if (seriesLength(this.opts.series[d]) === 0) { return; }
+        if (this.drawnCount(d) === 0) { return; }
         const el = this.chart.getDatasetMeta(d).data[i];
         this.chart.setActiveElements([this.cursor]);
         // The final position, on the slice or at the bar's end, not where an animation starts.
@@ -1795,7 +1951,7 @@ export class ChartPanel implements ChartPanelHandle
         const plugin = window["chartjs-plugin-annotation"] as AnnotationPluginLike;
         const element = plugin.getAnnotations(chart).find(a => a.options.id === `marker-${m.id}`);
         if (element) { this.showCard(m, element); }
-        if (this.liveEl) { this.liveEl.textContent = `Marker: ${m.label}, ${m.at}`; }
+        if (this.liveEl) { this.liveEl.textContent = `Marker: ${m.label}, ${atText(this.opts, m)}`; }
         logTrace("marker cursor", m.id);
     }
 
@@ -1810,7 +1966,7 @@ export class ChartPanel implements ChartPanelHandle
             width: Math.max(Math.abs(element.x2 - element.x), 1),
             height: Math.max(Math.abs(element.y2 - element.y), 1),
         };
-        this.card.show(anchor, { title: m.label, subtitle: m.at, description: m.description });
+        this.card.show(anchor, { title: m.label, subtitle: atText(this.opts, m), description: m.description });
     }
 
     private hideCursor(): void
@@ -1822,12 +1978,56 @@ export class ChartPanel implements ChartPanelHandle
         this.chart.render();
     }
 
-    /** The read-out for an item: its series, its category and its value. */
+    /** The read-out for drawn item `i`: its series, its category or its time, and its value. */
     private describe(d: number, i: number): string
     {
         const s = this.opts.series[d];
-        const place = isPointSeries(s) ? s.label : `${s.label}, ${this.opts.categories[i] ?? ""}`;
-        return `${place}: ${valueText(this.opts, d, i)}`;
+        const h = this.hostIndex(d, i);
+        const place = !isPointSeries(s) ? `${s.label}, ${this.opts.categories[i] ?? ""}`
+            : timeAxis(this.opts) ? `${s.label}, ${timeText(this.opts, s.points[h].x)}` : s.label;
+        return `${place}: ${valueText(this.opts, d, h)}`;
+    }
+
+    /**
+     * The points of series `d` as Chart.js holds them on a time axis: on a downsampled line, only the drawn ones,
+     * each with its place in the host's series (T8). Before Chart.js has the data, every point.
+     */
+    private drawnPoints(d: number): TimeDatum[]
+    {
+        if (this.chart) { return this.chart.data.datasets[d].data as TimeDatum[]; }
+        return (this.opts.series[d] as ChartPanelPointSeries).points.map((p, i) => ({ x: p.x, y: p.y, i }));
+    }
+
+    /** The number of items of series `d` the cursor can be on: on a time axis, the drawn points. */
+    private drawnCount(d: number): number
+    {
+        return timeAxis(this.opts) ? this.drawnPoints(d).length : seriesLength(this.opts.series[d]);
+    }
+
+    /** The host's place in series `d` for drawn item `i`. They differ only on a downsampled time axis. */
+    private hostIndex(d: number, i: number): number
+    {
+        return timeAxis(this.opts) ? this.drawnPoints(d)[i].i : i;
+    }
+
+    /**
+     * Where drawn item `i` of series `d` is along the axis: its category's place, or its time. A time series with no
+     * points has no place, and is before every marker.
+     */
+    private placeOfItem(d: number, i: number): number
+    {
+        if (!timeAxis(this.opts)) { return i; }
+        const point = this.drawnPoints(d)[i];
+        return point === undefined ? -Infinity : point.x;
+    }
+
+    /** The drawn item of series `d` at or after a place along the axis, or the last one. */
+    private itemAtPlace(d: number, place: number): number
+    {
+        if (!timeAxis(this.opts)) { return place; }
+        const points = this.drawnPoints(d);
+        const at = points.findIndex(p => p.x >= place);
+        return at < 0 ? points.length - 1 : at;
     }
 
     /** Hands the item under the cursor to onSelect first, then to each listener. */
@@ -1835,8 +2035,9 @@ export class ChartPanel implements ChartPanelHandle
     {
         const { datasetIndex: d, index: i } = this.cursor;
         const s = this.opts.series[d];
-        if (!s || i >= seriesLength(s)) { return; }
-        const make = (): ChartPanelSelection => selectionOf(this.opts, d, i);
+        if (!s || i >= this.drawnCount(d)) { return; }
+        const h = this.hostIndex(d, i);
+        const make = (): ChartPanelSelection => selectionOf(this.opts, d, h);
         logDebug("select", s.id, i);
         this.opts.onSelect?.(make());
         for (const handler of this.selectHandlers) { handler(make()); }
@@ -1947,6 +2148,7 @@ export class ChartPanel implements ChartPanelHandle
         }
         const total = countValues(this.opts.series);
         const body = (total > TABLE_MAX_VALUES) ? this.buildSummaryRows(total)
+            : timeAxis(this.opts) ? this.buildTimeRows()
             : POINT_KINDS.has(this.opts.kind) ? this.buildPointRows()
                 : this.opts.kind === "waterfall" ? this.buildWaterfallRows() : this.buildValueRows();
         this.tableEl.appendChild(body);
@@ -1966,7 +2168,7 @@ export class ChartPanel implements ChartPanelHandle
                 positionText(this.opts, l.axis ?? "y", l.value), ""]),
             ...drawnBands(this.opts).map(b => [b.label ?? "", "Band", positionText(this.opts, b.axis ?? "y", b.from)
                 + " to " + positionText(this.opts, b.axis ?? "y", b.to), ""]),
-            ...drawnMarkers(this.opts).map(m => [m.label, "Marker", m.at, m.description ?? ""]),
+            ...drawnMarkers(this.opts).map(m => [m.label, "Marker", atText(this.opts, m), m.description ?? ""]),
         ];
         if (rows.length === 0)
         {
@@ -2022,6 +2224,25 @@ export class ChartPanel implements ChartPanelHandle
                 tbody.appendChild(seriesRow(s.label, bubble ? [...cells, String(p.r)] : cells));
             }
         }
+        frag.appendChild(tbody);
+        return frag;
+    }
+
+    /** One row for each point of each series on a time axis: the series, the time and the value (T11). */
+    private buildTimeRows(): DocumentFragment
+    {
+        const frag = document.createDocumentFragment();
+        const thead = document.createElement("thead");
+        thead.appendChild(headerRow(["Series", "Time", "Value"]));
+        frag.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        (this.opts.series as ChartPanelPointSeries[]).forEach((s, d) =>
+        {
+            s.points.forEach((p, i) =>
+            {
+                tbody.appendChild(seriesRow(s.label, [timeText(this.opts, p.x), valueText(this.opts, d, i)]));
+            });
+        });
         frag.appendChild(tbody);
         return frag;
     }
@@ -2303,20 +2524,29 @@ export class ChartPanel implements ChartPanelHandle
         logError("window.Chart is missing — Chart.js not loaded.");
     }
 
-    /** The part the chart's lines, bands or markers need that is not loaded, or null when nothing is missing. */
-    private missingPart(): "plugin" | "hovercard" | null
+    /** The part the chart's time axis, lines, bands or markers need and lacks, or null when none is missing. */
+    private missingPart(): "adapter" | "plugin" | "hovercard" | null
     {
+        if (timeAxis(this.opts) && !dateAdapterLoaded()) { return "adapter"; }
         if (wantsReferences(this.opts) && !annotationPluginLoaded()) { return "plugin"; }
         if (wantsMarkers(this.opts) && window.createHoverCard === undefined) { return "hovercard"; }
         return null;
     }
 
-    private renderMissingPartError(part: "plugin" | "hovercard"): void
+    private renderMissingPartError(part: "adapter" | "plugin" | "hovercard"): void
     {
         if (!this.rootEl) { return; }
         this.removeOverlay();
         const wrap = createElement("div", ["chartpanel-error", "chartpanel-error-missing-dep"]);
-        if (part === "plugin")
+        if (part === "adapter")
+        {
+            wrap.appendChild(createElement("strong", [], "The Chart.js date adapter is not loaded."));
+            wrap.appendChild(createElement("div", ["chartpanel-error-detail"],
+                "A chart with a time axis needs a date adapter for Chart.js. "
+                + "Add /lib/chartjs-adapter-date-fns after Chart.js and before chartpanel.js."));
+            logError("No Chart.js date adapter is loaded, and the chart has a time axis.");
+        }
+        else if (part === "plugin")
         {
             wrap.appendChild(createElement("strong", [], "The chart annotation plugin is not loaded."));
             wrap.appendChild(createElement("div", ["chartpanel-error-detail"],
@@ -2370,15 +2600,17 @@ function checkData(
     {
         throw new Error(`${LOG_PREFIX} series must be an array of series.`);
     }
-    const points = POINT_KINDS.has(kind);
+    const points = takesPoints(opts);
     for (const s of series as AnySeries[])
     {
         if (points !== isPointSeries(s))
         {
-            throw new Error(`${LOG_PREFIX} series "${s.id}": a ${kind} chart takes `
+            const what = timeAxis(opts) ? `${kind} chart with a time axis` : `${kind} chart`;
+            throw new Error(`${LOG_PREFIX} series "${s.id}": a ${what} takes `
                 + (points ? "points: [{ x, y }], in place of data."
                     : "data: one number per category, not points."));
         }
+        if (isPointSeries(s) && timeAxis(opts)) { checkTimePoints(s); }
         const noRadius = (p: ChartPanelPoint): boolean => !(Number.isFinite(p.r) && (p.r as number) >= 0);
         if (isPointSeries(s) && kind === "bubble" && s.points.some(noRadius))
         {
@@ -2403,6 +2635,24 @@ function checkData(
     }
 }
 
+/** Throws on a time series Chart.js cannot draw or downsample: a time or value that is not finite, or out of order. */
+function checkTimePoints(s: ChartPanelPointSeries): void
+{
+    s.points.forEach((p, i) =>
+    {
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y))
+        {
+            throw new Error(`${LOG_PREFIX} series "${s.id}": on a time axis each point's x, a time in milliseconds `
+                + `since 1970, and y must be finite numbers. Point ${i} is { x: ${p.x}, y: ${p.y} }.`);
+        }
+        if (i > 0 && p.x < s.points[i - 1].x)
+        {
+            throw new Error(`${LOG_PREFIX} series "${s.id}": on a time axis the points must be in time order. `
+                + `Point ${i} comes before point ${i - 1}.`);
+        }
+    });
+}
+
 function checkWaterfall(categories: string[], series: ChartPanelSeries[], totals: string[]): void
 {
     if (series.length !== 1)
@@ -2424,6 +2674,24 @@ function checkWaterfall(categories: string[], series: ChartPanelSeries[], totals
     }
 }
 
+/**
+ * True when a date adapter has set Chart.js's `_adapters._date`. Chart.js's own throws "not implemented" from each
+ * method until one does (T10). Called only once window.Chart is known to be there.
+ */
+function dateAdapterLoaded(): boolean
+{
+    const Chart = window.Chart as unknown as { _adapters: { _date: new (o: object) => { formats(): unknown } } };
+    try
+    {
+        new Chart._adapters._date({}).formats();
+        return true;
+    }
+    catch
+    {
+        return false;
+    }
+}
+
 /** True when the chartjs-plugin-annotation script has loaded. It registers itself with Chart.js as it loads. */
 function annotationPluginLoaded(): boolean
 {
@@ -2437,9 +2705,10 @@ function annotationPluginLoaded(): boolean
  * read.
  */
 function checkReferences(
-    kind: ChartPanelKind, slot: "lines" | "bands", list: unknown
+    opts: ChartPanelOptions, slot: "lines" | "bands", list: unknown
 ): asserts list is Array<ChartPanelLine | ChartPanelBand>
 {
+    const kind = opts.kind;
     if (!Array.isArray(list))
     {
         throw new Error(`${LOG_PREFIX} ${slot} must be an array.`);
@@ -2458,7 +2727,7 @@ function checkReferences(
         {
             throw new Error(`${LOG_PREFIX} ${slot} "${item.id}": only a combo chart has the axis "y2".`);
         }
-        const names = axis === "x" && !POINT_KINDS.has(kind);
+        const names = axis === "x" && !takesPoints(opts);
         const places = slot === "lines" ? [item.value] : [item.from, item.to];
         for (const v of places)
         {
@@ -2474,11 +2743,12 @@ function checkReferences(
 
 /**
  * Throws on markers a kind cannot draw: a list that is not an array, two with one id, an `at` that is not a category
- * name, and a label that is not a string. A kind with no axis of categories ignores them, as it ignores an option it
- * does not read.
+ * name, or on a time axis a finite time, and a label that is not a string. A kind with no axis of categories or time
+ * ignores them, as it ignores an option it does not read.
  */
-function checkMarkers(kind: ChartPanelKind, list: unknown): asserts list is ChartPanelMarker[]
+function checkMarkers(opts: ChartPanelOptions, list: unknown): asserts list is ChartPanelMarker[]
 {
+    const kind = opts.kind;
     if (!Array.isArray(list))
     {
         throw new Error(`${LOG_PREFIX} markers must be an array.`);
@@ -2492,9 +2762,11 @@ function checkMarkers(kind: ChartPanelKind, list: unknown): asserts list is Char
             throw new Error(`${LOG_PREFIX} markers: two have the id "${m.id}". Give each its own id.`);
         }
         ids.add(m.id);
-        if (typeof m.at !== "string")
+        const fits = timeAxis(opts) ? typeof m.at === "number" && Number.isFinite(m.at) : typeof m.at === "string";
+        if (!fits)
         {
-            throw new Error(`${LOG_PREFIX} markers "${m.id}": at is a category name.`);
+            throw new Error(`${LOG_PREFIX} markers "${m.id}": at is `
+                + (timeAxis(opts) ? "a time, in milliseconds since 1970." : "a category name."));
         }
         if (typeof m.label !== "string")
         {
@@ -2510,7 +2782,7 @@ function selectionOf(opts: ChartPanelOptions, dataset: number, index: number): C
     if (isPointSeries(s))
     {
         const p = s.points[index];
-        return { seriesId: s.id, seriesLabel: s.label, index, category: null, value: null,
+        return { seriesId: s.id, seriesLabel: s.label, index, category: null, value: timeAxis(opts) ? p.y : null,
             point: p.r === undefined ? { x: p.x, y: p.y } : { x: p.x, y: p.y, r: p.r } };
     }
     const step = opts.kind === "waterfall" ? waterfallSteps(opts)[index] : null;

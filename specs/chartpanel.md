@@ -44,8 +44,8 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 ## Open / parked
 
 - Pie, donut, radar and stacked bars are no longer parked: 31.4.1 built them (see Kinds and choices).
-- A marker's `at` takes a category name until 31.4.3 adds a time axis, and a time after that, so the time axis widens the field's type and keeps its name.
-- Linked charts, zoom and a time axis are 31.4.3. `onSelect` lets a host filter other charts on a choice today.
+- Zoom, pan, the slider and the brush are step 4 of 31.4.3, and linked charts step 5. `onSelect` lets a host filter other charts on a choice today.
+- A time axis on combo, waterfall, scatter and bubble charts is not built. Ask when one is needed.
 - Server-side SVG export path — out of scope; document if/when an adopter needs it.
 
 ## Files
@@ -79,7 +79,7 @@ The benchmark on #347 found that ChartPanel slowed past 100 ms at about 1000 val
 | L2 | Animation | Off above 2000 values (`ANIMATE_MAX_VALUES`). At 5000 values the first animation blocked input for 500 to 660 ms on a line, area or sparkline. At 2000 it blocked none. |
 | L3 | Dots and curve | Off above 2000 points in one series (`DOTS_MAX_POINTS`). At 10,000 points they doubled the redraw, from 116 to 216 ms. At 2000 they cost nothing measurable. The hover dot stays, so the tooltip still marks its point. Each series is judged alone. |
 | L4 | Screen-reader table | Above 1000 values (`TABLE_MAX_VALUES`), a summary row for each series: points, lowest, highest, mean (to two places), first and last, with a caption that says why. A cut-down list of the first values was the other choice. It would read as complete when it is not, and the first values of a time series are seldom the ones that matter. A full table of 10,000 values cost 1.2 seconds. A gap (a value that is not a finite number) is left out of the summary. |
-| L5 | Downsampling | Not here. Chart.js's decimation needs a linear or time x axis, and ChartPanel's x axis is a category axis. It comes with the time axis (31.4.3). |
+| L5 | Downsampling | Not here. Chart.js's decimation needs a linear or time x axis, and ChartPanel's x axis is a category axis. It comes with the time axis (31.4.3, T7). |
 
 Ribbon: no change. These are internal limits, with no new option or control.
 
@@ -142,6 +142,26 @@ Part 2 of 31.4.2 builds event markers, such as deploys, incidents and config cha
 | M11 | Screen-reader table | The second hidden table, now "Reference lines, bands and markers", gains a row for each drawn marker: its label, "Marker", its category, and its description in a new "Details" column, which is empty for a line or a band. |
 | M12 | Hit testing | The plugin's interaction mode is `point`, so every line, band and marker under the pointer hears it. Its default, `nearest`, hands each move to one element only, so a band or a reference line could take a marker's hover. Each marker line has a hit tolerance of 8 pixels. |
 | M13 | Agents | The manifest adds the `marker` channel, the `markers` slot, and HoverCard to its components, so the A2UI adapter loads hovercard.js for every agent's chart. |
+
+Ribbon: no change. A chart is not a Ribbon control.
+
+## Time axis (2026-12-20, step 2 of 5 of 31.4.3)
+
+MASTER_COMPONENT_LIST 31.4.3 asks for a real time axis, zoom and pan, brushing, linked charts and downsampling. The owner chose points with a time x, a served date-fns adapter (`/lib/chartjs-adapter-date-fns`, #361), a drag that pans with Shift-drag to brush, and linked groups that share the crosshair and the zoom. The steps are: 1 the adapter, 2 the time axis and downsampling (this part), 3 the zoom plugin in `/lib/`, 4 zoom, pan, the slider and the brush, 5 linked charts.
+
+| # | Decision | Choice |
+|---|---|---|
+| T1 | Shape | `xAxis.type: "time"` on a line, area, sparkline or bar chart. Each series is a `ChartPanelPointSeries`, with `points: [{ x, y }]`, and `x` is a time in milliseconds since 1970 (UTC), as `Date.getTime()` gives. `x` stays a number: a string or a `Date` would widen `ChartPanelPoint.x`, and a host that reads `x` as a number would no longer compile. A number has no time-zone question, as an ISO string without an offset has. `categories` is ignored, as on a scatter chart (K2). |
+| T2 | Kinds | Line, area, sparkline and bar. The owner named line, area and bar. Sparkline is the monitoring case. Combo, waterfall, scatter and bubble ignore `xAxis.type` in this part, as K4 ignores an option a kind does not read. |
+| T3 | Data that cannot be drawn | Throws, from the factory and from `setData`: a series of `data` in place of `points`, an `x` or a `y` that is not a finite number, and points out of time order. Equal times are allowed. Chart.js's downsampling needs the points in order. |
+| T4 | Options a time axis does not read | `stack` and `horizontal` are ignored, as K4 says. Series with their own sample times cannot stack by place, and a horizontal time axis would need the points the other way round. |
+| T5 | Gaps | The axis places each point at its time, so a gap in the samples shows as distance. `xAxis.maxGap`, in milliseconds, breaks a line where two points are further apart than that, through Chart.js's `spanGaps`. By default the line joins every point. |
+| T6 | Labels | Chart.js chooses the tick unit through the adapter, in the viewer's time zone. The tooltip's title, the read-out and the table write a time with `xAxis.format` when the host gives one, and otherwise with `Intl.DateTimeFormat` (medium date and time). `xAxis.format` is a function, so it is host-only over A2UI, as `yAxis.format` is. |
+| T7 | Downsampling | A line, area or sparkline of more than 2000 points in view is drawn with Chart.js's decimation, by `min-max`, which keeps each peak and trough, so a spike in a p95 line still shows. The chart sets `parsing: false` and `normalized: true` and gives Chart.js `{ x, y, i }` objects, in order, with `i` the point's place in the host's series. Bars are never decimated: Chart.js decimates only lines. |
+| T8 | Choosing on a downsampled line | The arrow keys walk the points that are drawn, and a click finds a drawn point. Each drawn point carries `i`, so the read-out, `onSelect` and the `select` event give the host's own point and its place in the series. The payload has `category: null`, `value` the point's `y`, and `point: { x, y }`. |
+| T9 | Lines, bands and markers | On a time axis, a line's `value` and a band's `from` and `to` with `axis: "x"` are times, as numbers, and the axis stretches to show them, as a scatter chart's x axis does. A marker's `at` is a time, as M1 promised, so `ChartPanelMarker.at` widens to `string \| number`. A marker outside the times of the data is not drawn and is not in the table, as R5 does for a category the chart does not have, so a rolling dashboard is not stretched by yesterday's deploy. The arrow keys order the markers by time. |
+| T10 | The adapter is a dependency | A chart with a time axis shows ChartPanel's missing dependency error when no date adapter is loaded. ChartPanel asks Chart.js's date adapter for its formats, which throws until an adapter is loaded. The manifest adds `chartjs-adapter-date-fns` to its libraries, so the A2UI adapter loads it for every agent's chart. |
+| T11 | Screen-reader table | A time chart's table has one row for each point: the series, the time and the value. Above 1000 values, the summary of each series applies, as before. |
 
 Ribbon: no change. A chart is not a Ribbon control.
 

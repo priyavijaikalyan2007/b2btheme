@@ -36,6 +36,10 @@ interface MockChartConfig
 class MockChart
 {
     public static instances: MockChart[] = [];
+    /** A date adapter, as /lib/chartjs-adapter-date-fns sets one. A test replaces it to take it away. */
+    public static _adapters: { _date: new (o: object) => { formats(): unknown } } = {
+        _date: class { public formats(): unknown { return {}; } },
+    };
     public static lastCanvas: HTMLCanvasElement | null = null;
     public static updateAnimateCalls: Array<undefined | string> = [];
 
@@ -55,6 +59,12 @@ class MockChart
     public update(mode?: string): void
     {
         MockChart.updateAnimateCalls.push(mode);
+    }
+
+    /** The data as Chart.js holds it. A test can shorten a dataset to stand for a downsampled line. */
+    public get data(): MockChartConfig["data"]
+    {
+        return this.config.data;
     }
 
     public resize(): void
@@ -2142,5 +2152,207 @@ describe("ChartPanel markers", () =>
             marked.destroy();
         }
         finally { win.createHoverCard = real; }
+    });
+});
+
+describe("ChartPanel time axis", () =>
+{
+    const T0 = Date.UTC(2026, 11, 1);
+    const HOUR = 3_600_000;
+    const POINTS = [{ x: T0, y: 1 }, { x: T0 + HOUR, y: 3 }, { x: T0 + 25 * HOUR, y: 2 }];
+    const fmt = (t: number): string => `t+${(t - T0) / HOUR}h`;
+    const win = (): Record<string, unknown> => window as unknown as Record<string, unknown>;
+    const wrap = (handle: Handle): HTMLElement =>
+        handle.getRootElement()!.querySelector(".chartpanel-canvas-wrap") as HTMLElement;
+    const key = (el: HTMLElement, k: string): void =>
+    {
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+    };
+
+    async function timed(extra: Partial<Opts>): Promise<Handle>
+    {
+        return mount({ kind: "line", categories: [], xAxis: { type: "time", format: fmt },
+            series: [{ id: "p", label: "p95", points: POINTS }], ...extra });
+    }
+
+    test("a time axis hands Chart.js its points ready, in order, for downsampling by min-max", async () =>
+    {
+        const handle = await timed({});
+
+        expect(config().options.scales.x.type).toBe("time");
+        expect([config().options.parsing, config().options.normalized]).toEqual([false, true]);
+        expect(config().data.labels).toEqual([]);
+        expect(config().data.datasets[0].data).toEqual(POINTS.map((p, i) => ({ ...p, i })));
+        expect(config().options.plugins.decimation).toEqual({ enabled: true, algorithm: "min-max", threshold: 2000 });
+        handle.destroy();
+    });
+
+    test("a chart without a time axis keeps its categories and parses its data", async () =>
+    {
+        const handle = await mount({});
+
+        expect(config().options.scales.x.type).toBeUndefined();
+        expect(config().options.parsing).toBeUndefined();
+        expect(config().options.plugins.decimation.enabled).toBe(false);
+        handle.destroy();
+    });
+
+    test("bars sit inside the ends of a time axis, and a sparkline hides it", async () =>
+    {
+        const bars = await timed({ kind: "bar" });
+        const spark = await timed({ kind: "sparkline" });
+
+        expect(config(0).options.scales.x).toMatchObject({ type: "time", offset: true, ticks: { source: "data" } });
+        expect(config(1).options.scales.x).toMatchObject({ type: "time", display: false });
+        bars.destroy();
+        spark.destroy();
+    });
+
+    test("maxGap breaks a line where two points are further apart", async () =>
+    {
+        const handle = await timed({ xAxis: { type: "time", maxGap: 2 * HOUR } });
+
+        expect(config().data.datasets[0].spanGaps).toBe(2 * HOUR);
+        handle.destroy();
+    });
+
+    test("a time axis ignores stack and horizontal", async () =>
+    {
+        const handle = await timed({ kind: "bar", stack: "stacked", horizontal: true });
+
+        expect(config().options.indexAxis).toBe("x");
+        expect(config().options.scales.x.stacked).toBeUndefined();
+        handle.destroy();
+    });
+
+    test("combo and scatter charts ignore a time axis that a line chart takes", async () =>
+    {
+        const combo = await mount({ kind: "combo", xAxis: { type: "time" } });
+        const scatter = await mount({ kind: "scatter", categories: [], xAxis: { type: "time" },
+            series: [{ id: "s", label: "S", points: [{ x: 2, y: 1 }, { x: 1, y: 2 }] }] });
+
+        expect([config(0).options.scales.x.type, config(1).options.scales.x.type]).toEqual([undefined, "linear"]);
+        await expect(mount({ kind: "line", xAxis: { type: "time" } })).rejects.toThrow(/with a time axis takes points/);
+        combo.destroy();
+        scatter.destroy();
+    });
+
+    test("time data a chart cannot draw throws, from the factory and from setData", async () =>
+    {
+        await expect(timed({ series: [{ id: "p", label: "P", points: [POINTS[1], POINTS[0]] }] }))
+            .rejects.toThrow(/must be in time order. Point 1 comes before point 0/);
+        await expect(timed({ series: [{ id: "p", label: "P", points: [{ x: Number.NaN, y: 1 }] }] }))
+            .rejects.toThrow(/must be finite numbers/);
+        const handle = await timed({});
+        expect(() => handle.setData([], [{ id: "p", label: "P", data: [1] }])).toThrow(/takes points/);
+        handle.destroy();
+    });
+
+    test("the tooltip gives the point time as its title and the point value", async () =>
+    {
+        const handle = await timed({ yAxis: { format: v => `${v} ms` } });
+        const item = { datasetIndex: 0, dataIndex: 0, dataset: { label: "p95" }, raw: { x: T0 + HOUR, y: 3, i: 1 } };
+
+        expect(config().options.plugins.tooltip.callbacks.title([item])).toBe("t+1h");
+        expect(config().options.plugins.tooltip.callbacks.label(item)).toBe("p95: 3 ms");
+        handle.destroy();
+    });
+
+    test("the table lists each point with its time and value", async () =>
+    {
+        const handle = await timed({});
+        const table = handle.getRootElement()!.querySelector(".chartpanel-sr-table")!;
+
+        expect(Array.from(table.querySelectorAll("thead th"), th => th.textContent))
+            .toEqual(["Series", "Time", "Value"]);
+        expect(Array.from(table.querySelectorAll("tbody tr"), r => r.textContent)).toEqual(
+            ["p95t+0h1", "p95t+1h3", "p95t+25h2"]);
+        handle.destroy();
+    });
+
+    test("on a downsampled line the keys walk the drawn points and choose the host point", async () =>
+    {
+        const chosen: unknown[] = [];
+        const handle = await timed({ onSelect: s => chosen.push(s) });
+        const live = handle.getRootElement()!.querySelector(".chartpanel-sr-live")!;
+        // Chart.js drew only the first and the last point.
+        MockChart.instances[0].config.data.datasets[0].data =
+            [{ x: T0, y: 1, i: 0 }, { x: T0 + 25 * HOUR, y: 2, i: 2 }] as never;
+
+        wrap(handle).focus();
+        key(wrap(handle), "ArrowRight");
+        expect(live.textContent).toBe("p95, t+25h: 2");
+        key(wrap(handle), "ArrowRight");
+        key(wrap(handle), "Enter");
+        expect(chosen).toEqual([{ seriesId: "p", seriesLabel: "p95", index: 2, category: null, value: 2,
+            point: { x: T0 + 25 * HOUR, y: 2 } }]);
+        handle.destroy();
+    });
+
+    test("markers sit at times, in order, and one outside the data is not drawn", async () =>
+    {
+        win()["chartjs-plugin-annotation"] = { getAnnotations: () => [] };
+        win().createHoverCard = (): Record<string, unknown> =>
+            ({ show: () => undefined, hide: () => undefined, destroy: () => undefined });
+        try
+        {
+            const handle = await timed({ markers: [{ id: "r", at: T0 + 24 * HOUR, label: "Rollback" },
+                { id: "d", at: T0 + HOUR, label: "Deploy" }, { id: "old", at: T0 - HOUR, label: "Old" }] });
+            const rows = Array.from(handle.getRootElement()!.querySelectorAll(".chartpanel-sr-refs tbody tr"),
+                r => r.textContent);
+
+            expect(Object.keys(config().options.plugins.annotation.annotations)).toEqual(["marker-d", "marker-r"]);
+            expect(config().options.plugins.annotation.annotations["marker-d"])
+                .toMatchObject({ scaleID: "x", value: T0 + HOUR, adjustScaleRange: false });
+            expect(rows).toEqual(["DeployMarkert+1h", "RollbackMarkert+24h"]);
+            await expect(timed({ markers: [{ id: "m", at: "Tue", label: "M" }] }))
+                .rejects.toThrow(/a time, in milliseconds/);
+            handle.destroy();
+        }
+        finally
+        {
+            delete win()["chartjs-plugin-annotation"];
+            delete win().createHoverCard;
+        }
+    });
+
+    test("a line on a time axis sits at a time, and a category name throws", async () =>
+    {
+        win()["chartjs-plugin-annotation"] = {};
+        try
+        {
+            const handle = await timed({ lines: [{ id: "c", value: T0 + HOUR, axis: "x", label: "Cutover" }] });
+            const rows = Array.from(handle.getRootElement()!.querySelectorAll(".chartpanel-sr-refs tbody tr"),
+                r => r.textContent);
+
+            expect(config().options.plugins.annotation.annotations["line-c"])
+                .toMatchObject({ scaleID: "x", value: T0 + HOUR });
+            expect(rows).toEqual(["CutoverLinet+1h"]);
+            await expect(timed({ lines: [{ id: "c", value: "Tue", axis: "x" }] })).rejects.toThrow(/a finite number/);
+            handle.destroy();
+        }
+        finally { delete win()["chartjs-plugin-annotation"]; }
+    });
+
+    test("without a date adapter a time chart shows the missing adapter error, and another chart draws", async () =>
+    {
+        const real = MockChart._adapters;
+        MockChart._adapters = { _date: class
+        {
+            public formats(): unknown { throw new Error("This method is not implemented"); }
+        } };
+        try
+        {
+            const plain = await mount({});
+            const time = await timed({});
+
+            expect(MockChart.instances).toHaveLength(1);
+            expect(plain.getRootElement()!.querySelector(".chartpanel-error")).toBeNull();
+            expect(time.getRootElement()!.querySelector(".chartpanel-error-missing-dep strong")!.textContent)
+                .toBe("The Chart.js date adapter is not loaded.");
+            plain.destroy();
+            time.destroy();
+        }
+        finally { MockChart._adapters = real; }
     });
 });
