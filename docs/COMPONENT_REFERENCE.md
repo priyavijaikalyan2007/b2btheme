@@ -2260,9 +2260,12 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
 <!-- not immutable and cannot be hashed. -->
 <script src="vendor/chart.js/chart.umd.min.js"></script>
 
-<!-- Only for a time axis: the date adapter, after Chart.js. -->
-<script src="https://static.knobby.io/lib/chartjs-adapter-date-fns-3.0.0.js"
-        integrity="sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws"
+<!-- Only for a time axis: Luxon and its date adapter, after Chart.js. -->
+<script src="https://static.knobby.io/lib/luxon-3.7.2.js"
+        integrity="sha384-MPG/j0tMZel8D/wdSK2M2n+fUXFQ6lHE3r5wnJZ25xVC8KKtBOvT9BGMOmLfSxGT"
+        crossorigin="anonymous"></script>
+<script src="https://static.knobby.io/lib/chartjs-adapter-luxon-1.3.1.js"
+        integrity="sha384-7cWzHabR6ZyfMWzZgVssYaOQRTccHUWZ0F09AanlF3RAJ/JNyFnIma2JTYIVKEUP"
         crossorigin="anonymous"></script>
 
 <!-- Only for lines, bands and markers: the annotation plugin, after Chart.js. -->
@@ -2282,7 +2285,9 @@ If Chart.js is missing at instantiation time, the panel renders a literate error
 
 A chart with lines, bands or markers also needs the `chartjs-plugin-annotation` plugin, loaded after Chart.js. It registers itself with Chart.js as it loads. A chart without them does not need it. If a chart has lines, bands or markers and the plugin is missing, the panel shows "The chart annotation plugin is not loaded." in place of the chart. It does not draw the chart without them.
 
-A chart with a time axis also needs the date adapter, `chartjs-adapter-date-fns`, loaded after Chart.js. It sets Chart.js's date adapter as it loads, and publishes no global. A chart without a time axis does not need it. If a chart has a time axis and no date adapter is loaded, the panel shows "The Chart.js date adapter is not loaded." in place of the chart.
+A chart with a time axis also needs Luxon (`window.luxon`) and its date adapter, `chartjs-adapter-luxon`, loaded after Chart.js. The adapter sets Chart.js's date adapter as it loads, and publishes no global. A chart without a time axis needs neither. If a chart has a time axis and no date adapter is loaded, the panel shows "The Chart.js date adapter is not loaded." in place of the chart. A time string, `xAxis.timeZone` or `xAxis.dataTimeZone` without Luxon throws, and the error names Luxon.
+
+A page that loads the date-fns adapter from `/lib/chartjs-adapter-date-fns-3.0.0.js` and gives its times as numbers or `Date` objects keeps working, in the viewer's zone, while that file is retained. Time strings and time zones need Luxon.
 
 A chart with markers also needs the HoverCard component, which shows a marker's details. A chart without markers does not need it. If a chart has markers and `window.createHoverCard` is missing, the panel shows "HoverCard is not loaded." in place of the chart. Once the lines, bands or markers that need a missing part are gone, the chart draws again.
 
@@ -2331,7 +2336,7 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `categories`        | `string[]`                                                | required       | x-axis labels, or the slices of a pie, donut or polar chart, or the spokes of a radar. A scatter or bubble chart ignores them: pass `[]`. |
 | `series`            | `Array<ChartPanelSeries \| ChartPanelPointSeries>`        | required       | One or more series. A scatter or bubble chart takes `ChartPanelPointSeries`, every other kind `ChartPanelSeries`. A pie, donut, polar or waterfall chart takes exactly one. |
 | `yAxis`             | `{min?, max?, integer?, label?, format?, grid?}`          | —              | The value axis. `label` is drawn as the axis title. On a horizontal bar chart it is the axis along the bottom. On a radar or polar chart it is the round axis. |
-| `xAxis`             | `{label?, grid?, rotate?, type?, maxGap?, format?}`       | —              | The category axis, or the x axis of a scatter or bubble chart. `label` is drawn as the axis title. `type: "time"` makes it a time axis on a line, area, sparkline or bar chart, with `maxGap` and `format`. See [Time axis](#time-axis). |
+| `xAxis`             | `{label?, grid?, rotate?, type?, maxGap?, format?, timeZone?, dataTimeZone?}` | —              | The category axis, or the x axis of a scatter or bubble chart. `label` is drawn as the axis title. `type: "time"` makes it a time axis on a line, area, sparkline or bar chart, with `maxGap` and `format`. See [Time axis](#time-axis). |
 | `showLegend`        | `boolean`                                                 | `series.length > 1`, and always on a pie, donut or polar chart, never on a waterfall | Show legend. |
 | `showValueLabels`   | `boolean`                                                 | `false`        | Prints each value over its bar or point, in a bar, line, area, scatter, bubble, waterfall or combo chart. Other kinds ignore it. A series of more than 2000 values gets none. |
 | `stack`             | `"stacked" \| "percent"`                                  | —              | Stacks the series of a bar or area chart. `"percent"` shows each as its share of the category's total, from 0 to 100, and needs values of 0 or more. Other kinds ignore it. |
@@ -2375,7 +2380,7 @@ For a scatter or bubble chart, and for a chart with a time axis.
 |----------|---------------------------------------|-------|
 | `id`     | `string`                              | Stable ID, as in `ChartPanelSeries`. |
 | `label`  | `string`                              | Shown in the legend and the screen-reader table. |
-| `points` | `Array<{x: number, y: number, r?: number}>` | The items. `r` is the bubble's radius in pixels: required in a bubble chart, ignored in a scatter chart. On a time axis, `x` is a time in milliseconds since 1970, and the points are in time order. |
+| `points` | `Array<{x: number, y: number, r?: number}>` | The items. `r` is the bubble's radius in pixels: required in a bubble chart, ignored in a scatter chart. On a time axis, a series may be a `ChartPanelTimeSeries` instead, whose `x` is any `ChartPanelTime` (see [Time axis](#time-axis)), with the points in time order. |
 | `intent` | as above                              | The series colour. |
 
 #### `ChartPanelSelection`
@@ -2396,7 +2401,7 @@ What `onSelect` and the `select` event receive.
 | Field    | Type                    | Notes |
 |----------|-------------------------|-------|
 | `id`     | `string`                | Unique among the lines. |
-| `value`  | `number \| string`      | Where the line sits: a number on a value axis or a scatter or bubble chart's x axis, a category name on an axis of categories. |
+| `value`  | `number \| string \| Date` | Where the line sits: a number on a value axis or a scatter or bubble chart's x axis, a category name on an axis of categories, or a `ChartPanelTime` on a time axis. |
 | `label`  | `string`                | Shown at the end of the line. |
 | `axis`   | `"y"\|"y2"\|"x"`        | The axis `value` is on. Default `"y"`. See [Lines and bands](#lines-and-bands). |
 | `intent` | as in `ChartPanelSeries` | The line's colour. Default `"neutral"`. |
@@ -2406,8 +2411,8 @@ What `onSelect` and the `select` event receive.
 | Field    | Type                    | Notes |
 |----------|-------------------------|-------|
 | `id`     | `string`                | Unique among the bands. |
-| `from`   | `number \| string`      | Where the range starts, as for a line's `value`. |
-| `to`     | `number \| string`      | Where the range ends. It may come before `from`. |
+| `from`   | `number \| string \| Date` | Where the range starts, as for a line's `value`. |
+| `to`     | `number \| string \| Date` | Where the range ends. It may come before `from`. |
 | `label`  | `string`                | Shown at the top left of the band. |
 | `axis`   | `"y"\|"y2"\|"x"`        | The axis the range is on. Default `"y"`. |
 | `intent` | as in `ChartPanelSeries` | The band's colour, drawn faint under the data. Default `"neutral"`. |
@@ -2417,7 +2422,7 @@ What `onSelect` and the `select` event receive.
 | Field         | Type                     | Notes |
 |---------------|--------------------------|-------|
 | `id`          | `string`                 | Unique among the markers. |
-| `at`          | `string \| number`       | The category the event is at, or on a time axis its time in milliseconds since 1970. |
+| `at`          | `string \| number \| Date` | The category the event is at, or on a time axis its time, as a `ChartPanelTime`. |
 | `label`       | `string`                 | Required. The event's name: at the top of its line, the title of its card, and in the read-out. |
 | `description` | `string`                 | More about the event, in its card and in the hidden table. |
 | `intent`      | as in `ChartPanelSeries` | The line's colour. Default `"primary"`. |
@@ -2540,22 +2545,30 @@ createChartPanel({
 
 ## Time axis
 
-With `xAxis: { type: "time" }`, a line, area, sparkline or bar chart places each point at its time. Each series takes `points`, with `x` a time in milliseconds since 1970, as `Date.getTime()` gives, and `categories` is ignored.
+With `xAxis: { type: "time" }`, a line, area, sparkline or bar chart places each point at its time. Each series is a `ChartPanelTimeSeries`, whose `points` are `{ x, y }`, and `categories` is ignored. `x` is a `ChartPanelTime`:
+
+- a number, milliseconds since 1970, as `Date.getTime()` gives;
+- an ISO 8601 string, such as `"2026-12-01T10:00:00Z"` or `"2026-12-01T15:30:00+05:30"`;
+- an SQL timestamp string, such as `"2026-12-01 10:00:00"`, as a database writes one;
+- a `Date`.
 
 ```js
 createChartPanel({
     container, kind: "line", ariaLabel: "p95 response time", categories: [],
-    xAxis: { type: "time", maxGap: 2 * 3600000 },
+    xAxis: { type: "time", maxGap: 2 * 3600000, timeZone: "UTC" },
     yAxis: { format: (v) => `${v} ms` },
-    series: [{ id: "p95", label: "p95", points: samples.map((s) => ({ x: s.time, y: s.p95 })) }],
+    series: [{ id: "p95", label: "p95", points: rows.map((r) => ({ x: r.recorded_at, y: r.p95 })) }],
 });
 ```
 
+- **Time zones.** A string with `Z` or an offset is exact. A string with no zone is read in `xAxis.dataTimeZone`, which is `"UTC"` by default, since most backends store UTC. `xAxis.timeZone` is the zone the ticks, the tooltip, the read-out and the table show, and is the viewer's own by default. Each takes `"local"`, `"UTC"` or an IANA zone such as `"Asia/Kolkata"`, and an unknown zone throws. With a zone set, the tooltip and the table add its name, such as "UTC".
+- **The choice.** `onSelect` and the `select` event give `point.x` in milliseconds, whatever form the host gave. `index` is the point's place in the host's series.
+
 - **Gaps.** A gap in the samples shows as distance along the axis. With `maxGap`, in milliseconds, a line breaks where two points are further apart than that. By default it joins every point.
-- **Labels.** Chart.js chooses the tick unit, in the viewer's time zone. The tooltip's title, the read-out and the table write a time with `xAxis.format` when given, and otherwise as a medium date and time. Bars take one label each, in the unit of their spacing.
+- **Labels.** Chart.js chooses the tick unit, in `xAxis.timeZone`. The tooltip's title, the read-out and the table write a time with `xAxis.format` when given, and otherwise as a medium date and time. Bars take one label each, in the unit of their spacing.
 - **Downsampling.** A line, area or sparkline of more than 2000 points is drawn with Chart.js's decimation, by `min-max`, which keeps each peak and trough. The arrow keys walk the drawn points, and a choice gives the host's own point and its place in the series. Bars are never downsampled.
 - **Lines, bands and markers.** A line's `value`, a band's `from` and `to` with `axis: "x"`, and a marker's `at` are times. The axis stretches to show a line or band, as a value axis does. A marker outside the times of the data is not drawn, and is not in the table.
-- **Errors.** These throw, from the factory and from `setData`: a series of `data` in place of `points`, an `x` or `y` that is not a finite number, and points out of time order. Equal times are allowed.
+- **Errors.** These throw, from the factory and from `setData`: a series of `data` in place of `points`, an `x` that is not a time, a `y` that is not a finite number, and points out of time order. Equal times are allowed.
 - **Ignored.** `stack` and `horizontal` are ignored on a time axis. Combo, waterfall, scatter and bubble charts ignore `xAxis.type`.
 - **Screen readers.** The table has a row for each point: the series, the time and the value.
 
@@ -2610,7 +2623,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - A waterfall's `totals` are set when the chart is made. `setData` cannot change them, and it throws if a total is no longer one of the categories. To change the totals, destroy the chart and make a new one.
 - `exportSVG` not provided.
 - Zoom, pan, brushing and linked charts are not provided yet. `onSelect` lets a host filter other charts on a choice.
-- A time axis takes times as numbers, in milliseconds since 1970, not as strings or `Date` objects. Combo, waterfall, scatter and bubble charts have no time axis.
+- Combo, waterfall, scatter and bubble charts have no time axis.
 
 ## See also
 

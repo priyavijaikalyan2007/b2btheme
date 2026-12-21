@@ -738,7 +738,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/chartpanel/chartpanel.css`
 - JS: `components/chartpanel/chartpanel.js`
 - Globals: `createChartPanel()`
-- Exports: `type ChartPanelKind`, `type ChartPanelState`, `type ChartPanelIntent`, `interface ChartPanelSeries`, `interface ChartPanelPoint`, `interface ChartPanelPointSeries`, `interface ChartPanelSelection`, `type ChartPanelAxis`, `interface ChartPanelLine`, `interface ChartPanelBand`, `interface ChartPanelMarker`, `interface ChartPanelYAxis`, `interface ChartPanelXAxis`, `interface ChartPanelOptions`, `interface ChartPanelHandle`, `class ChartPanel`, `function createChartPanel`
+- Exports: `type ChartPanelKind`, `type ChartPanelState`, `type ChartPanelIntent`, `interface ChartPanelSeries`, `interface ChartPanelPoint`, `interface ChartPanelPointSeries`, `type ChartPanelTime`, `interface ChartPanelTimePoint`, `interface ChartPanelTimeSeries`, `interface ChartPanelSelection`, `type ChartPanelAxis`, `interface ChartPanelLine`, `interface ChartPanelBand`, `interface ChartPanelMarker`, `interface ChartPanelYAxis`, `interface ChartPanelXAxis`, `interface ChartPanelOptions`, `interface ChartPanelHandle`, `class ChartPanel`, `function createChartPanel`
 
 ### chatdock
 
