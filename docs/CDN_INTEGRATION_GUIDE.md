@@ -121,7 +121,6 @@ Read `lib.assets` rather than this table — it is generated, this is not.
 | `cytoscape` | `window.cytoscape` | |
 | `chart.js` | `window.Chart` | Also at `/vendor/chart.js/` unversioned, for existing consumers |
 | `chartjs-chart-matrix` | `window["chartjs-chart-matrix"]` | Registers the `matrix` chart type with `window.Chart`, so load `chart.js` first |
-| `chartjs-adapter-date-fns` | — (sets `Chart._adapters._date`) | The date adapter for Chart.js's time axis, with date-fns inside. Load `chart.js` first |
 | `luxon` | `window.luxon` | Dates and times with time zones |
 | `chartjs-adapter-luxon` | — (sets `Chart._adapters._date`) | The Luxon date adapter for Chart.js's time axis. Load `chart.js` and `luxon` first |
 | `chartjs-plugin-annotation` | `window["chartjs-plugin-annotation"]` | Registers the annotation plugin with `window.Chart`, so load `chart.js` first |

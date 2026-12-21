@@ -55,7 +55,7 @@ A chart with lines, bands or markers also needs the `chartjs-plugin-annotation` 
 
 A chart with a time axis also needs Luxon (`window.luxon`) and its date adapter, `chartjs-adapter-luxon`, loaded after Chart.js. The adapter sets Chart.js's date adapter as it loads, and publishes no global. A chart without a time axis needs neither. If a chart has a time axis and no date adapter is loaded, the panel shows "The Chart.js date adapter is not loaded." in place of the chart. A time string, `xAxis.timeZone` or `xAxis.dataTimeZone` without Luxon throws, and the error names Luxon.
 
-A page that loads the date-fns adapter from `/lib/chartjs-adapter-date-fns-3.0.0.js` and gives its times as numbers or `Date` objects keeps working, in the viewer's zone, while that file is retained. Time strings and time zones need Luxon.
+A page that loads the date-fns adapter from `/lib/chartjs-adapter-date-fns-3.0.0.js` and gives its times as numbers or `Date` objects keeps working, in the viewer's zone, while that file is retained, until 2027-02-19. Time strings and time zones need Luxon.
 
 A chart with markers also needs the HoverCard component, which shows a marker's details. A chart without markers does not need it. If a chart has markers and `window.createHoverCard` is missing, the panel shows "HoverCard is not loaded." in place of the chart. Once the lines, bands or markers that need a missing part are gone, the chart draws again.
 
