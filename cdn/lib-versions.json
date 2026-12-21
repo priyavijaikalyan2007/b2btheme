@@ -54,12 +54,6 @@
         "/lib/chartjs-chart-matrix-3.1.0.js": "sha384-Hh/MCM+3iQXRFUJvnuv7MmFpbVQ3biiOR8WRrhkzCFZRwvfe4QQEix4qCHIVyWNI"
       }
     },
-    "chartjs-adapter-date-fns": {
-      "version": "3.0.0",
-      "files": {
-        "/lib/chartjs-adapter-date-fns-3.0.0.js": "sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws"
-      }
-    },
     "luxon": {
       "version": "3.7.2",
       "files": {
@@ -1189,6 +1183,22 @@
       "retireAfter": "2027-02-06",
       "replacement": "/lib/vditor-integrity-3.11.3.js",
       "reason": "vditor 3.11.3 with Mermaid rebuilt on the served DOMPurify: Mermaid 11.6.0 in 3.11.2 ran script from a note's architecture diagram (GHSA-8gwm-58g9-j8pw)."
+    },
+    {
+      "asset": "chartjs-adapter-date-fns",
+      "version": "3.0.0",
+      "url": "/lib/chartjs-adapter-date-fns-3.0.0.js",
+      "integrity": "sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws",
+      "files": {
+        "/lib/chartjs-adapter-date-fns-3.0.0.js": "sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws"
+      },
+      "packages": {
+        "chartjs-adapter-date-fns": "3.0.0"
+      },
+      "deprecatedOn": "2026-12-21",
+      "retireAfter": "2027-02-19",
+      "replacement": null,
+      "reason": "No longer served: ChartPanel's time axis moved to luxon and chartjs-adapter-luxon (#366), which show a chosen time zone and read time strings."
     }
   ],
   "retired": [

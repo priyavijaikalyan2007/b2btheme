@@ -205,15 +205,6 @@ export const ASSETS = [
         note: "registers the matrix chart type with window.Chart, so chart.js loads first; Heatmap draws with it",
     },
     {
-        // The bundle build holds date-fns 2.x under MIT, as Bootstrap's bundle holds Popper. date-fns is not pinned
-        // here, so npm audit does not see the copy inside. The date-fns in package-lock.json is the adapter's peer,
-        // which npm installs and nothing serves.
-        name: "chartjs-adapter-date-fns",
-        kind: "copy",
-        from: "node_modules/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js",
-        note: "publishes no global; overrides Chart._adapters._date, so chart.js loads first; ChartPanel's time axis",
-    },
-    {
         // Luxon's own global build. It publishes window.luxon, which chartjs-adapter-luxon reads, and ChartPanel
         // reads times in a time zone with it.
         name: "luxon",
