@@ -220,7 +220,7 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 
 ### ChartPanel
 
-[[ChartPanel]]. A chart with `onSelect`, `onMarker` or `selectable` is one tab stop over its canvas. Each move highlights the bar, point or slice as a hover does, with its tooltip, and reads it out. The markers are a row after the last series. On a marker, its card shows and it is read out. A chart that takes no choice is not in the tab order. The expand button is a native button.
+[[ChartPanel]]. A chart with `onSelect`, `onMarker`, `selectable` or `zoomable` is one tab stop over its canvas. Each move highlights the bar, point or slice as a hover does, with its tooltip, and reads it out. The markers are a row after the last series. On a marker, its card shows and it is read out. A chart that takes no choice and does not zoom is not in the tab order. The expand button and the zoom buttons are native buttons.
 
 | Shortcut | Action | Component |
 | :--- | :--- | :--- |
@@ -229,6 +229,8 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 | `ArrowLeft` / `ArrowRight` (on the markers) | **Move** to the marker before or after | [[ChartPanel]] |
 | `Home` / `End` | **Move** to the first or the last item of the series, or the first or the last marker | [[ChartPanel]] |
 | `Enter` / `Space` | **Choose** the item: `onSelect`, then the `select` event. On a marker: `onMarker`, then the `marker` event | [[ChartPanel]] |
+| `+` / `-` | **Zoom** a zoomable chart in or out, around the middle of its span. When an arrow key moves past the edge of a zoomed chart, the chart pans just enough to show the next item | [[ChartPanel]] |
+| `0` | **Show all times** on a zoomable chart | [[ChartPanel]] |
 | `Escape` | **Close** an expanded chart, wherever the focus is | [[ChartPanel]] |
 
 ---

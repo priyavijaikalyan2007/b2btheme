@@ -2756,6 +2756,20 @@
                 }
               ]
             },
+            "zoomable": {
+              "description": "Lets a person zoom and pan a line, area or bar chart with a time axis. A drag pans, and Shift with a drag picks\na range, which the chart zooms to and sends as the \"range\" event. Buttons under the chart, and the +, - and 0\nkeys, zoom in, zoom out and show all times, and a button picks the times shown. An expanded chart also zooms\nwith Ctrl and the wheel, or a pinch. Needs the chartjs-plugin-zoom script, loaded after Chart.js. Default: false.\nOther kinds ignore it.",
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "smoothing": {
               "description": "Line smoothing for line and area charts: \"none\" or \"monotone\". Default: \"monotone\".",
               "anyOf": [
@@ -2913,6 +2927,10 @@
             "onMarker": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
               "description": "Sent when \"marker\" emits. Its payload (a record) is at <eventData path>/marker."
+            },
+            "onRange": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
+              "description": "Sent when \"range\" emits. Its payload (a record) is at <eventData path>/range."
             }
           },
           "required": [

@@ -41,6 +41,11 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
         integrity="sha384-3N9GHhCtN3CQef6tNfqgZlv7sQLYIkcChN+uaTZ7xVdzKYp/SjBNPxa92+hM7EAY"
         crossorigin="anonymous"></script>
 
+<!-- Only for zoom and pan: the zoom plugin, after Chart.js. -->
+<script src="https://static.knobby.io/lib/chartjs-plugin-zoom-3.0.2.js"
+        integrity="sha384-2Sy2OtYjj5HL+3RIPPXqceG6z7wB+96eO7Ud1ZMQiOBCNzt/WSq6zNPfwQWdtrVY"
+        crossorigin="anonymous"></script>
+
 <!-- Only for markers: HoverCard shows a marker's details. -->
 <link rel="stylesheet" href="components/hovercard/hovercard.css">
 <script src="components/hovercard/hovercard.js"></script>
@@ -56,6 +61,8 @@ A chart with lines, bands or markers also needs the `chartjs-plugin-annotation` 
 A chart with a time axis also needs Luxon (`window.luxon`) and its date adapter, `chartjs-adapter-luxon`, loaded after Chart.js. The adapter sets Chart.js's date adapter as it loads, and publishes no global. A chart without a time axis needs neither. If a chart has a time axis and no date adapter is loaded, the panel shows "The Chart.js date adapter is not loaded." in place of the chart. A time string, `xAxis.timeZone` or `xAxis.dataTimeZone` without Luxon throws, and the error names Luxon.
 
 A page that loads the date-fns adapter from `/lib/chartjs-adapter-date-fns-3.0.0.js` and gives its times as numbers or `Date` objects keeps working, in the viewer's zone, while that file is retained, until 2027-02-19. Time strings and time zones need Luxon.
+
+A zoomable chart also needs the `chartjs-plugin-zoom` plugin (`window.ChartZoom`), loaded after Chart.js. It registers itself with Chart.js as it loads. A chart that does not zoom does not need it. If a chart is zoomable and the plugin is missing, the panel shows "The chart zoom plugin is not loaded." in place of the chart.
 
 A chart with markers also needs the HoverCard component, which shows a marker's details. A chart without markers does not need it. If a chart has markers and `window.createHoverCard` is missing, the panel shows "HoverCard is not loaded." in place of the chart. Once the lines, bands or markers that need a missing part are gone, the chart draws again.
 
@@ -118,6 +125,8 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `onSelect`          | `(selection: ChartPanelSelection) => void`                | —              | Called when a person chooses a bar, point or slice, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Choosing an item](#choosing-an-item). |
 | `onMarker`          | `(marker: ChartPanelMarker) => void`                      | —              | Called with a copy of a marker when a person chooses it, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Markers](#markers). |
 | `selectable`        | `boolean`                                                 | `false`        | Lets a person choose a bar, point or slice for the `select` event, and a marker for the `marker` event, when there is no `onSelect` or `onMarker`, as on an agent's chart. |
+| `zoomable`          | `boolean`                                                 | `false`        | Lets a person zoom and pan a line, area or bar chart with a time axis. Needs the zoom plugin. Other kinds ignore it. See [Zoom and pan](#zoom-and-pan). |
+| `onRange`           | `(range: ChartPanelRange) => void`                        | —              | Called with the range a person picked, with `Shift` and a drag once the chart has zoomed to it, or with the "Pick the times shown" button. See [Zoom and pan](#zoom-and-pan). |
 | `smoothing`         | `"none" \| "monotone"`                                    | `"monotone"`   | Line/area only. |
 | `state`             | `"ready" \| "loading" \| "error" \| "empty"`              | `"ready"`      | Lifecycle state. |
 | `errorText`         | `string`                                                  | —              | Shown when `state === "error"`. |
@@ -195,6 +204,13 @@ What `onSelect` and the `select` event receive.
 | `description` | `string`                 | More about the event, in its card and in the hidden table. |
 | `intent`      | as in `ChartPanelSeries` | The line's colour. Default `"primary"`. |
 
+#### `ChartPanelRange`
+
+| Field  | Type     | Notes |
+|--------|----------|-------|
+| `from` | `number` | The first time in the span, in milliseconds since 1970. |
+| `to`   | `number` | The last time in the span, in milliseconds since 1970. |
+
 ### Kinds
 
 | Kind        | Draws | Data |
@@ -224,8 +240,12 @@ An option that a kind does not read is ignored. Data that a kind cannot draw thr
 | `setData("bands", bands)`             | Replaces the bands, in the same way. |
 | `setData("markers", markers)`         | Replaces the markers, in the same way. |
 | `setState(state, errorText?)`         | Switch lifecycle state. Drops the chart instance for non-`ready` states; re-creates it on the way back to `ready`. Handed a record (the surface contract), it does nothing. |
-| `on("select", handler)`               | Subscribes to choices: the handler gets a `ChartPanelSelection`, after `onSelect`. Returns the unsubscribe. A listener alone does not let a person choose: set `onSelect` or `selectable`. A channel other than `select` and `marker` throws. |
+| `on("select", handler)`               | Subscribes to choices: the handler gets a `ChartPanelSelection`, after `onSelect`. Returns the unsubscribe. A listener alone does not let a person choose: set `onSelect` or `selectable`. A channel other than `select`, `marker` and `range` throws. |
 | `on("marker", handler)`               | Subscribes to chosen markers: the handler gets a copy of the `ChartPanelMarker`, after `onMarker`. Returns the unsubscribe. A listener alone does not let a person choose: set `onMarker` or `selectable`. |
+| `on("range", handler)`                | Subscribes to picked ranges: the handler gets a `ChartPanelRange`, after `onRange`. Returns the unsubscribe. |
+| `getRange()`                          | The `ChartPanelRange` a zoomable chart shows, or `null` on a chart that does not zoom or is not drawn. |
+| `setRange(from, to)`                  | Zooms a zoomable chart to show `from` to `to`, each a `ChartPanelTime`. The span is kept within the data, and is no narrower than the smallest gap between two points. Sends no event. Throws on a chart that does not zoom, and when `from` is not before `to`. |
+| `resetZoom()`                         | Zooms a zoomable chart out to all its times. Sends no event. Throws on a chart that does not zoom. |
 | `getState()`                          | Returns `{}`: a choice is an event, not state. |
 | `resize()`                            | Force a Chart.js resize (already handled automatically via `ResizeObserver` debounced 100 ms). |
 | `exportPNG()`                         | `Promise<Blob>` — canvas PNG. |
@@ -340,6 +360,28 @@ createChartPanel({
 - **Ignored.** `stack` and `horizontal` are ignored on a time axis. Combo, waterfall, scatter and bubble charts ignore `xAxis.type`.
 - **Screen readers.** The table has a row for each point: the series, the time and the value.
 
+## Zoom and pan
+
+With `zoomable: true`, a person can zoom and pan a line, area or bar chart with a time axis. A sparkline, a chart of categories and the other kinds ignore it.
+
+```js
+createChartPanel({
+    container, kind: "line", ariaLabel: "Request rate", categories: [],
+    xAxis: { type: "time" }, zoomable: true,
+    series: [{ id: "rate", label: "Requests a minute", points }],
+    onRange: ({ from, to }) => dashboard.filter(from, to),
+});
+```
+
+- **Mouse.** A drag pans a zoomed chart. `Shift` and a drag pick a range: the chart zooms to it, and `onRange` hears it, then each `range` listener. The range is a `ChartPanelRange`, `{ from, to }`, in milliseconds since 1970. A click that ends a pan or a pick chooses nothing.
+- **Buttons.** A row under the chart holds "Zoom in", "Zoom out", "Show all times" and "Pick the times shown". Zoom in and out halve and double the span, around its middle. "Pick the times shown" sends the span in view, or all the data's times, as a brush does, so a person with one finger or a keyboard can pick a range too. A button that would do nothing has `aria-disabled="true"`, and keeps the focus.
+- **Keyboard.** The chart is in the tab order. `+` zooms in, `-` zooms out, and `0` shows all times, as on Timeline and Gantt. When an arrow key moves past the edge of a zoomed chart, the chart pans just enough to show the next point. `Home` and `End` reach the first and last point.
+- **Wheel and touch.** An embedded chart never stops the page scroll (`TOUCH_EXPERIENCE.md` section 6.5): the wheel scrolls the page, and a pinch zooms the page. A finger's drag does not pan it. An expanded chart zooms with `Ctrl` and the wheel, a trackpad pinch, or a pinch, and pans with one finger.
+- **Limits.** The span stays within the data, and is no narrower than the smallest gap between two points. A line or band beyond the data stretches the axis, and the span can reach it.
+- **The span is kept.** New data in place, a rebuild after a state change, and a new theme keep the span, within the new times.
+- **The read-out.** A zoom from the buttons, the keys or a pick is read out, such as "Showing Dec 1, 2026, 6:00:00 AM to Dec 2, 2026, 6:00:00 AM".
+- **The handle.** `getRange()`, `setRange(from, to)` and `resetZoom()` read and set the span. They send no event.
+
 ## Choosing an item
 
 With `onSelect`, or with `selectable: true`, a person can choose a bar, a point or a slice. A listener on the `select` event alone does not do it, since an agent's host listens to every channel, whether or not the agent asked for the event. Over A2UI, an agent sets `selectable` with its `onSelect` action.
@@ -357,7 +399,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - **Legend.** A tap or a click on a legend item shows or hides its series.
 - **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`, wherever the focus is. `Escape` then goes no further, so a dialog around the chart stays open. Focus moves to the button. The page behind the chart is not locked, and a chart inside an element with a `transform` fills that element, not the window, as MarkdownEditor's full screen does. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
 - **Choose.** With `onSelect`, a tap or a click on a bar, point or slice chooses it (see [Choosing an item](#choosing-an-item)). With `onMarker`, a tap or a click on a marker's line or label chooses it (see [Markers](#markers)).
-- **Not provided.** The chart has no zoom of its own, so it has no zoom buttons. It has no drag, so it needs no non-drag alternative.
+- **Zoom.** A chart that does not zoom has no zoom buttons, and no drag. A zoomable chart follows the [Zoom and pan](#zoom-and-pan) rules: an embedded one leaves the wheel, a pinch and a finger's drag to the page, and an expanded one takes them (`touch-action: none`). Its buttons are the tap alternative to a pinch (section 8). Under a coarse pointer they are 44 px.
 
 ## Performance
 
@@ -390,7 +432,8 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - A pie, donut or polar chart takes one series, so there are no rings of several series.
 - A waterfall's `totals` are set when the chart is made. `setData` cannot change them, and it throws if a total is no longer one of the categories. To change the totals, destroy the chart and make a new one.
 - `exportSVG` not provided.
-- Zoom, pan, brushing and linked charts are not provided yet. `onSelect` lets a host filter other charts on a choice.
+- There is no range slider under a zoomable chart yet, and no linked charts. `onRange` and `setRange` let a host keep charts in step.
+- In Safari on macOS, a trackpad pinch over an expanded chart zooms the page, not the chart. Safari sends `gesturechange` for it, which the zoom plugin does not read. `Ctrl` and the wheel, the buttons and the keys zoom the chart there.
 - Combo, waterfall, scatter and bubble charts have no time axis.
 
 ## See also

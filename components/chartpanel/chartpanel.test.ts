@@ -105,6 +105,38 @@ class MockChart
         this.renders += 1;
     }
 
+    /** The x scale's span, and what chartjs-plugin-zoom adds to a chart, for a zoomable chart. */
+    /** The span a new chart starts at. A test sets it before it makes the chart. */
+    public static span = { min: 0, max: 100 };
+    public scales = { x: { ...MockChart.span } };
+    public initial = { ...MockChart.span };
+    public zooms: Array<{ min: number; max: number }> = [];
+    public zoomResets = 0;
+    /** True while a pan or a brush is under way, as the plugin reports it. */
+    public panning = false;
+
+    public zoomScale(_id: string, r: { min: number; max: number }): void
+    {
+        this.zooms.push(r);
+        this.scales.x = { ...r };
+    }
+
+    public resetZoom(): void
+    {
+        this.zoomResets += 1;
+        this.scales.x = { ...this.initial };
+    }
+
+    public getInitialScaleBounds(): Record<string, { min: number; max: number }>
+    {
+        return { x: { ...this.initial } };
+    }
+
+    public isZoomingOrPanning(): boolean
+    {
+        return this.panning;
+    }
+
     /** One element for each value, 10 px apart. */
     public getDatasetMeta(i: number): { data: Array<{ x: number; y: number;
         tooltipPosition: () => { x: number; y: number } }> }
@@ -118,6 +150,7 @@ class MockChart
         MockChart.instances = [];
         MockChart.lastCanvas = null;
         MockChart.updateAnimateCalls = [];
+        MockChart.span = { min: 0, max: 100 };
     }
 }
 
@@ -1619,7 +1652,7 @@ describe("ChartPanel surface contract", () =>
     test("on another channel throws", async () =>
     {
         const handle = await mount({});
-        expect(() => handle.on("click", () => undefined)).toThrow(/the channels are "select" and "marker"/);
+        expect(() => handle.on("click", () => undefined)).toThrow(/the channels are "select", "marker" and "range"/);
         handle.destroy();
     });
 
@@ -2189,6 +2222,16 @@ describe("ChartPanel time axis", () =>
         handle.destroy();
     });
 
+    test("a time axis bar chart ignores a percent stack, and draws (#369)", async () =>
+    {
+        const handle = await mount({ kind: "bar", categories: [], xAxis: { type: "time" }, stack: "percent",
+            series: [{ id: "p", label: "Deploys", points: POINTS }] });
+
+        expect(config().options.scales.x.type).toBe("time");
+        handle.setData([], [{ id: "p", label: "Deploys", points: POINTS.slice(0, 2) }]);
+        handle.destroy();
+    });
+
     test("a chart without a time axis keeps its categories and parses its data", async () =>
     {
         const handle = await mount({});
@@ -2294,8 +2337,6 @@ describe("ChartPanel time axis", () =>
     test("markers sit at times, in order, and one outside the data is not drawn", async () =>
     {
         win()["chartjs-plugin-annotation"] = { getAnnotations: () => [] };
-        win().createHoverCard = (): Record<string, unknown> =>
-            ({ show: () => undefined, hide: () => undefined, destroy: () => undefined });
         try
         {
             const handle = await timed({ markers: [{ id: "r", at: T0 + 24 * HOUR, label: "Rollback" },
@@ -2315,7 +2356,6 @@ describe("ChartPanel time axis", () =>
         finally
         {
             delete win()["chartjs-plugin-annotation"];
-            delete win().createHoverCard;
             delete win().luxon;
         }
     });
@@ -2455,8 +2495,6 @@ describe("ChartPanel dates and time zones", () =>
     test("markers, lines and bands take times as strings and Dates", async () =>
     {
         win()["chartjs-plugin-annotation"] = { getAnnotations: () => [] };
-        win().createHoverCard = (): Record<string, unknown> =>
-            ({ show: () => undefined, hide: () => undefined, destroy: () => undefined });
         try
         {
             const handle = await timed([{ x: T0, y: 1 }, { x: T0 + 2 * HOUR, y: 2 }], {}, {
@@ -2472,7 +2510,285 @@ describe("ChartPanel dates and time zones", () =>
         finally
         {
             delete win()["chartjs-plugin-annotation"];
-            delete win().createHoverCard;
+        }
+    });
+});
+
+// ============================================================================
+// ZOOM AND PAN (31.4.3 step 4, V1 to V9)
+// ============================================================================
+
+describe("ChartPanel zoom and pan", () =>
+{
+    const T0 = Date.UTC(2026, 11, 1);
+    const HOUR = 3_600_000;
+    /** Five hourly points, so the smallest gap, and the narrowest span, is an hour. */
+    const POINTS = Array.from({ length: 5 }, (_, i) => ({ x: T0 + i * HOUR, y: i }));
+    const win = (): Record<string, unknown> => window as unknown as Record<string, unknown>;
+    const root = (handle: Handle): HTMLElement => handle.getRootElement() as HTMLElement;
+    const key = (handle: Handle, k: string): void =>
+    {
+        root(handle).querySelector(".chartpanel-canvas-wrap")!
+            .dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+    };
+    const button = (handle: Handle, name: string): HTMLButtonElement =>
+        root(handle).querySelector(`.chartpanel-zoombar button[aria-label="${name}"]`) as HTMLButtonElement;
+    const chart = (n = 0): MockChart => MockChart.instances[n];
+    const zoom = (n = 0): Record<string, any> => config(n).options.plugins.zoom;
+
+    beforeEach(() => { win().ChartZoom = {}; });
+    afterEach(() => { delete win().ChartZoom; });
+
+    /** A zoomable line chart, whose mock x scale spans the five hours. */
+    async function zoomable(extra: Partial<Opts> = {}): Promise<Handle>
+    {
+        MockChart.span = { min: T0, max: T0 + 4 * HOUR };
+        return mount({ kind: "line", categories: [], xAxis: { type: "time" }, zoomable: true,
+            series: [{ id: "p", label: "p95", points: POINTS }], ...extra });
+    }
+
+    test("a zoomable chart pans with a drag and brushes with Shift, and leaves the wheel and a pinch to the page",
+        async () =>
+    {
+        const handle = await zoomable();
+        const z = zoom();
+
+        expect([z.pan.enabled, z.pan.mode, z.zoom.mode]).toEqual([true, "x", "x"]);
+        expect([z.zoom.drag.enabled, z.zoom.drag.modifierKey]).toEqual([true, "shift"]);
+        expect([z.zoom.wheel.enabled, z.zoom.pinch.enabled]).toEqual([false, false]);
+        expect(z.limits.x).toEqual({ min: "original", max: "original", minRange: HOUR });
+        expect(root(handle).classList.contains("chartpanel--zoomable")).toBe(true);
+        handle.destroy();
+    });
+
+    test("an embedded chart rejects a pan by a finger and takes one by a mouse, and an expanded one takes both",
+        async () =>
+    {
+        const handle = await zoomable();
+        const start = (type: string): boolean => zoom().pan.onPanStart({ event: { pointerType: type } });
+
+        expect([start("touch"), start("mouse"), start("pen")]).toEqual([false, true, true]);
+        handle.expand();
+        expect([start("touch"), zoom().zoom.wheel.enabled, zoom().zoom.wheel.modifierKey, zoom().zoom.pinch.enabled])
+            .toEqual([true, true, "ctrl", true]);
+        handle.collapse();
+        expect([start("touch"), zoom().zoom.wheel.enabled]).toEqual([false, false]);
+        handle.destroy();
+    });
+
+    test("after each update the canvas takes the chart touch-action, over the one the zoom plugin writes",
+        async () =>
+    {
+        const handle = await zoomable();
+        const plugin = config().plugins.find(p => p.id === "chartpanelTouchAction") as Record<string, any>;
+        const canvas = root(handle).querySelector("canvas") as HTMLCanvasElement;
+
+        canvas.style.touchAction = "pan-y";
+        plugin.afterUpdate({ canvas });
+        expect(canvas.style.touchAction).toBe("pan-y pinch-zoom");
+        handle.expand();
+        plugin.afterUpdate({ canvas });
+        expect(canvas.style.touchAction).toBe("none");
+        handle.destroy();
+    });
+
+    test("zoom stays off a sparkline, a chart of categories, and a chart not made zoomable", async () =>
+    {
+        const spark = await mount({ kind: "sparkline", categories: [], xAxis: { type: "time" }, zoomable: true,
+            series: [{ id: "p", label: "p95", points: POINTS }] });
+        const bars = await mount({ zoomable: true });
+        const plain = await mount({ kind: "line", categories: [], xAxis: { type: "time" },
+            series: [{ id: "p", label: "p95", points: POINTS }] });
+
+        expect([0, 1, 2].map(n => config(n).options.plugins.zoom)).toEqual([undefined, undefined, undefined]);
+        expect([spark, bars, plain].map(h => root(h).querySelector(".chartpanel-zoombar"))).toEqual([null, null, null]);
+        expect(bars.getRange()).toBeNull();
+        expect(() => plain.setRange(T0, T0 + HOUR)).toThrow(/setRange\(\) needs a zoomable chart/);
+        expect(() => plain.resetZoom()).toThrow(/resetZoom\(\) needs a zoomable chart/);
+        [spark, bars, plain].forEach(h => h.destroy());
+    });
+
+    test("a zoomable chart with no zoom plugin shows what to load", async () =>
+    {
+        delete win().ChartZoom;
+        const handle = await zoomable();
+
+        expect(root(handle).querySelector(".chartpanel-error-missing-dep")?.textContent)
+            .toMatch(/The chart zoom plugin is not loaded\..*\/lib\/chartjs-plugin-zoom/);
+        expect(MockChart.instances).toHaveLength(0);
+        handle.destroy();
+    });
+
+    test("the buttons zoom in and out around the middle and show all times, and say when they would do nothing",
+        async () =>
+    {
+        const handle = await zoomable();
+        const disabled = (): string[] => ["Zoom in", "Zoom out", "Show all times"]
+            .map(n => button(handle, n).getAttribute("aria-disabled") as string);
+
+        expect(disabled()).toEqual(["false", "true", "true"]);
+        button(handle, "Zoom in").click();
+        expect(handle.getRange()).toEqual({ from: T0 + HOUR, to: T0 + 3 * HOUR });
+        expect(disabled()).toEqual(["false", "false", "false"]);
+        button(handle, "Zoom in").click();
+        expect(handle.getRange()).toEqual({ from: T0 + 1.5 * HOUR, to: T0 + 2.5 * HOUR });
+        expect(disabled()).toEqual(["true", "false", "false"]);
+        // At an hour, the smallest gap, zoom in does nothing.
+        button(handle, "Zoom in").click();
+        expect(chart().zooms).toHaveLength(2);
+        button(handle, "Zoom out").click();
+        expect(handle.getRange()).toEqual({ from: T0 + HOUR, to: T0 + 3 * HOUR });
+        button(handle, "Show all times").click();
+        expect([chart().zoomResets, handle.getRange(), disabled()])
+            .toEqual([1, { from: T0, to: T0 + 4 * HOUR }, ["false", "true", "true"]]);
+        expect(root(handle).querySelector(".chartpanel-sr-live")?.textContent).toBe("Showing all times");
+        handle.destroy();
+    });
+
+    test("the plus, minus and 0 keys zoom, and a zoomable chart takes the keyboard focus", async () =>
+    {
+        const handle = await zoomable();
+        const wrap = root(handle).querySelector(".chartpanel-canvas-wrap") as HTMLElement;
+
+        expect([wrap.tabIndex, wrap.getAttribute("role")]).toEqual([0, "application"]);
+        key(handle, "+");
+        expect(handle.getRange()).toEqual({ from: T0 + HOUR, to: T0 + 3 * HOUR });
+        key(handle, "-");
+        expect(handle.getRange()).toEqual({ from: T0, to: T0 + 4 * HOUR });
+        key(handle, "+");
+        key(handle, "0");
+        expect(chart().zoomResets).toBe(1);
+        handle.destroy();
+    });
+
+    test("an arrow key past the edge of a zoomed chart pans it just enough to show the next point", async () =>
+    {
+        const handle = await zoomable();
+        handle.setRange(T0, T0 + 2 * HOUR);
+
+        key(handle, "End");
+        expect(handle.getRange()).toEqual({ from: T0 + 2 * HOUR, to: T0 + 4 * HOUR });
+        key(handle, "Home");
+        expect(handle.getRange()).toEqual({ from: T0, to: T0 + 2 * HOUR });
+        handle.destroy();
+    });
+
+    test("a brush sends its range to onRange, then to each range listener, and a pan or a wheel sends nothing",
+        async () =>
+    {
+        const heard: unknown[] = [];
+        const handle = await zoomable({ onRange: (r) => heard.push(["onRange", r]) });
+        handle.on("range", (r) => heard.push(["on", r]));
+        const brush = (from: number, to: number, trigger: string): void =>
+        {
+            chart().scales.x = { min: from, max: to };
+            zoom().zoom.onZoom({ chart: chart(), trigger });
+        };
+
+        brush(T0 + HOUR, T0 + 2 * HOUR, "wheel");
+        zoom().pan.onPanComplete();
+        brush(T0 + HOUR, T0 + 3 * HOUR, "drag");
+        // A brush the plugin refuses, such as one narrower than an hour, leaves the span as it was, and sends nothing.
+        brush(T0 + HOUR, T0 + 3 * HOUR, "drag");
+        brush(T0, T0 + HOUR, "api");
+
+        const range = { from: T0 + HOUR, to: T0 + 3 * HOUR };
+        expect(heard).toEqual([["onRange", range], ["on", range]]);
+        expect(root(handle).querySelector(".chartpanel-sr-live")?.textContent).toMatch(/^Showing .+ to .+$/);
+        handle.destroy();
+    });
+
+    test("the pick button sends the times shown, all of them or the zoomed span, as a brush does", async () =>
+    {
+        const heard: unknown[] = [];
+        const handle = await zoomable({ onRange: (r) => heard.push(["onRange", r]) });
+        handle.on("range", (r) => heard.push(["on", r]));
+
+        expect(button(handle, "Pick the times shown").getAttribute("aria-disabled")).toBe("false");
+        button(handle, "Pick the times shown").click();
+        handle.setRange(T0 + HOUR, T0 + 2 * HOUR);
+        button(handle, "Pick the times shown").click();
+
+        const all = { from: T0, to: T0 + 4 * HOUR };
+        const zoomed = { from: T0 + HOUR, to: T0 + 2 * HOUR };
+        expect(heard).toEqual([["onRange", all], ["on", all], ["onRange", zoomed], ["on", zoomed]]);
+        handle.setData([], [{ id: "p", label: "p95", points: [] }]);
+        expect(button(handle, "Pick the times shown").getAttribute("aria-disabled")).toBe("true");
+        handle.destroy();
+    });
+
+    test("setRange reads times as the data does, keeps the span within the data, and refuses from after to",
+        async () =>
+    {
+        const handle = await zoomable();
+
+        handle.setRange(new Date(T0 + HOUR), T0 + 2 * HOUR);
+        expect(handle.getRange()).toEqual({ from: T0 + HOUR, to: T0 + 2 * HOUR });
+        // A span past the last point slides back inside, and one wider than the data shows all of it.
+        handle.setRange(T0 + 3 * HOUR, T0 + 5 * HOUR);
+        expect(handle.getRange()).toEqual({ from: T0 + 2 * HOUR, to: T0 + 4 * HOUR });
+        handle.setRange(T0 - 9 * HOUR, T0 + 9 * HOUR);
+        expect(handle.getRange()).toEqual({ from: T0, to: T0 + 4 * HOUR });
+        handle.setRange(T0 + 2 * HOUR, T0 + 2 * HOUR + 60_000);
+        expect(handle.getRange()).toEqual({ from: T0 + 2 * HOUR, to: T0 + 3 * HOUR });
+        expect(() => handle.setRange(T0 + HOUR, T0)).toThrow(/from must be a time before to/);
+        handle.destroy();
+    });
+
+    test("a rebuild, a new theme and new data in place keep the span", async () =>
+    {
+        const handle = await zoomable();
+        handle.setRange(T0 + HOUR, T0 + 2 * HOUR);
+
+        handle.setState("loading");
+        handle.setState("ready");
+        const rebuilt = MockChart.instances.at(-1) as MockChart;
+        expect(rebuilt.zooms.at(-1)).toEqual({ min: T0 + HOUR, max: T0 + 2 * HOUR });
+
+        rebuilt.zooms = [];
+        document.documentElement.setAttribute("data-bs-theme", "dark");
+        await Promise.resolve();
+        expect(rebuilt.zooms).toEqual([{ min: T0 + HOUR, max: T0 + 2 * HOUR }]);
+        expect(zoom(MockChart.instances.length - 1).pan.enabled).toBe(true);
+
+        rebuilt.zooms = [];
+        handle.setData([], [{ id: "p", label: "p95", points: [...POINTS, { x: T0 + 5 * HOUR, y: 1 }] }]);
+        expect(rebuilt.zooms).toEqual([{ min: T0 + HOUR, max: T0 + 2 * HOUR }]);
+        handle.destroy();
+    });
+
+    test("setRange before the chart is drawn keeps the span for the first drawing", async () =>
+    {
+        const handle = await zoomable({ state: "loading" });
+
+        handle.setRange(T0 + HOUR, T0 + 2 * HOUR);
+        expect(handle.getRange()).toBeNull();
+        handle.setState("ready");
+        expect(chart().zooms.at(-1)).toEqual({ min: T0 + HOUR, max: T0 + 2 * HOUR });
+        handle.destroy();
+    });
+
+    test("the click that ends a pan over a marker does not choose the marker", async () =>
+    {
+        win()["chartjs-plugin-annotation"] = { getAnnotations: () => [] };
+        const chosen: unknown[] = [];
+        try
+        {
+            const handle = await zoomable({ markers: [{ id: "d", at: T0 + HOUR, label: "Deploy" }],
+                onMarker: (m) => chosen.push(m) });
+            const click = config().options.plugins.annotation.annotations["marker-d"].click;
+
+            chart().panning = true;
+            click({}, { native: "end of pan" });
+            chart().panning = false;
+            click({}, { native: "a click" });
+
+            expect(chosen).toEqual([{ id: "d", at: T0 + HOUR, label: "Deploy" }]);
+            handle.destroy();
+        }
+        finally
+        {
+            delete win()["chartjs-plugin-annotation"];
         }
     });
 });
