@@ -5927,13 +5927,27 @@
               "const": "DocViewer"
             },
             "pages": {
-              "description": "Documentation page tree. Required.",
+              "description": "Documentation page tree. Required, unless adopt is true.",
               "anyOf": [
                 {
                   "type": "array",
                   "items": {
                     "$ref": "#/$defs/DocViewer__DocPage"
                   }
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
+            "labels": {
+              "description": "The strings the viewer shows or speaks. English by default.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/DocViewer__DocViewerLabels"
                 },
                 {
                   "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
@@ -6015,8 +6029,7 @@
             }
           },
           "required": [
-            "component",
-            "pages"
+            "component"
           ]
         }
       ],
@@ -36056,6 +36069,38 @@
         "title"
       ],
       "description": "A single documentation page in the TOC tree.",
+      "additionalProperties": false
+    },
+    "DocViewer__DocViewerLabels": {
+      "type": "object",
+      "properties": {
+        "contents": {
+          "type": "string",
+          "description": "The contents panel's title and name. Default: \"Contents\"."
+        },
+        "search": {
+          "type": "string",
+          "description": "The contents search box's placeholder. Default: \"Search...\"."
+        },
+        "outline": {
+          "type": "string",
+          "description": "The outline's title and name. Default: \"On this page\"."
+        },
+        "copy": {
+          "type": "string",
+          "description": "A code block's copy button. Default: \"Copy\"."
+        },
+        "copied": {
+          "type": "string",
+          "description": "The copy button once the code is copied. Default: \"Copied!\"."
+        },
+        "toggle": {
+          "type": "string",
+          "description": "The narrow-screen toggle's name. Default: \"Toggle table of contents\"."
+        }
+      },
+      "required": [],
+      "description": "The strings DocViewer shows or speaks.",
       "additionalProperties": false
     },
     "DurationPicker__DurationValue": {

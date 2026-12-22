@@ -229,8 +229,10 @@
         }
     }
 
-    // Code blocks
+    // Code blocks. The copy button sits over the block's corner; a long line scrolls within the block.
     pre {
+        position: relative;
+        max-width: 100%;
         background-color: var(--theme-surface-sunken-bg);
         color: var(--theme-text-primary);
         padding: $sp-12;
@@ -444,6 +446,169 @@
         color: var(--theme-primary);
         border-left-color: var(--theme-primary);
         font-weight: $font-weight-semibold;
+    }
+}
+
+// ============================================================================
+// PAGE MODE: the server's markup, laid out by this stylesheet alone
+// ============================================================================
+// A static page writes .docviewer.docviewer-page, and the page scrolls as a
+// document. The columns come from the panels the markup holds, so a page with
+// no contents tree gets the article and the outline alone. With no script,
+// the contents and the outline show above the article on a narrow screen. The
+// script, which marks the root docviewer-enhanced, folds the contents behind
+// a toggle below 768px.
+
+$docviewer-toc-bp: 768px;      // Keep in step with RESPONSIVE_TOC_BP in docviewer.ts.
+$docviewer-outline-bp: 1200px; // Keep in step with RESPONSIVE_OUTLINE_BP in docviewer.ts.
+
+.docviewer.docviewer-page {
+    height: auto;
+    overflow: visible;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "toggle" "toc" "outline" "content";
+    gap: $sp-16;
+
+    > .docviewer-toc-toggle { grid-area: toggle; }
+    > .docviewer-toc { grid-area: toc; }
+    > .docviewer-content { grid-area: content; }
+    > .docviewer-outline { grid-area: outline; }
+
+    .docviewer-content {
+        overflow: visible;
+        padding: $sp-16 $sp-24;
+    }
+
+    .docviewer-toc,
+    .docviewer-outline {
+        border: 1px solid var(--theme-border-subtle);
+        border-radius: $border-radius;
+        padding: $sp-12;
+    }
+}
+
+@media (min-width: $docviewer-toc-bp) {
+    .docviewer.docviewer-page:has(> .docviewer-toc) {
+        grid-template-columns: var(--docviewer-toc-width, 260px) minmax(0, 1fr);
+        grid-template-areas: "toc outline" "toc content";
+    }
+
+    .docviewer.docviewer-page > .docviewer-toc {
+        position: sticky;
+        top: var(--siteheader-height, 0px);
+        align-self: start;
+        max-height: calc(100vh - var(--siteheader-height, 0px));
+        overflow-y: auto;
+        border-width: 0 1px 0 0;
+        border-radius: 0;
+    }
+}
+
+@media (min-width: $docviewer-outline-bp) {
+    .docviewer.docviewer-page:has(> .docviewer-outline) {
+        grid-template-columns: minmax(0, 1fr) var(--docviewer-outline-width, 220px);
+        grid-template-areas: "content outline";
+    }
+
+    .docviewer.docviewer-page:has(> .docviewer-toc):has(> .docviewer-outline) {
+        grid-template-columns: var(--docviewer-toc-width, 260px) minmax(0, 1fr) var(--docviewer-outline-width, 220px);
+        grid-template-areas: "toc content outline";
+    }
+
+    .docviewer.docviewer-page:has(> .docviewer-toc):not(:has(> .docviewer-outline)) {
+        grid-template-areas: "toc content";
+    }
+
+    .docviewer.docviewer-page > .docviewer-outline {
+        position: sticky;
+        top: var(--siteheader-height, 0px);
+        align-self: start;
+        max-height: calc(100vh - var(--siteheader-height, 0px));
+        overflow-y: auto;
+        border-width: 0 0 0 1px;
+        border-radius: 0;
+    }
+}
+
+// The contents tree: nested lists of links, and a branch is a <details>.
+.docviewer-tree {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .docviewer-tree {
+        padding-left: $sp-16;
+    }
+
+    a,
+    summary {
+        display: flex;
+        align-items: center;
+        padding: $sp-4 $sp-8;
+        border-radius: $border-radius-sm;
+        color: var(--theme-text-secondary);
+        font-size: $font-size-sm;
+        text-decoration: none;
+
+        @media (hover: hover) {
+            &:hover {
+                background-color: var(--theme-hover-bg);
+                color: var(--theme-text-primary);
+            }
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--theme-focus-border);
+            outline-offset: -2px;
+        }
+    }
+
+    summary {
+        cursor: pointer;
+        font-weight: $font-weight-semibold;
+    }
+
+    // The current page: the primary text color and a bar beside it, so color is not the only signal.
+    [aria-current="page"] {
+        color: var(--theme-text-primary);
+        font-weight: $font-weight-semibold;
+        box-shadow: inset 2px 0 0 var(--theme-primary);
+    }
+
+    @media (any-pointer: coarse) {
+        a,
+        summary {
+            min-height: 44px;
+        }
+    }
+}
+
+// The toggle sits in the page's flow. The script shows it, and only below the breakpoint.
+.docviewer.docviewer-page .docviewer-toc-toggle {
+    position: static;
+    width: auto;
+    padding: $sp-4 $sp-12;
+    font-size: $font-size-sm;
+    gap: $sp-8;
+    border-radius: $border-radius;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+@media (max-width: $docviewer-toc-bp - 0.02px) {
+    .docviewer-page.docviewer-enhanced .docviewer-toc-toggle {
+        display: inline-flex;
+        justify-self: start;
+    }
+
+    .docviewer-page.docviewer-enhanced > .docviewer-toc {
+        display: none;
+    }
+
+    .docviewer-page.docviewer-enhanced.docviewer-toc-open > .docviewer-toc {
+        display: block;
     }
 }
 

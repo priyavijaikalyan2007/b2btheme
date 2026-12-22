@@ -861,7 +861,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/docviewer/docviewer.css`
 - JS: `components/docviewer/docviewer.js`
 - Globals: `createDocViewer()`
-- Exports: `interface DocPage`, `interface DocViewerOptions`, `interface DocViewerHandle`, `function createDocViewer`
+- Exports: `interface DocPage`, `interface DocViewerLabels`, `interface DocViewerOptions`, `interface DocViewerHandle`, `function createDocViewer`
 
 ### durationpicker
 
