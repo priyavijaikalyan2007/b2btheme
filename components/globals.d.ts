@@ -190,6 +190,7 @@ import type
 import type { SiteFooter, createSiteFooter } from "./sitefooter/sitefooter";
 import type { createSiteHeader } from "./siteheader/siteheader";
 import type { createMediaFrame } from "./mediaframe/mediaframe";
+import type { createConsentCore } from "./consentcore/consentcore";
 import type { SizesPicker, createSizesPicker } from "./sizespicker/sizespicker";
 import type { SkeletonLoader, createSkeletonLoader } from "./skeletonloader/skeletonloader";
 import type { createSlider } from "./slider/slider";
@@ -763,6 +764,8 @@ declare global
         createSiteHeader?: typeof createSiteHeader;
         /** Published by the MediaFrame component. */
         createMediaFrame?: typeof createMediaFrame;
+        /** Published by the ConsentCore module. */
+        createConsentCore?: typeof createConsentCore;
 
         /** Published by the Sizespicker component. */
         createSizesPicker?: typeof createSizesPicker;

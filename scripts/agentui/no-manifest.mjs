@@ -27,6 +27,7 @@ export const NO_MANIFEST = new Map([
         + "surface cannot call. An agent writes the query as text in FacetSearch instead."],
     ["gesturerecognizer", "Not UI: it reads the pointer events of an element that another component owns."],
     ["guidedtour", "It walks through host page elements by selector."],
+    ["consentcore", "Not UI: the consent state that ConsentBanner and ConsentPrompt share."],
     ["helptooltip", "Anchored to a host page element and positioned over the page; an agent has no page element."],
     ["hovercard", "Anchored to a host page element and positioned over the page; an agent has no page element."],
     ["logutility", "Not UI: page logging."],

@@ -122,6 +122,11 @@ const NOT_MOUNTABLE: Readonly<Record<string, string>> =
         "Element builder. createTypeBadge(options) returns an HTMLElement for "
         + "the caller to place; there is no handle and nothing to destroy.",
 
+    consentcore:
+        "Not UI: the consent state, records and recorder rules that "
+        + "ConsentBanner and ConsentPrompt share. It renders nothing and has "
+        + "no element to mount.",
+
     themeinit:
         "Pre-paint boot script (ADR-137). Runs once before render and exposes "
         + "no factory at all.",
