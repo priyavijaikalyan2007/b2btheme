@@ -2614,6 +2614,18 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "consentbanner":
+            // A bar at the bottom: the text with its policy link, and Accept all and Reject all of equal weight.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_HEADER_BG, C_BORDER, 0);
+                uiText(g, x + 16, y + h / 2 + 3, "We use cookies to understand how this site is used.",
+                    { size: 9, fill: C_TEXT_SEC });
+                uiButton(g, x + w - 236, y + h / 2 - 11, 70, 22, "Accept all", { fill: C_PRIMARY, textFill: C_BG });
+                uiButton(g, x + w - 160, y + h / 2 - 11, 70, 22, "Reject all", { fill: C_PRIMARY, textFill: C_BG });
+                uiButton(g, x + w - 84, y + h / 2 - 11, 64, 22, "Choose");
+            };
+
         case "mediaframe":
             // A framed screenshot: a bordered frame with a dim board inside, and a caption below.
             return (g, x, y, w, h) =>
@@ -3305,6 +3317,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["sitefooter",        "Site Footer",            "\u2584", 600, 220],
     ["siteheader",        "Site Header",            "\u2580", 960, 64],
     ["mediaframe",        "Media Frame",            "\u25A3", 640, 400],
+    ["consentbanner",     "Consent Banner",         "\u2611", 720, 72],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

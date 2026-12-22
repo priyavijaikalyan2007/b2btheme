@@ -127,9 +127,12 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * refusals. Twelve: createHeatmap's label. Its control call throws first on
  * the missing window.Chart, the chartjs-chart-matrix plugin and
  * createHoverCard it draws and shows its cards with, by the same rule. Its
- * unit tests prove the label refusal.
+ * unit tests prove the label refusal. Thirteen: createConsentBanner's
+ * policyVersion and policyHref. Its control call throws first on the missing
+ * window.createConsentCore it keeps its state in, by the same rule. Its unit
+ * tests prove both refusals.
  */
-const VERDICT_UNREACHABLE = 18;
+const VERDICT_UNREACHABLE = 20;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]

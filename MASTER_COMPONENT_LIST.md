@@ -3761,6 +3761,12 @@ One product screenshot or one product video in a frame the theme styles, with an
 
 **Use Cases:** Product screenshots and videos on www.knobby.io and in Outcrop's guides.
 
+## 28.7✅Consent Banner
+
+Asks a visitor whether a public site may use cookies by category, with "Accept all" and "Reject all" of equal weight and a settings view with one switch per category, "Strictly necessary" always on. It is a region fixed to the bottom of the viewport, not a dialog, and sets `--consentbanner-height`. It stores the answer through ConsentCore, asks again for a new `policyVersion` or after `maxAgeDays`, reopens from any element with `data-consent-open`, and tells the site through `onChange`, the `consentchange` event and, optionally, Google Consent Mode. A withdrawal deletes the category's first-party cookies. With a recorder, a grant waits for it. Specified in `specs/consent.prd.md`.
+
+**Use Cases:** Consent to analytics cookies on www.knobby.io and outcrop.us.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -3978,6 +3984,7 @@ One product screenshot or one product video in a frame the theme styles, with an
 | 28.4 | Theme Init (Pre-Paint Theme Script) | Identity & Auth | DONE |
 | 28.5 | Site Header | Public Surfaces | DONE |
 | 28.6 | Media Frame | Public Surfaces | DONE |
+| 28.7 | Consent Banner | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

@@ -55,6 +55,10 @@ components/commentoverlay/commentoverlay.css — commentoverlay component CSS
 components/commentoverlay/commentoverlay.js  — commentoverlay component JS
 components/confirmdialog/confirmdialog.css — confirmdialog component CSS
 components/confirmdialog/confirmdialog.js  — confirmdialog component JS
+components/consentbanner/consentbanner.css — consentbanner component CSS
+components/consentbanner/consentbanner.js  — consentbanner component JS
+components/consentcore/consentcore.css — consentcore component CSS
+components/consentcore/consentcore.js  — consentcore component JS
 components/contextmenu/contextmenu.css — contextmenu component CSS
 components/contextmenu/contextmenu.js  — contextmenu component JS
 components/controllock/controllock.css — controllock component CSS
@@ -799,6 +803,20 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/confirmdialog/confirmdialog.js`
 - Globals: `createConfirmDialog()`, `showConfirmDialog()`, `showDangerConfirmDialog()`
 - Exports: `interface ConfirmDialogSlide`, `interface ConfirmDialogOptions`, `type ConfirmDialogChannel`, `interface ConfirmDialogHandle`, `class ConfirmDialog`, `function showConfirmDialog`, `function createConfirmDialog`, `function showDangerConfirmDialog`
+
+### consentbanner
+
+- CSS: `components/consentbanner/consentbanner.css`
+- JS: `components/consentbanner/consentbanner.js`
+- Globals: `createConsentBanner()`
+- Exports: `interface ConsentCategory`, `interface ConsentBannerLabels`, `interface ConsentBannerOptions`, `interface ConsentBannerHandle`, `function createConsentBanner`
+
+### consentcore
+
+- CSS: `components/consentcore/consentcore.css`
+- JS: `components/consentcore/consentcore.js`
+- Globals: `createConsentCore()`
+- Exports: `const CONSENT_CORE_VERSION`, `type ConsentDecisionValue`, `type ConsentMethod`, `interface ConsentRecord`, `interface ConsentDecision`, `interface ConsentState`, `interface ConsentChoice`, `interface ConsentOutcome`, `interface ConsentChange`, `interface ConsentCoreOptions`, `interface ConsentCoreHandle`, `function createConsentCore`
 
 ### contextmenu
 

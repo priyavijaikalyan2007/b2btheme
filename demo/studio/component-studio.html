@@ -56,6 +56,7 @@
     <link rel="stylesheet" href="../../dist/components/auditlogviewer/auditlogviewer.css">
     <link rel="stylesheet" href="../../dist/components/authcard/authcard.css">
     <link rel="stylesheet" href="../../dist/components/bannerbar/bannerbar.css">
+    <link rel="stylesheet" href="../../dist/components/consentbanner/consentbanner.css">
     <link rel="stylesheet" href="../../dist/components/borderlayout/borderlayout.css">
     <link rel="stylesheet" href="../../dist/components/boxlayout/boxlayout.css">
     <link rel="stylesheet" href="../../dist/components/breadcrumb/breadcrumb.css">
@@ -569,6 +570,8 @@
     <script src="../../dist/components/auditlogviewer/auditlogviewer.js"></script>
     <script src="../../dist/components/authcard/authcard.js"></script>
     <script src="../../dist/components/bannerbar/bannerbar.js"></script>
+    <script src="../../dist/components/consentcore/consentcore.js"></script>
+    <script src="../../dist/components/consentbanner/consentbanner.js"></script>
     <script src="../../dist/components/borderlayout/borderlayout.js"></script>
     <script src="../../dist/components/boxlayout/boxlayout.js"></script>
     <script src="../../dist/components/breadcrumb/breadcrumb.js"></script>
@@ -1274,6 +1277,12 @@
               category: "Feedback", factory: "createBannerBar", width: 600, height: 48,
               pattern: "opts",
               defaults: { message: "Important announcement", title: "Notice", icon: "bi-megaphone-fill", variant: "info", contained: true, _bannerContained: true } },
+
+            { name: "consentbanner", label: "ConsentBanner", icon: "bi-cookie",
+              category: "Feedback", factory: "createConsentBanner", width: 720, height: 120,
+              pattern: "opts",
+              defaults: { categories: [{ id: "analytics", label: "Analytics", description: "Counts visits." }],
+                          policyVersion: "studio", policyHref: "#", storageKey: "studio-consent" } },
 
             // ----- AI -----
             { name: "conversation", label: "Conversation", icon: "bi-chat-dots",
@@ -2609,6 +2618,17 @@
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "organization": { "name": "Outcrop Inc" },\n  "groups": [{ "title": "Product", "links": [{ "text": "Overview", "href": "#" }] }],\n  "legal": { "copyright": "© 2026 Outcrop Inc" }\n}' +
             '</pre>';
+
+        COMPONENT_HELP["consentbanner"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ConsentBanner</h4>' +
+            '<p>Asks for consent to cookies by category. One per page. Accept all and Reject all have equal weight.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>categories</code> — [{ id, label, description? }]</li>' +
+            '<li><code>policyVersion</code>, <code>policyHref</code> — required</li>' +
+            '<li><code>consentModeV2</code> — calls gtag consent update</li>' +
+            '<li><code>clearCookies</code> — cookie names to delete on withdrawal</li>' +
+            '</ul>';
 
         COMPONENT_HELP["mediaframe"] =
             '<h4 style="margin:0 0 4px;font-size:13px;">MediaFrame</h4>' +
@@ -4042,6 +4062,14 @@
                     bannerRoot.classList.add("bannerbar-contained");
                     containerEl.appendChild(bannerRoot);
                 }
+            }
+
+            // ConsentBanner: it fixes itself to the viewport; in the studio it sits in its canvas box.
+            if (entry.name === "consentbanner" && instance && containerEl
+                && typeof instance.getElement === "function" && instance.getElement())
+            {
+                instance.getElement().classList.add("consentbanner-contained");
+                containerEl.appendChild(instance.getElement());
             }
 
             // Sidebar: move from document.body into mount container + populate

@@ -1,0 +1,150 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: ConsentBannerStyles
+ * 📜 PURPOSE: The consent banner: a region fixed to the bottom of the
+ *    viewport, over no content and with no backdrop, with two equal choices.
+ * 🔗 RELATES: [[ConsentBanner]], [[ConsentCore]], [[BannerBar]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// Above BannerBar (1045) and the page, below the modals (1050 and up).
+$consentbanner-z-index: 1046;
+
+.consentbanner {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: $consentbanner-z-index;
+    border-top: 1px solid var(--theme-border-color);
+    background-color: var(--theme-surface-raised-bg);
+    color: var(--theme-text-primary);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// In Component Studio the banner sits in its canvas box, not fixed to the window.
+.consentbanner.consentbanner-contained {
+    position: static;
+    box-shadow: none;
+}
+
+.consentbanner-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: $spacer $spacer * 1.5;
+    // A long translated string wraps inside the banner, not past the viewport.
+    overflow-wrap: anywhere;
+}
+
+.consentbanner-layer,
+.consentbanner-settings {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 0.75;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+@media (min-width: map-get($grid-breakpoints, md)) {
+    .consentbanner-layer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.consentbanner-text {
+    margin: 0;
+    color: var(--theme-text-secondary);
+    line-height: $line-height-lg;
+}
+
+.consentbanner-policy {
+    color: var(--theme-primary);
+}
+
+.consentbanner-title {
+    margin: 0;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+}
+
+// "Accept all" and "Reject all" share one style and one width, so neither is the easier one (B1).
+.consentbanner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacer * 0.5;
+    flex-shrink: 0;
+
+    .consentbanner-accept,
+    .consentbanner-reject {
+        min-width: 9rem;
+    }
+}
+
+.consentbanner-categories {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 0.5;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.consentbanner-description {
+    margin: 0;
+    color: var(--theme-text-muted);
+    font-size: $font-size-sm;
+}
+
+.consentbanner-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacer * 0.5;
+    margin-top: $spacer * 0.75;
+    color: var(--theme-danger-text);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.consentbanner a:focus-visible,
+.consentbanner button:focus-visible,
+.consentbanner input:focus-visible {
+    outline: 2px solid var(--theme-focus-border);
+    outline-offset: 2px;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .consentbanner .btn,
+    .consentbanner-policy {
+        min-height: 44px;
+    }
+
+    .consentbanner-policy {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .consentbanner .form-check-input {
+        width: 2.75rem;
+        height: 1.5rem;
+    }
+}

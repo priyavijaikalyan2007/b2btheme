@@ -4,7 +4,7 @@
 
 Compact status summary of the master component list. For full specs and descriptions, see [MASTER_COMPONENT_LIST.md](MASTER_COMPONENT_LIST.md).
 
-**147 implemented** of 322 component entries.
+**148 implemented** of 323 component entries.
 
 ## By Section
 
@@ -37,7 +37,7 @@ Compact status summary of the master component list. For full specs and descript
 | 25 | Smart Text Input Engine | 1 | 14 | ⬜Background, ✅Smart Text Input Engine (STIE), ⬜Sub-Systems, ⬜Trigger Registry, ⬜Input Adapter Interface, +9 more |
 | 26 | ERP, ITSM, Process Intelligence, Orchestration & Agentic Enterprise | 0 | 20 | ⬜Background & Research Sources, ⬜Process Mining & Intelligence, ⬜Process Discovery Map, ⬜BPMN Heatmap Overlay, ⬜Variant Explorer, +15 more |
 | 27 | Dynamic UI | 5 | 5 | ✅DynamicCanvas, ✅WorkspaceShell, ✅ChatDock, ✅StickyNote, ✅Annotation |
-| 28 | Public Surfaces | 6 | 6 | ✅Marketing Hero, ✅Site Footer, ✅Auth Card (Login Surface Parity), ✅Theme Init (Pre-Paint Theme Script), ✅Site Header, ✅Media Frame |
+| 28 | Public Surfaces | 7 | 7 | ✅Marketing Hero, ✅Site Footer, ✅Auth Card (Login Surface Parity), ✅Theme Init (Pre-Paint Theme Script), ✅Site Header, +2 more |
 | 30 | Workflow System Components | 0 | 19 | ⬜Background, ⬜New Components, ⬜CEL Editor, ⬜Protected Value, ⬜Evidence-Linked Prose, +14 more |
 | 31 | General Components, Charts and Operations | 16 | 43 | ⬜Background, ⬜New Components, ✅Rich Button (P1), ✅Split Button (P1), ✅Progress Button (P1), +38 more |
 
@@ -95,7 +95,7 @@ Compact status summary of the master component list. For full specs and descript
 
 **27. Dynamic UI:** 27.1 DynamicCanvas | 27.2 WorkspaceShell | 27.3 ChatDock | 27.4 StickyNote | 27.5 Annotation
 
-**28. Public Surfaces:** 28.1 Marketing Hero | 28.2 Site Footer | 28.3 Auth Card (Login Surface Parity) | 28.4 Theme Init (Pre-Paint Theme Script) | 28.5 Site Header | 28.6 Media Frame
+**28. Public Surfaces:** 28.1 Marketing Hero | 28.2 Site Footer | 28.3 Auth Card (Login Surface Parity) | 28.4 Theme Init (Pre-Paint Theme Script) | 28.5 Site Header | 28.6 Media Frame | 28.7 Consent Banner
 
 **31. General Components, Charts and Operations:** 31.2.1 Rich Button (P1) | 31.2.2 Split Button (P1) | 31.2.3 Progress Button (P1) | 31.2.5 Choice Cards (P1) | 31.2.6 Number Input (P1) | 31.2.7 Readout and Readout List (P1) | 31.2.10 Control Lock (P2) | 31.3.1 NotificationCenter (17.1): alerts that need acknowledgment (P1) | 31.3.5 ConfirmDialog (2.3): slide to confirm (P1) | 31.4.1 ChartPanel: more kinds that Chart.js draws (P1) | 31.4.2 ChartPanel: reference lines, bands and event markers (P1) | 31.4.3 ChartPanel: time axis, zoom and linked charts (P1) | 31.4.5 Heatmap and Calendar Heatmap (P1) | 31.5.1 On-Call Schedule (P1) | 31.5.4 Incident Header and Responder Roster (P1) | 31.5.5 Uptime Bar (P1)
 

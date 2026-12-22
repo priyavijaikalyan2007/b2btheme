@@ -122,6 +122,11 @@ const NOT_MOUNTABLE: Readonly<Record<string, string>> =
         "Element builder. createTypeBadge(options) returns an HTMLElement for "
         + "the caller to place; there is no handle and nothing to destroy.",
 
+    consentbanner:
+        "A page-level region fixed to the viewport, as Toast is. A site's "
+        + "consent to cookies belongs to the site, not to an agent's surface, "
+        + "and one page has one banner.",
+
     consentcore:
         "Not UI: the consent state, records and recorder rules that "
         + "ConsentBanner and ConsentPrompt share. It renders nothing and has "

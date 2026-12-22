@@ -191,6 +191,7 @@ import type { SiteFooter, createSiteFooter } from "./sitefooter/sitefooter";
 import type { createSiteHeader } from "./siteheader/siteheader";
 import type { createMediaFrame } from "./mediaframe/mediaframe";
 import type { createConsentCore } from "./consentcore/consentcore";
+import type { createConsentBanner } from "./consentbanner/consentbanner";
 import type { SizesPicker, createSizesPicker } from "./sizespicker/sizespicker";
 import type { SkeletonLoader, createSkeletonLoader } from "./skeletonloader/skeletonloader";
 import type { createSlider } from "./slider/slider";
@@ -766,6 +767,10 @@ declare global
         createMediaFrame?: typeof createMediaFrame;
         /** Published by the ConsentCore module. */
         createConsentCore?: typeof createConsentCore;
+        /** Published by the ConsentBanner component. */
+        createConsentBanner?: typeof createConsentBanner;
+        /** Google's tag, which a site loads; ConsentBanner calls gtag("consent", "update", ...) on it. */
+        gtag?: (...args: unknown[]) => void;
 
         /** Published by the Sizespicker component. */
         createSizesPicker?: typeof createSizesPicker;

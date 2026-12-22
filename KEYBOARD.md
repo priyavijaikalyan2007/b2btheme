@@ -52,6 +52,15 @@ Shortcuts for interacting with the `DockLayout`, `Sidebar`, and `TabbedPanel`.
 | `Enter` / `Space` on the menu button | **Open or Close** the menu | [[SiteHeader]] |
 | `Escape` | **Close** the open menu, and return the focus to the menu button | [[SiteHeader]] |
 
+### Consent Banner
+
+[[ConsentBanner]]. A region, not a dialog: the focus is not trapped, and the banner does not take the focus when it shows. After a choice the focus returns to the element that opened the settings, or to `<main>`.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Escape` in the settings | **Return** to the first layer, with the focus on "Choose" | [[ConsentBanner]] |
+| `Space` on a category switch | **Turn** the category on or off | [[ConsentBanner]] |
+
 ### Doc Viewer, adopt mode
 
 [[DocViewer]]. On a static page DocViewer adopted, the contents are a `nav` of links, and a branch is a `<details>`, so `Tab` reaches each link and each branch title.
