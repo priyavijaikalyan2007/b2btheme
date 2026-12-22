@@ -700,6 +700,45 @@ test.describe("ChartPanel zoom and pan", () =>
     });
 });
 
+test.describe("ChartPanel linked charts", () =>
+{
+    test.beforeEach(async ({ page }) =>
+    {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await page.goto("/demo/components/chartpanel.html");
+    });
+
+    /** Five days of hourly samples, in one link group. */
+    const LINKED = { kind: "line", categories: [], xAxis: { type: "time" }, linkGroup: "pair",
+        series: [{ id: "p", label: "p95", points: Array.from({ length: 120 }, (_, i) => ({ x: T0 + i * HOUR,
+            y: 10 + (i % 9) })) }] };
+
+    test("a pointer on one linked chart shows the tooltip of the nearest point on the other, and leaving clears it",
+        async ({ page }) =>
+    {
+        await make(page, "link-a", LINKED);
+        await make(page, "link-b", LINKED);
+        const tips = (): Promise<number> => chart(page, "link-b", (c) => c.tooltip.getActiveElements().length);
+
+        await page.locator("#link-a canvas").hover();
+        await expect.poll(tips).toBe(1);
+        await page.mouse.move(1, 1);
+        await expect.poll(tips).toBe(0);
+    });
+
+    test("zooming one linked chart shows the same span on the other", async ({ page }) =>
+    {
+        await make(page, "zoom-a", { ...LINKED, zoomable: true });
+        await make(page, "zoom-b", { ...LINKED, zoomable: true });
+
+        await page.locator("#zoom-a").getByRole("button", { name: "Zoom in" }).click();
+        const a = await page.evaluate(() => (window as any).__panels["zoom-a"].getRange());
+
+        expect(a.to - a.from).toBe(60 * HOUR - HOUR / 2);
+        expect(await page.evaluate(() => (window as any).__panels["zoom-b"].getRange())).toEqual(a);
+    });
+});
+
 test.describe("ChartPanel zoom and pan with a finger", () =>
 {
     test.use({ hasTouch: true });

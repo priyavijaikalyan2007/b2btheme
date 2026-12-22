@@ -21,6 +21,21 @@ import * as luxon from "luxon";
 // CHART.JS MOCK
 // ============================================================================
 
+/** An x scale that spans min to max over pixels 0 to 100, as a drawn scale converts between them. */
+interface MockScale
+{
+    min: number;
+    max: number;
+    getValueForPixel?: (pixel: number) => number;
+    getPixelForValue?: (value: number) => number;
+}
+
+function mockScale(r: { min: number; max: number }): MockScale
+{
+    return { min: r.min, max: r.max, getValueForPixel: (p) => r.min + (p / 100) * (r.max - r.min),
+        getPixelForValue: (v) => ((v - r.min) / (r.max - r.min)) * 100 };
+}
+
 interface MockChartConfig
 {
     type: string;
@@ -99,6 +114,11 @@ class MockChart
         this.active = a;
     }
 
+    public isDatasetVisible(): boolean
+    {
+        return true;
+    }
+
     /** Redraws without re-reading the data. */
     public renders = 0;
 
@@ -110,7 +130,7 @@ class MockChart
     /** The x scale's span, and what chartjs-plugin-zoom adds to a chart, for a zoomable chart. */
     /** The span a new chart starts at. A test sets it before it makes the chart. */
     public static span = { min: 0, max: 100 };
-    public scales = { x: { ...MockChart.span } };
+    public scales: { x: MockScale } = { x: mockScale(MockChart.span) };
     public initial = { ...MockChart.span };
     public zooms: Array<{ min: number; max: number }> = [];
     public zoomResets = 0;
@@ -120,13 +140,13 @@ class MockChart
     public zoomScale(_id: string, r: { min: number; max: number }): void
     {
         this.zooms.push(r);
-        this.scales.x = { ...r };
+        this.scales.x = mockScale(r);
     }
 
     public resetZoom(): void
     {
         this.zoomResets += 1;
-        this.scales.x = { ...this.initial };
+        this.scales.x = mockScale(this.initial);
     }
 
     public getInitialScaleBounds(): Record<string, { min: number; max: number }>
@@ -2519,6 +2539,127 @@ describe("ChartPanel dates and time zones", () =>
 // ============================================================================
 // ZOOM AND PAN (31.4.3 step 4, V1 to V9)
 // ============================================================================
+
+describe("ChartPanel linked charts", () =>
+{
+    const T0 = Date.UTC(2026, 11, 1);
+    const HOUR = 3_600_000;
+    const POINTS = Array.from({ length: 5 }, (_, i) => ({ x: T0 + i * HOUR, y: i }));
+    const win = (): Record<string, unknown> => window as unknown as Record<string, unknown>;
+    const chart = (n: number): MockChart => MockChart.instances[n];
+    const plugin = (n: number, id: string): Record<string, any> =>
+        config(n).plugins.find(p => p.id === id) as Record<string, any>;
+    /** A pointer at pixel x on chart n, or leaving it, as Chart.js hands the event to a plugin. */
+    const point = (n: number, x: number | null): void =>
+    {
+        plugin(n, "chartpanelLink").afterEvent(chart(n), x === null
+            ? { event: { type: "mouseout", x: null }, inChartArea: false }
+            : { event: { type: "mousemove", x }, inChartArea: true });
+    };
+
+    beforeEach(() => { win().ChartZoom = {}; MockChart.span = { min: T0, max: T0 + 4 * HOUR }; });
+    afterEach(() => { delete win().ChartZoom; });
+
+    /** A line chart on a time axis, in a link group. */
+    async function linked(linkGroup: string, extra: Partial<Opts> = {}): Promise<Handle>
+    {
+        return mount({ kind: "line", categories: [], xAxis: { type: "time" }, linkGroup,
+            series: [{ id: "p", label: "p95", points: POINTS }], ...extra });
+    }
+
+    test("zoomable charts in one group share the span, once each, and only the brushed chart sends a range",
+        async () =>
+    {
+        const heard: unknown[] = [];
+        const a = await linked("span", { zoomable: true, onRange: (r) => heard.push(["a", r]) });
+        const b = await linked("span", { zoomable: true, onRange: (r) => heard.push(["b", r]) });
+        const other = await linked("elsewhere", { zoomable: true });
+
+        chart(0).scales.x = mockScale({ min: T0 + HOUR, max: T0 + 3 * HOUR });
+        config(0).options.plugins.zoom.zoom.onZoom({ trigger: "drag" });
+
+        expect(chart(1).zooms).toEqual([{ min: T0 + HOUR, max: T0 + 3 * HOUR }]);
+        expect(b.getRange()).toEqual({ from: T0 + HOUR, to: T0 + 3 * HOUR });
+        expect(chart(0).zooms).toEqual([]);
+        expect(chart(2).zooms).toEqual([]);
+        expect(heard).toEqual([["a", { from: T0 + HOUR, to: T0 + 3 * HOUR }]]);
+        expect(b.getRootElement()!.querySelector(".chartpanel-sr-live")?.textContent ?? "").toBe("");
+
+        b.resetZoom();
+        expect([chart(0).zoomResets, a.getRange()]).toEqual([1, { from: T0, to: T0 + 4 * HOUR }]);
+        [a, b, other].forEach(h => h.destroy());
+    });
+
+    test("a chart that joins a zoomed group shows the span of the group", async () =>
+    {
+        const a = await linked("late", { zoomable: true });
+        a.setRange(T0 + HOUR, T0 + 2 * HOUR);
+        const b = await linked("late", { zoomable: true });
+
+        expect(b.getRange()).toEqual({ from: T0 + HOUR, to: T0 + 2 * HOUR });
+        [a, b].forEach(h => h.destroy());
+    });
+
+    test("a pointer on one chart shows its time, and the nearest point, on the others, and leaving clears it",
+        async () =>
+    {
+        const a = await linked("hair");
+        const b = await linked("hair");
+        const renders = chart(1).renders;
+
+        // Pixel 50 of 100 is the middle of the four hours.
+        point(0, 50);
+        expect([chart(1).active, chart(1).tooltip.active]).toEqual([[{ datasetIndex: 0, index: 2 }],
+            [{ datasetIndex: 0, index: 2 }]]);
+        expect(chart(1).renders).toBeGreaterThan(renders);
+        expect(chart(0).active).toEqual([]);
+
+        const lines: number[] = [];
+        const ctx = { save: () => undefined, restore: () => undefined, beginPath: () => undefined,
+            setLineDash: () => undefined, stroke: () => undefined, lineTo: () => undefined,
+            moveTo: (x: number) => { lines.push(x); } };
+        const draw = (n: number): void => plugin(n, "chartpanelLink").afterDatasetsDraw(
+            { ctx, chartArea: { left: 0, right: 100, top: 0, bottom: 50 }, scales: chart(n).scales });
+        draw(0);
+        draw(1);
+        expect(lines).toEqual([50.5, 50.5]);
+
+        point(0, null);
+        expect([chart(1).active, chart(1).tooltip.active]).toEqual([[], []]);
+        lines.length = 0;
+        draw(1);
+        expect(lines).toEqual([]);
+        [a, b].forEach(h => h.destroy());
+    });
+
+    test("the arrow keys on one chart show the time of the item on the others", async () =>
+    {
+        const a = await linked("keys", { selectable: true });
+        const b = await linked("keys");
+        const wrap = a.getRootElement()!.querySelector(".chartpanel-canvas-wrap") as HTMLElement;
+
+        wrap.dispatchEvent(new FocusEvent("focus"));
+        wrap.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+        expect(chart(1).active).toEqual([{ datasetIndex: 0, index: 1 }]);
+        wrap.dispatchEvent(new FocusEvent("blur"));
+        expect(chart(1).active).toEqual([]);
+        [a, b].forEach(h => h.destroy());
+    });
+
+    test("a chart of categories ignores its group, and a destroyed chart leaves it", async () =>
+    {
+        const bars = await mount({ linkGroup: "mixed" });
+        const a = await linked("mixed");
+        const b = await linked("mixed");
+        b.destroy();
+
+        point(1, 50);
+        expect(chart(0).active).toEqual([]);
+        expect(config(0).plugins.some(p => p.id === "chartpanelLink")).toBe(false);
+        expect(chart(2).destroyed).toBe(true);
+        [bars, a].forEach(h => h.destroy());
+    });
+});
 
 describe("ChartPanel zoom and pan", () =>
 {

@@ -3999,7 +3999,7 @@ convention (ADR-146, D5).
 | 31.3.7 | Toolbar icon-pair toggles | Toolbars | NEW (extension) |
 | 31.4.1 | ChartPanel kinds | Metrics | DONE |
 | 31.4.2 | ChartPanel lines, bands and markers | Metrics | DONE |
-| 31.4.3 | ChartPanel time axis, zoom and linking | Metrics | NEW (extension) |
+| 31.4.3 | ChartPanel time axis, zoom and linking | Metrics | DONE |
 | 31.4.4 | ChartPanel export and patterns | Metrics | NEW (extension) |
 | 31.4.5 | Heatmap and Calendar Heatmap | Metrics | DONE |
 | 31.4.6 | Treemap and Sunburst | Metrics | NEW |
@@ -4641,7 +4641,7 @@ Chart.js, which ChartPanel wraps, draws these without a plugin. Each is a new `k
 
 **Drawn with**: the `chartjs-plugin-annotation` plugin.
 
-### 31.4.3 ChartPanel: time axis, zoom and linked charts (P1)
+### 31.4.3✅ChartPanel: time axis, zoom and linked charts (P1)
 
 * A real **time axis** that shows gaps in the data, instead of one label per point.
 * **Zoom and pan** with the wheel, a pinch, the keyboard, or a range slider under the chart. Pinch follows `TOUCH_EXPERIENCE.md`.

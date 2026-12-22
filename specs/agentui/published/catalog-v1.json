@@ -2770,6 +2770,20 @@
                 }
               ]
             },
+            "linkGroup": {
+              "description": "Links the chart to every other chart on the page with the same name. Linked charts with a time axis share a\ncrosshair: the time under the pointer, or of the item the arrow keys are on, shows on each of them with the\nnearest point of each series. Linked zoomable charts also share the span they show. Other charts ignore it.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "smoothing": {
               "description": "Line smoothing for line and area charts: \"none\" or \"monotone\". Default: \"monotone\".",
               "anyOf": [

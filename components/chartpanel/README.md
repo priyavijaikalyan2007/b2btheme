@@ -129,6 +129,7 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `selectable`        | `boolean`                                                 | `false`        | Lets a person choose a bar, point or slice for the `select` event, and a marker for the `marker` event, when there is no `onSelect` or `onMarker`, as on an agent's chart. |
 | `zoomable`          | `boolean`                                                 | `false`        | Lets a person zoom and pan a line, area or bar chart with a time axis. Needs the zoom plugin and Slider. Other kinds ignore it. See [Zoom and pan](#zoom-and-pan). |
 | `onRange`           | `(range: ChartPanelRange) => void`                        | —              | Called with the range a person picked, with `Shift` and a drag once the chart has zoomed to it, or with the "Pick the times shown" button. See [Zoom and pan](#zoom-and-pan). |
+| `linkGroup`         | `string`                                                  | —              | Links the chart to every chart on the page with the same name. Charts with a time axis share a crosshair, and the zoomable ones the span shown. Other kinds ignore it. See [Linked charts](#linked-charts). |
 | `smoothing`         | `"none" \| "monotone"`                                    | `"monotone"`   | Line/area only. |
 | `state`             | `"ready" \| "loading" \| "error" \| "empty"`              | `"ready"`      | Lifecycle state. |
 | `errorText`         | `string`                                                  | —              | Shown when `state === "error"`. |
@@ -385,6 +386,22 @@ createChartPanel({
 - **The read-out.** A zoom from the buttons, the keys or a pick is read out, such as "Showing Dec 1, 2026, 6:00:00 AM to Dec 2, 2026, 6:00:00 AM".
 - **The handle.** `getRange()`, `setRange(from, to)` and `resetZoom()` read and set the span. They send no event.
 
+## Linked charts
+
+Charts with a time axis and the same `linkGroup` are linked. A person can compare them at one point in time.
+
+```js
+createChartPanel({ container: rateEl, kind: "line", ariaLabel: "Request rate", categories: [],
+    xAxis: { type: "time" }, zoomable: true, linkGroup: "service-health", series: [rate] });
+createChartPanel({ container: errorsEl, kind: "bar", ariaLabel: "Errors an hour", categories: [],
+    xAxis: { type: "time" }, zoomable: true, linkGroup: "service-health", series: [errors] });
+```
+
+- **Crosshair.** The time under the pointer on one chart shows on each chart of the group as a dashed line. The other charts also highlight the nearest point of each series, with their tooltip. Leaving the plot clears them. A time outside the span a chart shows draws nothing there.
+- **Keyboard.** The arrow keys on one chart show the time of the item, or the marker, on the others.
+- **Zoom.** When a zoomable chart of the group zooms or pans, each other zoomable chart shows the same span, within its own times. Only the chart a person brushed sends `range`. A zoomable chart added to a zoomed group shows the group's span.
+- **Scope.** The group is every chart on the page with that name. A chart of categories ignores `linkGroup`. `destroy()` takes a chart out of its group.
+
 ## Choosing an item
 
 With `onSelect`, or with `selectable: true`, a person can choose a bar, a point or a slice. A listener on the `select` event alone does not do it, since an agent's host listens to every channel, whether or not the agent asked for the event. Over A2UI, an agent sets `selectable` with its `onSelect` action.
@@ -435,7 +452,6 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - A pie, donut or polar chart takes one series, so there are no rings of several series.
 - A waterfall's `totals` are set when the chart is made. `setData` cannot change them, and it throws if a total is no longer one of the categories. To change the totals, destroy the chart and make a new one.
 - `exportSVG` not provided.
-- There are no linked charts yet. `onRange` and `setRange` let a host keep charts in step.
 - In Safari on macOS, a trackpad pinch over an expanded chart zooms the page, not the chart. Safari sends `gesturechange` for it, which the zoom plugin does not read. `Ctrl` and the wheel, the buttons and the keys zoom the chart there.
 - Combo, waterfall, scatter and bubble charts have no time axis.
 
