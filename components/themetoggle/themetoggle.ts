@@ -7,8 +7,9 @@
  * ⚓ COMPONENT: ThemeToggle
  * 📜 PURPOSE: Three-state theme switcher (Light / Auto / Dark) with OS
  *    prefers-color-scheme auto-detection.  Sets `data-bs-theme` on <html>.
- *    Does NOT persist — the host app controls storage via `defaultTheme`
- *    and the `onChange` callback.
+ *    Persists nothing unless given a storageKey, which it reads its first
+ *    mode from and writes each mode to; otherwise the host app controls
+ *    storage via `defaultTheme` and the `onChange` callback.
  * 🔗 RELATES: [[DarkMode]], [[EnterpriseTheme]], [[CustomComponents]]
  * ⚡ FLOW: [App init] -> createThemeToggle(opts) -> ThemeToggleHandle
  * ----------------------------------------------------------------------------
@@ -81,6 +82,15 @@ export interface ThemeToggleOptions
 
     /** Fires when the resolved theme changes.  App should persist `mode`. */
     onChange?: (theme: ResolvedTheme, mode: ThemeMode) => void;
+
+    /**
+     * A localStorage key, such as "outcrop-theme", that the toggle reads its
+     * first mode from and writes each mode to. Give ThemeInit the same key,
+     * with data-storage-key on its script tag, so the first paint matches.
+     * A saved mode wins over defaultTheme. Blocked storage leaves the toggle
+     * working within the page. Without a key, the toggle stores nothing.
+     */
+    storageKey?: string;
 }
 
 export interface ThemeToggleHandle
@@ -139,6 +149,50 @@ function setAttr(el: HTMLElement, key: string, value: string): void
 // THEME TOGGLE CLASS
 // ============================================================================
 
+/** A storage key: letters, digits, ".", "_" and "-", as ThemeInit takes on its script tag. */
+const STORAGE_KEY_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
+
+/** The key, or a throw that names it when it has other characters. */
+function checkStorageKey(key: string | undefined): string | undefined
+{
+    if (key !== undefined && !STORAGE_KEY_PATTERN.test(key))
+    {
+        throw new Error(`${LOG_PREFIX} storageKey "${key}" is not a key: use letters, digits, ".", "_" and "-", `
+            + "up to 64 of them.");
+    }
+    return key;
+}
+
+/** The mode saved under the key, or null when there is none, it is not a mode, or storage is blocked. */
+function readStoredMode(key: string | undefined): ThemeMode | null
+{
+    if (key === undefined) { return null; }
+    try
+    {
+        const value = window.localStorage.getItem(key);
+        return value === "light" || value === "dark" || value === "auto" ? value : null;
+    }
+    catch (err)
+    {
+        logDebug("Storage is blocked; the toggle starts from defaultTheme:", err);
+        return null;
+    }
+}
+
+/** Saves the mode under the key. Blocked storage keeps the mode for this page only. */
+function writeStoredMode(key: string | undefined, mode: ThemeMode): void
+{
+    if (key === undefined) { return; }
+    try
+    {
+        window.localStorage.setItem(key, mode);
+    }
+    catch (err)
+    {
+        logDebug("Storage is blocked; the mode lasts for this page:", err);
+    }
+}
+
 export class ThemeToggle implements ThemeToggleHandle
 {
     private id: string;
@@ -146,6 +200,7 @@ export class ThemeToggle implements ThemeToggleHandle
     private mode: ThemeMode;
     private resolvedTheme: ResolvedTheme;
     private onChange?: (theme: ResolvedTheme, mode: ThemeMode) => void;
+    private readonly storageKey: string | undefined;
     private mediaQuery: MediaQueryList;
     private mediaHandler: ((e: MediaQueryListEvent) => void) | null = null;
     private buttons: Map<ThemeMode, HTMLButtonElement> = new Map();
@@ -156,7 +211,8 @@ export class ThemeToggle implements ThemeToggleHandle
         instanceCount += 1;
         this.id = "themetoggle-" + instanceCount;
         this.onChange = options.onChange;
-        this.mode = options.defaultTheme ?? "auto";
+        this.storageKey = checkStorageKey(options.storageKey);
+        this.mode = readStoredMode(this.storageKey) ?? options.defaultTheme ?? "auto";
         this.mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
         this.resolvedTheme = this.resolveTheme(this.mode);
         this.root = this.buildDOM();
@@ -183,6 +239,7 @@ export class ThemeToggle implements ThemeToggleHandle
     setTheme(mode: ThemeMode): void
     {
         this.mode = mode;
+        writeStoredMode(this.storageKey, mode);
         this.resolvedTheme = this.resolveTheme(mode);
         this.applyTheme();
         this.updateActiveButton();

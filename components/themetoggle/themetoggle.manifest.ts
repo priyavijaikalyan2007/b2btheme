@@ -48,6 +48,13 @@ export const THEMETOGGLE_MANIFEST: CapabilityManifest =
     actions: [],
     stateKeys: ["mode"],
 
+    // How this component appears to agent protocols (ADR-219, ADR-222).
+    protocol: {
+        hostOnly: {
+            storageKey: "A key in the visitor's localStorage, which the host's page owns; an agent must not choose it.",
+        },
+    },
+
     // weight.js is overwritten by the build from the compiled bundle size.
     weight: { js: 2978, mountCost: "trivial", holdsResources: false },
 
