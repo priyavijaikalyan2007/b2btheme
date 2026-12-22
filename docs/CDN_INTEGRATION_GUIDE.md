@@ -469,6 +469,59 @@ need no change. Their previews now go through it, as intended. Options
 without `preview` are unaffected, and the A2UI catalog does not expose
 `preview`.
 
+### ChartPanel needs a part for each feature it draws (2026-12-22, breaking for zoomable charts)
+
+**A zoomable ChartPanel now needs Slider on the page.** Since 2026-12-22, a
+chart with `zoomable: true` shows a range slider of its times under the
+chart. Without `slider.js`, the chart shows "Slider is not loaded." in place
+of the chart. A chart that does not zoom needs no Slider.
+
+Each feature of ChartPanel needs its own parts. A chart that lacks one shows
+a literate error in place of the chart. It never draws without the part, and
+never draws a part of itself. Load each part after Chart.js and before
+`chartpanel.js`.
+
+| Feature | Load | Without it |
+|---|---|---|
+| Every chart | `chart.js` (`window.Chart`) | "Chart.js is not loaded." |
+| A time axis, `xAxis.type: "time"` | `luxon`, then `chartjs-adapter-luxon` | "The Chart.js date adapter is not loaded." A time string or a time zone without Luxon throws, and the error names Luxon. |
+| Lines, bands or markers | `chartjs-plugin-annotation` | "The chart annotation plugin is not loaded." |
+| Markers | HoverCard: `hovercard.js` and `hovercard.css` | "HoverCard is not loaded." |
+| `zoomable: true` | `chartjs-plugin-zoom`, and Slider: `slider.js` and `slider.css` | "The chart zoom plugin is not loaded.", or "Slider is not loaded." |
+
+```html
+<!-- A zoomable chart with a time axis. These hashes match lib.assets today: read them from it (section 3). -->
+<script src="https://static.knobby.io/lib/chart.js-4.5.1.js"
+        integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+        crossorigin="anonymous"></script>
+<script src="https://static.knobby.io/lib/luxon-3.7.2.js"
+        integrity="sha384-MPG/j0tMZel8D/wdSK2M2n+fUXFQ6lHE3r5wnJZ25xVC8KKtBOvT9BGMOmLfSxGT"
+        crossorigin="anonymous"></script>
+<script src="https://static.knobby.io/lib/chartjs-adapter-luxon-1.3.1.js"
+        integrity="sha384-7cWzHabR6ZyfMWzZgVssYaOQRTccHUWZ0F09AanlF3RAJ/JNyFnIma2JTYIVKEUP"
+        crossorigin="anonymous"></script>
+<script src="https://static.knobby.io/lib/chartjs-plugin-zoom-3.0.2.js"
+        integrity="sha384-2Sy2OtYjj5HL+3RIPPXqceG6z7wB+96eO7Ud1ZMQiOBCNzt/WSq6zNPfwQWdtrVY"
+        crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://static.knobby.io/components/slider/slider.css">
+<script src="https://static.knobby.io/components/slider/slider.js"></script>
+<link rel="stylesheet" href="https://static.knobby.io/components/chartpanel/chartpanel.css">
+<script src="https://static.knobby.io/components/chartpanel/chartpanel.js"></script>
+```
+
+**To migrate**, add `slider.js` and `slider.css` to each page with a
+zoomable chart. A zoomable chart was possible only from 2026-12-21, one day
+before. A page with plain charts loads Chart.js and ChartPanel alone, as
+before.
+
+The date-fns adapter, `/lib/chartjs-adapter-date-fns-3.0.0.js`, is
+deprecated. It is served until 2027-02-19 (see Deprecations, in section 3).
+A page that gives its times as numbers or `Date` objects keeps working with
+it until then. Time strings and time zones need Luxon.
+
+An agent's host needs none of this by hand. The agent catalog lists
+ChartPanel's libraries and components, and the host loads them all.
+
 ### This library will now throw at you
 
 Two consequences of ADR-148 that consuming code must handle:
