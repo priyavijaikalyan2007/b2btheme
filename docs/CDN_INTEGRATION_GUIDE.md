@@ -126,6 +126,8 @@ Read `lib.assets` rather than this table — it is generated, this is not.
 | `chartjs-plugin-annotation` | `window["chartjs-plugin-annotation"]` | Registers the annotation plugin with `window.Chart`, so load `chart.js` first |
 | `chartjs-plugin-zoom` | `window.ChartZoom` | Registers the zoom plugin with `window.Chart`, so load `chart.js` first |
 | `font-awesome` | — (stylesheet) | `/lib/font-awesome-6.5.1/css/all.min.css`. See below. |
+| `inter` | — (stylesheet) | `/lib/inter-5.3.2/inter.css`: the theme's text font, Inter, with its woff2 files beside it. Load it before the theme CSS, in place of Google Fonts. See `docs/FONT_GUIDE.md`. |
+| `jetbrains-mono` | — (stylesheet) | `/lib/jetbrains-mono-5.3.1/jetbrains-mono.css`: the theme's code font, JetBrains Mono 400 and 700. |
 | `bootstrap-icons` | — (stylesheet) | `/lib/bootstrap-icons-1.13.1/bootstrap-icons.min.css`, with its fonts beside it. Hashed and served with CORS, so a page that loads it with `crossorigin` can read its rules. `/icons/bootstrap-icons.css` stays for pages that need neither. |
 | `bootstrap` | `window.bootstrap` | Bootstrap's JS bundle with an SRI hash. A page that already loads `/js/bootstrap.bundle.min.js` must not load it again; a second copy doubles every `data-bs-toggle`. |
 

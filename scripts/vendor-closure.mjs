@@ -39,6 +39,7 @@ import { LICENSES_DIR, LICENSES_INDEX, applyPlan, bundledKeys, licenseKey, licen
 import { RETAINED_DIR, currentProblems, missingReplacements, noticeData, readRecord, recordCurrent, retainedPath,
     retainedProblems, sriOf, todayUtc, writeRecord } from "./lib-retention.mjs";
 import { hashTable, patchEntry } from "./vditor-integrity.mjs";
+import { THEME_FONTS, fontVersion } from "./theme-fonts.mjs";
 
 const OUT_DIR = "dist/lib";
 const MANIFEST = "dist/lib-manifest.json";
@@ -521,6 +522,23 @@ export const ASSETS = [
         ],
         note: "the same release as /icons/bootstrap-icons.css, hashed and served with CORS",
     },
+    // The theme's fonts, Inter and JetBrains Mono, so a site can load them from this origin. Each entry is the
+    // stylesheet scripts/theme-fonts.mjs writes from the package's own rules, under the family name the theme's
+    // font stack asks for, beside the woff2 files it names. The fonts cannot carry a hash; the stylesheet does.
+    ...THEME_FONTS.map((font) => ({
+        name: font.name,
+        kind: "tree",
+        assetType: "stylesheet",
+        version: fontVersion(font),
+        pkg: font.pkg,
+        entry: `${font.name}.css`,
+        include: [
+            { from: `cdn/fonts/${font.name}.css`, to: `${font.name}.css` },
+            ...readdirSync(`node_modules/${font.pkg}/files`).filter((f) => font.files.test(f))
+                .map((f) => ({ from: `node_modules/${font.pkg}/files/${f}`, to: `files/${f}` })),
+        ],
+        note: font.note,
+    })),
     {
         // The ANTLR runtime the QueryLanguage component's generated parser
         // runs on (#205). Pinned to 4.13.1, the version the apps generate
