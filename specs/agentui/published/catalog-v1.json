@@ -19521,6 +19521,34 @@
                 }
               ]
             },
+            "labelLow": {
+              "description": "The name a screen reader gives the low thumb in range mode. Default: label.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
+            "labelHigh": {
+              "description": "The name a screen reader gives the high thumb in range mode. Default: label.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "showValue": {
               "description": "Show the current value label. Default: true.",
               "anyOf": [

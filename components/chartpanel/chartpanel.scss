@@ -85,6 +85,16 @@
     padding-top: $sp-4;
 }
 
+// The range slider takes the room the buttons leave, at its left.
+.chartpanel-zoom-slider {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    // Half a thumb, so a thumb at either end stays inside the bar.
+    padding: 0 $sp-8;
+}
+
 .chartpanel:not([data-state="ready"]) .chartpanel-zoombar {
     visibility: hidden;
 }

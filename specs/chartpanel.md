@@ -44,7 +44,7 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 ## Open / parked
 
 - Pie, donut, radar and stacked bars are no longer parked: 31.4.1 built them (see Kinds and choices).
-- The range slider is part 2 of step 4 of 31.4.3, and linked charts step 5. `onRange` and `setRange` let a host keep charts in step today.
+- Linked charts are step 5 of 31.4.3. `onRange` and `setRange` let a host keep charts in step today.
 - A time axis on combo, waterfall, scatter and bubble charts is not built. Ask when one is needed.
 - Server-side SVG export path — out of scope; document if/when an adopter needs it.
 
@@ -182,7 +182,7 @@ Ribbon: no change. A chart is not a Ribbon control.
 
 ## Zoom and pan (2026-12-21, part 1 of 2 of step 4 of 31.4.3)
 
-The owner chose a drag that pans, with Shift and a drag to brush a range, and a brush that sends a range event. `TOUCH_EXPERIENCE.md` section 6.5 gives a mouse drag on a chart to the brush, and keeps the wheel and a pinch off an embedded chart. So the mouse follows the owner's choice, and the wheel, a pinch and a finger follow section 6.5. The plugin is `chartjs-plugin-zoom` 3.0.2, served in `/lib/` (#368). Part 2 adds the range slider under the chart, through Slider.
+The owner chose a drag that pans, with Shift and a drag to brush a range, and a brush that sends a range event. `TOUCH_EXPERIENCE.md` section 6.5 gives a mouse drag on a chart to the brush, and keeps the wheel and a pinch off an embedded chart. So the mouse follows the owner's choice, and the wheel, a pinch and a finger follow section 6.5. The plugin is `chartjs-plugin-zoom` 3.0.2, served in `/lib/` (#368). Part 2 adds the range slider under the chart, through Slider (see Range slider).
 
 | # | Decision | Choice |
 |---|---|---|
@@ -204,6 +204,23 @@ Known gaps, not built:
 - The plugin's pan threshold is 10 pixels for every pointer. Section 7 gives 4 pixels for a mouse.
 
 Ribbon: no change. A chart is not a Ribbon control.
+
+## Range slider (2026-12-21, part 2 of 2 of step 4 of 31.4.3)
+
+MASTER_COMPONENT_LIST 31.4.3 asks for zoom and pan by a range slider under the chart, as well as the wheel, a pinch and the keyboard. The slider is the Slider component, in range mode.
+
+| # | Decision | Choice |
+|---|---|---|
+| V10 | Where | In the zoom bar, left of the buttons, taking the room they leave. Every zoomable chart has it, with no option of its own. |
+| V11 | Dependency | Slider, as HoverCard is for markers: a type import, the factory read from `window.createSlider`, and the missing part error, "Slider is not loaded.", when a zoomable chart has no Slider. The panel makes the slider when the chart first draws, as it makes the card. The manifest lists `slider` beside `hovercard`, so an agent's host loads it. |
+| V12 | Scale | The slider's ends are all the chart's times, the span "Show all times" shows. Its thumbs are the span in view. Its step is a hundredth of all the times, so an arrow key moves a thumb by a hundredth and `PageUp` by a tenth. |
+| V13 | Two ways | A thumb moves the span as a pan does. The chart keeps the span within its limits (V8), then puts both thumbs on the span it shows. A pan, a brush, the wheel, a pinch, the buttons, the keys and `setRange` move the thumbs. The thumbs move after each update of the chart, by ChartPanel's own plugin (V4): Chart.js sizes its scales on the first update it can draw, which can come after the chart is made. Slider's `setRange`, `setMin` and `setMax` send no change, so the thumbs follow with no loop. |
+| V14 | No event, no read-out | A thumb sends no `range`, as a pan sends none (V5). The live region does not read the span: each thumb reads its own time through `aria-valuetext`. |
+| V15 | Names | The thumbs are "Start of the times shown" and "End of the times shown". Slider gains `labelLow` and `labelHigh` for this (#373). |
+
+Found on the way, in Slider (#373): both thumbs of a range had one name. `setMin` and `setMax` left `aria-valuemin` and `aria-valuemax` at the first values. No thumb had `aria-valuetext`. Slider now takes `labelLow` and `labelHigh`, keeps the ends current, and reads each value through `formatValue`. `createSlider` also takes an element, not only its ID, so ChartPanel can mount the slider in its zoom bar.
+
+Ribbon: no change. A chart is not a Ribbon control, and the Ribbon's slider control does not use the new options.
 
 ## Tech-debt
 - Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs were the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw. Part 2 (the Large data section) dealt with all but downsampling.
