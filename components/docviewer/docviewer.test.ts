@@ -11,6 +11,8 @@
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { createDocViewer } from "./docviewer";
 import type { DocViewerOptions, DocViewerHandle, DocPage } from "./docviewer";
 // DEBT-TEST-1c. Side-effect import: DocViewer reads
@@ -510,6 +512,188 @@ describe("a keydown with no key", () =>
         expect(handle.getActivePage()).not.toBe("guide");
         item.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
         expect(handle.getActivePage()).toBe("guide");
+        handle.destroy();
+    });
+});
+
+// ============================================================================
+// ADOPT MODE: the server's markup, with behavior added
+// ============================================================================
+
+describe("DocViewer adopt mode", () =>
+{
+    /** The adopt mode markup block in the README. */
+    function readmeMarkup(): string
+    {
+        const readme = readFileSync(join(process.cwd(), "components", "docviewer", "README.md"), "utf8");
+        const block = /### Canonical markup\s+```html\n([\s\S]*?)```/.exec(readme);
+        if (!block) { throw new Error("The README has no adopt mode markup block."); }
+        return block[1];
+    }
+
+    /** The element tree as tags, sorted attributes and trimmed text. */
+    function shape(el: Element): unknown
+    {
+        const attrs = Array.from(el.attributes).map(a => [a.name, a.value]).sort();
+        const kids = Array.from(el.childNodes)
+            .filter(n => n.nodeType === Node.ELEMENT_NODE || (n.textContent ?? "").trim() !== "")
+            .map(n => n.nodeType === Node.ELEMENT_NODE ? shape(n as Element) : (n.textContent ?? "").trim());
+        return [el.tagName.toLowerCase(), attrs, kids];
+    }
+
+    function adopt(extra: Partial<DocViewerOptions> = {}): DocViewerHandle
+    {
+        container.innerHTML = readmeMarkup();
+        return createDocViewer({ container, adopt: true, ...extra });
+    }
+
+    test("Adopt_Readme_ReplacesNoNodeAndAddsTheToggleAndCopyButtons", () =>
+    {
+        container.innerHTML = readmeMarkup();
+        const before = Array.from(container.querySelectorAll("*"));
+        const handle = createDocViewer({ container, adopt: true });
+        const root = container.querySelector(".docviewer") as HTMLElement;
+
+        expect(before.every(el => el.isConnected)).toBe(true);
+        expect(root.classList.contains("docviewer-enhanced")).toBe(true);
+        expect(root.querySelector(".docviewer-toc-toggle")?.hasAttribute("hidden")).toBe(false);
+        expect(root.querySelector("pre > .docviewer-copy-btn")?.textContent).toBe("Copy");
+        expect(root.querySelector(".docviewer-toc")?.getAttribute("data-dui-region")).toBe("docviewer:toc");
+        expect(handle.getActivePage()).toBe("/docs/guides/start/");
+        handle.destroy();
+    });
+
+    test("Adopt_WithoutMarkdownRenderer_Works_AndRenderModeStillThrows", () =>
+    {
+        const made = (window as unknown as Record<string, unknown>).createMarkdownRenderer;
+        delete (window as unknown as Record<string, unknown>).createMarkdownRenderer;
+        try
+        {
+            const handle = adopt();
+            expect(container.querySelector(".docviewer-enhanced")).not.toBeNull();
+            handle.destroy();
+            expect(() => createDocViewer({ container, pages: samplePages })).toThrow(/MarkdownRenderer is required/);
+        }
+        finally
+        {
+            (window as unknown as Record<string, unknown>).createMarkdownRenderer = made;
+        }
+    });
+
+    test("Adopt_Destroy_LeavesTheMarkupAsTheServerSentIt", () =>
+    {
+        container.innerHTML = readmeMarkup();
+        const before = shape(container.querySelector(".docviewer") as Element);
+        const handle = createDocViewer({ container, adopt: true });
+
+        (container.querySelector(".docviewer-toc-toggle") as HTMLButtonElement).click();
+        handle.destroy();
+        handle.destroy();
+        expect(shape(container.querySelector(".docviewer") as Element)).toEqual(before);
+    });
+
+    test("Adopt_Toggle_OpensTheContents_AndEscapeClosesThemAndReturnsTheFocus", () =>
+    {
+        const handle = adopt();
+        const root = container.querySelector(".docviewer") as HTMLElement;
+        const toggle = root.querySelector(".docviewer-toc-toggle") as HTMLButtonElement;
+        const link = root.querySelector(".docviewer-tree a") as HTMLAnchorElement;
+
+        toggle.click();
+        expect([root.classList.contains("docviewer-toc-open"), toggle.getAttribute("aria-expanded")])
+            .toEqual([true, "true"]);
+        link.focus();
+        link.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect([root.classList.contains("docviewer-toc-open"), toggle.getAttribute("aria-expanded")])
+            .toEqual([false, "false"]);
+        expect(document.activeElement).toBe(toggle);
+        handle.destroy();
+    });
+
+    test("Adopt_ArrowKeys_OpenAndCloseABranch_AndLeaveTheFocusOnItsTitle", () =>
+    {
+        const handle = adopt();
+        const branch = container.querySelector("details#guides") as HTMLDetailsElement;
+        const summary = branch.querySelector("summary") as HTMLElement;
+        const inside = branch.querySelector("a") as HTMLAnchorElement;
+        const key = (el: HTMLElement, k: string): void =>
+        {
+            el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+        };
+
+        inside.focus();
+        key(inside, "ArrowLeft");
+        expect([branch.open, document.activeElement]).toEqual([false, summary]);
+        key(summary, "ArrowRight");
+        expect(branch.open).toBe(true);
+        key(summary, "ArrowLeft");
+        expect(branch.open).toBe(false);
+        handle.expandTocNode("guides");
+        expect(branch.open).toBe(true);
+        handle.collapseTocNode("guides");
+        expect(branch.open).toBe(false);
+        expect(() => handle.expandTocNode("nowhere")).toThrow(/no branch with id "nowhere"/);
+        handle.destroy();
+    });
+
+    test("Adopt_Scroll_HighlightsTheOutlineLinkOfTheHeadingInView", () =>
+    {
+        let report: IntersectionObserverCallback = () => undefined;
+        let root: unknown = "unset";
+        const Original = globalThis.IntersectionObserver;
+        globalThis.IntersectionObserver = class
+        {
+            constructor(cb: IntersectionObserverCallback, opts?: IntersectionObserverInit)
+            {
+                report = cb;
+                root = opts?.root;
+            }
+            observe(): void { /* the test reports */ }
+            disconnect(): void { /* nothing to stop */ }
+        } as unknown as typeof IntersectionObserver;
+        try
+        {
+            const handle = adopt();
+            const check = container.querySelector("#check") as HTMLElement;
+
+            report([{ target: check, isIntersecting: true } as unknown as IntersectionObserverEntry],
+                {} as IntersectionObserver);
+            const active = Array.from(container.querySelectorAll(".docviewer-outline-link.active"))
+                .map(a => a.getAttribute("href"));
+
+            expect([root, active]).toEqual([null, ["#check"]]);
+            handle.destroy();
+        }
+        finally
+        {
+            globalThis.IntersectionObserver = Original;
+        }
+    });
+
+    test("Adopt_Search_HidesEntriesThatDoNotMatch_AndNavigateToThrows", () =>
+    {
+        const handle = adopt();
+
+        handle.searchToc("agents");
+        const shown = Array.from(container.querySelectorAll<HTMLElement>(".docviewer-tree li"))
+            .filter(li => !li.hidden).map(li => li.querySelector("a, summary")?.textContent);
+
+        expect(shown).toEqual(["Guides", "Agents"]);
+        expect(() => handle.navigateTo("intro")).toThrow(/its own document/);
+        handle.destroy();
+    });
+
+    test("Adopt_NoDocumentation_Throws_AndPagesAreOptionalOnlyForAdopt", () =>
+    {
+        expect(() => createDocViewer({ container, adopt: true })).toThrow(/no documentation to adopt/);
+        expect(() => createDocViewer({ container })).toThrow(/pages are required, unless adopt is true/);
+    });
+
+    test("Labels_Outline_DefaultsToSentenceCase_InRenderMode", () =>
+    {
+        const handle = createDocViewer({ container, pages: samplePages });
+
+        expect(container.querySelector(".docviewer-outline-title")?.textContent).toBe("On this page");
         handle.destroy();
     });
 });

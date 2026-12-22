@@ -71,6 +71,17 @@ const DEFAULT_OUTLINE_WIDTH = 220;
 const RESPONSIVE_OUTLINE_BP = 1200;
 const RESPONSIVE_TOC_BP = 768;
 
+/** The strings DocViewer shows or speaks, in English. */
+const DEFAULT_LABELS: Required<DocViewerLabels> =
+{
+    contents: "Contents",
+    search: "Search...",
+    outline: "On this page",
+    copy: "Copy",
+    copied: "Copied!",
+    toggle: "Toggle table of contents",
+};
+
 let instanceCounter = 0;
 
 // ============================================================================
@@ -94,13 +105,40 @@ export interface DocPage
     readonly icon?: string;
 }
 
+/** The strings DocViewer shows or speaks. */
+export interface DocViewerLabels
+{
+    /** The contents panel's title and name. Default: "Contents". */
+    readonly contents?: string;
+    /** The contents search box's placeholder. Default: "Search...". */
+    readonly search?: string;
+    /** The outline's title and name. Default: "On this page". */
+    readonly outline?: string;
+    /** A code block's copy button. Default: "Copy". */
+    readonly copy?: string;
+    /** The copy button once the code is copied. Default: "Copied!". */
+    readonly copied?: string;
+    /** The narrow-screen toggle's name. Default: "Toggle table of contents". */
+    readonly toggle?: string;
+}
+
 /** Configuration for the DocViewer component. */
 export interface DocViewerOptions
 {
     /** Container element. Required. */
     readonly container: HTMLElement;
-    /** Documentation page tree. Required. */
-    readonly pages: DocPage[];
+    /** Documentation page tree. Required, unless adopt is true. */
+    readonly pages?: DocPage[];
+    /**
+     * Adopts documentation markup the server already sent, in place of
+     * rendering pages: the contents, the article and the outline in the
+     * container, as the README's markup writes them. It replaces no node,
+     * needs no MarkdownRenderer, and treats each page as its own document.
+     * Default: false.
+     */
+    readonly adopt?: boolean;
+    /** The strings the viewer shows or speaks. English by default. */
+    readonly labels?: DocViewerLabels;
     /** Initial active page ID. */
     readonly activePage?: string;
     /** Show left TOC panel. Default: true. */
@@ -218,17 +256,33 @@ class DocViewer implements DocViewerHandle
     private observer: IntersectionObserver | null = null;
     private boundResize: () => void;
 
+    private readonly labels: Required<DocViewerLabels>;
+    /** True when the viewer adopted the server's markup in place of rendering pages. */
+    private readonly adopted: boolean;
+    /** In adopt mode, what destroy() undoes, so the markup is left as the server sent it. */
+    private readonly undo: Array<() => void> = [];
+
     constructor(options: DocViewerOptions)
     {
         instanceCounter++;
         this.id = `docviewer-${instanceCounter}`;
         this.container = options.container;
         this.options = options;
-        this.flatPages = this.flattenPages(options.pages);
-        this.activePageId = options.activePage ?? this.flatPages[0]?.id ?? "";
-
-        this.expandAncestors(this.activePageId);
+        this.labels = { ...DEFAULT_LABELS, ...options.labels };
+        this.adopted = options.adopt === true;
+        this.flatPages = this.flattenPages(options.pages ?? []);
         this.boundResize = () => this.handleResize();
+
+        if (this.adopted)
+        {
+            this.activePageId = "";
+            this.adoptMarkup();
+            logInfo("Adopted", this.id);
+            return;
+        }
+
+        this.activePageId = options.activePage ?? this.flatPages[0]?.id ?? "";
+        this.expandAncestors(this.activePageId);
         window.addEventListener("resize", this.boundResize);
 
         this.buildLayout();
@@ -243,6 +297,11 @@ class DocViewer implements DocViewerHandle
 
     navigateTo(pageId: string): void
     {
+        if (this.adopted)
+        {
+            throw new Error(`${LOG_PREFIX} navigateTo("${pageId}"): an adopted viewer treats each page as its own `
+                + "document. Follow the page's link to load it from the server.");
+        }
         this.navigateToPage(pageId);
     }
 
@@ -253,12 +312,14 @@ class DocViewer implements DocViewerHandle
 
     expandTocNode(pageId: string): void
     {
+        if (this.adopted) { this.adoptedBranch(pageId).open = true; return; }
         this.expandedNodes.add(pageId);
         this.renderTocTree();
     }
 
     collapseTocNode(pageId: string): void
     {
+        if (this.adopted) { this.adoptedBranch(pageId).open = false; return; }
         this.expandedNodes.delete(pageId);
         this.renderTocTree();
     }
@@ -266,6 +327,7 @@ class DocViewer implements DocViewerHandle
     searchToc(query: string): void
     {
         this.tocSearchQuery = query.toLowerCase().trim();
+        if (this.adopted) { this.filterAdoptedTree(); return; }
         this.renderTocTree();
     }
 
@@ -281,8 +343,173 @@ class DocViewer implements DocViewerHandle
 
         window.removeEventListener("resize", this.boundResize);
         this.destroyObserver();
-        this.rootEl?.parentNode?.removeChild(this.rootEl);
+        if (this.adopted)
+        {
+            // The markup stays as the server sent it.
+            for (const step of this.undo.reverse()) { step(); }
+            this.undo.length = 0;
+        }
+        else
+        {
+            this.rootEl?.parentNode?.removeChild(this.rootEl);
+        }
         logInfo("Destroyed", this.id);
+    }
+
+    // ====================================================================
+    // PRIVATE: ADOPT MODE
+    // ====================================================================
+
+    /**
+     * Adds behavior to the markup the server sent: the narrow-screen toggle,
+     * the tree's keys, the code and media enhancements, and the outline's
+     * tracking. It replaces no node, and loads no Markdown parser.
+     */
+    private adoptMarkup(): void
+    {
+        const root = this.container.querySelector<HTMLElement>(".docviewer");
+        const article = root?.querySelector<HTMLElement>(".docviewer-article");
+        if (!root || !article)
+        {
+            throw new Error(`${LOG_PREFIX} adopt: the container holds no documentation to adopt. It needs a `
+                + ".docviewer holding a .docviewer-article, as the README's markup does.");
+        }
+        this.rootEl = root;
+        this.contentEl = root.querySelector<HTMLElement>(".docviewer-content");
+        this.tocEl = root.querySelector<HTMLElement>(".docviewer-toc");
+        this.outlineEl = root.querySelector<HTMLElement>(".docviewer-outline");
+        this.outlineListEl = this.outlineEl?.querySelector<HTMLElement>(".docviewer-outline-list") ?? null;
+        this.activePageId = this.tocEl?.querySelector("[aria-current=\"page\"]")?.getAttribute("href") ?? "";
+
+        this.mark(root, "class", "docviewer-enhanced");
+        this.mark(this.tocEl, "data-dui-region", "docviewer:toc");
+        this.mark(this.contentEl, "data-dui-region", "docviewer:content");
+        this.mark(this.outlineEl, "data-dui-region", "docviewer:outline");
+        this.adoptToggle(root);
+        this.adoptTree();
+
+        this.assignHeadingIds(article);
+        this.addCodeCopyButtons(article);
+        this.enhanceImages(article);
+        this.enhanceVideos(article);
+        this.adoptOutline();
+        if (this.options.onReady) { this.options.onReady(); }
+    }
+
+    /** Adds a class or an attribute the server did not send, and remembers to take it off again. */
+    private mark(el: HTMLElement | null, name: string, value: string): void
+    {
+        if (!el) { return; }
+        if (name === "class")
+        {
+            if (el.classList.contains(value)) { return; }
+            el.classList.add(value);
+            this.undo.push(() => el.classList.remove(value));
+            return;
+        }
+        if (el.hasAttribute(name)) { return; }
+        el.setAttribute(name, value);
+        this.undo.push(() => el.removeAttribute(name));
+    }
+
+    /** Shows the narrow-screen toggle the markup holds hidden, and opens and closes the contents with it. */
+    private adoptToggle(root: HTMLElement): void
+    {
+        const toggle = root.querySelector<HTMLButtonElement>(".docviewer-toc-toggle");
+        if (!toggle || !this.tocEl) { return; }
+        this.tocToggleBtn = toggle;
+        const hidden = toggle.hasAttribute("hidden");
+        toggle.removeAttribute("hidden");
+        const click = (): void => { this.setContentsOpen(!root.classList.contains("docviewer-toc-open")); };
+        toggle.addEventListener("click", click);
+        this.undo.push(() =>
+        {
+            toggle.removeEventListener("click", click);
+            this.setContentsOpen(false);
+            if (hidden) { toggle.setAttribute("hidden", ""); }
+        });
+    }
+
+    private setContentsOpen(open: boolean): void
+    {
+        this.rootEl?.classList.toggle("docviewer-toc-open", open);
+        this.tocToggleBtn?.setAttribute("aria-expanded", String(open));
+    }
+
+    /** The tree's keys: ArrowRight opens a branch, ArrowLeft closes it, and Escape closes the open contents. */
+    private adoptTree(): void
+    {
+        const toc = this.tocEl;
+        if (!toc) { return; }
+        const keydown = (e: KeyboardEvent): void => { this.handleAdoptedTreeKey(e); };
+        toc.addEventListener("keydown", keydown);
+        this.undo.push(() => toc.removeEventListener("keydown", keydown));
+    }
+
+    private handleAdoptedTreeKey(e: KeyboardEvent): void
+    {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
+        logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)" });
+        if (e.key === "Escape" && this.rootEl?.classList.contains("docviewer-toc-open"))
+        {
+            e.preventDefault();
+            this.setContentsOpen(false);
+            this.tocToggleBtn?.focus();
+            return;
+        }
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") { return; }
+        const target = e.target instanceof Element ? e.target : null;
+        const summary = target?.closest("summary") ?? null;
+        const branch = (summary?.parentElement ?? target?.closest("details")) as HTMLDetailsElement | null;
+        if (!branch) { return; }
+        e.preventDefault();
+        if (e.key === "ArrowRight")
+        {
+            if (summary) { branch.open = true; }
+            return;
+        }
+        // ArrowLeft closes the branch, from its summary or from a link inside it, and leaves the focus on the summary.
+        branch.open = false;
+        branch.querySelector<HTMLElement>(":scope > summary")?.focus();
+    }
+
+    /** The branch with this id, for expandTocNode and collapseTocNode. */
+    private adoptedBranch(id: string): HTMLDetailsElement
+    {
+        const branch = this.tocEl?.querySelector<HTMLDetailsElement>(`details#${CSS.escape(id)}`);
+        if (!branch)
+        {
+            throw new Error(`${LOG_PREFIX} no branch with id "${id}" in the adopted contents. Give the `
+                + "<details> of the branch that id.");
+        }
+        return branch;
+    }
+
+    /** Hides each contents entry whose text does not hold the search, keeping the branches that hold a match. */
+    private filterAdoptedTree(): void
+    {
+        const items = this.tocEl?.querySelectorAll<HTMLElement>(".docviewer-tree li") ?? [];
+        for (const item of Array.from(items))
+        {
+            const match = !this.tocSearchQuery || (item.textContent ?? "").toLowerCase().includes(this.tocSearchQuery);
+            item.hidden = !match;
+        }
+    }
+
+    /** Tracks the outline the server wrote: each link names a heading of the article by its id. */
+    private adoptOutline(): void
+    {
+        if (!this.outlineListEl) { return; }
+        const links = Array.from(this.outlineListEl.querySelectorAll<HTMLAnchorElement>(".docviewer-outline-link"));
+        this.headings = links.flatMap((link) =>
+        {
+            const id = decodeURIComponent((link.getAttribute("href") ?? "").replace(/^#/, ""));
+            const element = id ? document.getElementById(id) : null;
+            return element ? [{ id, text: link.textContent ?? "", level: parseInt(element.tagName.charAt(1), 10) || 2,
+                element }] : [];
+        });
+        this.setupScrollObserver();
     }
 
     // ====================================================================
@@ -386,14 +613,14 @@ class DocViewer implements DocViewerHandle
 
         const header = createElement("div", "docviewer-toc-header");
         const title = createElement("span", "docviewer-toc-title");
-        title.textContent = "Contents";
+        title.textContent = this.labels.contents;
         header.appendChild(title);
         toc.appendChild(header);
 
         this.tocSearchInput = document.createElement("input");
         this.tocSearchInput.type = "search";
         this.tocSearchInput.className = "docviewer-toc-search form-control form-control-sm";
-        this.tocSearchInput.placeholder = "Search...";
+        this.tocSearchInput.placeholder = this.labels.search;
         this.tocSearchInput.addEventListener("input", () =>
         {
             logTrace("input handler");
@@ -414,7 +641,7 @@ class DocViewer implements DocViewerHandle
     {
         if (!this.tocListEl) { return; }
         this.tocListEl.innerHTML = "";
-        this.renderTocNodes(this.options.pages, this.tocListEl, 0);
+        this.renderTocNodes(this.options.pages ?? [], this.tocListEl, 0);
     }
 
     private renderTocNodes(
@@ -589,7 +816,7 @@ class DocViewer implements DocViewerHandle
             }
             return false;
         };
-        walk(this.options.pages, []);
+        walk(this.options.pages ?? [], []);
     }
 
     // ====================================================================
@@ -601,7 +828,7 @@ class DocViewer implements DocViewerHandle
         const btn = createElement("button", "docviewer-toc-toggle");
         setAttr(btn, {
             type: "button",
-            "aria-label": "Toggle table of contents"
+            "aria-label": this.labels.toggle
         });
 
         const icon = createElement("i", "bi bi-list");
@@ -741,6 +968,7 @@ class DocViewer implements DocViewerHandle
             if (!h.id)
             {
                 h.id = this.slugify(h.textContent ?? `heading-${i}`);
+                if (this.adopted) { this.undo.push(() => h.removeAttribute("id")); }
             }
         }
     }
@@ -759,8 +987,10 @@ class DocViewer implements DocViewerHandle
         {
             const pre = blocks[i].parentElement;
             if (!pre) { continue; }
-            pre.style.position = "relative";
-            pre.appendChild(this.buildCopyButton(blocks[i] as HTMLElement));
+            // The stylesheet positions the button over the block (.docviewer-article pre).
+            const btn = this.buildCopyButton(blocks[i] as HTMLElement);
+            pre.appendChild(btn);
+            if (this.adopted) { this.undo.push(() => btn.remove()); }
         }
     }
 
@@ -768,15 +998,15 @@ class DocViewer implements DocViewerHandle
     {
         const btn = createElement("button", "docviewer-copy-btn");
         setAttr(btn, { type: "button", "aria-label": "Copy code" });
-        btn.textContent = "Copy";
+        btn.textContent = this.labels.copy;
 
         btn.addEventListener("click", () =>
         {
             const text = codeEl.textContent ?? "";
             navigator.clipboard.writeText(text).then(() =>
             {
-                btn.textContent = "Copied!";
-                setTimeout(() => { btn.textContent = "Copy"; }, 2000);
+                btn.textContent = this.labels.copied;
+                setTimeout(() => { btn.textContent = this.labels.copy; }, 2000);
             }).catch(() =>
             {
                 logWarn("Clipboard write failed");
@@ -790,7 +1020,10 @@ class DocViewer implements DocViewerHandle
         const imgs = article.querySelectorAll("img");
         for (let i = 0; i < imgs.length; i++)
         {
-            imgs[i].classList.add("docviewer-img");
+            const img = imgs[i];
+            if (img.classList.contains("docviewer-img")) { continue; }
+            img.classList.add("docviewer-img");
+            if (this.adopted) { this.undo.push(() => img.classList.remove("docviewer-img")); }
         }
     }
 
@@ -799,9 +1032,12 @@ class DocViewer implements DocViewerHandle
         const iframes = article.querySelectorAll("iframe");
         for (let i = 0; i < iframes.length; i++)
         {
+            const iframe = iframes[i];
+            if (iframe.parentElement?.classList.contains("docviewer-video-wrapper")) { continue; }
             const wrapper = createElement("div", "docviewer-video-wrapper");
-            iframes[i].parentNode?.insertBefore(wrapper, iframes[i]);
-            wrapper.appendChild(iframes[i]);
+            iframe.parentNode?.insertBefore(wrapper, iframe);
+            wrapper.appendChild(iframe);
+            if (this.adopted) { this.undo.push(() => { wrapper.replaceWith(iframe); }); }
         }
     }
 
@@ -813,10 +1049,10 @@ class DocViewer implements DocViewerHandle
     {
         const outline = createElement("aside", "docviewer-outline");
         outline.setAttribute("data-dui-region", "docviewer:outline");
-        setAttr(outline, { "aria-label": "On this page" });
+        setAttr(outline, { "aria-label": this.labels.outline });
 
         const title = createElement("div", "docviewer-outline-title");
-        title.textContent = "On This Page";
+        title.textContent = this.labels.outline;
         outline.appendChild(title);
 
         this.outlineListEl = createElement("ul", "docviewer-outline-list");
@@ -879,7 +1115,8 @@ class DocViewer implements DocViewerHandle
         this.observer = new IntersectionObserver(
             (entries) => this.onIntersection(entries),
             {
-                root: this.contentEl,
+                // An adopted page scrolls as a document, so its headings cross the viewport.
+                root: this.adopted ? null : this.contentEl,
                 rootMargin: "-10% 0px -80% 0px",
                 threshold: 0
             }
@@ -1066,10 +1303,10 @@ export function createDocViewer(
             + "Pass the element to mount into, and check it for null before you do.");
     }
 
-    if (!options.pages || options.pages.length === 0)
+    if (!options.adopt && (!options.pages || options.pages.length === 0))
     {
         logError("No pages provided");
-        throw new Error(`${LOG_PREFIX} pages are required`);
+        throw new Error(`${LOG_PREFIX} pages are required, unless adopt is true`);
     }
 
     const inst = new DocViewer(options);
