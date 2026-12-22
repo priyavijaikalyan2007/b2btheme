@@ -12,6 +12,8 @@ import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
 // The real HoverCard, which shows a marker's details (ADR-203: a suite tests the dependency it mounts).
 import "../hovercard/hovercard";
+// The real Slider, the range slider under a zoomable chart.
+import "../slider/slider";
 // The real Luxon, which reads time strings and zones (Z2, Z4). A test sets window.luxon when it needs it.
 import * as luxon from "luxon";
 
@@ -2766,6 +2768,82 @@ describe("ChartPanel zoom and pan", () =>
         handle.setState("ready");
         expect(chart().zooms.at(-1)).toEqual({ min: T0 + HOUR, max: T0 + 2 * HOUR });
         handle.destroy();
+    });
+
+    test("a zoomable chart has a range slider of all its times, whose thumbs read and follow the times shown",
+        async () =>
+    {
+        const handle = await zoomable();
+        const thumbs = root(handle).querySelectorAll<HTMLElement>(".chartpanel-zoombar .slider-thumb");
+        const now = (): string[] => [...thumbs].map(t => t.getAttribute("aria-valuenow") as string);
+
+        expect([...thumbs].map(t => t.getAttribute("aria-label")))
+            .toEqual(["Start of the times shown", "End of the times shown"]);
+        expect([thumbs[0].getAttribute("aria-valuemin"), thumbs[0].getAttribute("aria-valuemax")])
+            .toEqual([String(T0), String(T0 + 4 * HOUR)]);
+        expect(now()).toEqual([String(T0), String(T0 + 4 * HOUR)]);
+        expect(thumbs[1].getAttribute("aria-valuetext")).toMatch(/2026/);
+        button(handle, "Zoom in").click();
+        expect(now()).toEqual([String(T0 + HOUR), String(T0 + 3 * HOUR)]);
+        handle.setRange(T0 + 2 * HOUR, T0 + 4 * HOUR);
+        expect(now()).toEqual([String(T0 + 2 * HOUR), String(T0 + 4 * HOUR)]);
+        button(handle, "Show all times").click();
+        expect(now()).toEqual([String(T0), String(T0 + 4 * HOUR)]);
+        handle.destroy();
+    });
+
+    test("after each update the thumbs take the span the chart shows, as when Chart.js sizes its scales late",
+        async () =>
+    {
+        const handle = await zoomable();
+        const plugin = config().plugins.find(p => p.id === "chartpanelTouchAction") as Record<string, any>;
+        const canvas = root(handle).querySelector("canvas") as HTMLCanvasElement;
+        const thumbs = root(handle).querySelectorAll<HTMLElement>(".chartpanel-zoombar .slider-thumb");
+
+        chart().scales.x = { min: T0 + HOUR, max: T0 + 2 * HOUR };
+        plugin.afterUpdate({ canvas });
+        expect([...thumbs].map(t => t.getAttribute("aria-valuenow")))
+            .toEqual([String(T0 + HOUR), String(T0 + 2 * HOUR)]);
+        handle.destroy();
+    });
+
+    test("a thumb moves the span shown, no narrower than the smallest gap, and sends no range", async () =>
+    {
+        const heard: unknown[] = [];
+        const handle = await zoomable({ onRange: (r) => heard.push(r) });
+        const thumbs = root(handle).querySelectorAll<HTMLElement>(".chartpanel-zoombar .slider-thumb");
+        const press = (thumb: HTMLElement, k: string): void =>
+        {
+            thumb.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+        };
+
+        press(thumbs[0], "PageUp");
+        expect(handle.getRange()).toEqual({ from: T0 + 0.4 * HOUR, to: T0 + 4 * HOUR });
+        // The start thumb at the end shows the last hour, and both thumbs move to it.
+        press(thumbs[0], "End");
+        expect(handle.getRange()).toEqual({ from: T0 + 3 * HOUR, to: T0 + 4 * HOUR });
+        expect(thumbs[0].getAttribute("aria-valuenow")).toBe(String(T0 + 3 * HOUR));
+        expect(heard).toEqual([]);
+        expect(root(handle).querySelector(".chartpanel-sr-live")?.textContent ?? "").toBe("");
+        handle.destroy();
+    });
+
+    test("a zoomable chart with no Slider shows what to load", async () =>
+    {
+        const made = win().createSlider;
+        delete win().createSlider;
+        try
+        {
+            const handle = await zoomable();
+            expect(root(handle).querySelector(".chartpanel-error-missing-dep")?.textContent)
+                .toMatch(/Slider is not loaded\..*slider\.js and slider\.css/);
+            expect(MockChart.instances).toHaveLength(0);
+            handle.destroy();
+        }
+        finally
+        {
+            win().createSlider = made;
+        }
     });
 
     test("the click that ends a pan over a marker does not choose the marker", async () =>

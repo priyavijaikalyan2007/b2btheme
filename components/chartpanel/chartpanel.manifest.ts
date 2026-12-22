@@ -76,9 +76,10 @@ export const CHARTPANEL_MANIFEST: CapabilityManifest =
         },
         // Chart.js draws the chart; without it the panel shows an error (ADR-230). Luxon and its adapter place a time
         // axis in a time zone, the annotation plugin draws the lines, bands and markers, the zoom plugin zooms and
-        // pans a time axis, HoverCard shows a marker's details, and a chart that needs one shows an error without it.
+        // pans a time axis, HoverCard shows a marker's details, Slider is the range slider under a zoomable chart, and
+        // a chart that needs one shows an error without it.
         dependencies: { libraries: ["chart.js", "luxon", "chartjs-adapter-luxon", "chartjs-plugin-annotation",
-            "chartjs-plugin-zoom"], components: ["hovercard"] },
+            "chartjs-plugin-zoom"], components: ["hovercard", "slider"] },
     },
 
     // weight.js is overwritten by the build from the compiled bundle size.

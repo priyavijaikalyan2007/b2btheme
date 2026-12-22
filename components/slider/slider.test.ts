@@ -114,6 +114,16 @@ describe("createSlider", () =>
         }).toThrow(/was not found/);
     });
 
+    test("withElement_MountsIntoIt_BeforeItIsInTheDocument", () =>
+    {
+        const host = document.createElement("div");
+        const slider = createSlider(host, { min: 0, max: 100 });
+        expect(host.firstElementChild).toBe(slider.getElement());
+        container.appendChild(host);
+        expect(container.querySelector(".slider-thumb")).not.toBeNull();
+        slider.destroy();
+    });
+
     test("withDefaultOptions_SetsDefaultValues", () =>
     {
         const slider = createDefaultSlider();
@@ -471,6 +481,65 @@ describe("ARIA attributes", () =>
         const root = slider.getElement();
         const thumb = getThumb(root)!;
         expect(thumb.getAttribute("aria-orientation")).toBe("horizontal");
+        slider.destroy();
+    });
+
+    test("setMinAndSetMax_UpdateAriaValueMinAndMax_OnEachThumb", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range" });
+        const root = slider.getElement();
+        slider.setMin(10);
+        slider.setMax(60);
+        for (const thumb of [getThumbLow(root)!, getThumbHigh(root)!])
+        {
+            expect([thumb.getAttribute("aria-valuemin"), thumb.getAttribute("aria-valuemax")]).toEqual(["10", "60"]);
+        }
+        slider.destroy();
+    });
+
+    test("withFormatValue_SetsAriaValueText_AndKeepsItCurrent", () =>
+    {
+        const slider = createDefaultSlider({ value: 40, formatValue: v => `${v} percent` });
+        const thumb = getThumb(slider.getElement())!;
+        expect(thumb.getAttribute("aria-valuetext")).toBe("40 percent");
+        slider.setValue(60);
+        expect(thumb.getAttribute("aria-valuetext")).toBe("60 percent");
+        slider.destroy();
+    });
+
+    test("withoutFormatValue_HasNoAriaValueText", () =>
+    {
+        const slider = createDefaultSlider({ value: 40 });
+        expect(getThumb(slider.getElement())!.hasAttribute("aria-valuetext")).toBe(false);
+        slider.destroy();
+    });
+
+    test("rangeWithFormatValue_SetsAriaValueText_OnEachThumb", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range", valueLow: 10, valueHigh: 90, formatValue: v => `${v} kg` });
+        const root = slider.getElement();
+        slider.setRange(20, 80);
+        expect(getThumbLow(root)!.getAttribute("aria-valuetext")).toBe("20 kg");
+        expect(getThumbHigh(root)!.getAttribute("aria-valuetext")).toBe("80 kg");
+        slider.destroy();
+    });
+
+    test("rangeWithThumbLabels_NamesEachThumb", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range", label: "Price", labelLow: "Lowest price",
+            labelHigh: "Highest price" });
+        const root = slider.getElement();
+        expect(getThumbLow(root)!.getAttribute("aria-label")).toBe("Lowest price");
+        expect(getThumbHigh(root)!.getAttribute("aria-label")).toBe("Highest price");
+        slider.destroy();
+    });
+
+    test("rangeWithLabelAlone_GivesBothThumbsTheLabel", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range", label: "Price" });
+        const root = slider.getElement();
+        expect(getThumbLow(root)!.getAttribute("aria-label")).toBe("Price");
+        expect(getThumbHigh(root)!.getAttribute("aria-label")).toBe("Price");
         slider.destroy();
     });
 
