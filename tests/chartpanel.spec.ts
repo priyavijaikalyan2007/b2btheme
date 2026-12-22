@@ -543,6 +543,30 @@ test.describe("ChartPanel zoom and pan", () =>
         await expect(bar.getByRole("button", { name: "Show all times" })).toHaveAttribute("aria-disabled", "true");
     });
 
+    test("dragging a thumb of the range slider zooms the chart, and the zoom buttons move the thumbs",
+        async ({ page }) =>
+    {
+        const id = await make(page, "slid", HOURLY);
+        const all = await range(page, id);
+        const start = page.locator(`#${id}`).getByRole("slider", { name: "Start of the times shown" });
+        const end = page.locator(`#${id}`).getByRole("slider", { name: "End of the times shown" });
+        const track = (await page.locator(`#${id} .slider-track-wrap`).boundingBox())!;
+        const b = (await start.boundingBox())!;
+
+        await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(track.x + track.width / 2, b.y + b.height / 2, { steps: 5 });
+        await page.mouse.up();
+        const slid = await range(page, id);
+
+        expect(slid.to).toBe(all.to);
+        expect(Math.abs(slid.from - (all.from + all.to) / 2)).toBeLessThan((all.to - all.from) / 50);
+        await expect(start).toHaveAttribute("aria-valuetext", /2026/);
+        await page.locator(`#${id}`).getByRole("button", { name: "Show all times" }).click();
+        await expect(start).toHaveAttribute("aria-valuenow", String(all.from));
+        await expect(end).toHaveAttribute("aria-valuenow", String(all.to));
+    });
+
     test("a drag pans a zoomed chart to later times, and the click that ends it chooses nothing", async ({ page }) =>
     {
         const id = await make(page, "panned", HOURLY, true);
@@ -729,6 +753,18 @@ test.describe("ChartPanel zoom and pan with a finger", () =>
         await touch(page, [at], [-150]);
 
         expect(await range(page, "finger-embedded")).toEqual(before);
+    });
+
+    test("a finger moves a thumb of the range slider under an embedded chart", async ({ page }) =>
+    {
+        await make(page, "finger-slider", HOURLY);
+        const all = await range(page, "finger-slider");
+        const b = (await page.locator("#finger-slider .slider-thumb-high").boundingBox())!;
+
+        await touch(page, [{ x: b.x + b.width / 2, y: b.y + b.height / 2 }], [-100]);
+        const slid = await range(page, "finger-slider");
+
+        expect([slid.from, slid.to < all.to]).toEqual([all.from, true]);
     });
 
     test("an expanded chart pans with one finger and zooms with a pinch", async ({ page }) =>

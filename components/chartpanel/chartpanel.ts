@@ -17,6 +17,7 @@
  */
 
 import type { HoverCardHandle, createHoverCard } from "../hovercard/hovercard";
+import type { SliderHandle, createSlider } from "../slider/slider";
 
 // @entrypoint
 
@@ -692,6 +693,12 @@ const ZOOM_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(["line",
 
 /** How much a zoom button or key changes the span in view. */
 const ZOOM_FACTOR = 2;
+
+/** How many steps the range slider has over all the times, for a key or a press on its track. */
+const SLIDER_STEPS = 100;
+
+/** A part a chart needs that the page has not loaded. */
+type MissingPart = "adapter" | "plugin" | "hovercard" | "zoom" | "slider";
 
 /** The kinds with an axis of categories, which draw markers. */
 const MARKER_KINDS: ReadonlySet<ChartPanelKind> = new Set<ChartPanelKind>(
@@ -1487,11 +1494,14 @@ interface ZoomHooks
     moved: (brushed: boolean) => void;
     /** The canvas's touch-action: an embedded chart's, or an expanded one's (V4). */
     touchAction: () => string;
+    /** After each update: the range slider takes the span the chart shows. */
+    updated: () => void;
 }
 
 /**
  * chartjs-plugin-zoom writes touch-action: pan-y on the canvas, on each update, which stops a pinch from zooming the
- * page. This runs after it, on each update, and writes the chart's own (V4).
+ * page. This runs after it, on each update, and writes the chart's own (V4). It also moves the range slider to the
+ * span shown: Chart.js sizes its scales on the first update it can draw, which can come after the chart is made.
  */
 function touchActionPlugin(hooks: ZoomHooks): Record<string, unknown>
 {
@@ -1500,6 +1510,7 @@ function touchActionPlugin(hooks: ZoomHooks): Record<string, unknown>
         afterUpdate: (chart: { canvas: HTMLCanvasElement }): void =>
         {
             chart.canvas.style.touchAction = hooks.touchAction();
+            hooks.updated();
         },
     };
 }
@@ -1608,6 +1619,7 @@ function summarise(data: number[]): string[]
 // ⚓ ChartPanel
 // @dependency: window.Chart (Chart.js >=4.4 <5; loaded by host app per ADR-130)
 // @dependency: window["chartjs-plugin-annotation"] and window.createHoverCard, only for lines, bands or markers
+// @dependency: window.ChartZoom and window.createSlider, only for a zoomable chart
 export class ChartPanel implements ChartPanelHandle
 {
     private readonly instanceId: string;
@@ -1635,6 +1647,10 @@ export class ChartPanel implements ChartPanelHandle
     private view: ChartPanelRange | null = null;
     /** The zoom in, zoom out, show-all and pick buttons under a zoomable chart. */
     private zoomButtons: Record<"in" | "out" | "all" | "pick", HTMLButtonElement> | null = null;
+    /** The element that holds the range slider, in the zoom bar. */
+    private sliderEl: HTMLElement | null = null;
+    /** The range slider of all the chart's times, made when the chart first draws. */
+    private slider: SliderHandle | null = null;
     /** The card of a marker's details, made when the chart first draws a marker. */
     private card: HoverCardHandle | null = null;
     /** True while the pointer is on a marker's line or label. */
@@ -1684,6 +1700,7 @@ export class ChartPanel implements ChartPanelHandle
             moved: brushed => this.viewMoved(brushed),
             // An embedded chart leaves a vertical drag and a pinch to the page, and an expanded one takes every finger.
             touchAction: () => (this.expanded ? "none" : "pan-y pinch-zoom"),
+            updated: () => this.syncSlider(),
         },
     };
 
@@ -1970,6 +1987,9 @@ export class ChartPanel implements ChartPanelHandle
         this.destroyChartOnly();
         this.card?.destroy();
         this.card = null;
+        this.slider?.destroy();
+        this.slider = null;
+        this.sliderEl = null;
         if (this.rootEl && this.rootEl.parentNode)
         {
             this.rootEl.remove();
@@ -2399,6 +2419,8 @@ export class ChartPanel implements ChartPanelHandle
         const bar = createElement("div", ["chartpanel-zoombar"]);
         setAttr(bar, "role", "group");
         setAttr(bar, "aria-label", "Zoom");
+        this.sliderEl = createElement("div", ["chartpanel-zoom-slider"]);
+        bar.appendChild(this.sliderEl);
         const button = (label: string, icon: string, act: () => void): HTMLButtonElement =>
         {
             const btn = createElement("button", ["chartpanel-zoom-btn"]) as HTMLButtonElement;
@@ -2504,6 +2526,7 @@ export class ChartPanel implements ChartPanelHandle
         const before = this.view;
         this.view = x.min <= all.min && x.max >= all.max ? null : { from: x.min, to: x.max };
         this.refreshZoomButtons(x.max - x.min);
+        this.syncSlider();
         if (announce && this.liveEl)
         {
             this.liveEl.textContent = this.view === null ? "Showing all times"
@@ -2533,9 +2556,47 @@ export class ChartPanel implements ChartPanelHandle
         if (this.view === null)
         {
             this.refreshZoomButtons(Infinity);
+            this.syncSlider();
             return;
         }
         this.showSpan(this.view.from, this.view.to, false);
+    }
+
+    /**
+     * Makes the range slider when the chart first draws, as ensureCard makes the card, once Slider is known to be
+     * loaded. A thumb moves the span as a pan does: it sends no range, and the thumbs read the times themselves.
+     */
+    private ensureSlider(): void
+    {
+        if (this.slider || !this.sliderEl) { return; }
+        this.slider = (window.createSlider as typeof createSlider)(this.sliderEl, {
+            mode: "range",
+            showValue: false,
+            labelLow: "Start of the times shown",
+            labelHigh: "End of the times shown",
+            formatValue: (v) => timeText(this.opts, v),
+            onChange: (r) =>
+            {
+                const { low, high } = r as { low: number; high: number };
+                this.showSpan(low, high, false);
+            },
+        });
+    }
+
+    /**
+     * Keeps the slider's ends on all the chart's times, and its thumbs on the span shown, which the chart may have
+     * widened to the smallest gap. A step of a hundredth of all the times moves a thumb by a key, and keeps the
+     * thumbs within half a hundredth of the span.
+     */
+    private syncSlider(): void
+    {
+        const x = this.chart?.scales?.x;
+        if (!this.slider || !this.chart || !x) { return; }
+        const all = this.allTimes(this.chart);
+        this.slider.setMin(all.min);
+        this.slider.setMax(all.max);
+        this.slider.setStep((all.max - all.min) / SLIDER_STEPS);
+        this.slider.setRange(x.min, x.max);
     }
 
     /**
@@ -2913,6 +2974,7 @@ export class ChartPanel implements ChartPanelHandle
         // state keeps its overlay.
         if (this.overlayEl?.classList.contains("chartpanel-error-missing-dep")) { this.removeOverlay(); }
         this.ensureCard();
+        if (zooms(this.opts)) { this.ensureSlider(); }
         try
         {
             const calm = prefersReducedMotion() || countValues(this.opts.series) > ANIMATE_MAX_VALUES;
@@ -2990,16 +3052,17 @@ export class ChartPanel implements ChartPanelHandle
     }
 
     /** The part the chart's time axis, lines, bands or markers need and lacks, or null when none is missing. */
-    private missingPart(): "adapter" | "plugin" | "hovercard" | "zoom" | null
+    private missingPart(): MissingPart | null
     {
         if (timeAxis(this.opts) && !dateAdapterLoaded()) { return "adapter"; }
         if (zooms(this.opts) && window.ChartZoom === undefined) { return "zoom"; }
+        if (zooms(this.opts) && window.createSlider === undefined) { return "slider"; }
         if (wantsReferences(this.opts) && !annotationPluginLoaded()) { return "plugin"; }
         if (wantsMarkers(this.opts) && window.createHoverCard === undefined) { return "hovercard"; }
         return null;
     }
 
-    private renderMissingPartError(part: "adapter" | "plugin" | "hovercard" | "zoom"): void
+    private renderMissingPartError(part: MissingPart): void
     {
         if (!this.rootEl) { return; }
         this.removeOverlay();
@@ -3027,6 +3090,14 @@ export class ChartPanel implements ChartPanelHandle
                 "A zoomable chart needs window.ChartZoom. "
                 + "Add /lib/chartjs-plugin-zoom after Chart.js and before chartpanel.js."));
             logError("window.ChartZoom is missing, and the chart is zoomable.");
+        }
+        else if (part === "slider")
+        {
+            wrap.appendChild(createElement("strong", [], "Slider is not loaded."));
+            wrap.appendChild(createElement("div", ["chartpanel-error-detail"],
+                "A zoomable chart shows a range slider of its times, and needs window.createSlider. "
+                + "Add slider.js and slider.css before chartpanel.js."));
+            logError("window.createSlider is missing, and the chart is zoomable.");
         }
         else
         {

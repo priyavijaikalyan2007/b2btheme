@@ -2273,10 +2273,12 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
         integrity="sha384-3N9GHhCtN3CQef6tNfqgZlv7sQLYIkcChN+uaTZ7xVdzKYp/SjBNPxa92+hM7EAY"
         crossorigin="anonymous"></script>
 
-<!-- Only for zoom and pan: the zoom plugin, after Chart.js. -->
+<!-- Only for zoom and pan: the zoom plugin, after Chart.js, and Slider for the range slider. -->
 <script src="https://static.knobby.io/lib/chartjs-plugin-zoom-3.0.2.js"
         integrity="sha384-2Sy2OtYjj5HL+3RIPPXqceG6z7wB+96eO7Ud1ZMQiOBCNzt/WSq6zNPfwQWdtrVY"
         crossorigin="anonymous"></script>
+<link rel="stylesheet" href="components/slider/slider.css">
+<script src="components/slider/slider.js"></script>
 
 <!-- Only for markers: HoverCard shows a marker's details. -->
 <link rel="stylesheet" href="components/hovercard/hovercard.css">
@@ -2294,7 +2296,7 @@ A chart with a time axis also needs Luxon (`window.luxon`) and its date adapter,
 
 A page that loads the date-fns adapter from `/lib/chartjs-adapter-date-fns-3.0.0.js` and gives its times as numbers or `Date` objects keeps working, in the viewer's zone, while that file is retained, until 2027-02-19. Time strings and time zones need Luxon.
 
-A zoomable chart also needs the `chartjs-plugin-zoom` plugin (`window.ChartZoom`), loaded after Chart.js. It registers itself with Chart.js as it loads. A chart that does not zoom does not need it. If a chart is zoomable and the plugin is missing, the panel shows "The chart zoom plugin is not loaded." in place of the chart.
+A zoomable chart also needs the `chartjs-plugin-zoom` plugin (`window.ChartZoom`), loaded after Chart.js. It registers itself with Chart.js as it loads. A chart that does not zoom does not need it. If a chart is zoomable and the plugin is missing, the panel shows "The chart zoom plugin is not loaded." in place of the chart. A zoomable chart also needs the Slider component, for its range slider. If `window.createSlider` is missing, the panel shows "Slider is not loaded." in place of the chart.
 
 A chart with markers also needs the HoverCard component, which shows a marker's details. A chart without markers does not need it. If a chart has markers and `window.createHoverCard` is missing, the panel shows "HoverCard is not loaded." in place of the chart. Once the lines, bands or markers that need a missing part are gone, the chart draws again.
 
@@ -2357,7 +2359,7 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `onSelect`          | `(selection: ChartPanelSelection) => void`                | —              | Called when a person chooses a bar, point or slice, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Choosing an item](#choosing-an-item). |
 | `onMarker`          | `(marker: ChartPanelMarker) => void`                      | —              | Called with a copy of a marker when a person chooses it, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Markers](#markers). |
 | `selectable`        | `boolean`                                                 | `false`        | Lets a person choose a bar, point or slice for the `select` event, and a marker for the `marker` event, when there is no `onSelect` or `onMarker`, as on an agent's chart. |
-| `zoomable`          | `boolean`                                                 | `false`        | Lets a person zoom and pan a line, area or bar chart with a time axis. Needs the zoom plugin. Other kinds ignore it. See [Zoom and pan](#zoom-and-pan). |
+| `zoomable`          | `boolean`                                                 | `false`        | Lets a person zoom and pan a line, area or bar chart with a time axis. Needs the zoom plugin and Slider. Other kinds ignore it. See [Zoom and pan](#zoom-and-pan). |
 | `onRange`           | `(range: ChartPanelRange) => void`                        | —              | Called with the range a person picked, with `Shift` and a drag once the chart has zoomed to it, or with the "Pick the times shown" button. See [Zoom and pan](#zoom-and-pan). |
 | `smoothing`         | `"none" \| "monotone"`                                    | `"monotone"`   | Line/area only. |
 | `state`             | `"ready" \| "loading" \| "error" \| "empty"`              | `"ready"`      | Lifecycle state. |
@@ -2607,6 +2609,7 @@ createChartPanel({
 
 - **Mouse.** A drag pans a zoomed chart. `Shift` and a drag pick a range: the chart zooms to it, and `onRange` hears it, then each `range` listener. The range is a `ChartPanelRange`, `{ from, to }`, in milliseconds since 1970. A click that ends a pan or a pick chooses nothing.
 - **Buttons.** A row under the chart holds "Zoom in", "Zoom out", "Show all times" and "Pick the times shown". Zoom in and out halve and double the span, around its middle. "Pick the times shown" sends the span in view, or all the data's times, as a brush does, so a person with one finger or a keyboard can pick a range too. A button that would do nothing has `aria-disabled="true"`, and keeps the focus.
+- **Range slider.** The zoom bar also holds a range slider of all the chart's times. Its thumbs, "Start of the times shown" and "End of the times shown", mark the span in view, and a drag or a key on a thumb moves it. An arrow key moves a thumb by a hundredth of all the times, and `PageUp` and `PageDown` by a tenth. The thumbs follow every other zoom and pan. A screen reader reads each thumb's time. A thumb sends no `range`, as a pan sends none.
 - **Keyboard.** The chart is in the tab order. `+` zooms in, `-` zooms out, and `0` shows all times, as on Timeline and Gantt. When an arrow key moves past the edge of a zoomed chart, the chart pans just enough to show the next point. `Home` and `End` reach the first and last point.
 - **Wheel and touch.** An embedded chart never stops the page scroll (`TOUCH_EXPERIENCE.md` section 6.5): the wheel scrolls the page, and a pinch zooms the page. A finger's drag does not pan it. An expanded chart zooms with `Ctrl` and the wheel, a trackpad pinch, or a pinch, and pans with one finger.
 - **Limits.** The span stays within the data, and is no narrower than the smallest gap between two points. A line or band beyond the data stretches the axis, and the span can reach it.
@@ -2631,7 +2634,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - **Legend.** A tap or a click on a legend item shows or hides its series.
 - **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`, wherever the focus is. `Escape` then goes no further, so a dialog around the chart stays open. Focus moves to the button. The page behind the chart is not locked, and a chart inside an element with a `transform` fills that element, not the window, as MarkdownEditor's full screen does. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
 - **Choose.** With `onSelect`, a tap or a click on a bar, point or slice chooses it (see [Choosing an item](#choosing-an-item)). With `onMarker`, a tap or a click on a marker's line or label chooses it (see [Markers](#markers)).
-- **Zoom.** A chart that does not zoom has no zoom buttons, and no drag. A zoomable chart follows the [Zoom and pan](#zoom-and-pan) rules: an embedded one leaves the wheel, a pinch and a finger's drag to the page, and an expanded one takes them (`touch-action: none`). Its buttons are the tap alternative to a pinch (section 8). Under a coarse pointer they are 44 px.
+- **Zoom.** A chart that does not zoom has no zoom buttons, and no drag. A zoomable chart follows the [Zoom and pan](#zoom-and-pan) rules: an embedded one leaves the wheel, a pinch and a finger's drag to the page, and an expanded one takes them (`touch-action: none`). Its buttons and its range slider are the tap alternatives to a pinch (section 8). Under a coarse pointer the buttons are 44 px. A sideways drag on the range slider moves a thumb, and a vertical drag scrolls the page.
 
 ## Performance
 
@@ -2664,7 +2667,7 @@ With `onSelect`, or with `selectable: true`, a person can choose a bar, a point 
 - A pie, donut or polar chart takes one series, so there are no rings of several series.
 - A waterfall's `totals` are set when the chart is made. `setData` cannot change them, and it throws if a total is no longer one of the categories. To change the totals, destroy the chart and make a new one.
 - `exportSVG` not provided.
-- There is no range slider under a zoomable chart yet, and no linked charts. `onRange` and `setRange` let a host keep charts in step.
+- There are no linked charts yet. `onRange` and `setRange` let a host keep charts in step.
 - In Safari on macOS, a trackpad pinch over an expanded chart zooms the page, not the chart. Safari sends `gesturechange` for it, which the zoom plugin does not read. `Ctrl` and the wheel, the buttons and the keys zoom the chart there.
 - Combo, waterfall, scatter and bubble charts have no time axis.
 
@@ -20508,6 +20511,8 @@ A range input component with single-value and dual-thumb range modes, optional t
 </script>
 ```
 
+`createSlider(container, options)` takes the element to mount into, or its ID. An element need not be in the document yet, so a component can mount a slider into its own markup before it is placed. An ID that is not in the document throws.
+
 ## Configuration Options
 
 | Option | Type | Default | Description |
@@ -20520,10 +20525,12 @@ A range input component with single-value and dual-thumb range modes, optional t
 | `valueLow` | `number` | `25` | Low value (range mode) |
 | `valueHigh` | `number` | `75` | High value (range mode) |
 | `label` | `string` | `undefined` | Label text above the slider |
+| `labelLow` | `string` | `label` | The name a screen reader gives the low thumb in range mode |
+| `labelHigh` | `string` | `label` | The name a screen reader gives the high thumb in range mode |
 | `showValue` | `boolean` | `true` | Show value label below the slider |
 | `showTicks` | `boolean` | `false` | Show tick marks along the track |
 | `tickInterval` | `number` | Same as `step` | Interval between tick marks |
-| `formatValue` | `(v: number) => string` | `String(v)` | Custom value formatter |
+| `formatValue` | `(v: number) => string` | `String(v)` | Custom value formatter. A screen reader reads each thumb's value through it too. |
 | `disabled` | `boolean` | `false` | Disable the slider |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Slider orientation |
 | `size` | `"mini" \| "sm" \| "default" \| "lg"` | `"default"` | Size variant |
@@ -20578,9 +20585,10 @@ In vertical orientation, ArrowUp/Down are the primary directional keys.
 
 ## Accessibility
 
-- Each thumb has `role="slider"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`
+- Each thumb has `role="slider"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`. `setMin` and `setMax` keep the first two current.
+- With `formatValue`, each thumb's `aria-valuetext` is its formatted value, such as "$200", so a screen reader does not read the raw number.
 - `aria-orientation` reflects horizontal or vertical mode
-- `aria-label` is set from the `label` option
+- `aria-label` is set from the `label` option. In range mode, `labelLow` and `labelHigh` give each thumb a name of its own, such as "Lowest price" and "Highest price". Without them, both thumbs take `label`.
 - Full keyboard navigation with arrow keys, Home, End, PageUp, PageDown
 - Focus indicator uses `:focus-visible` ring
 

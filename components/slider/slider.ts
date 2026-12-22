@@ -37,13 +37,17 @@ export interface SliderOptions
     valueHigh?: number;
     /** Label text above the slider. */
     label?: string;
+    /** The name a screen reader gives the low thumb in range mode. Default: label. */
+    labelLow?: string;
+    /** The name a screen reader gives the high thumb in range mode. Default: label. */
+    labelHigh?: string;
     /** Show the current value label. Default: true. */
     showValue?: boolean;
     /** Show tick marks along the track. Default: false. */
     showTicks?: boolean;
     /** Interval between tick marks. Defaults to step. */
     tickInterval?: number;
-    /** Custom value formatter. */
+    /** Custom value formatter. A screen reader reads each thumb's value through it too. */
     formatValue?: (v: number) => string;
     /** Disable the slider. Default: false. */
     disabled?: boolean;
@@ -530,9 +534,15 @@ class SliderImpl implements SliderHandle
             "aria-orientation": this.orientation,
         });
 
-        if (this.opts.label)
+        const name = (role === "low" ? this.opts.labelLow : role === "high" ? this.opts.labelHigh : undefined)
+            ?? this.opts.label;
+        if (name)
         {
-            setAttr(thumb, { "aria-label": this.opts.label });
+            setAttr(thumb, { "aria-label": name });
+        }
+        if (this.opts.formatValue)
+        {
+            setAttr(thumb, { "aria-valuetext": this.formatVal(this.getThumbValue(role)) });
         }
 
         thumb.addEventListener("keydown", (e) => this.onThumbKeydown(e, role));
@@ -707,17 +717,28 @@ class SliderImpl implements SliderHandle
         return String(v);
     }
 
-    /** Update ARIA valuenow on thumb(s). */
+    /** Update ARIA valuenow on thumb(s), and valuetext when a formatter is given. */
     private updateAriaValues(): void
     {
         if (this.mode === "range")
         {
-            this.thumbLowEl?.setAttribute("aria-valuenow", String(this.valueLow));
-            this.thumbHighEl?.setAttribute("aria-valuenow", String(this.valueHigh));
+            this.setThumbAria(this.thumbLowEl, this.valueLow);
+            this.setThumbAria(this.thumbHighEl, this.valueHigh);
         }
         else
         {
-            this.thumbEl.setAttribute("aria-valuenow", String(this.value));
+            this.setThumbAria(this.thumbEl, this.value);
+        }
+    }
+
+    private setThumbAria(thumb: HTMLElement | null, v: number): void
+    {
+        thumb?.setAttribute("aria-valuemin", String(this.opts.min));
+        thumb?.setAttribute("aria-valuemax", String(this.opts.max));
+        thumb?.setAttribute("aria-valuenow", String(v));
+        if (this.opts.formatValue)
+        {
+            thumb?.setAttribute("aria-valuetext", this.formatVal(v));
         }
     }
 
@@ -981,24 +1002,24 @@ class SliderImpl implements SliderHandle
 
 /**
  * Create a Slider component and mount it into a container.
- * @param containerId - ID of the DOM element to mount into.
- * @param options     - Slider configuration options.
+ * @param containerOrId - The element to mount into, or its ID. An element need not be in the document yet.
+ * @param options       - Slider configuration options.
  * @returns A SliderHandle for programmatic control.
  */
 export function createSlider(
-    containerId: string, options?: SliderOptions
+    containerOrId: string | HTMLElement, options?: SliderOptions
 ): SliderHandle
 {
     const impl = new SliderImpl(options ?? {});
 
-    const container = document.getElementById(containerId);
+    const container = typeof containerOrId === "string" ? document.getElementById(containerOrId) : containerOrId;
 
     // ERR-1. The else branch used to warn and carry on, so the caller got
     // a working handle to a slider that was nowhere on the page.
     if (!container)
     {
         throw new Error(
-            `${LOG_PREFIX} Container "${containerId}" was not found. `
+            `${LOG_PREFIX} Container "${containerOrId}" was not found. `
             + "Insert the element before creating the slider.");
     }
 
