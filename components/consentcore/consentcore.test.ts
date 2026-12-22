@@ -237,6 +237,21 @@ describe("ConsentCore loader", () =>
         expect(heard.map(h => [h.decision, h.source])).toEqual([["denied", "loader"]]);
     });
 
+    test("ready resolves once the loader answers, even with no decisions, and at once with no loader", async () =>
+    {
+        let answer: (v: never[]) => void = () => undefined;
+        const c = core({ storageKey: "with-loader", loader: () => new Promise((r) => { answer = r; }) });
+        let readyNow = false;
+        void c.ready().then(() => { readyNow = true; });
+        await settle();
+        const before = readyNow;
+        answer([]);
+        await c.ready();
+
+        expect([before, readyNow, c.isLoading()]).toEqual([false, true, false]);
+        await expect(core().ready()).resolves.toBeUndefined();
+    });
+
     test("a loader that rejects keeps the stored state and reports it not loaded", async () =>
     {
         const stored = core();

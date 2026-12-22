@@ -56,7 +56,7 @@ Pass the core to ConsentBanner and ConsentPrompt, so a page has one consent stat
 - **Without a recorder,** a decision takes effect at once, and is stored in the browser only. `recorded` is false.
 - **A grant waits for the recorder.** It is `pending`, and the earlier state stays, until the recorder resolves. When the recorder rejects, `decide` resolves with `applied: false`, the error, and a `retry` that sends the same record, with the same `recordId`.
 - **A refusal or a withdrawal takes effect at once.** Its record goes into the outbox first, and is retried after 2, 4, 8 and 16 seconds, then every 5 minutes, on the `online` event, and by the next page's core, always with the same `recordId`.
-- **The loader wins.** Its decisions replace the stored ones, are marked recorded, and are announced with `source: "loader"`. While it runs, `isLoading()` is true. When it rejects, the stored state stays, and `isLoaded()` is false. `reload()` calls it again.
+- **The loader wins.** Its decisions replace the stored ones, are marked recorded, and are announced with `source: "loader"`. While it runs, `isLoading()` is true. When it rejects, the stored state stays, and `isLoaded()` is false. `reload()` calls it again. `ready()` resolves when it has answered or failed, at once when there is no loader.
 - **Unknown is never consent.** A missing, damaged or unreadable stored state, a decision for another `purposeVersion`, and one older than `maxAgeDays` are all `null`.
 - **Blocked storage** keeps the state for the page, and `isPersisted()` is false.
 

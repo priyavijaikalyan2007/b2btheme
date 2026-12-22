@@ -2,7 +2,7 @@
 
 # Component Index
 
-149 implemented components. Use this file for quick lookup; see each component's README for full API details.
+150 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -170,6 +170,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | choicecards | A set of options shown as cards, where the person picks one, or several when allowed. | `createChoiceCards()` | [README](components/choicecards/README.md) |
 | consentbanner | Asks a visitor whether a public site may use cookies by category, such as "Analytics". | `createConsentBanner()` | [README](components/consentbanner/README.md) |
 | consentcore | The consent state that ConsentBanner and ConsentPrompt share. | `createConsentCore()` | [README](components/consentcore/README.md) |
+| consentprompt | Asks about one stated purpose, such as "Use my content to improve AI features". | `createConsentPrompt()` | [README](components/consentprompt/README.md) |
 | contextmenu | A theme-aware, accessible context menu component with icons, keyboard shortcuts, separators, sub-menus, checked/radio... | `createContextMenu()` | [README](components/contextmenu/README.md) |
 | controllock | A small control that shows who holds control of one shared thing, and lets the person take it, release it or ask for it. | `createControlLock()` | [README](components/controllock/README.md) |
 | diagramengine | Universal vector canvas engine for diagramming, graph visualization, technical drawing, poster creation, and embedded... | `createDiagramEngine()` | [README](components/diagramengine/README.md) |

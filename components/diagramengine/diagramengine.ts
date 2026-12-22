@@ -12519,6 +12519,19 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "consentprompt":
+            // A titled box: the purpose, its text, and Allow and Do not allow of equal weight.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_HEADER_BG, C_BORDER, 6);
+                uiText(g, x + 16, y + 28, "Use my content to improve AI features", { size: 11, weight: 600,
+                    fill: C_TEXT });
+                uiText(g, x + 16, y + 52, "We use what you write to improve our models.",
+                    { size: 9, fill: C_TEXT_SEC });
+                uiButton(g, x + 16, y + h - 40, 90, 24, "Allow", { fill: C_PRIMARY, textFill: C_BG });
+                uiButton(g, x + 114, y + h - 40, 90, 24, "Do not allow", { fill: C_PRIMARY, textFill: C_BG });
+            };
+
         case "consentbanner":
             // A bar at the bottom: the text with its policy link, and Accept all and Reject all of equal weight.
             return (g, x, y, w, h) =>
@@ -13223,6 +13236,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["siteheader",        "Site Header",            "\u2580", 960, 64],
     ["mediaframe",        "Media Frame",            "\u25A3", 640, 400],
     ["consentbanner",     "Consent Banner",         "\u2611", 720, 72],
+    ["consentprompt",     "Consent Prompt",         "\u2713", 420, 160],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

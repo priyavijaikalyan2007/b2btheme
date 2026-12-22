@@ -127,6 +127,11 @@ const NOT_MOUNTABLE: Readonly<Record<string, string>> =
         + "consent to cookies belongs to the site, not to an agent's surface, "
         + "and one page has one banner.",
 
+    consentprompt:
+        "Consent is the app's legal record of what a person allowed: an "
+        + "agent must not word the purpose or ask for it. It needs the page's "
+        + "consent core, which holds the host's recorder.",
+
     consentcore:
         "Not UI: the consent state, records and recorder rules that "
         + "ConsentBanner and ConsentPrompt share. It renders nothing and has "

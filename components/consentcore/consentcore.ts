@@ -195,6 +195,8 @@ export interface ConsentCoreHandle
     decide(choice: ConsentChoice): Promise<ConsentOutcome>;
     /** Calls the loader again; resolves when it answered. */
     reload(): Promise<void>;
+    /** Resolves when the loader has answered or failed, at once when there is no loader. */
+    ready(): Promise<void>;
     /** True while the loader has not answered. */
     isLoading(): boolean;
     /** False when the loader rejected; true when it answered, or when there is no loader. */
@@ -278,6 +280,7 @@ class ConsentCore implements ConsentCoreHandle
     private destroyed = false;
     private retryTimer: ReturnType<typeof setTimeout> | null = null;
     private retryCount = 0;
+    private loadPromise: Promise<void> = Promise.resolve();
     private readonly onOnline = (): void => { void this.flushOutbox(); };
 
     constructor(key: string, options: ConsentCoreOptions)
@@ -287,7 +290,7 @@ class ConsentCore implements ConsentCoreHandle
         this.readStored();
         window.addEventListener("online", this.onOnline);
         if (options.recorder) { void this.flushOutbox(); }
-        if (options.loader) { void this.reload(); }
+        if (options.loader) { this.loadPromise = this.reload(); }
         logInfo("Created", key, options.recorder ? "with a recorder" : "in the browser only");
     }
 
@@ -312,6 +315,7 @@ class ConsentCore implements ConsentCoreHandle
     }
 
     isLoading(): boolean { return this.loading; }
+    ready(): Promise<void> { return this.loadPromise; }
     isLoaded(): boolean { return this.loaded; }
     isPersisted(): boolean { return this.persisted; }
 
@@ -492,10 +496,15 @@ class ConsentCore implements ConsentCoreHandle
     // THE LOADER: the backend's decisions win over the stored ones
     // ------------------------------------------------------------------------
 
-    async reload(): Promise<void>
+    reload(): Promise<void>
     {
-        const loader = this.options.loader;
-        if (!loader) { return; }
+        if (!this.options.loader) { return Promise.resolve(); }
+        this.loadPromise = this.load(this.options.loader);
+        return this.loadPromise;
+    }
+
+    private async load(loader: () => Promise<ConsentDecision[]>): Promise<void>
+    {
         this.loading = true;
         try
         {

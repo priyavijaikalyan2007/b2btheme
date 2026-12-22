@@ -130,9 +130,12 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * unit tests prove the label refusal. Thirteen: createConsentBanner's
  * policyVersion and policyHref. Its control call throws first on the missing
  * window.createConsentCore it keeps its state in, by the same rule. Its unit
- * tests prove both refusals.
+ * tests prove both refusals. Fourteen: createConsentPrompt's purposeId,
+ * purposeVersion, title and text. Its control call throws first on the
+ * stub's core, which is not a ConsentCore, since a prompt with no core has
+ * nowhere to record a decision. Its unit tests prove the refusals.
  */
-const VERDICT_UNREACHABLE = 20;
+const VERDICT_UNREACHABLE = 24;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]
