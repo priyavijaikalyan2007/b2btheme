@@ -52,6 +52,17 @@ Shortcuts for interacting with the `DockLayout`, `Sidebar`, and `TabbedPanel`.
 | `Enter` / `Space` on the menu button | **Open or Close** the menu | [[SiteHeader]] |
 | `Escape` | **Close** the open menu, and return the focus to the menu button | [[SiteHeader]] |
 
+### Doc Viewer, adopt mode
+
+[[DocViewer]]. On a static page DocViewer adopted, the contents are a `nav` of links, and a branch is a `<details>`, so `Tab` reaches each link and each branch title.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowRight` on a branch title | **Open** the branch | [[DocViewer]] |
+| `ArrowLeft` | **Close** the branch, from its title or a link inside it, and move the focus to the title | [[DocViewer]] |
+| `Enter` / `Space` on a branch title | **Open or Close** the branch, natively | [[DocViewer]] |
+| `Escape` in the open contents, below 768 px | **Close** the contents, and return the focus to the toggle | [[DocViewer]] |
+
 ## 3. Data Views (Grids, Trees & Lists)
 
 Standardized navigation for `TreeGrid`, `TreeView`, and `DataGrid`.
