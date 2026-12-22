@@ -2614,6 +2614,23 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "siteheader":
+            // A brand, a row of links with the current one underlined, and a primary action at the end.
+            return (g, x, y, w, h) =>
+            {
+                const mid = y + h / 2 + 3;
+                uiText(g, x + 16, mid, "knobby.io", { size: 11, weight: 600, fill: C_TEXT });
+                const links = ["Platform", "Vision", "Docs", "Roadmap"];
+                links.forEach((label, i) =>
+                {
+                    const lx = x + w * 0.28 + i * 62;
+                    uiText(g, lx, mid, label, { size: 9, fill: i === 0 ? C_TEXT : C_TEXT_SEC });
+                    if (i === 0) { uiDivider(g, lx, mid + 6, 40); }
+                });
+                uiButton(g, x + w - 76, y + h / 2 - 11, 60, 22, "Sign in", { fill: C_PRIMARY, textFill: C_BG });
+                uiDivider(g, x, y + h - 1, w);
+            };
+
         default:
             return null;
     }
@@ -3273,6 +3290,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["emptystate",        "Empty State",            "\u2300", 300, 200],
     ["marketinghero",     "Marketing Hero",         "\u25a4", 600, 260],
     ["sitefooter",        "Site Footer",            "\u2584", 600, 220],
+    ["siteheader",        "Site Header",            "\u2580", 960, 64],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

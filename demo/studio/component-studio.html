@@ -1252,6 +1252,13 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "siteheader", label: "SiteHeader", icon: "bi-layout-text-window",
+              category: "Navigation", factory: "createSiteHeader", width: 960, height: 64,
+              pattern: "id-opts",
+              defaults: { brand: { name: "knobby.io" },
+                          links: [{ text: "Platform", href: "#", current: true },
+                                  { text: "Docs", href: "#" }],
+                          actions: [{ text: "Sign in", href: "#", primary: true }] } },
             { name: "skeletonloader", label: "SkeletonLoader", icon: "bi-hourglass",
               category: "Feedback", factory: "createSkeletonLoader", width: 300, height: 200,
               pattern: "opts-id",
@@ -2596,6 +2603,22 @@
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "organization": { "name": "Outcrop Inc" },\n  "groups": [{ "title": "Product", "links": [{ "text": "Overview", "href": "#" }] }],\n  "legal": { "copyright": "© 2026 Outcrop Inc" }\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["siteheader"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SiteHeader</h4>' +
+            '<p>The top bar of a public page. Below 992px a Menu button collapses the links.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>brand</code> — { name, href?, logo? }</li>' +
+            '<li><code>links</code> — main links: [{ text, href?, current? }]</li>' +
+            '<li><code>utility</code> — utility links, such as Support and Terms</li>' +
+            '<li><code>actions</code> — at most two: [{ text, href?, primary? }]</li>' +
+            '<li><code>sticky</code> — sticks to the top (boolean)</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "brand": { "name": "knobby.io" },\n  "links": [{ "text": "Platform", "href": "#", "current": true }],\n  "actions": [{ "text": "Sign in", "href": "#", "primary": true }]\n}' +
             '</pre>';
 
         COMPONENT_HELP["skeletonloader"] =

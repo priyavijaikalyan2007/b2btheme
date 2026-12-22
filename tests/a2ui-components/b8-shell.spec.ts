@@ -118,6 +118,30 @@ test.describe("B8 app-shell components under @a2ui/lit", () =>
         await rejected(page, "/groups");
     });
 
+    test("SiteHeader: a main link, a utility link and an action each send linkClick with their text and area",
+        async ({ page }) =>
+    {
+        await mount(page, "SiteHeader", { ...EV, brand: { name: "Outcrop" },
+            links: [{ text: "Apps" }, { text: "Blog", current: true }], utility: [{ text: "Support" }],
+            actions: [{ text: "Sign in", primary: true }], onLinkClick: act("link", "linkClick") });
+
+        await page.getByRole("button", { name: "Blog" }).click();
+        await page.getByRole("button", { name: "Support" }).click();
+        await page.getByRole("button", { name: "Sign in" }).click();
+
+        await sent(page, [["link", { text: "Blog", area: "nav" }], ["link", { text: "Support", area: "utility" }],
+            ["link", { text: "Sign in", area: "action" }]]);
+    });
+
+    test("SiteHeader: a link href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "SiteHeader", links: { path: "/links" } },
+            { links: [{ text: "Go", href: "javascript:alert(1)" }] }));
+
+        await rejected(page, "/links");
+    });
+
     test("TenantSwitcher: picking a tenant sends onSwitch, and Create sends the search text", async ({ page }) =>
     {
         await mount(page, "TenantSwitcher", { ...TENANTS, onSwitch: act("switch", "switch"),

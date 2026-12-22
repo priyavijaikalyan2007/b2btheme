@@ -43,6 +43,15 @@ Shortcuts for interacting with the `DockLayout`, `Sidebar`, and `TabbedPanel`.
 | `Alt + D` | **Focus Address Bar** / Breadcrumb | [[Breadcrumb]] |
 | `F1` | **Help** / Documentation for current view | Global |
 
+### Site Header
+
+[[SiteHeader]]. The skip link is the first focusable element. Below 992 px the menu button is a disclosure: the focus is not trapped in the open menu.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` on the menu button | **Open or Close** the menu | [[SiteHeader]] |
+| `Escape` | **Close** the open menu, and return the focus to the menu button | [[SiteHeader]] |
+
 ## 3. Data Views (Grids, Trees & Lists)
 
 Standardized navigation for `TreeGrid`, `TreeView`, and `DataGrid`.

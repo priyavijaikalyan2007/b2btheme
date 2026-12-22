@@ -817,7 +817,8 @@ export const BASELINES = {
     // OnCallSchedule and OnCallNow (2026-12-18): 32586 -> 32642, their stencils and embed entries, for the
     // same reason.
     // Heatmap (2026-12-18): 32642 -> 32668, its stencil and its embed entry, for the same reason.
-    diagramengineLines: 32668,
+    // SiteHeader (2026-12-22): 32668 -> 32686, its stencil, for the same reason.
+    diagramengineLines: 32686,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

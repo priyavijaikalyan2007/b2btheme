@@ -2,7 +2,7 @@
 
 # Component Index
 
-145 implemented components. Use this file for quick lookup; see each component's README for full API details.
+146 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -217,6 +217,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | ruler | A canvas-based calibrated ruler with cursor tracking, multiple unit systems, and DPI-aware rendering. | `createRuler()` | [README](components/ruler/README.md) |
 | sharedialog | A modal dialog for sharing resources with configurable access levels. | `createShareDialog()`, `showShareDialog()` | [README](components/sharedialog/README.md) |
 | sitefooter | The footer for a public page: organization details, grouped navigation,. | `createSiteFooter()` | [README](components/sitefooter/README.md) |
+| siteheader | The top bar of a public page: the brand, the main links, utility links, up to. | `createSiteHeader()` | [README](components/siteheader/README.md) |
 | slatimer | One or more timers for one record, such as a support ticket or an incident. | `createSlaTimer()` | [README](components/slatimer/README.md) |
 | slider | A range input component with single-value and dual-thumb range modes, optional tick marks, value labels, keyboard nav... | `createSlider()` | [README](components/slider/README.md) |
 | smarttextinput | A behavioral middleware engine (non-UI) that attaches to text inputs and provides trigger-based inline references suc... | `createSmartTextInput()` | [README](components/smarttextinput/README.md) |

@@ -1,0 +1,253 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: SiteHeaderStyles
+ * 📜 PURPOSE: Styles for the public-site header. This file is the contract —
+ *    with no script on the page, every link shows and the menu wraps. The
+ *    menu collapses only on a root the script has marked enhanced.
+ * 🔗 RELATES: [[SiteHeader]], [[SiteFooter]], [[MarketingHero]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// The width at and above which the menu is a row (H4). Keep in step with WIDE_QUERY in siteheader.ts.
+$siteheader-wide: map-get($grid-breakpoints, lg);
+
+// Above page content and below BannerBar (1045), StatusBar (1040) and the modals.
+$siteheader-z-index: 1020;
+
+// ============================================================================
+// ROOT
+// ============================================================================
+
+.siteheader {
+    position: relative;
+    border-bottom: 1px solid var(--theme-border-color);
+    background-color: var(--theme-surface-bg);
+    color: var(--theme-text-primary);
+    // Every string is author-supplied: a long brand or a translated label wraps
+    // inside its own box, not past the viewport.
+    overflow-wrap: anywhere;
+}
+
+.siteheader-sticky {
+    position: sticky;
+    top: 0;
+    z-index: $siteheader-z-index;
+}
+
+// A heading reached by a link stops below a sticky header (H7). The script
+// measures the header; without it, a typical one-row height.
+html:has(.siteheader-sticky) {
+    scroll-padding-top: var(--siteheader-height, 4.5rem);
+}
+
+// ============================================================================
+// BAR
+// ============================================================================
+
+.siteheader-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacer * 0.5 $spacer * 1.5;
+    padding: $spacer * 0.75 $spacer * 1.5;
+}
+
+.siteheader-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacer * 0.5;
+    margin-right: auto;
+    color: var(--theme-text-primary);
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-lg;
+    text-decoration: none;
+
+    img,
+    svg {
+        display: block;
+        height: 28px;
+        width: auto;
+    }
+}
+
+// ============================================================================
+// MENU: a wrapping row, with no script and at every width
+// ============================================================================
+
+.siteheader-menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacer * 0.5 $spacer * 1.5;
+    min-width: 0;
+}
+
+.siteheader-links,
+.siteheader-utilitylinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacer * 0.25 $spacer;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.siteheader-utilitylinks {
+    font-size: $font-size-sm;
+}
+
+.siteheader-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacer * 0.5;
+}
+
+// ============================================================================
+// LINKS
+// ============================================================================
+
+// A link with no href is a button (an agent's link over A2UI): it takes the
+// link's look, with the user agent's button chrome removed.
+.siteheader-links button,
+.siteheader-utilitylinks button,
+.siteheader-action:not(.btn) {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.siteheader-links a,
+.siteheader-links button,
+.siteheader-utilitylinks a,
+.siteheader-utilitylinks button,
+.siteheader-action:not(.btn) {
+    display: inline-flex;
+    align-items: center;
+    color: var(--theme-text-secondary);
+    text-decoration: none;
+
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+            text-decoration: underline;
+        }
+    }
+}
+
+// The current section: the primary text color and a bar under it, so color is not the only signal.
+.siteheader-links [aria-current="page"],
+.siteheader-utilitylinks [aria-current="page"] {
+    color: var(--theme-text-primary);
+    font-weight: $font-weight-semibold;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+}
+
+.siteheader a:focus-visible,
+.siteheader button:focus-visible {
+    outline: 2px solid var(--theme-focus-border);
+    outline-offset: 2px;
+}
+
+// ============================================================================
+// MENU BUTTON: shown only by the script, and only below the breakpoint
+// ============================================================================
+
+.siteheader-menubutton {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacer * 0.5;
+    padding: $spacer * 0.375 $spacer * 0.75;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius;
+    background: none;
+    color: var(--theme-text-primary);
+    font: inherit;
+    cursor: pointer;
+
+    &[hidden] {
+        display: none;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
+    }
+}
+
+// Three bars drawn in CSS: the header needs no icon font.
+.siteheader-menuicon {
+    position: relative;
+    width: 16px;
+    height: 2px;
+    background-color: currentColor;
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        width: 16px;
+        height: 2px;
+        background-color: currentColor;
+    }
+
+    &::before { top: -5px; }
+    &::after { top: 5px; }
+}
+
+// ============================================================================
+// ENHANCED, BELOW THE BREAKPOINT: the menu collapses behind its button (H3)
+// ============================================================================
+
+@media (max-width: $siteheader-wide - 0.02px) {
+    .siteheader-enhanced .siteheader-menu {
+        display: none;
+        flex-basis: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: $spacer;
+        padding: $spacer * 0.5 0;
+    }
+
+    .siteheader-enhanced.siteheader-open .siteheader-menu {
+        display: flex;
+    }
+
+    .siteheader-enhanced .siteheader-links,
+    .siteheader-enhanced .siteheader-utilitylinks {
+        flex-direction: column;
+    }
+}
+
+@media (min-width: $siteheader-wide) {
+    .siteheader-menubutton {
+        display: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .siteheader-brand,
+    .siteheader-links a,
+    .siteheader-links button,
+    .siteheader-utilitylinks a,
+    .siteheader-utilitylinks button,
+    .siteheader-action,
+    .siteheader-menubutton {
+        min-height: 44px;
+    }
+}

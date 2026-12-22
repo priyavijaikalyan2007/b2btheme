@@ -3749,6 +3749,12 @@ convention (ADR-146, D5).
 
 **Use Cases:** Every page that loads the theme, login pages served by another system, static pages.
 
+## 28.5✅Site Header
+
+The top bar of a public page: the brand, the main links, utility links, up to two actions and a slot for ThemeToggle. Below 992 px a menu button, which the script adds, collapses the links behind a disclosure. With no script, every link shows and wraps. A sticky header sets `--siteheader-height`, so a heading reached by a link stops below it. A static page adopts its own markup with `adopt: true`. Specified in `specs/siteheader.prd.md`.
+
+**Use Cases:** The header of a public site, such as www.knobby.io and outcrop.us.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -3964,6 +3970,7 @@ convention (ADR-146, D5).
 | 28.2 | Site Footer | Public Surfaces | DONE |
 | 28.3 | Auth Card (Login Surface Parity) | Identity & Auth | DONE |
 | 28.4 | Theme Init (Pre-Paint Theme Script) | Identity & Auth | DONE |
+| 28.5 | Site Header | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |
