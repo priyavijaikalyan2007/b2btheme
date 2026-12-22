@@ -189,6 +189,7 @@ import type
 } from "./sidebar/sidebar";
 import type { SiteFooter, createSiteFooter } from "./sitefooter/sitefooter";
 import type { createSiteHeader } from "./siteheader/siteheader";
+import type { createMediaFrame } from "./mediaframe/mediaframe";
 import type { SizesPicker, createSizesPicker } from "./sizespicker/sizespicker";
 import type { SkeletonLoader, createSkeletonLoader } from "./skeletonloader/skeletonloader";
 import type { createSlider } from "./slider/slider";
@@ -760,6 +761,8 @@ declare global
         createSiteFooter?: typeof createSiteFooter;
         /** Published by the SiteHeader component. */
         createSiteHeader?: typeof createSiteHeader;
+        /** Published by the MediaFrame component. */
+        createMediaFrame?: typeof createMediaFrame;
 
         /** Published by the Sizespicker component. */
         createSizesPicker?: typeof createSizesPicker;

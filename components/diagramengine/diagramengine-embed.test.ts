@@ -51,7 +51,7 @@ describe("DiagramEngine — UI Component Stencils", () =>
 
         const after = engine.getAvailableShapes().length;
 
-        expect(after).toBe(before + 163);
+        expect(after).toBe(before + 164);
     });
 
     test("ui-components pack includes datagrid shape", () =>
@@ -73,7 +73,7 @@ describe("DiagramEngine — UI Component Stencils", () =>
         const shapes = engine.getAvailableShapes();
         const uiShapes = shapes.filter((s) => s.category === "ui-components");
 
-        expect(uiShapes.length).toBe(136);
+        expect(uiShapes.length).toBe(137);
     });
 
     test("ui-component shapes have valid defaultSize", () =>
@@ -755,7 +755,7 @@ describe("DiagramEngine — Stencil + Embed Integration", () =>
 
         const after = engine.getAvailableShapes().length;
 
-        expect(after).toBe(before + 163 + 12);
+        expect(after).toBe(before + 164 + 12);
     });
 
     test("loading embed pack with ui-component stencils", () =>
@@ -766,7 +766,7 @@ describe("DiagramEngine — Stencil + Embed Integration", () =>
         const shapes = engine.getAvailableShapes();
         const embeds = engine.getEmbeddableComponents();
 
-        expect(shapes.filter((s) => s.category === "ui-components").length).toBe(136);
+        expect(shapes.filter((s) => s.category === "ui-components").length).toBe(137);
         expect(embeds.size).toBe(123);
     });
 

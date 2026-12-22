@@ -1,0 +1,171 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-MediaFrame
+  PURPOSE: Standalone demo page for the MediaFrame component: a screenshot
+     that follows the theme, a video, a placeholder, a hand-written
+     placeholder that becomes playable, and the ratios.
+  RELATES: [[MediaFrame]], [[MarketingHero]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaFrame - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/mediaframe/mediaframe.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            MediaFrame
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-image"></i> MediaFrame</h2>
+            <p class="text-muted">
+                One screenshot or one video in a frame the theme styles, with an optional caption. Switch the
+                theme with the toggle above: the screenshot swaps to its dark copy at once.
+            </p>
+        </div>
+
+        <!-- 1. A screenshot with a dark copy -->
+        <div class="demo-section">
+            <h3>A screenshot that follows the theme</h3>
+            <div class="row"><div class="col-lg-8" id="frame-shot"></div></div>
+        </div>
+
+        <!-- 2. A video -->
+        <div class="demo-section">
+            <h3>A video</h3>
+            <p class="text-muted">The browser's own player. It never plays by itself. This screen recording has no
+                speech, so it needs no captions.</p>
+            <div class="row"><div class="col-lg-8" id="frame-video"></div></div>
+        </div>
+
+        <!-- 3. A placeholder -->
+        <div class="demo-section">
+            <h3>A placeholder</h3>
+            <p class="text-muted">A video with a poster and no source yet. It shows no play control.</p>
+            <div class="row"><div class="col-lg-8" id="frame-soon"></div></div>
+        </div>
+
+        <!-- 4. Hand-written, made playable -->
+        <div class="demo-section">
+            <h3>Hand-written HTML, made playable</h3>
+            <p class="text-muted">
+                The frame below is literal markup in this page, with no factory call. The button adds a
+                <code>&lt;source&gt;</code> and <code>controls</code>, and the stylesheet hides the label.
+            </p>
+            <div class="row"><div class="col-lg-8">
+                <figure class="mediaframe mediaframe-ratio-16x9" id="frame-hand">
+                    <div class="mediaframe-media">
+                        <video class="mediaframe-video" preload="none" poster="../media/mediaframe/poster.svg"
+                            width="1920" height="1080"></video>
+                        <p class="mediaframe-soon">Video coming soon</p>
+                    </div>
+                    <figcaption class="mediaframe-caption">Written by hand, styled by the contract.</figcaption>
+                </figure>
+                <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="frame-hand-add">Add the
+                    video</button>
+            </div></div>
+        </div>
+
+        <!-- 5. Ratios -->
+        <div class="demo-section">
+            <h3>Ratios</h3>
+            <p class="text-muted">16:9, 4:3, 3:2 and 1:1. The screenshot fits inside each frame, and is never cut.</p>
+            <div class="row g-3">
+                <div class="col-6 col-lg-3" id="frame-r169"></div>
+                <div class="col-6 col-lg-3" id="frame-r43"></div>
+                <div class="col-6 col-lg-3" id="frame-r32"></div>
+                <div class="col-6 col-lg-3" id="frame-r11"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/mediaframe/mediaframe.js"></script>
+
+    <script>
+    // MediaFrame demos
+    (function() {
+        var shot = { src: "../media/mediaframe/board-light.svg", dark: "../media/mediaframe/board-dark.svg",
+            alt: "The board, with three columns of work", width: 1600, height: 900 };
+
+        // 1. A screenshot with a dark copy, the first image on the page, so it loads at once
+        createMediaFrame("frame-shot", {
+            image: Object.assign({}, shot, { eager: true }),
+            caption: "The board shows each piece of work in a column."
+        });
+
+        // 2. A video with no speech
+        createMediaFrame("frame-video", {
+            video: { src: "../media/a2ui/war-room.mp4", type: "video/mp4", poster: "../media/mediaframe/poster.svg",
+                width: 1920, height: 1080, speech: false },
+            caption: "An incident war room, in four acts."
+        });
+
+        // 3. A placeholder
+        createMediaFrame("frame-soon", {
+            video: { poster: "../media/mediaframe/poster.svg", width: 1920, height: 1080 },
+            caption: "A tour of the war room."
+        });
+
+        // 4. Make the hand-written placeholder playable
+        document.getElementById("frame-hand-add").addEventListener("click", function() {
+            var video = document.querySelector("#frame-hand video");
+            var source = document.createElement("source");
+            source.src = "../media/a2ui/war-room.mp4";
+            source.type = "video/mp4";
+            video.appendChild(source);
+            video.setAttribute("controls", "");
+            this.disabled = true;
+        });
+
+        // 5. Ratios
+        createMediaFrame("frame-r169", { image: shot, ratio: "16:9", caption: "16:9" });
+        createMediaFrame("frame-r43", { image: shot, ratio: "4:3", caption: "4:3" });
+        createMediaFrame("frame-r32", { image: shot, ratio: "3:2", caption: "3:2" });
+        createMediaFrame("frame-r11", { image: shot, ratio: "1:1", caption: "1:1" });
+    })();
+    </script>
+</body>
+</html>

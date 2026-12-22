@@ -167,6 +167,8 @@ components/marketinghero/marketinghero.css — marketinghero component CSS
 components/marketinghero/marketinghero.js  — marketinghero component JS
 components/maskedentry/maskedentry.css — maskedentry component CSS
 components/maskedentry/maskedentry.js  — maskedentry component JS
+components/mediaframe/mediaframe.css — mediaframe component CSS
+components/mediaframe/mediaframe.js  — mediaframe component JS
 components/metriccard/metriccard.css — metriccard component CSS
 components/metriccard/metriccard.js  — metriccard component JS
 components/multiselectcombo/multiselectcombo.css — multiselectcombo component CSS
@@ -1189,6 +1191,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/maskedentry/maskedentry.js`
 - Globals: `createMaskedEntry()`
 - Exports: `interface MaskedEntryOptions`, `interface MaskedEntryHandle`, `class MaskedEntry`, `function createMaskedEntry`
+
+### mediaframe
+
+- CSS: `components/mediaframe/mediaframe.css`
+- JS: `components/mediaframe/mediaframe.js`
+- Globals: `createMediaFrame()`
+- Exports: `type MediaFrameRatio`, `interface MediaFrameImage`, `interface MediaFrameCaptions`, `interface MediaFrameVideo`, `interface MediaFrameLabels`, `interface MediaFrameOptions`, `interface MediaFrameHandle`, `class MediaFrame`, `function createMediaFrame`
 
 ### metriccard
 

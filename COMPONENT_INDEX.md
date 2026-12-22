@@ -2,7 +2,7 @@
 
 # Component Index
 
-146 implemented components. Use this file for quick lookup; see each component's README for full API details.
+147 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -195,6 +195,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | magnifier | A cursor-following magnifying glass overlay that clones and scales the content of a target element within a circular ... | `createMagnifier()` | [README](components/magnifier/README.md) |
 | markdownrenderer | Shared markdown-to-HTML rendering utility for the Enterprise Theme. | `createMarkdownRenderer()` | [README](components/markdownrenderer/README.md) |
 | marketinghero | The introduction area for a public page: an optional eyebrow, a heading, a. | `createMarketingHero()` | [README](components/marketinghero/README.md) |
+| mediaframe | One product screenshot or one product video in a frame the theme styles, with. | `createMediaFrame()` | [README](components/mediaframe/README.md) |
 | metriccard | Single-value KPI card for dashboard "KPI strips". | `createMetricCard()` | [README](components/metriccard/README.md) |
 | navrail | App-level **primary navigation** component. | `createNavRail()` | [README](components/navrail/README.md) |
 | notificationcenter | Aggregated notification panel with bell trigger, unread badge, category filters, read/unread state, dismiss per item,... | `createNotificationCenter()` | [README](components/notificationcenter/README.md) |

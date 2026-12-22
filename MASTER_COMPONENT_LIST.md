@@ -3755,6 +3755,12 @@ The top bar of a public page: the brand, the main links, utility links, up to tw
 
 **Use Cases:** The header of a public site, such as www.knobby.io and outcrop.us.
 
+## 28.6✅Media Frame
+
+One product screenshot or one product video in a frame the theme styles, with an optional caption. A screenshot with a dark copy follows `data-bs-theme`, so ThemeToggle swaps it at once. A video uses the browser's own player, never plays by itself, and needs captions when it has speech. A video with a poster and no source is a placeholder, with a "Video coming soon" label that hides itself once the source arrives. It needs no script. Specified in `specs/mediaframe.prd.md`.
+
+**Use Cases:** Product screenshots and videos on www.knobby.io and in Outcrop's guides.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -3971,6 +3977,7 @@ The top bar of a public page: the brand, the main links, utility links, up to tw
 | 28.3 | Auth Card (Login Surface Parity) | Identity & Auth | DONE |
 | 28.4 | Theme Init (Pre-Paint Theme Script) | Identity & Auth | DONE |
 | 28.5 | Site Header | Public Surfaces | DONE |
+| 28.6 | Media Frame | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

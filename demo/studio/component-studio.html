@@ -1252,6 +1252,11 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "mediaframe", label: "MediaFrame", icon: "bi-image",
+              category: "Content", factory: "createMediaFrame", width: 640, height: 400,
+              pattern: "id-opts",
+              defaults: { video: { poster: "../media/mediaframe/poster.svg", width: 1920, height: 1080 },
+                          caption: "A tour of the war room." } },
             { name: "siteheader", label: "SiteHeader", icon: "bi-layout-text-window",
               category: "Navigation", factory: "createSiteHeader", width: 960, height: 64,
               pattern: "id-opts",
@@ -2604,6 +2609,17 @@
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "organization": { "name": "Outcrop Inc" },\n  "groups": [{ "title": "Product", "links": [{ "text": "Overview", "href": "#" }] }],\n  "legal": { "copyright": "© 2026 Outcrop Inc" }\n}' +
             '</pre>';
+
+        COMPONENT_HELP["mediaframe"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">MediaFrame</h4>' +
+            '<p>One screenshot or one video in a frame. A video with no source is a placeholder.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>image</code> — { src, dark?, alt, width, height, eager? }</li>' +
+            '<li><code>video</code> — { poster, width, height, src?, captions?, speech? }</li>' +
+            '<li><code>caption</code> — the text under the media</li>' +
+            '<li><code>ratio</code> — "16:9", "4:3", "3:2" or "1:1"</li>' +
+            '</ul>';
 
         COMPONENT_HELP["siteheader"] =
             '<h4 style="margin:0 0 4px;font-size:13px;">SiteHeader</h4>' +

@@ -1,0 +1,116 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: MediaFrameStyles
+ * 📜 PURPOSE: Styles for a framed screenshot or video. This file is the
+ *    contract — it works on hand-authored markup with no script on the page:
+ *    it swaps the light and dark images and hides a placeholder's label.
+ * 🔗 RELATES: [[MediaFrame]], [[MarketingHero]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// FRAME
+// ============================================================================
+
+.mediaframe {
+    margin: 0;
+    min-width: 0;
+}
+
+.mediaframe-media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-surface-raised-bg);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 8px 24px rgba(15, 23, 42, 0.06);
+
+    // The media fits inside the frame's ratio, and a screenshot of another shape is never cut (M8).
+    img,
+    video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}
+
+.mediaframe-ratio-4x3 .mediaframe-media { aspect-ratio: 4 / 3; }
+.mediaframe-ratio-3x2 .mediaframe-media { aspect-ratio: 3 / 2; }
+.mediaframe-ratio-1x1 .mediaframe-media { aspect-ratio: 1 / 1; }
+
+// ============================================================================
+// LIGHT AND DARK: the theme's data-bs-theme, not the system setting (M1)
+// ============================================================================
+
+.mediaframe-media .mediaframe-dark,
+[data-bs-theme="dark"] .mediaframe-media .mediaframe-light {
+    display: none;
+}
+
+[data-bs-theme="dark"] .mediaframe-media .mediaframe-dark {
+    display: block;
+}
+
+// ============================================================================
+// PLACEHOLDER: a poster and a label, until the video has a source (M6, M7)
+// ============================================================================
+
+.mediaframe-soon {
+    position: absolute;
+    left: 50%;
+    bottom: $spacer;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: $spacer * 0.375 $spacer * 0.75;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius;
+    background-color: var(--theme-surface-bg);
+    color: var(--theme-text-primary);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    white-space: nowrap;
+}
+
+.mediaframe-media:has(source) .mediaframe-soon {
+    display: none;
+}
+
+// ============================================================================
+// CAPTION
+// ============================================================================
+
+.mediaframe-caption {
+    margin-top: $spacer * 0.5;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+    line-height: $line-height-lg;
+    overflow-wrap: anywhere;
+}
+
+.mediaframe-transcript {
+    color: var(--theme-primary);
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-focus-border);
+        outline-offset: 2px;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .mediaframe-transcript {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}

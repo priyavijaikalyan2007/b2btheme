@@ -12519,6 +12519,19 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "mediaframe":
+            // A framed screenshot: a bordered frame with a dim board inside, and a caption below.
+            return (g, x, y, w, h) =>
+            {
+                const fh = h - 28;
+                uiRect(g, x + 8, y + 8, w - 16, fh - 8, C_HEADER_BG, C_BORDER, 6);
+                for (let col = 0; col < 3; col++)
+                {
+                    uiRect(g, x + 24 + col * ((w - 48) / 3), y + 24, (w - 48) / 3 - 12, fh - 40, C_BG, C_BORDER, 4);
+                }
+                uiText(g, x + 8, y + h - 8, "The board shows each piece of work.", { size: 9, fill: C_TEXT_SEC });
+            };
+
         case "siteheader":
             // A brand, a row of links with the current one underlined, and a primary action at the end.
             return (g, x, y, w, h) =>
@@ -13196,6 +13209,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["marketinghero",     "Marketing Hero",         "\u25a4", 600, 260],
     ["sitefooter",        "Site Footer",            "\u2584", 600, 220],
     ["siteheader",        "Site Header",            "\u2580", 960, 64],
+    ["mediaframe",        "Media Frame",            "\u25A3", 640, 400],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

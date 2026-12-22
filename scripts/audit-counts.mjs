@@ -818,7 +818,8 @@ export const BASELINES = {
     // same reason.
     // Heatmap (2026-12-18): 32642 -> 32668, its stencil and its embed entry, for the same reason.
     // SiteHeader (2026-12-22): 32668 -> 32686, its stencil, for the same reason.
-    diagramengineLines: 32686,
+    // MediaFrame (2026-12-22): 32686 -> 32700, its stencil, for the same reason.
+    diagramengineLines: 32700,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,
