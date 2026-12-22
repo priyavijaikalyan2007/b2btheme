@@ -1153,7 +1153,7 @@
   related: ["DarkModeTokens", "DarkModePhase1", "EnterpriseTheme", "CustomComponents"]
 
 - name: "ThemeToggle"
-  definition: "Compact three-state theme switcher component — Light (bi-sun), Auto (bi-circle-half, OS prefers-color-scheme), Dark (bi-moon-fill). Sets data-bs-theme attribute on <html> for Bootstrap 5 dark mode. Does not persist — host app controls storage via defaultTheme and onChange callback. Watches OS preference via matchMedia in auto mode. Factory: createThemeToggle(options) -> ThemeToggleHandle. ADR-072."
+  definition: "Compact three-state theme switcher component — Light (bi-sun), Auto (bi-circle-half, OS prefers-color-scheme), Dark (bi-moon-fill). Sets data-bs-theme attribute on <html> for Bootstrap 5 dark mode. Does not persist — host app controls storage via defaultTheme and onChange callback. Watches OS preference via matchMedia in auto mode. Factory: createThemeToggle(options) -> ThemeToggleHandle. ADR-072. With storageKey (host-only), it reads its first mode from localStorage under that key (a saved mode wins over defaultTheme) and writes each mode there, guarded so blocked storage keeps it working in-page; ThemeInit reads the same key when its script tag carries data-storage-key."
   anchor_file: "components/themetoggle/themetoggle.ts"
   related: ["DarkModeTokens", "DarkModePhase1", "EnterpriseTheme"]
 

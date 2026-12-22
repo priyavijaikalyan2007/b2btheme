@@ -1575,7 +1575,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/themeinit/themeinit.css`
 - JS: `components/themeinit/themeinit.js`
 - Globals: none
-- Exports: `type ThemeInitMode`, `type ThemeInitResolved`, `interface ThemeInitEnvironment`, `function parseThemeCookie`, `function readThemeMode`, `function resolveThemeMode`, `function runThemeInit`, `function buildBrowserEnvironment`
+- Exports: `type ThemeInitMode`, `type ThemeInitResolved`, `interface ThemeInitEnvironment`, `function parseThemeCookie`, `function readThemeMode`, `function resolveThemeMode`, `function runThemeInit`, `function readStorageKey`, `function buildBrowserEnvironment`
 
 ### themetoggle
 

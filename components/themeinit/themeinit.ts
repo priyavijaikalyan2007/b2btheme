@@ -64,6 +64,9 @@ function logDebug(...args: unknown[]): void
 /** Cookie AND localStorage key — the R3 contract shared with ThemeManager. */
 const THEME_PREFERENCE_KEY = "knobby-theme";
 
+/** A key a page may name instead, with data-storage-key on the script tag: letters, digits, ".", "_" and "-". */
+const STORAGE_KEY_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
+
 const PREFERS_DARK_QUERY = "(prefers-color-scheme: dark)";
 
 // ============================================================================
@@ -90,6 +93,9 @@ export interface ThemeInitEnvironment
 
     /** Element receiving data-bs-theme — document.documentElement in browsers. */
     root: Element;
+
+    /** The cookie and localStorage key. Default: "knobby-theme". */
+    key?: string;
 }
 
 /**
@@ -125,7 +131,7 @@ function asValidMode(value: string | null): ThemeInitMode | null
  * corrupted or tampered cookie can never inject anything into the DOM.
  * First occurrence wins, matching browser cookie-ordering semantics.
  */
-export function parseThemeCookie(cookieString: string): ThemeInitMode | null
+export function parseThemeCookie(cookieString: string, key: string = THEME_PREFERENCE_KEY): ThemeInitMode | null
 {
     const pairs = cookieString.split(";");
     for (const pair of pairs)
@@ -134,7 +140,7 @@ export function parseThemeCookie(cookieString: string): ThemeInitMode | null
         if (eq < 0) continue;
 
         const name = pair.slice(0, eq).trim();
-        if (name !== THEME_PREFERENCE_KEY) continue;
+        if (name !== key) continue;
 
         return asValidMode(pair.slice(eq + 1).trim());
     }
@@ -147,7 +153,7 @@ export function parseThemeCookie(cookieString: string): ThemeInitMode | null
  */
 export function readThemeMode(env: ThemeInitEnvironment): ThemeInitMode | null
 {
-    const fromCookie = parseThemeCookie(env.cookie);
+    const fromCookie = parseThemeCookie(env.cookie, env.key);
     if (fromCookie !== null)
     {
         return fromCookie;
@@ -253,12 +259,30 @@ export function runThemeInit(env: ThemeInitEnvironment): () => void
     return watchSystemTheme(query, env.root);
 }
 
+/**
+ * The key a page names on ThemeInit's script tag, with data-storage-key, such
+ * as "outcrop-theme", or "knobby-theme" when it names none. A key with other
+ * characters throws, naming the attribute.
+ */
+export function readStorageKey(script: Element | null): string
+{
+    const key = script?.getAttribute("data-storage-key");
+    if (key === null || key === undefined) { return THEME_PREFERENCE_KEY; }
+    if (!STORAGE_KEY_PATTERN.test(key))
+    {
+        throw new Error(`${LOG_PREFIX} data-storage-key "${key}" is not a key: use letters, digits, ".", "_" `
+            + "and \"-\", up to 64 of them.");
+    }
+    return key;
+}
+
 /** Builds the real browser environment for the auto-run entry point. */
-export function buildBrowserEnvironment(): ThemeInitEnvironment
+export function buildBrowserEnvironment(key: string = THEME_PREFERENCE_KEY): ThemeInitEnvironment
 {
     return {
+        key,
         cookie: document.cookie,
-        readStorage: () => window.localStorage.getItem(THEME_PREFERENCE_KEY),
+        readStorage: () => window.localStorage.getItem(key),
         matchMedia: typeof window.matchMedia === "function"
             ? window.matchMedia.bind(window)
             : undefined,
@@ -272,5 +296,5 @@ export function buildBrowserEnvironment(): ThemeInitEnvironment
 
 if (typeof window !== "undefined" && typeof document !== "undefined")
 {
-    runThemeInit(buildBrowserEnvironment());
+    runThemeInit(buildBrowserEnvironment(readStorageKey(document.currentScript)));
 }

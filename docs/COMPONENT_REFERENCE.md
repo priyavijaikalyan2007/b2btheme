@@ -23748,7 +23748,8 @@ and any `*.knobby.io` page — including the Keycloak login pages on
 `auth.knobby.io` — reads it through this script.
 
 Unlike the other entries in `components/`, ThemeInit is **not a UI
-component**: it renders nothing, has no factory, and takes no options. It
+component**: it renders nothing, has no factory, and takes one optional
+attribute on its script tag, `data-storage-key`. It
 lives here to reuse the component build pipeline (TypeScript → IIFE →
 minify) and is additionally published at a stable top-level URL.
 
@@ -23777,7 +23778,21 @@ No inline JavaScript is required, so the script is compatible with a strict
 `Content-Security-Policy` (e.g. Keycloak's) without a nonce or hash — only
 `script-src https://static.knobby.io` needs allowlisting.
 
+## A site's own key
+
+A site that keeps its own preference, such as outcrop.us with `outcrop-theme`, names its key on the script tag. ThemeInit then reads the cookie and the localStorage entry of that name, in place of `knobby-theme`:
+
+```html
+<script src="https://static.knobby.io/js/theme-init.js" data-storage-key="outcrop-theme"></script>
+```
+
+The key takes letters, digits, `.`, `_` and `-`, up to 64 of them. Any other key throws, and the page keeps the stylesheet's light theme. A page without the attribute reads `knobby-theme`, as before.
+
+Give [ThemeToggle](../themetoggle/README.md#a-sites-own-key) the same key as its `storageKey`, so the toggle saves each choice where ThemeInit reads it. The site needs no inline script and no cookie across domains.
+
 ## Resolution order
+
+The key below is `knobby-theme`, or the key `data-storage-key` names.
 
 1. **Cookie** `knobby-theme` (Domain `.knobby.io`) — value must be exactly
    `light`, `dark`, or `auto`; anything else is ignored (strict validation).
@@ -23819,7 +23834,7 @@ listener (test use only).
 
 ## Non-goals
 
-- **No persistence.** It never writes the cookie or localStorage.
+- **No persistence.** It never writes the cookie or localStorage. ThemeToggle's `storageKey`, or the app, writes it.
 - **No THEME_CHANGED bridge.** Shell/iframe live-sync stays in the app's
   `ThemeManager.setupSubAppTheme()`; pages that converge onto this script
   keep that wiring separately if they are embedded in the shell.
@@ -23892,6 +23907,7 @@ Place this inline script in `<head>` **before** any CSS to prevent a flash of un
 | `container` | `HTMLElement` | — | **Required.** Element to render the toggle into. |
 | `defaultTheme` | `"light" \| "dark" \| "auto"` | `"auto"` | Initial mode. "auto" reads OS preference. |
 | `onChange` | `(theme, mode) => void` | — | Fires when resolved theme changes. `theme` is `"light"` or `"dark"`; `mode` is the selected mode. |
+| `storageKey` | `string` | — | A localStorage key the toggle reads its first mode from and writes each mode to. A saved mode wins over `defaultTheme`. Without it, the toggle stores nothing. See [A site's own key](#a-sites-own-key). |
 
 ### ThemeToggleHandle
 
@@ -23901,6 +23917,31 @@ Place this inline script in `<head>` **before** any CSS to prevent a flash of un
 | `getMode()` | `"light" \| "dark" \| "auto"` | Current selected mode. |
 | `setTheme(mode)` | `void` | Programmatically change mode. |
 | `destroy()` | `void` | Remove DOM and event listeners. |
+
+## A site's own key
+
+A static site keeps the visitor's choice under one key, which ThemeInit reads before the first paint and the toggle writes. With external scripts alone, and no cookie across domains:
+
+```html
+<head>
+  <script src="https://static.knobby.io/js/theme-init.js" data-storage-key="outcrop-theme"></script>
+  <link rel="stylesheet" href="https://static.knobby.io/components/themetoggle/themetoggle.css">
+  <script src="https://static.knobby.io/components/themetoggle/themetoggle.js" defer></script>
+  <script src="/js/site.js" defer></script>
+</head>
+```
+
+```js
+// site.js
+createThemeToggle({ container: document.querySelector(".siteheader-slot"), storageKey: "outcrop-theme" });
+```
+
+- **A saved choice** shows on the first paint, and the toggle shows it pressed, whatever the system's setting.
+- **An explicit light or dark** stays after the system's setting changes and the page reloads.
+- **Auto** follows the system's setting at once, with no reload.
+- **Blocked storage**, as in a private window, leaves the page in the system's theme, and the toggle switches it for that page.
+
+The key takes letters, digits, `.`, `_` and `-`, up to 64 of them. Any other key throws.
 
 ## Pointer and touch
 
