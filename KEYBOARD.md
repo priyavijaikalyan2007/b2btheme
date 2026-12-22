@@ -220,7 +220,7 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 
 ### ChartPanel
 
-[[ChartPanel]]. A chart with `onSelect`, `onMarker`, `selectable` or `zoomable` is one tab stop over its canvas. Each move highlights the bar, point or slice as a hover does, with its tooltip, and reads it out. The markers are a row after the last series. On a marker, its card shows and it is read out. A chart that takes no choice and does not zoom is not in the tab order. The expand button and the zoom buttons are native buttons.
+[[ChartPanel]]. A chart with `onSelect`, `onMarker`, `selectable` or `zoomable` is one tab stop over its canvas. Each move highlights the bar, point or slice as a hover does, with its tooltip, and reads it out. The markers are a row after the last series. On a marker, its card shows and it is read out. A chart that takes no choice and does not zoom is not in the tab order. The expand button and the zoom buttons are native buttons. On a chart with a `linkGroup`, the other charts of the group show the time of the item or marker the keys are on, with a crosshair and their nearest points.
 
 | Shortcut | Action | Component |
 | :--- | :--- | :--- |

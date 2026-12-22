@@ -44,7 +44,6 @@ Chart.js tooltips are enabled on sparkline as well (`tooltip.enabled: true`). Or
 ## Open / parked
 
 - Pie, donut, radar and stacked bars are no longer parked: 31.4.1 built them (see Kinds and choices).
-- Linked charts are step 5 of 31.4.3. `onRange` and `setRange` let a host keep charts in step today.
 - A time axis on combo, waterfall, scatter and bubble charts is not built. Ask when one is needed.
 - Server-side SVG export path — out of scope; document if/when an adopter needs it.
 
@@ -221,6 +220,24 @@ MASTER_COMPONENT_LIST 31.4.3 asks for zoom and pan by a range slider under the c
 Found on the way, in Slider (#373): both thumbs of a range had one name. `setMin` and `setMax` left `aria-valuemin` and `aria-valuemax` at the first values. No thumb had `aria-valuetext`. Slider now takes `labelLow` and `labelHigh`, keeps the ends current, and reads each value through `formatValue`. `createSlider` also takes an element, not only its ID, so ChartPanel can mount the slider in its zoom bar.
 
 Ribbon: no change. A chart is not a Ribbon control, and the Ribbon's slider control does not use the new options.
+
+## Linked charts (2026-12-22, step 5 of 5 of 31.4.3)
+
+MASTER_COMPONENT_LIST 31.4.3 asks for charts in one group to share a crosshair and a tooltip position, so a person can compare panels at one point in time. The owner chose linked groups that share the crosshair and the zoom. This step completes 31.4.3.
+
+| # | Decision | Choice |
+|---|---|---|
+| L1 | Opt in | `linkGroup: "name"`. Every chart on the page with the same name is in the group. Only a chart with a time axis reads it, since the crosshair is a time. A chart of categories, and the other kinds, ignore it, as K4 ignores an option a kind does not read. No precedent in the library groups instances, so the name is new. |
+| L2 | The crosshair | The time under the pointer on one chart shows on every chart of the group as a dashed line, in the muted text color. The other charts also highlight the nearest point of each shown series, with their tooltip. The chart under the pointer keeps its own hover and tooltip. A time outside the span a chart shows draws nothing there. Leaving the plot clears the group. |
+| L3 | Drawn by ChartPanel | A small plugin of ChartPanel's own hears the pointer in its `afterEvent` hook, which sees `mouseout` and whether the pointer is on the plot. Chart.js's `onHover` runs only on the plot, so it cannot clear the group. The plugin draws the line after the datasets. No new library: the annotation plugin would cost an update on each move. |
+| L4 | Cost | A pointer move redraws each chart of the group, with no update. Chart.js hands a plugin at most one pointer event a frame, so the group redraws at most once a frame. The nearest point is a binary search over the drawn points, which are in order of time. |
+| L5 | Keyboard | The arrow keys on one chart show the time of the item, or of the marker, on the others, as a pointer would. Leaving the chart clears them. A keyboard user sees the link too. |
+| L6 | The shared span | When a zoomable chart of the group zooms or pans, by any means, each other zoomable chart shows the same span. Each keeps the span within its own times and smallest gap (V8), so charts with different data can show slightly different spans. A chart that is not zoomable shares only the crosshair. |
+| L7 | No echo, no event | A chart that takes the group's span does not hand it back, read it out, or send `range`. Only the brushed chart sends `range` (V5). A chart drawn again after a state change or a new theme is in step already, and hands nothing on. |
+| L8 | Joining late | A zoomable chart made after another chart of the group zoomed shows the group's span on its first drawing. |
+| L9 | Leaving | `destroy()` takes a chart out of its group. A chart in a loading, empty or error state stays in the group and is skipped until it draws again. |
+
+Ribbon: no change. A chart is not a Ribbon control.
 
 ## Tech-debt
 - Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs were the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw. Part 2 (the Large data section) dealt with all but downsampling.

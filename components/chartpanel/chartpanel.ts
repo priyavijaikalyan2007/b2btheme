@@ -305,6 +305,12 @@ export interface ChartPanelOptions
      * that picks the times shown, so a dashboard can filter its other panels. The "range" event hears it after.
      */
     onRange?: (range: ChartPanelRange) => void;
+    /**
+     * Links the chart to every other chart on the page with the same name. Linked charts with a time axis share a
+     * crosshair: the time under the pointer, or of the item the arrow keys are on, shows on each of them with the
+     * nearest point of each series. Linked zoomable charts also share the span they show. Other charts ignore it.
+     */
+    linkGroup?: string;
     /** Line smoothing for line and area charts: "none" or "monotone". Default: "monotone". */
     smoothing?: "none" | "monotone";
 
@@ -404,6 +410,7 @@ interface ChartLike
     /** The data as Chart.js holds it: on a downsampled time axis, the drawn points only, each with its `i`. */
     data: { datasets: Array<{ data: unknown[] }> };
     setActiveElements(active: ActiveElement[]): void;
+    isDatasetVisible(index: number): boolean;
     render(): void;
     tooltip?: { setActiveElements(active: ActiveElement[], at: { x: number; y: number }): void };
     /** The drawn scales, each with the span it shows. */
@@ -508,6 +515,12 @@ const INTENT_TO_VAR: Record<ChartPanelIntent, string> =
 };
 
 let instanceCounter = 0;
+
+/** The charts in each link group on the page, by the group's name. */
+const LINK_GROUPS = new Map<string, Set<ChartPanel>>();
+
+/** True while a chart hands its span to its group, so the others do not hand it back. */
+let relaying = false;
 
 // ============================================================================
 // LOGGING
@@ -722,13 +735,19 @@ function seriesLength(s: AnySeries): number
     return isPointSeries(s) ? s.points.length : s.data.length;
 }
 
-/** True on a kind that takes a time axis, asked for one (T1, T2). */
 /** True when a person can zoom and pan the chart: a zoomable line, area or bar chart with a time axis (V2). */
 function zooms(opts: GivenOptions): boolean
 {
     return opts.zoomable === true && ZOOM_KINDS.has(opts.kind) && timeAxis(opts);
 }
 
+/** True when the chart is in a link group: one with a time axis and a group name. */
+function links(opts: GivenOptions): boolean
+{
+    return timeAxis(opts) && typeof opts.linkGroup === "string" && opts.linkGroup.length > 0;
+}
+
+/** True on a kind that takes a time axis, asked for one (T1, T2). */
 function timeAxis(opts: GivenOptions): boolean
 {
     return TIME_KINDS.has(opts.kind) && opts.xAxis?.type === "time";
@@ -807,6 +826,20 @@ interface TimeDatum
     x: number;
     y: number;
     i: number;
+}
+
+/** The place of the point nearest a time, among points in order of time. */
+function nearestIndex(points: TimeDatum[], time: number): number
+{
+    let lo = 0;
+    let hi = points.length - 1;
+    while (lo < hi)
+    {
+        const mid = (lo + hi) >> 1;
+        if (points[mid].x < time) { lo = mid + 1; }
+        else { hi = mid; }
+    }
+    return lo > 0 && time - points[lo - 1].x <= points[lo].x - time ? lo - 1 : lo;
 }
 
 /** The number of values in all the series together. */
@@ -1485,6 +1518,72 @@ interface ChartPanelPointer
     onHover: (event: unknown, elements: Array<{ datasetIndex: number; index: number }>) => void;
     marker: MarkerHooks;
     zoom: ZoomHooks;
+    link: LinkHooks;
+}
+
+/** What a linked chart does when the pointer moves over it, and what it draws. */
+interface LinkHooks
+{
+    /** The time under the pointer, or null when the pointer leaves the plot. */
+    pointed: (time: number | null) => void;
+    /** The time the crosshair is at, or null when there is none. */
+    crosshair: () => number | null;
+}
+
+/** A drawn x scale, as the link plugin reads it. */
+interface LinkScale
+{
+    getValueForPixel(pixel: number): number;
+    getPixelForValue(value: number): number;
+}
+
+/** The event Chart.js hands a plugin, and whether it fell on the plot. */
+interface LinkEventArgs
+{
+    event: { type: string; x: number | null };
+    inChartArea: boolean;
+}
+
+/**
+ * Shares the time under the pointer with the chart's link group, and draws the group's crosshair. Chart.js hands a
+ * plugin at most one pointer event in each frame, so the group redraws at most once a frame.
+ */
+function linkPlugin(hooks: LinkHooks): Record<string, unknown>
+{
+    return {
+        id: "chartpanelLink",
+        afterEvent: (chart: { scales: { x: LinkScale } }, args: LinkEventArgs): void =>
+        {
+            const { type, x } = args.event;
+            if (type === "mouseout" || !args.inChartArea || x === null)
+            {
+                hooks.pointed(null);
+                return;
+            }
+            if (type === "mousemove" || type === "touchstart" || type === "touchmove")
+            {
+                hooks.pointed(chart.scales.x.getValueForPixel(x));
+            }
+        },
+        afterDatasetsDraw: (chart: Pick<PluginChart, "ctx" | "chartArea"> & { scales: { x: LinkScale } }): void =>
+        {
+            const time = hooks.crosshair();
+            if (time === null) { return; }
+            const area = chart.chartArea;
+            const x = Math.round(chart.scales.x.getPixelForValue(time)) + 0.5;
+            if (x < area.left || x > area.right) { return; }
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.strokeStyle = readThemeColours().textMuted;
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(x, area.top);
+            ctx.lineTo(x, area.bottom);
+            ctx.stroke();
+            ctx.restore();
+        },
+    };
 }
 
 /** What a zoomable chart does when a person pans or zooms it. */
@@ -1532,6 +1631,7 @@ function buildChartConfig(
     if (opts.showValueLabels && VALUE_LABEL_KINDS.has(opts.kind)) { plugins.push(valueLabelsPlugin(opts)); }
     if (opts.kind === "donut" && opts.centerLabel) { plugins.push(centerLabelPlugin(opts)); }
     if (zooms(opts) && pointer) { plugins.push(touchActionPlugin(pointer.zoom)); }
+    if (links(opts) && pointer) { plugins.push(linkPlugin(pointer.link)); }
     const labels = takesPoints(opts) ? [] : opts.categories;
     const time = timeAxis(opts);
     return {
@@ -1645,6 +1745,8 @@ export class ChartPanel implements ChartPanelHandle
     private readonly rangeHandlers = new Set<(payload: unknown) => void>();
     /** The span a zoomable chart shows, or null while it shows all its times. A rebuild and a new theme keep it. */
     private view: ChartPanelRange | null = null;
+    /** The time a linked chart draws its crosshair at, or null when it draws none. */
+    private crosshair: number | null = null;
     /** The zoom in, zoom out, show-all and pick buttons under a zoomable chart. */
     private zoomButtons: Record<"in" | "out" | "all" | "pick", HTMLButtonElement> | null = null;
     /** The element that holds the range slider, in the zoom bar. */
@@ -1702,6 +1804,10 @@ export class ChartPanel implements ChartPanelHandle
             touchAction: () => (this.expanded ? "none" : "pan-y pinch-zoom"),
             updated: () => this.syncSlider(),
         },
+        link: {
+            pointed: time => this.showGroupTime(time),
+            crosshair: () => this.crosshair,
+        },
     };
 
     private chart: ChartLike | null = null;
@@ -1728,6 +1834,7 @@ export class ChartPanel implements ChartPanelHandle
         checkReferences(this.opts, "bands", this.opts.bands ?? []);
         checkMarkers(this.opts, this.opts.markers ?? []);
         this.build();
+        this.joinGroup();
         this.opts.container.appendChild(this.rootEl as HTMLElement);
         logInfo("Initialised:", this.instanceId,
             "kind:", this.opts.kind);
@@ -1982,6 +2089,7 @@ export class ChartPanel implements ChartPanelHandle
         this.selectHandlers.clear();
         this.markerHandlers.clear();
         this.rangeHandlers.clear();
+        this.leaveGroup();
         document.removeEventListener("keydown", this.boundKeydown, true);
         this.tearDownObservers();
         this.destroyChartOnly();
@@ -2249,7 +2357,9 @@ export class ChartPanel implements ChartPanelHandle
         if (!this.interactive() || !this.chart || this.opts.series.length === 0) { return; }
         if (this.markerCursor !== null)
         {
-            this.showMarkerCursor(this.chart, drawnMarkers(this.opts)[this.markerCursor]);
+            const m = drawnMarkers(this.opts)[this.markerCursor];
+            this.showMarkerCursor(this.chart, m);
+            this.showGroupTime(placeOf(this.opts, m));
             return;
         }
         const { datasetIndex: d, index: i } = this.cursor;
@@ -2261,6 +2371,8 @@ export class ChartPanel implements ChartPanelHandle
         // A redraw, not an update: an update re-reads every value, which costs on a chart of thousands.
         this.chart.render();
         if (this.liveEl) { this.liveEl.textContent = this.describe(d, i); }
+        // The other charts of a link group show the item's time.
+        if (links(this.opts)) { this.showGroupTime((this.chart.data.datasets[d].data[i] as TimeDatum).x); }
         logTrace("cursor", d, i);
     }
 
@@ -2294,6 +2406,7 @@ export class ChartPanel implements ChartPanelHandle
     private hideCursor(): void
     {
         this.card?.hide();
+        this.showGroupTime(null);
         if (!this.chart) { return; }
         this.chart.setActiveElements([]);
         this.chart.tooltip?.setActiveElements([], { x: 0, y: 0 });
@@ -2497,12 +2610,12 @@ export class ChartPanel implements ChartPanelHandle
     }
 
     /** Shows all the chart's times. */
-    private showAll(): void
+    private showAll(announce = true): void
     {
         this.view = null;
         if (!this.chart?.resetZoom) { return; }
         this.chart.resetZoom("none");
-        this.viewMoved(false, true);
+        this.viewMoved(false, announce);
     }
 
     /** The span the chart shows when it is not zoomed: its times, and any line, band or marker beyond them. */
@@ -2527,6 +2640,7 @@ export class ChartPanel implements ChartPanelHandle
         this.view = x.min <= all.min && x.max >= all.max ? null : { from: x.min, to: x.max };
         this.refreshZoomButtons(x.max - x.min);
         this.syncSlider();
+        this.relayView();
         if (announce && this.liveEl)
         {
             this.liveEl.textContent = this.view === null ? "Showing all times"
@@ -2553,13 +2667,129 @@ export class ChartPanel implements ChartPanelHandle
     private restoreView(): void
     {
         if (!zooms(this.opts) || !this.chart) { return; }
-        if (this.view === null)
+        // A chart that joins a zoomed group shows the group's span. A chart drawn again is in step already, so it
+        // hands nothing on.
+        this.view ??= this.groupView();
+        const outer = relaying;
+        relaying = true;
+        try
         {
-            this.refreshZoomButtons(Infinity);
-            this.syncSlider();
-            return;
+            if (this.view === null)
+            {
+                this.refreshZoomButtons(Infinity);
+                this.syncSlider();
+                return;
+            }
+            this.showSpan(this.view.from, this.view.to, false);
         }
-        this.showSpan(this.view.from, this.view.to, false);
+        finally
+        {
+            relaying = outer;
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    // PRIVATE -- LINK GROUP
+    // ------------------------------------------------------------------------
+
+    private joinGroup(): void
+    {
+        if (!links(this.opts)) { return; }
+        const name = this.opts.linkGroup as string;
+        const group = LINK_GROUPS.get(name) ?? new Set<ChartPanel>();
+        group.add(this);
+        LINK_GROUPS.set(name, group);
+    }
+
+    private leaveGroup(): void
+    {
+        const name = this.opts.linkGroup;
+        const group = name === undefined ? undefined : LINK_GROUPS.get(name);
+        if (!group) { return; }
+        group.delete(this);
+        if (group.size === 0) { LINK_GROUPS.delete(name as string); }
+    }
+
+    /** The other charts in the group. */
+    private peers(): ChartPanel[]
+    {
+        if (!links(this.opts)) { return []; }
+        return [...(LINK_GROUPS.get(this.opts.linkGroup as string) ?? [])].filter(p => p !== this);
+    }
+
+    /** The span a zoomed chart of the group shows, or null when none is zoomed. */
+    private groupView(): ChartPanelRange | null
+    {
+        const zoomed = this.peers().find(p => zooms(p.opts) && p.view !== null)?.view;
+        return zoomed ? { ...zoomed } : null;
+    }
+
+    /** Hands the span shown to each zoomable chart of the group. They do not hand it back, read it out or send it. */
+    private relayView(): void
+    {
+        if (relaying || !links(this.opts)) { return; }
+        relaying = true;
+        try
+        {
+            for (const peer of this.peers()) { peer.takeView(this.view); }
+        }
+        finally
+        {
+            relaying = false;
+        }
+    }
+
+    /** Shows a span another chart of the group shows, within this chart's own times and smallest gap. */
+    private takeView(view: ChartPanelRange | null): void
+    {
+        if (!zooms(this.opts)) { return; }
+        if (view === null) { this.showAll(false); }
+        else { this.showSpan(view.from, view.to, false); }
+    }
+
+    /** Shows a time, or none, on this chart and each chart of its group. */
+    private showGroupTime(time: number | null): void
+    {
+        if (!links(this.opts)) { return; }
+        for (const panel of LINK_GROUPS.get(this.opts.linkGroup as string) ?? [])
+        {
+            panel.showTime(time, panel === this);
+        }
+    }
+
+    /**
+     * Draws the crosshair at a time, or none. A chart the person is not on also highlights the nearest point of each
+     * shown series, with its tooltip. A time outside the span the chart shows draws nothing.
+     */
+    private showTime(time: number | null, own: boolean): void
+    {
+        const chart = this.chart;
+        const x = chart?.scales?.x;
+        if (!chart || !x) { return; }
+        this.crosshair = time !== null && time >= x.min && time <= x.max ? time : null;
+        if (!own)
+        {
+            const active = this.crosshair === null ? [] : this.nearestItems(chart, this.crosshair);
+            const first = active[0];
+            const el = first ? chart.getDatasetMeta(first.datasetIndex).data[first.index] : undefined;
+            chart.setActiveElements(active);
+            chart.tooltip?.setActiveElements(active, el ? el.tooltipPosition(true) : { x: 0, y: 0 });
+        }
+        // A redraw, not an update, as for the arrow keys.
+        chart.render();
+    }
+
+    /** The drawn point of each shown series nearest a time. */
+    private nearestItems(chart: ChartLike, time: number): ActiveElement[]
+    {
+        const items: ActiveElement[] = [];
+        chart.data.datasets.forEach((set, d) =>
+        {
+            const points = set.data as TimeDatum[];
+            if (points.length === 0 || !chart.isDatasetVisible(d)) { return; }
+            items.push({ datasetIndex: d, index: nearestIndex(points, time) });
+        });
+        return items;
     }
 
     /**
