@@ -105,7 +105,8 @@ const UNION_KEYS = ["oneOf", "anyOf"];
 /**
  * Whether `next` keeps every `prev` arm and adds some: a schema that became a union with it as one arm, such as a
  * string that may now also be { value, label }, or a union that gained arms. Every value the old schema accepted
- * is still accepted (FacetSearch's labelled values, apps report 2026-11-09).
+ * is still accepted (FacetSearch's labelled values, apps report 2026-11-09). A oneOf that became an anyOf of the
+ * same arms widens too: it still takes each value that matched one arm, and now one that matches two (#370).
  */
 function unionWidens(a, given, defs)
 {
@@ -116,13 +117,15 @@ function unionWidens(a, given, defs)
     const key = UNION_KEYS.find((k) => Array.isArray(b[k]));
     if (!key) { return false; }
 
-    const oldArms = Array.isArray(a[key]) ? a[key] : (UNION_KEYS.some((k) => k in a) ? null : [a]);
+    const relaxed = key === "anyOf" && Array.isArray(a.oneOf) && !("anyOf" in a);
+    const oldKey = relaxed ? "oneOf" : key;
+    const oldArms = Array.isArray(a[oldKey]) ? a[oldKey] : (UNION_KEYS.some((k) => k in a) ? null : [a]);
     if (!oldArms) { return false; }
 
     const rest = Object.keys(b).filter((k) => k !== key && k !== "description");
-    const ownRest = Array.isArray(a[key]) ? rest.every((k) => sameish(a[k], b[k])) : rest.length === 0;
+    const ownRest = Array.isArray(a[oldKey]) ? rest.every((k) => sameish(a[k], b[k])) : rest.length === 0;
 
-    return ownRest && b[key].length > oldArms.length
+    return ownRest && (relaxed ? b[key].length >= oldArms.length : b[key].length > oldArms.length)
         && oldArms.every((arm) => b[key].some((candidate) => sameish(arm, candidate)));
 }
 

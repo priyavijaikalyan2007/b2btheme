@@ -65,6 +65,19 @@ describe("diffCatalogs", () =>
 
         expect(diffCatalogs(before, after)).toEqual({ breaking: [], additive: ["Widget.icon widened"] });
     });
+    // A oneOf of overlapping objects rejected a value both arms took, such as an agent's scatter series (#370).
+    test("a oneOf that becomes an anyOf of the same arms widens, and one that loses an arm does not", () =>
+    {
+        const a = { type: "object", properties: { x: { type: "number" } } };
+        const b = { type: "object", properties: { y: { type: "number" } } };
+        const before = cat({ v: { anyOf: [{ oneOf: [a, b] }] } });
+
+        expect(diffCatalogs(before, cat({ v: { anyOf: [{ anyOf: [a, b] }] } })))
+            .toEqual({ breaking: [], additive: ["Widget.v widened"] });
+        expect(diffCatalogs(before, cat({ v: { anyOf: [{ anyOf: [a] }] } })).breaking).toEqual(["Widget.v changed"]);
+        expect(diffCatalogs(cat({ v: { anyOf: [{ anyOf: [a, b] }] } }), before).breaking)
+            .toEqual(["Widget.v changed"]);
+    });
     test("a prop whose pattern narrows is breaking", () =>
     {
         const before = cat({ icon: { anyOf: [{ type: "string", pattern: "^[A-Za-z0-9 _-]+$" }] } });
