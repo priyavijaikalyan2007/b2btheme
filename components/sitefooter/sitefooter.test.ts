@@ -253,6 +253,31 @@ describe("SiteFooter optional parts", () =>
 // SAFETY AND LIFECYCLE
 // ============================================================================
 
+describe("SiteFooter link attributes", () =>
+{
+    test("LegalItem_WithAttributesAndNoHref_IsAButtonCarryingThem", () =>
+    {
+        const footer = createSiteFooter("sitefooter-test-container", makeOptions({
+            legal: { copyright: "© 2026 Outcrop Inc", links: [{ text: "Privacy", href: "/privacy" },
+                { text: "Cookie settings", attributes: { "data-consent-open": "", "aria-haspopup": "dialog" } }] },
+        }));
+        const button = container.querySelector(".sitefooter-legallinks button") as HTMLButtonElement;
+
+        expect([button.textContent, button.getAttribute("type"), button.getAttribute("data-consent-open"),
+            button.getAttribute("aria-haspopup")]).toEqual(["Cookie settings", "button", "", "dialog"]);
+        footer.destroy();
+    });
+
+    test("Link_AttributeOtherThanDataOrAria_Throws", () =>
+    {
+        const links = [{ text: "Bad", attributes: { onclick: "alert(1)" } }];
+
+        expect(() => createSiteFooter("sitefooter-test-container", makeOptions({ legal: { links } })))
+            .toThrow(/attribute "onclick" is not taken/);
+        expect(container.querySelector("[onclick]")).toBeNull();
+    });
+});
+
 describe("SiteFooter safety and lifecycle", () =>
 {
     test("OrgName_ContainingMarkup_RendersAsText", () =>
