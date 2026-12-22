@@ -432,6 +432,8 @@ Only the owner decides whether an advisory may be excused instead. An exception 
 7. Add a row for it to the "Currently served" table in `CDN_CONTRACT.md`, and a CHANGELOG line.
 8. Stage, check, commit and open a pull request, as in Operation B, steps 6 to 8.
 
+**The theme fonts.** `inter` and `jetbrains-mono` are the one exception to "a package's own bytes": each entry stylesheet is written by `scripts/theme-fonts.mjs` from the package's rules, under the theme's family names, and committed in `cdn/fonts/`. After you install a new version of either package, run `node scripts/theme-fonts.mjs` before `npm run lib:record`. `scripts/theme-fonts.test.ts` fails until you do.
+
 ### Operation G: stop serving a library completely
 
 This works like an upgrade, but nothing replaces the old version. It still serves for 60 days.
@@ -532,6 +534,8 @@ git clean -fd cdn/lib-retained cdn/licenses
 | `katex-css` | `katex` | 0.19.1 | `/lib/katex-css-0.19.1/` |
 | `font-awesome` | `@fortawesome/fontawesome-free` | 6.5.1 | `/lib/font-awesome-6.5.1/` |
 | `bootstrap-icons` | `bootstrap-icons` | 1.13.1 | `/lib/bootstrap-icons-1.13.1/` |
+| `inter` | `@fontsource-variable/inter` | 5.3.2 | `/lib/inter-5.3.2/` |
+| `jetbrains-mono` | `@fontsource/jetbrains-mono` | 5.3.1 | `/lib/jetbrains-mono-5.3.1/` |
 
 This table is a snapshot from 2026-11-14. The live list is always at `https://static.knobby.io/lib-deprecations.json`, under `current`.
 

@@ -622,6 +622,44 @@
         "/lib/bootstrap-icons-1.13.1/fonts/bootstrap-icons.woff2": "sha384-xEoI56EFpIZiDZZKBZxsn3gO3u/FvXtOpHbtkMWmSdfzDw3x9XdVc3i70O9hm4SC"
       }
     },
+    "inter": {
+      "version": "5.3.2",
+      "files": {
+        "/lib/inter-5.3.2/files/inter-cyrillic-ext-opsz-italic.woff2": "sha384-ecYiZG737IKsUoJc31xOyAGaGtpj7rrUMpZD3f/Q9I5cifDHBuEqwV7IjNtdmh9r",
+        "/lib/inter-5.3.2/files/inter-cyrillic-ext-opsz-normal.woff2": "sha384-FeeFblma8wJeK/6DoDzTWaWT/RjfxMMzpYKcoWyPydUObTm31IaHYh4uzt8kXDAd",
+        "/lib/inter-5.3.2/files/inter-cyrillic-opsz-italic.woff2": "sha384-7NCaIEIGP1azmxuqUck2nVDn59HYtrQE8oU49esu1A94EO/leu3CPgv9lhOenO+G",
+        "/lib/inter-5.3.2/files/inter-cyrillic-opsz-normal.woff2": "sha384-7jmEW4XloylBIQYjBMAj10zpYSlKHRHXMWCK4lwaC+Ksj75lA8ys/94rQmPMdlVY",
+        "/lib/inter-5.3.2/files/inter-greek-ext-opsz-italic.woff2": "sha384-quL7HpzjHbVfdgdRpKTAVfSPVyszu0hdRd7c6lunXzlCjodqWmLP/9kJtcgETu0O",
+        "/lib/inter-5.3.2/files/inter-greek-ext-opsz-normal.woff2": "sha384-aD8UWPHhIJbuwRl9Vqeg1kl/mj7oe+TXal+Z1tVoL41bPkWvw+rQyFHpY1e4wW1t",
+        "/lib/inter-5.3.2/files/inter-greek-opsz-italic.woff2": "sha384-hOK5Z/babCCPgrnBRH1zOyRrui+52UMY5c2hmHFiLDQwMuw2JXogMdXLvY+bHHH6",
+        "/lib/inter-5.3.2/files/inter-greek-opsz-normal.woff2": "sha384-9cj7ZRFk6UkX5TUJc6UZR79bC8UcXaPcqW+Rwk7juqk4vpDM55huzivppv8ytx/d",
+        "/lib/inter-5.3.2/files/inter-latin-ext-opsz-italic.woff2": "sha384-wOd6VOX1WC59nvzTSy3kFRo4d1udKgG2dyrOhary/oO6M7Sh0Kp8M6ZyMY1aihco",
+        "/lib/inter-5.3.2/files/inter-latin-ext-opsz-normal.woff2": "sha384-mvguMUPMtxeJOo4P2LC5VcBNPZ2TVmWM/exEgAR5YJePLH99FuhF0hUCq535T3fr",
+        "/lib/inter-5.3.2/files/inter-latin-opsz-italic.woff2": "sha384-wxEgdtMgsytE2z0IplCB84KY2MIh0AXdBHiaX7U1ghRtSnew3nsMP2GBUCzhRCsP",
+        "/lib/inter-5.3.2/files/inter-latin-opsz-normal.woff2": "sha384-J6qsAXAqf6o0318WxA4xhF/vxuL4NhwP9fFcjHZXsSqdyKns1va+jGgjyn5XiIJL",
+        "/lib/inter-5.3.2/files/inter-vietnamese-opsz-italic.woff2": "sha384-WLNG1b4PDbM6PUk1/h3XzvnoPByKh76TsoaB0rVm5ysDcb/Wd4CyVmpFEbL1JzAq",
+        "/lib/inter-5.3.2/files/inter-vietnamese-opsz-normal.woff2": "sha384-qF5txK+96fk6ZgYCVXQCHsscr0DmdvFZxhCMRMbhBB5Q7RkSj9e7bnC6wfkH/uJX",
+        "/lib/inter-5.3.2/inter.css": "sha384-xN/8C2Sa1MagsuGB3pV+wfYhdXGXpvWwBFmDrLcn4AU7rAo6lAUoSYWyLcp16x0C"
+      }
+    },
+    "jetbrains-mono": {
+      "version": "5.3.1",
+      "files": {
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-cyrillic-400-normal.woff2": "sha384-qluah8BEtylNQxpBX87jwjxZYpCpP0Q1dxT++wUUWxAtUvYMoa1iwGMPAA9k11wG",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-cyrillic-700-normal.woff2": "sha384-uzywdOfZA1PVtIJBKKuEkvMmaYLyN9aROxUxZPPAR/I7szMEJZN/76Qn70P9Dvj2",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-cyrillic-ext-400-normal.woff2": "sha384-GkYMEVDVXQApb15yC0W6btk3yWxFWEpAkxaHsxIIvbNImenwK9S4mC4qSBua/djC",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-cyrillic-ext-700-normal.woff2": "sha384-tFp4yi7nXWdib/LddQVfwAYW37IOMT8rQVqHaKvunq+tcZzwkjm24lWTi1tXzkF1",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-greek-400-normal.woff2": "sha384-TST8acpoDLWuAcKbzQBIyya/NuWhRa7dcbErQruVYV2FUXYZhEm/tvxxOtakrqr5",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-greek-700-normal.woff2": "sha384-1WNr9KX+uPsbSHlub7Z/2upoocQeRFNteBv6hWbjMOzOcegXXHzvwhmj8xgJG9ys",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-latin-400-normal.woff2": "sha384-/4dCc3INKaFZBsZMku6bd44i8Gr1uXW1GYvdcNjsbHXHh2nGnk9G4RAhHf8hx3GT",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-latin-700-normal.woff2": "sha384-mg/pkjNA9eLJVX8ce3tsbQ7963f+mELwy+qc4tkUWzaKsGrpDezHN+XtDMwZMj9A",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-latin-ext-400-normal.woff2": "sha384-E1WjAekX0jixTGufYdFaoed7qOtaE1fF43ZvIs2C2D1IGhT8T2cjgEQ2Dd+1IjdS",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-latin-ext-700-normal.woff2": "sha384-SUxUzo4ymfhGdY5pgwiv+dA272sA6qcP7qTB/mMFZoiZ6rb2NiVbrs8EMw0h2J/O",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-vietnamese-400-normal.woff2": "sha384-x8utrkV1OdofU6whMhmpHjn25tAXvm3q2EI5VIf0IYxy3+C+KO9k2sVhkJUYXKXQ",
+        "/lib/jetbrains-mono-5.3.1/files/jetbrains-mono-vietnamese-700-normal.woff2": "sha384-D7NIKSRtavnlTVKs7MnfCovJOCG5TD6u4IgMg6PumY9TIOUwozs/ZfhsIARa/o7q",
+        "/lib/jetbrains-mono-5.3.1/jetbrains-mono.css": "sha384-/NMmVaJ2HcLXrMIRbZrp7RQTQ0PNyT4WmZZOrjbvpte1gj0wyiZLkdQH4wdlw/kS"
+      }
+    },
     "antlr4": {
       "version": "4.13.1",
       "files": {

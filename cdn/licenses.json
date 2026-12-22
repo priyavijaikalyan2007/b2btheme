@@ -107,6 +107,18 @@
       "LICENSE": "sha384-tTNhuolNG/bGMQsfmiWtxtKCVZo4MjraP2gd4qdcU0kZ0IpObSpi7+yqGEpuTSGV"
     }
   },
+  "@fontsource-variable/inter@5.3.2": {
+    "license": "OFL-1.1",
+    "files": {
+      "LICENSE": "sha384-kj3ws+qnzjazxsLTzPAVaXquIFuyNRYVaSXX024NG79Z2vDskAWFDhnsJYazAo0C"
+    }
+  },
+  "@fontsource/jetbrains-mono@5.3.1": {
+    "license": "OFL-1.1",
+    "files": {
+      "LICENSE": "sha384-cXrFk7ckdVLFljOAA3CAG9Rl/sbe26UnoLQcQxnPvrh9BEV1+cnRzg+ILMFzfNm6"
+    }
+  },
   "@fortawesome/fontawesome-free@6.5.1": {
     "license": "(CC-BY-4.0 AND OFL-1.1 AND MIT)",
     "files": {

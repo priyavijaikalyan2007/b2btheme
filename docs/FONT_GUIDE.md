@@ -11,7 +11,7 @@ The enterprise theme uses two Google Fonts for optimal screen readability at com
 | Body text | **Inter** | Screen-optimised variable sans-serif with excellent legibility at 14px. Designed specifically for computer screens by Rasmus Andersson. Used by Figma, GitHub, Linear. |
 | Monospace / code | **JetBrains Mono** | Clear distinction between similar characters (0/O, 1/l/I). Designed for developers. |
 
-Both fonts fall back to system fonts if Google Fonts is unavailable.
+Both fonts fall back to system fonts if they cannot load. A page loads them from Google Fonts, or from the theme host, which serves both. See [From the theme host](#from-the-theme-host).
 
 ### SCSS Variables
 
@@ -76,6 +76,31 @@ Open `demo/index.html` and verify the new font renders correctly at 14px and sma
 | IBM Plex Sans | Sans-serif | Technical, professional feel |
 | Fira Code | Monospace | Ligatures for code |
 | Source Code Pro | Monospace | Adobe's code font, very clear |
+
+## From the theme host
+
+The theme host serves both fonts, so a page that allows styles and fonts from it alone needs no other provider. Add the two stylesheets to the `<head>`, **before** the theme CSS, in place of the Google Fonts links:
+
+```html
+<link rel="stylesheet" href="https://static.knobby.io/lib/inter-5.3.2/inter.css"
+      integrity="sha384-xN/8C2Sa1MagsuGB3pV+wfYhdXGXpvWwBFmDrLcn4AU7rAo6lAUoSYWyLcp16x0C" crossorigin="anonymous">
+<link rel="stylesheet" href="https://static.knobby.io/lib/jetbrains-mono-5.3.1/jetbrains-mono.css"
+      integrity="sha384-/NMmVaJ2HcLXrMIRbZrp7RQTQ0PNyT4WmZZOrjbvpte1gj0wyiZLkdQH4wdlw/kS" crossorigin="anonymous">
+<link rel="stylesheet" href="https://static.knobby.io/css/custom.css">
+```
+
+Take each URL and its `integrity` from `https://static.knobby.io/lib-manifest.json`, as section 3 of the CDN integration guide says. They change with each release.
+
+| Font | Weights and styles | Scripts |
+|---|---|---|
+| Inter 5.3.2 | One variable font, from 100 to 900, with the optical size axis, in normal and italic | Latin, Latin Extended, Cyrillic, Cyrillic Extended, Greek, Greek Extended, Vietnamese |
+| JetBrains Mono 5.3.1 | 400 and 700, normal | The same seven |
+
+- **Only what a page uses loads.** Each script and style is its own woff2 file with a `unicode-range`, so a page in English fetches the Latin files alone.
+- **Text shows at once.** Every face has `font-display: swap`: the fallback in the theme's font stack shows until the font loads, and stays when it fails. The page stays usable.
+- **No other provider.** The stylesheets and the woff2 files come from the theme host, with CORS. A Content-Security-Policy needs `style-src` and `font-src` for it alone.
+- **The license.** Both fonts are under the SIL Open Font License 1.1. Its text is served with each release under `https://static.knobby.io/licenses/`.
+- **The family names** are the ones the theme's font stack asks for, `Inter` and `JetBrains Mono`. `scripts/theme-fonts.mjs` writes each stylesheet from the Fontsource package's own rules. A unit test fails when the stylesheets no longer match the packages.
 
 ## Self-Hosting Fonts
 
