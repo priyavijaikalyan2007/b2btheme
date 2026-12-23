@@ -120,6 +120,7 @@ test.describe("SiteHeader on a static page", () =>
 <button class="siteheader-menubutton" type="button" aria-expanded="false" aria-controls="m" hidden>
 <span class="siteheader-menuicon" aria-hidden="true"></span>Menu</button>
 <div class="siteheader-menu" id="m"><nav class="siteheader-nav" aria-label="Main"><ul class="siteheader-links">
+<li><a href="/platform/" aria-current="location">Platform</a></li>
 <li><a href="#later">Later</a></li></ul></nav></div></div></header>
 <main id="main"><div style="height:2000px"></div><h2 id="later">Later</h2><div style="height:2000px"></div></main>
 </body></html>`;
@@ -142,6 +143,19 @@ test.describe("SiteHeader on a static page", () =>
 
         await expect(page.getByRole("button", { name: "Menu" })).toBeVisible();
         expect(refused).toEqual([]);
+    });
+
+    test("the section of a deeper page shows a bar under its link, lighter than the current page", async ({ page }) =>
+    {
+        await page.setViewportSize({ width: 1200, height: 640 });
+        await page.goto(PAGE);
+        const style = await page.getByRole("link", { name: "Platform" }).evaluate((e) =>
+        {
+            const s = getComputedStyle(e);
+            return { line: s.textDecorationLine, thickness: s.textDecorationThickness, weight: s.fontWeight };
+        });
+
+        expect(style).toEqual({ line: "underline", thickness: "2px", weight: "400" });
     });
 
     test("a sticky header sets its height, and a heading reached by a link stops below it", async ({ page }) =>

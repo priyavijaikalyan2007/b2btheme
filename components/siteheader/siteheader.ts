@@ -104,8 +104,11 @@ export interface SiteHeaderLink
      * the link rule, so it listens for linkClick and answers with openUrl.
      */
     href?: string;
-    /** True on the link to the current section: it carries aria-current="page". */
-    current?: boolean;
+    /**
+     * The link to the current page carries `true`, which sets aria-current="page". The link to the
+     * section that holds the current page, on a deeper page, carries "location".
+     */
+    current?: boolean | "location";
 }
 
 /** One action at the end of the header, such as Contact or Sign in. */
@@ -227,7 +230,7 @@ function createLink(link: SiteHeaderLink, className?: string): HTMLElement
     }
     if (link.current)
     {
-        el.setAttribute("aria-current", "page");
+        el.setAttribute("aria-current", link.current === "location" ? "location" : "page");
     }
     el.textContent = link.text;
     return el;
