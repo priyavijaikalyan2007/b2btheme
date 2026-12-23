@@ -128,7 +128,7 @@ const header = createSiteHeader("header-host", {
 | `adopt` | `boolean` | `false` | Adopts the header markup in the container. The content options are then ignored. |
 | `cssClass` | `string` | none | Extra classes on the root. |
 
-A `SiteHeaderLink` is `{ text, href?, current? }`. `current: true` sets `aria-current="page"`. A link with no `href` renders as a button, whose click only reaches `linkClick` subscribers. A `SiteHeaderAction` adds `primary?`.
+A `SiteHeaderLink` is `{ text, href?, current? }`. `current: true` sets `aria-current="page"`, on the link to the current page. `current: "location"` sets `aria-current="location"`, on the link to the section that holds the current page, such as Platform on `/platform/explorer/`. A link with no `href` renders as a button, whose click only reaches `linkClick` subscribers. A `SiteHeaderAction` adds `primary?`.
 
 ## Handle
 
@@ -169,6 +169,7 @@ Under a coarse pointer, every link, action and the menu button are at least 44 p
 - The root is a `header` landmark. The main links are a `nav` named "Main", and the utility links a `nav` named "Secondary".
 - The skip link is the first focusable element, and shows on focus.
 - The current section carries `aria-current="page"`, and shows with a bar under it as well as its color.
+- On a deeper page, the section that holds it carries `aria-current="location"`, and shows a lighter bar: the same bar in the secondary text color, with the link at its normal weight. A hand-written header gets it from the attribute alone.
 - All colors come from the theme tokens, in light and dark modes.
 
 ## Not built yet

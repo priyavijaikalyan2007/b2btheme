@@ -51,6 +51,7 @@ A static page turns the menu on with `createSiteHeader(container, { adopt: true 
 | H12 | Slot | `slot` takes a node, such as a ThemeToggle's element, shown at the end of the menu. On a static page, the element with class `siteheader-slot` is where the page mounts it. |
 | H13 | Over A2UI | `surface`, as SiteFooter: a click on a link or an action sends `linkClick` with `{ text, area }`, where `area` is `"nav"`, `"utility"`, `"action"` or `"brand"`. Under the link rule an agent's `href` is left out, so its links render as buttons, and it answers `linkClick` with `openUrl`. The menu's open state is passing view state, so there are no `stateKeys`. |
 | H14 | Link groups | A link that opens a short group of links is not built. The knobby.io request makes it optional, and its first release needs none. It is #379. When it is built, a group is a native `<details>`, which opens without a script. |
+| H15 | The current location | Added 2026-12-23 for www.knobby.io. On a deeper page, such as `/platform/explorer/`, the link to the section that holds it carries `aria-current="location"`, from `current: "location"`. It shows the same bar as the current page in the secondary text color, with the link at its normal weight, so it reads as lighter. `current: true` still sets `"page"`. Over A2UI, `current` stays a boolean: an agent marks only the current page. Ribbon: no change, as section 6. |
 
 ## 4. Options
 
@@ -67,7 +68,7 @@ A static page turns the menu on with `createSiteHeader(container, { adopt: true 
 | `adopt` | `boolean` | `false` | Section 2. The other content options are then ignored. |
 | `cssClass` | `string` | none | Added to the root. |
 
-A `SiteHeaderLink` is `{ text, href?, current? }`. A `SiteHeaderAction` adds `primary?`.
+A `SiteHeaderLink` is `{ text, href?, current? }`, where `current` is `true` or `"location"` (H15). A `SiteHeaderAction` adds `primary?`.
 
 ## 5. Testing
 

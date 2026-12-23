@@ -152,6 +152,17 @@ html:has(.siteheader-sticky) {
     text-underline-offset: 6px;
 }
 
+// The section that holds the current page, on a deeper page: the same bar in the secondary color, at the
+// normal weight, so it reads as lighter than the current page.
+.siteheader-links [aria-current="location"],
+.siteheader-utilitylinks [aria-current="location"] {
+    color: var(--theme-text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--theme-text-secondary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+}
+
 .siteheader a:focus-visible,
 .siteheader button:focus-visible {
     outline: 2px solid var(--theme-focus-border);

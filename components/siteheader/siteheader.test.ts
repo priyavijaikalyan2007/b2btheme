@@ -116,6 +116,17 @@ describe("SiteHeader markup contract", () =>
         header.destroy();
     });
 
+    test("Render_LocationLink_MarksTheSectionOfADeeperPage", () =>
+    {
+        const header = createSiteHeader(container, { links: [{ text: "Platform", href: "/platform/",
+            current: "location" }, { text: "Blog", href: "/blog/" }] });
+        const root = header.getElement() as HTMLElement;
+
+        expect(root.querySelector("[aria-current=\"location\"]")?.textContent).toBe("Platform");
+        expect(root.querySelector("[aria-current=\"page\"]")).toBeNull();
+        header.destroy();
+    });
+
     test("Render_Lists_NamedNavigationsAndTheCurrentSection", () =>
     {
         const header = createSiteHeader(container, readmeOptions());
