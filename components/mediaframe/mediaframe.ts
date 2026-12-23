@@ -53,13 +53,18 @@ function logDebug(...a: unknown[]): void
 {
     _lu ? _lu.debug(...a) : _dbg() && console.debug(new Date().toISOString(), "[DEBUG]", LOG_PREFIX, ...a);
 }
+function _trc(): boolean { return !!window.__ebt_trace_logging; }
+function logTrace(...a: unknown[]): void
+{
+    _lu ? _lu.trace(...a) : _trc() && console.debug(new Date().toISOString(), "[TRACE]", LOG_PREFIX, ...a);
+}
 
 // LOG-4a DECLARES THE SHIM PREAMBLE IN EVERY COMPONENT, whether it calls
 // every level or not, so a developer adding a log line never has to wire
 // one up. `noUnusedLocals` is on (UNUSED-1), and this reference is what
-// says that uniformity is deliberate rather than an oversight. MediaFrame
-// does no high-frequency work, so it declares no trace shim.
-void [logInfo, logWarn, logError, logDebug];
+// says that uniformity is deliberate rather than an oversight. The trace
+// shim serves the observer that swaps a playable video's poster (M12).
+void [logInfo, logWarn, logError, logDebug, logTrace];
 
 /** The ratio class for each ratio the stylesheet defines (M8). */
 const RATIO_CLASSES: Record<MediaFrameRatio, string> =
@@ -117,6 +122,11 @@ export interface MediaFrameVideo
 {
     /** The poster image, shown before the video plays and as the placeholder. */
     poster: string;
+    /**
+     * The poster for the dark theme. A placeholder then holds a light and a dark video, which the stylesheet
+     * swaps. A playable video holds one, whose poster the factory swaps when the theme changes.
+     */
+    posterDark?: string;
     /** The video's width in pixels, so the page reserves its space. */
     width: number;
     /** The video's height in pixels, so the page reserves its space. */
@@ -276,6 +286,10 @@ export class MediaFrame implements MediaFrameHandle
     private readonly options: MediaFrameOptions;
     private readonly labels: Required<MediaFrameLabels>;
     private rootEl: HTMLElement | null;
+    /** Watches data-bs-theme for a playable video with a dark poster (M12). */
+    private themeObserver: MutationObserver | null = null;
+    /** Sets that video's poster for the theme now. */
+    private applyPoster: (() => void) | null = null;
 
     constructor(container: HTMLElement, options: MediaFrameOptions)
     {
@@ -284,6 +298,7 @@ export class MediaFrame implements MediaFrameHandle
         this.labels = { ...DEFAULT_LABELS, ...options.labels };
         this.rootEl = this.buildRoot();
         container.appendChild(this.rootEl);
+        this.applyPoster?.();
         logInfo("Created", options.image ? "image" : options.video?.src ? "video" : "placeholder");
     }
 
@@ -291,6 +306,9 @@ export class MediaFrame implements MediaFrameHandle
     destroy(): void
     {
         if (!this.rootEl) { return; }
+        this.themeObserver?.disconnect();
+        this.themeObserver = null;
+        this.applyPoster = null;
         this.rootEl.remove();
         this.rootEl = null;
         logDebug("Destroyed");
@@ -353,8 +371,36 @@ export class MediaFrame implements MediaFrameHandle
         return img;
     }
 
-    /** A playable video, or a placeholder with its label (M4, M6). */
+    /** A playable video, or a placeholder with its label (M4, M6). A dark poster is M12. */
     private buildVideo(media: HTMLElement, video: MediaFrameVideo): void
+    {
+        if (video.src === undefined && video.posterDark !== undefined)
+        {
+            media.appendChild(this.buildPosterOnly(video, video.poster, "mediaframe-light"));
+            media.appendChild(this.buildPosterOnly(video, video.posterDark, "mediaframe-dark"));
+        }
+        else
+        {
+            media.appendChild(this.buildVideoElement(video));
+        }
+        if (video.src === undefined)
+        {
+            const soon = createElement("p", "mediaframe-soon");
+            soon.textContent = this.labels.soon;
+            media.appendChild(soon);
+        }
+    }
+
+    /** One placeholder video of a light and dark pair, which the stylesheet swaps as it swaps images. */
+    private buildPosterOnly(video: MediaFrameVideo, poster: string, className: string): HTMLElement
+    {
+        const el = createElement("video", `mediaframe-video ${className}`);
+        setAttrs(el, [["preload", "none"], ["poster", poster], ["width", String(video.width)],
+            ["height", String(video.height)]]);
+        return el;
+    }
+
+    private buildVideoElement(video: MediaFrameVideo): HTMLElement
     {
         const el = createElement("video", "mediaframe-video");
         if (video.src !== undefined) { el.setAttribute("controls", ""); }
@@ -374,13 +420,27 @@ export class MediaFrame implements MediaFrameHandle
                 ["label", video.captions.label], ["default", ""]]);
             el.appendChild(track);
         }
-        media.appendChild(el);
-        if (video.src === undefined)
+        if (video.posterDark !== undefined) { this.watchTheme(el, video.poster, video.posterDark); }
+        return el;
+    }
+
+    /**
+     * A playable video has one player, so one poster attribute: it follows data-bs-theme on the nearest
+     * element that carries it, as the stylesheet's light and dark rule does (M12).
+     */
+    private watchTheme(el: HTMLElement, light: string, dark: string): void
+    {
+        const apply = (): void =>
         {
-            const soon = createElement("p", "mediaframe-soon");
-            soon.textContent = this.labels.soon;
-            media.appendChild(soon);
-        }
+            const host = (this.rootEl ?? el).closest("[data-bs-theme]");
+            const poster = host?.getAttribute("data-bs-theme") === "dark" ? dark : light;
+            logTrace("poster", poster);
+            if (el.getAttribute("poster") !== poster) { el.setAttribute("poster", poster); }
+        };
+        this.applyPoster = apply;
+        this.themeObserver = new MutationObserver(apply);
+        this.themeObserver.observe(document.documentElement,
+            { attributes: true, attributeFilter: ["data-bs-theme"], subtree: true });
     }
 
     /** The caption, with the transcript link, or null when there is neither. */

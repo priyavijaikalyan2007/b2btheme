@@ -83,6 +83,21 @@ markup block below with the factory's own.
 - **No `controls`**, so the placeholder shows no play control. The label shows over the poster. Write any label text.
 - **To make it playable,** add the `<source>` and the `<track>` inside the `<video>`, and the `controls` attribute. The stylesheet hides the label once the video holds a `<source>`. A browser without `:has()` keeps the label, so a build can also leave the label out once the video exists.
 
+### A placeholder for each mode
+
+```html
+<figure class="mediaframe mediaframe-ratio-16x9">
+  <div class="mediaframe-media">
+    <video class="mediaframe-video mediaframe-light" preload="none" poster="/video/tour-light.jpg" width="1280" height="720"></video>
+    <video class="mediaframe-video mediaframe-dark" preload="none" poster="/video/tour-dark.jpg" width="1280" height="720"></video>
+    <p class="mediaframe-soon">Video coming soon</p>
+  </div>
+</figure>
+```
+
+- **The two videos** hold the light and the dark poster. The stylesheet shows the one that matches `data-bs-theme`, as it does for two screenshots. A placeholder has no source, so the browser downloads only the posters.
+- **A playable video keeps one `<video>`,** so the page has one player. Its `poster` is an attribute, which CSS cannot change. So a playable video with a poster for each mode needs the factory: give `video.posterDark`, and the factory swaps `poster` when `data-bs-theme` changes. A static page that writes a playable video by hand gives it one poster.
+
 ### Ratios
 
 `mediaframe-ratio-16x9` is the default. `mediaframe-ratio-4x3`, `mediaframe-ratio-3x2` and `mediaframe-ratio-1x1` are the others. The media fits inside the frame, and a screenshot of another shape is never cut.
@@ -106,7 +121,7 @@ createMediaFrame("tour-host", {
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `image` | `MediaFrameImage` | none | `{ src, dark?, alt, width, height, eager? }`. Give `image` or `video`, never both. |
-| `video` | `MediaFrameVideo` | none | `{ poster, width, height, src?, type?, captions?, speech?, transcript? }`. Without `src`, a placeholder. |
+| `video` | `MediaFrameVideo` | none | `{ poster, posterDark?, width, height, src?, type?, captions?, speech?, transcript? }`. Without `src`, a placeholder. `posterDark` is the poster for the dark theme. |
 | `caption` | `string` | none | The text under the media. |
 | `ratio` | `"16:9"`, `"4:3"`, `"3:2"` or `"1:1"` | `"16:9"` | The frame's aspect ratio. |
 | `labels` | `{ soon?, transcript? }` | `"Video coming soon"`, `"Read the transcript"` | The strings the frame shows. |

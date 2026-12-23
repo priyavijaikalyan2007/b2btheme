@@ -9,7 +9,7 @@
  * ratios, loading, and teardown.
  */
 
-import { describe, test, expect, beforeEach, afterEach } from "vitest";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { destroyProbe } from "../../tests/destroy-probe";
@@ -44,6 +44,8 @@ const TOUR: MediaFrameOptions = {
 };
 
 const SOON: MediaFrameOptions = { video: { poster: "/video/tour.jpg", width: 1280, height: 720 } };
+const SOON_MODES: MediaFrameOptions = { video: { poster: "/video/tour-light.jpg",
+    posterDark: "/video/tour-dark.jpg", width: 1280, height: 720 } };
 
 /** The markup block under a README heading. */
 function readmeBlock(heading: string): string
@@ -102,6 +104,13 @@ describe("MediaFrame markup contract", () =>
         expect(made).toEqual(written);
     });
 
+    test("Readme_PlaceholderForEachMode_EqualsTheFactoryMarkup", () =>
+    {
+        const [made, written] = compare("A placeholder for each mode", SOON_MODES);
+
+        expect(made).toEqual(written);
+    });
+
     test("Image_WithoutDark_IsOneImageWithNoClass", () =>
     {
         const frame = createMediaFrame(container, { image: { src: "/a.png", alt: "", width: 10, height: 10 } });
@@ -143,6 +152,25 @@ describe("MediaFrame markup contract", () =>
         expect(container.querySelector(".mediaframe-soon")?.textContent).toBe("Bientôt");
         expect(container.querySelector("video")?.hasAttribute("controls")).toBe(false);
         frame.destroy();
+    });
+
+    test("Video_PosterDark_FollowsTheThemeWithOnePlayer", async () =>
+    {
+        document.documentElement.setAttribute("data-bs-theme", "dark");
+        const frame = createMediaFrame(container, { video: { poster: "/light.jpg", posterDark: "/dark.jpg",
+            width: 10, height: 10, src: "/v.mp4", speech: false } });
+        const video = container.querySelector("video") as HTMLVideoElement;
+        const first = video.getAttribute("poster");
+
+        document.documentElement.setAttribute("data-bs-theme", "light");
+        await vi.waitFor(() => expect(video.getAttribute("poster")).toBe("/light.jpg"));
+        expect(first).toBe("/dark.jpg");
+        expect(container.querySelectorAll("video")).toHaveLength(1);
+        frame.destroy();
+        document.documentElement.setAttribute("data-bs-theme", "dark");
+        await Promise.resolve();
+        expect(video.getAttribute("poster")).toBe("/light.jpg");
+        document.documentElement.removeAttribute("data-bs-theme");
     });
 
     test("Video_NoSpeech_NeedsNoCaptions", () =>
