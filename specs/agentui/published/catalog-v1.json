@@ -38134,6 +38134,10 @@
           "type": "string",
           "description": "The poster image, shown before the video plays and as the placeholder."
         },
+        "posterDark": {
+          "type": "string",
+          "description": "The poster for the dark theme. A placeholder then holds a light and a dark video, which the stylesheet\nswaps. A playable video holds one, whose poster the factory swaps when the theme changes."
+        },
         "width": {
           "type": "number",
           "description": "The video's width in pixels, so the page reserves its space."
