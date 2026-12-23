@@ -57,6 +57,7 @@
     <link rel="stylesheet" href="../../dist/components/authcard/authcard.css">
     <link rel="stylesheet" href="../../dist/components/bannerbar/bannerbar.css">
     <link rel="stylesheet" href="../../dist/components/consentbanner/consentbanner.css">
+    <link rel="stylesheet" href="../../dist/components/consentprompt/consentprompt.css">
     <link rel="stylesheet" href="../../dist/components/borderlayout/borderlayout.css">
     <link rel="stylesheet" href="../../dist/components/boxlayout/boxlayout.css">
     <link rel="stylesheet" href="../../dist/components/breadcrumb/breadcrumb.css">
@@ -572,6 +573,7 @@
     <script src="../../dist/components/bannerbar/bannerbar.js"></script>
     <script src="../../dist/components/consentcore/consentcore.js"></script>
     <script src="../../dist/components/consentbanner/consentbanner.js"></script>
+    <script src="../../dist/components/consentprompt/consentprompt.js"></script>
     <script src="../../dist/components/borderlayout/borderlayout.js"></script>
     <script src="../../dist/components/boxlayout/boxlayout.js"></script>
     <script src="../../dist/components/breadcrumb/breadcrumb.js"></script>
@@ -1283,6 +1285,13 @@
               pattern: "opts",
               defaults: { categories: [{ id: "analytics", label: "Analytics", description: "Counts visits." }],
                           policyVersion: "studio", policyHref: "#", storageKey: "studio-consent" } },
+
+            { name: "consentprompt", label: "ConsentPrompt", icon: "bi-shield-check",
+              category: "Feedback", factory: "createConsentPrompt", width: 420, height: 200,
+              pattern: "id-opts",
+              defaults: { purposeId: "ai-content", purposeVersion: "1",
+                          title: "Use my content to improve AI features",
+                          text: "We use what you write to improve our models. You can withdraw at any time." } },
 
             // ----- AI -----
             { name: "conversation", label: "Conversation", icon: "bi-chat-dots",
@@ -2630,6 +2639,16 @@
             '<li><code>clearCookies</code> — cookie names to delete on withdrawal</li>' +
             '</ul>';
 
+        COMPONENT_HELP["consentprompt"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ConsentPrompt</h4>' +
+            '<p>Asks about one purpose. Allow and Do not allow have equal weight; a granted purpose shows Withdraw.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>core</code> — the page consent core, with the recorder</li>' +
+            '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
+            '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
         COMPONENT_HELP["mediaframe"] =
             '<h4 style="margin:0 0 4px;font-size:13px;">MediaFrame</h4>' +
             '<p>One screenshot or one video in a frame. A video with no source is a placeholder.</p>' +
@@ -3909,6 +3928,13 @@
             delete merged._preSeedPins;
             delete merged._renderContent;
             delete merged._bannerContained;
+
+            // ConsentPrompt takes the page's consent core, which JSON defaults cannot carry: each placement gets
+            // its own, in the browser only, under its own key.
+            if (entry.name === "consentprompt" && !merged.core && typeof window.createConsentCore === "function")
+            {
+                merged.core = window.createConsentCore({ storageKey: "studio-prompt-" + containerId });
+            }
 
             // CommentOverlay pre-seed: add sample DOM content before overlay
             if (preSeedContent && containerEl)

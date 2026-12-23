@@ -59,6 +59,8 @@ components/consentbanner/consentbanner.css — consentbanner component CSS
 components/consentbanner/consentbanner.js  — consentbanner component JS
 components/consentcore/consentcore.css — consentcore component CSS
 components/consentcore/consentcore.js  — consentcore component JS
+components/consentprompt/consentprompt.css — consentprompt component CSS
+components/consentprompt/consentprompt.js  — consentprompt component JS
 components/contextmenu/contextmenu.css — contextmenu component CSS
 components/contextmenu/contextmenu.js  — contextmenu component JS
 components/controllock/controllock.css — controllock component CSS
@@ -817,6 +819,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/consentcore/consentcore.js`
 - Globals: `createConsentCore()`
 - Exports: `const CONSENT_CORE_VERSION`, `type ConsentDecisionValue`, `type ConsentMethod`, `interface ConsentRecord`, `interface ConsentDecision`, `interface ConsentState`, `interface ConsentChoice`, `interface ConsentOutcome`, `interface ConsentChange`, `interface ConsentCoreOptions`, `interface ConsentCoreHandle`, `function createConsentCore`
+
+### consentprompt
+
+- CSS: `components/consentprompt/consentprompt.css`
+- JS: `components/consentprompt/consentprompt.js`
+- Globals: `createConsentPrompt()`
+- Exports: `interface ConsentPromptLabels`, `interface ConsentPromptOptions`, `interface ConsentPromptHandle`, `function createConsentPrompt`
 
 ### contextmenu
 

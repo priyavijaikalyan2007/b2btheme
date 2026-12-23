@@ -3767,6 +3767,12 @@ Asks a visitor whether a public site may use cookies by category, with "Accept a
 
 **Use Cases:** Consent to analytics cookies on www.knobby.io and outcrop.us.
 
+## 28.8✅Consent Prompt
+
+Asks about one stated purpose, such as "Use my content to improve AI features", inline or inside a dialog the host owns. "Allow" and "Do not allow" have equal weight, and a granted purpose shows "Withdraw". Each decision goes through the page's ConsentCore, so the app's recorder keeps a record with a hash of the text the person saw. A grant waits for the recorder and offers "Try again" when it fails, and a spinner shows while the app's saved decisions load. A new `purposeVersion` asks again. Specified in `specs/consent.prd.md`.
+
+**Use Cases:** The knobby.io app's consent to AI purposes.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -3985,6 +3991,7 @@ Asks a visitor whether a public site may use cookies by category, with "Accept a
 | 28.5 | Site Header | Public Surfaces | DONE |
 | 28.6 | Media Frame | Public Surfaces | DONE |
 | 28.7 | Consent Banner | Public Surfaces | DONE |
+| 28.8 | Consent Prompt | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |
