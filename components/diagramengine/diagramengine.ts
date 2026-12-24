@@ -12519,6 +12519,19 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "featurerow":
+            // Text on the left, with a heading, two lines and a link, and a framed screenshot on the right.
+            return (g, x, y, w, h) =>
+            {
+                const tw = (w - 48) * 5 / 12;
+                uiText(g, x + 16, y + 40, "APPS", { size: 8, weight: 600, fill: C_TEXT_SEC });
+                uiText(g, x + 16, y + 66, "Thinker", { size: 15, weight: 600, fill: C_TEXT });
+                uiText(g, x + 16, y + 90, "Capture ideas and work them", { size: 9, fill: C_TEXT_SEC });
+                uiText(g, x + 16, y + 104, "into plans with your team.", { size: 9, fill: C_TEXT_SEC });
+                uiText(g, x + 16, y + 132, "Explore Thinker \u2192", { size: 9, weight: 600, fill: C_PRIMARY });
+                uiRect(g, x + tw + 32, y + 16, w - tw - 48, h - 32, C_HEADER_BG, C_BORDER, 6);
+            };
+
         case "featuregrid":
             // Three items in a row, each with an icon tile, a title and two lines of text.
             return (g, x, y, w, h) =>
@@ -13269,6 +13282,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["consentprompt",     "Consent Prompt",         "\u2713", 420, 160],
     ["sitesection",       "Site Section",           "\u2630", 720, 240],
     ["featuregrid",       "Feature Grid",           "\u25A6", 720, 200],
+    ["featurerow",        "Feature Row",            "\u25E7", 720, 240],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

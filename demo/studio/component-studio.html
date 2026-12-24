@@ -1257,6 +1257,12 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "featurerow", label: "FeatureRow", icon: "bi-layout-split",
+              category: "Content", factory: "createFeatureRow", width: 960, height: 360,
+              pattern: "id-opts",
+              defaults: { eyebrow: "Apps", title: "Thinker",
+                          text: "Capture ideas and work them into plans with your team.",
+                          points: ["Ideas, notes and plans in one place"], link: { text: "Explore Thinker" } } },
             { name: "featuregrid", label: "FeatureGrid", icon: "bi-grid-3x2-gap",
               category: "Content", factory: "createFeatureGrid", width: 720, height: 280,
               pattern: "id-opts",
@@ -2659,6 +2665,17 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["featurerow"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">FeatureRow</h4>' +
+            '<p>A product image beside text. Below 992px the text stacks above the media.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>eyebrow</code>, <code>text</code>, <code>points</code></li>' +
+            '<li><code>link</code> or <code>actions</code> — a link, or up to two buttons</li>' +
+            '<li><code>media</code> — an element, such as a MediaFrame</li>' +
+            '<li><code>reverse</code>, <code>equal</code></li>' +
             '</ul>';
 
         COMPONENT_HELP["featuregrid"] =

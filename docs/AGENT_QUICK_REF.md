@@ -99,6 +99,8 @@ components/facetsearch/facetsearch.css — facetsearch component CSS
 components/facetsearch/facetsearch.js  — facetsearch component JS
 components/featuregrid/featuregrid.css — featuregrid component CSS
 components/featuregrid/featuregrid.js  — featuregrid component JS
+components/featurerow/featurerow.css — featurerow component CSS
+components/featurerow/featurerow.js  — featurerow component JS
 components/feedback/feedback.css — feedback component CSS
 components/feedback/feedback.js  — feedback component JS
 components/fileexplorer/fileexplorer.css — fileexplorer component CSS
@@ -963,6 +965,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/featuregrid/featuregrid.js`
 - Globals: `createFeatureGrid()`
 - Exports: `interface FeatureGridItem`, `interface FeatureGridOptions`, `interface FeatureGridHandle`, `class FeatureGrid`, `function createFeatureGrid`
+
+### featurerow
+
+- CSS: `components/featurerow/featurerow.css`
+- JS: `components/featurerow/featurerow.js`
+- Globals: `createFeatureRow()`
+- Exports: `interface FeatureRowLink`, `interface FeatureRowAction`, `interface FeatureRowOptions`, `interface FeatureRowHandle`, `class FeatureRow`, `function createFeatureRow`
 
 ### feedback
 

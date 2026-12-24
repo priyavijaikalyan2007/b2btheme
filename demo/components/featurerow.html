@@ -1,0 +1,216 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-FeatureRow
+  PURPOSE: Standalone demo page for the FeatureRow component: rows that
+     alternate sides in a section, equal columns with buttons, a row on the
+     emphasis band, and a row from the factory.
+  RELATES: [[FeatureRow]], [[MediaFrame]], [[SiteSection]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeatureRow - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../../dist/components/mediaframe/mediaframe.css">
+    <link rel="stylesheet" href="../../dist/components/featurerow/featurerow.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            FeatureRow
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-layout-split"></i> FeatureRow</h2>
+            <p class="text-muted">
+                A product image beside text. Each row below is hand-written markup in a SiteSection, except the
+                last. Narrow the window below 992 px to see the text stack above the media.
+            </p>
+        </div>
+
+        <!-- 1. Rows that alternate -->
+        <div class="demo-section mb-3">
+            <h3>Rows that alternate sides</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection" aria-labelledby="fr-apps">
+                <header class="sitesection-header">
+                    <h2 class="sitesection-title" id="fr-apps">The apps</h2>
+                </header>
+                <section class="featurerow" aria-labelledby="row-one" id="row-one-row">
+                    <div class="featurerow-text">
+                        <h3 class="featurerow-title" id="row-one">Plans that people and agents share</h3>
+                        <p class="featurerow-eyebrow">Thinker</p>
+                        <p>Capture ideas and work them into plans with your team.</p>
+                        <ul class="featurerow-points">
+                            <li>Ideas, notes and plans in one place</li>
+                            <li>Agents draft, people decide</li>
+                        </ul>
+                        <p class="featurerow-more"><a class="featurerow-link" href="#">Explore Thinker</a></p>
+                    </div>
+                    <div class="featurerow-media">
+                        <figure class="mediaframe mediaframe-ratio-16x9">
+                            <div class="mediaframe-media">
+                                <img class="mediaframe-light" src="../media/mediaframe/board-light.svg" alt="The board, with three columns of work" width="1600" height="900" loading="lazy" decoding="async">
+                                <img class="mediaframe-dark" src="../media/mediaframe/board-dark.svg" alt="The board, with three columns of work" width="1600" height="900" loading="lazy" decoding="async">
+                            </div>
+                        </figure>
+                    </div>
+                </section>
+                <section class="featurerow featurerow-reverse" aria-labelledby="row-two" id="row-two-row">
+                    <div class="featurerow-text">
+                        <h3 class="featurerow-title" id="row-two">Work that runs step by step</h3>
+                        <p class="featurerow-eyebrow">Checklists</p>
+                        <p>Run repeatable work, with each step and who did it in view.</p>
+                        <ul class="featurerow-points">
+                            <li>A record of every step</li>
+                            <li>Steps an agent can take for you</li>
+                        </ul>
+                        <p class="featurerow-more"><a class="featurerow-link" href="#">Explore Checklists</a></p>
+                    </div>
+                    <div class="featurerow-media">
+                        <figure class="mediaframe mediaframe-ratio-16x9">
+                            <div class="mediaframe-media">
+                                <img class="mediaframe-light" src="../media/mediaframe/board-light.svg" alt="The board, with three columns of work" width="1600" height="900" loading="lazy" decoding="async">
+                                <img class="mediaframe-dark" src="../media/mediaframe/board-dark.svg" alt="The board, with three columns of work" width="1600" height="900" loading="lazy" decoding="async">
+                            </div>
+                        </figure>
+                    </div>
+                </section>
+            </section>
+        </div>
+
+        <!-- 2. Equal columns with buttons -->
+        <div class="demo-section mb-3">
+            <h3>Equal columns, with buttons, on the muted band</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-muted" aria-label="Equal columns">
+                <section class="featurerow featurerow-equal" aria-labelledby="row-three" id="row-three-row">
+                    <div class="featurerow-text">
+                        <h3 class="featurerow-title" id="row-three">Diagrams that stay current</h3>
+                        <p>Draw and connect architecture and flow diagrams, and keep them in step with the work.</p>
+                        <div class="featurerow-actions">
+                            <a class="btn btn-primary" href="#">Get started</a>
+                            <a class="btn btn-outline-secondary" href="#">Read more</a>
+                        </div>
+                    </div>
+                    <div class="featurerow-media">
+                        <figure class="mediaframe mediaframe-ratio-16x9">
+                            <div class="mediaframe-media">
+                                <img class="mediaframe-light" src="../media/mediaframe/board-light.svg" alt="The board, with three columns of work" width="1600" height="900" loading="lazy" decoding="async">
+                                <img class="mediaframe-dark" src="../media/mediaframe/board-dark.svg" alt="The board, with three columns of work" width="1600" height="900" loading="lazy" decoding="async">
+                            </div>
+                        </figure>
+                    </div>
+                </section>
+            </section>
+        </div>
+
+        <!-- 3. On the emphasis band -->
+        <div class="demo-section mb-3">
+            <h3>On the emphasis band</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-emphasis" aria-label="On the emphasis band">
+                <section class="featurerow" aria-labelledby="row-four" id="row-four-row">
+                    <div class="featurerow-text">
+                        <h3 class="featurerow-title" id="row-four">Every change is in view</h3>
+                        <p class="featurerow-eyebrow">Why it matters</p>
+                        <p>People and agents see the same history, with who made each change and why.</p>
+                        <ul class="featurerow-points">
+                            <li>Nothing is lost between them</li>
+                        </ul>
+                        <p class="featurerow-more"><a class="featurerow-link" href="#">See how</a></p>
+                    </div>
+                    <div class="featurerow-media">
+                        <figure class="mediaframe mediaframe-ratio-16x9">
+                            <div class="mediaframe-media">
+                                <img class="mediaframe-light" src="../media/mediaframe/board-light.svg" alt="The board, with three columns of work" width="1600" height="900" loading="lazy" decoding="async">
+                                <img class="mediaframe-dark" src="../media/mediaframe/board-dark.svg" alt="The board, with three columns of work" width="1600" height="900" loading="lazy" decoding="async">
+                            </div>
+                        </figure>
+                    </div>
+                </section>
+            </section>
+        </div>
+
+        <!-- 4. From the factory -->
+        <div class="demo-section mb-3">
+            <h3>From the factory</h3>
+            <p class="text-muted">The same markup from data, with a link written as an agent writes it: a button
+                that sends <code>action</code>.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-2">
+            <section class="sitesection" aria-label="From the factory" id="row-factory"></section>
+        </div>
+        <p class="text-muted mt-2 mb-5" id="row-factory-heard">Clicked: nothing yet.</p>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/mediaframe/mediaframe.js"></script>
+    <script src="../../dist/components/featurerow/featurerow.js"></script>
+
+    <script>
+    // FeatureRow demo
+    (function() {
+        var frame = createMediaFrame(document.createElement("div"), {
+            image: { src: "../media/mediaframe/board-light.svg", dark: "../media/mediaframe/board-dark.svg",
+                alt: "The board, with three columns of work", width: 1600, height: 900 }
+        });
+        var row = createFeatureRow("row-factory", {
+            eyebrow: "Factory",
+            title: "Made from data",
+            text: "A row rendered by createFeatureRow, with a MediaFrame from createMediaFrame.",
+            points: ["The same markup as the rows above"],
+            link: { text: "Send the action" },
+            media: frame.getElement(),
+            reverse: true
+        });
+        row.on("action", function(click) {
+            document.getElementById("row-factory-heard").textContent = "Clicked: " + click.text + ".";
+        });
+    })();
+    </script>
+</body>
+</html>

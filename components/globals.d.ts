@@ -192,6 +192,7 @@ import type { createSiteHeader } from "./siteheader/siteheader";
 import type { createMediaFrame } from "./mediaframe/mediaframe";
 import type { createSiteSection } from "./sitesection/sitesection";
 import type { createFeatureGrid } from "./featuregrid/featuregrid";
+import type { createFeatureRow } from "./featurerow/featurerow";
 import type { createConsentCore } from "./consentcore/consentcore";
 import type { createConsentBanner } from "./consentbanner/consentbanner";
 import type { createConsentPrompt } from "./consentprompt/consentprompt";
@@ -772,6 +773,8 @@ declare global
         createSiteSection?: typeof createSiteSection;
         /** Published by the FeatureGrid component. */
         createFeatureGrid?: typeof createFeatureGrid;
+        /** Published by the FeatureRow component. */
+        createFeatureRow?: typeof createFeatureRow;
         /** Published by the ConsentCore module. */
         createConsentCore?: typeof createConsentCore;
         /** Published by the ConsentBanner component. */

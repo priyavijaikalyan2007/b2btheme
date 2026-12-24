@@ -823,7 +823,8 @@ export const BASELINES = {
     // ConsentPrompt (2026-12-22): 32713 -> 32727, its stencil, for the same reason.
     // SiteSection (2026-12-24): 32727 -> 32742, its stencil, for the same reason.
     // FeatureGrid (2026-12-24): 32742 -> 32759, its stencil, for the same reason.
-    diagramengineLines: 32759,
+    // FeatureRow (2026-12-24): 32759 -> 32773, its stencil, for the same reason.
+    diagramengineLines: 32773,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

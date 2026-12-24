@@ -1,0 +1,184 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: FeatureRowStyles
+ * 📜 PURPOSE: Styles for a product image beside text on a public page. This
+ *    file is the contract: it works on hand-written markup with no script.
+ * 🔗 RELATES: [[FeatureRow]], [[MediaFrame]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+// @dependency: ../../src/scss/page
+@import '../../src/scss/variables';
+@import '../../src/scss/page';
+
+// ============================================================================
+// ROW (R1 to R5)
+// ============================================================================
+// Below the large breakpoint the text comes first and the media after it, in
+// DOM order. From it up the two sit side by side, the media in the wider
+// column, and featurerow-reverse moves the media to the left. The DOM order
+// never changes, so the reading order never does.
+
+.featurerow {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 2;
+}
+
+// Rows that follow one another keep the section's rhythm between them.
+.featurerow + .featurerow {
+    margin-top: var(--theme-section-space);
+}
+
+@media (min-width: map-get($grid-breakpoints, lg)) {
+    .featurerow {
+        flex-direction: row;
+        align-items: center;
+        gap: $spacer * 3;
+
+        > .featurerow-text { flex: 5 1 0; }
+        > .featurerow-media { flex: 7 1 0; }
+    }
+
+    .featurerow-reverse {
+        flex-direction: row-reverse;
+    }
+
+    .featurerow-equal {
+        > .featurerow-text,
+        > .featurerow-media { flex: 1 1 0; }
+    }
+}
+
+.featurerow-text,
+.featurerow-media {
+    // min-width: 0 lets a long word or a wide image shrink instead of widening
+    // the flex item past its share.
+    min-width: 0;
+}
+
+// ============================================================================
+// TEXT (R6 to R10)
+// ============================================================================
+
+.featurerow-text {
+    display: flex;
+    flex-direction: column;
+
+    > p:not([class]) {
+        max-width: 70ch;
+        margin: $spacer * 0.75 0 0;
+        color: var(--theme-text-secondary);
+    }
+}
+
+// The eyebrow follows the title in the DOM and is lifted above it here, so the
+// heading stays first in document order, as in MarketingHero.
+.featurerow-eyebrow {
+    order: -1;
+    margin: 0 0 $spacer * 0.25;
+    @include eyebrow;
+}
+
+// One step below a section title, so a row under a section's heading reads as
+// part of that section.
+.featurerow-title {
+    margin: 0;
+    color: var(--theme-text-primary);
+    font-size: calc(var(--theme-section-title) * 0.8);
+    font-weight: $font-weight-semibold;
+    line-height: 1.2;
+}
+
+// The check is decoration: the list carries the meaning, so the mark's
+// alternative text is empty.
+.featurerow-points {
+    margin: $spacer 0 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        position: relative;
+        padding-left: 1.75em;
+
+        + li { margin-top: $spacer * 0.5; }
+
+        &::before {
+            content: "\2713" / "";
+            position: absolute;
+            left: 0;
+            color: var(--theme-primary-text);
+            font-weight: $font-weight-semibold;
+        }
+    }
+}
+
+.featurerow-more {
+    margin: $spacer * 1.25 0 0;
+}
+
+.featurerow-link {
+    font-weight: $font-weight-semibold;
+    text-decoration: none;
+
+    @media (hover: hover) {
+        &:hover { text-decoration: underline; }
+    }
+
+    // The arrow is decoration, so its alternative text is empty.
+    &::after {
+        content: "\2192" / "";
+        margin-left: 0.35em;
+    }
+}
+
+button.featurerow-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--theme-primary-text);
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    cursor: pointer;
+}
+
+.featurerow-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacer * 0.5;
+    margin-top: $spacer * 1.25;
+}
+
+// ============================================================================
+// ON THE EMPHASIS BAND (R11)
+// ============================================================================
+// The band sets the text tokens to its ink, but the check is an accent
+// color, so it takes the band's ink.
+
+.sitesection-emphasis .featurerow {
+    .featurerow-points > li::before,
+    .featurerow-link,
+    button.featurerow-link {
+        color: var(--theme-text-on-inverse);
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .featurerow-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .featurerow-actions .btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

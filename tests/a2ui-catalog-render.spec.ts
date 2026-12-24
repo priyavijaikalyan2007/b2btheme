@@ -44,6 +44,8 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
     // A split needs two panes, and a generic array sample has one; the schema can't say so, because the
     // production default is an empty list (ADR-239). Each pane's content is a sampled child id.
     SplitLayout: { panes: [{ id: "a", content: "sample-child-a" }, { id: "b", content: "sample-child-b" }] },
+    // A row holds a link or up to two buttons, never both, and samples fill both. So the actions are left out.
+    FeatureRow: { actions: undefined },
     // A frame holds an image or a video, never both, and samples fill both; its src is an image URL, which a
     // generic string sample is not, and its sizes must be positive. So the image is held, and the video left out.
     MediaFrame: { image: { src: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",

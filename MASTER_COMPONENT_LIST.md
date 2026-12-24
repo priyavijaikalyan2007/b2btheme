@@ -3785,6 +3785,12 @@ A grid of short items on a public page, in two, three or four columns, one colum
 
 **Use Cases:** Audiences, capabilities, trust points, roadmap items, beliefs and contact channels on www.knobby.io and outcrop.us.
 
+## 28.11✅Feature Row
+
+A product image beside text on a public page. The text has an eyebrow, a heading one step below a section title, a short paragraph, points with a check mark, and a link or up to two buttons. From 992 px up the media, a MediaFrame, takes 7 of 12 columns, or half with `featurerow-equal`, and `featurerow-reverse` moves it to the left. Below 992 px the text comes first. The markup keeps the text first in both orientations, so the reading order never changes. Rows sit in a SiteSection and keep its rhythm between them. It needs no script. Specified in `specs/featurerow.prd.md`.
+
+**Use Cases:** One row per app on the www.knobby.io home page, one per thing a capability does, and one per difference on a Compare page.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4006,6 +4012,7 @@ A grid of short items on a public page, in two, three or four columns, one colum
 | 28.8 | Consent Prompt | Public Surfaces | DONE |
 | 28.9 | Site Section | Public Surfaces | DONE |
 | 28.10 | Feature Grid | Public Surfaces | DONE |
+| 28.11 | Feature Row | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

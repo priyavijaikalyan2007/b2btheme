@@ -162,6 +162,35 @@ test.describe("B8 app-shell components under @a2ui/lit", () =>
         await rejected(page, "/items");
     });
 
+    test("FeatureRow: a link written as an agent writes it sends action with its text", async ({ page }) =>
+    {
+        await mount(page, "FeatureRow", { ...EV, title: "Thinker", link: { text: "Explore Thinker" },
+            onAction: act("row", "action") });
+
+        await page.getByRole("button", { name: "Explore Thinker" }).click();
+
+        await sent(page, [["row", { text: "Explore Thinker" }]]);
+    });
+
+    test("FeatureRow: a button written as an agent writes it sends action with its text", async ({ page }) =>
+    {
+        await mount(page, "FeatureRow", { ...EV, title: "Checklists",
+            actions: [{ text: "Get started", primary: true }], onAction: act("row", "action") });
+
+        await page.getByRole("button", { name: "Get started" }).click();
+
+        await sent(page, [["row", { text: "Get started" }]]);
+    });
+
+    test("FeatureRow: a link href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "FeatureRow", title: "Go", link: { path: "/link" } },
+            { link: { text: "Go", href: "javascript:alert(1)" } }));
+
+        await rejected(page, "/link");
+    });
+
     test("TenantSwitcher: picking a tenant sends onSwitch, and Create sends the search text", async ({ page }) =>
     {
         await mount(page, "TenantSwitcher", { ...TENANTS, onSwitch: act("switch", "switch"),
