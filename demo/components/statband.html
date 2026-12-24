@@ -1,0 +1,178 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-StatBand
+  PURPOSE: Standalone demo page for the StatBand component: four figures
+     with a source, the band on the muted and the emphasis sections, and a
+     band from the factory. The figures are made up.
+  RELATES: [[StatBand]], [[SiteSection]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StatBand - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../../dist/components/statband/statband.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            StatBand
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-123"></i> StatBand</h2>
+            <p class="text-muted">
+                Large figures, each read with its label. The figures here are made up. Each band below is
+                hand-written markup in a SiteSection, except the last. Nothing counts up.
+            </p>
+        </div>
+
+        <!-- 1. Four figures with a source -->
+        <div class="demo-section mb-3">
+            <h3>Four figures, with a source</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection">
+                <section class="statband" aria-label="Results" id="stats-one">
+                    <dl class="statband-list">
+                        <div class="statband-item">
+                            <dt class="statband-label">less time in status meetings</dt>
+                            <dd class="statband-value">40%<a class="statband-ref" href="#stats-one-source-1">1</a></dd>
+                        </div>
+                        <div class="statband-item">
+                            <dt class="statband-label">apps on one platform</dt>
+                            <dd class="statband-value">12</dd>
+                        </div>
+                        <div class="statband-item">
+                            <dt class="statband-label">faster audits</dt>
+                            <dd class="statband-value">3x<a class="statband-ref" href="#stats-one-source-1">1</a></dd>
+                        </div>
+                        <div class="statband-item">
+                            <dt class="statband-label">agents at work</dt>
+                            <dd class="statband-value">24/7</dd>
+                        </div>
+                    </dl>
+                    <ol class="statband-sources">
+                        <li id="stats-one-source-1">A survey of 120 teams, November 2026. The figures on this page are made up.</li>
+                    </ol>
+                </section>
+            </section>
+        </div>
+
+        <!-- 2. On the muted band -->
+        <div class="demo-section mb-3">
+            <h3>Three figures on the muted band</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-muted">
+                <section class="statband" aria-label="Results" id="stats-two">
+                    <dl class="statband-list">
+                        <div class="statband-item">
+                            <dt class="statband-label">less time in status meetings</dt>
+                            <dd class="statband-value">40%</dd>
+                        </div>
+                        <div class="statband-item">
+                            <dt class="statband-label">apps on one platform</dt>
+                            <dd class="statband-value">12</dd>
+                        </div>
+                        <div class="statband-item">
+                            <dt class="statband-label">faster audits</dt>
+                            <dd class="statband-value">3x</dd>
+                        </div>
+                    </dl>
+                </section>
+            </section>
+        </div>
+
+        <!-- 3. On the emphasis band -->
+        <div class="demo-section mb-3">
+            <h3>On the emphasis band</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-emphasis">
+                <section class="statband" aria-label="Results" id="stats-three">
+                    <dl class="statband-list">
+                        <div class="statband-item">
+                            <dt class="statband-label">less time in status meetings</dt>
+                            <dd class="statband-value">40%</dd>
+                        </div>
+                        <div class="statband-item">
+                            <dt class="statband-label">apps on one platform</dt>
+                            <dd class="statband-value">12</dd>
+                        </div>
+                        <div class="statband-item">
+                            <dt class="statband-label">faster audits</dt>
+                            <dd class="statband-value">3x</dd>
+                        </div>
+                    </dl>
+                </section>
+            </section>
+        </div>
+
+        <!-- 4. From the factory -->
+        <div class="demo-section mb-3">
+            <h3>From the factory</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection" id="stats-factory"></section>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/statband/statband.js"></script>
+
+    <script>
+    // StatBand demo
+    (function() {
+        createStatBand("stats-factory", {
+            label: "Made from data",
+            items: [
+                { value: "2", label: "figures from data", source: 1 },
+                { value: "0", label: "count-up animations" }
+            ],
+            sources: ["This page."]
+        });
+    })();
+    </script>
+</body>
+</html>

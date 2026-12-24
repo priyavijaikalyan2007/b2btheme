@@ -281,6 +281,8 @@ components/stackdiagram/stackdiagram.css — stackdiagram component CSS
 components/stackdiagram/stackdiagram.js  — stackdiagram component JS
 components/stacklayout/stacklayout.css — stacklayout component CSS
 components/stacklayout/stacklayout.js  — stacklayout component JS
+components/statband/statband.css — statband component CSS
+components/statband/statband.js  — statband component JS
 components/statusbadge/statusbadge.css — statusbadge component CSS
 components/statusbadge/statusbadge.js  — statusbadge component JS
 components/statusbar/statusbar.css — statusbar component CSS
@@ -1614,6 +1616,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/stacklayout/stacklayout.js`
 - Globals: `createStackLayout()`
 - Exports: `interface StackedPanelConfig`, `interface StackLayoutOptions`, `interface StackLayout`, `function createStackLayout`
+
+### statband
+
+- CSS: `components/statband/statband.css`
+- JS: `components/statband/statband.js`
+- Globals: `createStatBand()`
+- Exports: `interface StatBandItem`, `interface StatBandOptions`, `interface StatBandHandle`, `class StatBand`, `function createStatBand`
 
 ### statusbadge
 

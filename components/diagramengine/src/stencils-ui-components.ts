@@ -2614,6 +2614,20 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "statband":
+            // Three large figures in a row, each above its label.
+            return (g, x, y, w, h) =>
+            {
+                const cw = (w - 32) / 3;
+                const figures = ["40%", "12", "3x"];
+                const labels = ["less time in meetings", "apps on one platform", "faster audits"];
+                for (let col = 0; col < 3; col++)
+                {
+                    uiText(g, x + 16 + col * cw, y + h / 2, figures[col], { size: 24, weight: 600, fill: C_TEXT });
+                    uiText(g, x + 16 + col * cw, y + h / 2 + 20, labels[col], { size: 9, fill: C_TEXT_SEC });
+                }
+            };
+
         case "testimonials":
             // A large centered quote, with a photo, a name and a role under it.
             return (g, x, y, w, h) =>
@@ -3478,6 +3492,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["comparisontable",   "Comparison Table",       "\u25A6", 720, 240],
     ["logocloud",         "Logo Cloud",             "\u25CC", 720, 120],
     ["testimonials",      "Testimonials",           "\u201C", 720, 200],
+    ["statband",          "Stat Band",              "#", 720, 140],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

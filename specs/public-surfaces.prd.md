@@ -86,8 +86,8 @@ Sections follow one another with no spacing classes. Two plain sections in a row
 
 | Band | Background | Text | Where |
 |---|---|---|---|
-| Muted | `--theme-surface-sunken-bg` | the page's text tokens | `sitesection-muted`, `marketinghero-band`, `statband-muted`, `ctaband-muted` |
-| Emphasis | `--theme-surface-inverse-bg` | `--theme-text-on-inverse` | `sitesection-emphasis`, `statband-emphasis` |
+| Muted | `--theme-surface-sunken-bg` | the page's text tokens | `sitesection-muted`, `marketinghero-band`, `ctaband-muted` |
+| Emphasis | `--theme-surface-inverse-bg` | `--theme-text-on-inverse` | `sitesection-emphasis` |
 | Primary | `--theme-primary` | `--theme-text-on-primary` | `ctaband`, the default |
 
 Each band restyles links, buttons and the focus ring inside it, so they keep WCAG 2.2 AA contrast on its surface in light and dark modes. Under `forced-colors: active`, a band draws a top and bottom border in `CanvasText`, because its background is replaced. All bands share one SCSS mixin.
@@ -156,3 +156,4 @@ The owner answered the four questions on 2026-12-23.
 3. **Running text stays at 15 px on every page.** The theme uses one base size everywhere. Page components get their larger scale from the title, lede, figure and spacing tokens, not from a second base size. Raising the base to 16 px everywhere would enlarge every app page, so it is not part of this work.
 4. **ComparisonTable is its own entry, 28.15.** Section 19.3 stays open for the interactive table, and points here.
 5. **A plain hero counts as a plain section for the rhythm.** Added 2026-12-24 with SiteSection (S5 of `specs/sitesection.prd.md`). A section on no band after a MarketingHero on no band drops its top padding, as after a plain section, because the two would double the space the same way. The emphasis band joins the `band()` mixin (S6). Ribbon: no change, since neither is a Ribbon control.
+6. **StatBand takes its band from SiteSection.** Added 2026-12-24 with StatBand (B5 of `specs/statband.prd.md`). The band table listed `statband-muted` and `statband-emphasis`. StatBand sits in a SiteSection instead, as its request asks, and takes the section's band, so a page has one band per section and one source for the page width. Ribbon: no change, since StatBand is not a Ribbon control.

@@ -3829,6 +3829,12 @@ Customer quotes on a public page: one featured quote, centered at a larger size,
 
 **Use Cases:** Customer quotes on the www.knobby.io home and capability pages, once customers give written permission.
 
+## 28.18✅Stat Band
+
+A row of two to four large figures on a public page, each with a short label, such as "40% less time in status meetings", and an optional list of sources that the figures link to. A description list: each label is a `dt` and its figure a `dd` in one group, so a screen reader reads the label with its figure, and the stylesheet shows the figure above the label at the page's figure size. One figure to a line on a phone, two from 576 px, all from 768 px. It sits in a SiteSection and takes the section's band. Nothing counts up. It needs no script. Specified in `specs/statband.prd.md`.
+
+**Use Cases:** Customer results and platform figures on the www.knobby.io home and capability pages, once they can be sourced.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4057,6 +4063,7 @@ Customer quotes on a public page: one featured quote, centered at a larger size,
 | 28.15 | Comparison Table | Public Surfaces | DONE |
 | 28.16 | Logo Cloud | Public Surfaces | DONE |
 | 28.17 | Testimonials | Public Surfaces | DONE |
+| 28.18 | Stat Band | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

@@ -1,0 +1,113 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: StatBandStyles
+ * 📜 PURPOSE: Styles for a row of large figures on a public page, each with
+ *    its label, and their sources. This file is the contract: it works on
+ *    hand-written markup with no script on the page.
+ * 🔗 RELATES: [[StatBand]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// ROW (B1): one figure to a line on a phone, two from sm, all from md
+// ============================================================================
+
+.statband {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 1.5;
+}
+
+.statband-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacer * 2 $spacer * 1.5;
+    margin: 0;
+}
+
+@media (min-width: map-get($grid-breakpoints, sm)) {
+    .statband-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: map-get($grid-breakpoints, md)) {
+    .statband-list {
+        grid-template-columns: none;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+    }
+}
+
+// ============================================================================
+// FIGURE AND LABEL (B2, B3)
+// ============================================================================
+// Each pair is a dt and a dd in one div, so a screen reader reads the label
+// with its figure. The label comes first in the DOM, and the figure is lifted
+// above it on screen.
+
+.statband-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.statband-label {
+    margin: $spacer * 0.5 0 0;
+    color: var(--theme-text-secondary);
+    font-size: var(--theme-item-title);
+    font-weight: $font-weight-normal;
+    line-height: 1.35;
+}
+
+.statband-value {
+    order: -1;
+    margin: 0;
+    color: var(--theme-text-primary);
+    font-size: var(--theme-figure);
+    font-variant-numeric: tabular-nums;
+    font-weight: $font-weight-semibold;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+// ============================================================================
+// SOURCES (B4)
+// ============================================================================
+
+.statband-ref {
+    margin-left: 0.1em;
+    font-size: 0.4em;
+    font-weight: $font-weight-normal;
+    vertical-align: super;
+    letter-spacing: 0;
+    line-height: 0;
+}
+
+.statband-sources {
+    margin: 0;
+    padding-left: 1.5em;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+
+    > li + li { margin-top: $spacer * 0.25; }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .statband-ref {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        vertical-align: baseline;
+    }
+}

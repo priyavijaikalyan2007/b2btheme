@@ -1257,6 +1257,12 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "statband", label: "StatBand", icon: "bi-123",
+              category: "Content", factory: "createStatBand", width: 720, height: 160,
+              pattern: "id-opts",
+              defaults: { label: "In numbers",
+                          items: [{ value: "12", label: "apps on one platform" },
+                                  { value: "24/7", label: "agents at work" }] } },
             { name: "testimonials", label: "Testimonials", icon: "bi-chat-quote",
               category: "Content", factory: "createTestimonials", width: 720, height: 240,
               pattern: "id-opts",
@@ -2701,6 +2707,16 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["statband"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">StatBand</h4>' +
+            '<p>Two to four large figures, each read with its label. Nothing counts up.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — the region name</li>' +
+            '<li><code>items</code> — [{ value, label, source? }]</li>' +
+            '<li><code>sources</code> — the sources, numbered from 1</li>' +
             '</ul>';
 
         COMPONENT_HELP["testimonials"] =

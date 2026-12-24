@@ -199,6 +199,7 @@ import type { createFAQList } from "./faqlist/faqlist";
 import type { createComparisonTable } from "./comparisontable/comparisontable";
 import type { createLogoCloud } from "./logocloud/logocloud";
 import type { createTestimonials } from "./testimonials/testimonials";
+import type { createStatBand } from "./statband/statband";
 import type { createConsentCore } from "./consentcore/consentcore";
 import type { createConsentBanner } from "./consentbanner/consentbanner";
 import type { createConsentPrompt } from "./consentprompt/consentprompt";
@@ -793,6 +794,8 @@ declare global
         createLogoCloud?: typeof createLogoCloud;
         /** Published by the Testimonials component. */
         createTestimonials?: typeof createTestimonials;
+        /** Published by the StatBand component. */
+        createStatBand?: typeof createStatBand;
         /** Published by the ConsentCore module. */
         createConsentCore?: typeof createConsentCore;
         /** Published by the ConsentBanner component. */

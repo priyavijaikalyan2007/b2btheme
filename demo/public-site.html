@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -45,6 +45,7 @@
     <link rel="stylesheet" href="../dist/components/comparisontable/comparisontable.css">
     <link rel="stylesheet" href="../dist/components/logocloud/logocloud.css">
     <link rel="stylesheet" href="../dist/components/testimonials/testimonials.css">
+    <link rel="stylesheet" href="../dist/components/statband/statband.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -161,6 +162,16 @@
                 <p class="marketinghero-eyebrow">Theme</p>
                 <p class="marketinghero-lede">The app and its public site share one set of components, so they look like one product.</p>
             </div>
+        </section>
+
+        <section class="sitesection sitesection-muted">
+            <section class="statband" aria-label="In numbers">
+                <dl class="statband-list">
+                    <div class="statband-item"><dt class="statband-label">apps on one platform</dt><dd class="statband-value">12</dd></div>
+                    <div class="statband-item"><dt class="statband-label">record of every change</dt><dd class="statband-value">1</dd></div>
+                    <div class="statband-item"><dt class="statband-label">agents at work</dt><dd class="statband-value">24/7</dd></div>
+                </dl>
+            </section>
         </section>
 
         <section class="sitesection" aria-labelledby="public-stack-title">
