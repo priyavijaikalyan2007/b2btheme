@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -44,6 +44,7 @@
     <link rel="stylesheet" href="../dist/components/faqlist/faqlist.css">
     <link rel="stylesheet" href="../dist/components/comparisontable/comparisontable.css">
     <link rel="stylesheet" href="../dist/components/logocloud/logocloud.css">
+    <link rel="stylesheet" href="../dist/components/testimonials/testimonials.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -242,6 +243,19 @@
                     </details>
                 </div>
             </div>
+        </section>
+
+        <section class="sitesection">
+            <section class="testimonials testimonials-featured" aria-label="What customers say">
+                <figure class="testimonials-item">
+                    <blockquote class="testimonials-quote"><p>Every change is in view, so nothing is lost between people and agents.</p></blockquote>
+                    <figcaption class="testimonials-source">
+                        <img class="testimonials-photo" src="media/testimonials/person-1.svg" alt="" loading="lazy" decoding="async">
+                        <span class="testimonials-name">Sample Person</span>
+                        <span class="testimonials-role">Product lead, Example Corp</span>
+                    </figcaption>
+                </figure>
+            </section>
         </section>
 
         <section class="sitesection sitesection-emphasis" aria-labelledby="public-emphasis-title">

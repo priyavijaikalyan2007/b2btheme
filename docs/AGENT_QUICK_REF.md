@@ -297,6 +297,8 @@ components/tagger/tagger.css — tagger component CSS
 components/tagger/tagger.js  — tagger component JS
 components/tenantswitcher/tenantswitcher.css — tenantswitcher component CSS
 components/tenantswitcher/tenantswitcher.js  — tenantswitcher component JS
+components/testimonials/testimonials.css — testimonials component CSS
+components/testimonials/testimonials.js  — testimonials component JS
 components/themeinit/themeinit.css — themeinit component CSS
 components/themeinit/themeinit.js  — themeinit component JS
 components/themetoggle/themetoggle.css — themetoggle component CSS
@@ -1668,6 +1670,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/tenantswitcher/tenantswitcher.js`
 - Globals: `createTenantSwitcher()`
 - Exports: `interface Tenant`, `interface TenantSwitcherOptions`, `interface TenantSwitcherHandle`, `class TenantSwitcher`, `function createTenantSwitcher`
+
+### testimonials
+
+- CSS: `components/testimonials/testimonials.css`
+- JS: `components/testimonials/testimonials.js`
+- Globals: `createTestimonials()`
+- Exports: `interface TestimonialsItem`, `interface TestimonialsOptions`, `interface TestimonialsHandle`, `class Testimonials`, `function createTestimonials`
 
 ### themeinit
 

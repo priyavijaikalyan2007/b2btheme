@@ -1257,6 +1257,12 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "testimonials", label: "Testimonials", icon: "bi-chat-quote",
+              category: "Content", factory: "createTestimonials", width: 720, height: 240,
+              pattern: "id-opts",
+              defaults: { label: "What customers say", layout: "featured",
+                          items: [{ quote: "Every change is in view.", name: "Sample Person",
+                                    role: "Product lead", organization: "Example Corp" }] } },
             { name: "logocloud", label: "LogoCloud", icon: "bi-buildings",
               category: "Content", factory: "createLogoCloud", width: 720, height: 160,
               pattern: "id-opts",
@@ -2695,6 +2701,15 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["testimonials"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">Testimonials</h4>' +
+            '<p>Customer quotes, each tied to its source. The stylesheet adds the quotation marks.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code>, <code>layout</code> — "grid" or "featured"</li>' +
+            '<li><code>items</code> — [{ quote, name, role?, organization?, photo? }]</li>' +
             '</ul>';
 
         COMPONENT_HELP["logocloud"] =

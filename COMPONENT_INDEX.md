@@ -2,7 +2,7 @@
 
 # Component Index
 
-158 implemented components. Use this file for quick lookup; see each component's README for full API details.
+159 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -237,6 +237,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | stackdiagram | A platform drawn as stacked layers, in HTML and CSS: two to five layers, top. | `createStackDiagram()` | [README](components/stackdiagram/README.md) |
 | stepper | Linear or non-linear step progression UI for complex multi-step processes with validation gates, save-as-draft, step ... | `createStepper()` | [README](components/stepper/README.md) |
 | stickynote | A pinnable note for the dynamic canvas — the knowledge worker's margin scribble. | `createStickyNote()` | [README](components/stickynote/README.md) |
+| testimonials | Customer quotes on a public page: one featured quote, or a grid of two or. | `createTestimonials()` | [README](components/testimonials/README.md) |
 | themeinit | A tiny (~1.2 KB minified), dependency-free script that sets `data-bs-theme`. | — | [README](components/themeinit/README.md) |
 | themetoggle | Compact three-state theme switcher — **Light**, **Auto** (OS preference), and **Dark**. | `createThemeToggle()` | [README](components/themetoggle/README.md) |
 | typebadge | Small inline chip/badge that visually identifies an ontology type via icon, color, and label. | `createTypeBadge()` | [README](components/typebadge/README.md) |

@@ -12519,6 +12519,17 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "testimonials":
+            // A large centered quote, with a photo, a name and a role under it.
+            return (g, x, y, w, h) =>
+            {
+                uiText(g, x + w / 2 - 150, y + h / 2 - 16, "\u201CEvery change is in view.\u201D", { size: 16,
+                    weight: 500, fill: C_TEXT });
+                uiRect(g, x + w / 2 - 70, y + h / 2 + 8, 24, 24, C_HEADER_BG, C_BORDER, 12);
+                uiText(g, x + w / 2 - 38, y + h / 2 + 18, "Sample Person", { size: 9, weight: 600, fill: C_TEXT });
+                uiText(g, x + w / 2 - 38, y + h / 2 + 30, "Product lead", { size: 8, fill: C_TEXT_SEC });
+            };
+
         case "logocloud":
             // An eyebrow heading over a row of four muted logos.
             return (g, x, y, w, h) =>
@@ -13371,6 +13382,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["faqlist",           "FAQ List",               "?", 720, 180],
     ["comparisontable",   "Comparison Table",       "\u25A6", 720, 240],
     ["logocloud",         "Logo Cloud",             "\u25CC", 720, 120],
+    ["testimonials",      "Testimonials",           "\u201C", 720, 200],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

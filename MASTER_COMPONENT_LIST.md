@@ -3823,6 +3823,12 @@ A short heading, such as "Trusted by" or "Works with", over a row of organizatio
 
 **Use Cases:** Customers under the www.knobby.io home page hero, and integrations on the Platform page, once they may be named.
 
+## 28.17✅Testimonials
+
+Customer quotes on a public page: one featured quote, centered at a larger size, or a grid of two or three in equal tiles that stack below 768 px. Each quote is a `figure` with a `blockquote` and a `figcaption` that names the person, their role and their organization, with an optional photo and logo, both decoration, and an optional link. The stylesheet adds the quotation marks, so the text stays clean to copy and translate. Quotes never rotate. It needs no script. Specified in `specs/testimonials.prd.md`.
+
+**Use Cases:** Customer quotes on the www.knobby.io home and capability pages, once customers give written permission.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4050,6 +4056,7 @@ A short heading, such as "Trusted by" or "Works with", over a row of organizatio
 | 28.14 | FAQ List | Public Surfaces | DONE |
 | 28.15 | Comparison Table | Public Surfaces | DONE |
 | 28.16 | Logo Cloud | Public Surfaces | DONE |
+| 28.17 | Testimonials | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |
