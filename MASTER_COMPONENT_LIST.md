@@ -3773,6 +3773,12 @@ Asks about one stated purpose, such as "Use my content to improve AI features", 
 
 **Use Cases:** The knobby.io app's consent to AI purposes.
 
+## 28.9✅Site Section
+
+The region of a public page that holds its text, tables and media between MarketingHero and SiteFooter. Its content sits in the page width, in line with the header, the hero and the footer, and running text keeps to a readable measure while a table, a figure or a component takes the full width. An optional header holds an eyebrow, a heading and a lede, left-aligned or centered. A section can sit on the muted or the emphasis band, and `sitesection-prose` keeps long text to the measure. Sections follow one another with no spacing classes. It styles what Markdown writes, and a pull quote. It needs no script. Specified in `specs/sitesection.prd.md`.
+
+**Use Cases:** The sections of www.knobby.io and outcrop.us pages, and their Vision and Legal pages.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -3992,6 +3998,7 @@ Asks about one stated purpose, such as "Use my content to improve AI features", 
 | 28.6 | Media Frame | Public Surfaces | DONE |
 | 28.7 | Consent Banner | Public Surfaces | DONE |
 | 28.8 | Consent Prompt | Public Surfaces | DONE |
+| 28.9 | Site Section | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

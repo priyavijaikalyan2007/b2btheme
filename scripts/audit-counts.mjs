@@ -821,7 +821,8 @@ export const BASELINES = {
     // MediaFrame (2026-12-22): 32686 -> 32700, its stencil, for the same reason.
     // ConsentBanner (2026-12-22): 32700 -> 32713, its stencil, for the same reason.
     // ConsentPrompt (2026-12-22): 32713 -> 32727, its stencil, for the same reason.
-    diagramengineLines: 32727,
+    // SiteSection (2026-12-24): 32727 -> 32742, its stencil, for the same reason.
+    diagramengineLines: 32742,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

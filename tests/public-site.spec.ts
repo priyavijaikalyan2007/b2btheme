@@ -7,9 +7,9 @@
  * ⚓ TESTS: Public surface foundations (end to end)
  *
  * The sample public page, with no component script. At each width, the
- * content of SiteHeader, MarketingHero and SiteFooter starts on one line: the
+ * content of SiteHeader, MarketingHero, SiteSection and SiteFooter starts on one line: the
  * 19.5 px gutter, or the edge of the 1200 px page width when the window is
- * wider. specs/public-surfaces.prd.md sections 3 and 7.
+ * wider. specs/public-surfaces.prd.md sections 3 and 7, and specs/sitesection.prd.md S2.
  */
 
 import { test, expect, type Page } from "@playwright/test";
@@ -31,20 +31,22 @@ async function contentEdges(page: Page): Promise<Record<string, number>>
             expected: Math.max(19.5, (width - 1200) / 2),
             header: edge(".siteheader-bar"),
             hero: edge(".marketinghero"),
+            section: edge(".sitesection"),
+            band: edge(".sitesection-emphasis"),
             footer: edge(".sitefooter"),
             overflow: document.documentElement.scrollWidth - width,
         };
     });
 }
 
-/** One width: the three content edges sit on the rule's line, and nothing scrolls sideways. */
+/** One width: the content edges sit on the rule's line, and nothing scrolls sideways. */
 function alignsAt(width: number): void
 {
     test.describe("The public page at " + width + " pixels", () =>
     {
         test.use({ viewport: { width, height: 900 } });
 
-        test("the header, hero and footer content start on one line, and nothing scrolls sideways",
+        test("the header, hero, section and footer content start on one line, and nothing scrolls sideways",
             async ({ page }) =>
         {
             await page.goto(DEMO);
@@ -52,6 +54,8 @@ function alignsAt(width: number): void
 
             expect(edges.header).toBeCloseTo(edges.expected, 1);
             expect(edges.hero).toBeCloseTo(edges.expected, 1);
+            expect(edges.section).toBeCloseTo(edges.expected, 1);
+            expect(edges.band).toBeCloseTo(edges.expected, 1);
             expect(edges.footer).toBeCloseTo(edges.expected, 1);
             expect(edges.overflow).toBeLessThanOrEqual(0);
         });

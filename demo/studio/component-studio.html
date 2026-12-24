@@ -1257,6 +1257,11 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "sitesection", label: "SiteSection", icon: "bi-layout-text-sidebar",
+              category: "Content", factory: "createSiteSection", width: 720, height: 240,
+              pattern: "id-opts",
+              defaults: { title: "One platform under every app", eyebrow: "Enterprise platform",
+                          lede: "Every app shares one record of people, items and permissions." } },
             { name: "mediaframe", label: "MediaFrame", icon: "bi-image",
               category: "Content", factory: "createMediaFrame", width: 640, height: 400,
               pattern: "id-opts",
@@ -2647,6 +2652,17 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["sitesection"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SiteSection</h4>' +
+            '<p>A section of a public page, in the page width, with an optional header and band.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>eyebrow</code>, <code>lede</code> — the header</li>' +
+            '<li><code>centered</code> — centers the header</li>' +
+            '<li><code>band</code> — "muted" or "emphasis"</li>' +
+            '<li><code>prose</code> — keeps every part to the readable measure</li>' +
             '</ul>';
 
         COMPONENT_HELP["mediaframe"] =

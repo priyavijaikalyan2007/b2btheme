@@ -80,7 +80,7 @@ Display titles use a line height of 1.1 and a letter spacing of -0.02em. Section
 | `--theme-hero-space` | `clamp(3rem, 2rem + 5vw, 6rem)` (48 to 96 px) | A hero's top and bottom padding. |
 | `--theme-section-space` | `clamp(2.5rem, 1.5rem + 4vw, 5rem)` (40 to 80 px) | A section's top and bottom padding. |
 
-Sections follow one another with no spacing classes. Two plain sections in a row would double the space between them, so a plain section that follows another plain section drops its top padding. A band never does, because its background shows where it starts.
+Sections follow one another with no spacing classes. Two plain sections in a row would double the space between them, so a plain section that follows another plain section, or a hero on no band, drops its top padding. A band never does, because its background shows where it starts. The hero case is decision 5.
 
 ### Bands
 
@@ -155,3 +155,4 @@ The owner answered the four questions on 2026-12-23.
 2. **The content width is 1200 px,** equal to the `xl` breakpoint.
 3. **Running text stays at 15 px on every page.** The theme uses one base size everywhere. Page components get their larger scale from the title, lede, figure and spacing tokens, not from a second base size. Raising the base to 16 px everywhere would enlarge every app page, so it is not part of this work.
 4. **ComparisonTable is its own entry, 28.15.** Section 19.3 stays open for the interactive table, and points here.
+5. **A plain hero counts as a plain section for the rhythm.** Added 2026-12-24 with SiteSection (S5 of `specs/sitesection.prd.md`). A section on no band after a MarketingHero on no band drops its top padding, as after a plain section, because the two would double the space the same way. The emphasis band joins the `band()` mixin (S6). Ribbon: no change, since neither is a Ribbon control.

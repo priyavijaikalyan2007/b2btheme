@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="../dist/components/siteheader/siteheader.css">
     <link rel="stylesheet" href="../dist/components/marketinghero/marketinghero.css">
     <link rel="stylesheet" href="../dist/components/mediaframe/mediaframe.css">
+    <link rel="stylesheet" href="../dist/components/sitesection/sitesection.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -84,12 +85,29 @@
             </aside>
         </section>
 
+        <section class="sitesection" aria-labelledby="public-section-title">
+            <header class="sitesection-header">
+                <h2 class="sitesection-title" id="public-section-title">What it does today</h2>
+                <p class="sitesection-eyebrow">Platform</p>
+                <p class="sitesection-lede">One record of people, items and permissions, shared by every app.</p>
+            </header>
+            <p>Each app reads the same record, so a change in one shows in all of them. People and agents see the same history, with who made each change and why.</p>
+        </section>
+
         <section class="marketinghero marketinghero-centered marketinghero-band" aria-labelledby="public-band-title">
             <div class="marketinghero-content">
                 <h2 class="marketinghero-title" id="public-band-title">Built on one theme</h2>
                 <p class="marketinghero-eyebrow">Theme</p>
                 <p class="marketinghero-lede">The app and its public site share one set of components, so they look like one product.</p>
             </div>
+        </section>
+
+        <section class="sitesection sitesection-emphasis" aria-labelledby="public-emphasis-title">
+            <header class="sitesection-header sitesection-header-centered">
+                <h2 class="sitesection-title" id="public-emphasis-title">Every change is in view</h2>
+                <p class="sitesection-eyebrow">Why it matters</p>
+                <p class="sitesection-lede">Nothing is lost between people and the agents that help them.</p>
+            </header>
         </section>
     </main>
 

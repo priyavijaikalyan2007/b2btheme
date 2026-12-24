@@ -243,6 +243,8 @@ components/sitefooter/sitefooter.css — sitefooter component CSS
 components/sitefooter/sitefooter.js  — sitefooter component JS
 components/siteheader/siteheader.css — siteheader component CSS
 components/siteheader/siteheader.js  — siteheader component JS
+components/sitesection/sitesection.css — sitesection component CSS
+components/sitesection/sitesection.js  — sitesection component JS
 components/sizespicker/sizespicker.css — sizespicker component CSS
 components/sizespicker/sizespicker.js  — sizespicker component JS
 components/skeletonloader/skeletonloader.css — skeletonloader component CSS
@@ -1463,6 +1465,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/siteheader/siteheader.js`
 - Globals: `createSiteHeader()`
 - Exports: `interface SiteHeaderLink`, `interface SiteHeaderAction`, `interface SiteHeaderLabels`, `interface SiteHeaderOptions`, `interface SiteHeaderHandle`, `class SiteHeader`, `function createSiteHeader`
+
+### sitesection
+
+- CSS: `components/sitesection/sitesection.css`
+- JS: `components/sitesection/sitesection.js`
+- Globals: `createSiteSection()`
+- Exports: `type SiteSectionBand`, `interface SiteSectionOptions`, `interface SiteSectionHandle`, `class SiteSection`, `function createSiteSection`
 
 ### sizespicker
 

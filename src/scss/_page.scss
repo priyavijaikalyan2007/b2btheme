@@ -56,13 +56,59 @@ $page-section-space: clamp(2.5rem, 1.5rem + 4vw, 5rem);         // 40 to 80px
 // BANDS
 // ============================================================================
 // The muted band sits on a page surface, so the page's text, link, button and
-// focus tokens keep their contrast on it unchanged. Under forced colours the
-// background is replaced, so a border shows where the band starts and ends.
+// focus tokens keep their contrast on it unchanged. The emphasis band sits on
+// the inverse surface, dark in light mode and light in dark mode, so it takes
+// the inverse ink for its text, links, buttons and focus ring. Under forced
+// colours the background is replaced, so a border shows where the band starts
+// and ends.
 
 @mixin band($kind) {
     @if $kind == muted {
         background-color: var(--theme-surface-sunken-bg);
         color: var(--theme-text-primary);
+    } @else if $kind == emphasis {
+        // The text tokens are set again here, so every part inside that reads
+        // them, such as an eyebrow or a lede, takes the inverse ink.
+        --theme-text-primary: var(--theme-text-on-inverse);
+        --theme-text-secondary: var(--theme-text-on-inverse);
+        background-color: var(--theme-surface-inverse-bg);
+        color: var(--theme-text-on-inverse);
+
+        a:not(.btn) {
+            color: var(--theme-text-on-inverse);
+            text-decoration: underline;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        .btn:focus-visible {
+            outline-color: var(--theme-text-on-inverse);
+        }
+
+        // The primary button inverts: the band's ink as its fill. The outline
+        // button keeps no fill and takes the ink as its line and text.
+        .btn-primary {
+            --bs-btn-color: var(--theme-surface-inverse-bg);
+            --bs-btn-bg: var(--theme-text-on-inverse);
+            --bs-btn-border-color: var(--theme-text-on-inverse);
+            --bs-btn-hover-color: var(--theme-text-on-inverse);
+            --bs-btn-hover-bg: var(--theme-surface-inverse-bg);
+            --bs-btn-hover-border-color: var(--theme-text-on-inverse);
+            --bs-btn-active-color: var(--theme-text-on-inverse);
+            --bs-btn-active-bg: var(--theme-surface-inverse-bg);
+            --bs-btn-active-border-color: var(--theme-text-on-inverse);
+        }
+
+        .btn-outline-secondary {
+            --bs-btn-color: var(--theme-text-on-inverse);
+            --bs-btn-border-color: var(--theme-text-on-inverse);
+            --bs-btn-hover-color: var(--theme-surface-inverse-bg);
+            --bs-btn-hover-bg: var(--theme-text-on-inverse);
+            --bs-btn-hover-border-color: var(--theme-text-on-inverse);
+            --bs-btn-active-color: var(--theme-surface-inverse-bg);
+            --bs-btn-active-bg: var(--theme-text-on-inverse);
+            --bs-btn-active-border-color: var(--theme-text-on-inverse);
+        }
     } @else {
         @error "band: unknown band '#{$kind}'";
     }

@@ -1,0 +1,220 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: SiteSectionStyles
+ * 📜 PURPOSE: Styles for a public page's content region. This file is the
+ *    contract: it works on hand-written markup with no script on the page.
+ * 🔗 RELATES: [[SiteSection]], [[MarketingHero]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+// @dependency: ../../src/scss/page
+@import '../../src/scss/variables';
+@import '../../src/scss/page';
+
+/** The readable measure of running text (S3). */
+$sitesection-measure: 70ch;
+
+// ============================================================================
+// ROOT
+// ============================================================================
+
+.sitesection {
+    display: flow-root;
+    padding-block: var(--theme-section-space);
+    @include page-width;
+    background-color: var(--theme-body-bg);
+    color: var(--theme-text-primary);
+
+    > :first-child { margin-top: 0; }
+    > :last-child { margin-bottom: 0; }
+}
+
+// Two plain regions in a row would double the space between them, so a plain
+// section after a plain section, or after a hero on no band, drops its top
+// padding. A band keeps it, because its background shows where it starts (S5).
+.sitesection:not(.sitesection-muted, .sitesection-emphasis) + .sitesection:not(.sitesection-muted, .sitesection-emphasis),
+.marketinghero:not(.marketinghero-band) + .sitesection:not(.sitesection-muted, .sitesection-emphasis) {
+    padding-top: 0;
+}
+
+// ============================================================================
+// MEASURE: running text stays readable, wide parts take the full width (S3)
+// ============================================================================
+// Markdown writes its text with no class, so the measure is on classless text
+// elements. A table, a figure, a code block or a component keeps the width.
+
+.sitesection > :is(p, ul, ol, dl, blockquote, h2, h3, h4, h5, h6):not([class]) {
+    max-width: $sitesection-measure;
+}
+
+// Every part keeps to the measure, for long text such as a Vision page (S4).
+.sitesection-prose > * {
+    max-width: $sitesection-measure;
+}
+
+// ============================================================================
+// HEADER (S7)
+// ============================================================================
+
+.sitesection-header {
+    display: flex;
+    flex-direction: column;
+    max-width: $sitesection-measure;
+    margin-bottom: $spacer * 2.5;
+}
+
+// The eyebrow follows the title in the DOM and is lifted above it here, so the
+// heading stays first in document order, as in MarketingHero.
+.sitesection-eyebrow {
+    order: -1;
+    margin: 0 0 $spacer * 0.25;
+    @include eyebrow;
+}
+
+.sitesection-title {
+    margin: 0;
+    color: var(--theme-text-primary);
+    font-size: var(--theme-section-title);
+    font-weight: $font-weight-semibold;
+    line-height: 1.2;
+}
+
+.sitesection-lede {
+    margin: $spacer * 0.75 0 0;
+    color: var(--theme-text-secondary);
+    font-size: var(--theme-lede);
+    line-height: $line-height-lg;
+}
+
+.sitesection-header-centered {
+    align-items: center;
+    margin-inline: auto;
+    text-align: center;
+}
+
+// ============================================================================
+// CONTENT: what Markdown writes (S8)
+// ============================================================================
+
+.sitesection {
+    > :is(h2, h3, h4):not([class]) {
+        margin: $spacer * 2 0 $spacer * 0.75;
+        color: var(--theme-text-primary);
+        font-weight: $font-weight-semibold;
+        line-height: 1.25;
+    }
+
+    > :is(p, ul, ol, dl, blockquote, pre, table, figure):not([class]) {
+        margin: 0 0 $spacer * 1.25;
+    }
+
+    > :is(ul, ol):not([class]) {
+        padding-left: 1.5em;
+
+        li + li { margin-top: $spacer * 0.25; }
+    }
+
+    > blockquote:not([class]) {
+        padding-left: $spacer * 1.25;
+        border-left: 3px solid var(--theme-border-color);
+        color: var(--theme-text-secondary);
+    }
+
+    // A code block wraps its long lines, so a narrow window does not scroll
+    // the page and no scrolling region needs a keyboard stop.
+    > pre:not([class]) {
+        padding: $spacer;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        border: 1px solid var(--theme-border-color);
+        border-radius: $border-radius;
+        background-color: var(--theme-surface-sunken-bg);
+        color: var(--theme-text-primary);
+    }
+
+    > table:not([class]) {
+        width: 100%;
+        border-collapse: collapse;
+
+        th,
+        td {
+            padding: $spacer * 0.5 $spacer * 0.75;
+            border-bottom: 1px solid var(--theme-border-color);
+            text-align: left;
+            vertical-align: top;
+            // A narrow window wraps a long cell rather than scrolling the page.
+            overflow-wrap: anywhere;
+        }
+
+        th {
+            font-weight: $font-weight-semibold;
+        }
+    }
+}
+
+// ============================================================================
+// PULL QUOTE (S9)
+// ============================================================================
+
+.sitesection-pullquote {
+    max-width: $sitesection-measure;
+    margin: $spacer * 2 0;
+    padding-left: $spacer * 1.5;
+    border-left: 4px solid var(--theme-primary);
+
+    blockquote,
+    &:is(blockquote) {
+        margin: 0;
+        color: var(--theme-text-primary);
+        font-size: var(--theme-lede);
+        font-weight: $font-weight-semibold;
+        line-height: 1.4;
+
+        > :last-child { margin-bottom: 0; }
+    }
+
+    figcaption,
+    cite {
+        display: block;
+        margin-top: $spacer * 0.75;
+        color: var(--theme-text-secondary);
+        font-size: $font-size-base;
+        font-style: normal;
+        font-weight: $font-weight-normal;
+    }
+}
+
+// ============================================================================
+// BANDS (S6)
+// ============================================================================
+
+.sitesection-muted {
+    @include band(muted);
+}
+
+.sitesection-emphasis {
+    @include band(emphasis);
+
+    .sitesection-pullquote {
+        border-left-color: var(--theme-text-on-inverse);
+    }
+
+    > blockquote:not([class]),
+    > pre:not([class]),
+    > table:not([class]) :is(th, td) {
+        border-color: var(--theme-text-on-inverse);
+    }
+
+    > pre:not([class]) {
+        background-color: transparent;
+        color: var(--theme-text-on-inverse);
+    }
+
+    // The theme's code color is chosen for a page surface, not the inverse.
+    code {
+        color: inherit;
+    }
+}

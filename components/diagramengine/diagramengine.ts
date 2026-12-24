@@ -12519,6 +12519,20 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "sitesection":
+            // A page region: an eyebrow, a heading and a lede, then two lines of text at a readable measure.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_BG, C_BORDER, 0);
+                uiText(g, x + 24, y + 28, "PLATFORM", { size: 8, weight: 600, fill: C_TEXT_SEC });
+                uiText(g, x + 24, y + 54, "What it does today", { size: 16, weight: 600, fill: C_TEXT });
+                uiText(g, x + 24, y + 80, "One record of people, items and permissions.",
+                    { size: 10, fill: C_TEXT_SEC });
+                uiText(g, x + 24, y + h - 48, "Each app reads the same record, so a change in one",
+                    { size: 9, fill: C_TEXT });
+                uiText(g, x + 24, y + h - 32, "shows in all of them.", { size: 9, fill: C_TEXT });
+            };
+
         case "consentprompt":
             // A titled box: the purpose, its text, and Allow and Do not allow of equal weight.
             return (g, x, y, w, h) =>
@@ -13237,6 +13251,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["mediaframe",        "Media Frame",            "\u25A3", 640, 400],
     ["consentbanner",     "Consent Banner",         "\u2611", 720, 72],
     ["consentprompt",     "Consent Prompt",         "\u2713", 420, 160],
+    ["sitesection",       "Site Section",           "\u2630", 720, 240],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

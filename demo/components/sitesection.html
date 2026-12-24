@@ -1,0 +1,186 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-SiteSection
+  PURPOSE: Standalone demo page for the SiteSection component: a run of
+     hand-written sections on the page surface and both bands, long text
+     with a pull quote, what Markdown writes, and a section from the factory.
+  RELATES: [[SiteSection]], [[MarketingHero]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiteSection - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            SiteSection
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-layout-text-sidebar"></i> SiteSection</h2>
+            <p class="text-muted">
+                The content region of a public page. Each section below is hand-written markup with no factory
+                call, except the last. Switch the theme with the toggle above to see both bands in each mode.
+                <a href="../public-site.html">The sample public page</a> shows sections between a hero and a footer.
+            </p>
+        </div>
+
+        <!-- 1. A run of sections -->
+        <div class="demo-section">
+            <h3>A run of sections</h3>
+            <p class="text-muted">
+                A plain section, a second plain section that drops its top padding, the muted band and the
+                emphasis band. No spacing classes.
+            </p>
+            <div class="border rounded overflow-hidden">
+                <section class="sitesection" aria-labelledby="run-one">
+                    <header class="sitesection-header">
+                        <h2 class="sitesection-title" id="run-one">What it does today</h2>
+                        <p class="sitesection-eyebrow">Platform</p>
+                        <p class="sitesection-lede">One record of people, items and permissions, shared by every app.</p>
+                    </header>
+                    <p>Each app reads the same record, so a change in one shows in all of them. The paragraph keeps
+                        to a readable measure on a wide window, while a table or a figure takes the full width.</p>
+                </section>
+                <section class="sitesection" aria-labelledby="run-two">
+                    <header class="sitesection-header">
+                        <h2 class="sitesection-title" id="run-two">Who can see what</h2>
+                    </header>
+                    <p>This section follows a plain section, so it drops its top padding.</p>
+                </section>
+                <section class="sitesection sitesection-muted" aria-labelledby="run-three">
+                    <header class="sitesection-header sitesection-header-centered">
+                        <h2 class="sitesection-title" id="run-three">One platform under every app</h2>
+                        <p class="sitesection-eyebrow">Enterprise platform</p>
+                        <p class="sitesection-lede">A centered header, for a grid of features beneath it.</p>
+                    </header>
+                </section>
+                <section class="sitesection sitesection-emphasis" aria-labelledby="run-four">
+                    <header class="sitesection-header">
+                        <h2 class="sitesection-title" id="run-four">Built for people and agents</h2>
+                        <p class="sitesection-eyebrow">Why it matters</p>
+                        <p class="sitesection-lede">The emphasis band holds the one statement a page wants to stand out.</p>
+                    </header>
+                    <p>Its <a href="#">links</a> and buttons take the inverse ink.</p>
+                    <p><a class="btn btn-primary" href="#">Get started</a>
+                        <a class="btn btn-outline-secondary" href="#">See the tour</a></p>
+                </section>
+            </div>
+        </div>
+
+        <!-- 2. Long text -->
+        <div class="demo-section">
+            <h3>Long text, with a pull quote</h3>
+            <p class="text-muted"><code>sitesection-prose</code> keeps every part to the measure.</p>
+            <div class="border rounded overflow-hidden">
+                <section class="sitesection sitesection-prose" aria-labelledby="vision-title">
+                    <header class="sitesection-header">
+                        <h2 class="sitesection-title" id="vision-title">Our vision</h2>
+                    </header>
+                    <p>Work is shared by people and the agents that help them. Each needs to see what the other did,
+                        and why, so that nothing is lost between them.</p>
+                    <figure class="sitesection-pullquote">
+                        <blockquote><p>Every change is in view, so nothing is lost between people and agents.</p></blockquote>
+                        <figcaption>A product lead</figcaption>
+                    </figure>
+                    <p>A record of each change, and of who made it, is the base everything else is built on.</p>
+                </section>
+            </div>
+        </div>
+
+        <!-- 3. What Markdown writes -->
+        <div class="demo-section">
+            <h3>What Markdown writes</h3>
+            <p class="text-muted">Headings, a list, a block quote, a table, inline code and a code block, with no classes.</p>
+            <div class="border rounded overflow-hidden">
+                <section class="sitesection" aria-labelledby="md-title">
+                    <h2 id="md-title">Getting started</h2>
+                    <p>Install the package, then call <code>connect()</code> with your workspace.</p>
+                    <h3>Before you begin</h3>
+                    <ul>
+                        <li>A workspace you can administer.</li>
+                        <li>An API key with read access.</li>
+                    </ul>
+                    <blockquote><p>Keys are shown once. Store yours before you leave the page.</p></blockquote>
+                    <table>
+                        <thead><tr><th>Plan</th><th>Seats</th><th>Support</th></tr></thead>
+                        <tbody>
+                            <tr><td>Team</td><td>Up to 50</td><td>Email, within one working day</td></tr>
+                            <tr><td>Enterprise</td><td>Any number</td><td>A named contact, within four hours</td></tr>
+                        </tbody>
+                    </table>
+                    <pre><code>npm install @example/client</code></pre>
+                </section>
+            </div>
+        </div>
+
+        <!-- 4. From the factory -->
+        <div class="demo-section">
+            <h3>From the factory</h3>
+            <p class="text-muted">The same markup from data, on the muted band, with an <code>h3</code>.</p>
+            <div class="border rounded overflow-hidden" id="section-factory"></div>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/sitesection/sitesection.js"></script>
+
+    <script>
+    // SiteSection demo
+    (function() {
+        var text = document.createElement("p");
+        text.textContent = "The factory appends its content after the header, as nodes.";
+        createSiteSection("section-factory", {
+            title: "Made from data",
+            eyebrow: "Factory",
+            lede: "A section rendered by createSiteSection.",
+            level: 3,
+            band: "muted",
+            content: text
+        });
+    })();
+    </script>
+</body>
+</html>
