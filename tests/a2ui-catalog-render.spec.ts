@@ -46,6 +46,9 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
     SplitLayout: { panes: [{ id: "a", content: "sample-child-a" }, { id: "b", content: "sample-child-b" }] },
     // A row holds a link or up to two buttons, never both, and samples fill both. So the actions are left out.
     FeatureRow: { actions: undefined },
+    // A diagram draws two to five layers, and a generic array sample has one.
+    StackDiagram: { layers: [{ label: "Apps", items: [{ text: "Thinker" }] },
+        { label: "Ontology", items: [{ text: "Types" }] }] },
     // A frame holds an image or a video, never both, and samples fill both; its src is an image URL, which a
     // generic string sample is not, and its sizes must be positive. So the image is held, and the video left out.
     MediaFrame: { image: { src: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",

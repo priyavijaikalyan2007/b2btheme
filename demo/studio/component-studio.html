@@ -1257,6 +1257,12 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "stackdiagram", label: "StackDiagram", icon: "bi-stack",
+              category: "Content", factory: "createStackDiagram", width: 720, height: 320,
+              pattern: "id-opts",
+              defaults: { caption: "Apps run on the ontology.",
+                          layers: [{ label: "Apps", items: [{ text: "Thinker" }, { text: "Checklists" }] },
+                                   { label: "Ontology", items: [{ text: "Types" }, { text: "Links" }] }] } },
             { name: "ctaband", label: "CTABand", icon: "bi-megaphone-fill",
               category: "Content", factory: "createCTABand", width: 960, height: 200,
               pattern: "id-opts",
@@ -2670,6 +2676,16 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["stackdiagram"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">StackDiagram</h4>' +
+            '<p>A platform drawn as stacked layers. Below 768px the rail moves under the layers.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>layers</code> — two to five [{ label, items, emphasis? }]</li>' +
+            '<li><code>rail</code> — { label, items }</li>' +
+            '<li><code>caption</code> or <code>label</code> — the name</li>' +
             '</ul>';
 
         COMPONENT_HELP["ctaband"] =

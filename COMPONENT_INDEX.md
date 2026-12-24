@@ -2,7 +2,7 @@
 
 # Component Index
 
-154 implemented components. Use this file for quick lookup; see each component's README for full API details.
+155 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -231,6 +231,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | smarttextinput | A behavioral middleware engine (non-UI) that attaches to text inputs and provides trigger-based inline references suc... | `createSmartTextInput()` | [README](components/smarttextinput/README.md) |
 | spinemap | Interactive SVG capability/feature map with a central spine, branching sub-nodes, four layout algorithms, zoom/pan, s... | `createSpineMap()` | [README](components/spinemap/README.md) |
 | splitbutton | A button in two parts. | `createSplitButton()` | [README](components/splitbutton/README.md) |
+| stackdiagram | A platform drawn as stacked layers, in HTML and CSS: two to five layers, top. | `createStackDiagram()` | [README](components/stackdiagram/README.md) |
 | stepper | Linear or non-linear step progression UI for complex multi-step processes with validation gates, save-as-draft, step ... | `createStepper()` | [README](components/stepper/README.md) |
 | stickynote | A pinnable note for the dynamic canvas — the knowledge worker's margin scribble. | `createStickyNote()` | [README](components/stickynote/README.md) |
 | themeinit | A tiny (~1.2 KB minified), dependency-free script that sets `data-bs-theme`. | — | [README](components/themeinit/README.md) |

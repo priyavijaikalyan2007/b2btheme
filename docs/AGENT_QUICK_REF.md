@@ -271,6 +271,8 @@ components/splitlayout/splitlayout.css — splitlayout component CSS
 components/splitlayout/splitlayout.js  — splitlayout component JS
 components/sprintpicker/sprintpicker.css — sprintpicker component CSS
 components/sprintpicker/sprintpicker.js  — sprintpicker component JS
+components/stackdiagram/stackdiagram.css — stackdiagram component CSS
+components/stackdiagram/stackdiagram.js  — stackdiagram component JS
 components/stacklayout/stacklayout.css — stacklayout component CSS
 components/stacklayout/stacklayout.js  — stacklayout component JS
 components/statusbadge/statusbadge.css — statusbadge component CSS
@@ -1569,6 +1571,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/sprintpicker/sprintpicker.js`
 - Globals: `createSprintPicker()`
 - Exports: `type SprintNaming`, `type SprintViewMode`, `interface SprintInfo`, `interface SprintValue`, `interface SprintPickerOptions`, `interface SprintPickerHandle`, `class SprintPicker`, `function createSprintPicker`
+
+### stackdiagram
+
+- CSS: `components/stackdiagram/stackdiagram.css`
+- JS: `components/stackdiagram/stackdiagram.js`
+- Globals: `createStackDiagram()`
+- Exports: `interface StackDiagramItem`, `interface StackDiagramLayer`, `interface StackDiagramOptions`, `interface StackDiagramHandle`, `class StackDiagram`, `function createStackDiagram`
 
 ### stacklayout
 

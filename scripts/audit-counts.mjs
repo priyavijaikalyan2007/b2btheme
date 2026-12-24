@@ -825,7 +825,8 @@ export const BASELINES = {
     // FeatureGrid (2026-12-24): 32742 -> 32759, its stencil, for the same reason.
     // FeatureRow (2026-12-24): 32759 -> 32773, its stencil, for the same reason.
     // CTABand (2026-12-24): 32773 -> 32785, its stencil, for the same reason.
-    diagramengineLines: 32785,
+    // StackDiagram (2026-12-24): 32785 -> 32806, its stencil, for the same reason.
+    diagramengineLines: 32806,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

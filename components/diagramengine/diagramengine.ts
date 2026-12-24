@@ -12519,6 +12519,26 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "stackdiagram":
+            // Three stacked layers, each a label and a row of chips, with a rail on the right.
+            return (g, x, y, w, h) =>
+            {
+                const lw = w - 160;
+                const lh = (h - 48) / 3;
+                for (let row = 0; row < 3; row++)
+                {
+                    const ly = y + 16 + row * (lh + 8);
+                    uiRect(g, x + 16, ly, lw - 16, lh, C_HEADER_BG, row === 1 ? C_PRIMARY : C_BORDER, 6);
+                    uiText(g, x + 28, ly + lh / 2 + 3, ["APPS", "PLATFORM", "ONTOLOGY"][row], { size: 8, weight: 600,
+                        fill: C_TEXT });
+                    for (let chip = 0; chip < 3; chip++)
+                    {
+                        uiRect(g, x + 120 + chip * 84, ly + lh / 2 - 10, 76, 20, C_BG, C_BORDER, 4);
+                    }
+                }
+                uiRect(g, x + lw + 8, y + 16, 136, h - 32, C_BG, C_BORDER, 6);
+            };
+
         case "ctaband":
             // A strong band: a heading and a sentence on the left, two buttons on the right.
             return (g, x, y, w, h) =>
@@ -13295,6 +13315,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["featuregrid",       "Feature Grid",           "\u25A6", 720, 200],
     ["featurerow",        "Feature Row",            "\u25E7", 720, 240],
     ["ctaband",           "CTA Band",               "\u25AC", 960, 160],
+    ["stackdiagram",      "Stack Diagram",          "\u2261", 720, 280],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -40,6 +40,7 @@
     <link rel="stylesheet" href="../dist/components/featuregrid/featuregrid.css">
     <link rel="stylesheet" href="../dist/components/featurerow/featurerow.css">
     <link rel="stylesheet" href="../dist/components/ctaband/ctaband.css">
+    <link rel="stylesheet" href="../dist/components/stackdiagram/stackdiagram.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -144,6 +145,46 @@
                 <p class="marketinghero-eyebrow">Theme</p>
                 <p class="marketinghero-lede">The app and its public site share one set of components, so they look like one product.</p>
             </div>
+        </section>
+
+        <section class="sitesection" aria-labelledby="public-stack-title">
+            <header class="sitesection-header sitesection-header-centered">
+                <h2 class="sitesection-title" id="public-stack-title">One platform under every app</h2>
+            </header>
+            <figure class="stackdiagram" aria-labelledby="public-stack-caption">
+                <ol class="stackdiagram-layers">
+                    <li class="stackdiagram-layer">
+                        <p class="stackdiagram-label">Apps</p>
+                        <ul class="stackdiagram-items">
+                            <li><a href="#">Thinker</a></li>
+                            <li><a href="#">Checklists</a></li>
+                            <li>MCP <span class="stackdiagram-badge">Coming soon</span></li>
+                        </ul>
+                    </li>
+                    <li class="stackdiagram-layer stackdiagram-layer-emphasis">
+                        <p class="stackdiagram-label">Enterprise platform</p>
+                        <ul class="stackdiagram-items">
+                            <li>Search</li>
+                            <li>Legal holds</li>
+                        </ul>
+                    </li>
+                    <li class="stackdiagram-layer">
+                        <p class="stackdiagram-label">Ontology</p>
+                        <ul class="stackdiagram-items">
+                            <li>Types</li>
+                            <li>Links</li>
+                        </ul>
+                    </li>
+                </ol>
+                <div class="stackdiagram-rail">
+                    <p class="stackdiagram-label">Across every layer</p>
+                    <ul class="stackdiagram-items">
+                        <li>Access control</li>
+                        <li>Audit</li>
+                    </ul>
+                </div>
+                <figcaption id="public-stack-caption">Apps run on one enterprise platform, built on the ontology.</figcaption>
+            </figure>
         </section>
 
         <section class="sitesection sitesection-emphasis" aria-labelledby="public-emphasis-title">

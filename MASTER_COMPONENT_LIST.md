@@ -3797,6 +3797,12 @@ The strong band near the end of a public page, just before SiteFooter: a heading
 
 **Use Cases:** The end of the www.knobby.io home, Platform, capability, Roadmap, Vision and Compare pages.
 
+## 28.13✅Stack Diagram
+
+A platform drawn as stacked layers in HTML and CSS: two to five layers, top to bottom, each a label and a row of items that wraps, with one layer emphasized by a heavier border and an optional rail on the right that spans every layer. An item is plain text or a link, with an optional text badge. Below 768 px the rail sits under the layers. A figure named by its caption, holding a list of layers that each hold a list of items, so a screen reader announces the structure. It needs no script. Specified in `specs/stackdiagram.prd.md`.
+
+**Use Cases:** The platform picture on the www.knobby.io home and Platform pages.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4020,6 +4026,7 @@ The strong band near the end of a public page, just before SiteFooter: a heading
 | 28.10 | Feature Grid | Public Surfaces | DONE |
 | 28.11 | Feature Row | Public Surfaces | DONE |
 | 28.12 | CTA Band | Public Surfaces | DONE |
+| 28.13 | Stack Diagram | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |
