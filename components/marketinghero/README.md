@@ -85,9 +85,9 @@ Recorded as ADR-146, decision D4.
 | `.marketinghero-lede` | Supporting paragraph. Capped at a 60-character measure. |
 | `.marketinghero-actions` | Flex row for the actions. Wraps. |
 | `.marketinghero-aside` | Media, illustration, or callout slot. |
-| `.marketinghero-display` | The larger display title and more space, for a home page. Works on any page. |
+| `.marketinghero-display` | The 44 to 64 px display title and 25% more space, for a home page. |
 | `.marketinghero-aside-wide` | In a split hero, the aside takes 7 of 12 columns and the text 5. Equal columns stay the default. |
-| `.marketinghero-band` | Sets the hero on the muted band, the sunken surface. Works on any page. |
+| `.marketinghero-band` | Sets the hero on the muted band, the sunken surface. |
 
 With no layout modifier the hero is a single left-aligned column. In both
 single-column modes the aside renders below the content, so one markup shape
@@ -140,18 +140,9 @@ side-by-side above 1400px is a single-column hero on nearly every screen.
 `destroy()` — removes listeners and DOM. Idempotent.
 `show(containerId?)` / `hide()` — attach and detach without discarding state.
 
-## Public pages
+## Width and scale
 
-A page that sets `<body class="site-public">` gets the public scale from the theme's tokens: a title of 40 to 56 px, a lede of 18 to 20 px, 48 to 96 px of space above and below, and content held in a 1200 px width, in line with SiteHeader and SiteFooter. The background still runs the full window. Without `site-public`, the hero looks as it always has. See `specs/public-surfaces.prd.md`.
-
-```html
-<body class="site-public">
-  <section class="marketinghero marketinghero-split marketinghero-stack-lg marketinghero-display marketinghero-aside-wide"
-           aria-labelledby="home-title">
-    ...
-  </section>
-</body>
-```
+The hero takes the theme's page tokens: a title of 40 to 56 px (`--theme-hero-title`), a lede of 18 to 20 px (`--theme-lede`), and 48 to 96 px of space above and below (`--theme-hero-space`). Its content sits in the 1200 px page width (`--theme-page-width`), in line with SiteHeader and SiteFooter, while the background runs the full window. Below 1239 px the content sits 19.5 px from each edge. See `specs/public-surfaces.prd.md`.
 
 ## Motion and forced colours
 

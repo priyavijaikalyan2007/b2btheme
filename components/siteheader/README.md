@@ -152,9 +152,9 @@ Below 992 px, the script shows the menu button and collapses the links behind it
 
 With `siteheader-sticky`, or `sticky: true`, the header sticks to the top of the window. The script keeps `--siteheader-height` on `<html>` at the header's height. A page with a sticky header gets `scroll-padding-top` of that height on `<html>`, so a heading reached by a link stops below the header. Without the script, the padding is 4.5 rem.
 
-## Public pages
+## Width
 
-On a page that sets `<body class="site-public">`, the bar holds its content in the theme's 1200 px public width, in line with MarketingHero and SiteFooter. The border and background still run the full window. Without `site-public`, the header looks as it always has. See `specs/public-surfaces.prd.md`.
+The bar holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with MarketingHero and SiteFooter. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
 
 ## Pointer and touch
 

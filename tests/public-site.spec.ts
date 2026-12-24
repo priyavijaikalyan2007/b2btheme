@@ -6,10 +6,10 @@
 /**
  * ⚓ TESTS: Public surface foundations (end to end)
  *
- * The sample public page on .site-public, with no component script. At each
- * width, the content of SiteHeader, MarketingHero and SiteFooter starts on
- * one line: the 19.5 px gutter, or the edge of the 1200 px width when the
- * window is wider. specs/public-surfaces.prd.md sections 3 and 7.
+ * The sample public page, with no component script. At each width, the
+ * content of SiteHeader, MarketingHero and SiteFooter starts on one line: the
+ * 19.5 px gutter, or the edge of the 1200 px page width when the window is
+ * wider. specs/public-surfaces.prd.md sections 3 and 7.
  */
 
 import { test, expect, type Page } from "@playwright/test";
@@ -63,7 +63,7 @@ alignsAt(768);
 alignsAt(1440);
 alignsAt(1920);
 
-test.describe("The public type scale and the muted band", () =>
+test.describe("The page type scale and the muted band", () =>
 {
     test.use({ viewport: { width: 1920, height: 900 } });
 

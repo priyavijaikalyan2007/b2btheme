@@ -14931,9 +14931,9 @@ Recorded as ADR-146, decision D4.
 | `.marketinghero-lede` | Supporting paragraph. Capped at a 60-character measure. |
 | `.marketinghero-actions` | Flex row for the actions. Wraps. |
 | `.marketinghero-aside` | Media, illustration, or callout slot. |
-| `.marketinghero-display` | The larger display title and more space, for a home page. Works on any page. |
+| `.marketinghero-display` | The 44 to 64 px display title and 25% more space, for a home page. |
 | `.marketinghero-aside-wide` | In a split hero, the aside takes 7 of 12 columns and the text 5. Equal columns stay the default. |
-| `.marketinghero-band` | Sets the hero on the muted band, the sunken surface. Works on any page. |
+| `.marketinghero-band` | Sets the hero on the muted band, the sunken surface. |
 
 With no layout modifier the hero is a single left-aligned column. In both
 single-column modes the aside renders below the content, so one markup shape
@@ -14986,18 +14986,9 @@ side-by-side above 1400px is a single-column hero on nearly every screen.
 `destroy()` — removes listeners and DOM. Idempotent.
 `show(containerId?)` / `hide()` — attach and detach without discarding state.
 
-## Public pages
+## Width and scale
 
-A page that sets `<body class="site-public">` gets the public scale from the theme's tokens: a title of 40 to 56 px, a lede of 18 to 20 px, 48 to 96 px of space above and below, and content held in a 1200 px width, in line with SiteHeader and SiteFooter. The background still runs the full window. Without `site-public`, the hero looks as it always has. See `specs/public-surfaces.prd.md`.
-
-```html
-<body class="site-public">
-  <section class="marketinghero marketinghero-split marketinghero-stack-lg marketinghero-display marketinghero-aside-wide"
-           aria-labelledby="home-title">
-    ...
-  </section>
-</body>
-```
+The hero takes the theme's page tokens: a title of 40 to 56 px (`--theme-hero-title`), a lede of 18 to 20 px (`--theme-lede`), and 48 to 96 px of space above and below (`--theme-hero-space`). Its content sits in the 1200 px page width (`--theme-page-width`), in line with SiteHeader and SiteFooter, while the background runs the full window. Below 1239 px the content sits 19.5 px from each edge. See `specs/public-surfaces.prd.md`.
 
 ## Motion and forced colours
 
@@ -20698,9 +20689,9 @@ through `npm run build:info`, so it belongs in the page template.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
 
-## Public pages
+## Width
 
-On a page that sets `<body class="site-public">`, the footer holds its content in the theme's 1200 px public width, in line with SiteHeader and MarketingHero. The border and background still run the full window. Without `site-public`, the footer looks as it always has. See `specs/public-surfaces.prd.md`.
+The footer holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with SiteHeader and MarketingHero. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
 
 ## Pointer and touch
 
@@ -20865,9 +20856,9 @@ Below 992 px, the script shows the menu button and collapses the links behind it
 
 With `siteheader-sticky`, or `sticky: true`, the header sticks to the top of the window. The script keeps `--siteheader-height` on `<html>` at the header's height. A page with a sticky header gets `scroll-padding-top` of that height on `<html>`, so a heading reached by a link stops below the header. Without the script, the padding is 4.5 rem.
 
-## Public pages
+## Width
 
-On a page that sets `<body class="site-public">`, the bar holds its content in the theme's 1200 px public width, in line with MarketingHero and SiteFooter. The border and background still run the full window. Without `site-public`, the header looks as it always has. See `specs/public-surfaces.prd.md`.
+The bar holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with MarketingHero and SiteFooter. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
 
 ## Pointer and touch
 

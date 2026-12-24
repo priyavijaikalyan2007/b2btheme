@@ -30,50 +30,44 @@ The owner judged the first release of www.knobby.io to look like a student proje
 
 This spec closes the first two with shared foundations, and plans the section components that close the third. Each section component gets its own short PRD when it is built, as SiteHeader and MediaFrame did.
 
-## 2. The rule that governs everything: public pages opt in
+## 2. The rule that governs everything: one behaviour on every page
 
-Every app page that uses MarketingHero, SiteHeader or SiteFooter today must look exactly as it does now. So the foundations apply only on a page that asks for them:
+A component looks and behaves the same on every page. There is no public mode and no opt-in class, because one behaviour on some pages and another on others is where bugs start.
 
-```html
-<body class="site-public">
-```
-
-- `.site-public` sets the public tokens of section 3. Running text keeps the theme's 15 px base, as on every other page.
-- Each public component reads the tokens with a fallback to its current value. Without `.site-public`, every fallback holds, and nothing changes.
-- New modifiers, such as `marketinghero-display`, are opt-in by name, and work on any page.
-
-The website team said they will add `site-public` to `body`.
+- The theme sets the page tokens of section 3 on `:root`, in `custom.css`, which every page loads.
+- Each page component reads them directly. MarketingHero, SiteHeader and SiteFooter change on every page that uses them. No app page uses them today: at apps commit `905d3c64`, only the website does.
+- Running text keeps the theme's 15 px base, as on every other page.
+- Modifiers, such as `marketinghero-display`, are classes a page names. They are choices, not modes.
 
 ## 3. The tokens
 
-All are CSS custom properties set on `.site-public`. Values in px assume the browser's 16 px root.
+All are CSS custom properties set on `:root`. Values in px assume the browser's 16 px root.
 
 ### Width
 
 | Token | Value | Meaning |
 |---|---|---|
-| `--theme-public-content-width` | `75rem` (1200 px) | The widest any content runs. Equal to the `xl` breakpoint. |
-| `--theme-public-gutter` | `1.21875rem` (19.5 px) | The edge padding below that width. The current value of every public component. |
+| `--theme-page-width` | `75rem` (1200 px) | The widest any content runs. Equal to the `xl` breakpoint. |
+| `--theme-page-gutter` | `1.21875rem` (19.5 px) | The edge padding below that width. The value every page component used before. |
 
 A component holds its content in the width with no extra wrapper, so its background still runs the full window:
 
 ```css
-padding-inline: max(var(--theme-public-gutter, 1.21875rem),
-                    calc((100% - var(--theme-public-content-width, 100%)) / 2));
+padding-inline: max(var(--theme-page-gutter), calc((100% - var(--theme-page-width)) / 2));
 ```
 
-Without `.site-public`, the width falls back to `100%`, the second term is 0, and the padding is the gutter, as today. With it, every public component's content edge lands on the same line at every width.
+Below 1239 px, the second term is less than the gutter, and the padding is the gutter. Above it, the content is 1200 px wide and centred. Either way, every page component's content edge lands on the same line.
 
 ### Type
 
 | Token | Value | Use |
 |---|---|---|
-| `--theme-public-hero-title` | `clamp(2.5rem, 1.75rem + 3vw, 3.5rem)` (40 to 56 px) | MarketingHero's title. |
-| `--theme-public-display-title` | `clamp(2.75rem, 1.5rem + 4.5vw, 4rem)` (44 to 64 px) | `marketinghero-display`, a home page. |
-| `--theme-public-section-title` | `clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem)` (28 to 36 px) | A section's heading. |
-| `--theme-public-item-title` | `1.125rem` (18 px) | An item's heading, as in a FeatureGrid tile. |
-| `--theme-public-lede` | `clamp(1.125rem, 1rem + 0.4vw, 1.25rem)` (18 to 20 px) | A hero or section lede. |
-| `--theme-public-figure` | `clamp(2.5rem, 1.75rem + 3vw, 3.5rem)` (40 to 56 px) | StatBand figures and FeatureGrid numbers. |
+| `--theme-hero-title` | `clamp(2.5rem, 1.75rem + 3vw, 3.5rem)` (40 to 56 px) | MarketingHero's title. |
+| `--theme-display-title` | `clamp(2.75rem, 1.5rem + 4.5vw, 4rem)` (44 to 64 px) | `marketinghero-display`, a home page. |
+| `--theme-section-title` | `clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem)` (28 to 36 px) | A section's heading. |
+| `--theme-item-title` | `1.125rem` (18 px) | An item's heading, as in a FeatureGrid tile. |
+| `--theme-lede` | `clamp(1.125rem, 1rem + 0.4vw, 1.25rem)` (18 to 20 px) | A hero or section lede. |
+| `--theme-figure` | `clamp(2.5rem, 1.75rem + 3vw, 3.5rem)` (40 to 56 px) | StatBand figures and FeatureGrid numbers. |
 
 Display titles use a line height of 1.1 and a letter spacing of -0.02em. Section titles use 1.2. All titles stay semibold.
 
@@ -83,8 +77,8 @@ Display titles use a line height of 1.1 and a letter spacing of -0.02em. Section
 
 | Token | Value | Use |
 |---|---|---|
-| `--theme-public-hero-space` | `clamp(3rem, 2rem + 5vw, 6rem)` (48 to 96 px) | A hero's top and bottom padding. |
-| `--theme-public-section-space` | `clamp(2.5rem, 1.5rem + 4vw, 5rem)` (40 to 80 px) | A section's top and bottom padding. |
+| `--theme-hero-space` | `clamp(3rem, 2rem + 5vw, 6rem)` (48 to 96 px) | A hero's top and bottom padding. |
+| `--theme-section-space` | `clamp(2.5rem, 1.5rem + 4vw, 5rem)` (40 to 80 px) | A section's top and bottom padding. |
 
 Sections follow one another with no spacing classes. Two plain sections in a row would double the space between them, so a plain section that follows another plain section drops its top padding. A band never does, because its background shows where it starts.
 
@@ -104,8 +98,8 @@ One PR, because each change is to a shipped component.
 
 **MarketingHero**
 
-- The title and lede read `--theme-public-hero-title` and `--theme-public-lede`, falling back to today's sizes.
-- The padding reads `--theme-public-hero-space` and the width rule of section 3.
+- The title and lede read `--theme-hero-title` and `--theme-lede`.
+- The padding reads `--theme-hero-space` and the width rule of section 3.
 - `marketinghero-display`: the display title, and 25% more space above and below. For a home page.
 - `marketinghero-aside-wide`: in a split layout, the aside takes 7 of 12 columns and the text 5. Equal columns stay the default.
 - `marketinghero-band`: the muted band.
@@ -144,7 +138,7 @@ Adopt mode for Breadcrumb, StatusBadge, Pill and DataGrid comes last, as four PR
 
 ## 7. A sample public page
 
-A demo page, `demo/public-site.html`, uses every public component together on `.site-public`. The foundations PR starts it with SiteHeader, MarketingHero, MediaFrame and SiteFooter, and each section component adds itself. A browser test checks it at 320, 768, 1440 and 1920 px: the page never scrolls sideways, and every component's content edge sits on one line.
+A demo page, `demo/public-site.html`, uses every page component together. The foundations PR starts it with SiteHeader, MarketingHero, MediaFrame and SiteFooter, and each section component adds itself. A browser test checks it at 320, 768, 1440 and 1920 px: the page never scrolls sideways, and every component's content edge sits on one line.
 
 ## 8. Order
 
@@ -157,7 +151,7 @@ A demo page, `demo/public-site.html`, uses every public component together on `.
 
 The owner answered the four questions on 2026-12-23.
 
-1. **Public pages opt in with `site-public`.** No app page changes.
+1. **One behaviour on every page.** On 2026-12-23 the owner approved an opt-in class, `site-public`. On 2026-12-24 the owner reversed it: a component behaves the same on every page, because a public mode is where bugs start. The tokens are set on `:root`, and the components read them with no fallback.
 2. **The content width is 1200 px,** equal to the `xl` breakpoint.
-3. **Running text stays at 15 px on every page.** The theme uses one base size everywhere. Public pages get their larger scale from the title, lede, figure and spacing tokens, not from a second base size. Raising the base to 16 px everywhere would enlarge every app page, so it is not part of this work.
+3. **Running text stays at 15 px on every page.** The theme uses one base size everywhere. Page components get their larger scale from the title, lede, figure and spacing tokens, not from a second base size. Raising the base to 16 px everywhere would enlarge every app page, so it is not part of this work.
 4. **ComparisonTable is its own entry, 28.15.** Section 19.3 stays open for the interactive table, and points here.

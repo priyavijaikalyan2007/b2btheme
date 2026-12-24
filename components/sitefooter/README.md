@@ -228,9 +228,9 @@ through `npm run build:info`, so it belongs in the page template.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
 
-## Public pages
+## Width
 
-On a page that sets `<body class="site-public">`, the footer holds its content in the theme's 1200 px public width, in line with SiteHeader and MarketingHero. The border and background still run the full window. Without `site-public`, the footer looks as it always has. See `specs/public-surfaces.prd.md`.
+The footer holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with SiteHeader and MarketingHero. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
 
 ## Pointer and touch
 

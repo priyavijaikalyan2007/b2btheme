@@ -1,0 +1,27 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ PARTIAL: PageTokens
+ * 📜 PURPOSE: The page width, title, lede, figure and spacing tokens, one set
+ *    for every page. specs/public-surfaces.prd.md sections 2 and 3.
+ * 🔗 RELATES: [[PageLayout]], [[MarketingHero]], [[SiteHeader]], [[SiteFooter]]
+ */
+
+// @dependency: ./page
+
+// Running text keeps the theme's 15px base. These size the page's larger
+// parts: its titles, ledes and figures, and the space around its sections.
+:root {
+    --theme-page-width: #{$page-width};
+    --theme-page-gutter: #{$page-gutter};
+    --theme-hero-title: #{$page-hero-title};
+    --theme-display-title: #{$page-display-title};
+    --theme-section-title: #{$page-section-title};
+    --theme-item-title: #{$page-item-title};
+    --theme-lede: #{$page-lede};
+    --theme-figure: #{$page-figure};
+    --theme-hero-space: #{$page-hero-space};
+    --theme-section-space: #{$page-section-space};
+}
