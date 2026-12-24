@@ -1,0 +1,128 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-PublicSite
+  PURPOSE: A sample public page, hand-written with no component script, so
+     it shows the stylesheets alone. Each section component adds itself
+     here. specs/public-surfaces.prd.md section 7.
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteFooter]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public site - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../dist/css/custom.css">
+    <link rel="stylesheet" href="../dist/components/siteheader/siteheader.css">
+    <link rel="stylesheet" href="../dist/components/marketinghero/marketinghero.css">
+    <link rel="stylesheet" href="../dist/components/mediaframe/mediaframe.css">
+    <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
+</head>
+<body>
+    <header class="siteheader">
+        <a class="skip-link" href="#main">Skip to content</a>
+        <div class="siteheader-bar">
+            <a class="siteheader-brand" href="#"><span class="siteheader-name">Outcrop</span></a>
+            <button class="siteheader-menubutton" type="button" aria-expanded="false" aria-controls="site-menu" hidden><span class="siteheader-menuicon" aria-hidden="true"></span>Menu</button>
+            <div class="siteheader-menu" id="site-menu">
+                <nav class="siteheader-nav" aria-label="Main">
+                    <ul class="siteheader-links">
+                        <li><a href="#" aria-current="page">Platform</a></li>
+                        <li><a href="#">Apps</a></li>
+                        <li><a href="#">Pricing</a></li>
+                        <li><a href="#">Blog</a></li>
+                    </ul>
+                </nav>
+                <div class="siteheader-actions">
+                    <a class="siteheader-action" href="#">Contact</a>
+                    <a class="siteheader-action btn btn-primary" href="#">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="marketinghero marketinghero-split marketinghero-stack-lg marketinghero-display marketinghero-aside-wide"
+                 aria-labelledby="public-hero-title">
+            <div class="marketinghero-content">
+                <h1 class="marketinghero-title" id="public-hero-title">Work that agents and people share</h1>
+                <p class="marketinghero-eyebrow">Platform</p>
+                <p class="marketinghero-lede">One board for the work your team and its agents do together, with every change in view.</p>
+                <div class="marketinghero-actions">
+                    <a class="btn btn-primary" href="#">Get started</a>
+                    <a class="btn btn-outline-secondary" href="#">See the tour</a>
+                </div>
+            </div>
+            <aside class="marketinghero-aside">
+                <figure class="mediaframe mediaframe-ratio-16x9">
+                    <div class="mediaframe-media">
+                        <img class="mediaframe-light" src="media/mediaframe/board-light.svg" alt="The board, with three agents at work" width="1600" height="900">
+                        <img class="mediaframe-dark" src="media/mediaframe/board-dark.svg" alt="The board, with three agents at work" width="1600" height="900">
+                    </div>
+                    <figcaption class="mediaframe-caption">The board shows each agent's work.</figcaption>
+                </figure>
+            </aside>
+        </section>
+
+        <section class="marketinghero marketinghero-centered marketinghero-band" aria-labelledby="public-band-title">
+            <div class="marketinghero-content">
+                <h2 class="marketinghero-title" id="public-band-title">Built on one theme</h2>
+                <p class="marketinghero-eyebrow">Theme</p>
+                <p class="marketinghero-lede">The app and its public site share one set of components, so they look like one product.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="sitefooter">
+        <div class="sitefooter-grid sitefooter-cols-3">
+            <div class="sitefooter-org">
+                <p class="sitefooter-orgname">Outcrop Inc</p>
+                <p class="sitefooter-orgdesc">Enterprise software.</p>
+                <address class="sitefooter-contact">
+                    <p><a href="mailto:hello@example.test">hello@example.test</a></p>
+                </address>
+            </div>
+            <nav class="sitefooter-group" aria-labelledby="ft-product">
+                <h2 class="sitefooter-grouptitle" id="ft-product">Product</h2>
+                <ul class="sitefooter-links">
+                    <li><a href="#">Platform</a></li>
+                    <li><a href="#">Apps</a></li>
+                </ul>
+            </nav>
+            <nav class="sitefooter-group" aria-labelledby="ft-company">
+                <h2 class="sitefooter-grouptitle" id="ft-company">Company</h2>
+                <ul class="sitefooter-links">
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sitefooter-legal">
+            <p class="sitefooter-copyright">© 2026 Outcrop Inc</p>
+            <ul class="sitefooter-legallinks">
+                <li><a href="#">Privacy</a></li>
+            </ul>
+        </div>
+    </footer>
+</body>
+</html>

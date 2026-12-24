@@ -23,6 +23,10 @@
 // 4. Touch/mobile mixins + global touch rules
 @import 'touch';
 
+// 5. Page layout: the shared values and mixins, and the page tokens
+@import 'page';
+@import 'page-tokens';
+
 // ============================================================================
 // GLOBAL TEXT RENDERING
 // ============================================================================

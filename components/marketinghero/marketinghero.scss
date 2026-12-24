@@ -10,7 +10,9 @@
  */
 
 // @dependency: ../../src/scss/variables
+// @dependency: ../../src/scss/page
 @import '../../src/scss/variables';
+@import '../../src/scss/page';
 
 // ============================================================================
 // ROOT
@@ -20,7 +22,8 @@
     display: flex;
     flex-direction: column;
     gap: $spacer * 1.5;
-    padding: $spacer * 2.5 $spacer * 1.5;
+    padding-block: var(--theme-hero-space);
+    @include page-width;
     background-color: var(--theme-body-bg);
     color: var(--theme-text-primary);
 }
@@ -42,17 +45,16 @@
 .marketinghero-eyebrow {
     order: -1;
     margin: 0 0 $spacer * 0.25;
-    color: var(--theme-text-secondary);
-    font-size: $font-size-sm;
-    font-weight: $font-weight-semibold;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include eyebrow;
 }
 
 .marketinghero-title {
     margin: 0 0 $spacer * 0.5;
     color: var(--theme-text-primary);
+    font-size: var(--theme-hero-title);
     font-weight: $font-weight-semibold;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
 }
 
 .marketinghero-lede {
@@ -61,6 +63,7 @@
     max-width: 60ch;
     margin: 0;
     color: var(--theme-text-secondary);
+    font-size: var(--theme-lede);
     line-height: $line-height-lg;
 }
 
@@ -83,6 +86,26 @@
         max-width: 100%;
         height: auto;
     }
+}
+
+// ============================================================================
+// DISPLAY: a home page's hero
+// ============================================================================
+
+.marketinghero.marketinghero-display {
+    padding-block: calc(var(--theme-hero-space) * 1.25);
+
+    .marketinghero-title {
+        font-size: var(--theme-display-title);
+    }
+}
+
+// ============================================================================
+// BAND: the muted band
+// ============================================================================
+
+.marketinghero-band {
+    @include band(muted);
 }
 
 // ============================================================================
@@ -126,6 +149,14 @@
                 > .marketinghero-aside {
                     flex: 1 1 0;
                 }
+            }
+        }
+
+        // The aside takes 7 of 12 columns and the text 5, for a wide screenshot.
+        .marketinghero-split.marketinghero-aside-wide.marketinghero-stack-#{$name} {
+            @media (min-width: $min) {
+                > .marketinghero-content { flex: 5 1 0; }
+                > .marketinghero-aside { flex: 7 1 0; }
             }
         }
     }

@@ -138,6 +138,56 @@ describe("MarketingHero layout", () =>
 });
 
 // ============================================================================
+// PUBLIC MODIFIERS — each is off by default and renders one class
+// ============================================================================
+
+describe("MarketingHero public modifiers", () =>
+{
+    test("Modifiers_Omitted_RenderNoModifierClass", () =>
+    {
+        const hero = createMarketingHero("marketinghero-test-container", makeOptions({ layout: "split" }));
+        const root = container.querySelector(".marketinghero") as HTMLElement;
+        expect(root.classList.contains("marketinghero-display")).toBe(false);
+        expect(root.classList.contains("marketinghero-aside-wide")).toBe(false);
+        expect(root.classList.contains("marketinghero-band")).toBe(false);
+        hero.destroy();
+    });
+
+    test("Display_True_AddsDisplayClass", () =>
+    {
+        const hero = createMarketingHero("marketinghero-test-container", makeOptions({ display: true }));
+        const root = container.querySelector(".marketinghero") as HTMLElement;
+        expect(root.classList.contains("marketinghero-display")).toBe(true);
+        hero.destroy();
+    });
+
+    test("AsideWide_WithSplit_AddsAsideWideClass", () =>
+    {
+        const hero = createMarketingHero("marketinghero-test-container",
+            makeOptions({ layout: "split", asideWide: true }));
+        const root = container.querySelector(".marketinghero") as HTMLElement;
+        expect(root.classList.contains("marketinghero-aside-wide")).toBe(true);
+        hero.destroy();
+    });
+
+    test("AsideWide_WithoutSplit_AddsNoClass", () =>
+    {
+        const hero = createMarketingHero("marketinghero-test-container", makeOptions({ asideWide: true }));
+        const root = container.querySelector(".marketinghero") as HTMLElement;
+        expect(root.classList.contains("marketinghero-aside-wide")).toBe(false);
+        hero.destroy();
+    });
+
+    test("Band_True_AddsBandClass", () =>
+    {
+        const hero = createMarketingHero("marketinghero-test-container", makeOptions({ band: true }));
+        const root = container.querySelector(".marketinghero") as HTMLElement;
+        expect(root.classList.contains("marketinghero-band")).toBe(true);
+        hero.destroy();
+    });
+});
+
+// ============================================================================
 // OPTIONAL PARTS — omitted renders nothing, not an empty element
 // ============================================================================
 

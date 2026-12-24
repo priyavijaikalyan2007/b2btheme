@@ -96,6 +96,12 @@ export interface MarketingHeroOptions
     layout?: "stacked" | "centered" | "split";
     /** Breakpoint below which a split hero stacks. Default: "lg". */
     stackBelow?: "sm" | "md" | "lg" | "xl";
+    /** The larger display title and more space, for a home page. Default: false. */
+    display?: boolean;
+    /** In a split layout, the aside takes 7 of 12 columns and the text 5. Default: false. */
+    asideWide?: boolean;
+    /** Sets the hero on the muted band. Default: false. */
+    band?: boolean;
     /** Primary call to action. */
     primaryAction?: MarketingHeroAction;
     /** Secondary call to action. */
@@ -350,6 +356,21 @@ export class MarketingHero implements MarketingHeroHandle
         {
             const stackBelow = this.options.stackBelow ?? DEFAULT_STACK_BELOW;
             parts.push("marketinghero-split", `marketinghero-stack-${stackBelow}`);
+        }
+
+        if (this.options.display)
+        {
+            parts.push("marketinghero-display");
+        }
+
+        if (this.options.asideWide && layout === "split")
+        {
+            parts.push("marketinghero-aside-wide");
+        }
+
+        if (this.options.band)
+        {
+            parts.push("marketinghero-band");
         }
 
         if (this.options.cssClass)

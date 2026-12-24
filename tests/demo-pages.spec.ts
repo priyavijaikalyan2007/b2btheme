@@ -136,6 +136,7 @@ test.describe("every demo page loads clean", () =>
         for (const page of [
             "demo/index.html",
             "demo/dynamic-ui.html",
+            "demo/public-site.html",
             "demo/visual-refresh.html",
             "demo/studio/component-studio.html",
             "demo/studio/layout-studio.html",

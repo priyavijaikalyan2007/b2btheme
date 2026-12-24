@@ -1,0 +1,73 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ PARTIAL: PageLayout
+ * 📜 PURPOSE: The values and mixins page components share: the page width,
+ *    the eyebrow and the bands. Emits no CSS of its own, so every page
+ *    component can import it. specs/public-surfaces.prd.md section 3.
+ * 🔗 RELATES: [[MarketingHero]], [[SiteHeader]], [[SiteFooter]]
+ */
+
+// @dependency: ./variables
+
+// ============================================================================
+// VALUES
+// ============================================================================
+// _page-tokens.scss sets each as a --theme-* token on :root.
+
+$page-width: 75rem;                                             // 1200px, the xl breakpoint
+$page-gutter: $spacer * 1.5;                                    // 19.5px
+$page-hero-title: clamp(2.5rem, 1.75rem + 3vw, 3.5rem);         // 40 to 56px
+$page-display-title: clamp(2.75rem, 1.5rem + 4.5vw, 4rem);      // 44 to 64px
+$page-section-title: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);   // 28 to 36px
+$page-item-title: 1.125rem;                                     // 18px
+$page-lede: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);             // 18 to 20px
+$page-figure: clamp(2.5rem, 1.75rem + 3vw, 3.5rem);             // 40 to 56px
+$page-hero-space: clamp(3rem, 2rem + 5vw, 6rem);                // 48 to 96px
+$page-section-space: clamp(2.5rem, 1.5rem + 4vw, 5rem);         // 40 to 80px
+
+// ============================================================================
+// WIDTH
+// ============================================================================
+// Holds the content in the page width with no wrapper, so the background
+// still runs the full window. Below the width plus two gutters, the padding
+// is the gutter.
+
+@mixin page-width {
+    padding-inline: max(var(--theme-page-gutter), calc((100% - var(--theme-page-width)) / 2));
+}
+
+// ============================================================================
+// EYEBROW
+// ============================================================================
+// One style for every eyebrow, so they cannot drift.
+
+@mixin eyebrow {
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+// ============================================================================
+// BANDS
+// ============================================================================
+// The muted band sits on a page surface, so the page's text, link, button and
+// focus tokens keep their contrast on it unchanged. Under forced colours the
+// background is replaced, so a border shows where the band starts and ends.
+
+@mixin band($kind) {
+    @if $kind == muted {
+        background-color: var(--theme-surface-sunken-bg);
+        color: var(--theme-text-primary);
+    } @else {
+        @error "band: unknown band '#{$kind}'";
+    }
+
+    @media (forced-colors: active) {
+        border-block: 1px solid CanvasText;
+    }
+}

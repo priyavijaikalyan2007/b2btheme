@@ -14931,6 +14931,9 @@ Recorded as ADR-146, decision D4.
 | `.marketinghero-lede` | Supporting paragraph. Capped at a 60-character measure. |
 | `.marketinghero-actions` | Flex row for the actions. Wraps. |
 | `.marketinghero-aside` | Media, illustration, or callout slot. |
+| `.marketinghero-display` | The 44 to 64 px display title and 25% more space, for a home page. |
+| `.marketinghero-aside-wide` | In a split hero, the aside takes 7 of 12 columns and the text 5. Equal columns stay the default. |
+| `.marketinghero-band` | Sets the hero on the muted band, the sunken surface. |
 
 With no layout modifier the hero is a single left-aligned column. In both
 single-column modes the aside renders below the content, so one markup shape
@@ -14965,6 +14968,9 @@ serves all three layouts.
 | `primaryAction` | `{ text, href?, onClick? }?` | none | Rendered `btn btn-primary`. |
 | `secondaryAction` | `{ text, href?, onClick? }?` | none | Rendered `btn btn-outline-secondary`. |
 | `aside` | `HTMLElement?` | none | Media slot. Appended as a node. |
+| `display` | `boolean?` | `false` | Adds `.marketinghero-display`. |
+| `asideWide` | `boolean?` | `false` | Adds `.marketinghero-aside-wide`. Ignored unless `layout` is `"split"`. |
+| `band` | `boolean?` | `false` | Adds `.marketinghero-band`. |
 | `cssClass` | `string?` | none | Extra class(es) on the root. |
 
 An action with an `href` renders an `<a>`; one with only `onClick` renders a
@@ -14980,12 +14986,17 @@ side-by-side above 1400px is a single-column hero on nearly every screen.
 `destroy()` — removes listeners and DOM. Idempotent.
 `show(containerId?)` / `hide()` — attach and detach without discarding state.
 
+## Width and scale
+
+The hero takes the theme's page tokens: a title of 40 to 56 px (`--theme-hero-title`), a lede of 18 to 20 px (`--theme-lede`), and 48 to 96 px of space above and below (`--theme-hero-space`). Its content sits in the 1200 px page width (`--theme-page-width`), in line with SiteHeader and SiteFooter, while the background runs the full window. Below 1239 px the content sits 19.5 px from each edge. See `specs/public-surfaces.prd.md`.
+
 ## Motion and forced colours
 
 The hero ships **no animation at all**, which is a stronger guarantee than
 honouring `prefers-reduced-motion`. Under `forced-colors: active` the aside
 takes a system-coloured border so it stays a distinct region when the system
-palette replaces the theme.
+palette replaces the theme. The muted band takes a top and bottom border, because
+its background is replaced.
 
 ## Scope notes
 
@@ -20678,6 +20689,10 @@ through `npm run build:info`, so it belongs in the page template.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
 
+## Width
+
+The footer holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with SiteHeader and MarketingHero. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
+
 ## Pointer and touch
 
 - **Targets.** Under a coarse pointer each link is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
@@ -20840,6 +20855,10 @@ Below 992 px, the script shows the menu button and collapses the links behind it
 ## Sticky
 
 With `siteheader-sticky`, or `sticky: true`, the header sticks to the top of the window. The script keeps `--siteheader-height` on `<html>` at the header's height. A page with a sticky header gets `scroll-padding-top` of that height on `<html>`, so a heading reached by a link stops below the header. Without the script, the padding is 4.5 rem.
+
+## Width
+
+The bar holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with MarketingHero and SiteFooter. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
 
 ## Pointer and touch
 
