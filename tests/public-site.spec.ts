@@ -33,6 +33,7 @@ async function contentEdges(page: Page): Promise<Record<string, number>>
             hero: edge(".marketinghero"),
             section: edge(".sitesection"),
             band: edge(".sitesection-emphasis"),
+            cta: edge(".ctaband"),
             footer: edge(".sitefooter"),
             overflow: document.documentElement.scrollWidth - width,
         };
@@ -46,7 +47,7 @@ function alignsAt(width: number): void
     {
         test.use({ viewport: { width, height: 900 } });
 
-        test("the header, hero, section and footer content start on one line, and nothing scrolls sideways",
+        test("the header, hero, sections, band and footer content start on one line, and nothing scrolls sideways",
             async ({ page }) =>
         {
             await page.goto(DEMO);
@@ -56,6 +57,7 @@ function alignsAt(width: number): void
             expect(edges.hero).toBeCloseTo(edges.expected, 1);
             expect(edges.section).toBeCloseTo(edges.expected, 1);
             expect(edges.band).toBeCloseTo(edges.expected, 1);
+            expect(edges.cta).toBeCloseTo(edges.expected, 1);
             expect(edges.footer).toBeCloseTo(edges.expected, 1);
             expect(edges.overflow).toBeLessThanOrEqual(0);
         });

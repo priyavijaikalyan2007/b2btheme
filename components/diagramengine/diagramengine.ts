@@ -12519,6 +12519,17 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "ctaband":
+            // A strong band: a heading and a sentence on the left, two buttons on the right.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_PRIMARY, C_PRIMARY, 0);
+                uiText(g, x + 24, y + h / 2 - 4, "Bring your enterprise", { size: 15, weight: 600, fill: C_BG });
+                uiText(g, x + 24, y + h / 2 + 16, "One platform under every app.", { size: 9, fill: C_BG });
+                uiButton(g, x + w - 196, y + h / 2 - 12, 80, 24, "Sign in", { fill: C_BG, textFill: C_PRIMARY });
+                uiButton(g, x + w - 108, y + h / 2 - 12, 88, 24, "Contact us", { fill: C_PRIMARY, textFill: C_BG });
+            };
+
         case "featurerow":
             // Text on the left, with a heading, two lines and a link, and a framed screenshot on the right.
             return (g, x, y, w, h) =>
@@ -13283,6 +13294,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["sitesection",       "Site Section",           "\u2630", 720, 240],
     ["featuregrid",       "Feature Grid",           "\u25A6", 720, 200],
     ["featurerow",        "Feature Row",            "\u25E7", 720, 240],
+    ["ctaband",           "CTA Band",               "\u25AC", 960, 160],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

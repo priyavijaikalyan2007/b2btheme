@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="../dist/components/sitesection/sitesection.css">
     <link rel="stylesheet" href="../dist/components/featuregrid/featuregrid.css">
     <link rel="stylesheet" href="../dist/components/featurerow/featurerow.css">
+    <link rel="stylesheet" href="../dist/components/ctaband/ctaband.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -151,6 +152,17 @@
                 <p class="sitesection-eyebrow">Why it matters</p>
                 <p class="sitesection-lede">Nothing is lost between people and the agents that help them.</p>
             </header>
+        </section>
+
+        <section class="ctaband ctaband-split" aria-labelledby="public-cta-title">
+            <div class="ctaband-text">
+                <h2 class="ctaband-title" id="public-cta-title">Bring your enterprise</h2>
+                <p class="ctaband-lede">One platform under every app, with every change in view.</p>
+            </div>
+            <div class="ctaband-actions">
+                <a class="btn btn-primary" href="#">Sign in</a>
+                <a class="btn btn-outline-secondary" href="#">Contact us</a>
+            </div>
         </section>
     </main>
 

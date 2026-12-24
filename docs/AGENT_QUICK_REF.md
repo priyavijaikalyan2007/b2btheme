@@ -69,6 +69,8 @@ components/conversation/conversation.css — conversation component CSS
 components/conversation/conversation.js  — conversation component JS
 components/cronpicker/cronpicker.css — cronpicker component CSS
 components/cronpicker/cronpicker.js  — cronpicker component JS
+components/ctaband/ctaband.css — ctaband component CSS
+components/ctaband/ctaband.js  — ctaband component JS
 components/datagrid/datagrid.css — datagrid component CSS
 components/datagrid/datagrid.js  — datagrid component JS
 components/datepicker/datepicker.css — datepicker component CSS
@@ -860,6 +862,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/cronpicker/cronpicker.js`
 - Globals: `createCronPicker()`
 - Exports: `interface CronPreset`, `interface CronPickerOptions`, `interface CronPickerHandle`, `class CronPicker`, `function createCronPicker`
+
+### ctaband
+
+- CSS: `components/ctaband/ctaband.css`
+- JS: `components/ctaband/ctaband.js`
+- Globals: `createCTABand()`
+- Exports: `interface CTABandAction`, `interface CTABandOptions`, `interface CTABandHandle`, `class CTABand`, `function createCTABand`
 
 ### datagrid
 

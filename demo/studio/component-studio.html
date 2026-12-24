@@ -1257,6 +1257,11 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "ctaband", label: "CTABand", icon: "bi-megaphone-fill",
+              category: "Content", factory: "createCTABand", width: 960, height: 200,
+              pattern: "id-opts",
+              defaults: { title: "Bring your enterprise", lede: "One platform under every app.", split: true,
+                          actions: [{ text: "Sign in", primary: true }, { text: "Contact us" }] } },
             { name: "featurerow", label: "FeatureRow", icon: "bi-layout-split",
               category: "Content", factory: "createFeatureRow", width: 960, height: 360,
               pattern: "id-opts",
@@ -2665,6 +2670,16 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["ctaband"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">CTABand</h4>' +
+            '<p>The strong band near the end of a public page. It restyles the buttons for its surface.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>lede</code></li>' +
+            '<li><code>actions</code> — up to two, one of them primary</li>' +
+            '<li><code>split</code>, <code>muted</code></li>' +
             '</ul>';
 
         COMPONENT_HELP["featurerow"] =

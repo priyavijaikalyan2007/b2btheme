@@ -1,0 +1,150 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-CTABand
+  PURPOSE: Standalone demo page for the CTABand component: a centered band
+     on the primary surface, a split band, a muted band, and a band from the
+     factory.
+  RELATES: [[CTABand]], [[SiteSection]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTABand - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/ctaband/ctaband.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            CTABand
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-megaphone-fill"></i> CTABand</h2>
+            <p class="text-muted">
+                The strong band near the end of a public page. Each band below is hand-written markup with the
+                ordinary Bootstrap button classes, except the last. Switch the theme to see the buttons keep their
+                contrast in both modes.
+            </p>
+        </div>
+
+        <!-- 1. Centered -->
+        <div class="demo-section mb-3">
+            <h3>A centered band on the primary surface</h3>
+            <p class="text-muted">The default. Tab to the buttons to see the focus ring.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+        <section class="ctaband" aria-labelledby="cta-one" id="cta-one-band">
+            <div class="ctaband-text">
+                <h2 class="ctaband-title" id="cta-one">Bring your enterprise to Knobby</h2>
+                <p class="ctaband-lede">One platform under every app, with every change in view.</p>
+            </div>
+            <div class="ctaband-actions">
+                <a class="btn btn-primary" href="#">Sign in</a>
+                <a class="btn btn-outline-secondary" href="#">Contact us</a>
+            </div>
+        </section>
+        </div>
+
+        <!-- 2. Split -->
+        <div class="demo-section mb-3">
+            <h3>A split band</h3>
+            <p class="text-muted">The text on the left and the actions on the right, from 768 px up.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+        <section class="ctaband ctaband-split" aria-labelledby="cta-two" id="cta-two-band">
+            <div class="ctaband-text">
+                <h2 class="ctaband-title" id="cta-two">Ready when your team is</h2>
+                <p class="ctaband-lede">Start with one app, and add the rest as you need them.</p>
+            </div>
+            <div class="ctaband-actions">
+                <a class="btn btn-primary" href="#">Get started</a>
+                <a class="btn btn-outline-secondary" href="#">See pricing</a>
+            </div>
+        </section>
+        </div>
+
+        <!-- 3. Muted -->
+        <div class="demo-section mb-3">
+            <h3>A split band on the muted surface</h3>
+            <p class="text-muted">The quieter variant. The page's own buttons hold on it.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+        <section class="ctaband ctaband-split ctaband-muted" aria-labelledby="cta-three" id="cta-three-band">
+            <div class="ctaband-text">
+                <h2 class="ctaband-title" id="cta-three">Talk to us about your team</h2>
+            </div>
+            <div class="ctaband-actions">
+                <a class="btn btn-primary" href="#">Contact us</a>
+            </div>
+        </section>
+        </div>
+
+        <!-- 4. From the factory -->
+        <div class="demo-section mb-3">
+            <h3>From the factory</h3>
+            <p class="text-muted">The same markup from data, with actions written as an agent writes them: buttons
+                that send <code>action</code>.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-2" id="cta-factory"></div>
+        <p class="text-muted mt-2 mb-5" id="cta-factory-heard">Clicked: nothing yet.</p>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/ctaband/ctaband.js"></script>
+
+    <script>
+    // CTABand demo
+    (function() {
+        var band = createCTABand("cta-factory", {
+            title: "Made from data",
+            lede: "A band rendered by createCTABand.",
+            split: true,
+            actions: [{ text: "Send the action", primary: true }, { text: "Or this one" }]
+        });
+        band.on("action", function(click) {
+            document.getElementById("cta-factory-heard").textContent = "Clicked: " + click.text + ".";
+        });
+    })();
+    </script>
+</body>
+</html>

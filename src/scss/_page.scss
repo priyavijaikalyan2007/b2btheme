@@ -58,7 +58,8 @@ $page-section-space: clamp(2.5rem, 1.5rem + 4vw, 5rem);         // 40 to 80px
 // The muted band sits on a page surface, so the page's text, link, button and
 // focus tokens keep their contrast on it unchanged. The emphasis band sits on
 // the inverse surface, dark in light mode and light in dark mode, so it takes
-// the inverse ink for its text, links, buttons and focus ring. Under forced
+// the inverse ink for its text, links, buttons and focus ring. The primary
+// band does the same on the primary fill, with the primary ink. Under forced
 // colours the background is replaced, so a border shows where the band starts
 // and ends.
 
@@ -108,6 +109,46 @@ $page-section-space: clamp(2.5rem, 1.5rem + 4vw, 5rem);         // 40 to 80px
             --bs-btn-active-color: var(--theme-surface-inverse-bg);
             --bs-btn-active-bg: var(--theme-text-on-inverse);
             --bs-btn-active-border-color: var(--theme-text-on-inverse);
+        }
+    } @else if $kind == primary {
+        // As the emphasis band, on the primary fill with the primary ink.
+        --theme-text-primary: var(--theme-text-on-primary);
+        --theme-text-secondary: var(--theme-text-on-primary);
+        background-color: var(--theme-primary);
+        color: var(--theme-text-on-primary);
+
+        a:not(.btn) {
+            color: var(--theme-text-on-primary);
+            text-decoration: underline;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        .btn:focus-visible {
+            outline-color: var(--theme-text-on-primary);
+        }
+
+        .btn-primary {
+            --bs-btn-color: var(--theme-primary);
+            --bs-btn-bg: var(--theme-text-on-primary);
+            --bs-btn-border-color: var(--theme-text-on-primary);
+            --bs-btn-hover-color: var(--theme-text-on-primary);
+            --bs-btn-hover-bg: var(--theme-primary);
+            --bs-btn-hover-border-color: var(--theme-text-on-primary);
+            --bs-btn-active-color: var(--theme-text-on-primary);
+            --bs-btn-active-bg: var(--theme-primary);
+            --bs-btn-active-border-color: var(--theme-text-on-primary);
+        }
+
+        .btn-outline-secondary {
+            --bs-btn-color: var(--theme-text-on-primary);
+            --bs-btn-border-color: var(--theme-text-on-primary);
+            --bs-btn-hover-color: var(--theme-primary);
+            --bs-btn-hover-bg: var(--theme-text-on-primary);
+            --bs-btn-hover-border-color: var(--theme-text-on-primary);
+            --bs-btn-active-color: var(--theme-primary);
+            --bs-btn-active-bg: var(--theme-text-on-primary);
+            --bs-btn-active-border-color: var(--theme-text-on-primary);
         }
     } @else {
         @error "band: unknown band '#{$kind}'";

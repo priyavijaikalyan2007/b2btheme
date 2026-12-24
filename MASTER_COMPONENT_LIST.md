@@ -3791,6 +3791,12 @@ A product image beside text on a public page. The text has an eyebrow, a heading
 
 **Use Cases:** One row per app on the www.knobby.io home page, one per thing a capability does, and one per difference on a Compare page.
 
+## 28.12✅CTA Band
+
+The strong band near the end of a public page, just before SiteFooter: a heading, one sentence and up to two actions. It sits on the primary band by default, or on the muted band with `ctaband-muted`, and restyles the page's own `btn-primary` and `btn-outline-secondary` so both keep AA contrast and a visible focus ring on the band, in light and dark modes. Centered, or split with `ctaband-split` from 768 px up. Its background runs the full window and its content sits in the page width. It needs no script. Specified in `specs/ctaband.prd.md`.
+
+**Use Cases:** The end of the www.knobby.io home, Platform, capability, Roadmap, Vision and Compare pages.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4013,6 +4019,7 @@ A product image beside text on a public page. The text has an eyebrow, a heading
 | 28.9 | Site Section | Public Surfaces | DONE |
 | 28.10 | Feature Grid | Public Surfaces | DONE |
 | 28.11 | Feature Row | Public Surfaces | DONE |
+| 28.12 | CTA Band | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |
