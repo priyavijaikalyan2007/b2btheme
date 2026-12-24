@@ -3817,6 +3817,12 @@ A static table that compares products row by row: capabilities in rows, grouped 
 
 **Use Cases:** The Compare pages of www.knobby.io.
 
+## 28.16✅Logo Cloud
+
+A short heading, such as "Trusted by" or "Works with", over a row of organization logos that wraps, centered or aligned left, every logo 40 px tall. One muted tone by default, so no brand's colors take over the page, or full color with `logocloud-color`. Each logo can have a light and a dark copy that follow `data-bs-theme`, as MediaFrame's images do, with the hidden copy at `display: none` so a screen reader hears the name once. Every image's alt is the organization's name, and a linked logo takes its name from it. An optional line such as "and 40 more" sits under the row. It needs no script. Specified in `specs/logocloud.prd.md`.
+
+**Use Cases:** Customers under the www.knobby.io home page hero, and integrations on the Platform page, once they may be named.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4043,6 +4049,7 @@ A static table that compares products row by row: capabilities in rows, grouped 
 | 28.13 | Stack Diagram | Public Surfaces | DONE |
 | 28.14 | FAQ List | Public Surfaces | DONE |
 | 28.15 | Comparison Table | Public Surfaces | DONE |
+| 28.16 | Logo Cloud | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

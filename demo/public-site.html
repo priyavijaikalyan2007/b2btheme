@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -43,6 +43,7 @@
     <link rel="stylesheet" href="../dist/components/stackdiagram/stackdiagram.css">
     <link rel="stylesheet" href="../dist/components/faqlist/faqlist.css">
     <link rel="stylesheet" href="../dist/components/comparisontable/comparisontable.css">
+    <link rel="stylesheet" href="../dist/components/logocloud/logocloud.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -89,6 +90,18 @@
                     <figcaption class="mediaframe-caption">The board shows each agent's work.</figcaption>
                 </figure>
             </aside>
+        </section>
+
+        <section class="sitesection">
+            <section class="logocloud" aria-labelledby="public-logos-title">
+                <h2 class="logocloud-title" id="public-logos-title">Trusted by</h2>
+                <ul class="logocloud-list">
+                    <li class="logocloud-item"><img class="logocloud-light" src="media/logocloud/example-light.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="media/logocloud/example-dark.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async"></li>
+                    <li class="logocloud-item"><img class="logocloud-light" src="media/logocloud/sample-light.svg" alt="Sample Org" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="media/logocloud/sample-dark.svg" alt="Sample Org" width="160" height="40" loading="lazy" decoding="async"></li>
+                    <li class="logocloud-item"><img class="logocloud-light" src="media/logocloud/demo-light.svg" alt="Demo Labs" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="media/logocloud/demo-dark.svg" alt="Demo Labs" width="160" height="40" loading="lazy" decoding="async"></li>
+                    <li class="logocloud-item"><img class="logocloud-light" src="media/logocloud/test-light.svg" alt="Test Works" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="media/logocloud/test-dark.svg" alt="Test Works" width="160" height="40" loading="lazy" decoding="async"></li>
+                </ul>
+            </section>
         </section>
 
         <section class="sitesection" aria-labelledby="public-section-title">

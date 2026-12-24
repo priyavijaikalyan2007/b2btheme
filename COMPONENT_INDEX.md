@@ -2,7 +2,7 @@
 
 # Component Index
 
-157 implemented components. Use this file for quick lookup; see each component's README for full API details.
+158 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -199,6 +199,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | incidentheader | The top of an incident's page. | `createIncidentHeader()` | [README](components/incidentheader/README.md) |
 | inlinetoolbar | A compact inline toolbar that renders INSIDE a container element as a flex row. | `createInlineToolbar()` | [README](components/inlinetoolbar/README.md) |
 | latexeditor | A LaTeX equation editor component. | `createLatexEditor()` | [README](components/latexeditor/README.md) |
+| logocloud | A short heading, such as "Trusted by" or "Works with", over a row of. | `createLogoCloud()` | [README](components/logocloud/README.md) |
 | logutility | A non-visual, centralised logging utility that replaces per-component `logInfo`/`logWarn`/`logError`/`logDebug` helpe... | `createLogUtility()` | [README](components/logutility/README.md) |
 | magnifier | A cursor-following magnifying glass overlay that clones and scales the content of a target element within a circular ... | `createMagnifier()` | [README](components/magnifier/README.md) |
 | markdownrenderer | Shared markdown-to-HTML rendering utility for the Enterprise Theme. | `createMarkdownRenderer()` | [README](components/markdownrenderer/README.md) |

@@ -1257,6 +1257,12 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "logocloud", label: "LogoCloud", icon: "bi-buildings",
+              category: "Content", factory: "createLogoCloud", width: 720, height: 160,
+              pattern: "id-opts",
+              defaults: { title: "Trusted by",
+                          logos: [{ name: "Example Corp", src: "../media/logocloud/example-light.svg",
+                                    dark: "../media/logocloud/example-dark.svg", width: 160, height: 40 }] } },
             { name: "comparisontable", label: "ComparisonTable", icon: "bi-table",
               category: "Content", factory: "createComparisonTable", width: 720, height: 360,
               pattern: "id-opts",
@@ -2689,6 +2695,16 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["logocloud"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">LogoCloud</h4>' +
+            '<p>A heading over a row of organization logos. Each alt is the organization name.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>more</code></li>' +
+            '<li><code>logos</code> — [{ name, src, dark?, href? }]</li>' +
+            '<li><code>start</code>, <code>color</code></li>' +
             '</ul>';
 
         COMPONENT_HELP["comparisontable"] =

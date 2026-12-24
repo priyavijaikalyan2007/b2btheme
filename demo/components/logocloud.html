@@ -1,0 +1,154 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-LogoCloud
+  PURPOSE: Standalone demo page for the LogoCloud component: muted logos
+     with light and dark copies, linked logos in color aligned left, the row
+     on the emphasis band, and a row from the factory. The logos are made up.
+  RELATES: [[LogoCloud]], [[SiteSection]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogoCloud - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../../dist/components/logocloud/logocloud.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            LogoCloud
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-buildings"></i> LogoCloud</h2>
+            <p class="text-muted">
+                A heading over a row of organization logos. The logos here are made up. Each row below is
+                hand-written markup in a SiteSection, except the last. Switch the theme to see each logo swap to
+                its dark copy.
+            </p>
+        </div>
+
+        <!-- 1. Muted -->
+        <div class="demo-section mb-3">
+            <h3>Muted logos with a light and a dark copy</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection" aria-label="Muted logos">
+                <section class="logocloud" aria-labelledby="logos-one" id="logos-one-cloud">
+                    <h2 class="logocloud-title" id="logos-one">Trusted by</h2>
+                    <ul class="logocloud-list">
+                        <li class="logocloud-item"><img class="logocloud-light" src="../media/logocloud/example-light.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/example-dark.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async"></li>
+                        <li class="logocloud-item"><img class="logocloud-light" src="../media/logocloud/sample-light.svg" alt="Sample Org" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/sample-dark.svg" alt="Sample Org" width="160" height="40" loading="lazy" decoding="async"></li>
+                        <li class="logocloud-item"><img class="logocloud-light" src="../media/logocloud/demo-light.svg" alt="Demo Labs" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/demo-dark.svg" alt="Demo Labs" width="160" height="40" loading="lazy" decoding="async"></li>
+                        <li class="logocloud-item"><img class="logocloud-light" src="../media/logocloud/test-light.svg" alt="Test Works" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/test-dark.svg" alt="Test Works" width="160" height="40" loading="lazy" decoding="async"></li>
+                    </ul>
+                    <p class="logocloud-more">and 40 more</p>
+                </section>
+            </section>
+        </div>
+
+        <!-- 2. Linked, in color, aligned left -->
+        <div class="demo-section mb-3">
+            <h3>Linked logos in full color, aligned left, on the muted band</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-muted" aria-label="Linked logos">
+                <section class="logocloud logocloud-start logocloud-color" aria-labelledby="logos-two" id="logos-two-cloud">
+                    <h2 class="logocloud-title" id="logos-two">Works with</h2>
+                    <ul class="logocloud-list">
+                        <li class="logocloud-item"><a href="#"><img class="logocloud-light" src="../media/logocloud/example-light.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/example-dark.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async"></a></li>
+                        <li class="logocloud-item"><a href="#"><img class="logocloud-light" src="../media/logocloud/sample-light.svg" alt="Sample Org" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/sample-dark.svg" alt="Sample Org" width="160" height="40" loading="lazy" decoding="async"></a></li>
+                        <li class="logocloud-item"><a href="#"><img class="logocloud-light" src="../media/logocloud/demo-light.svg" alt="Demo Labs" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/demo-dark.svg" alt="Demo Labs" width="160" height="40" loading="lazy" decoding="async"></a></li>
+                        <li class="logocloud-item"><a href="#"><img class="logocloud-light" src="../media/logocloud/test-light.svg" alt="Test Works" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/test-dark.svg" alt="Test Works" width="160" height="40" loading="lazy" decoding="async"></a></li>
+                    </ul>
+                </section>
+            </section>
+        </div>
+
+        <!-- 3. On the emphasis band -->
+        <div class="demo-section mb-3">
+            <h3>On the emphasis band</h3>
+            <p class="text-muted">The band is the inverse surface, so each pair swaps the other way.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-emphasis" aria-label="On the emphasis band">
+                <section class="logocloud" aria-labelledby="logos-three" id="logos-three-cloud">
+                    <h2 class="logocloud-title" id="logos-three">Trusted by</h2>
+                    <ul class="logocloud-list">
+                        <li class="logocloud-item"><img class="logocloud-light" src="../media/logocloud/example-light.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/example-dark.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async"></li>
+                        <li class="logocloud-item"><img class="logocloud-light" src="../media/logocloud/sample-light.svg" alt="Sample Org" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/sample-dark.svg" alt="Sample Org" width="160" height="40" loading="lazy" decoding="async"></li>
+                        <li class="logocloud-item"><img class="logocloud-light" src="../media/logocloud/demo-light.svg" alt="Demo Labs" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/demo-dark.svg" alt="Demo Labs" width="160" height="40" loading="lazy" decoding="async"></li>
+                        <li class="logocloud-item"><img class="logocloud-light" src="../media/logocloud/test-light.svg" alt="Test Works" width="160" height="40" loading="lazy" decoding="async"><img class="logocloud-dark" src="../media/logocloud/test-dark.svg" alt="Test Works" width="160" height="40" loading="lazy" decoding="async"></li>
+                    </ul>
+                </section>
+            </section>
+        </div>
+
+        <!-- 4. From the factory -->
+        <div class="demo-section mb-3">
+            <h3>From the factory</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection" aria-label="From the factory" id="logos-factory"></section>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/logocloud/logocloud.js"></script>
+
+    <script>
+    // LogoCloud demo
+    (function() {
+        createLogoCloud("logos-factory", {
+            title: "Made from data",
+            logos: [
+                { name: "Example Corp", src: "../media/logocloud/example-light.svg",
+                  dark: "../media/logocloud/example-dark.svg", width: 160, height: 40 },
+                { name: "Demo Labs", src: "../media/logocloud/demo-light.svg",
+                  dark: "../media/logocloud/demo-dark.svg", width: 160, height: 40 }
+            ]
+        });
+    })();
+    </script>
+</body>
+</html>

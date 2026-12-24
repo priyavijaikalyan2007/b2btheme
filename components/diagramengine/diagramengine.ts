@@ -12519,6 +12519,18 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "logocloud":
+            // An eyebrow heading over a row of four muted logos.
+            return (g, x, y, w, h) =>
+            {
+                uiText(g, x + w / 2 - 30, y + 24, "TRUSTED BY", { size: 8, weight: 600, fill: C_TEXT_SEC });
+                const lw = (w - 80) / 4;
+                for (let col = 0; col < 4; col++)
+                {
+                    uiRect(g, x + 16 + col * (lw + 16), y + h / 2 - 4, lw, 24, C_HEADER_BG, C_BORDER, 4);
+                }
+            };
+
         case "comparisontable":
             // A table: a header row, a group row, and rows of marks, with the second column highlighted.
             return (g, x, y, w, h) =>
@@ -13358,6 +13370,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["stackdiagram",      "Stack Diagram",          "\u2261", 720, 280],
     ["faqlist",           "FAQ List",               "?", 720, 180],
     ["comparisontable",   "Comparison Table",       "\u25A6", 720, 240],
+    ["logocloud",         "Logo Cloud",             "\u25CC", 720, 120],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

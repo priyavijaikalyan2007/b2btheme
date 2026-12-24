@@ -169,6 +169,8 @@ components/linewidthpicker/linewidthpicker.css — linewidthpicker component CSS
 components/linewidthpicker/linewidthpicker.js  — linewidthpicker component JS
 components/logconsole/logconsole.css — logconsole component CSS
 components/logconsole/logconsole.js  — logconsole component JS
+components/logocloud/logocloud.css — logocloud component CSS
+components/logocloud/logocloud.js  — logocloud component JS
 components/logutility/logutility.css — logutility component CSS
 components/logutility/logutility.js  — logutility component JS
 components/magnifier/magnifier.css — magnifier component CSS
@@ -1218,6 +1220,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/logconsole/logconsole.js`
 - Globals: `createLogConsole()`
 - Exports: `type LogLevel`, `interface LogEntry`, `interface LogConsoleLevelColors`, `interface LogConsoleOptions`, `interface LogConsoleHandle`, `class LogConsole`, `function createLogConsole`
+
+### logocloud
+
+- CSS: `components/logocloud/logocloud.css`
+- JS: `components/logocloud/logocloud.js`
+- Globals: `createLogoCloud()`
+- Exports: `interface LogoCloudLogo`, `interface LogoCloudOptions`, `interface LogoCloudHandle`, `class LogoCloud`, `function createLogoCloud`
 
 ### logutility
 

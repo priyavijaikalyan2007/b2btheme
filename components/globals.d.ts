@@ -197,6 +197,7 @@ import type { createCTABand } from "./ctaband/ctaband";
 import type { createStackDiagram } from "./stackdiagram/stackdiagram";
 import type { createFAQList } from "./faqlist/faqlist";
 import type { createComparisonTable } from "./comparisontable/comparisontable";
+import type { createLogoCloud } from "./logocloud/logocloud";
 import type { createConsentCore } from "./consentcore/consentcore";
 import type { createConsentBanner } from "./consentbanner/consentbanner";
 import type { createConsentPrompt } from "./consentprompt/consentprompt";
@@ -787,6 +788,8 @@ declare global
         createFAQList?: typeof createFAQList;
         /** Published by the ComparisonTable component. */
         createComparisonTable?: typeof createComparisonTable;
+        /** Published by the LogoCloud component. */
+        createLogoCloud?: typeof createLogoCloud;
         /** Published by the ConsentCore module. */
         createConsentCore?: typeof createConsentCore;
         /** Published by the ConsentBanner component. */
