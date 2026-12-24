@@ -12519,6 +12519,25 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "faqlist":
+            // Questions with dividers and a chevron each, the second one open with its answer.
+            return (g, x, y, w, _h) =>
+            {
+                const qs = ["Where is my data stored?", "Can I export my data?", "Is my data encrypted?"];
+                let ry = y + 8;
+                for (let row = 0; row < 3; row++)
+                {
+                    uiText(g, x + 16, ry + 22, qs[row], { size: 11, weight: 600, fill: C_TEXT });
+                    uiText(g, x + w - 28, ry + 22, row === 1 ? "\u02C4" : "\u02C5", { size: 11, fill: C_TEXT });
+                    ry += row === 1 ? 64 : 36;
+                    if (row === 1)
+                    {
+                        uiText(g, x + 16, ry - 18, "Yes, at any time, as JSON.", { size: 9, fill: C_TEXT_SEC });
+                    }
+                    uiRect(g, x + 8, ry, w - 16, 1, C_BORDER, C_BORDER, 0);
+                }
+            };
+
         case "stackdiagram":
             // Three stacked layers, each a label and a row of chips, with a rail on the right.
             return (g, x, y, w, h) =>
@@ -13316,6 +13335,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["featurerow",        "Feature Row",            "\u25E7", 720, 240],
     ["ctaband",           "CTA Band",               "\u25AC", 960, 160],
     ["stackdiagram",      "Stack Diagram",          "\u2261", 720, 280],
+    ["faqlist",           "FAQ List",               "?", 720, 180],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

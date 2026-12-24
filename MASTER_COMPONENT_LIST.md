@@ -3803,6 +3803,12 @@ A platform drawn as stacked layers in HTML and CSS: two to five layers, top to b
 
 **Use Cases:** The platform picture on the www.knobby.io home and Platform pages.
 
+## 28.14✅FAQ List
+
+A list of questions whose answers open in place, built on `details` and `summary`, so it needs no script. Each question is a row with a divider, at the item-title size, with a chevron that turns when the row opens and the browser's marker hidden in every engine. The whole row is the target, 44 px under a coarse pointer, with the theme's focus ring. Find in page still opens a closed answer. Questions are plain text, with group headings outside the list. `faqlist-split` puts a section header on the left from 992 px up. Specified in `specs/faqlist.prd.md`.
+
+**Use Cases:** The Support and Compare pages of www.knobby.io, and later Docs and Security.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4027,6 +4033,7 @@ A platform drawn as stacked layers in HTML and CSS: two to five layers, top to b
 | 28.11 | Feature Row | Public Surfaces | DONE |
 | 28.12 | CTA Band | Public Surfaces | DONE |
 | 28.13 | Stack Diagram | Public Surfaces | DONE |
+| 28.14 | FAQ List | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

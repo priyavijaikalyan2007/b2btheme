@@ -2,7 +2,7 @@
 
 # Component Index
 
-155 implemented components. Use this file for quick lookup; see each component's README for full API details.
+156 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -180,6 +180,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | dynamiccanvas | The rendered surface of the Dynamic UI layer. | `createDynamicCanvas()` | [README](components/dynamiccanvas/README.md) |
 | dynamicformswitcher | A reusable container that holds **N pre-defined forms ("variants")** and shows exactly **one at a time**. | `createDynamicFormSwitcher()` | [README](components/dynamicformswitcher/README.md) |
 | expressionbuilder | A visual editor for a query in the apps' query language, for people who would rather not type one (#207). | `createExpressionBuilder()` | [README](components/expressionbuilder/README.md) |
+| faqlist | A list of questions whose answers open in place, built on `details` and. | `createFAQList()` | [README](components/faqlist/README.md) |
 | featurerow | A product image beside text on a public page. | `createFeatureRow()` | [README](components/featurerow/README.md) |
 | feedback | A rating (thumbs or stars), an optional comment and problem reports for anything a page shows: an AI result, a docume... | `createFeedback()`, `showFeedbackDialog()` | [README](components/feedback/README.md) |
 | fontdropdown | A dropdown where each font name renders in its own typeface, similar to the font picker in Google Docs. | `createFontDropdown()` | [README](components/fontdropdown/README.md) |

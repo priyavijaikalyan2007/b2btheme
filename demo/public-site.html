@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -41,6 +41,7 @@
     <link rel="stylesheet" href="../dist/components/featurerow/featurerow.css">
     <link rel="stylesheet" href="../dist/components/ctaband/ctaband.css">
     <link rel="stylesheet" href="../dist/components/stackdiagram/stackdiagram.css">
+    <link rel="stylesheet" href="../dist/components/faqlist/faqlist.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -185,6 +186,29 @@
                 </div>
                 <figcaption id="public-stack-caption">Apps run on one enterprise platform, built on the ontology.</figcaption>
             </figure>
+        </section>
+
+        <section class="sitesection" aria-labelledby="public-faq-title">
+            <div class="faqlist-split">
+                <header class="sitesection-header">
+                    <h2 class="sitesection-title" id="public-faq-title">Questions</h2>
+                    <p class="sitesection-lede">What teams ask before they start.</p>
+                </header>
+                <div class="faqlist">
+                    <details class="faqlist-item">
+                        <summary class="faqlist-question">Where is my data stored?</summary>
+                        <div class="faqlist-answer">
+                            <p>In the region you choose when you create your workspace.</p>
+                        </div>
+                    </details>
+                    <details class="faqlist-item">
+                        <summary class="faqlist-question">Can I export my data?</summary>
+                        <div class="faqlist-answer">
+                            <p>Yes, at any time, as JSON.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
         </section>
 
         <section class="sitesection sitesection-emphasis" aria-labelledby="public-emphasis-title">

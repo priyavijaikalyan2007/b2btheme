@@ -195,6 +195,7 @@ import type { createFeatureGrid } from "./featuregrid/featuregrid";
 import type { createFeatureRow } from "./featurerow/featurerow";
 import type { createCTABand } from "./ctaband/ctaband";
 import type { createStackDiagram } from "./stackdiagram/stackdiagram";
+import type { createFAQList } from "./faqlist/faqlist";
 import type { createConsentCore } from "./consentcore/consentcore";
 import type { createConsentBanner } from "./consentbanner/consentbanner";
 import type { createConsentPrompt } from "./consentprompt/consentprompt";
@@ -781,6 +782,8 @@ declare global
         createCTABand?: typeof createCTABand;
         /** Published by the StackDiagram component. */
         createStackDiagram?: typeof createStackDiagram;
+        /** Published by the FAQList component. */
+        createFAQList?: typeof createFAQList;
         /** Published by the ConsentCore module. */
         createConsentCore?: typeof createConsentCore;
         /** Published by the ConsentBanner component. */

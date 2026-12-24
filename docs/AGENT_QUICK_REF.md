@@ -99,6 +99,8 @@ components/expressionbuilder/expressionbuilder.css — expressionbuilder compone
 components/expressionbuilder/expressionbuilder.js  — expressionbuilder component JS
 components/facetsearch/facetsearch.css — facetsearch component CSS
 components/facetsearch/facetsearch.js  — facetsearch component JS
+components/faqlist/faqlist.css — faqlist component CSS
+components/faqlist/faqlist.js  — faqlist component JS
 components/featuregrid/featuregrid.css — featuregrid component CSS
 components/featuregrid/featuregrid.js  — featuregrid component JS
 components/featurerow/featurerow.css — featurerow component CSS
@@ -969,6 +971,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/facetsearch/facetsearch.js`
 - Globals: `createFacetSearch()`, `parseFacetQuery()`
 - Exports: `type FacetValueType`, `type FacetSearchSize`, `type FacetValue`, `interface FacetDefinition`, `interface ParsedFacet`, `type FacetSearchSyntax`, `type FacetSearchColorKind`, `interface FacetSearchColorRange`, `interface QueryValue`, `interface QueryNode`, `interface QueryTree`, `interface QueryDiagnostic`, `interface QueryParse`, `interface FacetSearchQuery`, `interface FacetSearchOptions`, `function parseFacetQuery`, `interface FacetSearchHandle`, `class FacetSearch`, `function createFacetSearch`
+
+### faqlist
+
+- CSS: `components/faqlist/faqlist.css`
+- JS: `components/faqlist/faqlist.js`
+- Globals: `createFAQList()`
+- Exports: `interface FAQListItem`, `interface FAQListHeader`, `interface FAQListOptions`, `interface FAQListHandle`, `class FAQList`, `function createFAQList`
 
 ### featuregrid
 

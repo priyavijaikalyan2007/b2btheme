@@ -1,0 +1,141 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: FAQListStyles
+ * 📜 PURPOSE: Styles for a list of questions whose answers open in place, on
+ *    details and summary. This file is the contract: it works on hand-written
+ *    markup with no script on the page.
+ * 🔗 RELATES: [[FAQList]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// LIST AND ROWS (Q1)
+// ============================================================================
+
+.faqlist {
+    min-width: 0;
+    border-top: 1px solid var(--theme-border-color);
+}
+
+.faqlist-item {
+    border-bottom: 1px solid var(--theme-border-color);
+}
+
+// ============================================================================
+// QUESTION (Q1, Q2, Q4)
+// ============================================================================
+// The whole row is the target. The browser's own marker is hidden in every
+// engine, and the stylesheet draws a chevron that turns when the row opens.
+// The chevron is a border, so it has no text for a screen reader to read.
+
+.faqlist-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacer;
+    padding: $spacer 0;
+    color: var(--theme-text-primary);
+    font-size: var(--theme-item-title);
+    font-weight: $font-weight-semibold;
+    line-height: 1.35;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker { display: none; }
+    &::marker { content: ""; }
+
+    &::after {
+        content: "";
+        flex: none;
+        width: 0.5em;
+        height: 0.5em;
+        margin-right: 0.25em;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-focus-border);
+        outline-offset: 2px;
+    }
+}
+
+.faqlist-item[open] > .faqlist-question::after {
+    transform: rotate(-135deg);
+}
+
+// ============================================================================
+// ANSWER (Q3, Q5)
+// ============================================================================
+// A closed answer is hidden only by its details element, so find in page
+// still opens the row that holds a match.
+
+.faqlist-answer {
+    max-width: 70ch;
+    padding-bottom: $spacer * 1.25;
+    color: var(--theme-text-primary);
+
+    > :first-child { margin-top: 0; }
+    > :last-child { margin-bottom: 0; }
+
+    > p { margin: 0 0 $spacer * 0.75; }
+
+    > :is(ul, ol) {
+        margin: 0 0 $spacer * 0.75;
+        padding-left: 1.5em;
+    }
+}
+
+// ============================================================================
+// SPLIT (Q6): a section header on the left and the questions on the right
+// ============================================================================
+
+.faqlist-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: map-get($grid-breakpoints, lg)) {
+    .faqlist-split {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        gap: $spacer * 3;
+        align-items: start;
+
+        > .sitesection-header {
+            margin-bottom: 0;
+        }
+    }
+}
+
+// ============================================================================
+// ON THE EMPHASIS BAND (Q8)
+// ============================================================================
+// The band sets the text tokens to its ink, but the dividers and the focus
+// ring are page colors. So they take the band's ink.
+
+.sitesection-emphasis {
+    .faqlist,
+    .faqlist-item {
+        border-color: var(--theme-text-on-inverse);
+    }
+
+    .faqlist-question:focus-visible {
+        outline-color: var(--theme-text-on-inverse);
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .faqlist-question {
+        min-height: 44px;
+    }
+}
