@@ -11,7 +11,9 @@
  */
 
 // @dependency: ../../src/scss/variables
+// @dependency: ../../src/scss/public
 @import '../../src/scss/variables';
+@import '../../src/scss/public';
 
 // The width at and above which the menu is a row (H4). Keep in step with WIDE_QUERY in siteheader.ts.
 $siteheader-wide: map-get($grid-breakpoints, lg);
@@ -54,7 +56,10 @@ html:has(.siteheader-sticky) {
     flex-wrap: wrap;
     align-items: center;
     gap: $spacer * 0.5 $spacer * 1.5;
-    padding: $spacer * 0.75 $spacer * 1.5;
+    // The bar's content lines up with the public width on a .site-public
+    // page; the border and background still run the full window.
+    padding-block: $spacer * 0.75;
+    @include public-width;
 }
 
 .siteheader-brand {

@@ -23,6 +23,10 @@
 // 4. Touch/mobile mixins + global touch rules
 @import 'touch';
 
+// 5. Public surfaces: the shared values and mixins, and the .site-public tokens
+@import 'public';
+@import 'site-public';
+
 // ============================================================================
 // GLOBAL TEXT RENDERING
 // ============================================================================

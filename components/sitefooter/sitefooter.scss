@@ -10,14 +10,19 @@
  */
 
 // @dependency: ../../src/scss/variables
+// @dependency: ../../src/scss/public
 @import '../../src/scss/variables';
+@import '../../src/scss/public';
 
 // ============================================================================
 // ROOT
 // ============================================================================
 
 .sitefooter {
-    padding: $spacer * 2 $spacer * 1.5;
+    // The content lines up with the public width on a .site-public page; the
+    // border and background still run the full window.
+    padding-block: $spacer * 2;
+    @include public-width;
     border-top: 1px solid var(--theme-border-color);
     background-color: var(--theme-surface-bg);
     color: var(--theme-text-secondary);
