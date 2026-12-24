@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="../dist/components/marketinghero/marketinghero.css">
     <link rel="stylesheet" href="../dist/components/mediaframe/mediaframe.css">
     <link rel="stylesheet" href="../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../dist/components/featuregrid/featuregrid.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -92,6 +93,21 @@
                 <p class="sitesection-lede">One record of people, items and permissions, shared by every app.</p>
             </header>
             <p>Each app reads the same record, so a change in one shows in all of them. People and agents see the same history, with who made each change and why.</p>
+            <ul class="featuregrid featuregrid-cols-3 featuregrid-tiles featuregrid-linked">
+                <li class="featuregrid-item">
+                    <h3 class="featuregrid-title"><a href="#">Diagrams</a></h3>
+                    <p class="featuregrid-text">Draw and connect architecture and flow diagrams.</p>
+                </li>
+                <li class="featuregrid-item">
+                    <h3 class="featuregrid-title"><a href="#">Checklists</a></h3>
+                    <p class="featuregrid-text">Run repeatable work, step by step.</p>
+                </li>
+                <li class="featuregrid-item">
+                    <h3 class="featuregrid-title"><a href="#">MCP</a></h3>
+                    <p class="featuregrid-badge">Coming soon</p>
+                    <p class="featuregrid-text">Connect AI agents to the platform.</p>
+                </li>
+            </ul>
         </section>
 
         <section class="marketinghero marketinghero-centered marketinghero-band" aria-labelledby="public-band-title">

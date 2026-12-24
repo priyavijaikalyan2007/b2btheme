@@ -2,7 +2,7 @@
 
 # Component Index
 
-151 implemented components. Use this file for quick lookup; see each component's README for full API details.
+152 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -135,6 +135,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | boxlayout | A single-axis flex layout container that arranges children sequentially along one axis (horizontal or vertical) with ... | `createBoxLayout()` | [README](components/boxlayout/README.md) |
 | cardlayout | An indexed-stack layout container that stacks all children in the same space but displays only one at a time. | `createCardLayout()` | [README](components/cardlayout/README.md) |
 | docklayout | A CSS Grid-based layout coordinator that arranges Toolbar, Sidebar, TabbedPanel, StatusBar, and content into a 5-zone... | `createDockLayout()` | [README](components/docklayout/README.md) |
+| featuregrid | A grid of short items on a public page, in two, three or four columns. | `createFeatureGrid()` | [README](components/featuregrid/README.md) |
 | flexgridlayout | An advanced CSS Grid layout container with mixed track sizes and cell spanning. | `createFlexGridLayout()` | [README](components/flexgridlayout/README.md) |
 | flowlayout | A wrapping flex layout container that arranges children sequentially and wraps to the next line when the boundary is ... | `createFlowLayout()` | [README](components/flowlayout/README.md) |
 | gridlayout | A uniform CSS Grid layout container where all cells are the same size, arranged via `grid-template-columns: repeat(N,... | `createGridLayout()` | [README](components/gridlayout/README.md) |

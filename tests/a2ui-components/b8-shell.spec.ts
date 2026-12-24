@@ -142,6 +142,26 @@ test.describe("B8 app-shell components under @a2ui/lit", () =>
         await rejected(page, "/links");
     });
 
+    test("FeatureGrid: the link under the text, written as an agent writes it, sends itemClick with the title",
+        async ({ page }) =>
+    {
+        await mount(page, "FeatureGrid", { ...EV, items: [{ title: "Diagrams", text: "Draw diagrams.",
+            linkText: "Read more" }], onItemClick: act("item", "itemClick") });
+
+        await page.getByRole("button", { name: "Read more" }).click();
+
+        await sent(page, [["item", { title: "Diagrams" }]]);
+    });
+
+    test("FeatureGrid: an item href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "FeatureGrid", items: { path: "/items" } },
+            { items: [{ title: "Go", linkText: "Go", href: "javascript:alert(1)" }] }));
+
+        await rejected(page, "/items");
+    });
+
     test("TenantSwitcher: picking a tenant sends onSwitch, and Create sends the search text", async ({ page }) =>
     {
         await mount(page, "TenantSwitcher", { ...TENANTS, onSwitch: act("switch", "switch"),

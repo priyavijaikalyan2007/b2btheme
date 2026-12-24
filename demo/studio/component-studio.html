@@ -1257,6 +1257,13 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "featuregrid", label: "FeatureGrid", icon: "bi-grid-3x2-gap",
+              category: "Content", factory: "createFeatureGrid", width: 720, height: 280,
+              pattern: "id-opts",
+              defaults: { columns: 3, tiles: true,
+                          items: [{ title: "Diagrams", text: "Draw and connect diagrams." },
+                                  { title: "Checklists", text: "Run repeatable work." },
+                                  { title: "Search", text: "Find any record." }] } },
             { name: "sitesection", label: "SiteSection", icon: "bi-layout-text-sidebar",
               category: "Content", factory: "createSiteSection", width: 720, height: 240,
               pattern: "id-opts",
@@ -2652,6 +2659,16 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["featuregrid"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">FeatureGrid</h4>' +
+            '<p>A grid of short items for a public page. Below 768px it has one column.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>items</code> — [{ title, text?, icon?, href?, linkText?, badge? }]</li>' +
+            '<li><code>columns</code> — 2, 3 or 4</li>' +
+            '<li><code>tiles</code>, <code>linked</code>, <code>numbered</code></li>' +
             '</ul>';
 
         COMPONENT_HELP["sitesection"] =

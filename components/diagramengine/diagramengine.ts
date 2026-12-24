@@ -12519,6 +12519,22 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "featuregrid":
+            // Three items in a row, each with an icon tile, a title and two lines of text.
+            return (g, x, y, w, h) =>
+            {
+                const cw = (w - 64) / 3;
+                for (let col = 0; col < 3; col++)
+                {
+                    const cx = x + 16 + col * (cw + 16);
+                    uiRect(g, cx, y + 16, cw, h - 32, C_HEADER_BG, C_BORDER, 6);
+                    uiRect(g, cx + 12, y + 28, 24, 24, C_BG, C_BORDER, 4);
+                    uiText(g, cx + 12, y + 74, ["Diagrams", "Checklists", "Search"][col], { size: 11, weight: 600,
+                        fill: C_TEXT });
+                    uiText(g, cx + 12, y + 92, "A sentence or two.", { size: 9, fill: C_TEXT_SEC });
+                }
+            };
+
         case "sitesection":
             // A page region: an eyebrow, a heading and a lede, then two lines of text at a readable measure.
             return (g, x, y, w, h) =>
@@ -13252,6 +13268,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["consentbanner",     "Consent Banner",         "\u2611", 720, 72],
     ["consentprompt",     "Consent Prompt",         "\u2713", 420, 160],
     ["sitesection",       "Site Section",           "\u2630", 720, 240],
+    ["featuregrid",       "Feature Grid",           "\u25A6", 720, 200],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

@@ -3779,6 +3779,12 @@ The region of a public page that holds its text, tables and media between Market
 
 **Use Cases:** The sections of www.knobby.io and outcrop.us pages, and their Vision and Legal pages.
 
+## 28.10✅Feature Grid
+
+A grid of short items on a public page, in two, three or four columns, one column on a phone and at most two below 992 px. Each item has an optional icon in a tile that holds any icon pack's glyph, a title, a sentence or two, and an optional link or badge. Items are plain or tiles. A linked tile is one link with one focus stop and a ring round the tile, and a numbered grid shows each item's number as a large figure. Items in a row have one height, with their links at the bottom. It needs no script. Specified in `specs/featuregrid.prd.md`.
+
+**Use Cases:** Audiences, capabilities, trust points, roadmap items, beliefs and contact channels on www.knobby.io and outcrop.us.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -3999,6 +4005,7 @@ The region of a public page that holds its text, tables and media between Market
 | 28.7 | Consent Banner | Public Surfaces | DONE |
 | 28.8 | Consent Prompt | Public Surfaces | DONE |
 | 28.9 | Site Section | Public Surfaces | DONE |
+| 28.10 | Feature Grid | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

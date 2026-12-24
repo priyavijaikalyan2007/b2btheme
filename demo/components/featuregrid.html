@@ -1,0 +1,228 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-FeatureGrid
+  PURPOSE: Standalone demo page for the FeatureGrid component: plain items,
+     linked tiles with a badge, numbered items, a grid on each band, and a
+     grid from the factory.
+  RELATES: [[FeatureGrid]], [[SiteSection]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FeatureGrid - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../../dist/components/featuregrid/featuregrid.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            FeatureGrid
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-grid-3x2-gap"></i> FeatureGrid</h2>
+            <p class="text-muted">
+                A grid of short items for a public page. Each grid below is hand-written markup in a SiteSection,
+                except the last. Narrow the window to see the columns fall to two, then one.
+            </p>
+        </div>
+
+        <!-- 1. Plain items -->
+        <div class="demo-section">
+            <h3>Plain items, three columns</h3>
+            <div class="border rounded overflow-hidden">
+                <section class="sitesection" aria-labelledby="fg-plain">
+                    <header class="sitesection-header">
+                        <h2 class="sitesection-title" id="fg-plain">Who it is for</h2>
+                    </header>
+                    <ul class="featuregrid featuregrid-cols-3" id="grid-plain">
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                            <h3 class="featuregrid-title">For teams</h3>
+                            <p class="featuregrid-text">Plan and track the work your team shares.</p>
+                            <p class="featuregrid-more"><a class="featuregrid-link" href="#">How teams use it</a></p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+                            <h3 class="featuregrid-title">For administrators</h3>
+                            <p class="featuregrid-text">Control who can see and change each record, in one place for every app.</p>
+                            <p class="featuregrid-more"><a class="featuregrid-link" href="#">How control works</a></p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-robot"></i></span>
+                            <h3 class="featuregrid-title">For agents</h3>
+                            <p class="featuregrid-text">Work beside people, with every change in view.</p>
+                            <p class="featuregrid-more"><a class="featuregrid-link" href="#">How agents join</a></p>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+
+        <!-- 2. Linked tiles -->
+        <div class="demo-section">
+            <h3>Linked tiles, four columns, on the muted band</h3>
+            <p class="text-muted">Each tile is one link with one focus stop. Tab through them.</p>
+            <div class="border rounded overflow-hidden">
+                <section class="sitesection sitesection-muted" aria-labelledby="fg-tiles">
+                    <header class="sitesection-header sitesection-header-centered">
+                        <h2 class="sitesection-title" id="fg-tiles">One platform under every app</h2>
+                        <p class="sitesection-eyebrow">Enterprise platform</p>
+                    </header>
+                    <ul class="featuregrid featuregrid-cols-4 featuregrid-tiles featuregrid-linked" id="grid-tiles">
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+                            <h3 class="featuregrid-title"><a href="#">Diagrams</a></h3>
+                            <p class="featuregrid-text">Draw and connect architecture and flow diagrams.</p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-list-check"></i></span>
+                            <h3 class="featuregrid-title"><a href="#">Checklists</a></h3>
+                            <p class="featuregrid-text">Run repeatable work, step by step.</p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-search"></i></span>
+                            <h3 class="featuregrid-title"><a href="#">Search</a></h3>
+                            <p class="featuregrid-text">Find any record across every app.</p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-plug"></i></span>
+                            <h3 class="featuregrid-title"><a href="#">MCP</a></h3>
+                            <p class="featuregrid-badge">Coming soon</p>
+                            <p class="featuregrid-text">Connect AI agents to the platform.</p>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+
+        <!-- 3. Numbered items -->
+        <div class="demo-section">
+            <h3>Numbered items</h3>
+            <div class="border rounded overflow-hidden">
+                <section class="sitesection" aria-labelledby="fg-numbered">
+                    <header class="sitesection-header">
+                        <h2 class="sitesection-title" id="fg-numbered">What we believe</h2>
+                    </header>
+                    <ol class="featuregrid featuregrid-cols-3 featuregrid-numbered" id="grid-numbered">
+                        <li class="featuregrid-item">
+                            <h3 class="featuregrid-title">People and agents share the work</h3>
+                            <p class="featuregrid-text">Each sees what the other did, and why.</p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <h3 class="featuregrid-title">Every change is kept</h3>
+                            <p class="featuregrid-text">A record of each change, and of who made it.</p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <h3 class="featuregrid-title">Control stays with you</h3>
+                            <p class="featuregrid-text">Each record says who can see and change it.</p>
+                        </li>
+                    </ol>
+                </section>
+            </div>
+        </div>
+
+        <!-- 4. On the emphasis band -->
+        <div class="demo-section">
+            <h3>Tiles on the emphasis band</h3>
+            <div class="border rounded overflow-hidden">
+                <section class="sitesection sitesection-emphasis" aria-labelledby="fg-emphasis">
+                    <header class="sitesection-header">
+                        <h2 class="sitesection-title" id="fg-emphasis">Built to be trusted</h2>
+                    </header>
+                    <ul class="featuregrid featuregrid-cols-3 featuregrid-tiles" id="grid-emphasis">
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-lock"></i></span>
+                            <h3 class="featuregrid-title">Encrypted</h3>
+                            <p class="featuregrid-text">In transit and at rest.</p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></span>
+                            <h3 class="featuregrid-title">Audited</h3>
+                            <p class="featuregrid-text">Every change has a record.</p>
+                        </li>
+                        <li class="featuregrid-item">
+                            <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
+                            <h3 class="featuregrid-title">Your region</h3>
+                            <p class="featuregrid-text">Data stays where you choose.</p>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+
+        <!-- 5. From the factory -->
+        <div class="demo-section">
+            <h3>From the factory</h3>
+            <p class="text-muted">The same markup from data, with links written as an agent writes them: buttons that
+                send <code>itemClick</code>.</p>
+            <div class="border rounded overflow-hidden">
+                <section class="sitesection" aria-label="From the factory" id="grid-factory"></section>
+            </div>
+            <p class="text-muted mt-2" id="grid-factory-heard">Clicked: nothing yet.</p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/featuregrid/featuregrid.js"></script>
+
+    <script>
+    // FeatureGrid demo
+    (function() {
+        var grid = createFeatureGrid("grid-factory", {
+            columns: 2,
+            tiles: true,
+            items: [
+                { icon: "bi bi-envelope", title: "Email", text: "We answer within one working day.",
+                  linkText: "Write to us" },
+                { icon: "bi bi-book", title: "Guides", text: "Step by step, for each app.",
+                  linkText: "Read the guides" }
+            ]
+        });
+        grid.on("itemClick", function(click) {
+            document.getElementById("grid-factory-heard").textContent = "Clicked: " + click.title + ".";
+        });
+    })();
+    </script>
+</body>
+</html>
