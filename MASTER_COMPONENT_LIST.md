@@ -1193,6 +1193,8 @@ Each view is a rendering strategy over the same underlying tree.
 
 **Use Cases:** Pricing tier display, vendor evaluation, configuration comparison, plan upgrade nudges.
 
+**Status:** Open for the interactive table: added and removed columns and a highlight-differences mode. The static table, with sticky headers, a highlighted column, marks and footnotes, shipped as 28.15 ComparisonTable on 2026-12-24.
+
 ## 19.4✅Property Inspector (Slide-out Drawer)
 
 **Description**: Non-modal right-side panel (30-40% width) for viewing and editing entity details without navigating away from the parent list. Supports tabbed sections within the drawer. 
@@ -3809,6 +3811,12 @@ A list of questions whose answers open in place, built on `details` and `summary
 
 **Use Cases:** The Support and Compare pages of www.knobby.io, and later Docs and Security.
 
+## 28.15✅Comparison Table
+
+A static table that compares products row by row: capabilities in rows, grouped by area with a header row across every column, and products in columns. Marks show "Yes", "Partly", "No" or "Planned" as a glyph with its word, or the glyph alone with the word read aloud. One column can be highlighted by a border and a tint, and cells can hold short text and link to footnotes below the table. The table scrolls inside a named, focusable container with a sticky header row and first column, so the page never scrolls sideways. It needs no script. Specified in `specs/comparisontable.prd.md`. The interactive comparison stays open as 19.3.
+
+**Use Cases:** The Compare pages of www.knobby.io.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4034,6 +4042,7 @@ A list of questions whose answers open in place, built on `details` and `summary
 | 28.12 | CTA Band | Public Surfaces | DONE |
 | 28.13 | Stack Diagram | Public Surfaces | DONE |
 | 28.14 | FAQ List | Public Surfaces | DONE |
+| 28.15 | Comparison Table | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

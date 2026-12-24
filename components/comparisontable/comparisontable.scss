@@ -1,0 +1,239 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: ComparisonTableStyles
+ * 📜 PURPOSE: Styles for a static table that compares products row by row,
+ *    with marks, groups, a highlighted column and footnotes. This file is the
+ *    contract: it works on hand-written markup with no script on the page.
+ * 🔗 RELATES: [[ComparisonTable]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// SCROLL CONTAINER (T6, T7, T8)
+// ============================================================================
+// The table scrolls inside its container, so the page never scrolls sideways.
+// The container has a height limit, so the header row stays in view as the
+// table scrolls down inside it.
+
+.comparisontable {
+    // A positioned container clips the hidden words of compact marks, which
+    // are positioned, so they cannot widen the page.
+    position: relative;
+    max-width: 100%;
+    max-height: min(80vh, 48rem);
+    overflow: auto;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-surface-bg);
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-focus-border);
+        outline-offset: 2px;
+    }
+
+    > table {
+        width: 100%;
+        min-width: 36rem;
+        border-collapse: separate;
+        border-spacing: 0;
+        color: var(--theme-text-primary);
+    }
+
+    caption {
+        caption-side: top;
+        padding: $spacer * 0.75 $spacer;
+        color: var(--theme-text-primary);
+        font-weight: $font-weight-semibold;
+        text-align: left;
+    }
+
+    :is(th, td) {
+        padding: $spacer * 0.625 $spacer;
+        border-bottom: 1px solid var(--theme-border-color);
+        background-color: var(--theme-surface-bg);
+        text-align: left;
+        vertical-align: top;
+    }
+
+    // The header row stays at the top, and the first column at the left.
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background-color: var(--theme-surface-raised-bg);
+        font-weight: $font-weight-semibold;
+    }
+
+    :is(tbody, thead) th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        min-width: 12rem;
+    }
+
+    thead th:first-child {
+        z-index: 3;
+    }
+
+    tbody th[scope="row"] {
+        font-weight: $font-weight-normal;
+    }
+}
+
+// ============================================================================
+// GROUPS (T2)
+// ============================================================================
+
+.comparisontable-group > th {
+    background-color: var(--theme-surface-sunken-bg);
+    color: var(--theme-text-primary);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+// ============================================================================
+// HIGHLIGHT (T3)
+// ============================================================================
+// The column a page is about. Its header is bold and its cells tinted, and a
+// border marks its edges, so the highlight does not rest on color alone.
+
+.comparisontable :is(th, td).comparisontable-highlight {
+    border-inline: 2px solid var(--theme-primary);
+    background-color: var(--theme-selected-bg);
+}
+
+.comparisontable thead th.comparisontable-highlight {
+    border-top: 2px solid var(--theme-primary);
+}
+
+// ============================================================================
+// MARKS (T4)
+// ============================================================================
+// Each mark is its text with a glyph before it. The glyph has empty
+// alternative text, so a screen reader hears the word once.
+
+.comparisontable-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    white-space: nowrap;
+
+    &::before {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.25em;
+        height: 1.25em;
+        border-radius: 50%;
+        font-size: 0.875em;
+        font-weight: $font-weight-bold;
+        line-height: 1;
+    }
+}
+
+.comparisontable-yes::before {
+    content: "\2713" / "";
+    background-color: var(--theme-success);
+    color: var(--theme-text-on-success);
+}
+
+.comparisontable-partly::before {
+    content: "\00BD" / "";
+    background-color: var(--theme-warning);
+    color: var(--theme-text-on-warning);
+}
+
+.comparisontable-no::before {
+    content: "\2013" / "";
+    border: 1px solid var(--theme-border-color);
+    color: var(--theme-text-secondary);
+}
+
+.comparisontable-planned::before {
+    content: "\2022" / "";
+    border: 1px dashed var(--theme-text-secondary);
+    color: var(--theme-text-secondary);
+}
+
+// A word hidden from sight but read aloud, for a mark shown as a glyph only.
+.comparisontable-mark-hidden {
+    gap: 0;
+
+    > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+// ============================================================================
+// FOOTNOTES (T5, T9)
+// ============================================================================
+
+.comparisontable-ref {
+    margin-left: 0.15em;
+    font-size: 0.75em;
+    vertical-align: super;
+    line-height: 0;
+}
+
+.comparisontable-notes {
+    margin: $spacer 0 0;
+    padding-left: 1.5em;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+
+    > li + li { margin-top: $spacer * 0.25; }
+}
+
+// ============================================================================
+// ON THE EMPHASIS BAND (T10)
+// ============================================================================
+// The band sets the text tokens to its ink, so the table takes the band's
+// surface, opaque for the sticky cells, and its borders take the ink.
+
+.sitesection-emphasis .comparisontable {
+    border-color: var(--theme-text-on-inverse);
+    background-color: var(--theme-surface-inverse-bg);
+
+    :is(th, td),
+    thead th,
+    .comparisontable-group > th {
+        border-color: var(--theme-text-on-inverse);
+        background-color: var(--theme-surface-inverse-bg);
+    }
+
+    :is(th, td).comparisontable-highlight {
+        border-inline-color: var(--theme-text-on-inverse);
+    }
+
+    &:focus-visible {
+        outline-color: var(--theme-text-on-inverse);
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .comparisontable-ref,
+    .comparisontable-notes a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 44px;
+        vertical-align: baseline;
+    }
+}

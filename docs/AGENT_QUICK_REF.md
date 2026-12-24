@@ -53,6 +53,8 @@ components/commandpalette/commandpalette.css — commandpalette component CSS
 components/commandpalette/commandpalette.js  — commandpalette component JS
 components/commentoverlay/commentoverlay.css — commentoverlay component CSS
 components/commentoverlay/commentoverlay.js  — commentoverlay component JS
+components/comparisontable/comparisontable.css — comparisontable component CSS
+components/comparisontable/comparisontable.js  — comparisontable component JS
 components/confirmdialog/confirmdialog.css — confirmdialog component CSS
 components/confirmdialog/confirmdialog.js  — confirmdialog component JS
 components/consentbanner/consentbanner.css — consentbanner component CSS
@@ -810,6 +812,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/commentoverlay/commentoverlay.js`
 - Globals: `createCommentOverlay()`
 - Exports: `interface MentionUser`, `interface CommentData`, `interface CommentThread`, `interface CommentPinData`, `interface CommentOverlayOptions`, `interface CommentOverlayHandle`, `class CommentOverlay`, `function createCommentOverlay`
+
+### comparisontable
+
+- CSS: `components/comparisontable/comparisontable.css`
+- JS: `components/comparisontable/comparisontable.js`
+- Globals: `createComparisonTable()`
+- Exports: `type ComparisonTableMark`, `interface ComparisonTableCell`, `interface ComparisonTableRow`, `interface ComparisonTableGroup`, `interface ComparisonTableLabels`, `interface ComparisonTableOptions`, `interface ComparisonTableHandle`, `class ComparisonTable`, `function createComparisonTable`
 
 ### confirmdialog
 

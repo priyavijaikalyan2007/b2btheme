@@ -1257,6 +1257,14 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "comparisontable", label: "ComparisonTable", icon: "bi-table",
+              category: "Content", factory: "createComparisonTable", width: 720, height: 360,
+              pattern: "id-opts",
+              defaults: { caption: "Knobby and Tool A", rowHeader: "Capability", columns: ["Knobby", "Tool A"],
+                          highlight: 0,
+                          groups: [{ label: "Planning", rows: [
+                              { label: "Boards", cells: [{ mark: "yes" }, { mark: "yes" }] },
+                              { label: "Agents", cells: [{ mark: "partly" }, { mark: "no" }] }] }] } },
             { name: "faqlist", label: "FAQList", icon: "bi-question-circle",
               category: "Content", factory: "createFAQList", width: 720, height: 280,
               pattern: "id-opts",
@@ -2681,6 +2689,16 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["comparisontable"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ComparisonTable</h4>' +
+            '<p>A static table that compares products. It scrolls inside its container.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>caption</code>, <code>rowHeader</code>, <code>columns</code></li>' +
+            '<li><code>groups</code> — [{ label, rows: [{ label, cells: [{ mark | text, note? }] }] }]</li>' +
+            '<li><code>highlight</code>, <code>notes</code>, <code>compact</code></li>' +
             '</ul>';
 
         COMPONENT_HELP["faqlist"] =

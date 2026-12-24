@@ -2,7 +2,7 @@
 
 # Component Index
 
-156 implemented components. Use this file for quick lookup; see each component's README for full API details.
+157 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -169,6 +169,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | chartpanel | Theme-aware Chart.js wrapper for bar, line, area, and sparkline charts. | `createChartPanel()` | [README](components/chartpanel/README.md) |
 | chatdock | The conversation surface for a dynamic UI. | `createChatDock()` | [README](components/chatdock/README.md) |
 | choicecards | A set of options shown as cards, where the person picks one, or several when allowed. | `createChoiceCards()` | [README](components/choicecards/README.md) |
+| comparisontable | A static table that compares products row by row: capabilities in rows,. | `createComparisonTable()` | [README](components/comparisontable/README.md) |
 | consentbanner | Asks a visitor whether a public site may use cookies by category, such as "Analytics". | `createConsentBanner()` | [README](components/consentbanner/README.md) |
 | consentcore | The consent state that ConsentBanner and ConsentPrompt share. | `createConsentCore()` | [README](components/consentcore/README.md) |
 | consentprompt | Asks about one stated purpose, such as "Use my content to improve AI features". | `createConsentPrompt()` | [README](components/consentprompt/README.md) |

@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="../dist/components/ctaband/ctaband.css">
     <link rel="stylesheet" href="../dist/components/stackdiagram/stackdiagram.css">
     <link rel="stylesheet" href="../dist/components/faqlist/faqlist.css">
+    <link rel="stylesheet" href="../dist/components/comparisontable/comparisontable.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -186,6 +187,25 @@
                 </div>
                 <figcaption id="public-stack-caption">Apps run on one enterprise platform, built on the ontology.</figcaption>
             </figure>
+        </section>
+
+        <section class="sitesection" aria-labelledby="public-compare-title">
+            <header class="sitesection-header">
+                <h2 class="sitesection-title" id="public-compare-title">How it compares</h2>
+            </header>
+            <div class="comparisontable" role="region" aria-labelledby="public-compare-caption" tabindex="0" data-dui-region="comparisontable:comparisontable">
+                <table>
+                    <caption id="public-compare-caption">Outcrop beside another tool</caption>
+                    <thead>
+                        <tr><th scope="col">Capability</th><th class="comparisontable-highlight" scope="col">Outcrop</th><th scope="col">Tool A</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="comparisontable-group"><th scope="colgroup" colspan="3">Planning</th></tr>
+                        <tr><th scope="row">Boards</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-yes">Yes</span></td></tr>
+                        <tr><th scope="row">Agents that plan with you</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-partly">Partly</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
 
         <section class="sitesection" aria-labelledby="public-faq-title">

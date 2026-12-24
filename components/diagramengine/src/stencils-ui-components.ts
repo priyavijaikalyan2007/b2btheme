@@ -2614,6 +2614,27 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "comparisontable":
+            // A table: a header row, a group row, and rows of marks, with the second column highlighted.
+            return (g, x, y, w, h) =>
+            {
+                const cw = (w - 32) / 3;
+                const rh = (h - 16) / 5;
+                for (let row = 0; row < 5; row++)
+                {
+                    const ry = y + 8 + row * rh;
+                    uiRect(g, x + 16, ry, w - 32, rh, row < 2 ? C_HEADER_BG : C_BG, C_BORDER, 0);
+                    if (row === 0 || row > 1)
+                    {
+                        uiText(g, x + 24, ry + rh / 2 + 3, row === 0 ? "Capability" : "Boards",
+                            { size: 9, fill: C_TEXT });
+                        uiText(g, x + 24 + cw, ry + rh / 2 + 3, row === 0 ? "Knobby" : "\u2713 Yes", { size: 9,
+                            fill: C_TEXT });
+                    }
+                }
+                uiRect(g, x + 16 + cw, y + 8, cw, h - 16, C_BG, C_PRIMARY, 0);
+            };
+
         case "faqlist":
             // Questions with dividers and a chevron each, the second one open with its answer.
             return (g, x, y, w, _h) =>
@@ -3431,6 +3452,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["ctaband",           "CTA Band",               "\u25AC", 960, 160],
     ["stackdiagram",      "Stack Diagram",          "\u2261", 720, 280],
     ["faqlist",           "FAQ List",               "?", 720, 180],
+    ["comparisontable",   "Comparison Table",       "\u25A6", 720, 240],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

@@ -46,6 +46,9 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
     SplitLayout: { panes: [{ id: "a", content: "sample-child-a" }, { id: "b", content: "sample-child-b" }] },
     // A row holds a link or up to two buttons, never both, and samples fill both. So the actions are left out.
     FeatureRow: { actions: undefined },
+    // Each row needs one cell for each column, and each cell a mark or text, which generic samples are not.
+    ComparisonTable: { columns: ["Knobby"], highlight: undefined, notes: undefined,
+        groups: [{ label: "Security", rows: [{ label: "Audit log", cells: [{ mark: "yes" }] }] }] },
     // A diagram draws two to five layers, and a generic array sample has one.
     StackDiagram: { layers: [{ label: "Apps", items: [{ text: "Thinker" }] },
         { label: "Ontology", items: [{ text: "Types" }] }] },

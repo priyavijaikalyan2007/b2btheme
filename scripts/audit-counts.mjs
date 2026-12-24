@@ -827,7 +827,8 @@ export const BASELINES = {
     // CTABand (2026-12-24): 32773 -> 32785, its stencil, for the same reason.
     // StackDiagram (2026-12-24): 32785 -> 32806, its stencil, for the same reason.
     // FAQList (2026-12-24): 32806 -> 32826, its stencil, for the same reason.
-    diagramengineLines: 32826,
+    // ComparisonTable (2026-12-24): 32826 -> 32848, its stencil, for the same reason.
+    diagramengineLines: 32848,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

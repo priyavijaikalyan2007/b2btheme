@@ -134,8 +134,12 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * purposeVersion, title and text. Its control call throws first on the
  * stub's core, which is not a ConsentCore, since a prompt with no core has
  * nowhere to record a decision. Its unit tests prove the refusals.
+ * Fifteen: createComparisonTable's caption, rowHeader and groups. Its
+ * control call throws first on the stub's empty columns, since a table with
+ * no products compares nothing, which is a stricter check than presence.
+ * Its unit tests prove all three refusals.
  */
-const VERDICT_UNREACHABLE = 24;
+const VERDICT_UNREACHABLE = 27;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]
