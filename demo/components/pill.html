@@ -80,6 +80,11 @@
             <p id="pill-demo-inline" style="line-height: 2;">
                 Hey <span id="pill-inline-alice"></span>, please review the changes in <span id="pill-inline-issue"></span> before we merge. Also CC <span id="pill-inline-bob"></span> and link <span id="pill-inline-doc"></span> for reference.
             </p>
+            <h3 class="h5">Static pills, adopted</h3>
+            <p class="text-muted">Hand-written markup, with no script. The second pill is adopted, so it is clickable.</p>
+            <p>Diagrams <span class="pill pill-green pill-md" role="status" aria-label="Shipped"><span class="pill-label">Shipped</span></span></p>
+            <p id="pill-demo-adopted">MCP <span class="pill pill-blue pill-md" role="status" aria-label="Coming soon"><span class="pill-label">Coming soon</span></span></p>
+            <pre class="p-2 demo-output" id="pill-demo-adopted-log">Clicked: nothing yet.</pre>
         </div>
 
     </main>
@@ -94,6 +99,14 @@
     // ====================================================================
     // Pill Demos
     // ====================================================================
+    createPill({
+        adopt: true,
+        container: document.getElementById("pill-demo-adopted"),
+        clickable: true,
+        tooltip: "Show the roadmap entry",
+        onClick: function() { document.getElementById("pill-demo-adopted-log").textContent = "Clicked: Coming soon."; }
+    });
+
     (function()
     {
         var colors = ["blue", "gray", "green", "red", "purple", "orange"];
