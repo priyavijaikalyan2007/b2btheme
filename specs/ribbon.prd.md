@@ -281,3 +281,23 @@ The `custom` control type embeds existing components (pickers, switchers, menus)
 - Bootstrap 5 CSS (SCSS variables)
 - Bootstrap Icons (control icons, chevrons, check marks)
 - Optional: `window.DOMPurify` for gallery preview sanitization
+- For a `number` control: `window.createNumberInput`, from NumberInput (section 11)
+
+## 11. The number control on NumberInput (added 2026-12-26)
+
+Issue #338: the `number` control read its value with `parseFloat(inp.value) || 0`, so an emptied field, or text that is not a number, reported 0 to `onChange` and to the `controlClick` event, and the host could not tell 0 from no value. The owner agreed on 2026-12-23 to build the control on NumberInput (31.2.6), keeping its options and its `number` type for `onChange`. It is part 1 of the Ribbon sweep, item 6 of the section 31 order.
+
+| # | Decision | Choice |
+|---|---|---|
+| RN1 | The field | The control is a NumberInput, mounted in the control's wrap. It reads the locale, keeps the last value when the text is not a number, and moves a typed value outside `min` and `max` to the nearest limit. `createNumberInput` takes an element as well as an id, as `createSlider` does since #373, so the Ribbon can mount a field before its tab is on the page. |
+| RN2 | No value | An emptied field reports nothing, to `onChange`, `onControlClick` or the `controlClick` event, so `onChange` keeps its `(value: number) => void` type. `getControlValue()` answers `""`, as it does for an empty text field, so the host can tell it from 0 and the return type is unchanged. |
+| RN3 | When it reports | On a commit, by Enter, leaving the field or a step, as the native `change` event did. Text that is not a number puts the last value back and reports nothing. |
+| RN4 | Setting the value | `setControlValue(id, n)` sets the field through NumberInput and reports no change, since NumberInput's `onChange` also fires on `setValue`. `""` empties the field. A value that is not a number throws. A queued value for an unrendered tab goes through the same path. |
+| RN5 | Disabling | `setControlDisabled` disables the text and both step buttons through NumberInput, where it used to disable the first element it found. |
+| RN6 | The options | `value`, `min`, `max` and `step` pass through. `suffix` is NumberInput's `unit`, at the end. `width` sets the text's width, as it set the old input's, through the CSSOM, which a strict Content-Security-Policy allows. `tooltip` is the wrap's title. The Ribbon keeps its own label, and passes it, or else the tooltip or the id, as the field's `ariaLabel`. |
+| RN7 | Step buttons | NumberInput's `"up-down"` buttons at `size: "sm"`, the nearest to the native spinner the control used to draw, restyled to the Ribbon's small control height. Under a coarse pointer, NumberInput's 44 px buttons apply. |
+| RN8 | The dependency | NumberInput is loaded by the host, as Slider is for ChartPanel. Without `window.createNumberInput`, creating a ribbon with a `number` control, or adding a tab with one, throws and names the control. Tabs render only when first shown, so the check walks the tabs at once rather than waiting for the field to be built. The manifest names `numberinput` in `protocol.dependencies`. A ribbon with no `number` control needs nothing new. |
+| RN9 | Teardown | `destroy()` destroys each NumberInput. |
+
+Ribbon: this is the Ribbon. No app used the `number` control when it changed (checked 2026-12-26), so the new load requirement breaks no app.
+

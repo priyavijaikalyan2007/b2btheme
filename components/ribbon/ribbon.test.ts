@@ -12,6 +12,16 @@
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
+// The number control is built on NumberInput (#338), which sets window.createNumberInput.
+import "../numberinput/numberinput";
+
+/** Types text into a number control's field and commits it, as Enter does. */
+function typeNumber(root: ParentNode, text: string): void
+{
+    const inp = root.querySelector(".ribbon-number .numberinput-input") as HTMLInputElement;
+    inp.value = text;
+    inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+}
 import
 {
     createRibbon,
@@ -764,15 +774,13 @@ describe("control types", () =>
                 groups: [makeGroup({ controls: [num] })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
+        const inp = container.querySelector(".ribbon-number .numberinput-input") as HTMLInputElement;
         expect(inp).not.toBeNull();
-        expect(inp.type).toBe("number");
-        expect(inp.value).toBe("12");
-        expect(inp.min).toBe("1");
-        expect(inp.max).toBe("100");
-        expect(inp.step).toBe("1");
-        const suffix = container.querySelector(".ribbon-number-suffix");
-        expect(suffix?.textContent).toBe("pt");
+        expect(inp.getAttribute("role")).toBe("spinbutton");
+        expect(ribbon.getControlValue("num-1")).toBe(12);
+        expect(inp.getAttribute("aria-valuemin")).toBe("1");
+        expect(inp.getAttribute("aria-valuemax")).toBe("100");
+        expect(container.querySelector(".ribbon-number .numberinput-unit")?.textContent).toBe("pt");
         ribbon.destroy();
     });
 
@@ -791,9 +799,7 @@ describe("control types", () =>
                 groups: [makeGroup({ controls: [num] })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
-        inp.value = "20";
-        inp.dispatchEvent(new Event("change"));
+        typeNumber(container, "20");
         expect(onChange).toHaveBeenCalledWith(20);
         ribbon.destroy();
     });
@@ -3231,7 +3237,7 @@ describe("number spinner advanced", () =>
                 })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
+        const inp = container.querySelector(".ribbon-number .numberinput-input") as HTMLInputElement;
         expect(inp.style.width).toBe("80px");
         ribbon.destroy();
     });
@@ -3251,7 +3257,7 @@ describe("number spinner advanced", () =>
                 })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
+        const inp = container.querySelector(".ribbon-number .numberinput-input") as HTMLInputElement;
         expect(inp.disabled).toBe(true);
         ribbon.destroy();
     });
@@ -4431,8 +4437,7 @@ describe("number spinner tooltip", () =>
                 groups: [makeGroup({ controls: [num] })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
-        expect(inp.title).toBe("Font size");
+        expect(container.querySelector<HTMLElement>(".ribbon-number-wrap")?.title).toBe("Font size");
         ribbon.destroy();
     });
 });
@@ -5081,7 +5086,7 @@ describe("surface contract (B8)", () =>
         const payloads = heard(ribbon);
 
         change(container.querySelector(".ribbon-dropdown")!, "b");
-        change(container.querySelector(".ribbon-number")!, "14");
+        typeNumber(container, "14");
         container.querySelector<HTMLInputElement>(".ribbon-checkbox")!.click();
         container.querySelector<HTMLInputElement>(".ribbon-toggle")!.click();
         change(container.querySelector(".ribbon-color")!, "#ff0000");
@@ -5175,5 +5180,137 @@ describe("surface contract (B8)", () =>
         expect(() => ribbon.on("tabChange", vi.fn())).toThrow(/"controlClick"/);
         expect(() => ribbon.setData("tabs", [])).toThrow(/no data slots/);
         ribbon.destroy();
+    });
+});
+
+// ============================================================================
+// THE NUMBER CONTROL ON NUMBERINPUT (#338)
+// ============================================================================
+
+describe("number control on NumberInput (#338)", () =>
+{
+    function mountNumber(extra?: Partial<RibbonNumberSpinner>): { ribbon: Ribbon; onChange: ReturnType<typeof vi.fn>;
+        onControlClick: ReturnType<typeof vi.fn>; heard: unknown[] }
+    {
+        const onChange = vi.fn();
+        const onControlClick = vi.fn();
+        const num: RibbonNumberSpinner = { type: "number", id: "zoom", label: "Zoom", value: 100, min: 25, max: 400,
+            step: 25, suffix: "%", onChange, ...extra };
+        const ribbon = createRibbon(makeOptions({ onControlClick, tabs: [makeTab({ id: "home",
+            groups: [makeGroup({ controls: [num] })] })] }), "test-ribbon");
+        const heard: unknown[] = [];
+        ribbon.on("controlClick", (p) => heard.push(p));
+        return { ribbon, onChange, onControlClick, heard };
+    }
+
+    test("An emptied field reports nothing and answers an empty string, never 0", () =>
+    {
+        const { ribbon, onChange, onControlClick, heard } = mountNumber();
+
+        typeNumber(container, "");
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(onControlClick).not.toHaveBeenCalled();
+        expect(heard).toEqual([]);
+        expect(ribbon.getControlValue("zoom")).toBe("");
+        ribbon.destroy();
+    });
+
+    test("Text that is not a number keeps the value and reports nothing", () =>
+    {
+        const { ribbon, onChange, heard } = mountNumber();
+
+        typeNumber(container, "lots");
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(heard).toEqual([]);
+        expect(ribbon.getControlValue("zoom")).toBe(100);
+        ribbon.destroy();
+    });
+
+    test("A typed number outside the limits reports the nearest limit", () =>
+    {
+        const { ribbon, onChange, heard } = mountNumber();
+
+        typeNumber(container, "900");
+
+        expect(onChange).toHaveBeenCalledWith(400);
+        expect(heard).toEqual([{ controlId: "zoom", value: 400 }]);
+        ribbon.destroy();
+    });
+
+    test("setControlValue changes the field without reporting it, and an empty string empties it", () =>
+    {
+        const { ribbon, onChange, heard } = mountNumber();
+
+        ribbon.setControlValue("zoom", 150);
+        const set = ribbon.getControlValue("zoom");
+        ribbon.setControlValue("zoom", "");
+
+        expect(set).toBe(150);
+        expect(ribbon.getControlValue("zoom")).toBe("");
+        expect(onChange).not.toHaveBeenCalled();
+        expect(heard).toEqual([]);
+        ribbon.destroy();
+    });
+
+    test("setControlValue refuses a value that is not a number", () =>
+    {
+        const { ribbon } = mountNumber();
+
+        expect(() => ribbon.setControlValue("zoom", "lots")).toThrow(/takes a number/);
+        ribbon.destroy();
+    });
+
+    test("setControlDisabled disables the text and both step buttons, and enables them again", () =>
+    {
+        const { ribbon } = mountNumber();
+        const parts = (): boolean[] => Array.from(container.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
+            ".ribbon-number input, .ribbon-number button")).map((el) => el.disabled);
+
+        ribbon.setControlDisabled("zoom", true);
+        const off = parts();
+        ribbon.setControlDisabled("zoom", false);
+
+        expect(off).toEqual([true, true, true]);
+        expect(parts()).toEqual([false, false, false]);
+        ribbon.destroy();
+    });
+
+    test("destroy destroys each NumberInput", () =>
+    {
+        const win = window as unknown as { createNumberInput: (...a: unknown[]) => { destroy(): void } };
+        const real = win.createNumberInput;
+        const destroyed = vi.fn();
+        win.createNumberInput = (...a: unknown[]) =>
+        {
+            const handle = real(...a);
+            const destroy = handle.destroy.bind(handle);
+            return { ...handle, destroy: () => { destroyed(); destroy(); } };
+        };
+        try
+        {
+            const { ribbon } = mountNumber();
+            ribbon.destroy();
+            expect(destroyed).toHaveBeenCalledTimes(1);
+        }
+        finally { win.createNumberInput = real; }
+    });
+
+    test("A number control without NumberInput loaded throws when the Ribbon is created or the tab added", () =>
+    {
+        const win = window as unknown as { createNumberInput?: unknown };
+        const real = win.createNumberInput;
+        const tab = makeTab({ id: "view", groups: [makeGroup({ controls: [{ type: "number", id: "zoom" }] })] });
+        delete win.createNumberInput;
+        try
+        {
+            const plain = createRibbon(makeOptions({ tabs: [makeTab({ id: "home" })] }), "test-ribbon");
+            expect(() => createRibbon(makeOptions({ tabs: [tab] }), "test-ribbon"))
+                .toThrow(/"zoom" is built on NumberInput, and window.createNumberInput is missing/);
+            expect(() => plain.addTab(tab)).toThrow(/window.createNumberInput is missing/);
+            plain.destroy();
+        }
+        finally { win.createNumberInput = real; }
     });
 });

@@ -22513,7 +22513,7 @@
                                   },
                                   {
                                     "type": "object",
-                                    "description": "A number spinner; a change reports the new number.",
+                                    "description": "A number field with step buttons; a change reports the new number, moved into min and max. An emptied field reports nothing.",
                                     "properties": {
                                       "type": {
                                         "const": "number"
