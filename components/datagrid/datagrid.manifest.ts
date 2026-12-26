@@ -91,6 +91,7 @@ export const DATAGRID_MANIFEST: CapabilityManifest =
             onRowClick: "Fires on a single click, which selects; the selection event carries the row.",
             onColumnResize: "Fires as the user resizes a column; that is view state, not information for an agent.",
             onColumnReorder: "Fires as the user reorders columns; that is view state, not information for an agent.",
+            adopt: "Adopts a table a static page wrote; an agent's surface has none.",
             onExport: "Writes a file in the user's browser; an agent cannot receive it.",
         },
         hostOnlyActions: {

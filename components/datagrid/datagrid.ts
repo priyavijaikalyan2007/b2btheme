@@ -96,8 +96,8 @@ interface SortEntry
 /** Configuration options for the DataGrid component. */
 export interface DataGridOptions
 {
-    /** Column definitions, in display order. Required; the grid throws without it. */
-    columns: DataGridColumn[];
+    /** Column definitions, in display order. Required unless adopting; the grid throws without it. */
+    columns?: DataGridColumn[];
     /** Initial rows, each { id, data }. Default: none (the empty state shows). Replace later with setRows(). */
     rows?: DataGridRow[];
     /** Rows per page; 0 or less turns paging off and shows every row. Default: 50. */
@@ -154,6 +154,13 @@ export interface DataGridOptions
     onExport?: (format: "csv") => void;
     /** Override default key combos. Keys are action names, values are combo strings. */
     keyBindings?: Partial<Record<string, string>>;
+    /**
+     * Adopts the read-only table a static page wrote in the container, in place
+     * of rendering a grid, and adds sorting, resizing and the grid keyboard
+     * model to it. The columns and rows are read from the table, so the data
+     * options are ignored. Needs the containerId. Default: false.
+     */
+    adopt?: boolean;
 }
 
 // ============================================================================
@@ -455,6 +462,10 @@ export class DataGrid implements DataGridHandle
         this.coarse = coarsePointer();
         this.checkboxColumn = options.selectable === "checkbox" || (options.selectable === "multi" && this.coarse);
         this.checkboxColWidth = this.coarse ? COARSE_CHECKBOX_COL_WIDTH : CHECKBOX_COL_WIDTH;
+        if (options.columns === undefined)
+        {
+            throw new Error(`${LOG_PREFIX} options.columns is required. Pass it when creating the DataGrid.`);
+        }
         this.columns = options.columns.map(c => this.resolveColumn(c));
         this.pageSize = options.pageSize ?? DEFAULT_PAGE_SIZE;
 
@@ -3030,16 +3041,470 @@ export function createDataGrid(
     // crash a frame later with a TypeError that names the line
     // rather than the thing the caller left out. Absent means
     // undefined, so an empty array or a zero is present.
+    // ERR-1: a missing container is refused first, whatever else is missing.
+    if (containerId !== undefined && !document.getElementById(containerId))
+    {
+        throw new Error(`${LOG_PREFIX} Container "${containerId}" was not found. `
+            + "Insert the element before creating the DataGrid.");
+    }
+    if (options.adopt)
+    {
+        if (containerId === undefined)
+        {
+            throw new Error(`${LOG_PREFIX} adopt needs the containerId of the element that holds the page's table.`);
+        }
+        return new AdoptedDataGrid(document.getElementById(containerId) as HTMLElement, options);
+    }
     if (options.columns === undefined)
     {
         throw new Error(
             `${LOG_PREFIX} options.columns is required. `
-            + "Pass it when creating the DataGrid.");
+            + "Pass it when creating the DataGrid, or adopt the page's table with adopt: true.");
     }
 
     const instance = new DataGrid(options);
     if (containerId) { instance.show(containerId); }
     return instance;
+}
+
+// ============================================================================
+// ADOPT MODE: a static page's read-only table, made a grid (DA1 to DA14)
+// ============================================================================
+
+/** The methods an adopted table refuses: they change rows, selection, paging or filters it does not own. */
+const ADOPT_REFUSES = "an adopted table shows the rows the page sent. Render the grid with the factory to change "
+    + "its rows, selection, paging or filters from script.";
+
+/**
+ * ⚓ COMPONENT: AdoptedDataGrid
+ * The table a static page wrote, adopted: it gains role="grid", a roving
+ * focus over its cells with DataGrid's keys, sorting from its headers,
+ * resize handles, and keyboard column moves. Rows and cells are moved, never
+ * replaced, and destroy() puts the table back as the page sent it.
+ */
+class AdoptedDataGrid implements DataGridHandle
+{
+    private readonly root: HTMLElement;
+    private readonly table: HTMLTableElement;
+    private readonly head: HTMLTableRowElement;
+    private readonly body: HTMLTableSectionElement;
+    private readonly options: DataGridOptions;
+    private readonly undo: Array<() => void> = [];
+    private readonly channelHandlers = new Map<string, Set<(payload: unknown) => void>>();
+    /** The rows as the page sent them, which sorting starts from. */
+    private readonly sentRows: HTMLTableRowElement[];
+    /** The body's and each row's child nodes as the page sent them, text included, which destroy() restores. */
+    private readonly sentNodes: Array<[Node, ChildNode[]]>;
+    private sortState: SortEntry[] = [];
+    private live: HTMLElement | null = null;
+    /** The focused cell: row 0 is the header row, then the body rows in their order now. */
+    private focus = { row: 0, col: 0 };
+    private destroyed = false;
+    private readonly onKeydown = (e: KeyboardEvent): void => { this.handleKeydown(e); };
+    private readonly onClick = (e: MouseEvent): void => { this.handleClick(e); };
+    private readonly onFocusIn = (e: FocusEvent): void => { this.trackFocus(e.target as Element); };
+
+    constructor(container: HTMLElement, options: DataGridOptions)
+    {
+        const table = container.querySelector<HTMLTableElement>("table.datagrid-table");
+        const head = table?.tHead?.rows[0];
+        const body = table?.tBodies[0];
+        if (!table || !head || !body)
+        {
+            throw new Error(`${LOG_PREFIX} adopt: the container holds no table to adopt. It needs a `
+                + "table.datagrid-table with a thead row and a tbody, as the README's canonical markup does.");
+        }
+        this.options = options;
+        this.table = table;
+        this.head = head;
+        this.body = body;
+        this.root = table.closest<HTMLElement>(".datagrid") ?? table;
+        this.sentRows = Array.from(body.rows);
+        this.sentNodes = [body, head, ...this.sentRows].map((n) => [n, Array.from(n.childNodes)]);
+        this.adopt();
+        logInfo("Adopted a table:", this.sentRows.length, "rows,", head.cells.length, "columns");
+    }
+
+    // ========================================================================
+    // ADOPTION AND TEARDOWN
+    // ========================================================================
+
+    private adopt(): void
+    {
+        this.setAttr(this.table, "role", "grid");
+        this.setAttr(this.table, "aria-readonly", "true");
+        const scroller = this.table.closest<HTMLElement>(".datagrid-scroll-container");
+        if (scroller?.hasAttribute("tabindex"))
+        {
+            // The grid's own roving focus replaces the scroll region's stop, so Tab reaches the table once.
+            this.setAttr(scroller, "tabindex", "-1");
+        }
+        Array.from(this.head.cells).forEach((th) => { this.adoptHeader(th as HTMLTableCellElement); });
+
+        this.live = createElement("div", ["visually-hidden"]);
+        this.live.setAttribute("aria-live", "polite");
+        this.root.appendChild(this.live);
+        const live = this.live;
+        this.undo.push(() => { live.remove(); });
+
+        this.table.addEventListener("keydown", this.onKeydown);
+        this.table.addEventListener("click", this.onClick);
+        this.table.addEventListener("focusin", this.onFocusIn);
+        this.undo.push(() =>
+        {
+            this.table.removeEventListener("keydown", this.onKeydown);
+            this.table.removeEventListener("click", this.onClick);
+            this.table.removeEventListener("focusin", this.onFocusIn);
+        });
+        this.setTabStop(this.head.cells[0] as HTMLElement | undefined);
+    }
+
+    /** A header: aria-sort, a sort indicator and a resize handle. */
+    private adoptHeader(th: HTMLTableCellElement): void
+    {
+        this.setAttr(th, "aria-sort", "none");
+        const indicator = createElement("span", ["datagrid-sort-indicator"]);
+        indicator.setAttribute("aria-hidden", "true");
+        th.appendChild(indicator);
+        const handle = createElement("div", ["datagrid-resize-handle"]);
+        handle.addEventListener("pointerdown", (e) => { this.startResize(e, th); });
+        th.appendChild(handle);
+        const styled = th.hasAttribute("style");
+        this.undo.push(() =>
+        {
+            indicator.remove();
+            handle.remove();
+            th.style.width = "";
+            th.style.minWidth = "";
+            if (!styled) { th.removeAttribute("style"); }
+        });
+    }
+
+    /** Sets an attribute, and records how destroy() puts it back. */
+    private setAttr(el: Element, name: string, value: string): void
+    {
+        const before = el.getAttribute(name);
+        el.setAttribute(name, value);
+        this.undo.push(() =>
+        {
+            if (before === null) { el.removeAttribute(name); } else { el.setAttribute(name, before); }
+        });
+    }
+
+    public destroy(): void
+    {
+        if (this.destroyed) { return; }
+        this.destroyed = true;
+        this.channelHandlers.clear();
+        for (const step of this.undo.reverse()) { step(); }
+        this.undo.length = 0;
+        for (const [parent, nodes] of this.sentNodes) { for (const node of nodes) { parent.appendChild(node); } }
+        for (const cell of Array.from(this.table.querySelectorAll("[data-datagrid-tabindex]")))
+        {
+            cell.removeAttribute("tabindex");
+            cell.removeAttribute("data-datagrid-tabindex");
+        }
+        logDebug("Released the adopted table");
+    }
+
+    // ========================================================================
+    // FOCUS AND KEYS (DataGrid's keyboard model, with the header row)
+    // ========================================================================
+
+    /** The grid's rows now: the header row, then the body rows in their order. */
+    private gridRows(): HTMLTableRowElement[]
+    {
+        return [this.head, ...Array.from(this.body.rows)];
+    }
+
+    /** Makes one cell the grid's tab stop. Cells the grid gave a tabindex are marked, so destroy() can take it away. */
+    private setTabStop(cell: HTMLElement | undefined): void
+    {
+        if (!cell) { return; }
+        for (const other of Array.from(this.table.querySelectorAll<HTMLElement>("[data-datagrid-tabindex]")))
+        {
+            other.setAttribute("tabindex", "-1");
+        }
+        cell.setAttribute("tabindex", "0");
+        cell.setAttribute("data-datagrid-tabindex", "");
+    }
+
+    private moveFocusTo(row: number, col: number): void
+    {
+        const rows = this.gridRows();
+        this.focus.row = Math.max(0, Math.min(row, rows.length - 1));
+        const cells = rows[this.focus.row].cells;
+        this.focus.col = Math.max(0, Math.min(col, cells.length - 1));
+        const cell = cells[this.focus.col] as HTMLElement | undefined;
+        this.setTabStop(cell);
+        cell?.focus();
+    }
+
+    private handleKeydown(e: KeyboardEvent): void
+    {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
+        logTrace("adopted keydown:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
+        const { row, col } = this.focus;
+        const last = this.gridRows().length - 1;
+        if (e.ctrlKey && e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight"))
+        {
+            e.preventDefault();
+            this.moveColumn(col, e.key === "ArrowLeft" ? -1 : 1);
+            return;
+        }
+        const moves: Record<string, () => void> = {
+            ArrowRight: () => { this.moveFocusTo(row, col + 1); },
+            ArrowLeft: () => { this.moveFocusTo(row, col - 1); },
+            ArrowDown: () => { this.moveFocusTo(row + 1, col); },
+            ArrowUp: () => { this.moveFocusTo(row - 1, col); },
+            Home: () => { this.moveFocusTo(e.ctrlKey ? 0 : row, 0); },
+            End: () => { this.moveFocusTo(e.ctrlKey ? last : row, Number.MAX_SAFE_INTEGER); },
+        };
+        const move = moves[e.key];
+        if (move) { e.preventDefault(); move(); return; }
+        if ((e.key === "Enter" || e.key === " ") && row === 0)
+        {
+            e.preventDefault();
+            this.toggleSort(col, e.shiftKey);
+        }
+    }
+
+    /** A click on a header sorts by it; a click on any cell makes it the focused cell. */
+    private handleClick(e: MouseEvent): void
+    {
+        const target = e.target as Element;
+        if (target.closest(".datagrid-resize-handle")) { return; }
+        const cell = this.trackFocus(target);
+        if (cell && this.focus.row === 0) { this.toggleSort(cell.cellIndex, e.shiftKey); }
+    }
+
+    /** Makes the cell that holds the target the focused cell, however it was reached, and returns it. */
+    private trackFocus(target: Element): HTMLTableCellElement | null
+    {
+        const cell = target.closest<HTMLTableCellElement>("th, td");
+        if (!cell || !this.table.contains(cell)) { return null; }
+        const rowIndex = this.gridRows().indexOf(cell.parentElement as HTMLTableRowElement);
+        if (rowIndex < 0) { return null; }
+        this.focus = { row: rowIndex, col: cell.cellIndex };
+        this.setTabStop(cell);
+        return cell;
+    }
+
+    // ========================================================================
+    // SORTING: rows are moved, never replaced
+    // ========================================================================
+
+    private columnIdAt(index: number): string
+    {
+        const th = this.head.cells[index];
+        return th?.getAttribute("data-col-id") ?? th?.childNodes[0]?.textContent?.trim() ?? String(index);
+    }
+
+    private toggleSort(col: number, multi: boolean): void
+    {
+        const id = this.columnIdAt(col);
+        const existing = this.sortState.find((s) => s.columnId === id);
+        if (multi)
+        {
+            if (!existing) { this.sortState.push({ columnId: id, direction: "asc" }); }
+            else if (existing.direction === "asc") { existing.direction = "desc"; }
+            else { this.sortState = this.sortState.filter((s) => s !== existing); }
+        }
+        else if (existing && this.sortState.length === 1)
+        {
+            this.sortState = existing.direction === "asc" ? [{ columnId: id, direction: "desc" }] : [];
+        }
+        else
+        {
+            this.sortState = [{ columnId: id, direction: "asc" }];
+        }
+        this.applySort();
+    }
+
+    /** The value a cell sorts by: data-sort-value when the page gives one, else its text, as a number when both are. */
+    private sortValue(row: HTMLTableRowElement, columnId: string): unknown
+    {
+        const index = Array.from(this.head.cells).findIndex((_c, i) => this.columnIdAt(i) === columnId);
+        const cell = row.cells[index];
+        const raw = cell?.getAttribute("data-sort-value") ?? cell?.textContent?.trim() ?? "";
+        const n = Number(raw.replace(/,/g, ""));
+        return raw !== "" && Number.isFinite(n) ? n : raw;
+    }
+
+    private applySort(): void
+    {
+        const rows = [...this.sentRows];
+        if (this.sortState.length > 0)
+        {
+            rows.sort((a, b) =>
+            {
+                for (const s of this.sortState)
+                {
+                    const cmp = defaultCompare(this.sortValue(a, s.columnId), this.sortValue(b, s.columnId));
+                    if (cmp !== 0) { return s.direction === "asc" ? cmp : -cmp; }
+                }
+                return 0;
+            });
+        }
+        for (const row of rows) { this.body.appendChild(row); }
+        Array.from(this.head.cells).forEach((th, i) =>
+        {
+            const entry = this.sortState.find((s) => s.columnId === this.columnIdAt(i));
+            th.setAttribute("aria-sort", entry ? (entry.direction === "asc" ? "ascending" : "descending") : "none");
+            const indicator = th.querySelector(":scope > .datagrid-sort-indicator");
+            if (indicator) { indicator.textContent = entry ? (entry.direction === "asc" ? "\u25B2" : "\u25BC") : ""; }
+        });
+        const copy = this.sortState.map((entry) => ({ ...entry }));
+        this.options.onSort?.(copy);
+        this.emit("sort", copy);
+        this.announce(this.sortState.length === 0 ? "Sort cleared" : `Sorted by ${this.sortState
+            .map((s) => `${s.columnId} ${s.direction === "asc" ? "ascending" : "descending"}`).join(", then ")}`);
+    }
+
+    private announce(text: string): void
+    {
+        if (this.live) { this.live.textContent = text; }
+    }
+
+    private emit(channel: string, payload: unknown): void
+    {
+        for (const handler of this.channelHandlers.get(channel) ?? [])
+        {
+            try { handler(payload); }
+            catch (err) { logError(`Channel "${channel}" handler threw:`, err); }
+        }
+    }
+
+    // ========================================================================
+    // RESIZING AND COLUMN MOVES
+    // ========================================================================
+
+    private startResize(e: PointerEvent, th: HTMLTableCellElement): void
+    {
+        e.preventDefault();
+        e.stopPropagation();
+        const startX = e.clientX;
+        const startWidth = th.getBoundingClientRect().width;
+        const move = (m: PointerEvent): void => { this.resizeTo(th, startWidth + m.clientX - startX); };
+        const end = (): void =>
+        {
+            document.removeEventListener("pointermove", move);
+            document.removeEventListener("pointerup", end);
+            document.removeEventListener("pointercancel", end);
+            this.options.onColumnResize?.(this.columnIdAt(th.cellIndex), th.getBoundingClientRect().width);
+        };
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", end);
+        document.addEventListener("pointercancel", end);
+    }
+
+    /** Sets a header's width through the CSSOM, which a strict Content-Security-Policy allows. */
+    private resizeTo(th: HTMLTableCellElement, width: number): void
+    {
+        const px = `${Math.max(MIN_COL_WIDTH, Math.round(width))}px`;
+        th.style.width = px;
+        th.style.minWidth = px;
+    }
+
+    /** Moves a column one place left or right, as DataGrid's Ctrl+Shift+Left and Right do. Cells are moved. */
+    private moveColumn(from: number, step: -1 | 1): void
+    {
+        const to = from + step;
+        if (this.options.enableColumnReorder === false || to < 0 || to >= this.head.cells.length) { return; }
+        for (const row of this.gridRows())
+        {
+            const a = row.cells[from];
+            const b = row.cells[to];
+            if (!a || !b) { continue; }
+            if (step === 1) { row.insertBefore(b, a); } else { row.insertBefore(a, b); }
+        }
+        this.options.onColumnReorder?.(this.columnIdAt(to), to);
+        this.moveFocusTo(this.focus.row, to);
+    }
+
+    // ========================================================================
+    // THE HANDLE
+    // ========================================================================
+
+    public getElement(): HTMLElement { return this.root; }
+
+    public on(channel: string, handler: (payload: unknown) => void): () => void
+    {
+        const set = this.channelHandlers.get(channel) ?? new Set();
+        this.channelHandlers.set(channel, set);
+        set.add(handler);
+        return () => { set.delete(handler); };
+    }
+
+    public getState(): Record<string, unknown> { return { sort: this.sortState.map((entry) => ({ ...entry })) }; }
+
+    public setState(state: Record<string, unknown>): void
+    {
+        if (!Array.isArray(state.sort)) { return; }
+        this.sortState = (state.sort as SortEntry[]).map((entry) => ({ ...entry }));
+        this.applySort();
+    }
+
+    public sort(columnId: string, direction: "asc" | "desc" = "asc"): void
+    {
+        this.sortState = [{ columnId, direction }];
+        this.applySort();
+    }
+
+    public clearSort(): void
+    {
+        this.sortState = [];
+        this.applySort();
+    }
+
+    public getColumns(): DataGridColumn[]
+    {
+        return Array.from(this.head.cells).map((th, i) =>
+            ({ id: this.columnIdAt(i), label: th.childNodes[0]?.textContent?.trim() ?? "" }));
+    }
+
+    public setColumnWidth(columnId: string, width: number): void
+    {
+        const index = this.getColumns().findIndex((c) => c.id === columnId);
+        if (index < 0)
+        {
+            throw new Error(`${LOG_PREFIX} setColumnWidth("${columnId}"): the table has no such column.`);
+        }
+        this.resizeTo(this.head.cells[index], width);
+    }
+
+    public getPage(): number { return 1; }
+    public getPageCount(): number { return 1; }
+    public getSelectedRows(): DataGridRow[] { return []; }
+
+    private refuse(method: string): never
+    {
+        throw new Error(`${LOG_PREFIX} ${method}(): ${ADOPT_REFUSES}`);
+    }
+
+    public show(_containerId: string): void { this.refuse("show"); }
+    public hide(): void { this.refuse("hide"); }
+    public setData(slot: string, _value: unknown): void { this.refuse(`setData("${slot}")`); }
+    public setRows(_rows: DataGridRow[]): void { this.refuse("setRows"); }
+    public addRow(_row: DataGridRow, _index?: number): void { this.refuse("addRow"); }
+    public removeRow(_rowId: string): void { this.refuse("removeRow"); }
+    public updateRow(_rowId: string, _data: Partial<Record<string, unknown>>): void { this.refuse("updateRow"); }
+    public getRow(_rowId: string): DataGridRow | null { return this.refuse("getRow"); }
+    public setTotalRowCount(_count: number): void { this.refuse("setTotalRowCount"); }
+    public selectRow(_rowId: string): void { this.refuse("selectRow"); }
+    public deselectRow(_rowId: string): void { this.refuse("deselectRow"); }
+    public selectAll(): void { this.refuse("selectAll"); }
+    public deselectAll(): void { this.refuse("deselectAll"); }
+    public setPage(_page: number): void { this.refuse("setPage"); }
+    public setPageSize(_size: number): void { this.refuse("setPageSize"); }
+    public setFilter(_columnId: string, _value: unknown): void { this.refuse("setFilter"); }
+    public clearFilters(): void { this.refuse("clearFilters"); }
+    public refresh(): void { this.refuse("refresh"); }
+    public exportCSV(_filename?: string): void { this.refuse("exportCSV"); }
+    public showColumn(_columnId: string): void { this.refuse("showColumn"); }
+    public hideColumn(_columnId: string): void { this.refuse("hideColumn"); }
+    public scrollToRow(_rowId: string): void { this.refuse("scrollToRow"); }
 }
 
 // ============================================================================

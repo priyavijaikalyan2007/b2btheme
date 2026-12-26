@@ -48,6 +48,10 @@ export const CONFORMANCE_GLUE =
     // is shipped to consumers and must not carry placeholder content.
     options: FIXTURE,
 
+    // A rendered grid needs its columns. The type makes them optional only so a grid can adopt a page's table,
+    // which an agent's surface has none of, so a sweep keeps them.
+    heldProps: { columns: FIXTURE.columns },
+
     // What an agent sets for a grid the user can edit (readiness step 2 B6).
     eventProps: FIXTURE,
 

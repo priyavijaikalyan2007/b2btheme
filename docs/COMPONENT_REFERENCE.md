@@ -5745,13 +5745,69 @@ High-performance flat data table with sorting, filtering, pagination, column res
 </script>
 ```
 
+## A static page's table
+
+A static page can send a read-only table in its markup, so it shows with scripts blocked, in a reader view and to a search engine. The stylesheet styles it as a read-only DataGrid, and the script, with `adopt: true`, makes it a grid.
+
+This is the one DataGrid markup the factory does not render: render mode draws its grid with `div`s, and a page writes a `table`. The stylesheet styles both.
+
+### A table
+
+```html
+<div class="datagrid datagrid-striped">
+  <div class="datagrid-scroll-container" role="region" aria-labelledby="subprocessors-caption" tabindex="0" data-dui-region="datagrid:scroll-container">
+    <table class="datagrid-table">
+      <caption id="subprocessors-caption">Subprocessors</caption>
+      <thead>
+        <tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Location</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Example Hosting</td><td>Hosting</td><td>United States</td></tr>
+        <tr><td>Sample Mail</td><td>Email</td><td>Ireland</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+```
+
+- **A plain table,** with a `caption`, column headers in `thead` with `scope="col"`, and the rows in one `tbody`. A row can start with a `th scope="row"`.
+- **The scroll container** is a named region the keyboard can reach: `role="region"`, `aria-labelledby` on the caption, and `tabindex="0"`. On a narrow screen the table scrolls sideways inside it, and the page never does. `data-dui-region` names it, as in render mode.
+- **`datagrid-striped`** shades alternate rows, and **`datagrid-dense`** makes the rows compact, as in render mode. The header row stays at the top.
+- **With no script** the table reads as a table, and nothing on it moves.
+
+### Adopting the table
+
+```javascript
+var grid = createDataGrid({ adopt: true, onSort: function(sorts) { console.log(sorts); } }, "subprocessors");
+```
+
+`adopt: true` takes the table in the container, in place of rendering a grid. It moves rows and cells, and replaces none:
+
+- **The grid.** The table takes `role="grid"` and `aria-readonly="true"`, so a screen reader then treats it as a widget. The grid is one tab stop in place of the scroll region's.
+- **The keys** are DataGrid's: the arrows move between cells, Home and End to the ends of a row, Ctrl+Home and Ctrl+End to the first and last cells, and Ctrl+Shift+Left and Right move the focused column. The header row is part of the grid: Enter or Space on a header sorts by it, and Shift adds it to the sort.
+- **Sorting.** A click on a header sorts by it, ascending, then descending, then not at all, and Shift adds it to the sort. Each header carries `aria-sort`, and each sort is announced. A cell sorts by its `data-sort-value` when the page gives one, else by its text, as a number when both are numbers. Sorting moves the rows.
+- **Resizing.** Each header has a resize handle. A width is set through the CSSOM, which a strict Content-Security-Policy allows.
+- **Not in adopt mode:** editing, selection, paging, filters, the footer, CSV export, showing and hiding columns, and dragging headers to reorder them. The table is read-only, and the page sends every row.
+- **`destroy()`** puts the rows, the cells and every attribute back as the page sent them.
+- **Adopting needs** the `containerId`, and a `table.datagrid-table` with a `thead` row and a `tbody` in that container. The factory throws without them.
+
+| Method | In adopt mode |
+|---|---|
+| `sort()`, `clearSort()`, `getState()`, `setState()` | Work. The state is `{ sort }`. |
+| `getColumns()` | The headers, each `{ id, label }`. A header's id is its `data-col-id`, or its text. |
+| `setColumnWidth()` | Works. |
+| `on()` | `"sort"` sends the sort, as in render mode. |
+| `getElement()` | The `.datagrid`. |
+| `getPage()`, `getPageCount()`, `getSelectedRows()` | 1, 1 and none. |
+| The rest | Throw: an adopted table shows the rows the page sent. |
+
 ## API
 
 ### `DataGridOptions`
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `columns` | `DataGridColumn[]` | *required* | Column definitions |
+| `columns` | `DataGridColumn[]` | *required* unless adopting | Column definitions |
 | `rows` | `DataGridRow[]` | `[]` | Initial row data |
 | `pageSize` | `number` | `50` | Rows per page (0 = no pagination) |
 | `pageSizeOptions` | `number[]` | `[25, 50, 100, 250]` | Page size dropdown options |
@@ -5769,6 +5825,7 @@ High-performance flat data table with sorting, filtering, pagination, column res
 | `height` | `string` | `"400px"` | Scroll container height |
 | `emptyStateOptions` | `object` | — | Options for empty state display |
 | `cssClass` | `string` | — | Additional CSS class on root |
+| `adopt` | `boolean` | `false` | Adopts the read-only table in the container. See "A static page's table". |
 
 ### `DataGridColumn`
 
