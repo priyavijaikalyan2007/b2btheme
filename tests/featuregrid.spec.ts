@@ -110,6 +110,17 @@ test.describe("FeatureGrid linked tiles", () =>
 
 test.describe("FeatureGrid parts", () =>
 {
+    test("a sample section title on the demo page takes no rule from the demo shell", async ({ page }) =>
+    {
+        await page.goto(DEMO);
+        const borders = await page.evaluate(() =>
+            Array.from(document.querySelectorAll(".sitesection-title"))
+                .map(el => getComputedStyle(el).borderBottomStyle));
+
+        expect(borders.length).toBeGreaterThan(0);
+        expect(borders.filter(b => b !== "none")).toEqual([]);
+    });
+
     test("numbered items show their figures, and icons are hidden from assistive technology", async ({ page }) =>
     {
         await page.goto(DEMO);

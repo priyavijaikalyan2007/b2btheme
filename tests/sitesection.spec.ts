@@ -123,6 +123,17 @@ test.describe("SiteSection", () =>
         expect(modes.map(m => m.inks)).toEqual([[true, true, true, true], [true, true, true, true]]);
     });
 
+    test("a sample title on the demo page takes no rule from the demo shell", async ({ page }) =>
+    {
+        await page.goto(DEMO);
+        const borders = await page.evaluate(() =>
+            Array.from(document.querySelectorAll(".sitesection-title"))
+                .map(el => getComputedStyle(el).borderBottomStyle));
+
+        expect(borders.length).toBeGreaterThan(0);
+        expect(borders.filter(b => b !== "none")).toEqual([]);
+    });
+
     test.describe("at 320 pixels", () =>
     {
         test.use({ viewport: { width: 320, height: 800 } });
