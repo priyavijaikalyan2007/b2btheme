@@ -19189,7 +19189,7 @@
               "const": "Pill"
             },
             "label": {
-              "description": "Display text (required).",
+              "description": "Display text. Required unless adopting.",
               "anyOf": [
                 {
                   "type": "string"
@@ -19399,8 +19399,7 @@
             }
           },
           "required": [
-            "component",
-            "label"
+            "component"
           ]
         }
       ],
@@ -27477,7 +27476,7 @@
               "const": "StatusBadge"
             },
             "status": {
-              "description": "The status state to display. Use \"custom\" with customColor for bespoke states.",
+              "description": "The status state to display. Use \"custom\" with customColor for bespoke states. Required unless adopting.",
               "anyOf": [
                 {
                   "oneOf": [
@@ -27660,8 +27659,7 @@
             }
           },
           "required": [
-            "component",
-            "status"
+            "component"
           ]
         }
       ],

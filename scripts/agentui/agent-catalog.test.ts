@@ -103,8 +103,9 @@ describe("the lossless check", () =>
     });
     test("catches a dropped required flag", () =>
     {
-        expect(broken((l) => { delete l.components.StatusBadge.required; }))
-            .toEqual([expect.stringContaining("components/StatusBadge/allOf/2/required")]);
+        // MarketingHero's title is required. StatusBadge's status stopped being, when it gained adopt mode.
+        expect(broken((l) => { delete l.components.MarketingHero.required; }))
+            .toEqual([expect.stringContaining("components/MarketingHero/allOf/2/required")]);
     });
     test("catches a binding-only prop rendered as one that takes a value", () =>
     {

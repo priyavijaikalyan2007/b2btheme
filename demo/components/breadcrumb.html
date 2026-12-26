@@ -71,6 +71,22 @@
             <h3 class="h5">Deep Hierarchy — Overflow Truncation (8 items, maxVisible=5)</h3>
             <div id="demo-breadcrumb-overflow" class="mb-3"></div>
 
+            <h3 class="h5">Adopted from a static page's markup</h3>
+            <p class="text-muted">This breadcrumb is hand-written markup. <code>adopt: true</code> reads the path from it and
+                adds the click and an actions caret, and replaces no node.</p>
+            <div id="demo-breadcrumb-adopted" class="mb-2">
+                <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a class="breadcrumb-nav-link" href="#"><span>Home</span></a></li>
+                        <li class="breadcrumb-item"><a class="breadcrumb-nav-link" href="#"><span>Platform</span></a></li>
+                        <li class="breadcrumb-item active" aria-current="page"><span class="breadcrumb-nav-terminal"><span>Explorer</span></span></li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="mb-3">
+                <small class="text-muted">Output: </small><code id="demo-breadcrumb-adopted-output">—</code>
+            </div>
+
             <h3 class="h5">Size Variants</h3>
             <div id="demo-breadcrumb-sm" class="mb-2"></div>
             <div id="demo-breadcrumb-md" class="mb-2"></div>
@@ -93,6 +109,22 @@
     {
         var outputEl = document.getElementById("demo-breadcrumb-output");
         var actionOutputEl = document.getElementById("demo-breadcrumb-action-output");
+
+        // Adopted: the hand-written markup above
+        createBreadcrumb({
+            container: document.getElementById("demo-breadcrumb-adopted"),
+            adopt: true,
+            actions: [{ id: "copy", label: "Copy link", icon: "bi-link-45deg" }],
+            onItemClick: function(item, index)
+            {
+                document.getElementById("demo-breadcrumb-adopted-output").textContent =
+                    "Clicked: " + item.label + " (index " + index + ")";
+            }
+        });
+        document.querySelectorAll("#demo-breadcrumb-adopted a").forEach(function(a)
+        {
+            a.addEventListener("click", function(e) { e.preventDefault(); });
+        });
 
         // 1. Basic breadcrumb
         createBreadcrumb({

@@ -46,11 +46,18 @@ export const STATUSBADGE_MANIFEST: CapabilityManifest =
     actions: [],
     stateKeys: [],
 
+    // How this component appears to agent protocols (ADR-219, ADR-222).
+    protocol: {
+        hostOnly: {
+            adopt: "Adopts badge markup a static page wrote; an agent's surface has none.",
+        },
+    },
+
     // weight.js is overwritten by the build from the compiled bundle size.
     weight: { js: 5051, mountCost: "trivial", holdsResources: false },
 
     defaultSize: { w: 80, h: 24 },
-    defaultOptions: {},
+    defaultOptions: { status: "unknown" },
 
     conformance: "surface",
     priority: 50,
