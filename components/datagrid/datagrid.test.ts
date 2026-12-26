@@ -10,6 +10,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { destroyProbe } from "../../tests/destroy-probe";
 import { DataGrid, createDataGrid } from "./datagrid";
 import type { DataGridColumn, DataGridRow, DataGridOptions } from "./datagrid";
@@ -1212,3 +1214,142 @@ describe("DataGrid multiple selection under a coarse pointer", () =>
         grid.destroy();
     });
 });
+
+// ============================================================================
+// ADOPT MODE: a static page's table
+// ============================================================================
+
+describe("DataGrid adopt mode", () =>
+{
+    let host: HTMLElement;
+
+    /** The README's table, written into a container as a static page would. */
+    function writePage(): HTMLTableElement
+    {
+        const readme = readFileSync(join(process.cwd(), "components", "datagrid", "README.md"), "utf8");
+        const block = /### A table\s+```html\n([\s\S]*?)```/.exec(readme);
+        if (!block) { throw new Error("The README has no markup block under \"A table\"."); }
+        host.innerHTML = block[1];
+        return host.querySelector("table") as HTMLTableElement;
+    }
+
+    const names = (table: HTMLTableElement) => Array.from(table.tBodies[0].rows).map(r => r.cells[0].textContent);
+
+    beforeEach(() =>
+    {
+        host = document.createElement("div");
+        host.id = "dg-adopt-host";
+        document.body.appendChild(host);
+    });
+
+    afterEach(() =>
+    {
+        host.remove();
+    });
+
+    test("Adopt_ThePagesTable_ReplacesNoNodeAndReadsTheColumns", () =>
+    {
+        const table = writePage();
+        const rows = Array.from(table.rows);
+        const grid = createDataGrid({ adopt: true }, host.id);
+
+        expect(host.querySelectorAll("table").length).toBe(1);
+        expect(table.getAttribute("role")).toBe("grid");
+        expect(grid.getColumns().map(c => c.id)).toEqual(["Name", "Purpose", "Location"]);
+        expect(Array.from(table.rows).every((r, i) => r === rows[i])).toBe(true);
+        expect(host.querySelector(".datagrid-scroll-container")?.getAttribute("tabindex")).toBe("-1");
+        grid.destroy();
+    });
+
+    test("Adopt_HeaderClick_SortsByMovingRowsAndSendsTheSort", () =>
+    {
+        const table = writePage();
+        const onSort = vi.fn();
+        const grid = createDataGrid({ adopt: true, onSort }, host.id);
+        const heard: unknown[] = [];
+        grid.on("sort", (p) => { heard.push(p); });
+        const location = table.tHead?.rows[0].cells[2] as HTMLElement;
+
+        location.click();
+        const ascending = names(table);
+        location.click();
+        const descending = names(table);
+
+        expect(ascending).toEqual(["Sample Mail", "Example Hosting"]);
+        expect(descending).toEqual(["Example Hosting", "Sample Mail"]);
+        expect(location.getAttribute("aria-sort")).toBe("descending");
+        expect(heard).toEqual([[{ columnId: "Location", direction: "asc" }],
+            [{ columnId: "Location", direction: "desc" }]]);
+        expect(onSort).toHaveBeenCalledTimes(2);
+        grid.destroy();
+    });
+
+    test("Adopt_ArrowsMoveTheFocusAndEnterOnAHeaderSorts", () =>
+    {
+        const table = writePage();
+        const grid = createDataGrid({ adopt: true }, host.id);
+        const first = table.tHead?.rows[0].cells[0] as HTMLElement;
+        first.focus();
+        const key = (k: string) => table.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true }));
+
+        key("ArrowDown");
+        const below = document.activeElement?.textContent;
+        key("ArrowUp");
+        key("Enter");
+
+        expect(below).toBe("Example Hosting");
+        expect(first.getAttribute("tabindex")).toBe("0");
+        expect(first.getAttribute("aria-sort")).toBe("ascending");
+        grid.destroy();
+    });
+
+    test("Adopt_CtrlShiftRight_MovesTheFocusedColumn", () =>
+    {
+        const table = writePage();
+        const grid = createDataGrid({ adopt: true }, host.id);
+        table.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", ctrlKey: true, shiftKey: true,
+            bubbles: true }));
+
+        expect(grid.getColumns().map(c => c.id)).toEqual(["Purpose", "Name", "Location"]);
+        expect(table.tBodies[0].rows[0].cells[1].textContent).toBe("Example Hosting");
+        grid.destroy();
+    });
+
+    test("Adopt_Destroy_PutsTheTableBackAsSent", () =>
+    {
+        const table = writePage();
+        const before = host.innerHTML;
+        const grid = createDataGrid({ adopt: true }, host.id);
+        (table.tHead?.rows[0].cells[2] as HTMLElement).click();
+        table.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", ctrlKey: true, shiftKey: true,
+            bubbles: true }));
+        grid.setColumnWidth("Purpose", 200);
+
+        grid.destroy();
+
+        expect(host.innerHTML).toBe(before);
+    });
+
+    test("Adopt_RowMethods_Throw", () =>
+    {
+        writePage();
+        const grid = createDataGrid({ adopt: true }, host.id);
+
+        expect(() => grid.setRows([])).toThrow(/shows the rows the page sent/);
+        expect(() => grid.selectAll()).toThrow(/selectAll/);
+        expect(grid.getPage()).toBe(1);
+        grid.destroy();
+    });
+
+    test("Adopt_NoTableOrNoContainerId_Throws", () =>
+    {
+        expect(() => createDataGrid({ adopt: true }, host.id)).toThrow(/holds no table to adopt/);
+        expect(() => createDataGrid({ adopt: true })).toThrow(/needs the containerId/);
+    });
+
+    test("Render_WithoutColumns_Throws", () =>
+    {
+        expect(() => createDataGrid({})).toThrow(/options\.columns is required/);
+    });
+});
+

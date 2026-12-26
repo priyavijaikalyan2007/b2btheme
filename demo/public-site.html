@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[Breadcrumb]], [[StatusBadge]], [[Pill]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[Breadcrumb]], [[StatusBadge]], [[Pill]], [[DataGrid]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -50,6 +50,7 @@
     <link rel="stylesheet" href="../dist/components/breadcrumb/breadcrumb.css">
     <link rel="stylesheet" href="../dist/components/statusbadge/statusbadge.css">
     <link rel="stylesheet" href="../dist/components/pill/pill.css">
+    <link rel="stylesheet" href="../dist/components/datagrid/datagrid.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -272,6 +273,26 @@
                         <tr><th scope="row">Agents that plan with you</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-partly">Partly</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td></tr>
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <section class="sitesection sitesection-prose" aria-labelledby="public-subprocessors-title">
+            <header class="sitesection-header">
+                <h2 class="sitesection-title" id="public-subprocessors-title">Subprocessors</h2>
+            </header>
+            <div class="datagrid datagrid-striped">
+                <div class="datagrid-scroll-container" role="region" aria-labelledby="public-subprocessors-caption" tabindex="0" data-dui-region="datagrid:scroll-container">
+                    <table class="datagrid-table">
+                        <caption id="public-subprocessors-caption">Who processes your data for us</caption>
+                        <thead>
+                            <tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Location</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Example Hosting</td><td>Hosting</td><td>United States</td></tr>
+                            <tr><td>Sample Mail</td><td>Email</td><td>Ireland</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
