@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[Pill]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[Breadcrumb]], [[StatusBadge]], [[Pill]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -47,6 +47,8 @@
     <link rel="stylesheet" href="../dist/components/testimonials/testimonials.css">
     <link rel="stylesheet" href="../dist/components/statband/statband.css">
     <link rel="stylesheet" href="../dist/components/pricingtable/pricingtable.css">
+    <link rel="stylesheet" href="../dist/components/breadcrumb/breadcrumb.css">
+    <link rel="stylesheet" href="../dist/components/statusbadge/statusbadge.css">
     <link rel="stylesheet" href="../dist/components/pill/pill.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
@@ -109,12 +111,18 @@
         </section>
 
         <section class="sitesection" aria-labelledby="public-section-title">
+            <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a class="breadcrumb-nav-link" href="#"><span>Home</span></a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span class="breadcrumb-nav-terminal"><span>Platform</span></span></li>
+                </ol>
+            </nav>
             <header class="sitesection-header">
                 <h2 class="sitesection-title" id="public-section-title">What it does today</h2>
                 <p class="sitesection-eyebrow">Platform</p>
                 <p class="sitesection-lede">One record of people, items and permissions, shared by every app.</p>
             </header>
-            <p>Each app reads the same record, so a change in one shows in all of them. People and agents see the same history, with who made each change and why.</p>
+            <p>Each app reads the same record, so a change in one shows in all of them. People and agents see the same history, with who made each change and why. Checklists <span class="statusbadge statusbadge-md statusbadge-operational statusbadge-indicator" role="status" aria-label="Status: Shipped"><span class="statusbadge-dot"></span><span class="statusbadge-label">Shipped</span></span></p>
             <ul class="featuregrid featuregrid-cols-3 featuregrid-tiles featuregrid-linked">
                 <li class="featuregrid-item">
                     <h3 class="featuregrid-title"><a href="#">Diagrams</a></h3>

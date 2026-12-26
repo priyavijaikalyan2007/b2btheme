@@ -98,3 +98,24 @@ Hierarchical path display with clickable segments and an optional quick-action d
 | README | Complete |
 | Demo | Complete |
 | Build | Complete |
+
+## 9. Adopt mode (added 2026-12-26)
+
+The www.knobby.io team asked for the breadcrumb on every capability and docs page to be in the markup the site's build sends, so it shows with scripts blocked, in a reader view and to a search engine. Request: `specs/bugreports/2026-12-23-adopt-mode-for-breadcrumb-badges-and-tables.md`, items 1 to 4. It follows DocViewer's adopt mode (#380).
+
+| # | Decision | Choice |
+|---|---|---|
+| BA1 | Opt in | `adopt: true` with the `container`. Render mode, its options and its output are unchanged. |
+| BA2 | The contract | The README's "Canonical markup": a `nav.breadcrumb-nav` named "Breadcrumb", an `ol.breadcrumb`, a `breadcrumb-nav-link` with its label in a `span` for each segment but the last, and an `active` last segment with `aria-current="page"` and its label in a `span` inside `breadcrumb-nav-terminal`. It is the markup the factory renders for a path with no actions and no truncation, and a unit test compares the two, leaving out the factory's `id`. The stylesheet lays it out with no script. |
+| BA3 | The path | Read from the markup: each segment's label, `href` and icon class. `getItems()` returns it. `items`, `maxVisible`, `separator` and `size` are ignored. |
+| BA4 | Clicks | A listener on each link calls `onItemClick` and sends `itemClick`. A link with an `href` still follows it. |
+| BA5 | Actions | Given `actions`, the caret joins the last segment, and `setActions()` changes them. |
+| BA6 | Setters | `setItems()`, `addItem()` and `removeItem()` throw, since they render a new list, which would replace the page's nodes. |
+| BA7 | No truncation | An adopted breadcrumb shows every segment the page wrote. Truncating in place would hide segments and insert an ellipsis, for paths the website says are short. The page writes the path it wants shown. |
+| BA8 | Separator | The page keeps the default `/`. The `separator` option writes an inline style, which a strict Content-Security-Policy rejects, so adopt mode never writes one. |
+| BA9 | Teardown | `destroy()` removes the listeners, the caret and any class it added, and leaves the markup as the page sent it. |
+| BA10 | Refusal | Adopting throws, naming the markup it needs, when the container holds no `nav.breadcrumb-nav` with an `ol.breadcrumb`. |
+| BA11 | Over A2UI | `adopt` is host-only: an agent's surface has no page markup to adopt. |
+
+Ribbon: no change. The breadcrumb is not a Ribbon control.
+
