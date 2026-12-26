@@ -26,8 +26,8 @@
  */
 export interface StatusBadgeOptions
 {
-    /** The status state to display. Use "custom" with customColor for bespoke states. */
-    status: "operational" | "degraded" | "down" | "in-progress"
+    /** The status state to display. Use "custom" with customColor for bespoke states. Required unless adopting. */
+    status?: "operational" | "degraded" | "down" | "in-progress"
         | "failed" | "maintenance" | "unknown" | "custom";
 
     /** Visual variant. Default: "indicator" (dot + label). */
@@ -56,6 +56,14 @@ export interface StatusBadgeOptions
 
     /** Additional CSS class(es) to add to the root element. */
     cssClass?: string;
+
+    /**
+     * Adopts the badge markup already in the container, as a static page
+     * writes it, in place of rendering it. The status, label and variant are
+     * read from the markup, and clickable, onClick, tooltip and pulse add their
+     * behavior to it. Default: false.
+     */
+    adopt?: boolean;
 }
 
 // ============================================================================
@@ -243,6 +251,10 @@ export class StatusBadge implements StatusBadgeHandle
     private boundClickHandler: (() => void) | null = null;
 
     private readonly clickHandlers = new Set<(payload: unknown) => void>();
+    /** True when the badge adopted the page's markup in place of rendering it. */
+    private readonly adopted: boolean;
+    /** In adopt mode, what destroy() undoes, so the markup is left as the page sent it. */
+    private readonly undo: Array<() => void> = [];
 
     constructor(options: StatusBadgeOptions)
     {
@@ -255,6 +267,19 @@ export class StatusBadge implements StatusBadgeHandle
             clickable: false,
             ...options,
         };
+        this.adopted = options.adopt === true;
+
+        if (this.adopted)
+        {
+            logInfo("Initialised for adoption:", this.instanceId);
+            return;
+        }
+
+        if (options.status === undefined)
+        {
+            throw new Error(`${LOG_PREFIX} options.status is required. Pass it when creating the StatusBadge, or `
+                + "adopt the page's badge with adopt: true.");
+        }
 
         this.buildRoot();
 
@@ -315,7 +340,15 @@ export class StatusBadge implements StatusBadgeHandle
     {
         this.clickHandlers.clear();
         this.removeClickListener();
-        this.hide();
+        if (this.adopted)
+        {
+            for (const step of this.undo.reverse()) { step(); }
+            this.undo.length = 0;
+        }
+        else
+        {
+            this.hide();
+        }
 
         this.rootEl = null;
         this.dotEl = null;
@@ -446,6 +479,74 @@ export class StatusBadge implements StatusBadgeHandle
     }
 
     // ========================================================================
+    // ADOPTION
+    // ========================================================================
+
+    /**
+     * Takes the badge a static page wrote in the container, reads its status,
+     * label and variant from it, and adds only the behavior the options ask
+     * for. No node is replaced. The factory calls this in adopt mode.
+     *
+     * @param containerId - The DOM id of the element that holds the badge
+     */
+    public adoptFrom(containerId: string): void
+    {
+        const root = document.getElementById(containerId)?.querySelector<HTMLElement>(".statusbadge") ?? null;
+        if (!root)
+        {
+            throw new Error(`${LOG_PREFIX} adopt: "${containerId}" holds no badge to adopt. It needs a .statusbadge, `
+                + "as the README's canonical markup does.");
+        }
+        this.rootEl = root;
+        this.dotEl = root.querySelector<HTMLElement>(":scope > .statusbadge-dot");
+        this.labelEl = root.querySelector<HTMLElement>(":scope > .statusbadge-label");
+        const status = Object.keys(STATUS_COLORS).find((k) => root.classList.contains(STATUS_COLORS[k]));
+        this.options.status = (status ?? "custom") as NonNullable<StatusBadgeOptions["status"]>;
+        this.options.label = this.labelEl?.textContent?.trim()
+            || root.getAttribute("aria-label")?.replace(/^Status:\s*/, "") || this.options.status;
+        this.options.variant = (["dot", "pill", "indicator"] as const)
+            .find((v) => root.classList.contains(`statusbadge-${v}`)) ?? "indicator";
+
+        this.adoptBehavior(root);
+        logInfo("Adopted:", this.instanceId, this.options.status);
+    }
+
+    /** Adds what the options ask for to the page's badge, each step undone by destroy(). */
+    private adoptBehavior(root: HTMLElement): void
+    {
+        const added = [this.options.cssClass, this.options.clickable ? "statusbadge-clickable" : undefined]
+            .join(" ").split(" ").filter((c) => c && !root.classList.contains(c));
+        root.classList.add(...added);
+        this.undo.push(() => { root.classList.remove(...added); });
+
+        if (this.options.pulse === true && this.dotEl && !this.dotEl.classList.contains("statusbadge-pulse"))
+        {
+            const dot = this.dotEl;
+            dot.classList.add("statusbadge-pulse");
+            this.undo.push(() => { dot.classList.remove("statusbadge-pulse"); });
+        }
+
+        for (const [name, value] of [["title", this.options.tooltip],
+            ["tabindex", this.options.clickable ? "0" : undefined],
+            ["role", this.options.clickable ? "button" : undefined]] as const)
+        {
+            if (value === undefined) { continue; }
+            const before = root.getAttribute(name);
+            root.setAttribute(name, value);
+            this.undo.push(() => { before === null ? root.removeAttribute(name) : root.setAttribute(name, before); });
+        }
+
+        if (this.options.clickable)
+        {
+            this.boundClickHandler = () => this.handleClick();
+            const onKeydown = (e: KeyboardEvent): void => { this.handleKeydown(e); };
+            root.addEventListener("click", this.boundClickHandler);
+            root.addEventListener("keydown", onKeydown);
+            this.undo.push(() => { root.removeEventListener("keydown", onKeydown); });
+        }
+    }
+
+    // ========================================================================
     // PRIVATE -- DOM CONSTRUCTION
     // ========================================================================
 
@@ -511,6 +612,12 @@ export class StatusBadge implements StatusBadgeHandle
      * Returns the label text from options or from the STATUS_LABELS map.
      * Falls back to the raw status string for custom statuses.
      */
+    /** The status shown. Render mode requires it and adopt mode reads it, so it is set once the badge exists. */
+    private get currentStatus(): string
+    {
+        return this.options.status as string;
+    }
+
     private resolveLabel(): string
     {
         if (this.options.label)
@@ -518,7 +625,7 @@ export class StatusBadge implements StatusBadgeHandle
             return this.options.label;
         }
 
-        return STATUS_LABELS[this.options.status] || this.options.status;
+        return STATUS_LABELS[this.currentStatus] || this.currentStatus;
     }
 
     /**
@@ -532,7 +639,7 @@ export class StatusBadge implements StatusBadgeHandle
             return this.options.pulse;
         }
 
-        return PULSE_STATUSES.has(this.options.status);
+        return PULSE_STATUSES.has(this.currentStatus);
     }
 
     /**
@@ -552,7 +659,7 @@ export class StatusBadge implements StatusBadgeHandle
             this.rootEl.classList.remove(cls);
         }
 
-        const statusClass = STATUS_COLORS[this.options.status];
+        const statusClass = STATUS_COLORS[this.currentStatus];
 
         if (statusClass)
         {
@@ -795,8 +902,22 @@ export function createStatusBadge(
     options: StatusBadgeOptions
 ): StatusBadgeHandle
 {
+    // ERR-1: a missing container is refused first, whatever else is missing.
+    if (!document.getElementById(containerId))
+    {
+        throw new Error(`${LOG_PREFIX} Container "${containerId}" was not found. `
+            + "Insert the element before creating the StatusBadge.");
+    }
+
     const badge = new StatusBadge(options);
-    badge.show(containerId);
+    if (options.adopt)
+    {
+        badge.adoptFrom(containerId);
+    }
+    else
+    {
+        badge.show(containerId);
+    }
     return badge;
 }
 
