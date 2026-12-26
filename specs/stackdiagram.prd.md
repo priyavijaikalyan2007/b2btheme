@@ -40,7 +40,7 @@ The request is `specs/bugreports/2026-12-23-stackdiagram-for-public-pages.md`, f
 | D8 | Structure | A `figure` holding an `ol` of layers, each with a `ul` of items. The figure is named by its `figcaption` through `aria-labelledby`, or by `aria-label` when it has no caption. The factory refuses a diagram with neither. |
 | D9 | Decoration | Borders and fills only. Nothing decorative enters the accessibility tree. |
 | D10 | Emphasis band | Inside `sitesection-emphasis`, the layers, items, badges and rail drop their fills and take `--theme-text-on-inverse` as their borders. |
-| D11 | Over A2UI | `display`: no events and no value. The link rule leaves out `href`, so an agent's item is plain text. |
+| D11 | Over A2UI | `display`: no events and no value. The link rule leaves out `href`, so an agent's item is plain text. The manifest names the nested path, `layers[].items[].href`, in `protocol.hostOnly`, since the generator leaves out a nested link only then. The rail's items share the type. Added 2026-12-26 for #390: the first release published the field. |
 
 ## 4. Options
 

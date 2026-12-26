@@ -39844,10 +39844,6 @@
         "height": {
           "type": "number",
           "description": "The logo's height in pixels, so the page reserves its space."
-        },
-        "href": {
-          "type": "string",
-          "description": "The organization's page. Without it, the logo is not a link."
         }
       },
       "required": [
@@ -42421,10 +42417,6 @@
         "text": {
           "type": "string",
           "description": "The item's text."
-        },
-        "href": {
-          "type": "string",
-          "description": "The item's address. Without it, the item is plain text."
         },
         "badge": {
           "type": "string",

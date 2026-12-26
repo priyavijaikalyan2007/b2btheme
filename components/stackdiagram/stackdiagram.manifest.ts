@@ -53,7 +53,11 @@ export const STACKDIAGRAM_MANIFEST: CapabilityManifest =
 
     // How this component appears to agent protocols (ADR-219, ADR-222).
     protocol: {
-        hostOnly: {},
+        // The link rule (ADR-230): an agent's item is plain text, so its link is left out (#390). The rail's items
+        // share the type, so one path covers both.
+        hostOnly: {
+            "layers[].items[].href": "A link an agent writes is rejected; the item renders as plain text.",
+        },
     },
 
     // weight.js is overwritten by the build from the compiled bundle size.
