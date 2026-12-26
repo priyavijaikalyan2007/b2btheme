@@ -52,7 +52,7 @@ The stylesheet lays out this markup with no script, so a static page can send it
 - **The classes** are the color preset (`pill-blue`, `-gray`, `-green`, `-red`, `-purple` or `-orange`) and the size (`pill-sm`, `-md` or `-lg`).
 - **`aria-label`** repeats the label, as the factory writes it. An icon goes before the label: `<i class="bi bi-check pill-icon" aria-hidden="true"></i>`.
 - **The color** repeats what the label says: the label is always text. The style overrides (`background`, `foreground`, `borderColor`, `borderRadius`) are inline styles, which a strict Content-Security-Policy rejects, so a static page uses the presets.
-- **A pill fades in** over 150 ms when it appears, on a static page as when the factory adds it. With `prefers-reduced-motion`, it does not.
+- **A pill appears at once,** on a static page as when the factory adds it. It has no entrance animation.
 
 ## Adopting a static page's pill
 
@@ -193,7 +193,7 @@ When Pill CSS is loaded alongside STIE CSS, the Pill's custom properties layer o
 - Dismiss button has `aria-label="Remove"`
 - Clickable pills have `tabindex="0"` and respond to Enter/Space
 - Icons use `aria-hidden="true"`
-- Entrance animation respects `prefers-reduced-motion`
+- No entrance animation. The close button's hover change respects `prefers-reduced-motion`
 
 ## DOM Structure
 

@@ -253,6 +253,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
   The build refuses a bump that skips this, and refuses a served file that changes bytes under the same URL. See `CDN_CONTRACT.md` "Bumping a version". DOMPurify 3.4.16, a2ui-runtime 0.14.0 and marked 18.0.12 were removed before this existed, and are listed as retired.
 
 ### Changed
+- **Pill no longer fades in.** The 150 ms entrance fade and scale were decoration only, and are removed on every page, so a pill appears at once. The hover changes stay.
 - **DocViewer's outline is titled "On this page"**, in sentence case, in place of "On This Page". `labels.outline` sets it.
 - **The CDN integration guide lists the parts each ChartPanel feature needs** (section 5). A time axis needs Luxon and its adapter, lines, bands and markers the annotation plugin, markers HoverCard, and a zoomable chart the zoom plugin and, since 2026-12-22, Slider. The table names the error a chart shows without each part.
 - **chartjs-adapter-date-fns 3.0.0 deprecated**: `/lib/chartjs-adapter-date-fns-3.0.0.js` keeps serving until 2027-02-19, then may return 404. Move to nothing. No longer served: ChartPanel's time axis moved to luxon and chartjs-adapter-luxon (#366), which show a chosen time zone and read time strings.

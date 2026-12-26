@@ -51,4 +51,13 @@ test.describe("Pill adopt mode", () =>
         expect(await page.evaluate(() => (window as unknown as { heard: string[] }).heard))
             .toEqual(["Coming soon", "Coming soon"]);
     });
+
+    test("a pill appears at once, with no entrance animation", async ({ page }) =>
+    {
+        await serve(page);
+        await page.goto(PAGE);
+        const animation = await page.locator("#mcp .pill").evaluate((el) => getComputedStyle(el).animationName);
+
+        expect(animation).toBe("none");
+    });
 });
