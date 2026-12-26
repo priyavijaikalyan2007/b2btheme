@@ -27478,7 +27478,7 @@
               "const": "StatusBadge"
             },
             "status": {
-              "description": "The status state to display. Use \"custom\" with customColor for bespoke states.",
+              "description": "The status state to display. Use \"custom\" with customColor for bespoke states. Required unless adopting.",
               "anyOf": [
                 {
                   "oneOf": [
@@ -27661,8 +27661,7 @@
             }
           },
           "required": [
-            "component",
-            "status"
+            "component"
           ]
         }
       ],

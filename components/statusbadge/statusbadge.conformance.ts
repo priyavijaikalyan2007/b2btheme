@@ -22,7 +22,11 @@ interface StatusBadgeLike
 
 export const CONFORMANCE_GLUE =
 {
-    options: { label: "Fixture status", clickable: true },
+    options: { status: "degraded", label: "Fixture status", clickable: true },
+
+    // A rendered badge needs a status. The type makes it optional only so a badge can adopt a page's markup,
+    // which an agent's surface has none of, so a sweep keeps it.
+    heldProps: { status: "degraded" },
 
     // Only a clickable badge listens for clicks; an agent sets this too.
     eventProps: { clickable: true },
