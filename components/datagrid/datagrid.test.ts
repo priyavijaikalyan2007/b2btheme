@@ -1216,6 +1216,122 @@ describe("DataGrid multiple selection under a coarse pointer", () =>
 });
 
 // ============================================================================
+// SORTING FROM THE KEYBOARD (#396)
+// ============================================================================
+
+describe("DataGrid sorting from the keyboard", () =>
+{
+    // WCAG 2.1.1: a header sorts from the keyboard as from a click. The header row is the grid's first row.
+    const press = (key: string, shiftKey = false): boolean => container.querySelector(".datagrid-scroll-container")!
+        .dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+    const names = (): string[] => Array.from(container.querySelectorAll(".datagrid-body .datagrid-row"))
+        .map((r) => r.querySelector(".datagrid-cell[data-col-id=\"name\"]")?.textContent ?? "");
+
+    test("The grid has one tab stop from the start, and keeps one after a sort and on an empty page", () =>
+    {
+        const stops = (): string[] => Array.from(container.querySelectorAll("[tabindex=\"0\"]"))
+            .map((el) => `${el.getAttribute("role")}:${el.getAttribute("data-col-id")}`);
+        const grid = createDataGrid(defaultOpts(), "test-grid");
+        const first = stops();
+
+        grid.sort("amount", "desc");
+        const sorted = stops();
+        grid.setRows([]);
+
+        expect(first).toEqual(["gridcell:name"]);
+        expect(sorted).toEqual(["gridcell:name"]);
+        expect(stops()).toEqual(["columnheader:name"]);
+        grid.destroy();
+    });
+
+    test("ArrowUp from the first row reaches the header, and ArrowDown returns to the first row", () =>
+    {
+        const grid = createDataGrid(defaultOpts(), "test-grid");
+
+        press("ArrowUp");
+        const onHeader = document.activeElement;
+        const stop = onHeader?.getAttribute("tabindex");
+        press("ArrowDown");
+
+        expect(onHeader?.getAttribute("role")).toBe("columnheader");
+        expect(onHeader?.getAttribute("data-col-id")).toBe("name");
+        expect(stop).toBe("0");
+        expect(document.activeElement?.getAttribute("role")).toBe("gridcell");
+        expect(onHeader?.getAttribute("tabindex")).toBe("-1");
+        grid.destroy();
+    });
+
+    test("Enter and Space on a header sort by it, and focus stays on the header", () =>
+    {
+        const onSort = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onSort }), "test-grid");
+        press("ArrowUp");
+
+        press("Enter");
+        const ascending = names();
+        press(" ");
+
+        expect(ascending[0]).toBe("Acme Corp");
+        expect(names()[0]).toBe("Gamma LLC");
+        expect(onSort).toHaveBeenLastCalledWith([{ columnId: "name", direction: "desc" }]);
+        expect(document.activeElement?.getAttribute("aria-sort")).toBe("descending");
+        grid.destroy();
+    });
+
+    test("Shift+Enter on a second header adds it to the sort", () =>
+    {
+        const onSort = vi.fn();
+        const grid = createDataGrid(defaultOpts({ onSort }), "test-grid");
+        press("ArrowUp");
+        press("ArrowRight");
+        press("Enter");
+        press("ArrowRight");
+
+        press("Enter", true);
+
+        expect(onSort).toHaveBeenLastCalledWith([{ columnId: "status", direction: "asc" },
+            { columnId: "amount", direction: "asc" }]);
+        grid.destroy();
+    });
+
+    test("With row numbers and checkboxes, ArrowUp reaches the header of the same column", () =>
+    {
+        const grid = createDataGrid(defaultOpts({ showRowNumbers: true, selectable: "checkbox" }), "test-grid");
+        press("ArrowRight");
+
+        press("ArrowUp");
+
+        expect(document.activeElement?.getAttribute("role")).toBe("columnheader");
+        expect(document.activeElement?.getAttribute("data-col-id")).toBe("status");
+        grid.destroy();
+    });
+
+    test("Space on a header does not select a row", () =>
+    {
+        const grid = createDataGrid(defaultOpts({ selectable: "single" }), "test-grid");
+        press("ArrowUp");
+
+        press(" ");
+
+        expect(grid.getSelectedRows()).toEqual([]);
+        grid.destroy();
+    });
+
+    test("A header that does not sort ignores Enter", () =>
+    {
+        const onSort = vi.fn();
+        const columns = sampleColumns().map((c) => ({ ...c, sortable: false }));
+        const grid = createDataGrid(defaultOpts({ columns, onSort }), "test-grid");
+        press("ArrowUp");
+
+        press("Enter");
+
+        expect(onSort).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+});
+
+// ============================================================================
 // ADOPT MODE: a static page's table
 // ============================================================================
 
