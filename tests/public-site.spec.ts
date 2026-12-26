@@ -34,6 +34,7 @@ async function contentEdges(page: Page): Promise<Record<string, number>>
             section: edge(".sitesection"),
             band: edge(".sitesection-emphasis"),
             cta: edge(".ctaband"),
+            path: edge(".breadcrumb-nav"),
             footer: edge(".sitefooter"),
             overflow: document.documentElement.scrollWidth - width,
         };
@@ -58,6 +59,7 @@ function alignsAt(width: number): void
             expect(edges.section).toBeCloseTo(edges.expected, 1);
             expect(edges.band).toBeCloseTo(edges.expected, 1);
             expect(edges.cta).toBeCloseTo(edges.expected, 1);
+            expect(edges.path).toBeCloseTo(edges.expected, 1);
             expect(edges.footer).toBeCloseTo(edges.expected, 1);
             expect(edges.overflow).toBeLessThanOrEqual(0);
         });

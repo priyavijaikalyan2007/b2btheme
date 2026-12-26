@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[Breadcrumb]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="../dist/components/testimonials/testimonials.css">
     <link rel="stylesheet" href="../dist/components/statband/statband.css">
     <link rel="stylesheet" href="../dist/components/pricingtable/pricingtable.css">
+    <link rel="stylesheet" href="../dist/components/breadcrumb/breadcrumb.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -108,6 +109,12 @@
         </section>
 
         <section class="sitesection" aria-labelledby="public-section-title">
+            <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a class="breadcrumb-nav-link" href="#"><span>Home</span></a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><span class="breadcrumb-nav-terminal"><span>Platform</span></span></li>
+                </ol>
+            </nav>
             <header class="sitesection-header">
                 <h2 class="sitesection-title" id="public-section-title">What it does today</h2>
                 <p class="sitesection-eyebrow">Platform</p>
