@@ -221,6 +221,8 @@ function cloneJson(value: unknown): unknown
 
 const DEFAULT_COL_WIDTH = 120;
 const MIN_COL_WIDTH = 60;
+/** The focused row index of the header row, above the first body row (#396). */
+const HEADER_ROW = -1;
 const SIZE_HINT_WIDTHS: Record<string, number> =
     { xs: 60, s: 100, m: 160, l: 240, xl: 360 };
 const DEFAULT_PAGE_SIZE = 50;
@@ -406,6 +408,7 @@ export class DataGrid implements DataGridHandle
     private lastClickedRowId: string | null = null;
 
     // -- Focus (grid navigation)
+    /** The focused row on the page: HEADER_ROW is the header row, which sorts from the keyboard (#396). */
     private focusedRow = 0;
     private focusedCol = 0;
 
@@ -1653,6 +1656,7 @@ export class DataGrid implements DataGridHandle
         if (rows.length === 0)
         {
             this.showEmptyState();
+            this.syncTabStop();
             return;
         }
 
@@ -1670,6 +1674,26 @@ export class DataGrid implements DataGridHandle
         }
 
         this.updateAllColumnWidths();
+        this.syncTabStop();
+    }
+
+    /**
+     * Keeps one tab stop in the grid, so Tab reaches it (#396): the focused cell, or the header of its column when
+     * the page has no rows. A render replaces the cells, so it runs after each one. It moves no focus.
+     */
+    private syncTabStop(): void
+    {
+        if (this.bodyEl.querySelector("[tabindex=\"0\"]") || this.headerRowEl.querySelector("[tabindex=\"0\"]"))
+        {
+            return;
+        }
+        const rows = this.bodyEl.querySelectorAll(".datagrid-row");
+        const row = rows[Math.min(Math.max(this.focusedRow, 0), rows.length - 1)];
+        const cells = this.focusedRow === HEADER_ROW || !row
+            ? this.headerFocusCells()
+            : Array.from(row.querySelectorAll<HTMLElement>(".datagrid-cell[data-col-id]"));
+        const cell = cells[Math.min(this.focusedCol, cells.length - 1)];
+        if (cell) { setAttr(cell, "tabindex", "0"); }
     }
 
     private clearBody(): void
@@ -2774,6 +2798,10 @@ export class DataGrid implements DataGridHandle
 
     private handleKeydownActions(e: KeyboardEvent): boolean
     {
+        if (this.focusedRow === HEADER_ROW)
+        {
+            return this.handleHeaderKey(e);
+        }
         if (this.matchesKeyCombo(e, "editCell"))
         {
             this.handleEditKey(); return true;
@@ -2793,12 +2821,39 @@ export class DataGrid implements DataGridHandle
         return false;
     }
 
+    /**
+     * Enter or Space on a focused header sorts by its column, as a click does, and Shift adds it to the sort (#396).
+     * Ctrl+A still selects all. A header that does not sort takes no action.
+     */
+    private handleHeaderKey(e: KeyboardEvent): boolean
+    {
+        if (e.key !== "Enter" && e.key !== " ")
+        {
+            if (!this.matchesKeyCombo(e, "selectAll")) { return false; }
+            e.preventDefault(); this.selectAll(); return true;
+        }
+        e.preventDefault();
+        const cell = this.headerFocusCells()[this.focusedCol];
+        if (!cell?.classList.contains("datagrid-header-cell-sortable")) { return true; }
+        this.handleHeaderClick(cell.getAttribute("data-col-id") as string, e.shiftKey);
+        this.applyFocusToCell();
+        return true;
+    }
+
+    /** The header cells that line up with the body's focusable cells, in the same order. */
+    private headerFocusCells(): HTMLElement[]
+    {
+        // The row-number header has an id, and its body cells have none, so it is left out to keep the columns in line.
+        return Array.from(this.headerRowEl.querySelectorAll<HTMLElement>(
+            ".datagrid-header-cell[data-col-id]:not([data-col-id=\"__rownum__\"])"));
+    }
+
     private moveFocus(dRow: number, dCol: number): void
     {
         const pageRows = this.getCurrentPageRows();
         const cols = this.getVisibleColumns();
 
-        this.focusedRow = Math.max(0, Math.min(
+        this.focusedRow = Math.max(HEADER_ROW, Math.min(
             this.focusedRow + dRow, pageRows.length - 1));
         this.focusedCol = Math.max(0, Math.min(
             this.focusedCol + dCol, cols.length - 1));
@@ -2855,12 +2910,22 @@ export class DataGrid implements DataGridHandle
 
     private applyFocusToCell(): void
     {
-        // Clear previous focus
-        const prev = this.bodyEl.querySelector(".datagrid-cell-focused");
-        if (prev)
+        // Clear previous focus, in the body or the header row
+        for (const prev of [this.bodyEl, this.headerRowEl].map((el) => el.querySelector(".datagrid-cell-focused")))
         {
+            if (!prev) { continue; }
             prev.classList.remove("datagrid-cell-focused");
             setAttr(prev as HTMLElement, "tabindex", "-1");
+        }
+
+        if (this.focusedRow === HEADER_ROW)
+        {
+            const header = this.headerFocusCells()[this.focusedCol];
+            if (!header) { return; }
+            header.classList.add("datagrid-cell-focused");
+            setAttr(header, "tabindex", "0");
+            header.focus();
+            return;
         }
 
         // Apply new focus

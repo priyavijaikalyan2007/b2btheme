@@ -5981,9 +5981,10 @@ var grid = createDataGrid({ adopt: true, onSort: function(sorts) { console.log(s
 
 | Key | Action |
 |-----|--------|
-| Arrow keys | Navigate cells (2D grid pattern) |
+| Arrow keys | Navigate cells (2D grid pattern). ArrowUp from the first row reaches the header row |
 | Home / End | First / last cell in row |
-| Ctrl+Home / Ctrl+End | First / last cell in grid |
+| Ctrl+Home / Ctrl+End | First / last body cell in grid |
+| Enter / Space on a header | Sort by the column, as a click does. Shift adds it to the sort |
 | Space | Toggle row selection |
 | Enter / F2 | Start inline editing |
 | Escape | Cancel editing |

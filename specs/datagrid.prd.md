@@ -696,13 +696,24 @@ The DataGrid follows the [WAI-ARIA Grid Pattern](https://www.w3.org/WAI/ARIA/apg
 | **Right Arrow** | Moves focus to the next cell in the row. |
 | **Left Arrow** | Moves focus to the previous cell in the row. |
 | **Down Arrow** | Moves focus to the same column in the next row. |
-| **Up Arrow** | Moves focus to the same column in the previous row. |
+| **Up Arrow** | Moves focus to the same column in the previous row. From the first row, it moves to the column's header (#396). |
 | **Home** | Moves focus to the first cell in the current row. |
 | **End** | Moves focus to the last cell in the current row. |
-| **Ctrl+Home** | Moves focus to the first cell in the first row. |
+| **Ctrl+Home** | Moves focus to the first cell in the first body row. |
 | **Ctrl+End** | Moves focus to the last cell in the last row. |
 | **Page Down** | Scrolls down by one viewport page of rows. Focus follows. |
 | **Page Up** | Scrolls up by one viewport page of rows. Focus follows. |
+
+### 7.1a Sorting (#396)
+
+The header row is the grid's first row, so a keyboard user can sort as a mouse user can (WCAG 2.1.1). It is part of the roving focus. Tab enters the grid at the focused cell, which is the first body cell until the arrows move it. Until #396 no cell was a tab stop before an arrow key was pressed, so Tab passed over the grid. Each render keeps one tab stop: the focused cell, or its column's header when the page has no rows. Ctrl+Home and Ctrl+End stay on the body rows, as they always have.
+
+| Key | Action |
+|-----|--------|
+| **Enter** or **Space** on a header | Sorts by the column, ascending, then descending, then not at all, as a click does. Focus stays on the header. A header that does not sort takes no action. |
+| **Shift+Enter** or **Shift+Space** on a header | Adds the column to the sort, as a Shift+click does. |
+
+Space on a header sorts and never selects a row. The row-number column's header is not part of the roving focus, since its body cells are not.
 
 ### 7.2 Selection
 
