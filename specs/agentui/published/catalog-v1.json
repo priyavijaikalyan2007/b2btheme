@@ -19190,7 +19190,7 @@
               "const": "Pill"
             },
             "label": {
-              "description": "Display text (required).",
+              "description": "Display text. Required unless adopting.",
               "anyOf": [
                 {
                   "type": "string"
@@ -19400,8 +19400,7 @@
             }
           },
           "required": [
-            "component",
-            "label"
+            "component"
           ]
         }
       ],

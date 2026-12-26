@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[Pill]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="../dist/components/testimonials/testimonials.css">
     <link rel="stylesheet" href="../dist/components/statband/statband.css">
     <link rel="stylesheet" href="../dist/components/pricingtable/pricingtable.css">
+    <link rel="stylesheet" href="../dist/components/pill/pill.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -139,7 +140,7 @@
                 <div class="featurerow-text">
                     <h3 class="featurerow-title" id="public-row-title">Plans that people and agents share</h3>
                     <p class="featurerow-eyebrow">Thinker</p>
-                    <p>Capture ideas and work them into plans with your team.</p>
+                    <p>Capture ideas and work them into plans with your team. <span class="pill pill-green pill-md" role="status" aria-label="Shipped"><span class="pill-label">Shipped</span></span></p>
                     <ul class="featurerow-points">
                         <li>Ideas, notes and plans in one place</li>
                         <li>Agents draft, people decide</li>

@@ -18090,6 +18090,40 @@ A reusable inline pill element for mentions, issues, documents, tags, and other 
 </script>
 ```
 
+## Canonical markup
+
+The stylesheet lays out this markup with no script, so a static page can send its pills itself. It is the markup the factory renders, and a unit test compares the two.
+
+### A pill in text
+
+```html
+<span class="pill pill-green pill-md" role="status" aria-label="Shipped"><span class="pill-label">Shipped</span></span>
+```
+
+- **The classes** are the color preset (`pill-blue`, `-gray`, `-green`, `-red`, `-purple` or `-orange`) and the size (`pill-sm`, `-md` or `-lg`).
+- **`aria-label`** repeats the label, as the factory writes it. An icon goes before the label: `<i class="bi bi-check pill-icon" aria-hidden="true"></i>`.
+- **The color** repeats what the label says: the label is always text. The style overrides (`background`, `foreground`, `borderColor`, `borderRadius`) are inline styles, which a strict Content-Security-Policy rejects, so a static page uses the presets.
+- **A pill fades in** over 150 ms when it appears, on a static page as when the factory adds it. With `prefers-reduced-motion`, it does not.
+
+## Adopting a static page's pill
+
+```javascript
+var pill = createPill({
+    adopt: true,
+    container: document.getElementById("roadmap-mcp"),
+    clickable: true,
+    onClick: function(p) { openDetail("mcp"); }
+});
+```
+
+`adopt: true` takes the pill in `container`, in place of rendering one, and replaces no node:
+
+- **The label, color and size** are read from the markup. `label` is not needed.
+- **`clickable`, `dismissible`, `tooltip`, `onClick`, `onDismiss`, `onHover` and `onHoverOut`** add their behavior to the page's pill. A pill with none of them needs no script at all. A dismissed pill leaves the page.
+- **`setLabel()` and `setColor()`** change the page's pill in place.
+- **`destroy()`** removes what adopting added, and leaves the pill as the page sent it.
+- **Adopting needs** `container` to be a `.pill` or to hold one. The factory throws without one.
+
 ## API
 
 ### Global Functions
@@ -18112,7 +18146,7 @@ A reusable inline pill element for mentions, issues, documents, tags, and other 
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | **required** | Display text |
+| `label` | `string` | **required** unless adopting | Display text |
 | `icon` | `string` | — | Bootstrap icon class, e.g. `"bi bi-person"` |
 | `color` | `PillColor` | `"blue"` | Preset: `blue`, `gray`, `green`, `red`, `purple`, `orange` |
 | `background` | `string` | — | CSS override (takes precedence over preset) |
@@ -18130,6 +18164,8 @@ A reusable inline pill element for mentions, issues, documents, tags, and other 
 | `onDismiss` | `(pill) => void` | — | Dismiss button callback |
 | `onHover` | `(pill, event) => void` | — | A mouse or pen moves onto the pill. A tap does not call it. |
 | `onHoverOut` | `(pill, event) => void` | — | A mouse or pen moves off the pill. |
+| `adopt` | `boolean` | `false` | Adopts the pill in `container`. See "Adopting a static page's pill". |
+| `container` | `HTMLElement` | — | With `adopt`, the element that holds the page's pill. |
 
 ### PillStyleOverrides
 

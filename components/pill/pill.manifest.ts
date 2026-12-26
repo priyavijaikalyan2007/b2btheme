@@ -59,6 +59,7 @@ export const PILL_MANIFEST: CapabilityManifest =
                 + "agent must not set them.",
             onHover: "Fires as the pointer enters; transient, not information for an agent.",
             onHoverOut: "Fires as the pointer leaves; transient, not information for an agent.",
+            adopt: "Adopts pill markup a static page wrote; an agent's surface has none.",
         },
     },
 
@@ -66,7 +67,7 @@ export const PILL_MANIFEST: CapabilityManifest =
     weight: { js: 4484, mountCost: "trivial", holdsResources: false },
 
     defaultSize: { w: 100, h: 24 },
-    defaultOptions: {},
+    defaultOptions: { label: "Tag" },
 
     conformance: "surface",
     priority: 50,
