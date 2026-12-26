@@ -2614,6 +2614,23 @@ function getTierBContent(name: string):
                 });
             };
 
+        case "pricingtable":
+            // Three plan cards, the middle one highlighted, each with a name, a price and a button.
+            return (g, x, y, w, h) =>
+            {
+                const cw = (w - 64) / 3;
+                const names = ["Free", "Team", "Enterprise"];
+                const prices = ["$0", "$12", "Contact us"];
+                for (let col = 0; col < 3; col++)
+                {
+                    const cx = x + 16 + col * (cw + 16);
+                    uiRect(g, cx, y + 16, cw, h - 32, C_HEADER_BG, col === 1 ? C_PRIMARY : C_BORDER, 6);
+                    uiText(g, cx + 12, y + 44, names[col], { size: 11, weight: 600, fill: C_TEXT });
+                    uiText(g, cx + 12, y + 76, prices[col], { size: 16, weight: 600, fill: C_TEXT });
+                    uiButton(g, cx + 12, y + h - 60, cw - 24, 24, "Choose", { fill: C_PRIMARY, textFill: C_BG });
+                }
+            };
+
         case "statband":
             // Three large figures in a row, each above its label.
             return (g, x, y, w, h) =>
@@ -3493,6 +3510,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["logocloud",         "Logo Cloud",             "\u25CC", 720, 120],
     ["testimonials",      "Testimonials",           "\u201C", 720, 200],
     ["statband",          "Stat Band",              "#", 720, 140],
+    ["pricingtable",      "Pricing Table",          "$", 960, 320],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

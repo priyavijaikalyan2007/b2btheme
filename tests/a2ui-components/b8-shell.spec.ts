@@ -213,6 +213,28 @@ test.describe("B8 app-shell components under @a2ui/lit", () =>
         await rejected(page, "/actions");
     });
 
+    test("PricingTable: a plan action written as an agent writes it sends action with the plan and its text",
+        async ({ page }) =>
+    {
+        await mount(page, "PricingTable", { ...EV, label: "Plans",
+            plans: [{ name: "Team", price: { amount: "$12", period: "per user per month" },
+                action: { text: "Start", primary: true } }], onAction: act("plan", "action") });
+
+        await page.getByRole("button", { name: "Start" }).click();
+
+        await sent(page, [["plan", { plan: "Team", text: "Start" }]]);
+    });
+
+    test("PricingTable: an action href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "PricingTable", label: "Plans",
+            plans: { path: "/plans" } }, { plans: [{ name: "Team", price: { text: "Free" },
+            action: { text: "Go", href: "javascript:alert(1)" } }] }));
+
+        await rejected(page, "/plans");
+    });
+
     test("TenantSwitcher: picking a tenant sends onSwitch, and Create sends the search text", async ({ page }) =>
     {
         await mount(page, "TenantSwitcher", { ...TENANTS, onSwitch: act("switch", "switch"),

@@ -3835,6 +3835,12 @@ A row of two to four large figures on a public page, each with a short label, su
 
 **Use Cases:** Customer results and platform figures on the www.knobby.io home and capability pages, once they can be sourced.
 
+## 28.19✅Pricing Table
+
+Two to four plan cards on a public page, each with a name, a one-line description, a price or text such as "Contact us", one action and a list of what it includes. One plan can be highlighted by a heavier border and a text badge. From 992 px the plans share rows, so their prices and actions line up. An optional monthly and yearly switch is two native radio buttons, and the stylesheet shows the prices of the one that is checked, so it works with no script. The optional script announces each switch politely, on its own markup or on a static page's with `adopt: true`. Specified in `specs/pricingtable.prd.md`.
+
+**Use Cases:** The www.knobby.io Pricing page, once pricing is published.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4064,6 +4070,7 @@ A row of two to four large figures on a public page, each with a short label, su
 | 28.16 | Logo Cloud | Public Surfaces | DONE |
 | 28.17 | Testimonials | Public Surfaces | DONE |
 | 28.18 | Stat Band | Public Surfaces | DONE |
+| 28.19 | Pricing Table | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

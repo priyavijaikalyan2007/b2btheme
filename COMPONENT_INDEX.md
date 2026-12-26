@@ -2,7 +2,7 @@
 
 # Component Index
 
-160 implemented components. Use this file for quick lookup; see each component's README for full API details.
+161 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -213,6 +213,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | personchip | A compact inline element displaying a person's identity: circular avatar (image or deterministic initials), name, opt... | `createPersonChip()` | [README](components/personchip/README.md) |
 | pill | A reusable inline pill element for mentions, issues, documents, tags, and other entity references. | `createPill()` | [README](components/pill/README.md) |
 | presenceindicator | A compact overlapping avatar stack showing who is actively viewing or editing a shared resource. | `createPresenceIndicator()` | [README](components/presenceindicator/README.md) |
+| pricingtable | Two to four plan cards on a public page, each with a name, a one-line. | `createPricingTable()` | [README](components/pricingtable/README.md) |
 | progressbutton | A button that starts a long action, such as an export, and shows its progress in itself. | `createProgressButton()` | [README](components/progressbutton/README.md) |
 | propertyinspector | Non-modal right-side panel for viewing and editing entity details without navigating away from the parent list. | `createPropertyInspector()` | [README](components/propertyinspector/README.md) |
 | querylanguage | The syntax colors of the apps' query language (#205). | — | [README](components/querylanguage/README.md) |

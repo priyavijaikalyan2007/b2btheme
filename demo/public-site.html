@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -46,6 +46,7 @@
     <link rel="stylesheet" href="../dist/components/logocloud/logocloud.css">
     <link rel="stylesheet" href="../dist/components/testimonials/testimonials.css">
     <link rel="stylesheet" href="../dist/components/statband/statband.css">
+    <link rel="stylesheet" href="../dist/components/pricingtable/pricingtable.css">
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
@@ -212,6 +213,38 @@
                 </div>
                 <figcaption id="public-stack-caption">Apps run on one enterprise platform, built on the ontology.</figcaption>
             </figure>
+        </section>
+
+        <section class="sitesection" aria-labelledby="public-plans-title">
+            <header class="sitesection-header sitesection-header-centered">
+                <h2 class="sitesection-title" id="public-plans-title">Plans</h2>
+            </header>
+            <section class="pricingtable" aria-label="Plans">
+                <fieldset class="pricingtable-billing">
+                    <legend>Billing period</legend>
+                    <input type="radio" name="public-billing" id="public-monthly" value="monthly" checked>
+                    <label for="public-monthly">Monthly</label>
+                    <input type="radio" name="public-billing" id="public-yearly" value="yearly">
+                    <label for="public-yearly">Yearly</label>
+                </fieldset>
+                <ul class="pricingtable-plans">
+                    <li class="pricingtable-plan pricingtable-highlight">
+                        <h3 class="pricingtable-name">Team</h3>
+                        <p class="pricingtable-badge">Most popular</p>
+                        <p class="pricingtable-description">For a team that plans with its agents.</p>
+                        <p class="pricingtable-price pricingtable-monthly"><span class="pricingtable-amount">$12</span> <span class="pricingtable-period">per user per month</span></p>
+                        <p class="pricingtable-price pricingtable-yearly"><span class="pricingtable-amount">$120</span> <span class="pricingtable-period">per user per year</span></p>
+                        <p class="pricingtable-action"><a class="btn btn-primary" href="#">Start</a></p>
+                    </li>
+                    <li class="pricingtable-plan">
+                        <h3 class="pricingtable-name">Enterprise</h3>
+                        <p class="pricingtable-description">For an organization with its own controls.</p>
+                        <p class="pricingtable-price">Contact us</p>
+                        <p class="pricingtable-action"><a class="btn btn-outline-secondary" href="#">Talk to us</a></p>
+                    </li>
+                </ul>
+                <p class="pricingtable-status" aria-live="polite"></p>
+            </section>
         </section>
 
         <section class="sitesection" aria-labelledby="public-compare-title">

@@ -215,6 +215,8 @@ components/pill/pill.css — pill component CSS
 components/pill/pill.js  — pill component JS
 components/presenceindicator/presenceindicator.css — presenceindicator component CSS
 components/presenceindicator/presenceindicator.js  — presenceindicator component JS
+components/pricingtable/pricingtable.css — pricingtable component CSS
+components/pricingtable/pricingtable.js  — pricingtable component JS
 components/progressbutton/progressbutton.css — progressbutton component CSS
 components/progressbutton/progressbutton.js  — progressbutton component JS
 components/progressmodal/progressmodal.css — progressmodal component CSS
@@ -1385,6 +1387,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/presenceindicator/presenceindicator.js`
 - Globals: `createPresenceIndicator()`
 - Exports: `type PresenceSize`, `interface PersonData`, `interface PresenceIndicatorOptions`, `interface PresenceIndicatorHandle`, `class PresenceIndicator`, `function createPresenceIndicator`
+
+### pricingtable
+
+- CSS: `components/pricingtable/pricingtable.css`
+- JS: `components/pricingtable/pricingtable.js`
+- Globals: `createPricingTable()`
+- Exports: `interface PricingTablePrice`, `interface PricingTableAction`, `interface PricingTablePlan`, `interface PricingTableLabels`, `interface PricingTableOptions`, `interface PricingTableHandle`, `class PricingTable`, `function createPricingTable`
 
 ### progressbutton
 

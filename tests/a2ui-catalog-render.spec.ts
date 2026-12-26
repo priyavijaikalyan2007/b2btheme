@@ -52,6 +52,9 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
     // A logo's src is an image URL, which a generic string sample is not: "a" would 404 and log a console error.
     LogoCloud: { logos: [{ name: "Sample Org",
         src: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" }] },
+    // A price holds an amount or text, never both, and samples fill both.
+    PricingTable: { plans: [{ name: "Team", price: { amount: "$12", period: "per user per month" },
+        action: { text: "Start" } }] },
     // A diagram draws two to five layers, and a generic array sample has one.
     StackDiagram: { layers: [{ label: "Apps", items: [{ text: "Thinker" }] },
         { label: "Ontology", items: [{ text: "Types" }] }] },

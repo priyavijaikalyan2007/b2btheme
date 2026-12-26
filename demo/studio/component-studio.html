@@ -1257,6 +1257,15 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "pricingtable", label: "PricingTable", icon: "bi-tags",
+              category: "Content", factory: "createPricingTable", width: 960, height: 420,
+              pattern: "id-opts",
+              defaults: { label: "Plans", billing: true,
+                          plans: [{ name: "Team", price: { amount: "$12", period: "per user per month" },
+                                    yearly: { amount: "$120", period: "per user per year" },
+                                    action: { text: "Start", primary: true }, includes: ["Every app"] },
+                                  { name: "Enterprise", price: { text: "Contact us" },
+                                    action: { text: "Talk to us" } }] } },
             { name: "statband", label: "StatBand", icon: "bi-123",
               category: "Content", factory: "createStatBand", width: 720, height: 160,
               pattern: "id-opts",
@@ -2707,6 +2716,15 @@
             '<li><code>core</code> — the page consent core, with the recorder</li>' +
             '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
             '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["pricingtable"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">PricingTable</h4>' +
+            '<p>Plan cards. The monthly and yearly switch works with no script.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code>, <code>billing</code></li>' +
+            '<li><code>plans</code> — [{ name, price, yearly?, action, includes?, badge?, highlight? }]</li>' +
             '</ul>';
 
         COMPONENT_HELP["statband"] =

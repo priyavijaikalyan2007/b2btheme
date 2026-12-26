@@ -831,7 +831,8 @@ export const BASELINES = {
     // LogoCloud (2026-12-24): 32848 -> 32861, its stencil, for the same reason.
     // Testimonials (2026-12-24): 32861 -> 32873, its stencil, for the same reason.
     // StatBand (2026-12-24): 32873 -> 32888, its stencil, for the same reason.
-    diagramengineLines: 32888,
+    // PricingTable (2026-12-25): 32888 -> 32906, its stencil, for the same reason.
+    diagramengineLines: 32906,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,
