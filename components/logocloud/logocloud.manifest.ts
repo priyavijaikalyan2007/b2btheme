@@ -52,7 +52,10 @@ export const LOGOCLOUD_MANIFEST: CapabilityManifest =
 
     // How this component appears to agent protocols (ADR-219, ADR-222).
     protocol: {
-        hostOnly: {},
+        // The link rule (ADR-230): an agent's logo is not a link, so its link field is left out (#390).
+        hostOnly: {
+            "logos[].href": "A link an agent writes is rejected; the logo renders as an image.",
+        },
     },
 
     // weight.js is overwritten by the build from the compiled bundle size.

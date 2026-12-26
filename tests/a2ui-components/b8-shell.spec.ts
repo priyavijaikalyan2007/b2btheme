@@ -235,6 +235,27 @@ test.describe("B8 app-shell components under @a2ui/lit", () =>
         await rejected(page, "/plans");
     });
 
+    test("StackDiagram: an item href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "StackDiagram", caption: "Layers",
+            layers: { path: "/layers" } }, { layers: [
+            { label: "Apps", items: [{ text: "Go", href: "javascript:alert(1)" }] },
+            { label: "Data", items: [{ text: "Types" }] }] }));
+
+        await rejected(page, "/layers");
+    });
+
+    test("LogoCloud: a logo href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "LogoCloud", title: "Trusted by",
+            logos: { path: "/logos" } }, { logos: [{ name: "Go", href: "javascript:alert(1)",
+            src: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" }] }));
+
+        await rejected(page, "/logos");
+    });
+
     test("TenantSwitcher: picking a tenant sends onSwitch, and Create sends the search text", async ({ page }) =>
     {
         await mount(page, "TenantSwitcher", { ...TENANTS, onSwitch: act("switch", "switch"),

@@ -36,7 +36,7 @@ A short heading, such as "Trusted by" or "Works with", over a row of organizatio
 | L6 | Narrow screens | The row wraps, so two or three logos sit on a line at 320 px, and none shrinks below its height. |
 | L7 | Empty | An empty list draws the heading only. The factory requires the list, not its length, so a page can mount the region before any logo may be named. |
 | L8 | Loading | The factory's images are `loading="lazy"` and `decoding="async"`. `width` and `height` are optional, since the stylesheet fixes the height. |
-| L9 | Over A2UI | `display`: no events and no value. The link rule leaves out `href`, so an agent's logo is not a link. |
+| L9 | Over A2UI | `display`: no events and no value. The link rule leaves out `href`, so an agent's logo is not a link. The manifest names the nested path, `logos[].href`, in `protocol.hostOnly`, since the generator leaves out a nested link only then. Added 2026-12-26 for #390: the first release published the field. |
 
 ## 4. Options
 
