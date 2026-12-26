@@ -130,6 +130,12 @@ export interface BreadcrumbOptions
     onItemClick?: (item: BreadcrumbItem, index: number) => void;
     /** Callback when a terminal action is clicked. */
     onActionClick?: (actionId: string, item: BreadcrumbItem) => void;
+    /**
+     * Adopts the breadcrumb markup already in the container, as a static page
+     * writes it, in place of rendering it. The path is read from the markup,
+     * so items, maxVisible, separator and size are ignored. Default: false.
+     */
+    adopt?: boolean;
 }
 
 /** Public handle for controlling a Breadcrumb instance. */
@@ -220,6 +226,10 @@ class Breadcrumb implements BreadcrumbHandle
     private boundCloseDropdown: (e: MouseEvent) => void;
     private boundKeyDown: (e: KeyboardEvent) => void;
     private destroyed = false;
+    /** True when the breadcrumb adopted the page's markup in place of rendering it. */
+    private readonly adopted: boolean;
+    /** In adopt mode, what destroy() undoes, so the markup is left as the page sent it. */
+    private readonly undo: Array<() => void> = [];
 
     constructor(options: BreadcrumbOptions)
     {
@@ -236,12 +246,20 @@ class Breadcrumb implements BreadcrumbHandle
 
         this.boundCloseDropdown = (e: MouseEvent) => this.handleOutsideClick(e);
         this.boundKeyDown = (e: KeyboardEvent) => this.handleKeyDown(e);
+        this.adopted = options.adopt === true;
 
-        this.render();
+        if (this.adopted)
+        {
+            this.adoptMarkup();
+        }
+        else
+        {
+            this.render();
+        }
         document.addEventListener("click", this.boundCloseDropdown, true);
         document.addEventListener("keydown", this.boundKeyDown, true);
 
-        logInfo("Created", this.id, `(${this.items.length} items)`);
+        logInfo(this.adopted ? "Adopted" : "Created", this.id, `(${this.items.length} items)`);
     }
 
     // ====================================================================
@@ -251,6 +269,7 @@ class Breadcrumb implements BreadcrumbHandle
     /** Replace all breadcrumb items and re-render. */
     setItems(items: BreadcrumbItem[]): void
     {
+        this.refuseIfAdopted("setItems");
         this.items = [...items];
         this.render();
     }
@@ -258,6 +277,7 @@ class Breadcrumb implements BreadcrumbHandle
     /** Append a new segment and re-render. */
     addItem(item: BreadcrumbItem): void
     {
+        this.refuseIfAdopted("addItem");
         this.items.push(item);
         this.render();
     }
@@ -265,6 +285,7 @@ class Breadcrumb implements BreadcrumbHandle
     /** Remove a segment by index and re-render. */
     removeItem(index: number): void
     {
+        this.refuseIfAdopted("removeItem");
         if (index < 0 || index >= this.items.length)
         {
             logWarn("removeItem: index out of bounds", index);
@@ -285,6 +306,12 @@ class Breadcrumb implements BreadcrumbHandle
     setActions(actions: BreadcrumbAction[]): void
     {
         this.actions = [...actions];
+        if (this.adopted)
+        {
+            this.closeDropdown();
+            this.adoptActions();
+            return;
+        }
         this.render();
     }
 
@@ -340,13 +367,92 @@ class Breadcrumb implements BreadcrumbHandle
         document.removeEventListener("click", this.boundCloseDropdown, true);
         document.removeEventListener("keydown", this.boundKeyDown, true);
 
-        if (this.rootEl && this.rootEl.parentNode)
+        if (this.adopted)
+        {
+            for (const step of this.undo.reverse()) { step(); }
+            this.undo.length = 0;
+        }
+        else if (this.rootEl && this.rootEl.parentNode)
         {
             this.rootEl.parentNode.removeChild(this.rootEl);
         }
         this.rootEl = null;
 
         logInfo("Destroyed", this.id);
+    }
+
+    // ====================================================================
+    // PRIVATE: ADOPTION
+    // ====================================================================
+
+    /** The path setters render a new list, which would replace the page's nodes, so adopt mode refuses them. */
+    private refuseIfAdopted(method: string): void
+    {
+        if (!this.adopted) { return; }
+        throw new Error(`${LOG_PREFIX} ${method}(): an adopted breadcrumb shows the path the page sent. Write the `
+            + "new path in the page's markup, or render the breadcrumb with the factory to change it from script.");
+    }
+
+    /**
+     * Takes the markup a static page wrote, reads the path from it, and adds
+     * only listeners and, when actions are given, the actions caret. No node
+     * is replaced.
+     */
+    private adoptMarkup(): void
+    {
+        const nav = this.container.querySelector<HTMLElement>("nav.breadcrumb-nav");
+        const ol = nav?.querySelector<HTMLElement>(":scope > ol.breadcrumb");
+        if (!nav || !ol)
+        {
+            throw new Error(`${LOG_PREFIX} adopt: the container holds no breadcrumb to adopt. It needs a `
+                + "nav.breadcrumb-nav holding an ol.breadcrumb, as the README's canonical markup does.");
+        }
+        this.rootEl = nav;
+        if (this.options.cssClass)
+        {
+            const added = this.options.cssClass.split(" ").filter((c) => c && !nav.classList.contains(c));
+            nav.classList.add(...added);
+            this.undo.push(() => { nav.classList.remove(...added); });
+        }
+
+        const segments = Array.from(ol.querySelectorAll<HTMLElement>(":scope > li.breadcrumb-item"));
+        this.items = segments.map((li) => this.readItem(li));
+        segments.forEach((li, index) =>
+        {
+            const link = li.querySelector<HTMLElement>(".breadcrumb-nav-link");
+            if (!link) { return; }
+            const item = this.items[index];
+            const onClick = (e: Event): void => { this.handleItemClick(item, index, e); };
+            link.addEventListener("click", onClick);
+            this.undo.push(() => { link.removeEventListener("click", onClick); });
+        });
+        this.adoptActions();
+    }
+
+    /** One segment read from the markup: its label, its address and its icon class. */
+    private readItem(li: HTMLElement): BreadcrumbItem
+    {
+        const holder = li.querySelector<HTMLElement>(".breadcrumb-nav-link, .breadcrumb-nav-terminal") ?? li;
+        const label = holder.querySelector(":scope > span")?.textContent ?? holder.textContent ?? "";
+        const item: BreadcrumbItem = { label: label.trim() };
+        const href = holder.getAttribute("href");
+        if (href !== null) { item.href = href; }
+        const icon = Array.from(holder.querySelector(".breadcrumb-nav-icon")?.classList ?? [])
+            .find((c) => c.startsWith("bi-"));
+        if (icon) { item.icon = icon; }
+        return item;
+    }
+
+    /** Adds the actions caret to the page's last segment, or takes it away when there are no actions. */
+    private adoptActions(): void
+    {
+        this.rootEl?.querySelector(".breadcrumb-nav-actions-caret")?.remove();
+        const terminal = this.rootEl?.querySelector<HTMLElement>("li.active .breadcrumb-nav-terminal");
+        if (!terminal || this.actions.length === 0) { return; }
+        const index = this.items.length - 1;
+        const caret = this.buildActionsCaret({ item: this.items[index], index, isLast: true, isEllipsis: false });
+        terminal.appendChild(caret);
+        this.undo.push(() => { caret.remove(); });
     }
 
     // ====================================================================
