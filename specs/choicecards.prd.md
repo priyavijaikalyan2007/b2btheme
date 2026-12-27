@@ -116,3 +116,7 @@ The manifest declares `field` conformance. The agent's `useWhen` is "pick one op
 - Search or filtering among the cards.
 - A card with its own controls inside it.
 - Changing FormDialog or the Stepper to use it.
+
+## 8. Ribbon
+
+Checked on 2026-12-26, in part 4 of the Ribbon sweep. No Ribbon version. Choice Cards is a form field with room to explain each option, and a Ribbon holds commands and settings, not forms. The Ribbon's `gallery` does a nearby job, picking one of several visual options such as a style, and its pick applies at once as a command does.

@@ -139,3 +139,7 @@ The manifest declares `field` conformance. The value is two-way. `onChange` writ
 - Currency formatting from a currency code. A host passes the symbol as `unit`.
 - Large numbers beyond the safe range of a JavaScript number.
 - A drag on the unit to change the value, as in design tools.
+
+## 8. Ribbon
+
+Checked on 2026-12-26, in part 4 of the Ribbon sweep. The Ribbon's `number` control is the Ribbon version. Since #398 it is built on NumberInput (`specs/ribbon.prd.md` section 11), so its keys, its parsing, its limits and its unit are NumberInput's own. An emptied Ribbon field reports nothing, where NumberInput reports `null`, so the Ribbon's `onChange` keeps its `number` type.
