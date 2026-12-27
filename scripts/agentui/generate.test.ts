@@ -450,11 +450,30 @@ describe("writeOutputs", () =>
         expect(fs.readdirSync(dist).filter((f) => f.startsWith(".agentui-staging-"))).toEqual([]);
     });
 
+    test("success keeps what build:mcp wrote beside the generated file in dist/mcp (#342)", () =>
+    {
+        const dist = populatedDist();
+
+        writeOutputs(new Map<string, unknown>([["mcp/renderer.meta.json", { n: 3 }]]), dist);
+
+        expect(fs.readFileSync(path.join(dist, "mcp", "renderer.html"), "utf8")).toBe("RENDERER");
+        expect(fs.readFileSync(path.join(dist, "mcp", "view", "v1.js"), "utf8")).toBe("VIEW");
+    });
+
+    test("success writes the generated file into a dist with no mcp folder", () =>
+    {
+        const dist = fs.mkdtempSync(path.join(os.tmpdir(), "agentui-dist-"));
+
+        writeOutputs(new Map<string, unknown>([["mcp/renderer.meta.json", { n: 3 }]]), dist);
+
+        expect(JSON.parse(fs.readFileSync(path.join(dist, "mcp", "renderer.meta.json"), "utf8"))).toEqual({ n: 3 });
+    });
+
     test("a failed swap rolls back and leaves dist byte-identical", () =>
     {
         const dist = populatedDist();
         const before = snapshot(dist);
-        const failing = renameFailing(path.join(dist, "mcp"), 1);
+        const failing = renameFailing(path.join(dist, "mcp", "renderer.meta.json"), 1);
         const outputs = new Map<string, unknown>([["schemas/new.options.json", { n: 2 }],
             ["mcp/renderer.meta.json", { n: 3 }]]);
 
@@ -468,7 +487,7 @@ describe("writeOutputs", () =>
         const outputs = new Map<string, unknown>([["schemas/new.options.json", { n: 2 }],
             ["mcp/renderer.meta.json", { n: 3 }]]);
 
-        expect(() => writeOutputs(outputs, dist, renameFailing(path.join(dist, "mcp"), Infinity)))
+        expect(() => writeOutputs(outputs, dist, renameFailing(path.join(dist, "mcp", "renderer.meta.json"), Infinity)))
             .toThrow(/Rollback of dist\/ failed.*\.old/);
 
         const staging = fs.readdirSync(dist).find((f) => f.startsWith(".agentui-staging-")) as string;
@@ -481,7 +500,8 @@ function populatedDist(): string
     const dist = fs.mkdtempSync(path.join(os.tmpdir(), "agentui-dist-"));
 
     for (const [rel, text] of
-        [["schemas/stale.options.json", "STALE"], ["mcp/renderer.meta.json", "OLD"], ["css/x.css", "KEEP"]])
+        [["schemas/stale.options.json", "STALE"], ["mcp/renderer.meta.json", "OLD"], ["mcp/renderer.html", "RENDERER"],
+            ["mcp/view/v1.js", "VIEW"], ["css/x.css", "KEEP"]])
     {
         fs.mkdirSync(path.dirname(path.join(dist, rel)), { recursive: true });
         fs.writeFileSync(path.join(dist, rel), text);
