@@ -200,6 +200,7 @@ import type { createComparisonTable } from "./comparisontable/comparisontable";
 import type { createLogoCloud } from "./logocloud/logocloud";
 import type { createTestimonials } from "./testimonials/testimonials";
 import type { createStatBand } from "./statband/statband";
+import type { createSiteBackdrop } from "./sitebackdrop/sitebackdrop";
 import type { createPricingTable } from "./pricingtable/pricingtable";
 import type { createConsentCore } from "./consentcore/consentcore";
 import type { createConsentBanner } from "./consentbanner/consentbanner";
@@ -797,6 +798,8 @@ declare global
         createTestimonials?: typeof createTestimonials;
         /** Published by the StatBand component. */
         createStatBand?: typeof createStatBand;
+        /** Published by the SiteBackdrop component. */
+        createSiteBackdrop?: typeof createSiteBackdrop;
         /** Published by the PricingTable component. */
         createPricingTable?: typeof createPricingTable;
         /** Published by the ConsentCore module. */

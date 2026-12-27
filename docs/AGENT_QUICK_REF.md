@@ -253,6 +253,8 @@ components/sharedialog/sharedialog.css — sharedialog component CSS
 components/sharedialog/sharedialog.js  — sharedialog component JS
 components/sidebar/sidebar.css — sidebar component CSS
 components/sidebar/sidebar.js  — sidebar component JS
+components/sitebackdrop/sitebackdrop.css — sitebackdrop component CSS
+components/sitebackdrop/sitebackdrop.js  — sitebackdrop component JS
 components/sitefooter/sitefooter.css — sitefooter component CSS
 components/sitefooter/sitefooter.js  — sitefooter component JS
 components/siteheader/siteheader.css — siteheader component CSS
@@ -1520,6 +1522,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/sidebar/sidebar.js`
 - Globals: `createDockedSidebar()`, `createFloatingSidebar()`, `createSidebar()`
 - Exports: `type SidebarDockPosition`, `type SidebarMode`, `interface SidebarOptions`, `interface SidebarState`, `interface SidebarHandle`, `class Sidebar`, `class SidebarManager`, `function createSidebar`, `function createDockedSidebar`, `function createFloatingSidebar`
+
+### sitebackdrop
+
+- CSS: `components/sitebackdrop/sitebackdrop.css`
+- JS: `components/sitebackdrop/sitebackdrop.js`
+- Globals: `createSiteBackdrop()`
+- Exports: `interface SiteBackdropImage`, `interface SiteBackdropOptions`, `interface SiteBackdropHandle`, `class SiteBackdrop`, `function createSiteBackdrop`
 
 ### sitefooter
 

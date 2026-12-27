@@ -29,6 +29,8 @@ export const NO_MANIFEST = new Map([
     ["guidedtour", "It walks through host page elements by selector."],
     ["consentbanner", "A site's consent to cookies belongs to the site, not to an agent's surface; it is fixed to "
         + "the viewport."],
+    ["sitebackdrop", "A picture fixed behind a whole public page belongs to the site, not to an agent's surface; it "
+        + "is fixed to the viewport, and one page has one."],
     ["consentprompt", "Consent is the app's legal record of what a person allowed; an agent must not word the "
         + "purpose or ask for it."],
     ["consentcore", "Not UI: the consent state that ConsentBanner and ConsentPrompt share."],
