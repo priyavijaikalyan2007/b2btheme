@@ -811,6 +811,25 @@ button[class*="ribbon-"]:disabled i
     }
 }
 
+// The current item of a rememberLast split button, and the checked options. The mark
+// keeps its place when hidden, so the labels line up.
+.ribbon-split-menu-check
+{
+    visibility: hidden;
+}
+
+.ribbon-split-menu-item[aria-checked="true"] > .ribbon-split-menu-check
+{
+    visibility: visible;
+}
+
+.ribbon-split-menu-separator
+{
+    height: 1px;
+    margin: $sp-4 0;
+    background-color: var(--ribbon-group-border-color);
+}
+
 // ============================================================================
 // 11. GALLERY
 // ============================================================================

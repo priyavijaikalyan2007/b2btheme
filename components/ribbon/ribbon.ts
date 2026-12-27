@@ -63,7 +63,16 @@ export interface RibbonSplitMenuItem
     label: string;
     icon?: string;
     disabled?: boolean;
-    onClick?: (item: RibbonSplitMenuItem) => void;
+    /** Runs on a pick. `on` lists the ids of the split button's options that are checked. */
+    onClick?: (item: RibbonSplitMenuItem, on: string[]) => void;
+}
+
+/** A checkbox in a split button's menu, such as "With comments". Each action receives the checked ones. */
+export interface RibbonSplitOption
+{
+    id: string;
+    label: string;
+    checked?: boolean;
 }
 
 export interface RibbonSplitButton extends RibbonControlBase
@@ -72,7 +81,19 @@ export interface RibbonSplitButton extends RibbonControlBase
     toggle?: boolean;
     active?: boolean;
     menuItems: RibbonSplitMenuItem[];
-    onClick?: (btn: RibbonSplitButton, active: boolean) => void;
+    /**
+     * The main part runs the menu item picked last, and shows its label and icon. The menu lists every item and
+     * marks the current one. Cannot be combined with toggle.
+     */
+    rememberLast?: boolean;
+    /** With rememberLast, the id of the menu item on the main part at first. Default: the first item. */
+    primary?: string;
+    /** Checkboxes after the menu items. A pick flips one, and each action receives the ids of the checked ones. */
+    options?: RibbonSplitOption[];
+    /** `on` lists the ids of the options that are checked. */
+    onClick?: (btn: RibbonSplitButton, active: boolean, on: string[]) => void;
+    /** Fires when the person flips an option. */
+    onOptionChange?: (optionId: string, checked: boolean) => void;
 }
 
 export interface RibbonGalleryOption
@@ -386,6 +407,8 @@ export interface RibbonControlClick
 {
     controlId: string;
     value: string | number | boolean | null;
+    /** For a split button with options: the ids of the checked options when the action ran. */
+    options?: string[];
 }
 
 export interface Ribbon
@@ -638,6 +661,38 @@ function sanitisePreview(opt: RibbonGalleryOption, html: string): string
     return dp.sanitize(html);
 }
 
+/**
+ * Refuses a split button whose rememberLast settings cannot work. It runs when the Ribbon is created and when a tab
+ * is added, since tabs render only when first shown.
+ */
+function checkSplitButtons(tabs: RibbonTab[]): void
+{
+    const splits = tabs.flatMap((t) => t.groups).flatMap((g) => g.controls)
+        .filter((c): c is RibbonSplitButton => c.type === "split-button");
+    for (const split of splits)
+    {
+        const where = `${LOG_PREFIX} The split button "${split.id}"`;
+        if (!split.rememberLast)
+        {
+            if (split.primary !== undefined) { throw new Error(`${where} sets primary, which needs rememberLast.`); }
+            continue;
+        }
+        if (split.toggle) { throw new Error(`${where} sets toggle and rememberLast, which cannot be combined.`); }
+        if (split.menuItems.length === 0) { throw new Error(`${where} sets rememberLast, and has no menu items.`); }
+        if (split.primary !== undefined && !split.menuItems.some((i) => i.id === split.primary))
+        {
+            throw new Error(`${where} names primary "${split.primary}", which is not one of its menu items.`);
+        }
+        const size = split.size || "small";
+        const bare = split.menuItems.find((i) => !i.icon);
+        if (size !== "small" && bare)
+        {
+            throw new Error(`${where} is ${size} and sets rememberLast, so its main part shows each item's icon, `
+                + `and the item "${bare.id}" has none.`);
+        }
+    }
+}
+
 // ============================================================================
 // S3: CLASS — LIFECYCLE
 // ============================================================================
@@ -679,6 +734,10 @@ export class RibbonImpl implements Ribbon
     private tabEls = new Map<string, HTMLElement>();
     private tabContentEls = new Map<string, HTMLElement>();
     private splitMenuEls = new Map<string, HTMLElement>();
+    /** The menu item on each rememberLast split button's main part, by control id. */
+    private splitPrimary = new Map<string, string>();
+    /** The checked options of each split button with options, by control id. */
+    private splitChecked = new Map<string, Set<string>>();
     private galleryPopupEls = new Map<string, HTMLElement>();
     private overflowPopupEls = new Map<string, HTMLElement>();
 
@@ -719,6 +778,7 @@ export class RibbonImpl implements Ribbon
     constructor(options: RibbonOptions)
     {
         this.ribbonId = genId("ribbon");
+        checkSplitButtons(options.tabs);
         this.tabs = [...options.tabs];
         this.qatItems = options.qat ? [...options.qat] : [];
 
@@ -793,6 +853,8 @@ export class RibbonImpl implements Ribbon
         this.tabEls.clear();
         this.tabContentEls.clear();
         this.splitMenuEls.clear();
+        this.splitPrimary.clear();
+        this.splitChecked.clear();
         this.galleryPopupEls.clear();
         this.overflowPopupEls.clear();
         this.menuDropdownEls.clear();
@@ -845,6 +907,7 @@ export class RibbonImpl implements Ribbon
     public addTab(tab: RibbonTab, index?: number): void
     {
         if (this.destroyed) { return; }
+        checkSplitButtons([tab]);
         if (index !== undefined)
         {
             this.tabs.splice(index, 0, tab);
@@ -976,6 +1039,9 @@ export class RibbonImpl implements Ribbon
                 `${LOG_PREFIX} getControlValue("${id}") found no such control. `
                 + "Check the id against the tab and group definitions.");
         }
+        // A rememberLast split button answers its main part's item, so getState() keeps it.
+        const remembered = this.splitPrimary.get(id);
+        if (remembered !== undefined) { return remembered; }
         const input = el.querySelector("input, select") as
             HTMLInputElement | HTMLSelectElement | null;
         if (!input) { return ""; }
@@ -992,6 +1058,12 @@ export class RibbonImpl implements Ribbon
         if (!el)
         {
             this.queuePendingState(id, "value", value);
+            return;
+        }
+        const config = this.controlConfigs.get(id);
+        if (config?.type === "split-button" && config.rememberLast)
+        {
+            this.setSplitPrimary(config, String(value));
             return;
         }
         const input = el.querySelector("input, select") as
@@ -2001,6 +2073,11 @@ export class RibbonImpl implements Ribbon
         ]);
         setAttr(container, { "data-control-id": split.id });
 
+        if (split.options)
+        {
+            this.splitChecked.set(split.id, new Set(split.options.filter((o) => o.checked).map((o) => o.id)));
+        }
+        if (split.rememberLast) { this.splitPrimary.set(split.id, split.primary ?? split.menuItems[0].id); }
         const primary = this.buildSplitPrimary(split, size);
         const arrow = this.buildSplitArrow(split);
         const menu = this.buildSplitDropdown(split);
@@ -2028,6 +2105,12 @@ export class RibbonImpl implements Ribbon
         if (split.disabled) { (primary as HTMLButtonElement).disabled = true; }
         if (split.active) { primary.classList.add(`${CLS}-control-active`); }
         if (split.keyTip) { primary.dataset.keyTip = split.keyTip; }
+        if (split.rememberLast)
+        {
+            this.drawSplitFace(primary, split, size);
+            primary.addEventListener("click", () => { this.runSplitItem(split, this.currentSplitItem(split), true); });
+            return primary;
+        }
         this.appendButtonContent(primary, split, size);
 
         primary.addEventListener("click", () =>
@@ -2038,11 +2121,72 @@ export class RibbonImpl implements Ribbon
                 primary.classList.toggle(`${CLS}-control-active`, split.active);
                 primary.setAttribute("aria-pressed", split.active ? "true" : "false");
             }
-            safeCallback(split.onClick, split, split.active || false);
+            const on = this.checkedOptions(split);
+            safeCallback(split.onClick, split, split.active || false, on);
             safeCallback(this.opts.onControlClick, split.id);
-            this.emitControlClick(split.id, split.toggle ? Boolean(split.active) : null);
+            const value = split.toggle ? Boolean(split.active) : null;
+            this.emitControlClick(split.id, value, split.options ? on : undefined);
         });
         return primary;
+    }
+
+    /** The ids of a split button's checked options, in their order. */
+    private checkedOptions(split: RibbonSplitButton): string[]
+    {
+        const checked = this.splitChecked.get(split.id);
+        return (split.options ?? []).filter((o) => checked?.has(o.id)).map((o) => o.id);
+    }
+
+    /** The menu item on a rememberLast split button's main part. */
+    private currentSplitItem(split: RibbonSplitButton): RibbonSplitMenuItem
+    {
+        const id = this.splitPrimary.get(split.id);
+        return split.menuItems.find((i) => i.id === id) as RibbonSplitMenuItem;
+    }
+
+    /**
+     * Draws a rememberLast split button's main part as its current item. Its name is the item's label, so a screen
+     * reader hears which action it runs, and the control's tooltip stays its title.
+     */
+    private drawSplitFace(primary: HTMLElement, split: RibbonSplitButton, size: RibbonButtonSize): void
+    {
+        const item = this.currentSplitItem(split);
+        primary.replaceChildren();
+        this.appendButtonContent(primary, { ...split, label: item.label, icon: item.icon }, size);
+        setAttr(primary, { "aria-label": item.label });
+    }
+
+    /**
+     * Runs a split button's menu item: its onClick, then the control's onClick, onControlClick and the controlClick
+     * event with the item's id. With rememberLast, a pick from the menu also makes it the main part's item.
+     */
+    private runSplitItem(split: RibbonSplitButton, item: RibbonSplitMenuItem, fromMain: boolean): void
+    {
+        if (item.disabled) { return; }
+        const on = this.checkedOptions(split);
+        safeCallback(item.onClick, item, on);
+        if (fromMain) { safeCallback(split.onClick, split, false, on); }
+        if (fromMain) { safeCallback(this.opts.onControlClick, split.id); }
+        this.emitControlClick(split.id, item.id, split.options ? on : undefined);
+        if (split.rememberLast && !fromMain) { this.setSplitPrimary(split, item.id); }
+    }
+
+    /** Makes a menu item a rememberLast split button's main part, and marks it in the menu. No event fires. */
+    private setSplitPrimary(split: RibbonSplitButton, itemId: string): void
+    {
+        if (!split.menuItems.some((i) => i.id === itemId))
+        {
+            throw new Error(`${LOG_PREFIX} The split button "${split.id}" has no menu item "${itemId}".`);
+        }
+        this.splitPrimary.set(split.id, itemId);
+        const el = this.controlEls.get(split.id);
+        const primary = el?.querySelector<HTMLElement>(`.${CLS}-split-primary`);
+        if (primary) { this.drawSplitFace(primary, split, split.size || "small"); }
+        for (const btn of Array.from(this.splitMenuEls.get(split.id)?.querySelectorAll<HTMLElement>(
+            "[role=\"menuitemradio\"]") ?? []))
+        {
+            btn.setAttribute("aria-checked", String(btn.dataset.itemId === itemId));
+        }
     }
 
     private buildSplitArrow(split: RibbonSplitButton): HTMLElement
@@ -2073,10 +2217,17 @@ export class RibbonImpl implements Ribbon
         menu: HTMLElement, split: RibbonSplitButton
     ): void
     {
+        const current = this.splitPrimary.get(split.id);
         for (const item of split.menuItems)
         {
             const btn = createElement("button", [`${CLS}-split-menu-item`]);
             setAttr(btn, { "role": "menuitem", "type": "button" });
+            if (split.rememberLast)
+            {
+                setAttr(btn, { "role": "menuitemradio", "aria-checked": String(item.id === current),
+                    "data-item-id": item.id });
+                btn.appendChild(this.buildSplitCheck());
+            }
             if (item.disabled)
             {
                 (btn as HTMLButtonElement).disabled = true;
@@ -2091,11 +2242,43 @@ export class RibbonImpl implements Ribbon
             btn.appendChild(createElement("span", [], item.label));
             btn.addEventListener("click", () =>
             {
-                if (!item.disabled)
-                {
-                    safeCallback(item.onClick, item);
-                    this.emitControlClick(split.id, item.id);
-                }
+                this.runSplitItem(split, item, false);
+                this.closeAllPopups();
+            });
+            menu.appendChild(btn);
+        }
+        if (split.options?.length) { this.buildSplitOptions(menu, split); }
+    }
+
+    /** The check mark of a marked menu item, shown by the stylesheet when the item is aria-checked. */
+    private buildSplitCheck(): HTMLElement
+    {
+        const mark = createElement("i", [`${CLS}-split-menu-check`]);
+        setAttr(mark, { "aria-hidden": "true" });
+        addIconClasses(mark, "bi bi-check-lg");
+        return mark;
+    }
+
+    /** The options, after a separator: checkboxes a pick flips, closing the menu, as a menu checkbox does. */
+    private buildSplitOptions(menu: HTMLElement, split: RibbonSplitButton): void
+    {
+        const rule = createElement("div", [`${CLS}-split-menu-separator`]);
+        setAttr(rule, { "role": "separator" });
+        menu.appendChild(rule);
+        for (const option of split.options ?? [])
+        {
+            const btn = createElement("button", [`${CLS}-split-menu-item`, `${CLS}-split-menu-option`]);
+            const checked = (): boolean => this.splitChecked.get(split.id)?.has(option.id) ?? false;
+            setAttr(btn, { "role": "menuitemcheckbox", "type": "button", "aria-checked": String(checked()) });
+            btn.appendChild(this.buildSplitCheck());
+            btn.appendChild(createElement("span", [], option.label));
+            btn.addEventListener("click", () =>
+            {
+                const set = this.splitChecked.get(split.id) as Set<string>;
+                const now = !checked();
+                if (now) { set.add(option.id); } else { set.delete(option.id); }
+                btn.setAttribute("aria-checked", String(now));
+                safeCallback(split.onOptionChange, option.id, now);
                 this.closeAllPopups();
             });
             menu.appendChild(btn);
@@ -3584,9 +3767,10 @@ export class RibbonImpl implements Ribbon
     }
 
     /** Reports a control interaction to every subscriber, each isolated so one throw cannot starve the rest. */
-    private emitControlClick(controlId: string, value: string | number | boolean | null): void
+    private emitControlClick(
+        controlId: string, value: string | number | boolean | null, options?: string[]): void
     {
-        const click: RibbonControlClick = { controlId, value };
+        const click: RibbonControlClick = options ? { controlId, value, options: [...options] } : { controlId, value };
 
         for (const handler of this.controlClickHandlers)
         {
