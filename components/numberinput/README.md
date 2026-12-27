@@ -28,6 +28,8 @@ The browser's `<input type="number">` shows no unit, and it uses the separators 
 </script>
 ```
 
+`createNumberInput(container, options)` takes the element to mount into, or its id. An element need not be in the document yet, so a component can mount a field into its own markup before it is placed, as the Ribbon's `number` control does. An id that is not in the document throws.
+
 ### A price in German
 
 ```js
