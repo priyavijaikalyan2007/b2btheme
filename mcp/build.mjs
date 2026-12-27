@@ -25,6 +25,8 @@ import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
+import { THEME_BANNER } from "../scripts/license-banners.mjs";
+
 import { CATALOG_ORIGIN } from "../scripts/agentui/catalog.mjs";
 import { rendererHtml } from "./renderer.mjs";
 
@@ -48,7 +50,8 @@ async function main()
     });
 
     const result = await build({ entryPoints: [join(SRC, "view.ts")], bundle: true, format: "esm", target: "es2022",
-        minify: true, legalComments: "eof", metafile: true, outfile: VIEW_OUT, logLevel: "warning" });
+        minify: true, legalComments: "eof", metafile: true, outfile: VIEW_OUT, logLevel: "warning",
+        banner: { js: THEME_BANNER } });
     const outside = Object.keys(result.metafile.inputs).filter((input) => relative(SRC, input).startsWith(".."));
 
     if (outside.length > 0) { throw new Error(`The view bundled code outside ${SRC}: ${outside.join(", ")}`); }
