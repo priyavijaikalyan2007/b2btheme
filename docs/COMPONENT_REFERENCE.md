@@ -9272,6 +9272,29 @@ Put rows in a SiteSection, so their edges line up with the header, the hero and 
 - **`featurerow-equal`** gives the two columns equal width.
 - **`featurerow-actions`** holds up to two buttons, in place of the link. One is `btn-primary`.
 
+### A row on its own, with a lede
+
+```html
+<section class="featurerow" aria-labelledby="the-problem">
+  <div class="featurerow-text">
+    <h2 class="featurerow-title" id="the-problem">As organizations grow, decisions take longer</h2>
+    <p class="featurerow-lede">A change agreed in one meeting can take days to reach the people who need it.</p>
+    <p>AI agents now produce more work every day.</p>
+  </div>
+  <div class="featurerow-media">
+    <figure class="mediaframe mediaframe-ratio-4x3 mediaframe-plain">
+      <div class="mediaframe-media">
+        <img src="/art/panel-tangle.webp" alt="The control panel in a tangle" width="1200" height="900" loading="lazy" decoding="async">
+      </div>
+    </figure>
+  </div>
+</section>
+```
+
+- **An `h2` title** is sized as a section title, `sitesection-title`, for a row that stands on its own. An `h3`, under a section's header, stays one step smaller.
+- **`featurerow-lede`** is a larger first paragraph, at the size and color of `sitesection-lede`, so a row and a section read alike. On the emphasis band it takes the band's ink. Write at most one, before the plain paragraphs.
+- **A plain MediaFrame** suits an illustration drawn on the page's own background: `mediaframe-plain` drops the frame's border, corners, surface and shadow.
+
 ## Spacing and bands
 
 - Rows that follow one another have `--theme-section-space` between them.
@@ -9298,6 +9321,7 @@ createFeatureRow("row-host", {
 | `titleId` | `string` | a generated id | The heading's id. |
 | `level` | `2`, `3` or `4` | `3` | The heading's level. |
 | `eyebrow` | `string` | none | A small label above the heading. |
+| `lede` | `string` | none | A larger first paragraph, `featurerow-lede`, before `text`. |
 | `text` | `string` | none | The short paragraph. |
 | `points` | `string[]` | none | Points, each with a check mark. |
 | `link` | `{ text, href? }` | none | A text link with an arrow. |
@@ -16267,6 +16291,20 @@ markup block below with the factory's own.
 - **`width` and `height`** are the image's own size. The browser reserves the space from them, so the page does not shift.
 - **The first image on a page** may load at once: write `loading="eager" fetchpriority="high"` in place of `loading="lazy" decoding="async"`. Both copies then load.
 
+### An illustration
+
+```html
+<figure class="mediaframe mediaframe-ratio-4x3 mediaframe-plain">
+  <div class="mediaframe-media">
+    <img class="mediaframe-light" src="/art/panel-light.webp" alt="A control panel of knobs and dials" width="1200" height="900" loading="lazy" decoding="async">
+    <img class="mediaframe-dark" src="/art/panel-dark.webp" alt="A control panel of knobs and dials" width="1200" height="900" loading="lazy" decoding="async">
+  </div>
+</figure>
+```
+
+- **`mediaframe-plain`** drops the border, the rounded corners, the surface and the shadow, for an illustration drawn on the page's own background. A screenshot keeps the frame, which gives it an edge.
+- **Everything else stays:** the light and dark images, the ratio, no cropping, and the reserved space.
+
 ### A video
 
 ```html
@@ -16336,6 +16374,7 @@ createMediaFrame("tour-host", {
 | `video` | `MediaFrameVideo` | none | `{ poster, posterDark?, width, height, src?, type?, captions?, speech?, transcript? }`. Without `src`, a placeholder. `posterDark` is the poster for the dark theme. |
 | `caption` | `string` | none | The text under the media. |
 | `ratio` | `"16:9"`, `"4:3"`, `"3:2"` or `"1:1"` | `"16:9"` | The frame's aspect ratio. |
+| `plain` | `boolean` | `false` | Adds `mediaframe-plain`: no border, corners, surface or shadow, for an illustration. |
 | `labels` | `{ soon?, transcript? }` | `"Video coming soon"`, `"Read the transcript"` | The strings the frame shows. |
 | `cssClass` | `string` | none | Extra classes on the root. |
 

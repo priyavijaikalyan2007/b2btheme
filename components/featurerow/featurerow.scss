@@ -84,13 +84,27 @@
 }
 
 // One step below a section title, so a row under a section's heading reads as
-// part of that section.
+// part of that section. A row on its own takes an h2, which is a section title.
 .featurerow-title {
     margin: 0;
     color: var(--theme-text-primary);
     font-size: calc(var(--theme-section-title) * 0.8);
     font-weight: $font-weight-semibold;
     line-height: 1.2;
+}
+
+h2.featurerow-title {
+    font-size: var(--theme-section-title);
+}
+
+// The size and color of a section's lede, so a row and a section read alike. On
+// the emphasis band the text tokens are the band's ink, so it follows them.
+.featurerow-lede {
+    max-width: 70ch;
+    margin: $spacer * 0.75 0 0;
+    color: var(--theme-text-secondary);
+    font-size: var(--theme-lede);
+    line-height: $line-height-lg;
 }
 
 // The check is decoration: the list carries the meaning, so the mark's

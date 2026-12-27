@@ -8654,6 +8654,20 @@
                 }
               ]
             },
+            "lede": {
+              "description": "A larger first paragraph, at the size of a section's lede, before the short paragraph.",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
             "text": {
               "description": "The short paragraph under the heading.",
               "anyOf": [
@@ -16674,6 +16688,20 @@
                       "const": "4:3"
                     }
                   ]
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                }
+              ]
+            },
+            "plain": {
+              "description": "No border, corners, surface or shadow, for an illustration drawn on the page's own background.",
+              "anyOf": [
+                {
+                  "type": "boolean"
                 },
                 {
                   "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
