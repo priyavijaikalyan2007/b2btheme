@@ -3841,6 +3841,12 @@ Two to four plan cards on a public page, each with a name, a one-line descriptio
 
 **Use Cases:** The www.knobby.io Pricing page, once pricing is published.
 
+## 28.20✅Site Backdrop
+
+A light and a dark image fixed behind a whole public page, under every component, faint enough that every component above it stays readable. The page writes it as markup, with no inline style. The stylesheet shows the copy that matches the theme, covers the window, halves the image, and lets a plain SiteSection and MarketingHero show it, while the bands keep their backgrounds. Decoration only, with no motion, hidden under forced colors and in print. Specified in `specs/sitebackdrop.prd.md`.
+
+**Use Cases:** The www.knobby.io home page, a faint field of knobs and dials that carries the name.
+
 # 29\. Summary Matrix
 
 | \# | Component | Category | Status |
@@ -4071,6 +4077,7 @@ Two to four plan cards on a public page, each with a name, a one-line descriptio
 | 28.17 | Testimonials | Public Surfaces | DONE |
 | 28.18 | Stat Band | Public Surfaces | DONE |
 | 28.19 | Pricing Table | Public Surfaces | DONE |
+| 28.20 | Site Backdrop | Public Surfaces | DONE |
 | 30.2.1 | CEL Editor | Workflow System | NEW |
 | 30.2.2 | Protected Value | Workflow System | NEW |
 | 30.2.3 | Evidence-Linked Prose | Workflow System | NEW |

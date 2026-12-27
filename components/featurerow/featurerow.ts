@@ -106,6 +106,8 @@ export interface FeatureRowOptions
     level?: 2 | 3 | 4;
     /** A small label shown above the heading. */
     eyebrow?: string;
+    /** A larger first paragraph, at the size of a section's lede, before the short paragraph. */
+    lede?: string;
     /** The short paragraph under the heading. */
     text?: string;
     /** Points, each shown with a check mark. */
@@ -363,6 +365,7 @@ export class FeatureRow implements FeatureRowHandle
         title.textContent = o.title;
         text.appendChild(title);
         if (o.eyebrow !== undefined) { text.appendChild(this.paragraph(o.eyebrow, "featurerow-eyebrow")); }
+        if (o.lede !== undefined) { text.appendChild(this.paragraph(o.lede, "featurerow-lede")); }
         if (o.text !== undefined) { text.appendChild(this.paragraph(o.text)); }
         if (o.points !== undefined && o.points.length > 0)
         {

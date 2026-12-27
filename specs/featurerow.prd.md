@@ -44,6 +44,8 @@ The request is `specs/bugreports/2026-12-23-featurerow-for-public-pages.md`, fro
 | R12 | Media | `featurerow-media` holds the MediaFrame unchanged. The factory's `media` takes an element and appends it. |
 | R13 | Links over A2UI | The link rule leaves out `href`, so an agent's link and buttons are buttons. A click on the link or any button sends `action` with `{ text }`, and the host answers with `openUrl`. So the row is at `surface` conformance. |
 | R14 | Bleed | Not built. The request made the media's bleed past the column optional. A bleed breaks the shared content edge that every page component keeps. |
+| R15 | Lede | Added 2026-12-27 for www.knobby.io. `featurerow-lede`, or `lede`, is a larger first paragraph at the size and color of `sitesection-lede`, so a row and a section read alike. At most one, before the plain paragraphs. On the emphasis band it takes the band's ink through the text tokens. |
+| R16 | An h2 title | Added 2026-12-27. An `h2.featurerow-title`, for a row on its own, takes the size of `sitesection-title`. An `h3`, under a section's header, keeps the size one step smaller. No page used an `h2` title before. Ribbon: no change, as before. |
 
 ## 4. Options
 

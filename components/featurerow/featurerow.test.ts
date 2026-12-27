@@ -87,6 +87,21 @@ describe("FeatureRow markup contract", () =>
         expect(factory).toEqual(readme);
     });
 
+    test("Readme_ARowOnItsOwnWithALede_EqualsTheFactoryMarkup", () =>
+    {
+        const parsed = document.createElement("div");
+        parsed.innerHTML = readmeBlock("A row on its own, with a lede");
+        const figure = (parsed.querySelector("figure") as HTMLElement).cloneNode(true) as HTMLElement;
+
+        const [factory, readme] = compare("A row on its own, with a lede", {
+            title: "As organizations grow, decisions take longer", titleId: "the-problem", level: 2,
+            lede: "A change agreed in one meeting can take days to reach the people who need it.",
+            text: "AI agents now produce more work every day.", media: figure,
+        });
+
+        expect(factory).toEqual(readme);
+    });
+
     test("Readme_AReversedRowWithButtons_EqualsTheFactoryMarkup", () =>
     {
         const [factory, readme] = compare("A reversed row with buttons", {

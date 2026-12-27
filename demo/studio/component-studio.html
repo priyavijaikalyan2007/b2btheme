@@ -1266,6 +1266,11 @@
                                     action: { text: "Start", primary: true }, includes: ["Every app"] },
                                   { name: "Enterprise", price: { text: "Contact us" },
                                     action: { text: "Talk to us" } }] } },
+            { name: "sitebackdrop", label: "SiteBackdrop", icon: "bi-bullseye",
+              category: "Content", factory: "createSiteBackdrop", width: 960, height: 240,
+              pattern: "id-opts",
+              defaults: { image: { src: "../media/sitebackdrop/backdrop-light.svg",
+                                   dark: "../media/sitebackdrop/backdrop-dark.svg", width: 1024, height: 1024 } } },
             { name: "statband", label: "StatBand", icon: "bi-123",
               category: "Content", factory: "createStatBand", width: 720, height: 160,
               pattern: "id-opts",
@@ -2725,6 +2730,14 @@
             '<ul style="margin:4px 0;padding-left:16px;">' +
             '<li><code>label</code>, <code>billing</code></li>' +
             '<li><code>plans</code> — [{ name, price, yearly?, action, includes?, badge?, highlight? }]</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["sitebackdrop"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SiteBackdrop</h4>' +
+            '<p>A faint image fixed behind a whole public page. Decoration only. One per page.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>image</code> — { src, dark?, width, height }</li>' +
             '</ul>';
 
         COMPONENT_HELP["statband"] =

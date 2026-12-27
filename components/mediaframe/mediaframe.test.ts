@@ -90,6 +90,17 @@ describe("MediaFrame markup contract", () =>
         expect(made).toEqual(written);
     });
 
+    test("Readme_Illustration_EqualsTheFactoryMarkup", () =>
+    {
+        const [made, written] = compare("An illustration", {
+            ratio: "4:3", plain: true,
+            image: { src: "/art/panel-light.webp", dark: "/art/panel-dark.webp",
+                alt: "A control panel of knobs and dials", width: 1200, height: 900 },
+        });
+
+        expect(made).toEqual(written);
+    });
+
     test("Readme_Video_EqualsTheFactoryMarkup", () =>
     {
         const [made, written] = compare("A video", TOUR);

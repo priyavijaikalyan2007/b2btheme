@@ -8,7 +8,7 @@
   PURPOSE: A sample public page, hand-written with no component script, so
      it shows the stylesheets alone. Each section component adds itself
      here. specs/public-surfaces.prd.md section 7.
-  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[Breadcrumb]], [[StatusBadge]], [[Pill]], [[DataGrid]], [[SiteFooter]]
+  RELATES: [[SiteHeader]], [[MarketingHero]], [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], [[FeatureRow]], [[CTABand]], [[StackDiagram]], [[FAQList]], [[ComparisonTable]], [[LogoCloud]], [[Testimonials]], [[StatBand]], [[PricingTable]], [[Breadcrumb]], [[StatusBadge]], [[Pill]], [[DataGrid]], [[SiteBackdrop]], [[SiteFooter]]
 -->
 <!DOCTYPE html>
 <html lang="en">
@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="../dist/components/testimonials/testimonials.css">
     <link rel="stylesheet" href="../dist/components/statband/statband.css">
     <link rel="stylesheet" href="../dist/components/pricingtable/pricingtable.css">
+    <link rel="stylesheet" href="../dist/components/sitebackdrop/sitebackdrop.css">
     <link rel="stylesheet" href="../dist/components/breadcrumb/breadcrumb.css">
     <link rel="stylesheet" href="../dist/components/statusbadge/statusbadge.css">
     <link rel="stylesheet" href="../dist/components/pill/pill.css">
@@ -54,6 +55,10 @@
     <link rel="stylesheet" href="../dist/components/sitefooter/sitefooter.css">
 </head>
 <body>
+    <div class="sitebackdrop" aria-hidden="true">
+        <img class="sitebackdrop-light" src="media/sitebackdrop/backdrop-light.svg" alt="" width="1024" height="1024" decoding="async">
+        <img class="sitebackdrop-dark" src="media/sitebackdrop/backdrop-dark.svg" alt="" width="1024" height="1024" decoding="async">
+    </div>
     <header class="siteheader">
         <a class="skip-link" href="#main">Skip to content</a>
         <div class="siteheader-bar">
