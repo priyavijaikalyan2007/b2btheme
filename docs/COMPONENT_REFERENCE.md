@@ -20279,6 +20279,11 @@ var wrapper = ribbon.getStatusBarElement();
 | ArrowLeft/Right | Tab bar | Navigate tabs |
 | Enter/Space | Tab bar | Activate tab |
 | ArrowDown | Menu trigger | Open menu |
+| ArrowDown | Split button's arrow part | Open its menu, focused on the first item |
+| Alt+ArrowDown | Split button's main part | Open its menu |
+| ArrowDown/Up, Home/End | Split menu | Move between the enabled items, wrapping |
+| Escape | Split menu | Close, and return the focus to the arrow part |
+| Tab | Split menu | Close |
 | ArrowRight | Submenu trigger | Open submenu |
 | ArrowLeft | Submenu | Close submenu |
 | Ctrl+F1 | Anywhere | Toggle ribbon collapse |

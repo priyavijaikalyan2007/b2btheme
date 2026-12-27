@@ -5569,3 +5569,110 @@ describe("custom control mount", () =>
             .toThrow(/"both" needs element or mount/);
     });
 });
+
+// ============================================================================
+// SPLIT MENU KEYS (#401)
+// ============================================================================
+
+describe("split menu keys (#401)", () =>
+{
+    function mountSplit(): Ribbon
+    {
+        const split: RibbonSplitButton = { type: "split-button", id: "paste", label: "Paste",
+            menuItems: [{ id: "plain", label: "Paste as text" }, { id: "gone", label: "Gone", disabled: true },
+                { id: "special", label: "Paste special" }],
+            options: [{ id: "keep", label: "Keep formatting" }] };
+        return createRibbon(makeOptions({ tabs: [makeTab({ id: "home",
+            groups: [makeGroup({ controls: [split] })] })] }), "test-ribbon");
+    }
+
+    const arrow = (): HTMLButtonElement => container.querySelector(".ribbon-split-arrow") as HTMLButtonElement;
+    const primary = (): HTMLButtonElement => container.querySelector(".ribbon-split-primary") as HTMLButtonElement;
+    const menu = (): HTMLElement => container.querySelector(".ribbon-split-menu") as HTMLElement;
+    const focused = (): string => document.activeElement?.textContent ?? "";
+    const key = (el: Element, k: string, init: KeyboardEventInit = {}): boolean =>
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init }));
+
+    test("Opening the menu focuses its first item", () =>
+    {
+        const ribbon = mountSplit();
+
+        arrow().click();
+
+        expect(menu().style.display).toBe("flex");
+        expect(focused()).toBe("Paste as text");
+        ribbon.destroy();
+    });
+
+    test("ArrowDown and ArrowUp move between the enabled items and wrap, and Home and End go to the ends", () =>
+    {
+        const ribbon = mountSplit();
+        arrow().click();
+        const seen: string[] = [];
+
+        key(menu(), "ArrowDown"); seen.push(focused());
+        key(menu(), "ArrowDown"); seen.push(focused());
+        key(menu(), "ArrowDown"); seen.push(focused());
+        key(menu(), "ArrowUp"); seen.push(focused());
+        key(menu(), "End"); seen.push(focused());
+        key(menu(), "Home"); seen.push(focused());
+
+        expect(seen).toEqual(["Paste special", "Keep formatting", "Paste as text", "Keep formatting",
+            "Keep formatting", "Paste as text"]);
+        ribbon.destroy();
+    });
+
+    test("Escape closes the menu and returns the focus to the arrow", () =>
+    {
+        const ribbon = mountSplit();
+        arrow().click();
+
+        key(menu(), "Escape");
+
+        expect(menu().style.display).toBe("none");
+        expect(document.activeElement).toBe(arrow());
+        expect(arrow().getAttribute("aria-expanded")).toBe("false");
+        ribbon.destroy();
+    });
+
+    test("A pick and an option flip return the focus to the arrow", () =>
+    {
+        const ribbon = mountSplit();
+        arrow().click();
+        (document.activeElement as HTMLButtonElement).click();
+        const afterPick = document.activeElement;
+        arrow().click();
+        Array.from(menu().querySelectorAll<HTMLButtonElement>("button")).find((b) => b.textContent ===
+            "Keep formatting")?.click();
+
+        expect(afterPick).toBe(arrow());
+        expect(document.activeElement).toBe(arrow());
+        ribbon.destroy();
+    });
+
+    test("ArrowDown on the arrow and Alt+ArrowDown on the main part open the menu", () =>
+    {
+        const ribbon = mountSplit();
+        key(arrow(), "ArrowDown");
+        const fromArrow = menu().style.display;
+        key(menu(), "Escape");
+
+        key(primary(), "ArrowDown", { altKey: true });
+
+        expect(fromArrow).toBe("flex");
+        expect(menu().style.display).toBe("flex");
+        expect(focused()).toBe("Paste as text");
+        ribbon.destroy();
+    });
+
+    test("Tab closes the menu", () =>
+    {
+        const ribbon = mountSplit();
+        arrow().click();
+
+        key(menu(), "Tab");
+
+        expect(menu().style.display).toBe("none");
+        ribbon.destroy();
+    });
+});

@@ -155,5 +155,5 @@ The manifest declares `surface` conformance. Its `action` channel sends `{ id, o
 Checked on 2026-12-26, in part 4 of the Ribbon sweep. The Ribbon's `split-button` is the Ribbon version, drawn in the Ribbon's own sizes and code:
 
 - `rememberLast`, `primary` and `options` match S3 to S5, from #399 (`specs/ribbon.prd.md` section 12).
-- The keys of S8 do not match yet: the Ribbon's split menu does not take focus or the arrow keys, and Alt+ArrowDown does not open it. That is #401.
+- The keys of S8 match since #401: the menu takes the focus when it opens, the arrows, Home and End move through it, Alt+ArrowDown opens it, and closing returns the focus to the arrow part (`specs/ribbon.prd.md` section 12, RS10).
 - The Ribbon keeps the remembered action through its own `getControlValue()`, not a `primary` option change event, and its options' checks in `getState().splitOptions` (section 12, RS8).
