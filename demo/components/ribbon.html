@@ -215,19 +215,14 @@
                             controls: [
                                 /* Row 1: FontDropdown component + font size */
                                 { type: "row-break", id: "font-break-0" },
-                                { type: "custom", id: "font-family", size: "small", element: function() {
-                                    var wrap = document.createElement("div");
-                                    wrap.id = "ribbon-font-dropdown-host";
-                                    wrap.style.width = "140px";
-                                    document.body.appendChild(wrap);
-                                    var fd = createFontDropdown("ribbon-font-dropdown-host", {
+                                { type: "custom", id: "font-family", size: "small", width: "140px", mount: function(container) {
+                                    var fd = createFontDropdown(container.id, {
                                         value: "Arial",
                                         size: "sm",
                                         showRecent: true,
                                         onChange: function(font) { logEvent("Font: " + font.label); }
                                     });
-                                    document.body.removeChild(wrap);
-                                    return wrap;
+                                    return function() { fd.destroy(); };
                                 } },
                                 { type: "dropdown", id: "font-size", options: [{ value: "8", label: "8" }, { value: "9", label: "9" }, { value: "10", label: "10" }, { value: "11", label: "11" }, { value: "12", label: "12" }, { value: "14", label: "14" }, { value: "16", label: "16" }, { value: "18", label: "18" }, { value: "24", label: "24" }, { value: "36", label: "36" }], value: "11", width: "55px", onChange: function(v) { logEvent("Size: " + v); } },
                                 { type: "row-break", id: "font-break-1" },
