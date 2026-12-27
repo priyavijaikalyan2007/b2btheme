@@ -179,7 +179,15 @@ Same properties as button plus:
 | Property | Type | Description |
 |----------|------|-------------|
 | `type` | `"split-button"` | Control type |
-| `menuItems` | `RibbonSplitMenuItem[]` | Dropdown menu items |
+| `menuItems` | `RibbonSplitMenuItem[]` | Dropdown menu items. A pick calls the item's `onClick(item, on)` |
+| `rememberLast` | `boolean` | The main part runs and shows the item picked last. Not with `toggle` |
+| `primary` | `string` | With `rememberLast`, the menu item on the main part at first. Default: the first |
+| `options` | `RibbonSplitOption[]` | Checkboxes after the items, each `{ id, label, checked? }` |
+| `onOptionChange` | `(optionId, checked) => void` | Hears an option flip |
+
+**Remembering the last choice.** With `rememberLast: true`, the actions are the menu items. The main part shows the label and icon of the item picked last, and a click on it runs that item, as a pick from the menu does: the item's `onClick`, the control's `onClick`, `onControlClick` and the `controlClick` event with the item's id. The menu lists every item and marks the current one. The control's own `label` and `icon` are not shown, and its `tooltip` stays the title. `getControlValue()` answers the current item's id, so `getState()` keeps it, and `setControlValue(id, itemId)` sets it without an event. At `size: "large"` or `"mini"` the main part shows each item's icon, so every item needs one, and the Ribbon throws without.
+
+**Options.** `options` adds checkboxes after a separator, such as "With comments". A pick flips one and closes the menu. `onOptionChange` hears it, and so does the `controlClick` event, with the option's id as `value` and the checked ids after the flip as `options`. Each action receives the ids of the checked options, as the second argument of an item's `onClick`, the third of the control's `onClick`, and `options` on its `controlClick` event. `getState().splitOptions` keeps the checked ids of each split button, and `setState()` puts them back without an event, including for a tab not yet shown.
 
 #### gallery
 

@@ -22147,6 +22147,40 @@
                                           ],
                                           "additionalProperties": false
                                         }
+                                      },
+                                      "rememberLast": {
+                                        "type": "boolean",
+                                        "description": "The main part runs and shows the item picked last; controlClick reports the item's id. Not with toggle."
+                                      },
+                                      "primary": {
+                                        "type": "string",
+                                        "description": "With rememberLast, the menu item on the main part at first. Default: the first."
+                                      },
+                                      "options": {
+                                        "type": "array",
+                                        "description": "Checkboxes after the items, such as \"With comments\"; controlClick lists the checked ids as options, on an action and on a flip, whose value is the option's id.",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "id": {
+                                              "type": "string",
+                                              "description": "Stable id."
+                                            },
+                                            "label": {
+                                              "type": "string",
+                                              "description": "Visible label."
+                                            },
+                                            "checked": {
+                                              "type": "boolean",
+                                              "description": "Checked at first."
+                                            }
+                                          },
+                                          "required": [
+                                            "id",
+                                            "label"
+                                          ],
+                                          "additionalProperties": false
+                                        }
                                       }
                                     },
                                     "required": [

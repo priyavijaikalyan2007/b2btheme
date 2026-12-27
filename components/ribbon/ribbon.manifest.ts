@@ -64,6 +64,18 @@ const CONTROL = {
                     icon: { type: "string", description: "Bootstrap Icons class(es)." },
                     disabled: { type: "boolean", description: "Shown dimmed; it cannot be picked." },
                 }, required: ["id", "label"], additionalProperties: false } },
+            rememberLast: { type: "boolean", description: "The main part runs and shows the item picked last; "
+                + "controlClick reports the item's id. Not with toggle." },
+            primary: { type: "string", description: "With rememberLast, the menu item on the main part at first. "
+                + "Default: the first." },
+            options: { type: "array", description: "Checkboxes after the items, such as \"With comments\"; "
+                + "controlClick lists the checked ids as options, on an action and on a flip, whose value is the "
+                + "option's id.",
+                items: { type: "object", properties: {
+                    id: { type: "string", description: "Stable id." },
+                    label: { type: "string", description: "Visible label." },
+                    checked: { type: "boolean", description: "Checked at first." },
+                }, required: ["id", "label"], additionalProperties: false } },
         }, ["menuItems"]),
         control("gallery", "A grid of options, such as styles; picking one reports its id as value.", {
             options: { type: "array", description: "The options.", items: { type: "object", properties: {
@@ -176,7 +188,7 @@ export const RIBBON_MANIFEST: CapabilityManifest =
     ],
     accepts: [],
     actions: [],
-    stateKeys: ["activeTabId", "collapsed", "contextualTabs", "controlValues", "autoCollapseDelay"],
+    stateKeys: ["activeTabId", "collapsed", "contextualTabs", "controlValues", "splitOptions", "autoCollapseDelay"],
 
     // How this component appears to agent protocols (ADR-219, ADR-222, ADR-229, ADR-235, readiness step 2 B8).
     protocol: {
@@ -192,6 +204,7 @@ export const RIBBON_MANIFEST: CapabilityManifest =
             statusBar: "An element or a function returning one; it waits for layouts with A2UI children (step 4).",
             "tabs[].groups[].controls[].onClick": "Host code run on the click; controlClick carries it.",
             "tabs[].groups[].controls[].menuItems[].onClick": "Host code run on the pick; controlClick carries it.",
+            "tabs[].groups[].controls[].onOptionChange": "Host code run on a flip; controlClick carries it.",
             "tabs[].groups[].controls[].onSelect": "Host code run on a gallery pick; controlClick carries it.",
             "tabs[].groups[].controls[].onGallerySelect": "Host code run on a gallery pick; controlClick carries it.",
             "tabs[].groups[].controls[].onChange": "Host code run on a field change; controlClick carries it.",

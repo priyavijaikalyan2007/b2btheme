@@ -296,7 +296,13 @@
                             id: "tables",
                             label: "Tables",
                             controls: [
-                                { type: "button", id: "insert-table", label: "Table", icon: "bi bi-table", size: "large", keyTip: "T", onClick: function() { logEvent("Insert Table"); } }
+                                { type: "button", id: "insert-table", label: "Table", icon: "bi bi-table", size: "large", keyTip: "T", onClick: function() { logEvent("Insert Table"); } },
+                                { type: "split-button", id: "export", label: "Export", tooltip: "Export the document", size: "large", rememberLast: true,
+                                  menuItems: [
+                                      { id: "export-pdf", label: "PDF", icon: "bi bi-filetype-pdf", onClick: function(item, on) { logEvent("Export as PDF, options: " + (on.join(", ") || "none")); } },
+                                      { id: "export-docx", label: "Word", icon: "bi bi-filetype-docx", onClick: function(item, on) { logEvent("Export as Word, options: " + (on.join(", ") || "none")); } }
+                                  ],
+                                  options: [{ id: "with-comments", label: "With comments" }] }
                             ]
                         },
                         {

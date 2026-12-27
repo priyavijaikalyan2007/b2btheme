@@ -301,3 +301,21 @@ Issue #338: the `number` control read its value with `parseFloat(inp.value) || 0
 
 Ribbon: this is the Ribbon. No app used the `number` control when it changed (checked 2026-12-26), so the new load requirement breaks no app.
 
+## 12. Split button: remember the last choice, and options (added 2026-12-26)
+
+The owner agreed on 2026-12-23 to give the Ribbon's split button the standalone SplitButton's "remember the last choice" and its options (31.2.2, decisions S3 to S5). It is part 2 of the Ribbon sweep, item 6 of the section 31 order. The Ribbon keeps its own split button, and takes SplitButton's words, not its code: SplitButton leaves "changing Toolbar or Ribbon to use this component" out of scope, and using it would add a ContextMenu dependency and change every Ribbon split button.
+
+| # | Decision | Choice |
+|---|---|---|
+| RS1 | Remembering | `rememberLast: true` makes the menu items the actions. `primary` names the item on the main part at first, and is the first item by default. The main part draws that item's label and icon, and its name is the item's label, so a screen reader hears which action it runs. The control's `tooltip` stays its title. The control's own `label` and `icon` are not shown. |
+| RS2 | The main part | A click on it is a pick of the remembered item: the item's `onClick`, then the control's `onClick`, `onControlClick`, and `controlClick` with the item's id. The control's `onClick` still fires, so no listener goes deaf. |
+| RS3 | The menu | With `rememberLast`, it lists every item as a `menuitemradio`, and marks the current one with `aria-checked` and a check mark. A pick runs the item and makes it the main part's. |
+| RS4 | Refusals | Checked when the Ribbon is created and when a tab is added, since tabs render only when first shown. `toggle` with `rememberLast` throws, since a pressed state and a remembered action contradict. `primary` that is not a menu item throws, and `primary` without `rememberLast` throws. At `size: "large"` or `"mini"` the main part is drawn from each item's icon, so an item with no icon throws. |
+| RS5 | State | `getControlValue()` on a `rememberLast` split button answers the current item's id, so `getState().controlValues` keeps it, and `setControlValue(id, itemId)` sets it without an event, including through a queued value for a tab not yet shown. An unknown id throws. No state key is added, so the catalog's state shape is unchanged. |
+| RS6 | Options | `options: { id, label, checked? }[]` adds checkboxes after a separator, as `menuitemcheckbox` items. A pick flips one and closes the menu, as SplitButton does, and calls `onOptionChange(id, checked)`. They work with or without `rememberLast`. |
+| RS7 | What an action receives | The ids of the checked options: the second argument of an item's `onClick`, the third of the control's `onClick`, and `options` on the `controlClick` payload. A split button with no options sends the payload as before. A flip also sends `controlClick`, with the option's id as `value` and the checked ids after the flip as `options`, so an agent hears which way it went. The owner chose this on 2026-12-27. |
+| RS8 | Kept | `getState()` gains `splitOptions`, the checked ids of each split button with options, by control id, as SplitButton's `getState()` keeps its options. `setState()` puts them back without an event, and a split button in a tab not yet shown takes them when it is built. An unknown control or option throws. The owner chose on 2026-12-27 to add the state key, which changes the catalog's state shape. |
+| RS9 | Unchanged | A split button with neither `rememberLast` nor `options` draws, reports and answers `getControlValue()` exactly as before. Its existing tests are unchanged. |
+
+Ribbon: this is the Ribbon. RibbonBuilder's property editor does not offer the three new properties yet.
+

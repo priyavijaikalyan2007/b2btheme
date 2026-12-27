@@ -5314,3 +5314,180 @@ describe("number control on NumberInput (#338)", () =>
         finally { win.createNumberInput = real; }
     });
 });
+
+// ============================================================================
+// SPLIT BUTTON: REMEMBER THE LAST CHOICE, AND OPTIONS (RIBBON SWEEP PART 2)
+// ============================================================================
+
+describe("split button rememberLast and options", () =>
+{
+    const exportSplit = (extra?: Partial<RibbonSplitButton>): RibbonSplitButton => ({
+        type: "split-button", id: "export", label: "Export", tooltip: "Export the document", rememberLast: true,
+        menuItems: [{ id: "pdf", label: "PDF", icon: "bi bi-filetype-pdf" },
+            { id: "docx", label: "Word", icon: "bi bi-filetype-docx" }],
+        ...extra,
+    });
+
+    function mountSplit(split: RibbonSplitButton): { ribbon: Ribbon; heard: unknown[] }
+    {
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home",
+            groups: [makeGroup({ controls: [split] })] })] }), "test-ribbon");
+        const heard: unknown[] = [];
+        ribbon.on("controlClick", (p) => heard.push(p));
+        return { ribbon, heard };
+    }
+
+    const primary = (): HTMLButtonElement => container.querySelector(".ribbon-split-primary") as HTMLButtonElement;
+    const item = (label: string): HTMLButtonElement => Array.from(container.querySelectorAll<HTMLButtonElement>(
+        ".ribbon-split-menu-item")).find((b) => b.textContent === label) as HTMLButtonElement;
+
+    test("The main part shows the first item at first, and runs it", () =>
+    {
+        const onPdf = vi.fn();
+        const split = exportSplit();
+        split.menuItems[0].onClick = onPdf;
+        const { ribbon, heard } = mountSplit(split);
+
+        const name = primary().getAttribute("aria-label");
+        primary().click();
+
+        expect(name).toBe("PDF");
+        expect(primary().title).toBe("Export the document");
+        expect(onPdf).toHaveBeenCalledWith(split.menuItems[0], []);
+        expect(heard).toEqual([{ controlId: "export", value: "pdf" }]);
+        ribbon.destroy();
+    });
+
+    test("A pick from the menu runs the item, becomes the main part, and is marked in the menu", () =>
+    {
+        const onDocx = vi.fn();
+        const split = exportSplit();
+        split.menuItems[1].onClick = onDocx;
+        const { ribbon, heard } = mountSplit(split);
+
+        item("Word").click();
+        primary().click();
+
+        expect(onDocx).toHaveBeenCalledTimes(2);
+        expect(heard).toEqual([{ controlId: "export", value: "docx" }, { controlId: "export", value: "docx" }]);
+        expect(primary().textContent).toContain("Word");
+        expect(item("Word").getAttribute("aria-checked")).toBe("true");
+        expect(item("PDF").getAttribute("aria-checked")).toBe("false");
+        ribbon.destroy();
+    });
+
+    test("primary names the first main part, and getControlValue and setControlValue keep the choice", () =>
+    {
+        const { ribbon, heard } = mountSplit(exportSplit({ primary: "docx" }));
+        const first = ribbon.getControlValue("export");
+
+        ribbon.setControlValue("export", "pdf");
+
+        expect(first).toBe("docx");
+        expect(ribbon.getControlValue("export")).toBe("pdf");
+        expect(ribbon.getState().controlValues).toEqual({ export: "pdf" });
+        expect(primary().getAttribute("aria-label")).toBe("PDF");
+        expect(heard).toEqual([]);
+        expect(() => ribbon.setControlValue("export", "odt")).toThrow(/has no menu item "odt"/);
+        ribbon.destroy();
+    });
+
+    test("A choice set for a tab not yet shown applies when the tab is shown", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home" }),
+            makeTab({ id: "file", label: "File", groups: [makeGroup({ controls: [exportSplit()] })] })] }),
+            "test-ribbon");
+
+        ribbon.setControlValue("export", "docx");
+        ribbon.setActiveTab("file");
+
+        expect(ribbon.getControlValue("export")).toBe("docx");
+        expect(primary().getAttribute("aria-label")).toBe("Word");
+        ribbon.destroy();
+    });
+
+    test("An option flips on a pick, closes the menu, is heard, and the next action receives it", () =>
+    {
+        const onPdf = vi.fn();
+        const onOptionChange = vi.fn();
+        const split = exportSplit({ onOptionChange,
+            options: [{ id: "comments", label: "With comments" }, { id: "hidden", label: "Hidden text" }] });
+        split.menuItems[0].onClick = onPdf;
+        const { ribbon, heard } = mountSplit(split);
+        const option = item("With comments");
+
+        option.click();
+        const menuShown = container.querySelector<HTMLElement>(".ribbon-split-menu")?.style.display;
+        primary().click();
+
+        expect(option.getAttribute("role")).toBe("menuitemcheckbox");
+        expect(option.getAttribute("aria-checked")).toBe("true");
+        expect(menuShown).toBe("none");
+        expect(onOptionChange).toHaveBeenCalledWith("comments", true);
+        expect(onPdf).toHaveBeenCalledWith(split.menuItems[0], ["comments"]);
+        expect(heard).toEqual([{ controlId: "export", value: "comments", options: ["comments"] },
+            { controlId: "export", value: "pdf", options: ["comments"] }]);
+        ribbon.destroy();
+    });
+
+    test("Options work on a split button without rememberLast too", () =>
+    {
+        const onClick = vi.fn();
+        const split: RibbonSplitButton = { type: "split-button", id: "paste", label: "Paste", onClick,
+            menuItems: [{ id: "plain", label: "Paste as text" }],
+            options: [{ id: "keep", label: "Keep formatting", checked: true }] };
+        const { ribbon, heard } = mountSplit(split);
+
+        primary().click();
+
+        expect(onClick).toHaveBeenCalledWith(split, false, ["keep"]);
+        expect(heard).toEqual([{ controlId: "paste", value: null, options: ["keep"] }]);
+        ribbon.destroy();
+    });
+
+    test("getState keeps the checked options, and setState puts them back without an event", () =>
+    {
+        const onOptionChange = vi.fn();
+        const { ribbon, heard } = mountSplit(exportSplit({ onOptionChange,
+            options: [{ id: "comments", label: "With comments" }, { id: "hidden", label: "Hidden text" }] }));
+        item("Hidden text").click();
+        const saved = ribbon.getState().splitOptions;
+
+        ribbon.setState({ splitOptions: { export: ["comments"] } });
+
+        expect(saved).toEqual({ export: ["hidden"] });
+        expect(ribbon.getState().splitOptions).toEqual({ export: ["comments"] });
+        expect(item("With comments").getAttribute("aria-checked")).toBe("true");
+        expect(item("Hidden text").getAttribute("aria-checked")).toBe("false");
+        expect(heard).toHaveLength(1);
+        expect(onOptionChange).toHaveBeenCalledTimes(1);
+        expect(() => ribbon.setState({ splitOptions: { export: ["odt"] } })).toThrow(/with the option "odt"/);
+        ribbon.destroy();
+    });
+
+    test("Options set for a tab not yet shown apply when the tab is shown", () =>
+    {
+        const split = exportSplit({ options: [{ id: "comments", label: "With comments" }] });
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home" }),
+            makeTab({ id: "file", label: "File", groups: [makeGroup({ controls: [split] })] })] }), "test-ribbon");
+
+        ribbon.setState({ splitOptions: { export: ["comments"] } });
+        const before = ribbon.getState().splitOptions;
+        ribbon.setActiveTab("file");
+
+        expect(before).toEqual({ export: ["comments"] });
+        expect(item("With comments").getAttribute("aria-checked")).toBe("true");
+        ribbon.destroy();
+    });
+
+    test("A split button refuses settings that cannot work", () =>
+    {
+        const make = (extra: Partial<RibbonSplitButton>) => () => mountSplit(exportSplit(extra));
+
+        expect(make({ toggle: true })).toThrow(/sets toggle and rememberLast/);
+        expect(make({ primary: "odt" })).toThrow(/names primary "odt"/);
+        expect(make({ rememberLast: false, primary: "pdf" })).toThrow(/sets primary, which needs rememberLast/);
+        expect(make({ size: "large", menuItems: [{ id: "txt", label: "Text" }] }))
+            .toThrow(/is large and sets rememberLast.*the item "txt" has none/);
+    });
+});
