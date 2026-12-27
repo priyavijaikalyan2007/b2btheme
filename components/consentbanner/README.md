@@ -92,11 +92,8 @@ The `consentchange` event on `document` reports each change too, as ConsentCore 
 - **With a recorder,** a grant waits for it. When it fails, the banner stays open with "Your choice was not saved." and "Try again". A refusal takes effect at once.
 - **A withdrawal** deletes the category's first-party cookies, on this host and its parent domains. It cannot delete an `HttpOnly` cookie or another site's.
 - **One banner per page.** A second one throws.
-- **`--consentbanner-height`** on `<html>` lets a page pad its bottom, so a focused element is never hidden under the banner (WCAG 2.2, 2.4.11):
-
-  ```css
-  body { padding-bottom: var(--consentbanner-height, 0); }
-  ```
+- **A focused element is never hidden under the banner** (WCAG 2.2, 2.4.11), with no CSS from the site. While the banner shows, the stylesheet gives `<html>` a `scroll-padding-bottom` and `<body>` a `padding-bottom` of the banner's height, from `--consentbanner-height`. When it closes, both go, and the page keeps its own padding. A page that pads its bottom itself opts out with `class="consentbanner-no-page-padding"` on `<html>`.
+- **The banner's content sits in the page width,** so its text and buttons line up with SiteHeader, SiteSection and SiteFooter.
 
 ## Keyboard and focus
 

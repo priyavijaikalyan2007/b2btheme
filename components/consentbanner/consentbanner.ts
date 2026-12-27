@@ -475,8 +475,10 @@ class ConsentBanner implements ConsentBannerHandle
     {
         const measure = (): void =>
         {
-            document.documentElement.style.setProperty(CSS_PROP_HEIGHT, `${root.offsetHeight}px`);
-            logTrace("height", root.offsetHeight);
+            // Rounded up from the drawn height, so padding by it never leaves a fraction of a pixel under the banner.
+            const height = Math.ceil(root.getBoundingClientRect().height);
+            document.documentElement.style.setProperty(CSS_PROP_HEIGHT, `${height}px`);
+            logTrace("height", height);
         };
         measure();
         if (this.resizeObserver === null && typeof ResizeObserver === "function")

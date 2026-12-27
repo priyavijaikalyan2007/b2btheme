@@ -61,10 +61,58 @@ test.describe("ConsentBanner", () =>
         await page.goto(PAGE);
         const region = page.getByRole("region", { name: "Cookie consent" });
         await expect(region).toBeVisible();
-        const height = await region.evaluate((e) => (e as HTMLElement).offsetHeight);
+        const height = await region.evaluate((e) => Math.ceil(e.getBoundingClientRect().height));
 
         expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--consentbanner-height")))
             .toBe(`${height}px`);
+    });
+
+    test("with no site CSS, the last focusable element stays above the open banner, and closing it unpads",
+        async ({ page }) =>
+    {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await serve(page);
+        await page.goto(PAGE);
+        const region = page.getByRole("region", { name: "Cookie consent" });
+        await expect(region).toBeVisible();
+        // Tab is how a visitor reaches it: the page's first stop, at the bottom of a long page.
+        await page.keyboard.press("Tab");
+        await expect(page.getByRole("button", { name: "Cookie settings" })).toBeFocused();
+        // The theme scrolls smoothly, so the gap is read once the scroll has settled.
+        const gap = (): Promise<number> => page.evaluate(() =>
+        {
+            const banner = document.querySelector(".consentbanner") as HTMLElement;
+            const button = document.querySelector("[data-consent-open]") as HTMLElement;
+            return banner.getBoundingClientRect().top - button.getBoundingClientRect().bottom;
+        });
+        await expect.poll(gap).toBeGreaterThanOrEqual(0);
+        const padded = await page.evaluate(() => getComputedStyle(document.body).paddingBottom);
+        await region.getByRole("button", { name: "Reject all" }).click();
+        await expect(region).toBeHidden();
+
+        expect(padded).not.toBe("0px");
+        expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px");
+    });
+
+    test("a page that pads itself opts out on html", async ({ page }) =>
+    {
+        await serve(page);
+        await page.goto(PAGE);
+        await page.evaluate(() => { document.documentElement.classList.add("consentbanner-no-page-padding"); });
+        await expect(page.getByRole("region", { name: "Cookie consent" })).toBeVisible();
+
+        expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe("0px");
+    });
+
+    test("at 1440 pixels the banner text starts on the page edge", async ({ page }) =>
+    {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await serve(page);
+        await page.goto(PAGE);
+        const text = page.locator(".consentbanner-layer .consentbanner-text");
+        await expect(text).toBeVisible();
+
+        expect(Math.round((await text.boundingBox())!.x)).toBe(120);
     });
 
     test("a choice is stored, so a reload keeps the banner closed", async ({ page }) =>
