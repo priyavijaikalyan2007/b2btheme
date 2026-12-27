@@ -331,3 +331,155 @@ describe("SiteHeader sticky, linkClick and adoption", () =>
         expect(() => createSiteHeader("no-such-container", {})).toThrow(/was not found/);
     });
 });
+
+// ============================================================================
+// GROUPS (H17)
+// ============================================================================
+
+/** Main links with a group of two, the second the current page, then a plain link. */
+function groupLinks(): SiteHeaderOptions["links"]
+{
+    return [
+        { text: "Platform", links: [{ text: "Overview", href: "/platform/" },
+            { text: "Explorer", href: "/platform/explorer/", current: true }] },
+        { text: "Docs", href: "/docs/" },
+    ];
+}
+
+/** The README's markup block for a group. */
+function readmeGroupMarkup(): string
+{
+    const readme = readFileSync(join(process.cwd(), "components", "siteheader", "README.md"), "utf8");
+    const block = /## A link that opens a group[\s\S]*?```html\n([\s\S]*?)```/.exec(readme);
+    if (!block) { throw new Error("The README has no markup block for a group."); }
+    return block[1];
+}
+
+describe("SiteHeader groups", () =>
+{
+    test("Readme_Group_EqualsTheFactoryMarkup", () =>
+    {
+        const written = document.createElement("div");
+        written.innerHTML = readmeGroupMarkup();
+        const header = createSiteHeader(container, { links: groupLinks() });
+
+        expect(shape(container.querySelector(".siteheader-nav") as Element))
+            .toEqual(shape(written.firstElementChild as Element));
+        header.destroy();
+    });
+
+    test("Render_Group_IsAClosedDetailsWithItsLinks", () =>
+    {
+        const header = createSiteHeader(container, { links: groupLinks() });
+        const group = container.querySelector("details.siteheader-group") as HTMLDetailsElement;
+
+        expect(group.open).toBe(false);
+        expect(group.querySelector("summary")?.textContent).toBe("Platform");
+        expect(Array.from(group.querySelectorAll(".siteheader-grouplinks a")).map(a => a.textContent))
+            .toEqual(["Overview", "Explorer"]);
+        expect(group.querySelector("[aria-current=\"page\"]")?.textContent).toBe("Explorer");
+        header.destroy();
+    });
+
+    test("Render_GroupWhereItCannotShow_Throws", () =>
+    {
+        const group = { text: "More", links: [{ text: "A", href: "/a/" }] };
+
+        expect(() => createSiteHeader(container, { utility: [group] as never })).toThrow(/only a main link/);
+        expect(() => createSiteHeader(container, { actions: [group] as never })).toThrow(/only a main link/);
+        expect(() => createSiteHeader(container, { links: [{ ...group, href: "/more/" }] as never }))
+            .toThrow(/no href and no current/);
+        expect(() => createSiteHeader(container, { links: [{ ...group, current: true }] as never }))
+            .toThrow(/no href and no current/);
+        expect(() => createSiteHeader(container, { links: [{ text: "More", links: [] }] }))
+            .toThrow(/a group with no links/);
+        expect(() => createSiteHeader(container, { links: [{ text: "More", links: [group] as never }] }))
+            .toThrow(/holds a group/);
+    });
+
+    test("Escape_InOpenGroup_ClosesItAndFocusesTheSummary", () =>
+    {
+        const header = createSiteHeader(container, { links: groupLinks() });
+        const group = container.querySelector("details.siteheader-group") as HTMLDetailsElement;
+        const link = group.querySelector("a") as HTMLAnchorElement;
+
+        group.open = true;
+        link.focus();
+        link.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(group.open).toBe(false);
+        expect(document.activeElement).toBe(group.querySelector("summary"));
+        header.destroy();
+    });
+
+    test("Escape_InOpenGroupInOpenMenu_ClosesOnlyTheGroup", () =>
+    {
+        const header = createSiteHeader(container, { links: groupLinks() });
+        const group = container.querySelector("details.siteheader-group") as HTMLDetailsElement;
+        const link = group.querySelector("a") as HTMLAnchorElement;
+
+        header.open();
+        group.open = true;
+        link.focus();
+        link.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect([group.open, header.isOpen()]).toEqual([false, true]);
+        header.destroy();
+    });
+
+    test("Click_OutsideTheGroup_ClosesIt", () =>
+    {
+        const header = createSiteHeader(container, { links: groupLinks() });
+        const group = container.querySelector("details.siteheader-group") as HTMLDetailsElement;
+
+        group.open = true;
+        (group.querySelector(".siteheader-grouplinks") as HTMLElement).click();
+        expect(group.open).toBe(true);
+        document.body.click();
+        expect(group.open).toBe(false);
+        header.destroy();
+    });
+
+    test("Focus_LeavesTheGroup_ClosesItAndAWindowBlurDoesNot", () =>
+    {
+        const header = createSiteHeader(container, { links: groupLinks() });
+        const group = container.querySelector("details.siteheader-group") as HTMLDetailsElement;
+        const inside = group.querySelector("a") as HTMLAnchorElement;
+        const docs = container.querySelector(".siteheader-links > li:last-child a") as HTMLAnchorElement;
+
+        group.open = true;
+        inside.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null }));
+        expect(group.open).toBe(true);
+        inside.dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: docs }));
+        expect(group.open).toBe(false);
+        header.destroy();
+    });
+
+    test("GroupLink_Click_ReportsNavAndClosesTheGroup", () =>
+    {
+        const header = createSiteHeader(container, { links: [{ text: "Platform", links: [{ text: "Explorer" }] }] });
+        const group = container.querySelector("details.siteheader-group") as HTMLDetailsElement;
+        const heard: unknown[] = [];
+        header.on("linkClick", (p) => heard.push(p));
+
+        group.open = true;
+        (group.querySelector("summary") as HTMLElement).click();
+        (group.querySelector(".siteheader-grouplinks button") as HTMLButtonElement).click();
+        expect(heard).toEqual([{ text: "Explorer", area: "nav" }]);
+        expect(group.open).toBe(false);
+        header.destroy();
+    });
+
+    test("Destroy_Adopted_ClosesTheGroupsAndStopsListening", () =>
+    {
+        container.innerHTML = readmeMarkup().replace("<li><a href=\"/apps/\">Apps</a></li>",
+            "<li><details class=\"siteheader-group\" open><summary>Apps</summary><ul class=\"siteheader-grouplinks\">"
+            + "<li><a href=\"/apps/\">All apps</a></li></ul></details></li>");
+        const header = createSiteHeader(container, { adopt: true });
+        const group = container.querySelector("details.siteheader-group") as HTMLDetailsElement;
+
+        header.destroy();
+        expect(group.open).toBe(false);
+        group.open = true;
+        document.body.click();
+        expect(group.open).toBe(true);
+    });
+});

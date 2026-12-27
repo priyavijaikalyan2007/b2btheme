@@ -5,9 +5,10 @@
 /*
  * ----------------------------------------------------------------------------
  * ⚓ COMPONENT: SiteHeader
- * 📜 PURPOSE: The top bar of a public page: the brand, the main links, the
- *             utility links, up to two actions and a slot for ThemeToggle,
- *             with a menu button that collapses them on a narrow screen.
+ * 📜 PURPOSE: The top bar of a public page: the brand, the main links and
+ *             their groups, the utility links, up to two actions and a slot
+ *             for ThemeToggle, with a menu button that collapses them on a
+ *             narrow screen.
  * 🔗 RELATES: [[SiteFooter]], [[MarketingHero]], [[ThemeToggle]], [[EnterpriseTheme]]
  * ⚡ FLOW: [Static page] -> [siteheader.css] -> [Rendered header, every link shown]
  *         [Static page] -> [createSiteHeader(c, { adopt: true })] -> [Menu button]
@@ -111,6 +112,19 @@ export interface SiteHeaderLink
     current?: boolean | "location";
 }
 
+/**
+ * A main link that opens a short group of links (H17): a native <details>, so it opens with no script. Its label is
+ * the summary, which opens the group and goes nowhere, so a group takes no href and no current. A group holds links,
+ * never a group.
+ */
+export interface SiteHeaderGroup
+{
+    /** The group's label, on its summary. Rendered as text. */
+    text: string;
+    /** The links the group opens: at least one. The link to the current page among them carries current. */
+    links: SiteHeaderLink[];
+}
+
 /** One action at the end of the header, such as Contact or Sign in. */
 export interface SiteHeaderAction extends SiteHeaderLink
 {
@@ -137,7 +151,7 @@ export interface SiteHeaderOptions
     /** The brand: a link to the home page with the name and an optional logo node, never parsed. */
     brand?: { name: string; href?: string; logo?: HTMLElement };
     /** The main links, in the navigation named by labels.nav. */
-    links?: SiteHeaderLink[];
+    links?: Array<SiteHeaderLink | SiteHeaderGroup>;
     /** Utility links, such as Support, Privacy and Terms, in the navigation named by labels.utility. */
     utility?: SiteHeaderLink[];
     /** At most two actions at the end, such as Contact and Sign in. A third throws. */
@@ -236,20 +250,74 @@ function createLink(link: SiteHeaderLink, className?: string): HTMLElement
     return el;
 }
 
-/** Build a named navigation holding a list of links. */
-function createNav(links: SiteHeaderLink[], navClass: string, listClass: string, label: string): HTMLElement
+/** True for a main link that opens a group of links. */
+function isGroup(link: SiteHeaderLink | SiteHeaderGroup): link is SiteHeaderGroup
 {
-    const nav = createElement("nav", navClass);
-    nav.setAttribute("aria-label", label);
+    return "links" in link;
+}
+
+/** A list of links, each in its own item, a group as a <details> whose summary opens it (H17). */
+function createList(links: ReadonlyArray<SiteHeaderLink | SiteHeaderGroup>, listClass: string): HTMLElement
+{
     const list = createElement("ul", listClass);
     for (const link of links)
     {
         const item = createElement("li");
-        item.appendChild(createLink(link));
+        item.appendChild(isGroup(link) ? createGroup(link) : createLink(link));
         list.appendChild(item);
     }
-    nav.appendChild(list);
+    return list;
+}
+
+/** A group: its label on the summary, then its links. */
+function createGroup(group: SiteHeaderGroup): HTMLElement
+{
+    const details = createElement("details", "siteheader-group");
+    const summary = createElement("summary");
+    summary.textContent = group.text;
+    details.appendChild(summary);
+    details.appendChild(createList(group.links, "siteheader-grouplinks"));
+    return details;
+}
+
+/** Build a named navigation holding a list of links. */
+function createNav(links: ReadonlyArray<SiteHeaderLink | SiteHeaderGroup>, navClass: string, listClass: string,
+    label: string): HTMLElement
+{
+    const nav = createElement("nav", navClass);
+    nav.setAttribute("aria-label", label);
+    nav.appendChild(createList(links, listClass));
     return nav;
+}
+
+/** What is wrong with a group where it sits, or "" when nothing is (H17). */
+function groupFault(group: SiteHeaderGroup & SiteHeaderLink, main: boolean): string
+{
+    if (!main) { return "holds links, and only a main link opens a group"; }
+    if (group.href !== undefined || group.current !== undefined)
+    {
+        return "opens a group, so it takes no href and no current. Put them on a link in the group";
+    }
+    if (!Array.isArray(group.links) || group.links.length === 0) { return "opens a group with no links"; }
+    if (group.links.some(isGroup)) { return "opens a group that holds a group, and a group holds only links"; }
+    return "";
+}
+
+/**
+ * Refuses a group the header cannot show (H17): one outside the main links, one with an href or current, which its
+ * summary cannot carry, one with no links, and one inside another group.
+ */
+function checkGroups(links: ReadonlyArray<SiteHeaderLink | SiteHeaderGroup>, option: string, main: boolean): void
+{
+    for (const link of links)
+    {
+        if (!isGroup(link)) { continue; }
+        const fault = groupFault(link as SiteHeaderGroup & SiteHeaderLink, main);
+        if (fault)
+        {
+            throw new Error(`${LOG_PREFIX} ${option}: "${link.text}" ${fault}.`);
+        }
+    }
 }
 
 /** Find the container from its id, or take the element given. */
@@ -305,6 +373,8 @@ export class SiteHeader implements SiteHeaderHandle
     private readonly onRootClick = (e: MouseEvent): void => { this.handleRootClick(e); };
     private readonly onRootKeydown = (e: KeyboardEvent): void => { this.handleKeydown(e); };
     private readonly onWideChange = (e: MediaQueryListEvent): void => { if (e.matches) { this.close(); } };
+    private readonly onRootFocusout = (e: FocusEvent): void => { this.handleFocusout(e); };
+    private readonly onDocumentClick = (e: MouseEvent): void => { this.closeGroups(e.target); };
 
     constructor(container: HTMLElement, options: SiteHeaderOptions)
     {
@@ -357,6 +427,8 @@ export class SiteHeader implements SiteHeaderHandle
         this.destroyed = true;
         this.rootEl?.removeEventListener("click", this.onRootClick);
         this.rootEl?.removeEventListener("keydown", this.onRootKeydown);
+        this.rootEl?.removeEventListener("focusout", this.onRootFocusout);
+        document.removeEventListener("click", this.onDocumentClick);
         this.wide?.removeEventListener("change", this.onWideChange);
         this.resizeObserver?.disconnect();
         this.resizeObserver = null;
@@ -431,6 +503,8 @@ export class SiteHeader implements SiteHeaderHandle
         this.menuButton?.removeAttribute("hidden");
         root.addEventListener("click", this.onRootClick);
         root.addEventListener("keydown", this.onRootKeydown);
+        root.addEventListener("focusout", this.onRootFocusout);
+        document.addEventListener("click", this.onDocumentClick);
         this.wide?.addEventListener("change", this.onWideChange);
         if (root.classList.contains("siteheader-sticky"))
         {
@@ -459,6 +533,7 @@ export class SiteHeader implements SiteHeaderHandle
         if (!this.rootEl || !this.menuButton) { return; }
         this.rootEl.classList.toggle("siteheader-open", open);
         this.menuButton.setAttribute("aria-expanded", String(open));
+        if (!open) { this.closeGroups(); }
         logDebug(open ? "Menu opened" : "Menu closed");
     }
 
@@ -477,20 +552,58 @@ export class SiteHeader implements SiteHeaderHandle
         }
         const click = this.describe(target);
         if (!click) { return; }
+        this.closeGroups();
         if (click.area !== "brand") { this.close(); }
         this.report(click);
     }
 
-    /** Escape closes the open menu and returns the focus to its button (H5). */
+    /**
+     * Escape closes the open group that holds the focus and returns the focus to its summary (H17). Otherwise it
+     * closes the open menu and returns the focus to its button (H5).
+     */
     private handleKeydown(e: KeyboardEvent): void
     {
         // Chrome autofill sends a keydown with no key (#283).
         if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)" });
-        if (e.key !== "Escape" || !this.isOpen()) { return; }
+        if (e.key !== "Escape") { return; }
+        const group = e.target instanceof Element
+            ? e.target.closest<HTMLDetailsElement>("details.siteheader-group[open]") : null;
+        if (group)
+        {
+            e.preventDefault();
+            group.open = false;
+            group.querySelector("summary")?.focus();
+            logDebug("Group closed by Escape");
+            return;
+        }
+        if (!this.isOpen()) { return; }
         e.preventDefault();
         this.close();
         this.menuButton?.focus();
+    }
+
+    /** The focus leaving an open group for another element closes it. A window losing the focus does not. */
+    private handleFocusout(e: FocusEvent): void
+    {
+        const group = e.target instanceof Element
+            ? e.target.closest<HTMLDetailsElement>("details.siteheader-group[open]") : null;
+        if (group && e.relatedTarget instanceof Node && !group.contains(e.relatedTarget))
+        {
+            group.open = false;
+            logDebug("Group closed as the focus left it");
+        }
+    }
+
+    /** Closes each open group that does not hold the node given, such as the target of a click. */
+    private closeGroups(keep: EventTarget | null = null): void
+    {
+        const open = this.rootEl?.querySelectorAll<HTMLDetailsElement>("details.siteheader-group[open]") ?? [];
+        for (const group of open)
+        {
+            if (keep instanceof Node && group.contains(keep)) { continue; }
+            group.open = false;
+        }
     }
 
     /** What a click on a link or an action reports, from where it sits, or null for anything else. */
@@ -556,6 +669,9 @@ export class SiteHeader implements SiteHeaderHandle
             throw new Error(`${LOG_PREFIX} actions: ${actions.length} given, and the header shows at most `
                 + `${MAX_ACTIONS}. Put further links in utility.`);
         }
+        checkGroups(this.options.links ?? [], "links", true);
+        checkGroups(this.options.utility ?? [], "utility", false);
+        checkGroups(actions, "actions", false);
         const classes = ["siteheader"];
         if (this.options.sticky) { classes.push("siteheader-sticky"); }
         if (this.options.cssClass) { classes.push(this.options.cssClass); }
