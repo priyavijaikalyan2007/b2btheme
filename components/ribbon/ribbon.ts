@@ -2160,6 +2160,30 @@ export class RibbonImpl implements Ribbon
             e.stopPropagation();
             this.toggleSplitMenu(split.id, arrow, menu);
         });
+        // ArrowDown on the arrow, and Alt+ArrowDown on the main part, open the menu, as SplitButton's do (#401).
+        arrow.addEventListener("keydown", (e) =>
+        {
+            if (typeof e.key !== "string") { return; }
+            logTrace("split arrow keydown:", { key: e.key.length > 1 ? e.key : "(char)" });
+            if (e.key !== "ArrowDown" || e.altKey || e.ctrlKey) { return; }
+            e.preventDefault();
+            if (!(this.openPopupType === "split" && this.openPopupId === split.id))
+            {
+                this.toggleSplitMenu(split.id, arrow, menu);
+            }
+        });
+        primary.addEventListener("keydown", (e) =>
+        {
+            if (typeof e.key !== "string") { return; }
+            logTrace("split primary keydown:", { key: e.key.length > 1 ? e.key : "(char)", alt: e.altKey });
+            if (e.key !== "ArrowDown" || !e.altKey) { return; }
+            e.preventDefault();
+            if (!(this.openPopupType === "split" && this.openPopupId === split.id))
+            {
+                this.toggleSplitMenu(split.id, arrow, menu);
+            }
+        });
+        menu.addEventListener("keydown", (e) => { this.handleSplitMenuKey(e, split.id, arrow, menu); });
 
         container.appendChild(primary);
         container.appendChild(arrow);
@@ -2349,7 +2373,7 @@ export class RibbonImpl implements Ribbon
             btn.addEventListener("click", () =>
             {
                 this.runSplitItem(split, item, false);
-                this.closeAllPopups();
+                this.closeSplitMenu(this.splitArrow(split.id));
             });
             menu.appendChild(btn);
         }
@@ -2388,7 +2412,7 @@ export class RibbonImpl implements Ribbon
                 safeCallback(split.onOptionChange, option.id, now);
                 // An agent hears the flip: the option's id, and the checked options after it.
                 this.emitControlClick(split.id, option.id, this.checkedOptions(split));
-                this.closeAllPopups();
+                this.closeSplitMenu(this.splitArrow(split.id));
             });
             menu.appendChild(btn);
         }
@@ -2409,6 +2433,54 @@ export class RibbonImpl implements Ribbon
         arrow.setAttribute("aria-expanded", "true");
         this.openPopupType = "split";
         this.openPopupId = id;
+        // The menu takes the focus, as a menu does (#401).
+        this.splitMenuItems(menu)[0]?.focus();
+    }
+
+    /** A split button's arrow part. */
+    private splitArrow(id: string): HTMLElement
+    {
+        return this.controlEls.get(id)?.querySelector<HTMLElement>(`.${CLS}-split-arrow`) as HTMLElement;
+    }
+
+    /** The enabled items of a split menu, in order: the actions, then the options. */
+    private splitMenuItems(menu: HTMLElement): HTMLButtonElement[]
+    {
+        return Array.from(menu.querySelectorAll<HTMLButtonElement>(`button.${CLS}-split-menu-item:not([disabled])`));
+    }
+
+    /** Closes a split menu and gives the focus back to its arrow part (#401). */
+    private closeSplitMenu(arrow: HTMLElement): void
+    {
+        this.closeAllPopups();
+        arrow.focus();
+    }
+
+    /**
+     * The menu keys of an open split menu (#401): ArrowDown and ArrowUp move between the enabled items and wrap, Home
+     * and End go to the first and last, Escape closes it and returns the focus to the arrow, and Tab closes it.
+     */
+    private handleSplitMenuKey(e: KeyboardEvent, id: string, arrow: HTMLElement, menu: HTMLElement): void
+    {
+        if (typeof e.key !== "string") { return; }
+        logTrace("split menu keydown:", { key: e.key.length > 1 ? e.key : "(char)", id });
+        const items = this.splitMenuItems(menu);
+        const at = items.indexOf(document.activeElement as HTMLButtonElement);
+        const go = (i: number): void => { e.preventDefault(); items[(i + items.length) % items.length]?.focus(); };
+        switch (e.key)
+        {
+            case "ArrowDown": go(at + 1); break;
+            case "ArrowUp": go(at < 0 ? -1 : at - 1); break;
+            case "Home": go(0); break;
+            case "End": go(-1); break;
+            case "Escape":
+                e.preventDefault();
+                e.stopPropagation();
+                this.closeSplitMenu(arrow);
+                break;
+            case "Tab": this.closeAllPopups(); break;
+            default: break;
+        }
     }
 
     private buildGalleryControl(gallery: RibbonGallery): HTMLElement
