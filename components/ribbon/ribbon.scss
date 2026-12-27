@@ -516,6 +516,12 @@ $ribbon-ctrl-border-radius: $border-radius;
     width: 100%;
 }
 
+// In a stack, the number field's text takes the width the unit and buttons leave
+.ribbon-stack .ribbon-number .numberinput-input
+{
+    flex: 1 1 auto;
+}
+
 .ribbon-row
 {
     display: flex;
@@ -1098,40 +1104,39 @@ button[class*="ribbon-"]:disabled i
     white-space: nowrap;
 }
 
+// The field is a NumberInput (#338), sized to the Ribbon's small controls. The width
+// is the text's, as it was before: the unit and the step buttons sit beside it.
 .ribbon-number
 {
-    width: 60px;
-    height: $ribbon-btn-small-h;
-    padding: 0 $sp-4;
-    border: 1px solid var(--ribbon-group-border-color);
-    border-radius: $ribbon-ctrl-border-radius;
-    background-color: var(--ribbon-bg);
-    color: var(--ribbon-control-color);
-    font-size: $font-size-sm;
-    text-align: right;
-
-    &:focus
+    .numberinput-group
     {
-        outline: 2px solid $blue-500;
-        outline-offset: -1px;
+        flex-wrap: nowrap;
+        height: $ribbon-btn-small-h;
     }
 
-    &:disabled { opacity: 0.4; cursor: default; }
-
-    // Remove spinner arrows for cleaner look
-    -moz-appearance: textfield;
-    &::-webkit-outer-spin-button,
-    &::-webkit-inner-spin-button
+    .numberinput-input
     {
-        -webkit-appearance: none;
-        margin: 0;
+        flex: 0 0 auto;
+        width: 60px;
+        height: $ribbon-btn-small-h;
+        min-height: 0;
+        padding: 0 $sp-4;
+        border-color: var(--ribbon-group-border-color);
+        background-color: var(--ribbon-bg);
+        color: var(--ribbon-control-color);
+        font-size: $font-size-sm;
     }
-}
 
-.ribbon-number-suffix
-{
-    font-size: $font-size-xs;
-    color: var(--theme-text-muted);
+    .numberinput-unit
+    {
+        padding: 0 $sp-4;
+        font-size: $font-size-xs;
+    }
+
+    .numberinput-spin .numberinput-btn
+    {
+        min-width: 1.25rem;
+    }
 }
 
 // ============================================================================

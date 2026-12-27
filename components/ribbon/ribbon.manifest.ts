@@ -69,7 +69,8 @@ const CONTROL = {
             primary: { type: "string", description: "With rememberLast, the menu item on the main part at first. "
                 + "Default: the first." },
             options: { type: "array", description: "Checkboxes after the items, such as \"With comments\"; "
-                + "controlClick on an action lists the checked ids as options.",
+                + "controlClick lists the checked ids as options, on an action and on a flip, whose value is the "
+                + "option's id.",
                 items: { type: "object", properties: {
                     id: { type: "string", description: "Stable id." },
                     label: { type: "string", description: "Visible label." },
@@ -107,7 +108,8 @@ const CONTROL = {
             value: { ...COLOR, description: "The colour." },
             showLabel: { type: "boolean", description: "Shows the label beside the swatch." },
         }),
-        control("number", "A number spinner; a change reports the new number.", {
+        control("number", "A number field with step buttons; a change reports the new number, moved into min and max. "
+            + "An emptied field reports nothing.", {
             value: { type: "number", description: "The number." },
             min: { type: "number", description: "Lowest value." },
             max: { type: "number", description: "Highest value." },
@@ -186,13 +188,15 @@ export const RIBBON_MANIFEST: CapabilityManifest =
     ],
     accepts: [],
     actions: [],
-    stateKeys: ["activeTabId", "collapsed", "contextualTabs", "controlValues", "autoCollapseDelay"],
+    stateKeys: ["activeTabId", "collapsed", "contextualTabs", "controlValues", "splitOptions", "autoCollapseDelay"],
 
     // How this component appears to agent protocols (ADR-219, ADR-222, ADR-229, ADR-235, readiness step 2 B8).
     protocol: {
         // The user's decision B8-3: with "document", the default, an agent's ribbon would take the host page's
         // Alt key, collapse combo and Escape.
         fixed: { keyScope: "ribbon" },
+        // A number control is a NumberInput (#338), and creating a ribbon with one throws without it.
+        dependencies: { components: ["numberinput"] },
         hostOnly: {
             onTabChange: "Fires as the active tab changes; that is view state, which activeTabId restores.",
             onCollapse: "Fires as the panel collapses or expands; that is view state, which collapsed restores.",
@@ -200,8 +204,7 @@ export const RIBBON_MANIFEST: CapabilityManifest =
             statusBar: "An element or a function returning one; it waits for layouts with A2UI children (step 4).",
             "tabs[].groups[].controls[].onClick": "Host code run on the click; controlClick carries it.",
             "tabs[].groups[].controls[].menuItems[].onClick": "Host code run on the pick; controlClick carries it.",
-            "tabs[].groups[].controls[].onOptionChange": "Fires as the person flips an option; that is view state, "
-                + "and controlClick lists the checked options with each action.",
+            "tabs[].groups[].controls[].onOptionChange": "Host code run on a flip; controlClick carries it.",
             "tabs[].groups[].controls[].onSelect": "Host code run on a gallery pick; controlClick carries it.",
             "tabs[].groups[].controls[].onGallerySelect": "Host code run on a gallery pick; controlClick carries it.",
             "tabs[].groups[].controls[].onChange": "Host code run on a field change; controlClick carries it.",

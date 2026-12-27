@@ -54,6 +54,7 @@ test.describe("Ribbon split button", () =>
 
         await expect(page.locator(".ribbon-split-primary")).toHaveAccessibleName("Word");
         expect(await page.evaluate(() => (window as unknown as { heard: unknown[] }).heard)).toEqual([
+            { controlId: "export", value: "comments", options: ["comments"] },
             { controlId: "export", value: "docx", options: ["comments"] },
             { controlId: "export", value: "docx", options: ["comments"] }]);
     });

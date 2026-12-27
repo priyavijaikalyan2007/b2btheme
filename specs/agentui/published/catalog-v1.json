@@ -22158,7 +22158,7 @@
                                       },
                                       "options": {
                                         "type": "array",
-                                        "description": "Checkboxes after the items, such as \"With comments\"; controlClick on an action lists the checked ids as options.",
+                                        "description": "Checkboxes after the items, such as \"With comments\"; controlClick lists the checked ids as options, on an action and on a flip, whose value is the option's id.",
                                         "items": {
                                           "type": "object",
                                           "properties": {
@@ -22547,7 +22547,7 @@
                                   },
                                   {
                                     "type": "object",
-                                    "description": "A number spinner; a change reports the new number.",
+                                    "description": "A number field with step buttons; a change reports the new number, moved into min and max. An emptied field reports nothing.",
                                     "properties": {
                                       "type": {
                                         "const": "number"
