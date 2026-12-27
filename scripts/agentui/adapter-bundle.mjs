@@ -16,6 +16,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { THEME_BANNER } from "../license-banners.mjs";
+
 /** The only packages the adapter may serve: Ajv's standalone runtime helpers (spec §5.4). */
 export const ALLOWED_PACKAGES = Object.freeze(["ajv", "fast-deep-equal"]);
 
@@ -41,6 +43,7 @@ export async function bundleAdapter({ catalogText, descriptors, validatorsSource
     const result = await esbuild.build({
         entryPoints: [path.join(repoRoot, "a2ui", "src", "index.ts")], bundle: true, format: "esm", platform: "browser",
         target: "es2020", minify: true, write: false, metafile: true, legalComments: "eof", logLevel: "silent",
+        banner: { js: THEME_BANNER },
         plugins: [virtualModules(contents, repoRoot)],
     });
 
