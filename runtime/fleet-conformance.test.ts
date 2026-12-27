@@ -122,6 +122,10 @@ const NOT_MOUNTABLE: Readonly<Record<string, string>> =
         "Element builder. createTypeBadge(options) returns an HTMLElement for "
         + "the caller to place; there is no handle and nothing to destroy.",
 
+    sitebackdrop:
+        "Decoration fixed behind a whole public page, under every component. "
+        + "It belongs to the site's page, not to a canvas, and one page has one.",
+
     consentbanner:
         "A page-level region fixed to the viewport, as Toast is. A site's "
         + "consent to cookies belongs to the site, not to an agent's surface, "

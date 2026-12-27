@@ -118,6 +118,8 @@ The decision takes effect at once, and is stored in the browser only. `recorded`
 | B12 | Withdrawal | `clearCookies: { analytics: ["_ga", "_ga_*"] }`. On a withdrawal, the banner deletes the matching first-party cookies, on the page's host and on each parent domain up to the registrable domain. It cannot delete an `HttpOnly` cookie or another site's cookie, and the spec says so (request 23). |
 | B13 | Where it shows | `showWhen?: () => boolean`. By default it shows to every visitor with no answer (request 24). |
 | B14 | Security | No inline script, no inline style, no third-party resource. Every string is set as text (requests 25 and 26). |
+| B15 | Padding the page (added 2026-12-27) | The stylesheet pads the page itself, since a static site may have no CSS of its own (request `2026-12-23-consentbanner-keeps-focus-visible-without-site-css.md`). While a fixed banner shows, `<html>` gets `scroll-padding-bottom` and `<body>` gets `padding-bottom`, both `var(--consentbanner-height, 0)`. The rule matches through `:has()`, so a page with no banner open keeps its own padding, and a browser without `:has()` pads nothing, as before. `consentbanner-no-page-padding` on `<html>` opts out. The height is now the banner's drawn height rounded up, not `offsetHeight`, which rounds to the nearest pixel and left a focused element a fraction of a pixel under the banner. |
+| B16 | Page width (added 2026-12-27) | `.consentbanner-inner` takes the theme's page width and gutter, as SiteHeader, SiteSection and SiteFooter do, in place of its own 1100 px column (the same request, added 25 December). |
 
 ## 7. ConsentPrompt
 

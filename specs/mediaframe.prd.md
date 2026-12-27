@@ -47,6 +47,7 @@ MarketingHero has a media slot, but it styles nothing in it. DocViewer wraps ifr
 | M10 | No script needed | No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy. |
 | M11 | Over A2UI | `display`: no events and no value. An agent can show a screenshot or a video by URL. |
 | M12 | A poster for each mode | Added 2026-12-23 for www.knobby.io. A placeholder with `video.posterDark` holds two `<video>` elements, `mediaframe-light` and `mediaframe-dark`, which the stylesheet swaps as it swaps screenshots. A playable video keeps one player, so the factory swaps its `poster` attribute when `data-bs-theme` changes, on the nearest element that carries it. CSS cannot change an attribute, so a hand-written playable video has one poster. Ribbon: no change, as section 6. |
+| M13 | Plain | Added 2026-12-27 for www.knobby.io's illustrations. `mediaframe-plain`, or `plain: true`, drops the media's border, rounded corners, surface and shadow, for an illustration drawn on the page's own background. The ratio, the light and dark images, no cropping and the reserved space stay. Ribbon: no change, as section 6. |
 
 ## 4. Options
 

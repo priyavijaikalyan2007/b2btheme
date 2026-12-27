@@ -55,6 +55,20 @@ markup block below with the factory's own.
 - **`width` and `height`** are the image's own size. The browser reserves the space from them, so the page does not shift.
 - **The first image on a page** may load at once: write `loading="eager" fetchpriority="high"` in place of `loading="lazy" decoding="async"`. Both copies then load.
 
+### An illustration
+
+```html
+<figure class="mediaframe mediaframe-ratio-4x3 mediaframe-plain">
+  <div class="mediaframe-media">
+    <img class="mediaframe-light" src="/art/panel-light.webp" alt="A control panel of knobs and dials" width="1200" height="900" loading="lazy" decoding="async">
+    <img class="mediaframe-dark" src="/art/panel-dark.webp" alt="A control panel of knobs and dials" width="1200" height="900" loading="lazy" decoding="async">
+  </div>
+</figure>
+```
+
+- **`mediaframe-plain`** drops the border, the rounded corners, the surface and the shadow, for an illustration drawn on the page's own background. A screenshot keeps the frame, which gives it an edge.
+- **Everything else stays:** the light and dark images, the ratio, no cropping, and the reserved space.
+
 ### A video
 
 ```html
@@ -124,6 +138,7 @@ createMediaFrame("tour-host", {
 | `video` | `MediaFrameVideo` | none | `{ poster, posterDark?, width, height, src?, type?, captions?, speech?, transcript? }`. Without `src`, a placeholder. `posterDark` is the poster for the dark theme. |
 | `caption` | `string` | none | The text under the media. |
 | `ratio` | `"16:9"`, `"4:3"`, `"3:2"` or `"1:1"` | `"16:9"` | The frame's aspect ratio. |
+| `plain` | `boolean` | `false` | Adds `mediaframe-plain`: no border, corners, surface or shadow, for an illustration. |
 | `labels` | `{ soon?, transcript? }` | `"Video coming soon"`, `"Read the transcript"` | The strings the frame shows. |
 | `cssClass` | `string` | none | Extra classes on the root. |
 

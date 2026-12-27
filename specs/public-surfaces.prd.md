@@ -133,6 +133,7 @@ Each is a new component in section 28 of `MASTER_COMPONENT_LIST.md`, and goes to
 | 28.17 | Testimonials | `2026-12-23-testimonials-...` | Featured or grid, `figure` with `blockquote` and `figcaption`, quotation marks from CSS. |
 | 28.18 | StatBand | `2026-12-23-statband-...` | A `dl`, the value shown above its label, a source line. |
 | 28.19 | PricingTable | `2026-12-23-pricingtable-...` | Plans, prices as text, the billing switch decided in its own PRD. |
+| 28.20 | SiteBackdrop | `2026-12-27-sitebackdrop-...` | A faint image fixed behind the page, covering the window. Plain sections let it show, and bands keep their backgrounds. |
 
 Adopt mode for Breadcrumb, StatusBadge, Pill and DataGrid comes last, as four PRs to existing components, following DocViewer's adopt mode.
 

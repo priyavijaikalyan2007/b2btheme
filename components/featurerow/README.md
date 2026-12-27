@@ -92,6 +92,29 @@ Put rows in a SiteSection, so their edges line up with the header, the hero and 
 - **`featurerow-equal`** gives the two columns equal width.
 - **`featurerow-actions`** holds up to two buttons, in place of the link. One is `btn-primary`.
 
+### A row on its own, with a lede
+
+```html
+<section class="featurerow" aria-labelledby="the-problem">
+  <div class="featurerow-text">
+    <h2 class="featurerow-title" id="the-problem">As organizations grow, decisions take longer</h2>
+    <p class="featurerow-lede">A change agreed in one meeting can take days to reach the people who need it.</p>
+    <p>AI agents now produce more work every day.</p>
+  </div>
+  <div class="featurerow-media">
+    <figure class="mediaframe mediaframe-ratio-4x3 mediaframe-plain">
+      <div class="mediaframe-media">
+        <img src="/art/panel-tangle.webp" alt="The control panel in a tangle" width="1200" height="900" loading="lazy" decoding="async">
+      </div>
+    </figure>
+  </div>
+</section>
+```
+
+- **An `h2` title** is sized as a section title, `sitesection-title`, for a row that stands on its own. An `h3`, under a section's header, stays one step smaller.
+- **`featurerow-lede`** is a larger first paragraph, at the size and color of `sitesection-lede`, so a row and a section read alike. On the emphasis band it takes the band's ink. Write at most one, before the plain paragraphs.
+- **A plain MediaFrame** suits an illustration drawn on the page's own background: `mediaframe-plain` drops the frame's border, corners, surface and shadow.
+
 ## Spacing and bands
 
 - Rows that follow one another have `--theme-section-space` between them.
@@ -118,6 +141,7 @@ createFeatureRow("row-host", {
 | `titleId` | `string` | a generated id | The heading's id. |
 | `level` | `2`, `3` or `4` | `3` | The heading's level. |
 | `eyebrow` | `string` | none | A small label above the heading. |
+| `lede` | `string` | none | A larger first paragraph, `featurerow-lede`, before `text`. |
 | `text` | `string` | none | The short paragraph. |
 | `points` | `string[]` | none | Points, each with a check mark. |
 | `link` | `{ text, href? }` | none | A text link with an arrow. |

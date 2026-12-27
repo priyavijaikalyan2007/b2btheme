@@ -1,0 +1,128 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-SiteBackdrop
+  PURPOSE: Standalone demo page for the SiteBackdrop component: a faint field
+     of knobs and dials behind the whole page, a plain section and hero that
+     let it show, the two bands that keep their backgrounds, and the same
+     backdrop from the factory. The picture is made up.
+  RELATES: [[SiteBackdrop]], [[SiteSection]], [[MarketingHero]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiteBackdrop - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../../dist/components/marketinghero/marketinghero.css">
+    <link rel="stylesheet" href="../../dist/components/sitebackdrop/sitebackdrop.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <div class="sitebackdrop" aria-hidden="true" id="static-backdrop">
+        <img class="sitebackdrop-light" src="../media/sitebackdrop/backdrop-light.svg" alt="" width="1024" height="1024" decoding="async">
+        <img class="sitebackdrop-dark" src="../media/sitebackdrop/backdrop-dark.svg" alt="" width="1024" height="1024" decoding="async">
+    </div>
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            SiteBackdrop
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-bullseye"></i> SiteBackdrop</h2>
+            <p class="text-muted">
+                A faint picture fixed behind the whole page. This page has one: a made-up field of knobs, dials and
+                switches. Switch the theme to see its dark copy. It never moves.
+            </p>
+        </div>
+
+        <section class="marketinghero" aria-labelledby="backdrop-hero">
+            <div class="marketinghero-content">
+                <h2 class="marketinghero-title" id="backdrop-hero">A plain hero lets the backdrop show</h2>
+                <p class="marketinghero-lede">On a page with a backdrop, a plain MarketingHero and a plain SiteSection have no background of their own.</p>
+            </div>
+        </section>
+
+        <section class="sitesection" aria-labelledby="backdrop-plain">
+            <header class="sitesection-header">
+                <h2 class="sitesection-title" id="backdrop-plain">A plain section</h2>
+                <p class="sitesection-lede">The text keeps its contrast: the theme halves the picture, and the picture is low in contrast.</p>
+            </header>
+        </section>
+
+        <section class="sitesection sitesection-muted" aria-labelledby="backdrop-muted">
+            <header class="sitesection-header">
+                <h2 class="sitesection-title" id="backdrop-muted">The muted band keeps its background</h2>
+            </header>
+        </section>
+
+        <section class="sitesection sitesection-emphasis" aria-labelledby="backdrop-emphasis">
+            <header class="sitesection-header">
+                <h2 class="sitesection-title" id="backdrop-emphasis">So does the emphasis band</h2>
+            </header>
+        </section>
+
+        <div class="demo-section mb-3">
+            <h3>From the factory</h3>
+            <p class="text-muted">A page has one backdrop. This button takes the hand-written one away and makes the same backdrop from data.</p>
+            <button type="button" class="btn btn-outline-secondary" id="backdrop-factory">Make it from the factory</button>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/sitebackdrop/sitebackdrop.js"></script>
+
+    <script>
+    // SiteBackdrop demo
+    (function() {
+        document.getElementById("backdrop-factory").addEventListener("click", function(e) {
+            var hand = document.getElementById("static-backdrop");
+            if (hand) { hand.remove(); }
+            createSiteBackdrop(document.body, {
+                image: { src: "../media/sitebackdrop/backdrop-light.svg", dark: "../media/sitebackdrop/backdrop-dark.svg",
+                         width: 1024, height: 1024 }
+            });
+            e.currentTarget.disabled = true;
+        });
+    })();
+    </script>
+</body>
+</html>

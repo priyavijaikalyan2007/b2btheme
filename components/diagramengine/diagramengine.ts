@@ -12550,6 +12550,20 @@ function getTierBContent(name: string):
                 }
             };
 
+        case "sitebackdrop":
+            // A faint field of knobs and dials behind a page, with a page's text over it.
+            return (g, x, y, w, _h) =>
+            {
+                for (let row = 0; row < 3; row++)
+                {
+                    for (let col = 0; col < 6; col++)
+                    {
+                        uiRect(g, x + 24 + col * (w - 48) / 6, y + 20 + row * 48, 28, 28, C_BG, C_BORDER, 14);
+                    }
+                }
+                uiText(g, x + 24, y + 96, "Page content above the backdrop", { size: 12, weight: 600, fill: C_TEXT });
+            };
+
         case "testimonials":
             // A large centered quote, with a photo, a name and a role under it.
             return (g, x, y, w, h) =>
@@ -13416,6 +13430,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["testimonials",      "Testimonials",           "\u201C", 720, 200],
     ["statband",          "Stat Band",              "#", 720, 140],
     ["pricingtable",      "Pricing Table",          "$", 960, 320],
+    ["sitebackdrop",      "Site Backdrop",          "\u25CE", 960, 180],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],

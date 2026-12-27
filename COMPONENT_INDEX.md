@@ -2,7 +2,7 @@
 
 # Component Index
 
-161 implemented components. Use this file for quick lookup; see each component's README for full API details.
+162 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -227,6 +227,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | richtextinput | A lightweight `contenteditable`-based rich text input that composes STIE and Pill for per-row editing contexts — todo... | `createRichTextInput()` | [README](components/richtextinput/README.md) |
 | ruler | A canvas-based calibrated ruler with cursor tracking, multiple unit systems, and DPI-aware rendering. | `createRuler()` | [README](components/ruler/README.md) |
 | sharedialog | A modal dialog for sharing resources with configurable access levels. | `createShareDialog()`, `showShareDialog()` | [README](components/sharedialog/README.md) |
+| sitebackdrop | A light and a dark image, fixed behind a whole public page, faint enough that every component above it stays readable. | `createSiteBackdrop()` | [README](components/sitebackdrop/README.md) |
 | sitefooter | The footer for a public page: organization details, grouped navigation,. | `createSiteFooter()` | [README](components/sitefooter/README.md) |
 | siteheader | The top bar of a public page: the brand, the main links, utility links, up to. | `createSiteHeader()` | [README](components/siteheader/README.md) |
 | sitesection | The region of a public page that holds its text, tables and media, between. | `createSiteSection()` | [README](components/sitesection/README.md) |

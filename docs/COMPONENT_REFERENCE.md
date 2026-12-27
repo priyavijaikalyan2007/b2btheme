@@ -129,6 +129,7 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [searchbox](#searchbox) | `components/searchbox/searchbox.css` | `components/searchbox/searchbox.js` |
 | [sharedialog](#sharedialog) | `components/sharedialog/sharedialog.css` | `components/sharedialog/sharedialog.js` |
 | [sidebar](#sidebar) | `components/sidebar/sidebar.css` | `components/sidebar/sidebar.js` |
+| [sitebackdrop](#sitebackdrop) | `components/sitebackdrop/sitebackdrop.css` | `components/sitebackdrop/sitebackdrop.js` |
 | [sitefooter](#sitefooter) | `components/sitefooter/sitefooter.css` | `components/sitefooter/sitefooter.js` |
 | [siteheader](#siteheader) | `components/siteheader/siteheader.css` | `components/siteheader/siteheader.js` |
 | [sitesection](#sitesection) | `components/sitesection/sitesection.css` | `components/sitesection/sitesection.js` |
@@ -4468,11 +4469,8 @@ The `consentchange` event on `document` reports each change too, as ConsentCore 
 - **With a recorder,** a grant waits for it. When it fails, the banner stays open with "Your choice was not saved." and "Try again". A refusal takes effect at once.
 - **A withdrawal** deletes the category's first-party cookies, on this host and its parent domains. It cannot delete an `HttpOnly` cookie or another site's.
 - **One banner per page.** A second one throws.
-- **`--consentbanner-height`** on `<html>` lets a page pad its bottom, so a focused element is never hidden under the banner (WCAG 2.2, 2.4.11):
-
-  ```css
-  body { padding-bottom: var(--consentbanner-height, 0); }
-  ```
+- **A focused element is never hidden under the banner** (WCAG 2.2, 2.4.11), with no CSS from the site. While the banner shows, the stylesheet gives `<html>` a `scroll-padding-bottom` and `<body>` a `padding-bottom` of the banner's height, from `--consentbanner-height`. When it closes, both go, and the page keeps its own padding. A page that pads its bottom itself opts out with `class="consentbanner-no-page-padding"` on `<html>`.
+- **The banner's content sits in the page width,** so its text and buttons line up with SiteHeader, SiteSection and SiteFooter.
 
 ## Keyboard and focus
 
@@ -9275,6 +9273,29 @@ Put rows in a SiteSection, so their edges line up with the header, the hero and 
 - **`featurerow-equal`** gives the two columns equal width.
 - **`featurerow-actions`** holds up to two buttons, in place of the link. One is `btn-primary`.
 
+### A row on its own, with a lede
+
+```html
+<section class="featurerow" aria-labelledby="the-problem">
+  <div class="featurerow-text">
+    <h2 class="featurerow-title" id="the-problem">As organizations grow, decisions take longer</h2>
+    <p class="featurerow-lede">A change agreed in one meeting can take days to reach the people who need it.</p>
+    <p>AI agents now produce more work every day.</p>
+  </div>
+  <div class="featurerow-media">
+    <figure class="mediaframe mediaframe-ratio-4x3 mediaframe-plain">
+      <div class="mediaframe-media">
+        <img src="/art/panel-tangle.webp" alt="The control panel in a tangle" width="1200" height="900" loading="lazy" decoding="async">
+      </div>
+    </figure>
+  </div>
+</section>
+```
+
+- **An `h2` title** is sized as a section title, `sitesection-title`, for a row that stands on its own. An `h3`, under a section's header, stays one step smaller.
+- **`featurerow-lede`** is a larger first paragraph, at the size and color of `sitesection-lede`, so a row and a section read alike. On the emphasis band it takes the band's ink. Write at most one, before the plain paragraphs.
+- **A plain MediaFrame** suits an illustration drawn on the page's own background: `mediaframe-plain` drops the frame's border, corners, surface and shadow.
+
 ## Spacing and bands
 
 - Rows that follow one another have `--theme-section-space` between them.
@@ -9301,6 +9322,7 @@ createFeatureRow("row-host", {
 | `titleId` | `string` | a generated id | The heading's id. |
 | `level` | `2`, `3` or `4` | `3` | The heading's level. |
 | `eyebrow` | `string` | none | A small label above the heading. |
+| `lede` | `string` | none | A larger first paragraph, `featurerow-lede`, before `text`. |
 | `text` | `string` | none | The short paragraph. |
 | `points` | `string[]` | none | Points, each with a check mark. |
 | `link` | `{ text, href? }` | none | A text link with an arrow. |
@@ -16270,6 +16292,20 @@ markup block below with the factory's own.
 - **`width` and `height`** are the image's own size. The browser reserves the space from them, so the page does not shift.
 - **The first image on a page** may load at once: write `loading="eager" fetchpriority="high"` in place of `loading="lazy" decoding="async"`. Both copies then load.
 
+### An illustration
+
+```html
+<figure class="mediaframe mediaframe-ratio-4x3 mediaframe-plain">
+  <div class="mediaframe-media">
+    <img class="mediaframe-light" src="/art/panel-light.webp" alt="A control panel of knobs and dials" width="1200" height="900" loading="lazy" decoding="async">
+    <img class="mediaframe-dark" src="/art/panel-dark.webp" alt="A control panel of knobs and dials" width="1200" height="900" loading="lazy" decoding="async">
+  </div>
+</figure>
+```
+
+- **`mediaframe-plain`** drops the border, the rounded corners, the surface and the shadow, for an illustration drawn on the page's own background. A screenshot keeps the frame, which gives it an edge.
+- **Everything else stays:** the light and dark images, the ratio, no cropping, and the reserved space.
+
 ### A video
 
 ```html
@@ -16339,6 +16375,7 @@ createMediaFrame("tour-host", {
 | `video` | `MediaFrameVideo` | none | `{ poster, posterDark?, width, height, src?, type?, captions?, speech?, transcript? }`. Without `src`, a placeholder. `posterDark` is the poster for the dark theme. |
 | `caption` | `string` | none | The text under the media. |
 | `ratio` | `"16:9"`, `"4:3"`, `"3:2"` or `"1:1"` | `"16:9"` | The frame's aspect ratio. |
+| `plain` | `boolean` | `false` | Adds `mediaframe-plain`: no border, corners, surface or shadow, for an illustration. |
 | `labels` | `{ soon?, transcript? }` | `"Video coming soon"`, `"Read the transcript"` | The strings the frame shows. |
 | `cssClass` | `string` | none | Extra classes on the root. |
 
@@ -21761,6 +21798,89 @@ The sidebar has no loading, empty, disabled or read-only state. Its content show
 - Resize handle: `role="separator"`, `aria-valuenow/min/max`, arrow keys (10px steps)
 - Collapsed strip: keyboard-accessible (Enter/Space to expand)
 - No focus trapping (persistent panel, not modal)
+
+
+---
+
+<a id="sitebackdrop"></a>
+
+# SiteBackdrop
+
+A light and a dark image, fixed behind a whole public page, faint enough that every component above it stays readable. The page writes it as markup, so it needs no inline style and works under a Content-Security-Policy with no `unsafe-inline`. It is decoration only.
+
+For a picture beside text, use MediaFrame. For a band of color, use a SiteSection band.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/sitebackdrop/sitebackdrop.css` |
+| JS | `components/sitebackdrop/sitebackdrop.js` (optional) |
+| Types | `components/sitebackdrop/sitebackdrop.d.ts` |
+
+## Requirements
+
+- The theme's `css/custom.css`.
+- No script. `sitebackdrop.js` only renders the same markup from data.
+
+## Canonical markup
+
+### A backdrop
+
+```html
+<div class="sitebackdrop" aria-hidden="true">
+  <img class="sitebackdrop-light" src="/art/backdrop-light.webp" alt="" width="2048" height="2048" decoding="async">
+  <img class="sitebackdrop-dark" src="/art/backdrop-dark.webp" alt="" width="2048" height="2048" decoding="async">
+</div>
+```
+
+- **Write it first in `<body>`,** as a direct child. It is fixed behind everything, from SiteHeader to SiteFooter.
+- **Decoration only:** `aria-hidden="true"` and `alt=""`, so assistive technology never meets it. It takes no focus and no clicks.
+- **The two images** are the light and the dark copy. The stylesheet shows the one that matches `data-bs-theme`, and ThemeToggle switches it at once. One image needs no class: leave out the `sitebackdrop-dark` image and the `sitebackdrop-light` class.
+- **It covers the window** from its center at every width, with no sideways scroll. An `img` cannot repeat, so make the image large enough for a wide window, such as 2048 pixels square.
+- **The theme keeps it faint:** the image shows at half opacity over the page's background. Make the image low in contrast as well, so text above it keeps AA contrast in both modes.
+- **It never moves:** no parallax and no animation.
+- **Forced colors and print** hide it.
+
+## The page above it
+
+- **A plain SiteSection and a plain MarketingHero** let the backdrop show through on a page that has one. On a page without one they keep the page's background, exactly as before.
+- **The bands** (SiteSection's muted and emphasis bands, CTABand, MarketingHero's band), SiteHeader and SiteFooter keep their own backgrounds above it.
+
+## From data
+
+```javascript
+createSiteBackdrop(document.body, {
+    image: { src: "/art/backdrop-light.webp", dark: "/art/backdrop-dark.webp", width: 2048, height: 2048 },
+});
+```
+
+The factory puts the same markup first in the container, usually `document.body`.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `image` | `{ src, dark?, width, height }` | required | The image, its dark copy, and its own size. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+### What the factory refuses
+
+- No `image.src`, or no `image.width` and `image.height`.
+- A second backdrop on the page. One page has one.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `destroy()` | Removes the backdrop. Idempotent. |
+| `getElement()` | The root `div`, or `null` after `destroy()`. |
+
+## Accessibility
+
+- Hidden from assistive technology, and never focusable or clickable.
+- Text above it keeps its contrast: the theme halves the image, and the image should be low in contrast.
+- Forced colors hide it, so the system's colors are never under a picture.
 
 
 ---
