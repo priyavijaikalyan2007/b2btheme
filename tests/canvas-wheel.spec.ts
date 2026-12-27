@@ -24,6 +24,7 @@ const HTML = `<!doctype html>
 </head><body>
 <div id="host"></div>
 <script>window.__ebt_debug_logging = false;</script>
+<script src="/components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="/components/graphcanvas/graphcanvas.js"></script>
 <script src="/components/spinemap/spinemap.js"></script>
 </body></html>`;

@@ -53,7 +53,15 @@
     cursor: pointer;
     border-left: 2px solid transparent;
 
-    &:hover,
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            background-color: var(--theme-hover-bg, #{$gray-100});
+            border-left-color: var(--theme-primary, #{$blue-600});
+        }
+    }
+
     &:focus-visible
     {
         background-color: var(--theme-hover-bg, #{$gray-100});
@@ -89,10 +97,17 @@
     line-height: 1;
     padding: 0 2px;
     cursor: pointer;
-    // Revealed on hover so the transcript stays quiet at rest.
-    opacity: 0;
+    // Revealed on hover so the transcript stays quiet at rest. A device without hover always shows it (#181).
+    @media (hover: hover)
+    {
+        opacity: 0;
 
-    .chatdock-turn:hover &,
+        .chatdock-turn:hover &
+        {
+            opacity: 1;
+        }
+    }
+
     &:focus-visible
     {
         opacity: 1;
@@ -151,14 +166,14 @@
     }
 }
 
-// On coarse pointers the branch control cannot rely on hover.
-@media (pointer: coarse)
+// On a touch screen, the controls are 44px (#181). The branch control shows on a device without hover above.
+@media (any-pointer: coarse)
 {
-    .chatdock-branch
+    .chatdock-branch,
+    .chatdock-send
     {
-        opacity: 1;
-        min-width: 40px;
-        min-height: 40px;
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 

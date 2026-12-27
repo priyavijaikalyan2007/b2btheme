@@ -1,0 +1,89 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: ResponderRosterStyles
+ * 📜 PURPOSE: Styles for ResponderRoster (specs/incidentheader.prd.md H9 and
+ *    H10). Each answer has an icon and a word, so color is never the only
+ *    sign.
+ * 🔗 RELATES: [[ResponderRoster]], [[ControlLock]], [[PersonChip]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.responderroster {
+    display: flex;
+    flex-direction: column;
+    gap: $sp-12;
+    color: var(--bs-body-color);
+}
+
+.responderroster-roles,
+.responderroster-responders {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.responderroster-roles {
+    gap: $sp-12;
+}
+
+.responderroster-responders {
+    gap: $sp-2;
+    padding-top: $sp-8;
+    border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+.responderroster-responder {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: $sp-6;
+    row-gap: $sp-2;
+    padding: $sp-4 0;
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-focus-ring-color);
+        outline-offset: 2px;
+    }
+}
+
+.responderroster-status {
+    font-size: $font-size-sm;
+    font-weight: 600;
+}
+
+.responderroster-time {
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+}
+
+.responderroster-again {
+    margin-left: auto;
+}
+
+.responderroster-requested .responderroster-icon,
+.responderroster-requested .responderroster-status {
+    color: var(--bs-info-text-emphasis);
+}
+
+.responderroster-accepted .responderroster-icon,
+.responderroster-accepted .responderroster-status {
+    color: var(--bs-success-text-emphasis);
+}
+
+.responderroster-declined .responderroster-icon,
+.responderroster-declined .responderroster-status {
+    color: var(--bs-danger-text-emphasis);
+}
+
+.responderroster-noAnswer .responderroster-icon,
+.responderroster-noAnswer .responderroster-status {
+    color: var(--bs-warning-text-emphasis);
+}

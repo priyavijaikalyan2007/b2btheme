@@ -106,6 +106,10 @@ if (tour && !tour.isCompleted()) {
 | `resetProgress()` | Clear completion |
 | `destroy()` | Clean up |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the Previous, Next, Done and Skip buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+
 ## Keyboard
 
 | Key | Action |

@@ -65,6 +65,11 @@ A calendar date picker with day, month, and year navigation views.
 | `setMaxDate(date)` | `void` | Set maximum date |
 | `destroy()` | `void` | Remove from DOM |
 
+## Pointer and touch
+
+- **Help.** A tap on the help button shows the format help, and a second tap hides it. A mouse hover shows it too (`TOUCH_EXPERIENCE.md` section 9, item 6, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle, the help button, the arrows, each day and the Today button are 44 px, and the input, each month and each year 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Interactions
 
 | Key | Day View |
@@ -74,7 +79,7 @@ A calendar date picker with day, month, and year navigation views.
 | PageUp / PageDown | Previous/next month |
 | Shift+PageUp/Down | Previous/next year |
 | Enter / Space | Select focused date |
-| Escape | Close calendar |
+| Escape | Close the calendar, or go back from the month or year view. The calendar keeps this Escape, so a dialog around the picker stays open. With the calendar closed, Escape is the page's |
 | t | Jump to today |
 
 ## Dependencies

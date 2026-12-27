@@ -56,11 +56,14 @@ $cp-thumb-h:        52px;
     user-select: none;
     transition: border-color $cp-transition, box-shadow $cp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-border-color);
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius;
+        &:hover
+        {
+            border-color: var(--theme-border-color);
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius;
+        }
     }
 
     &:focus-visible
@@ -113,10 +116,17 @@ $cp-thumb-h:        52px;
     user-select: none;
     transition: background-color $cp-transition;
 
-    &:hover,
     &.columnspicker-item--focused
     {
         background-color: var(--theme-hover-bg);
+    }
+
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &.columnspicker-item--selected
@@ -151,9 +161,12 @@ $cp-thumb-h:        52px;
     user-select: none;
     transition: background-color $cp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -199,5 +212,21 @@ $cp-thumb-h:        52px;
     .columnspicker *
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .columnspicker-trigger {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .columnspicker-item,
+    .columnspicker-custom {
+        min-height: 44px;
     }
 }

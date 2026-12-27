@@ -773,10 +773,27 @@ export class CommentOverlay implements CommentOverlayHandle
         });
         state.el.addEventListener("pointercancel", function()
         {
-            clearTimeout(state.pressTimer);
-            state.dragActive = false;
-            state.el.classList.remove(CLS + "-pin-dragging");
+            self.onPinDragCancel(state);
         });
+    }
+
+    /**
+     * A cancel, such as a call during the drag, puts the pin back where the
+     * press found it and reports no move (TOUCH_EXPERIENCE.md section 9,
+     * item 5). The browser releases the capture itself.
+     */
+    private onPinDragCancel(state: PinState): void
+    {
+        clearTimeout(state.pressTimer);
+        if (!state.dragActive) { return; }
+        state.dragActive = false;
+        state.el.classList.remove(CLS + "-pin-dragging");
+        state.lastX = state.dragOffsetX;
+        state.lastY = state.dragOffsetY;
+        state.el.style.left = state.lastX + "px";
+        state.el.style.top = state.lastY + "px";
+        this.positionConnector(state);
+        logInfo("Pin", state.data.id, "drag cancelled; put back");
     }
 
     private onPinDragDown(state: PinState, e: PointerEvent): void
@@ -1830,6 +1847,8 @@ export class CommentOverlay implements CommentOverlayHandle
 
     private handleMentionKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.mDropdown) { return; }
         if (e.key === "ArrowDown")

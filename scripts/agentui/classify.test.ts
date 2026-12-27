@@ -32,11 +32,14 @@ let panel: Map<string, Member>;
 let swatch: Map<string, Member>;
 let clearable: Map<string, Member>;
 let menus: Map<string, Member>;
+// Read-only: a program, its checker and two probe types. Building it is the slowest step in this file, so it is built
+// once, under the hook limit. A test that built its own timed out at 5 seconds in CI (#268).
+let ctx: ReturnType<typeof createClassifier>;
 
 beforeAll(() =>
 {
     const cache = fs.mkdtempSync(path.join(os.tmpdir(), "agentui-classify-"));
-    const ctx = createClassifier(path.join(FIXTURES, "tsconfig.json"), cache);
+    ctx = createClassifier(path.join(FIXTURES, "tsconfig.json"), cache);
     const read = (file: string, factory: string, index: number) =>
     {
         const { type, location, handleType } = factoryOptionsType(ctx, path.join(FIXTURES, file), factory, index);
@@ -106,9 +109,6 @@ describe("classify — overloaded factories (#29)", () =>
 {
     test("an overloaded factory is refused, naming it", () =>
     {
-        const cache = fs.mkdtempSync(path.join(os.tmpdir(), "agentui-classify-overload-"));
-        const ctx = createClassifier(path.join(FIXTURES, "tsconfig.json"), cache);
-
         expect(() => factoryOptionsType(ctx, path.join(FIXTURES, "menus.ts"), "createOverloaded", 0))
             .toThrow(/createOverloaded in .*menus\.ts is overloaded \(2 signatures\)/);
     });
@@ -158,9 +158,6 @@ describe("classify — factory resolution", () =>
     });
     test("an unexported factory is a literate error", () =>
     {
-        const cache = fs.mkdtempSync(path.join(os.tmpdir(), "agentui-classify-"));
-        const ctx = createClassifier(path.join(FIXTURES, "tsconfig.json"), cache);
-
         expect(() => factoryOptionsType(ctx, path.join(FIXTURES, "widget.ts"), "createNothing", 1))
             .toThrow(/does not export createNothing/);
     });

@@ -172,6 +172,28 @@ displaced deliberately.
 | `columns` | `1 \| 2 \| 3 \| 4` | derived | Derived from rendered blocks, clamped to 4. |
 | `cssClass` | `string?` | none | Extra class(es) on the root. |
 
+A link is `{ text, href?, attributes? }`. A link with no `href` renders as a `<button>`, styled as the links are. `attributes` adds `data-*` and `aria-*` attributes to the link or the button. Any other name throws, so no inline event handler can be set.
+
+### A button in the legal row
+
+A "Cookie settings" button, which a consent banner opens its settings from, is a legal link with no `href`:
+
+```js
+legal: { copyright: "© 2026 Outcrop Inc", links: [
+    { text: "Privacy", href: "/privacy/" },
+    { text: "Cookie settings", attributes: { "data-consent-open": "" } },
+] }
+```
+
+A static page writes the same markup by hand. The button takes the links' muted and visited colors, and a 44 px target under a coarse pointer:
+
+```html
+<ul class="sitefooter-legallinks">
+  <li><a href="/privacy/">Privacy</a></li>
+  <li><button type="button" data-consent-open>Cookie settings</button></li>
+</ul>
+```
+
 `headingLevel` defaults to `2` and accepts `2` through `6`. A footer that
 hardcodes `h2` can break the heading outline of a page whose main content
 stops at `h3`, so pick the level that fits the page.
@@ -205,3 +227,11 @@ through `npm run build:info`, so it belongs in the page template.
   the Sass. It declares no component palette, so check `[13]` does not apply.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
+
+## Width
+
+The footer holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with SiteHeader and MarketingHero. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each link is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.

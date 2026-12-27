@@ -100,8 +100,46 @@ const SILENT_DEFAULT_FOR_REQUIRED_OPTION = 0;
  * Three: createFeedback's targetId. It refuses a missing targetId (unit
  * tests), but its control call throws first on the missing
  * window.createFormDialog that its Report button needs, by the same rule.
+ * Four: createExpressionBuilder's facets. Its control call throws first on
+ * the missing window.createGestureRecognizer its drags need, by the same rule.
+ * Five: createTimeline's start and end (#181). Every Timeline reads its
+ * pointer through GestureRecognizer, so its control call throws first on the
+ * missing window.createGestureRecognizer. Its unit tests prove both refusals.
+ * Six: createChoiceCards's label. Its control call throws first on the
+ * stub's empty choices, since a group with no cards has nothing to choose,
+ * which is a stricter check than presence. Its unit tests prove the label
+ * refusal. Seven: createUptimeBar's label and segments. Its control call
+ * throws first on the missing window.createHoverCard its hover card needs,
+ * by the dependency rule. Its unit tests prove both refusals. Eight:
+ * createControlLock's label. Its control call throws first on the missing
+ * window.createPersonChip its holder needs, by the same rule. Its unit tests
+ * prove the label refusal. Nine: createIncidentHeader's title, state and
+ * startedAt. Its control call throws first on the missing
+ * window.createSlaTimer, createPill and createContextMenu it is built from,
+ * by the same rule. Its unit tests prove all three refusals. Ten:
+ * createGantt's rows. Its control call throws first on the missing
+ * window.createGestureRecognizer, createHoverCard, attachHoverCard and
+ * showToast its pointer, cards and Undo toast need, by the same rule. Its
+ * unit tests prove the rows refusal. Eleven: createOnCallSchedule's layers
+ * and createOnCallNow's shifts. Their control calls throw first on the
+ * missing window.createGantt and createPersonChip, and createPersonChip,
+ * that they are built from, by the same rule. Their unit tests prove both
+ * refusals. Twelve: createHeatmap's label. Its control call throws first on
+ * the missing window.Chart, the chartjs-chart-matrix plugin and
+ * createHoverCard it draws and shows its cards with, by the same rule. Its
+ * unit tests prove the label refusal. Thirteen: createConsentBanner's
+ * policyVersion and policyHref. Its control call throws first on the missing
+ * window.createConsentCore it keeps its state in, by the same rule. Its unit
+ * tests prove both refusals. Fourteen: createConsentPrompt's purposeId,
+ * purposeVersion, title and text. Its control call throws first on the
+ * stub's core, which is not a ConsentCore, since a prompt with no core has
+ * nowhere to record a decision. Its unit tests prove the refusals.
+ * Fifteen: createComparisonTable's caption, rowHeader and groups. Its
+ * control call throws first on the stub's empty columns, since a table with
+ * no products compares nothing, which is a stricter check than presence.
+ * Its unit tests prove all three refusals.
  */
-const VERDICT_UNREACHABLE = 4;
+const VERDICT_UNREACHABLE = 27;
 
 /** Every required option the probe can supply a value for. */
 function requiredFields(r: Row): Field[]

@@ -361,6 +361,23 @@ describe("CommandPalette callbacks", () =>
 
 describe("CommandPalette keyboard", () =>
 {
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("aKeydownWithNoKey_ThrowsNothing_AndTheHotkeyStillOpens", () =>
+    {
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const inst = CommandPalette.getInstance();
+
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        expect(inst.isOpen()).toBe(false);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+        expect(inst.isOpen()).toBe(true);
+    });
+
     test("escapeKey_ClosesPalette", () =>
     {
         const inst = CommandPalette.getInstance();
@@ -618,5 +635,29 @@ describe("source: results a server ranked, shown as given", () =>
         await answer();
         expect(texts()).toEqual(["No commands found for \"zzz\""]);
         plain.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: ROWS HIGHLIGHT FROM ANY POINTER (#181)
+// ============================================================================
+
+describe("CommandPalette pointer", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 1: Pointer Events, not mouse events.
+    test("a pointer over a row highlights it, and a mouseenter alone does nothing", () =>
+    {
+        registerCommands([makeCommand("a", "Alpha"), makeCommand("b", "Beta")]);
+        const inst = CommandPalette.getInstance();
+        inst.open();
+        const rows = (): HTMLElement[] =>
+            Array.from(getResults()!.querySelectorAll<HTMLElement>(".commandpalette-item"));
+        const lit = (): number => rows().findIndex((r) => r.classList.contains("commandpalette-item-highlighted"));
+        expect(lit()).toBe(0);
+
+        rows()[1].dispatchEvent(new MouseEvent("mouseenter"));
+        expect(lit()).toBe(0);
+        rows()[1].dispatchEvent(new PointerEvent("pointerenter"));
+        expect(lit()).toBe(1);
     });
 });

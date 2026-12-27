@@ -54,6 +54,12 @@ export interface TimezonePickerOptions
     /** Size variant. Default: "default". */
     size?: "mini" | "sm" | "default" | "lg";
 
+    /**
+     * Shows one button, with the zone's city and its UTC offset, that opens the same dropdown. It fits beside
+     * a search bar (#208). It has no format hint and no help icon. Default: false.
+     */
+    compact?: boolean;
+
     /** Placeholder text. Default: "Select a timezone...". */
     placeholder?: string;
 
@@ -287,6 +293,83 @@ function resolveTimezone(tz: string): string
     return "UTC";
 }
 
+// ============================================================================
+// ZONE SEARCH -- shared with FacetSearch (#206)
+// ============================================================================
+
+/** Each zone's UTC offset, read once, the first time a search meets the zone. */
+const searchOffsets = new Map<string, string>();
+
+/**
+ * The current IANA name of each zone that Chrome and Node list by an old one (#213). ICU keeps CLDR's first
+ * name for a zone, so `Intl.supportedValuesOf` gives Asia/Calcutta where IANA now says Asia/Kolkata. A browser
+ * that lists the current name never meets these. America/Coral_Harbour is left out: its old zone, Atikokan, is
+ * itself only a link now, so no one current name is its own.
+ */
+const CURRENT_ZONE_NAMES: Record<string, string> = {
+    "Africa/Asmera": "Africa/Asmara",
+    "America/Buenos_Aires": "America/Argentina/Buenos_Aires",
+    "America/Catamarca": "America/Argentina/Catamarca",
+    "America/Cordoba": "America/Argentina/Cordoba",
+    "America/Godthab": "America/Nuuk",
+    "America/Indianapolis": "America/Indiana/Indianapolis",
+    "America/Jujuy": "America/Argentina/Jujuy",
+    "America/Louisville": "America/Kentucky/Louisville",
+    "America/Mendoza": "America/Argentina/Mendoza",
+    "Asia/Calcutta": "Asia/Kolkata",
+    "Asia/Katmandu": "Asia/Kathmandu",
+    "Asia/Rangoon": "Asia/Yangon",
+    "Asia/Saigon": "Asia/Ho_Chi_Minh",
+    "Atlantic/Faeroe": "Atlantic/Faroe",
+    "Europe/Kiev": "Europe/Kyiv",
+    "Pacific/Enderbury": "Pacific/Kanton",
+    "Pacific/Ponape": "Pacific/Pohnpei",
+    "Pacific/Truk": "Pacific/Chuuk",
+};
+
+/**
+ * Whether a zone matches what a person typed, ignoring case: its name or its offset holds the query, as the
+ * picker always matched, or its name holds the query with spaces and hyphens read as `_`. So `los angeles`
+ * and `los-angeles` find America/Los_Angeles. A zone the browser lists by an old name matches by its current
+ * name too, so `kolkata` finds Asia/Calcutta.
+ */
+export function timezoneMatches(tz: string, offset: string, query: string): boolean
+{
+    const q = query.trim().toLowerCase();
+    const joined = q.replace(/[\s-]+/g, "_");
+
+    return [tz, CURRENT_ZONE_NAMES[tz] ?? tz].some((name) =>
+        `${name.toLowerCase()} ${offset.toLowerCase()}`.includes(q) || name.toLowerCase().includes(joined));
+}
+
+/**
+ * The zones that match `query`, by their current IANA names, each with its UTC offset now: the zones whose
+ * city starts with it first, then the rest, each in the browser's order. FacetSearch suggests zones from
+ * this, so the bar and the picker match a zone the same way.
+ */
+export function searchTimezones(query: string): Array<{ zone: string; offset: string }>
+{
+    const city = query.trim().toLowerCase().replace(/[\s-]+/g, "_");
+    const first: Array<{ zone: string; offset: string }> = [];
+    const rest: Array<{ zone: string; offset: string }> = [];
+
+    for (const tz of getIANATimezones())
+    {
+        let offset = searchOffsets.get(tz);
+
+        if (offset === undefined)
+        {
+            offset = getTimezoneOffset(tz);
+            searchOffsets.set(tz, offset);
+        }
+        if (!timezoneMatches(tz, offset, query)) { continue; }
+
+        const zone = CURRENT_ZONE_NAMES[tz] ?? tz;
+        (zone.slice(zone.lastIndexOf("/") + 1).toLowerCase().startsWith(city) ? first : rest).push({ zone, offset });
+    }
+    return [...first, ...rest];
+}
+
 /**
  * Formats the current time in a given timezone as HH:MM:SS.
  */
@@ -370,7 +453,8 @@ export class TimezonePicker implements TimezonePickerHandle
 
     // DOM references
     private wrapperEl: HTMLElement | null = null;
-    private inputEl: HTMLInputElement | null = null;
+    /** The field that opens the dropdown, or with `compact` the button that does. */
+    private inputEl: HTMLInputElement | HTMLButtonElement | null = null;
     private dropdownEl: HTMLElement | null = null;
     private searchEl: HTMLInputElement | null = null;
     private listEl: HTMLElement | null = null;
@@ -587,12 +671,19 @@ export class TimezonePicker implements TimezonePickerHandle
             this.wrapperEl.setAttribute("aria-disabled", "true");
         }
 
-        // Input group
-        const inputGroup = this.buildInputGroup();
-        this.wrapperEl.appendChild(inputGroup);
+        // Input group, or with `compact` one button
+        if (this.options.compact)
+        {
+            this.wrapperEl.classList.add("timezonepicker-compact");
+            this.wrapperEl.appendChild(this.buildCompactButton());
+        }
+        else
+        {
+            this.wrapperEl.appendChild(this.buildInputGroup());
+        }
 
         // Format hint
-        if (this.options.showFormatHint)
+        if (this.options.showFormatHint && !this.options.compact)
         {
             this.hintEl = this.buildFormatHint();
             this.wrapperEl.appendChild(this.hintEl);
@@ -673,9 +764,11 @@ export class TimezonePicker implements TimezonePickerHandle
 
         const icon = createElement("i", ["bi", "bi-chevron-down"]);
         toggleBtn.appendChild(icon);
-        toggleBtn.addEventListener("mousedown", (e) =>
+        // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        toggleBtn.addEventListener("pointerdown", (e) => e.preventDefault());
+        toggleBtn.addEventListener("click", () =>
         {
-            e.preventDefault();
             if (!this.options.disabled)
             {
                 this.toggleDropdown();
@@ -684,6 +777,30 @@ export class TimezonePicker implements TimezonePickerHandle
 
         group.appendChild(toggleBtn);
         return group;
+    }
+
+    /**
+     * Builds the compact form (#208): one button that shows the zone's city and offset and opens the
+     * dropdown. A click, Enter, Space and ArrowDown open it, as for the field.
+     */
+    private buildCompactButton(): HTMLElement
+    {
+        const button = createElement("button", ["btn", "btn-outline-secondary", "timezonepicker-compact-button"]);
+        setAttr(button, "type", "button");
+        setAttr(button, "aria-haspopup", "listbox");
+        setAttr(button, "aria-expanded", "false");
+        setAttr(button, "aria-controls", `${this.instanceId}-listbox`);
+        if (this.options.disabled) { (button as HTMLButtonElement).disabled = true; }
+
+        this.inputEl = button as HTMLButtonElement;
+        this.updateInput();
+
+        button.addEventListener("keydown", this.boundOnInputKeydown);
+        button.addEventListener("click", () =>
+        {
+            if (!this.options.disabled) { this.toggleDropdown(); }
+        });
+        return button;
     }
 
     // ========================================================================
@@ -898,11 +1015,10 @@ export class TimezonePicker implements TimezonePickerHandle
             setAttr(option, "aria-selected", "false");
         }
 
-        option.addEventListener("mousedown", (e) =>
-        {
-            e.preventDefault();
-            this.selectTimezone(tz);
-        });
+        // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        option.addEventListener("pointerdown", (e) => e.preventDefault());
+        option.addEventListener("click", () => this.selectTimezone(tz));
 
         return option;
     }
@@ -943,8 +1059,7 @@ export class TimezonePicker implements TimezonePickerHandle
         {
             const tz = optionEl.getAttribute("data-tz") ?? "";
             const offset = this.timezoneOffsets.get(tz) ?? "";
-            const searchText = `${tz} ${offset}`.toLowerCase();
-            const isMatch = searchText.includes(query);
+            const isMatch = timezoneMatches(tz, offset, query);
             (optionEl as HTMLElement).style.display = isMatch ? "" : "none";
             if (isMatch)
             {
@@ -1195,9 +1310,35 @@ export class TimezonePicker implements TimezonePickerHandle
         }
         const offset = this.timezoneOffsets.get(this.timezone)
             ?? getTimezoneOffset(this.timezone);
+        if (this.inputEl instanceof HTMLButtonElement)
+        {
+            this.updateCompactButton(this.inputEl, offset);
+            return;
+        }
         this.inputEl.value = offset
             ? `${this.timezone} (${offset})`
             : this.timezone;
+    }
+
+    /**
+     * Writes the compact button: a globe, the zone's city by its current name, such as Kolkata for
+     * Asia/Calcutta (#213), and the offset. Its accessible name says the whole zone.
+     */
+    private updateCompactButton(button: HTMLButtonElement, offset: string): void
+    {
+        const name = CURRENT_ZONE_NAMES[this.timezone] ?? this.timezone;
+        const city = name.slice(name.lastIndexOf("/") + 1).replace(/_/g, " ");
+        while (button.firstChild) { button.removeChild(button.firstChild); }
+
+        const icon = createElement("i", ["bi", "bi-globe2"]);
+        setAttr(icon, "aria-hidden", "true");
+        button.appendChild(icon);
+        button.appendChild(createElement("span", ["timezonepicker-compact-city"], city));
+        if (offset) { button.appendChild(createElement("span", ["timezonepicker-compact-offset"], offset)); }
+
+        const label = `Time zone: ${name}${offset ? ", " + offset : ""}`;
+        setAttr(button, "aria-label", label);
+        setAttr(button, "title", label);
     }
 
     /**
@@ -1381,6 +1522,8 @@ export class TimezonePicker implements TimezonePickerHandle
      */
     private onInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.options.disabled)
         {
@@ -1411,6 +1554,11 @@ export class TimezonePicker implements TimezonePickerHandle
             {
                 this.selectHighlighted();
             }
+            else if (!this.isOpen && this.options.compact)
+            {
+                // A button opens on Enter. The default is prevented above, so it would not click.
+                this.showDropdown();
+            }
         }
         else if (this.matchesKeyCombo(e, "inputEscape"))
         {
@@ -1424,6 +1572,8 @@ export class TimezonePicker implements TimezonePickerHandle
      */
     private onSearchKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "searchDown"))
         {
@@ -1471,4 +1621,5 @@ export function createTimezonePicker(
 if (typeof window !== "undefined")
 {
     window["createTimezonePicker"] = createTimezonePicker;
+    window["searchTimezones"] = searchTimezones;
 }

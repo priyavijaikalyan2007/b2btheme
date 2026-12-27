@@ -86,14 +86,16 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `treeColumnWidth` | `number` | `250` | Initial width of tree column in pixels |
 | `treeColumnMinWidth` | `number` | `120` | Minimum width of tree column |
 | `treeColumnResizable` | `boolean` | `true` | Allow tree column resizing |
-| `selectionMode` | `"single" \| "multi" \| "none"` | `"single"` | Selection behaviour |
+| `selectionMode` | `"single" \| "multi" \| "none"` | `"single"` | Selection behavior. Under a coarse pointer `"multi"` puts a checkbox on each row. |
 | `enableDragDrop` | `boolean` | `false` | Enable drag-and-drop row reordering |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
 | `contextMenuItems` | `TreeGridContextMenuItem[]` | `[]` | Context menu item definitions |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts a row, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in tree column (pixels) |
 | `rowStriping` | `boolean` | `false` | Alternate row background colors |
 | `stickyHeader` | `boolean` | `true` | Fix header row during vertical scroll |
-| `rowHeight` | `number` | `32` | Fixed row height in pixels (required for virtual scrolling) |
+| `rowHeight` | `number` | `32`, or `44` under a coarse pointer | Fixed row height in pixels (required for virtual scrolling) |
 | `height` | `string` | `"100%"` | Component height CSS value |
 | `width` | `string` | `"100%"` | Component width CSS value |
 | `cssClass` | `string` | — | Additional CSS class on root element |
@@ -160,9 +162,21 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `onEditCancel` | `(node, column)` | Cell edit cancelled |
 | `onContextMenuAction` | `(actionId, node)` | Context menu action clicked |
 | `onDragValidate` | `(sources[], target, position) => boolean` | Validate drop operation |
-| `onDrop` | `(sources[], target, position)` | Rows dropped |
+| `onDrop` | `(sources[], target, position)` | Rows dropped, or moved by Move to or a key |
+| `undoMove` | `(move) => Promise<boolean>` | After a move by a drag, Move to or a key, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
+
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A row has a More button when the host has menu items or the row may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treegrid.js`, or the grid throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Touch drag.** `touchDrag: true` lifts a row at a touch long press, and a finger that then moves drags it onto another row, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The body scrolls when the finger is within 48 px of its top or bottom. The drop uses the mouse drop's position and checks, and calls `onDrop` and the `drop` channel after `onDragValidate`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the grid throws at creation.
+- **Selecting more than one row.** A finger has no `Shift` or `Ctrl`, so under a coarse pointer `selectionMode: "multi"` puts a 44 px checkbox at the start of each row, and a select-all box in the tree column's header (`TOUCH_EXPERIENCE.md` section 6.4). A tap on a row's box adds or removes that row and keeps the others. The header box selects every visible row that may be selected, shows a mixed state when some are, and clears them all when all are. A tap on the row itself still selects that row alone. The grid reads the pointer once, when it is created. With a mouse alone, `"multi"` looks as before.
+- **Targets.** Under a coarse pointer rows and headers are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
+- **Moving without a drag.** With `enableDragDrop` and `onDrop`, a row that may move has **Move to** in its menu, which lists the parent rows the host accepts. `Ctrl+Shift+Up` and `Down` move the focused row before or after its sibling. Both call `onDrop` and the `drop` channel as a drop does, after `onDragValidate` (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the grid throws at creation.
+- **Drags.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
 
 ## Keyboard Navigation
 
@@ -177,6 +191,7 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `Space` | Toggle row selection in tree column |
 | `Enter` | Activate row (tree column) / start editing (data column) |
 | `F2` | Start inline edit on focused cell |
+| `Shift+F10`, Menu key | Open the context menu for the focused row (the `openMenu` key binding) |
 | `Escape` | Cancel inline edit / close context menu |
 | `Tab` | Commit edit and move to next editable cell |
 | `Shift+Tab` | Commit edit and move to previous editable cell |

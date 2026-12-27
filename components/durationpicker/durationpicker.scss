@@ -35,8 +35,10 @@
     border-color: var(--theme-input-border);
     color: var(--theme-text-secondary);
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -108,8 +110,10 @@
     padding: $padding-y-sm $padding-x-sm;
     line-height: 1;
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -200,8 +204,10 @@
     font-size: $font-size-sm;
     line-height: 1;
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -272,4 +278,23 @@
 .durationpicker-disabled {
     opacity: 0.65;
     pointer-events: none;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .durationpicker-toggle,
+    .durationpicker-spinner-up,
+    .durationpicker-spinner-down,
+    .durationpicker-clear-btn,
+    .durationpicker-help-icon {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .durationpicker-input {
+        min-height: 44px;
+    }
 }

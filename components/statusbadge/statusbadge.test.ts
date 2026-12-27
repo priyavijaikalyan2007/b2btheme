@@ -10,6 +10,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import
 {
     StatusBadge,
@@ -293,6 +295,28 @@ describe("surface contract (B4)", () =>
         badge.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("on(click)_EnterAndSpace_EmitOncePerKeyAfterOnClick after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const order: string[] = [];
+        const badge = new StatusBadge(makeOptions({ clickable: true, onClick: () => order.push("option") }));
+        badge.on("click", (payload) => order.push(`channel:${String(payload)}`));
+        const el = badge.getElement()!;
+
+        el.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        pressKey(el, "Enter");
+        pressKey(el, " ");
+        pressKey(el, "a");
+
+        expect(order).toEqual(["option", "channel:Operational", "option", "channel:Operational"]);
+        badge.destroy();
+    });
+
     test("on(click)_NoOnClick_StillEmits", () =>
     {
         const heard = vi.fn();
@@ -449,3 +473,107 @@ describe("surface contract (B4)", () =>
         handle.destroy();
     });
 });
+
+// ============================================================================
+// CANONICAL MARKUP AND ADOPT MODE
+// ============================================================================
+
+/** The README's markup block under a heading. */
+function readmeBlock(heading: string): string
+{
+    const readme = readFileSync(join(process.cwd(), "components", "statusbadge", "README.md"), "utf8");
+    const block = new RegExp(`### ${heading}\\s+\`\`\`html\\n([\\s\\S]*?)\`\`\``).exec(readme);
+    if (!block) { throw new Error(`The README has no markup block under "${heading}".`); }
+    return block[1];
+}
+
+/**
+ * The element tree as tags, sorted attributes and trimmed text. The factory's
+ * id is left out, since a page has none, and the root's tag too: the factory
+ * renders a div and a page a span, which the stylesheet styles alike.
+ */
+function shape(el: Element, root = true): unknown
+{
+    const attrs = Array.from(el.attributes).filter(a => a.name !== "id").map(a => [a.name, a.value]).sort();
+    const kids = Array.from(el.childNodes)
+        .filter(n => n.nodeType === Node.ELEMENT_NODE || (n.textContent ?? "").trim() !== "")
+        .map(n => n.nodeType === Node.ELEMENT_NODE ? shape(n as Element, false) : (n.textContent ?? "").trim());
+    return [root ? "root" : el.tagName.toLowerCase(), attrs, kids];
+}
+
+describe("StatusBadge canonical markup", () =>
+{
+    test("Readme_ABadgeInText_EqualsTheFactoryMarkupWithNoPulse", () =>
+    {
+        const parsed = document.createElement("div");
+        parsed.innerHTML = readmeBlock("A badge in text");
+        const badge = createStatusBadge(container.id, { status: "operational", label: "Shipped", pulse: false });
+
+        expect(shape(badge.getElement() as Element)).toEqual(shape(parsed.firstElementChild as Element));
+        badge.destroy();
+    });
+
+    test("Render_WithoutStatus_Throws", () =>
+    {
+        expect(() => createStatusBadge(container.id, {})).toThrow(/options\.status is required/);
+    });
+});
+
+describe("StatusBadge adopt mode", () =>
+{
+    /** The README's badge, written into the container as a static page would. */
+    function writePage(): HTMLElement
+    {
+        container.innerHTML = `<p>MCP ${readmeBlock("A badge in text")}</p>`;
+        return container.querySelector(".statusbadge") as HTMLElement;
+    }
+
+    test("Adopt_ThePagesBadge_ReplacesNoNodeAndReadsIt", () =>
+    {
+        const page = writePage();
+        const badge = createStatusBadge(container.id, { adopt: true });
+
+        expect(badge.getElement()).toBe(page);
+        expect(container.querySelectorAll(".statusbadge").length).toBe(1);
+        expect(page.querySelector(".statusbadge-pulse")).toBeNull();
+        badge.setLabel("Live");
+        expect(page.querySelector(".statusbadge-label")?.textContent).toBe("Live");
+        badge.destroy();
+    });
+
+    test("Adopt_Clickable_SendsTheLabelAndDestroyLeavesTheMarkupAsSent", () =>
+    {
+        const page = writePage();
+        const before = page.outerHTML;
+        const onClick = vi.fn();
+        const badge = createStatusBadge(container.id, { adopt: true, clickable: true, onClick, tooltip: "Details" });
+        const heard: unknown[] = [];
+        badge.on("click", (p) => { heard.push(p); });
+        const role = page.getAttribute("role");
+
+        page.click();
+        badge.destroy();
+
+        expect(role).toBe("button");
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(heard).toEqual(["Shipped"]);
+        expect(container.querySelector(".statusbadge")).toBe(page);
+        expect(page.outerHTML).toBe(before);
+    });
+
+    test("Adopt_PulseTrue_AddsThePulseOnlyWhenAsked", () =>
+    {
+        const page = writePage();
+        const badge = createStatusBadge(container.id, { adopt: true, pulse: true });
+
+        expect(page.querySelector(".statusbadge-dot")?.classList.contains("statusbadge-pulse")).toBe(true);
+        badge.destroy();
+        expect(page.querySelector(".statusbadge-pulse")).toBeNull();
+    });
+
+    test("Adopt_NoBadgeInTheContainer_Throws", () =>
+    {
+        expect(() => createStatusBadge(container.id, { adopt: true })).toThrow(/holds no badge to adopt/);
+    });
+});
+

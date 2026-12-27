@@ -1,0 +1,242 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-PricingTable
+  PURPOSE: Standalone demo page for the PricingTable component: a switch
+     that works with no script, the same markup adopted so each switch is
+     announced, the table on the emphasis band, and a table from the
+     factory. The plans and prices are made up.
+  RELATES: [[PricingTable]], [[ComparisonTable]], [[SiteSection]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PricingTable - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../../dist/components/pricingtable/pricingtable.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            PricingTable
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-tags"></i> PricingTable</h2>
+            <p class="text-muted">
+                Plan cards with a monthly and yearly switch. The plans and prices here are made up. Each table
+                below is hand-written markup in a SiteSection, except the last.
+            </p>
+        </div>
+
+        <!-- 1. No script -->
+        <div class="demo-section mb-3">
+            <h3>A switch that works with no script</h3>
+            <p class="text-muted">This table is not adopted: the stylesheet alone swaps the prices. Tab to the switch and press the arrow keys.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection" id="host-static">
+                <section class="pricingtable" aria-label="Plans" id="plans-static">
+                    <fieldset class="pricingtable-billing">
+                        <legend>Billing period</legend>
+                        <input type="radio" name="plans-static-billing" id="plans-static-monthly" value="monthly" checked>
+                        <label for="plans-static-monthly">Monthly</label>
+                        <input type="radio" name="plans-static-billing" id="plans-static-yearly" value="yearly">
+                        <label for="plans-static-yearly">Yearly</label>
+                    </fieldset>
+                    <ul class="pricingtable-plans">
+                        <li class="pricingtable-plan">
+                            <h3 class="pricingtable-name">Free</h3>
+                            <p class="pricingtable-description">For one person trying it out.</p>
+                            <p class="pricingtable-price"><span class="pricingtable-amount">$0</span> <span class="pricingtable-period">for up to three people</span></p>
+                            <p class="pricingtable-action"><a class="btn btn-outline-secondary" href="#">Start free</a></p>
+                            <ul class="pricingtable-includes"><li>Two apps</li></ul>
+                        </li>
+                        <li class="pricingtable-plan pricingtable-highlight">
+                            <h3 class="pricingtable-name">Team</h3>
+                            <p class="pricingtable-badge">Most popular</p>
+                            <p class="pricingtable-description">For a team that plans with its agents, with every app and a record of every change.</p>
+                            <p class="pricingtable-price pricingtable-monthly"><span class="pricingtable-amount">$12</span> <span class="pricingtable-period">per user per month</span></p>
+                            <p class="pricingtable-price pricingtable-yearly"><span class="pricingtable-amount">$120</span> <span class="pricingtable-period">per user per year</span></p>
+                            <p class="pricingtable-action"><a class="btn btn-primary" href="#">Start</a></p>
+                            <ul class="pricingtable-includes"><li>Every app</li><li>A record of every change</li><li>Agents in every app</li></ul>
+                        </li>
+                        <li class="pricingtable-plan">
+                            <h3 class="pricingtable-name">Enterprise</h3>
+                            <p class="pricingtable-description">For an organization with its own controls.</p>
+                            <p class="pricingtable-price">Contact us</p>
+                            <p class="pricingtable-action"><a class="btn btn-outline-secondary" href="#">Talk to us</a></p>
+                            <ul class="pricingtable-includes"><li>Everything in Team</li><li>Your own region</li></ul>
+                        </li>
+                    </ul>
+                    <p class="pricingtable-status" aria-live="polite"></p>
+                </section>
+            </section>
+        </div>
+
+        <!-- 2. Adopted -->
+        <div class="demo-section mb-3">
+            <h3>The same markup, adopted, so each switch is announced</h3>
+            <p class="text-muted"><code>createPricingTable(host, { adopt: true })</code> writes each switch to the polite live region.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-muted" id="host-adopted">
+                <section class="pricingtable" aria-label="Plans, adopted" id="plans-adopted">
+                    <fieldset class="pricingtable-billing">
+                        <legend>Billing period</legend>
+                        <input type="radio" name="plans-adopted-billing" id="plans-adopted-monthly" value="monthly" checked>
+                        <label for="plans-adopted-monthly">Monthly</label>
+                        <input type="radio" name="plans-adopted-billing" id="plans-adopted-yearly" value="yearly">
+                        <label for="plans-adopted-yearly">Yearly</label>
+                    </fieldset>
+                    <ul class="pricingtable-plans">
+                        <li class="pricingtable-plan">
+                            <h3 class="pricingtable-name">Free</h3>
+                            <p class="pricingtable-description">For one person trying it out.</p>
+                            <p class="pricingtable-price"><span class="pricingtable-amount">$0</span> <span class="pricingtable-period">for up to three people</span></p>
+                            <p class="pricingtable-action"><a class="btn btn-outline-secondary" href="#">Start free</a></p>
+                            <ul class="pricingtable-includes"><li>Two apps</li></ul>
+                        </li>
+                        <li class="pricingtable-plan pricingtable-highlight">
+                            <h3 class="pricingtable-name">Team</h3>
+                            <p class="pricingtable-badge">Most popular</p>
+                            <p class="pricingtable-description">For a team that plans with its agents, with every app and a record of every change.</p>
+                            <p class="pricingtable-price pricingtable-monthly"><span class="pricingtable-amount">$12</span> <span class="pricingtable-period">per user per month</span></p>
+                            <p class="pricingtable-price pricingtable-yearly"><span class="pricingtable-amount">$120</span> <span class="pricingtable-period">per user per year</span></p>
+                            <p class="pricingtable-action"><a class="btn btn-primary" href="#">Start</a></p>
+                            <ul class="pricingtable-includes"><li>Every app</li><li>A record of every change</li><li>Agents in every app</li></ul>
+                        </li>
+                        <li class="pricingtable-plan">
+                            <h3 class="pricingtable-name">Enterprise</h3>
+                            <p class="pricingtable-description">For an organization with its own controls.</p>
+                            <p class="pricingtable-price">Contact us</p>
+                            <p class="pricingtable-action"><a class="btn btn-outline-secondary" href="#">Talk to us</a></p>
+                            <ul class="pricingtable-includes"><li>Everything in Team</li><li>Your own region</li></ul>
+                        </li>
+                    </ul>
+                    <p class="pricingtable-status" aria-live="polite"></p>
+                </section>
+            </section>
+        </div>
+
+        <!-- 3. Emphasis -->
+        <div class="demo-section mb-3">
+            <h3>On the emphasis band</h3>
+            <p class="text-muted">The cards drop their fill and take the band's ink.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-emphasis" id="host-emphasis">
+                <section class="pricingtable" aria-label="Plans on the emphasis band" id="plans-emphasis">
+                    <fieldset class="pricingtable-billing">
+                        <legend>Billing period</legend>
+                        <input type="radio" name="plans-emphasis-billing" id="plans-emphasis-monthly" value="monthly" checked>
+                        <label for="plans-emphasis-monthly">Monthly</label>
+                        <input type="radio" name="plans-emphasis-billing" id="plans-emphasis-yearly" value="yearly">
+                        <label for="plans-emphasis-yearly">Yearly</label>
+                    </fieldset>
+                    <ul class="pricingtable-plans">
+                        <li class="pricingtable-plan">
+                            <h3 class="pricingtable-name">Free</h3>
+                            <p class="pricingtable-description">For one person trying it out.</p>
+                            <p class="pricingtable-price"><span class="pricingtable-amount">$0</span> <span class="pricingtable-period">for up to three people</span></p>
+                            <p class="pricingtable-action"><a class="btn btn-outline-secondary" href="#">Start free</a></p>
+                            <ul class="pricingtable-includes"><li>Two apps</li></ul>
+                        </li>
+                        <li class="pricingtable-plan pricingtable-highlight">
+                            <h3 class="pricingtable-name">Team</h3>
+                            <p class="pricingtable-badge">Most popular</p>
+                            <p class="pricingtable-description">For a team that plans with its agents, with every app and a record of every change.</p>
+                            <p class="pricingtable-price pricingtable-monthly"><span class="pricingtable-amount">$12</span> <span class="pricingtable-period">per user per month</span></p>
+                            <p class="pricingtable-price pricingtable-yearly"><span class="pricingtable-amount">$120</span> <span class="pricingtable-period">per user per year</span></p>
+                            <p class="pricingtable-action"><a class="btn btn-primary" href="#">Start</a></p>
+                            <ul class="pricingtable-includes"><li>Every app</li><li>A record of every change</li><li>Agents in every app</li></ul>
+                        </li>
+                        <li class="pricingtable-plan">
+                            <h3 class="pricingtable-name">Enterprise</h3>
+                            <p class="pricingtable-description">For an organization with its own controls.</p>
+                            <p class="pricingtable-price">Contact us</p>
+                            <p class="pricingtable-action"><a class="btn btn-outline-secondary" href="#">Talk to us</a></p>
+                            <ul class="pricingtable-includes"><li>Everything in Team</li><li>Your own region</li></ul>
+                        </li>
+                    </ul>
+                    <p class="pricingtable-status" aria-live="polite"></p>
+                </section>
+            </section>
+        </div>
+
+        <!-- 4. From the factory -->
+        <div class="demo-section mb-3">
+            <h3>From the factory</h3>
+            <p class="text-muted">The same markup from data, with actions written as an agent writes them: buttons
+                that send <code>action</code>.</p>
+        </div>
+        <div class="border rounded overflow-hidden mb-2">
+            <section class="sitesection" id="plans-factory"></section>
+        </div>
+        <p class="text-muted mt-2 mb-5" id="plans-factory-heard">Clicked: nothing yet.</p>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/pricingtable/pricingtable.js"></script>
+
+    <script>
+    // PricingTable demo
+    (function() {
+        createPricingTable("host-adopted", { adopt: true });
+
+        var table = createPricingTable("plans-factory", {
+            label: "Made from data",
+            billing: true,
+            plans: [
+                { name: "Team", price: { amount: "$12", period: "per user per month" },
+                  yearly: { amount: "$120", period: "per user per year" },
+                  action: { text: "Choose Team", primary: true }, includes: ["Every app"] },
+                { name: "Enterprise", price: { text: "Contact us" }, action: { text: "Choose Enterprise" } }
+            ]
+        });
+        table.on("action", function(click) {
+            document.getElementById("plans-factory-heard").textContent = "Clicked: " + click.text + ".";
+        });
+    })();
+    </script>
+</body>
+</html>

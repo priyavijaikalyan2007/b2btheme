@@ -4,7 +4,9 @@ module.exports = {
     plugins: {
         autoprefixer: {},
         cssnano: {
-            preset: ["default", { discardComments: { removeAll: true } }]
+            // The first "/*!" comment stays: custom.css's license banner, for the theme and the Bootstrap it
+            // includes. Every other comment goes. Structure check [34] fails if a served file loses its banner.
+            preset: ["default", { discardComments: { removeAllButFirst: true } }]
         }
     }
 };

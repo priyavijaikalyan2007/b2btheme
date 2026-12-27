@@ -85,6 +85,14 @@ They are separate controls because they are very different acts. Selecting a tur
 
 The branch control is revealed on hover to keep the transcript quiet at rest, and is always visible on coarse pointers where hover does not exist.
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The input belongs to the operating system.
+
+- **The branch button shows on a device without hover.** With hover it shows while a pointer is over the turn, or on focus (#181).
+- **The input is left to the browser**, which scrolls a focused field into view when the on-screen keyboard opens. A host that fixes ChatDock to the bottom of the window should test it on an iPhone, where a fixed element can sit under the keyboard.
+- **Targets.** Under a coarse pointer, the branch and send buttons are 44 px. Hover colors show only on a device with hover.
+
 ## Accessibility
 
 The transcript is `role="log"` with `aria-live="polite"`, so new turns are announced without stealing focus. Turns are keyboard-reachable and respond to Enter. Every control is a real `<button type="button">`.

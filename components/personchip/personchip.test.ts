@@ -420,3 +420,32 @@ describe("surface contract (B4)", () =>
         expect(heard).not.toHaveBeenCalled();
     });
 });
+
+// ============================================================================
+// TOUCH: A TAP IS NOT A HOVER (#181)
+// ============================================================================
+
+describe("PersonChip hover on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 6: the pointer decides, not the device.
+    test("a mouse calls onHover and onHoverOut, and a finger calls neither", () =>
+    {
+        const onHover = vi.fn();
+        const onHoverOut = vi.fn();
+        const chip = new PersonChip(makeOptions({ onHover, onHoverOut }));
+        const el = chip.getElement();
+        const point = (type: string, pointerType: string): boolean =>
+            el.dispatchEvent(new PointerEvent(type, { pointerType }));
+
+        point("pointerenter", "touch");
+        point("pointerleave", "touch");
+        expect(onHover).not.toHaveBeenCalled();
+        expect(onHoverOut).not.toHaveBeenCalled();
+
+        point("pointerenter", "mouse");
+        point("pointerleave", "mouse");
+        expect(onHover).toHaveBeenCalledTimes(1);
+        expect(onHoverOut).toHaveBeenCalledTimes(1);
+        chip.destroy();
+    });
+});

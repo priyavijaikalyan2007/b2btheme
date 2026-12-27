@@ -17,6 +17,8 @@ import
     readThemeMode,
     resolveThemeMode,
     runThemeInit,
+    readStorageKey,
+    buildBrowserEnvironment,
 } from "./themeinit";
 import type
 {
@@ -345,5 +347,61 @@ describe("runThemeInit", () =>
         const { env, root } = makeEnv({ cookie: "knobby-theme=evil", storage: "dark" });
         runThemeInit(env);
         expect(themeOf(root)).toBe("dark");
+    });
+});
+
+// ============================================================================
+// THE STORAGE KEY A PAGE NAMES ON THE SCRIPT TAG
+// ============================================================================
+
+describe("readStorageKey", () =>
+{
+    test("NoAttribute_ReturnsTheSharedKey", () =>
+    {
+        expect([readStorageKey(null), readStorageKey(document.createElement("script"))])
+            .toEqual(["knobby-theme", "knobby-theme"]);
+    });
+
+    test("DataStorageKey_ReturnsIt", () =>
+    {
+        const script = document.createElement("script");
+        script.setAttribute("data-storage-key", "outcrop-theme");
+
+        expect(readStorageKey(script)).toBe("outcrop-theme");
+    });
+
+    test("NotAKey_Throws", () =>
+    {
+        const script = document.createElement("script");
+        script.setAttribute("data-storage-key", "a b;c");
+
+        expect(() => readStorageKey(script)).toThrow(/data-storage-key "a b;c" is not a key/);
+    });
+});
+
+describe("a named storage key", () =>
+{
+    test("CookieOfTheNamedKey_Wins_AndTheSharedCookieIsIgnored", () =>
+    {
+        const named = makeEnv({ cookie: "knobby-theme=dark; outcrop-theme=light" });
+        named.env.key = "outcrop-theme";
+
+        expect(readThemeMode(named.env)).toBe("light");
+    });
+
+    test("BrowserEnvironment_ReadsLocalStorageUnderTheKey", () =>
+    {
+        localStorage.setItem("outcrop-theme", "dark");
+        localStorage.setItem("knobby-theme", "light");
+        try
+        {
+            expect([buildBrowserEnvironment("outcrop-theme").readStorage(), buildBrowserEnvironment().readStorage()])
+                .toEqual(["dark", "light"]);
+        }
+        finally
+        {
+            localStorage.removeItem("outcrop-theme");
+            localStorage.removeItem("knobby-theme");
+        }
     });
 });

@@ -11,6 +11,8 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+// Every GraphCanvas reads its pointer through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 import { createGraphCanvas } from "./graphcanvas";
 import type { GraphCanvasOptions, GraphNode } from "./graphcanvas";
 import { createHoverCard } from "../hovercard/hovercard";
@@ -42,7 +44,7 @@ function hoverFirstNode(): void
     const nodes = document.querySelectorAll<SVGElement>(".gc-node");
     const first = nodes[0];
     if (!first) { throw new Error("no node rendered"); }
-    first.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+    first.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
 }
 
 beforeEach(() =>

@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="../../dist/icons/fluent-ui/fluent-ui-color.css">
     <link rel="stylesheet" href="../../dist/icons/fluent-ui/fluent-ui-16-regular.css">
     <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/numberinput/numberinput.css">
     <link rel="stylesheet" href="../../dist/components/ribbon/ribbon.css">
     <link rel="stylesheet" href="../../dist/components/presenceindicator/presenceindicator.css">
     <link rel="stylesheet" href="../../dist/components/personchip/personchip.css">
@@ -93,7 +94,9 @@
     <script src="../../dist/components/statusbadge/statusbadge.js"></script>
     <script src="../../dist/components/fontdropdown/fontdropdown.js"></script>
     <!-- The style gallery's previews are HTML, which Ribbon inserts only through DOMPurify. -->
-    <script src="../../dist/lib/dompurify-3.4.17.js"></script>
+    <script src="../../dist/lib/dompurify-3.5.1.js"></script>
+    <!-- The number control is built on NumberInput. -->
+    <script src="../../dist/components/numberinput/numberinput.js"></script>
     <script src="../../dist/components/ribbon/ribbon.js"></script>
 
     <script>
@@ -212,19 +215,14 @@
                             controls: [
                                 /* Row 1: FontDropdown component + font size */
                                 { type: "row-break", id: "font-break-0" },
-                                { type: "custom", id: "font-family", size: "small", element: function() {
-                                    var wrap = document.createElement("div");
-                                    wrap.id = "ribbon-font-dropdown-host";
-                                    wrap.style.width = "140px";
-                                    document.body.appendChild(wrap);
-                                    var fd = createFontDropdown("ribbon-font-dropdown-host", {
+                                { type: "custom", id: "font-family", size: "small", width: "140px", mount: function(container) {
+                                    var fd = createFontDropdown(container.id, {
                                         value: "Arial",
                                         size: "sm",
                                         showRecent: true,
                                         onChange: function(font) { logEvent("Font: " + font.label); }
                                     });
-                                    document.body.removeChild(wrap);
-                                    return wrap;
+                                    return function() { fd.destroy(); };
                                 } },
                                 { type: "dropdown", id: "font-size", options: [{ value: "8", label: "8" }, { value: "9", label: "9" }, { value: "10", label: "10" }, { value: "11", label: "11" }, { value: "12", label: "12" }, { value: "14", label: "14" }, { value: "16", label: "16" }, { value: "18", label: "18" }, { value: "24", label: "24" }, { value: "36", label: "36" }], value: "11", width: "55px", onChange: function(v) { logEvent("Size: " + v); } },
                                 { type: "row-break", id: "font-break-1" },
@@ -293,7 +291,13 @@
                             id: "tables",
                             label: "Tables",
                             controls: [
-                                { type: "button", id: "insert-table", label: "Table", icon: "bi bi-table", size: "large", keyTip: "T", onClick: function() { logEvent("Insert Table"); } }
+                                { type: "button", id: "insert-table", label: "Table", icon: "bi bi-table", size: "large", keyTip: "T", onClick: function() { logEvent("Insert Table"); } },
+                                { type: "split-button", id: "export", label: "Export", tooltip: "Export the document", size: "large", rememberLast: true,
+                                  menuItems: [
+                                      { id: "export-pdf", label: "PDF", icon: "bi bi-filetype-pdf", onClick: function(item, on) { logEvent("Export as PDF, options: " + (on.join(", ") || "none")); } },
+                                      { id: "export-docx", label: "Word", icon: "bi bi-filetype-docx", onClick: function(item, on) { logEvent("Export as Word, options: " + (on.join(", ") || "none")); } }
+                                  ],
+                                  options: [{ id: "with-comments", label: "With comments" }] }
                             ]
                         },
                         {

@@ -75,6 +75,11 @@ var picker = createAnglePicker("toolbar-angle", {
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down and remove from DOM |
 
+## Pointer and touch
+
+- **The dial** takes every direction of a drag (`touch-action: none`). A canceled drag puts the angle back, and `onChange` hears it (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the dropdown's button is 44 px, and the number field 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 ### Dial Focused

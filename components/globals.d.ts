@@ -108,7 +108,8 @@ import type { FlowLayout, createFlowLayout } from "./flowlayout/flowlayout";
 import type { FontDropdown, createFontDropdown } from "./fontdropdown/fontdropdown";
 import type { FormDialog, FormDialogOptions, createFormDialog } from "./formdialog/formdialog";
 import type { Gauge, createBarGauge, createGauge, createRingGauge, createTileGauge } from "./gauge/gauge";
-import type { createGestureRecognizer } from "./gesturerecognizer/gesturerecognizer";
+import type { createGestureRecognizer, createLiftDrag } from "./gesturerecognizer/gesturerecognizer";
+import type { createExpressionBuilder } from "./expressionbuilder/expressionbuilder";
 import type { GradientPicker, createGradientPicker } from "./gradientpicker/gradientpicker";
 import type { GraphCanvas, GraphCanvasOptions, createGraphCanvas } from "./graphcanvas/graphcanvas";
 import type { createGraphLegend } from "./graphlegend/graphlegend";
@@ -151,6 +152,7 @@ import type { MaskedEntry, createMaskedEntry } from "./maskedentry/maskedentry";
 import type { MetricCard, createMetricCard } from "./metriccard/metriccard";
 import type { MultiselectCombo, createMultiselectCombo } from "./multiselectcombo/multiselectcombo";
 import type { NavRail, NavRailManager, createNavRail } from "./navrail/navrail";
+import type { createNumberInput } from "./numberinput/numberinput";
 import type { createNotificationCenter } from "./notificationcenter/notificationcenter";
 import type { createOrientationPicker } from "./orientationpicker/orientationpicker";
 import type { PeoplePicker, createPeoplePicker } from "./peoplepicker/peoplepicker";
@@ -186,9 +188,41 @@ import type
     createSidebar,
 } from "./sidebar/sidebar";
 import type { SiteFooter, createSiteFooter } from "./sitefooter/sitefooter";
+import type { createSiteHeader } from "./siteheader/siteheader";
+import type { createMediaFrame } from "./mediaframe/mediaframe";
+import type { createSiteSection } from "./sitesection/sitesection";
+import type { createFeatureGrid } from "./featuregrid/featuregrid";
+import type { createFeatureRow } from "./featurerow/featurerow";
+import type { createCTABand } from "./ctaband/ctaband";
+import type { createStackDiagram } from "./stackdiagram/stackdiagram";
+import type { createFAQList } from "./faqlist/faqlist";
+import type { createComparisonTable } from "./comparisontable/comparisontable";
+import type { createLogoCloud } from "./logocloud/logocloud";
+import type { createTestimonials } from "./testimonials/testimonials";
+import type { createStatBand } from "./statband/statband";
+import type { createSiteBackdrop } from "./sitebackdrop/sitebackdrop";
+import type { createPricingTable } from "./pricingtable/pricingtable";
+import type { createConsentCore } from "./consentcore/consentcore";
+import type { createConsentBanner } from "./consentbanner/consentbanner";
+import type { createConsentPrompt } from "./consentprompt/consentprompt";
 import type { SizesPicker, createSizesPicker } from "./sizespicker/sizespicker";
 import type { SkeletonLoader, createSkeletonLoader } from "./skeletonloader/skeletonloader";
 import type { createSlider } from "./slider/slider";
+import type { createSplitButton } from "./splitbutton/splitbutton";
+import type { createProgressButton } from "./progressbutton/progressbutton";
+import type { createRichButton } from "./richbutton/richbutton";
+import type { createChoiceCards } from "./choicecards/choicecards";
+import type { createReadout } from "./readout/readout";
+import type { createReadoutList } from "./readoutlist/readoutlist";
+import type { createUptimeBar } from "./uptimebar/uptimebar";
+import type { createSlaTimer } from "./slatimer/slatimer";
+import type { createControlLock } from "./controllock/controllock";
+import type { createIncidentHeader } from "./incidentheader/incidentheader";
+import type { createResponderRoster } from "./responderroster/responderroster";
+import type { createGantt } from "./gantt/gantt";
+import type { createOnCallNow } from "./oncallnow/oncallnow";
+import type { createOnCallSchedule } from "./oncallschedule/oncallschedule";
+import type { createHeatmap } from "./heatmap/heatmap";
 import type { SmartTextInputEngine, createSmartTextInput } from "./smarttextinput/smarttextinput";
 import type { createSpacingPicker } from "./spacingpicker/spacingpicker";
 import type { createSpineMap } from "./spinemap/spinemap";
@@ -213,7 +247,7 @@ import type { TenantSwitcher, createTenantSwitcher } from "./tenantswitcher/tena
 import type { createThemeToggle } from "./themetoggle/themetoggle";
 import type { Timeline, createTimeline } from "./timeline/timeline";
 import type { TimePicker, createTimePicker } from "./timepicker/timepicker";
-import type { TimezonePicker, createTimezonePicker } from "./timezonepicker/timezonepicker";
+import type { TimezonePicker, createTimezonePicker, searchTimezones } from "./timezonepicker/timezonepicker";
 import type
 {
     clearAllToasts,
@@ -289,6 +323,33 @@ declare global
          * decides who ships the file, not what the global looks like here.
          */
         Chart?: new (ctx: unknown, config: unknown) => { destroy(): void; update(): void };
+
+        /**
+         * Vendored into `dist/lib`. The chartjs-chart-matrix plugin, which
+         * registers the `matrix` chart type with `Chart` when it loads.
+         * Heatmap reads it only to know the plugin is loaded.
+         */
+        "chartjs-chart-matrix"?: unknown;
+
+        /**
+         * Vendored into `dist/lib`. The chartjs-plugin-annotation plugin,
+         * which registers itself with `Chart` when it loads. ChartPanel reads
+         * it only to know the plugin is loaded, for its lines and bands.
+         */
+        "chartjs-plugin-annotation"?: unknown;
+
+        /**
+         * Vendored into `dist/lib`. The chartjs-plugin-zoom plugin, which
+         * registers itself with `Chart` when it loads. ChartPanel reads it
+         * only to know the plugin is loaded, for a zoomable chart.
+         */
+        ChartZoom?: unknown;
+
+        /**
+         * Vendored into `dist/lib`. Luxon, which chartjs-adapter-luxon reads.
+         * ChartPanel reads time strings and time zones with it.
+         */
+        luxon?: unknown;
 
         /**
          * Vendored into `dist/lib`. The Markdown editor that RichTextInput and
@@ -503,8 +564,14 @@ declare global
         createRingGauge?: typeof createRingGauge;
         createTileGauge?: typeof createTileGauge;
 
+        /** Published by the ExpressionBuilder component. */
+        createExpressionBuilder?: typeof createExpressionBuilder;
+
         /** Published by the GestureRecognizer component. */
         createGestureRecognizer?: typeof createGestureRecognizer;
+
+        /** Published by the GestureRecognizer component: the long-press drag (TOUCH_EXPERIENCE.md section 6.4). */
+        createLiftDrag?: typeof createLiftDrag;
 
         /** Published by the GradientPicker component. */
         createGradientPicker?: typeof createGradientPicker;
@@ -611,6 +678,9 @@ declare global
         __navRailManager?: NavRailManager;
         createNavRail?: typeof createNavRail;
 
+        /** Published by the NumberInput component. */
+        createNumberInput?: typeof createNumberInput;
+
         /** Published by the NotificationCenter component. */
         createNotificationCenter?: typeof createNotificationCenter;
 
@@ -645,6 +715,14 @@ declare global
 
         /** Published by the PropertyInspector component. */
         createPropertyInspector?: typeof createPropertyInspector;
+
+        /**
+         * Published by the QueryLanguage component (#205). Written out rather than imported: that component
+         * imports generated code and the antlr4 runtime, which tsconfig.json leaves out. Its own typecheck
+         * (tsconfig.querylanguage.json) holds this shape to the function it assigns.
+         */
+        colorQuery?: (text: string) => Array<{ start: number; end: number;
+            kind: "keyword" | "key" | "operator" | "value" | "variable" }>;
 
         /** Published by the ReasoningAccordion component. */
         createReasoningAccordion?: typeof createReasoningAccordion;
@@ -696,6 +774,42 @@ declare global
 
         /** Published by the SiteFooter component. */
         createSiteFooter?: typeof createSiteFooter;
+        /** Published by the SiteHeader component. */
+        createSiteHeader?: typeof createSiteHeader;
+        /** Published by the MediaFrame component. */
+        createMediaFrame?: typeof createMediaFrame;
+        /** Published by the SiteSection component. */
+        createSiteSection?: typeof createSiteSection;
+        /** Published by the FeatureGrid component. */
+        createFeatureGrid?: typeof createFeatureGrid;
+        /** Published by the FeatureRow component. */
+        createFeatureRow?: typeof createFeatureRow;
+        /** Published by the CTABand component. */
+        createCTABand?: typeof createCTABand;
+        /** Published by the StackDiagram component. */
+        createStackDiagram?: typeof createStackDiagram;
+        /** Published by the FAQList component. */
+        createFAQList?: typeof createFAQList;
+        /** Published by the ComparisonTable component. */
+        createComparisonTable?: typeof createComparisonTable;
+        /** Published by the LogoCloud component. */
+        createLogoCloud?: typeof createLogoCloud;
+        /** Published by the Testimonials component. */
+        createTestimonials?: typeof createTestimonials;
+        /** Published by the StatBand component. */
+        createStatBand?: typeof createStatBand;
+        /** Published by the SiteBackdrop component. */
+        createSiteBackdrop?: typeof createSiteBackdrop;
+        /** Published by the PricingTable component. */
+        createPricingTable?: typeof createPricingTable;
+        /** Published by the ConsentCore module. */
+        createConsentCore?: typeof createConsentCore;
+        /** Published by the ConsentBanner component. */
+        createConsentBanner?: typeof createConsentBanner;
+        /** Published by the ConsentPrompt component. */
+        createConsentPrompt?: typeof createConsentPrompt;
+        /** Google's tag, which a site loads; ConsentBanner calls gtag("consent", "update", ...) on it. */
+        gtag?: (...args: unknown[]) => void;
 
         /** Published by the Sizespicker component. */
         createSizesPicker?: typeof createSizesPicker;
@@ -705,6 +819,35 @@ declare global
 
         /** Published by the Slider component. */
         createSlider?: typeof createSlider;
+
+        /** Published by the SplitButton component. */
+        createSplitButton?: typeof createSplitButton;
+
+        /** Published by the ProgressButton component. */
+        createProgressButton?: typeof createProgressButton;
+
+        /** Published by the RichButton component. */
+        createRichButton?: typeof createRichButton;
+
+        /** Published by the ChoiceCards component. */
+        createChoiceCards?: typeof createChoiceCards;
+
+        /** Published by the Readout component. */
+        createReadout?: typeof createReadout;
+
+        /** Published by the ReadoutList component. */
+        createReadoutList?: typeof createReadoutList;
+
+        /** Published by the UptimeBar component. */
+        createUptimeBar?: typeof createUptimeBar;
+        createSlaTimer?: typeof createSlaTimer;
+        createControlLock?: typeof createControlLock;
+        createIncidentHeader?: typeof createIncidentHeader;
+        createResponderRoster?: typeof createResponderRoster;
+        createGantt?: typeof createGantt;
+        createOnCallNow?: typeof createOnCallNow;
+        createOnCallSchedule?: typeof createOnCallSchedule;
+        createHeatmap?: typeof createHeatmap;
 
         /** Published by the Smarttextinput component. */
         createSmartTextInput?: typeof createSmartTextInput;
@@ -772,6 +915,7 @@ declare global
 
         /** Published by the TimezonePicker component. */
         createTimezonePicker?: typeof createTimezonePicker;
+        searchTimezones?: typeof searchTimezones;
 
         /** Published by the Toast component. */
         clearAllToasts?: typeof clearAllToasts;

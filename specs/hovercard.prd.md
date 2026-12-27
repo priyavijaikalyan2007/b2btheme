@@ -104,9 +104,11 @@ The card hides on:
 
 ### 4.7 Touch Behavior
 
-- Pointer-hover is not emulated on touch. On a primary-pointer-coarse device (`matchMedia('(hover: none)')`), HoverCard does not open via `attachHoverCard`.
-- Long-press is **not** hijacked for HoverCard — it belongs to ContextMenu per the existing `attachLongPress` helper in `components/contextmenu/`.
-- Touch users get the richer alternative the host ships (PropertyInspector drawer, modal, etc.). Hosts must decide — HoverCard does not paper over it.
+- The pointer decides, not the device (`TOUCH_EXPERIENCE.md` section 9, item 6). `attachHoverCard` opens the card on a mouse or pen hover, and on keyboard focus (`:focus-visible`). A touch pointer does not hover, so it opens nothing by default. A tap that focuses the anchor does not open the card either.
+- **The owner, 4 December 2026: a tap opens the card only when the host asks.** Its anchors usually act on a tap already: ActionItems rows select, and graph nodes select or open. `AttachHoverCardOptions.openOnTap` makes a tap pin the card, for an anchor with no tap action of its own, such as an information icon or a badge. A second tap on the anchor closes it.
+- A pinned card opens at once. It closes on a tap or click outside the card and the anchor, `Escape`, a scroll or a resize. Hosts that call `show()` themselves pin it with `show(anchor, content, { pinned: true })`.
+- Long-press is **not** hijacked for HoverCard. It belongs to ContextMenu (`TOUCH_EXPERIENCE.md` rule 3).
+- Where the host does not turn on the tap, touch users get the richer alternative the host ships (PropertyInspector drawer, modal, and so on), as `TOUCH_EXPERIENCE.md` section 8 requires for a hover.
 
 ### 4.8 Styling & Theming
 

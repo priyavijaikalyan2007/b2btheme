@@ -1,0 +1,270 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: PricingTableStyles
+ * 📜 PURPOSE: Styles for two to four plan cards on a public page, with a
+ *    monthly and yearly switch made of native radio buttons. This file is
+ *    the contract: it works on hand-written markup with no script.
+ * 🔗 RELATES: [[PricingTable]], [[ComparisonTable]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.pricingtable {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 1.5;
+}
+
+// ============================================================================
+// BILLING SWITCH (P6): native radio buttons, so no script is needed
+// ============================================================================
+// The radios stay in the page, so the keyboard and screen readers work as they
+// do for any radio group. Each is hidden from sight under its label, and its
+// focus ring shows on the label.
+
+.pricingtable-billing {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-self: center;
+    gap: $spacer * 0.25;
+    margin: 0;
+    padding: $spacer * 0.25;
+    border: 1px solid var(--theme-border-color);
+    border-radius: 999px;
+
+    > legend {
+        float: left;
+        width: auto;
+        margin: 0 $spacer * 0.5;
+        padding: 0;
+        color: var(--theme-text-secondary);
+        font-size: $font-size-sm;
+    }
+
+    > input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+
+    > label {
+        padding: $spacer * 0.375 $spacer;
+        border-radius: 999px;
+        color: var(--theme-text-primary);
+        font-weight: $font-weight-semibold;
+        cursor: pointer;
+    }
+
+    > input:checked + label {
+        background-color: var(--theme-primary);
+        color: var(--theme-text-on-primary);
+    }
+
+    > input:focus-visible + label {
+        outline: 2px solid var(--theme-focus-border);
+        outline-offset: 2px;
+    }
+}
+
+// The polite announcement the optional script writes. Hidden from sight.
+.pricingtable-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// Without a choice, the monthly price shows. The yearly radio swaps them.
+.pricingtable-plan .pricingtable-yearly,
+.pricingtable:has(.pricingtable-billing input[value="yearly"]:checked) .pricingtable-plan .pricingtable-monthly {
+    display: none;
+}
+
+.pricingtable:has(.pricingtable-billing input[value="yearly"]:checked) .pricingtable-plan .pricingtable-yearly {
+    display: block;
+}
+
+// ============================================================================
+// PLANS (P1, P5): one column, and from lg equal columns whose parts share rows
+// ============================================================================
+// From lg each plan takes the same six rows through a subgrid, so the prices
+// and the actions line up whatever the length of the descriptions.
+
+.pricingtable-plans {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacer * 1.5;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pricingtable-plan {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 0.75;
+    min-width: 0;
+    padding: $spacer * 1.5;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-surface-raised-bg);
+}
+
+@media (min-width: map-get($grid-breakpoints, lg)) {
+    .pricingtable-plans {
+        grid-template-rows: repeat(6, auto);
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+        column-gap: $spacer * 1.5;
+        row-gap: 0;
+    }
+
+    .pricingtable-plan {
+        display: grid;
+        grid-row: span 6;
+        grid-template-rows: subgrid;
+        row-gap: $spacer * 0.75;
+
+        > .pricingtable-badge { grid-row: 1; }
+        > .pricingtable-name { grid-row: 2; }
+        > .pricingtable-description { grid-row: 3; }
+        > .pricingtable-price { grid-row: 4; }
+        > .pricingtable-action { grid-row: 5; }
+        > .pricingtable-includes { grid-row: 6; }
+    }
+}
+
+// ============================================================================
+// PLAN PARTS (P2 to P4)
+// ============================================================================
+
+.pricingtable-name {
+    margin: 0;
+    color: var(--theme-text-primary);
+    font-size: var(--theme-item-title);
+    font-weight: $font-weight-semibold;
+}
+
+// The badge follows the name in the DOM and is lifted above it, so the name
+// is read first. It carries its meaning in its text.
+.pricingtable-badge {
+    order: -1;
+    align-self: start;
+    justify-self: start;
+    margin: 0;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    color: var(--theme-primary-text);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+}
+
+.pricingtable-description {
+    margin: 0;
+    color: var(--theme-text-secondary);
+}
+
+.pricingtable-price {
+    margin: 0;
+    color: var(--theme-text-primary);
+}
+
+.pricingtable-amount {
+    font-size: var(--theme-section-title);
+    font-variant-numeric: tabular-nums;
+    font-weight: $font-weight-semibold;
+    line-height: 1.1;
+}
+
+.pricingtable-period {
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+}
+
+.pricingtable-action {
+    margin: 0;
+
+    > .btn { width: 100%; }
+}
+
+// The check is decoration: the list carries the meaning.
+.pricingtable-includes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        position: relative;
+        padding-left: 1.75em;
+
+        + li { margin-top: $spacer * 0.5; }
+
+        &::before {
+            content: "\2713" / "";
+            position: absolute;
+            left: 0;
+            color: var(--theme-primary-text);
+            font-weight: $font-weight-semibold;
+        }
+    }
+}
+
+// The plan a page points to. Its border is heavier, and its badge names it in
+// text, so the highlight does not rest on color alone.
+.pricingtable-highlight {
+    border: 2px solid var(--theme-primary);
+}
+
+// ============================================================================
+// ON THE EMPHASIS BAND (P8)
+// ============================================================================
+// The band sets the text tokens to its ink, but the cards' fill, the accents
+// and the switch are page colors. So they take the band's ink.
+
+.sitesection-emphasis .pricingtable {
+    .pricingtable-plan,
+    .pricingtable-billing {
+        border-color: var(--theme-text-on-inverse);
+        background-color: transparent;
+    }
+
+    .pricingtable-badge,
+    .pricingtable-includes > li::before {
+        color: var(--theme-text-on-inverse);
+    }
+
+    .pricingtable-billing > input:checked + label {
+        background-color: var(--theme-text-on-inverse);
+        color: var(--theme-surface-inverse-bg);
+    }
+
+    .pricingtable-billing > input:focus-visible + label {
+        outline-color: var(--theme-text-on-inverse);
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .pricingtable-billing > label {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .pricingtable-action > .btn {
+        min-height: 44px;
+    }
+}

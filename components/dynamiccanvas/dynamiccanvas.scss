@@ -69,6 +69,10 @@
     background-color: var(--theme-surface-raised-bg, #{$gray-100});
     cursor: grab;
     user-select: none;
+    // The title bar is a drag handle, so the drag starts at once and the page does not scroll
+    // (TOUCH_EXPERIENCE.md section 9, the touch-action table).
+    touch-action: none;
+    -webkit-touch-callout: none;
 
     &:active
     {
@@ -99,7 +103,6 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    // Meets the 40px coarse-pointer target from ADR-120 via padding on touch.
     min-width: 22px;
     min-height: 22px;
     padding: 0;
@@ -111,11 +114,26 @@
     line-height: 1;
     cursor: pointer;
 
-    &:hover,
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            background-color: var(--theme-hover-bg, #{$gray-200});
+            color: var(--theme-text-primary, #{$gray-900});
+        }
+    }
+
     &:focus-visible
     {
         background-color: var(--theme-hover-bg, #{$gray-200});
         color: var(--theme-text-primary, #{$gray-900});
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse)
+    {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
@@ -269,11 +287,25 @@
     font-size: $font-size-xs;
     cursor: pointer;
 
-    &:hover,
+    @media (hover: hover)
+    {
+        &:hover
+        {
+            color: var(--theme-text-primary, #{$gray-900});
+            border-color: var(--theme-primary, #{$blue-600});
+        }
+    }
+
     &:focus-visible
     {
         color: var(--theme-text-primary, #{$gray-900});
         border-color: var(--theme-primary, #{$blue-600});
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse)
+    {
+        min-height: 44px;
     }
 }
 

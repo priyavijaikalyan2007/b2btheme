@@ -206,6 +206,7 @@ control.
 | Caching | `max-age=31536000, immutable` — the version is in the path, so content never changes |
 | CORS | `Access-Control-Allow-Origin: *` — **required**, not cosmetic (see below) |
 | Manifest | `https://static.knobby.io/lib-manifest.json`, `no-cache` |
+| SBOM | `https://static.knobby.io/sbom.cdx.json`, CycloneDX 1.6 JSON, built with every deploy. The manifest's `sbom` field gives its URL and hash (#332). |
 | Closure | Each file is self-contained. No runtime module fetches. Asserted at build time from esbuild's metafile, not claimed. |
 
 ### Consuming it
@@ -249,6 +250,10 @@ make its URL return 404. Until then:
   version with its `retireAfter` date and `daysRemaining`, and the
   retirements of the last 90 days. `/lib-manifest.json` carries the same
   `deprecated` and `retired` fields beside `assets`.
+- Each deprecated entry's `replacement` is the URL to load instead. It is
+  `null` only when the asset is no longer served at any version, so there
+  is nothing to move to. The build fails when a deprecated version of an
+  asset that is still served names no replacement.
 - Each deprecated path sends `Deprecation` (RFC 9745), `Sunset` (RFC 8594)
   and, when one exists, `Link: <new URL>; rel="successor-version"`.
 - The page is at `/docs/lib-deprecations.html`. All three are generated on
@@ -276,7 +281,7 @@ its `packages`:
 "licenses": {
   "dompurify": {
     "license": "(MPL-2.0 OR Apache-2.0)",
-    "files": ["/licenses/dompurify%403.4.17/LICENSE", "/licenses/dompurify%403.4.17/LICENSE-MPL"]
+    "files": ["/licenses/dompurify%403.5.1/LICENSE", "/licenses/dompurify%403.5.1/LICENSE-MPL"]
   }
 }
 ```
@@ -293,29 +298,49 @@ its `packages`:
   version. It is removed when the last one is retired.
 - `@microsoft/signalr` 8.0.0 ships no license file on npm. Its text is the
   `LICENSE.txt` of `dotnet/aspnetcore` at tag `v8.0.0`, and
-  `cdn/licenses.json` records that source.
+  `cdn/licenses.json` records that source. `fastdom` 1.0.12, in Mermaid,
+  ships none either, and its repository has none, so its text is the License
+  section of its README.
+- `khroma` 2.1.0, in Mermaid, ships a license file but gives no SPDX
+  expression in its `package.json`. Its entry records `MIT` by hand, and
+  `licenseFrom` says it was read from that file.
 
-The libraries that vditor ships prebuilt (`bundled`, below) have no license
-texts here. They are not installed as packages, so the build has no text to
-read.
+The libraries that vditor ships prebuilt (`bundled`, below) are not
+installed as packages, so the build has no text to read. Their texts are
+saved once by `npm run lib:bundled-licenses`, from each release's npm
+tarball, or from Lute's repository at tag `v1.7.6`, since Lute is not on
+npm. Each entry in `cdn/licenses.json` names that `source`, and the build
+checks each text against its hash like any other. `plantuml-encoder` has
+`version: null`, so it carries the text of 1.2.6, the release its modules
+match, and says so in `licenseVersion`. The same command saves the texts of
+the libraries inside those files (`contains`, below). Graphviz and Expat,
+inside viz.js, are not on npm, so their entries name a `licenseUrl`.
 
 ### Currently served
 
 | Asset | Version | Note |
 |---|---|---|
-| `dompurify` | 3.4.17 | **Not the 3.2.4 the apps pin** — that version carries 19 open advisories including XSS bypasses. Required by Ribbon gallery `preview` HTML, which throws without it (2026-11-10, ADR-258) |
+| `dompurify` | 3.5.1 | **Not the 3.2.4 the apps pin** — that version carries 19 open advisories including XSS bypasses. Required by Ribbon gallery `preview` HTML, which throws without it (2026-11-10, ADR-258) |
 | `maxgraph` | 0.22.0 | ESM bundled to IIFE; 240 inputs, zero externals |
 | `signalr` | 8.0.0 | |
 | `cytoscape` | 3.26.0 | Was missing from the original request |
 | `chart.js` | 4.5.1 | Also still at `/vendor/chart.js/` unversioned, for existing consumers |
+| `chartjs-chart-matrix` | 3.1.0 | The matrix chart type for Chart.js. It registers itself with `window.Chart`, so `chart.js` loads first. Heatmap draws with it |
+| `luxon` | 3.7.2 | Dates and times with time zones (`window.luxon`), its own global build. `chartjs-adapter-luxon` reads it, and ChartPanel reads times in a time zone with it |
+| `chartjs-adapter-luxon` | 1.3.1 | The Luxon adapter for Chart.js's time axis. It publishes no global: it sets `Chart._adapters._date` from `window.luxon`, so `chart.js` and `luxon` load first. ChartPanel's time axis uses it, with a time zone |
+| `chartjs-plugin-annotation` | 3.1.0 | The annotation plugin for Chart.js. It registers itself with `window.Chart`, so `chart.js` loads first. ChartPanel draws its lines, bands and event markers with it |
+| `chartjs-plugin-zoom` | 3.0.2 | The zoom plugin for Chart.js (`window.ChartZoom`), with wheel, pinch and drag zoom and panning on native pointer events. It registers itself with `window.Chart`, so `chart.js` loads first. ChartPanel zooms, pans and brushes its time axis with it |
 | `font-awesome` | 6.5.1 | CSS + webfonts at `/lib/font-awesome-6.5.1/`. Consolidates the two versions the apps load — verified a strict superset of all 92 `fa-` classes in use |
 | `marked` | 18.1.3 | MarkdownRenderer's parser (`window.marked`). The A2UI adapter loads it for DocViewer (ADR-230) |
 | `katex` | 0.19.1 | LaTeX rendering (`window.katex`). Every KaTeX advisory was patched by 0.18.2. 0.19.0 is deprecated until 2027-01-13 (Dependabot #168) |
-| `vditor-css` | 3.11.2 | Vditor's stylesheet with an SRI hash at `/lib/vditor-css-3.11.2/index.css`, for MarkdownEditor over A2UI (the vditor tree serves it unhashed) |
-| `vditor-integrity` | 3.11.2 | Vditor's entry with a hash for every chunk it loads, at `/lib/vditor-integrity-3.11.2.js`. Load it in place of `/lib/vditor-3.11.2/dist/index.min.js`. MathJax is refused. The A2UI adapter loads it for MarkdownEditor and Conversation. See below |
+| `vditor-css` | 3.11.3 | Vditor's stylesheet with an SRI hash at `/lib/vditor-css-3.11.3/index.css`, for MarkdownEditor over A2UI (the vditor tree serves it unhashed). 3.11.2 is deprecated until 2027-02-06 |
+| `vditor-integrity` | 3.11.3 | Vditor's entry with a hash for every chunk it loads, at `/lib/vditor-integrity-3.11.3.js`. Load it in place of `/lib/vditor-3.11.3/dist/index.min.js`. MathJax is refused. The A2UI adapter loads it for MarkdownEditor and Conversation. 3.11.2, whose Mermaid ran script from a note, is deprecated until 2027-02-06. See below |
 | `katex-css` | 0.19.1 | KaTeX's stylesheet and fonts at `/lib/katex-css-0.19.1/`; the stylesheet is hashed, the fonts cannot be |
+| `inter` | 5.3.2 | The theme's text font, Inter, at `/lib/inter-5.3.2/`: one stylesheet, hashed, with a woff2 file for each script and style beside it, which cannot be hashed. The family is `Inter`, as the theme's font stack asks. Written by `scripts/theme-fonts.mjs` from `@fontsource-variable/inter`'s own rules. See `docs/FONT_GUIDE.md` |
+| `jetbrains-mono` | 5.3.1 | The theme's code font, JetBrains Mono 400 and 700, at `/lib/jetbrains-mono-5.3.1/`, served as `inter` is, from `@fontsource/jetbrains-mono` |
 | `bootstrap-icons` | 1.13.1 | The stylesheet, hashed, with its fonts beside it, at `/lib/bootstrap-icons-1.13.1/`. The same release as `/icons/bootstrap-icons.css`, served with CORS so a page loaded with `crossorigin` can read its rules. See below |
 | `bootstrap` | 5.3.8 | Bootstrap's JS bundle (`window.bootstrap`), the same file as `/js/bootstrap.bundle.min.js`, with an SRI hash. Marked `shared`: the A2UI adapter loads it for Toolbar and the dialogs only when the page has no `window.bootstrap`, because a second copy doubles Bootstrap's document-wide listeners (ADR-245) |
+| `antlr4` | 4.13.1 | The ANTLR JavaScript runtime (`window.antlr4`) for QueryLanguage's generated parser, which colors FacetSearch's query syntax (#205). 4.13.1 is the version the apps generate their C# with, and generated code must match its runtime. ESM and CommonJS on npm, bundled to one file |
 
 `font-awesome` is CSS plus webfonts rather than a script, so it is served as a
 versioned **directory**:
@@ -384,15 +409,25 @@ render nothing today and are pre-existing defects rather than migration risk:
 
 ### vditor — a whole tree, and an entry that hashes it
 
-vditor cannot be one file. It hardcodes `https://unpkg.com/vditor@3.11.2` and
+vditor cannot be one file. It hardcodes `https://unpkg.com/vditor@3.11.3` and
 lazily fetches its markdown engine (`lute`, 3.9 MB), icon set, language pack
 and every optional renderer — mermaid, katex, mathjax, graphviz, echarts — as
 script tags it injects itself.
 
-The **whole tree** is served at `/lib/vditor-3.11.2/`, and this library's
-`MarkdownEditor` points vditor's `cdn` option at it. **No consuming app needs
-to change anything** — the apps never instantiate vditor directly, they use
-`createMarkdownEditor`, so this was ours to fix rather than theirs.
+The **whole tree** is served at `/lib/vditor-3.11.3/`, and this library's
+`MarkdownEditor` and `Conversation` point vditor's `cdn` option at it. **No
+consuming app needs to change anything** — the apps never instantiate vditor
+directly, they use `createMarkdownEditor`, so this was ours to fix rather
+than theirs.
+
+**`cdn` follows the page's vditor script.** A page pins that script by URL
+and hash, while the components change on every deploy. So the components
+take the tree from the script: a page that loads
+`/lib/vditor-integrity-3.11.2.js` or `/lib/vditor-3.11.2/dist/index.min.js`
+gets `/lib/vditor-3.11.2`, on that script's origin. The engine, its chunks
+and the entry's hash table then stay on one version while a page moves
+between releases. A page that loads vditor from elsewhere gets
+`/lib/vditor-3.11.3` on the component's own origin.
 
 Serving only the always-needed subset would have saved ~16 MB of deploy and
 broken silently the first time a user wrote a mermaid block, because the fetch
@@ -400,14 +435,15 @@ would 404 against this origin instead of falling through to unpkg.
 
 **The tree's own entry does not hash its chunks.** Vditor adds the tags for
 its chunks itself, with no `integrity` attribute. The tree is a verbatim copy
-of the npm release, so `/lib/vditor-3.11.2/dist/index.min.js` keeps that
-behaviour, and pages that pin its hash keep working.
+of the npm release, so `/lib/vditor-3.11.3/dist/index.min.js` keeps that
+behaviour, and pages that pin its hash keep working. One file is not
+vditor's: see "Mermaid is built here" below.
 
 **`vditor-integrity` is the entry that does.** It is Vditor's entry with two
 changes, made at build time by `scripts/vditor-integrity.mjs`:
 
 - **A hash table.** It holds the SHA-384 of every script and stylesheet under
-  `dist/js/` and `dist/css/` in the tree, 329 files.
+  `dist/js/` and `dist/css/` in the tree, 330 files.
 - **Patched loaders.** Each script and stylesheet tag Vditor adds gets the
   hash of its file and `crossorigin="anonymous"`. A file that is not in the
   table is refused with an error, not loaded unchecked.
@@ -416,13 +452,13 @@ The page hashes the entry, and the entry hashes the rest. Load it in place of
 the tree's entry, and keep `cdn` pointed at the tree:
 
 ```html
-<script src="https://static.knobby.io/lib/vditor-integrity-3.11.2.js"
-        integrity="sha384-bVs+HxsNugl+IJwcSL4cX9K+U0+KViSkI0lGbVt2e8TXahI5cJk7ATZRPOHbAB7o"
+<script src="https://static.knobby.io/lib/vditor-integrity-3.11.3.js"
+        integrity="sha384-1PJy3Y5ZEA3WByCqNs9cfinQtRRmAHrQXy64E4P6oSalI1FCiPD7mp+NLCHm3IgA"
         crossorigin="anonymous"></script>
 ```
 
 Take the hash from the manifest's `vditor-integrity` asset. Its `cdn` field
-names the tree it checks, `/lib/vditor-3.11.2`.
+names the tree it checks, `/lib/vditor-3.11.3`.
 
 Two behaviours differ from the tree's entry:
 
@@ -437,21 +473,43 @@ Each patch must match Vditor's minified code exactly once, or the build fails.
 A Vditor upgrade therefore needs the patches rewritten, and cannot ship
 unchecked chunks by accident.
 
+**Mermaid is built here.** vditor 3.11.2 shipped Mermaid 11.6.0, and a note's
+architecture diagram ran script through it (GHSA-8gwm-58g9-j8pw). Every
+Mermaid release also bundles its own DOMPurify, and each recent one has
+advisories, which `audit:vendor` could not see inside a prebuilt file. So
+the build replaces `dist/js/mermaid/mermaid.min.js` with Mermaid from
+`node_modules` (11.17.2), bundled by esbuild like any `bundle` asset, on the
+DOMPurify this origin serves (an override in `package.json` holds it there).
+vditor loads it from the same path and calls `mermaid.initialize` and
+`mermaid.render`, which Mermaid 11 keeps.
+
 **What the tree contains, for licence notices.** The vditor entry in the
 manifest has two lists:
 
-- `packages`: vditor and `diff-match-patch`, which `dist/index.min.js` bundles.
-  Both are installed here and checked by `npm run audit:vendor`, as every
-  other asset's `packages` are.
+- `packages`: vditor and `diff-match-patch`, which `dist/index.min.js` bundles,
+  and the 56 packages of the Mermaid built here, read from esbuild's
+  metafile. All are installed here and checked by `npm run audit:vendor`,
+  and `licenses` serves each one's text, as for every other asset.
+  `vditor-integrity` reports the same list, since it loads the whole tree.
+- `otherVersions`, with `otherLicenses`: the second copies of a package a
+  file holds. Mermaid's closure holds two each of `d3-array`, `d3-shape`,
+  `d3-path`, `cose-base` and `layout-base`, because d3-sankey and
+  cytoscape-fcose need older or newer majors than the rest. `packages`
+  stays one version per name, the copy npm hoisted, and the others are
+  listed here, audited and licensed the same way. Only the vditor tree and
+  `vditor-integrity` have these fields. A `bundle` asset still refuses a
+  second version.
 - `bundled`: the libraries vditor ships prebuilt under `dist/js` and injects
-  when a note needs them, such as mermaid, katex, lute and highlight.js. Each
-  has a `version` and the `url` of its file. They are not installed here, so
-  `audit:vendor` does not check them, and `licenses` has no text for them.
+  when a note needs them, such as katex, lute, highlight.js and wavedrom. Each
+  has a `version` and the `url` of its file, and `licenses` in the same form
+  as an asset's. They are not installed here, so `audit:vendor` does not
+  check them.
 
 ```json
 "bundled": {
-  "mermaid": { "version": "11.6.0", "url": "/lib/vditor-3.11.2/dist/js/mermaid/mermaid.min.js" },
-  "lute":    { "version": "1.7.6", "url": "…/dist/js/lute/lute.min.js", "source": "https://github.com/88250/lute" }
+  "wavedrom": { "version": "3.6.2", "url": "/lib/vditor-3.11.3/dist/js/wavedrom/wavedrom.min.js" },
+  "lute":     { "version": "1.7.6", "url": "…/dist/js/lute/lute.min.js", "source": "https://github.com/88250/lute",
+                "licenses": { "lute": { "license": "MulanPSL-2.0", "files": ["/licenses/lute%401.7.6/LICENSE"] } } }
 }
 ```
 
@@ -468,9 +526,47 @@ Exceptions:
 - A `version` of `null` means the release could not be identified; a `note`
   says why. Today that is `plantuml-encoder`.
 
-A prebuilt file can itself bundle further libraries, such as zrender in
-echarts, Raphael in flowchart.js, and d3 and js-yaml in markmap. Those are not
-listed.
+A prebuilt file can itself hold further libraries, such as zrender in
+echarts, Raphael in flowchart.js, and d3 and js-yaml in markmap. Each one the
+file proves is in its entry's `contains`, with its version and `licenses`
+(#332, `specs/sbom.prd.md` section 3):
+
+- Each is proved present by a string its code puts in the file, and the build
+  fails when the string is missing.
+- A `version` is proved by the file. When only the parent's `package.json`
+  names it, `version` is `null`, `declared` is what that `package.json` asks
+  for, and `licenseVersion` is the release whose text is served.
+- A declared dependency with no code found in the file is not listed. The
+  parent's `note` says so, as wavedrom's does.
+
+```json
+"markmap-lib": { "version": "0.14.3", "url": "…/dist/js/markmap/markmap.min.js",
+  "contains": {
+    "js-yaml":    { "version": "4.1.0", "licenses": { "js-yaml": { "license": "MIT", "files": ["…"] } } },
+    "remarkable": { "version": null, "declared": "^2.0.1", "licenseVersion": "2.0.1", "licenses": { "…": "…" } }
+  } }
+```
+
+Mermaid's own dependencies need none of this, since it is built here.
+
+### The SBOM (#332)
+
+Every build writes `/sbom.cdx.json`, a CycloneDX 1.6 JSON bill of materials of
+what the site serves under `/lib/`, `/components/` and `/icons/`:
+
+- Each `/lib/` asset is a component with its SHA-384 hash. The npm packages
+  built into it are nested components with purls, and a `dependencies` graph
+  links each package to the ones it needs, by version.
+- Each prebuilt file and each library in its `contains` is a nested component.
+  `evidence.identity` says whether its version was read from the file or only
+  declared.
+- Each file under `/components/` and each icon pack under `/icons/` is a
+  component.
+
+`lib-manifest.json` carries `"sbom": { "url": "/sbom.cdx.json", "format":
+"CycloneDX 1.6 JSON", "integrity": "sha384-…" }`. The SBOM does not list the
+manifest, so the hash has no cycle. `npm run test:structure` validates the
+built SBOM against the CycloneDX schema.
 
 ### Everything in the original request is now served
 

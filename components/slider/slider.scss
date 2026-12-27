@@ -52,7 +52,9 @@ $slider-vertical-height:    200px;
     display: flex;
     align-items: center;
     cursor: pointer;
-    touch-action: none;
+    // A vertical swipe across a horizontal slider still scrolls the page (TOUCH_EXPERIENCE.md section 9, the
+    // touch-action table). A drag that becomes a scroll is canceled, and the value goes back.
+    touch-action: pan-y;
 }
 
 // ── Track ──
@@ -93,8 +95,10 @@ $slider-vertical-height:    200px;
     outline: none;
     transition: transform 0.1s ease, box-shadow 0.1s ease;
 
-    &:hover {
-        transform: translateX(-50%) scale($slider-thumb-hover-scale);
+    @media (hover: hover) {
+        &:hover {
+            transform: translateX(-50%) scale($slider-thumb-hover-scale);
+        }
     }
 
     &:focus-visible {
@@ -229,6 +233,8 @@ $slider-vertical-height:    200px;
         width: $slider-thumb-size;
         height: 100%;
         flex-direction: column;
+        // A sideways swipe across a vertical slider still scrolls the page.
+        touch-action: pan-x;
     }
 
     .slider-track {
@@ -256,8 +262,10 @@ $slider-vertical-height:    200px;
         margin-left: calc(-1 * $slider-thumb-size / 2);
         transform: translateY(50%);
 
-        &:hover {
-            transform: translateY(50%) scale($slider-thumb-hover-scale);
+        @media (hover: hover) {
+            &:hover {
+                transform: translateY(50%) scale($slider-thumb-hover-scale);
+            }
         }
     }
 
@@ -315,6 +323,18 @@ $slider-vertical-height:    200px;
     {
         width: 44px;
         height: 44px;
+    }
+
+    // A tap on the track sets the value there (TOUCH_EXPERIENCE.md section 6.6), so the track takes 44 px too. The
+    // selectors outrank the size variants' own track heights.
+    .slider:not(.slider-vertical) .slider-track-wrap
+    {
+        height: 44px;
+    }
+
+    .slider.slider-vertical .slider-track-wrap
+    {
+        width: 44px;
     }
 
     .slider-mini .slider-thumb,

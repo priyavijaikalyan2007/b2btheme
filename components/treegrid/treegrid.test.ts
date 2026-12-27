@@ -422,6 +422,35 @@ describe("surface contract (B6)", () =>
         grid.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("on(activate)_DblClickAndEnter_AfterOnRowActivate after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const order: string[] = [];
+        const heard: unknown[] = [];
+        const grid = createTreeGrid(makeOptions({ onRowActivate: (n) => order.push(`option:${n.id}`) }));
+        grid.on("activate", (p) =>
+        {
+            order.push(`channel:${(p as { id: string }).id}`);
+            heard.push(p);
+        });
+
+        treeCell("n1").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        treeCell("n2").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        treeCell("n2").dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        treeCell("n2").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+        expect(order).toEqual(["option:n1", "channel:n1", "option:n2", "channel:n2"]);
+        expect(heard[0]).toEqual({ id: "n1", label: "Root" });
+        expect(heard[0]).not.toHaveProperty("children");
+        expect(JSON.parse(JSON.stringify(heard[0]))).toEqual(heard[0]);
+        grid.destroy();
+    });
+
     test("on(activate)_FiresWithoutOnRowActivate", () =>
     {
         const heard = vi.fn();
@@ -676,5 +705,549 @@ describe("surface contract (B6)", () =>
         (grid as unknown as { fireSelectionChange(): void }).fireSelectionChange();
 
         expect(heard).not.toHaveBeenCalled();
+    });
+});
+
+// ============================================================================
+// TOUCH: THE CONTEXT MENU WITHOUT A SECONDARY CLICK (#181)
+// ============================================================================
+
+describe("TreeGrid context menu without a secondary click", () =>
+{
+    // TOUCH_EXPERIENCE.md rule 3 and section 8: a long press and a secondary click open the menu, and a visible More
+    // button opens the same menu. Section 9, item 8: one menu opens for a touch.
+    const menuOptions = (extra?: Partial<TreeGridOptions>): TreeGridOptions => makeOptions({
+        enableContextMenu: true,
+        contextMenuItems: [{ id: "rename", label: "Rename" }],
+        ...extra,
+    });
+    const rowEl = (nodeId: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treegrid-row[data-node-id="${nodeId}"]`)!;
+    const menu = (): HTMLElement | null => document.querySelector(".treegrid-context-menu");
+    const more = (id: string): HTMLElement => rowEl(id).querySelector<HTMLElement>(".treegrid-row-more")!;
+
+    beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+    afterEach(() => { delete (Element.prototype as Partial<Element>).scrollIntoView; });
+
+    test("each row has a More button only when the menu has items", () =>
+    {
+        const grid = createTreeGrid(menuOptions());
+        expect(more("n2")).not.toBeNull();
+        expect(more("n2").getAttribute("aria-haspopup")).toBe("menu");
+        grid.destroy();
+
+        const plain = createTreeGrid(makeOptions());
+        expect(rowEl("n2").querySelector(".treegrid-row-more")).toBeNull();
+        plain.destroy();
+    });
+
+    test("the More button opens the menu for its row and leaves the selection alone", () =>
+    {
+        const onContextMenuAction = vi.fn();
+        const grid = createTreeGrid(menuOptions({ onContextMenuAction }));
+
+        more("n2").click();
+        expect(menu()).not.toBeNull();
+        expect(rowEl("n2").classList.contains("treegrid-row-selected")).toBe(false);
+        (document.querySelector(".treegrid-context-item") as HTMLElement).click();
+        expect(onContextMenuAction).toHaveBeenCalledWith("rename", expect.objectContaining({ id: "n2" }));
+        grid.destroy();
+    });
+
+    test.each([{ key: "F10", shiftKey: true }, { key: "ContextMenu", shiftKey: false }])(
+        "$key opens the menu for the focused row, and Escape gives focus back to it", ({ key, shiftKey }) =>
+        {
+            const onContextMenuAction = vi.fn();
+            const grid = createTreeGrid(menuOptions({ onContextMenuAction }));
+            const cell = rowEl("n2").querySelector<HTMLElement>(".treegrid-cell")!;
+            cell.click();
+            cell.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+
+            expect(menu()).not.toBeNull();
+            const item = document.querySelector<HTMLElement>(".treegrid-context-item")!;
+            expect(document.activeElement).toBe(item);
+            item.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            expect(menu()).toBeNull();
+            expect(document.activeElement).toBe(cell);
+
+            // The contextmenu event a browser sends after the key does not open a second menu.
+            cell.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true }));
+            cell.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+            expect(document.querySelectorAll(".treegrid-context-menu")).toHaveLength(1);
+            grid.destroy();
+        });
+
+    test("longPressMenu without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+        try
+        {
+            expect(() => createTreeGrid(menuOptions({ longPressMenu: true }))).toThrow(/GestureRecognizer/);
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("with longPressMenu, a long press opens one menu, and the touch contextmenu event opens none", async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        vi.useFakeTimers();
+        const grid = createTreeGrid(menuOptions({ longPressMenu: true }));
+        const cell = rowEl("n2").querySelector<HTMLElement>(".treegrid-cell")!;
+        cell.setPointerCapture = vi.fn();
+        cell.hasPointerCapture = () => false;
+
+        cell.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch",
+            clientX: 100, clientY: 100, isPrimary: true, button: 0 }));
+        cell.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+        expect(menu()).toBeNull();
+        vi.advanceTimersByTime(600);
+        expect(document.querySelectorAll(".treegrid-context-menu")).toHaveLength(1);
+        grid.destroy();
+        vi.useRealTimers();
+    });
+
+    test("under a coarse pointer, virtual rows are 44 px", () =>
+    {
+        const real = window.matchMedia;
+        window.matchMedia = ((q: string) => ({ matches: q === "(any-pointer: coarse)", media: q,
+            addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof matchMedia;
+        try
+        {
+            const grid = createTreeGrid(makeOptions({ virtualScrolling: "enabled" }));
+            const row = container.querySelector<HTMLElement>(".treegrid-row")!;
+            expect(row.style.height).toBe("44px");
+            grid.destroy();
+        }
+        finally
+        {
+            window.matchMedia = real;
+        }
+    });
+});
+
+// ============================================================================
+// TOUCH: A CANCELED COLUMN RESIZE PUTS THE WIDTH BACK (#181)
+// ============================================================================
+
+describe("TreeGrid column resize on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled resize puts the width back, and onColumnResize hears nothing", () =>
+    {
+        const onColumnResize = vi.fn();
+        const grid = createTreeGrid(makeOptions({ onColumnResize,
+            columns: [makeColumn({ id: "name", label: "Name", width: 150 }),
+                makeColumn({ id: "size", label: "Size" })] }));
+        const cell = container.querySelector<HTMLElement>(".treegrid-header-cell[data-column-id='name']")!;
+        const handle = cell.querySelector<HTMLElement>(".treegrid-resize-handle")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const width = (): string =>
+            container.querySelector<HTMLElement>(".treegrid-header-cell[data-column-id='name']")!.style.width;
+        const fire = (type: string, x: number): boolean => handle.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: x }));
+        const before = width();
+
+        fire("pointerdown", 100);
+        fire("pointermove", 160);
+        expect(width()).not.toBe(before);
+        fire("pointercancel", 160);
+        expect(width()).toBe(before);
+        expect(onColumnResize).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: MOVING WITHOUT A DRAG (#181)
+// ============================================================================
+
+describe("TreeGrid moves without a drag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4 and section 8: a Move to command and keys reach what a drag does, and Undo
+    // follows a move that changes saved data.
+    const moveOptions = (extra?: Partial<TreeGridOptions>): TreeGridOptions => makeOptions({
+        enableContextMenu: true, enableDragDrop: true, onDrop: vi.fn(),
+        nodes: [
+            makeNode({ id: "n1", label: "Root", expanded: true, children: [
+                makeNode({ id: "n1-1", label: "Child 1" }), makeNode({ id: "n1-2", label: "Child 2" })] }),
+            makeNode({ id: "n2", label: "Folder", children: [] }),
+        ],
+        ...extra,
+    });
+    const rowEl = (id: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treegrid-row[data-node-id="${id}"]`)!;
+    const dialog = (): HTMLElement | null => document.querySelector(".treegrid-moveto");
+
+    beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+    afterEach(() =>
+    {
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+        document.querySelectorAll(".treegrid-moveto-backdrop, .pvk-toast-container").forEach((n) => n.remove());
+    });
+
+    test("Ctrl+Shift+Down moves a row after the sibling below it, and the drop channel hears it", () =>
+    {
+        const onDrop = vi.fn();
+        const heard: unknown[] = [];
+        const grid = createTreeGrid(moveOptions({ onDrop }));
+        grid.on("drop", (p) => heard.push(p));
+        const cell = rowEl("n1-1").querySelector<HTMLElement>(".treegrid-cell")!;
+        cell.click();
+        cell.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", ctrlKey: true, shiftKey: true,
+            bubbles: true, cancelable: true }));
+
+        expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "n1-1" })],
+            expect.objectContaining({ id: "n1-2" }), "after");
+        expect(heard).toEqual([{ sourceIds: ["n1-1"], targetId: "n1-2", position: "after" }]);
+        grid.destroy();
+    });
+
+    test("a row that may move has a More button, and Move to moves it inside another parent", () =>
+    {
+        const onDrop = vi.fn();
+        const grid = createTreeGrid(moveOptions({ onDrop, contextMenuItems: [] }));
+        rowEl("n1-1").querySelector<HTMLElement>(".treegrid-row-more")!.click();
+        Array.from(document.querySelectorAll<HTMLElement>(".treegrid-context-item"))
+            .find((b) => b.textContent?.includes("Move to"))!.click();
+
+        const options = Array.from(dialog()!.querySelectorAll<HTMLElement>(".treegrid-moveto-option"));
+        expect(options.map((o) => o.textContent)).toEqual(["Folder"]);
+        options[0].click();
+        expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "n1-1" })],
+            expect.objectContaining({ id: "n2" }), "inside");
+        expect(dialog()).toBeNull();
+        grid.destroy();
+    });
+
+    test("undoMove without toast.js throws at creation", () =>
+    {
+        const real = window.showToast;
+        delete window.showToast;
+        try
+        {
+            expect(() => createTreeGrid(moveOptions({ undoMove: () => Promise.resolve(true) }))).toThrow(/Toast/);
+        }
+        finally
+        {
+            window.showToast = real;
+        }
+    });
+
+    test("with undoMove, a move shows a Toast whose Undo hands the move back", async () =>
+    {
+        await import("../toast/toast");
+        const undoMove = vi.fn(() => Promise.resolve(true));
+        const grid = createTreeGrid(moveOptions({ undoMove }));
+        const cell = rowEl("n1-1").querySelector<HTMLElement>(".treegrid-cell")!;
+        cell.click();
+        cell.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", ctrlKey: true, shiftKey: true,
+            bubbles: true, cancelable: true }));
+
+        document.querySelector<HTMLElement>(".pvk-toast-action")!.click();
+        expect(undoMove).toHaveBeenCalledWith(expect.objectContaining({ position: "after",
+            sources: [expect.objectContaining({ id: "n1-1" })], target: expect.objectContaining({ id: "n1-2" }) }));
+        grid.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: THE LONG-PRESS DRAG (#181)
+// ============================================================================
+
+describe("TreeGrid touchDrag", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4. jsdom has no layout, so each test gives the target row a box and says which
+    // element is under the finger.
+    const dragOptions = (extra?: Partial<TreeGridOptions>): TreeGridOptions => makeOptions({
+        enableDragDrop: true, onDrop: vi.fn(), touchDrag: true,
+        nodes: [
+            makeNode({ id: "n1", label: "Root", expanded: true, children: [
+                makeNode({ id: "n1-1", label: "Child 1" }), makeNode({ id: "n1-2", label: "Child 2" })] }),
+            makeNode({ id: "n2", label: "Folder", children: [] }),
+        ],
+        ...extra,
+    });
+    const rowEl = (id: string): HTMLElement =>
+        container.querySelector<HTMLElement>(`.treegrid-row[data-node-id="${id}"]`)!;
+    const touch = (el: Element, type: string, x: number, y: number): void =>
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch",
+            clientX: x, clientY: y, isPrimary: true, button: 0 }));
+    };
+    const press = (el: HTMLElement): void =>
+    {
+        touch(el, "pointerdown", 100, 100);
+        vi.advanceTimersByTime(600);
+    };
+    /** Puts a row under the finger, 40 pixels high from y = 200. */
+    const under = (el: HTMLElement): void =>
+    {
+        el.getBoundingClientRect = () => ({ top: 200, bottom: 240, height: 40, left: 0, right: 300, width: 300,
+            x: 0, y: 200, toJSON: () => ({}) });
+        document.elementFromPoint = vi.fn(() => el);
+    };
+
+    beforeEach(async () =>
+    {
+        await import("../gesturerecognizer/gesturerecognizer");
+        Element.prototype.scrollIntoView = vi.fn();
+        // The recognizer captures the pointer on the grid's body, which jsdom cannot do.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => true);
+        vi.useFakeTimers();
+    });
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+        delete (Element.prototype as Partial<Element>).setPointerCapture;
+        delete (Element.prototype as Partial<Element>).releasePointerCapture;
+        delete (Element.prototype as Partial<Element>).hasPointerCapture;
+        delete (document as Partial<Document>).elementFromPoint;
+        document.querySelectorAll(".gesture-lift-ghost").forEach((n) => n.remove());
+    });
+
+    test("touchDrag without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createLiftDrag;
+        delete window.createLiftDrag;
+        try
+        {
+            expect(() => createTreeGrid(dragOptions())).toThrow(/touchDrag needs GestureRecognizer/);
+        }
+        finally
+        {
+            window.createLiftDrag = real;
+        }
+    });
+
+    test("a long press lifts the row, and a finger that moves drops it where the mouse would", () =>
+    {
+        const onDrop = vi.fn();
+        const heard: unknown[] = [];
+        const grid = createTreeGrid(dragOptions({ onDrop }));
+        grid.on("drop", (p) => heard.push(p));
+        const source = rowEl("n1-2");
+
+        press(source);
+        expect(source.classList.contains("treegrid-row-lifted")).toBe(true);
+        under(rowEl("n2"));
+        touch(source, "pointermove", 100, 220);
+        expect(rowEl("n2").classList.contains("treegrid-drop-inside")).toBe(true);
+        touch(source, "pointerup", 100, 220);
+
+        expect(onDrop).toHaveBeenCalledWith([expect.objectContaining({ id: "n1-2" })],
+            expect.objectContaining({ id: "n2" }), "inside");
+        expect(heard).toEqual([{ sourceIds: ["n1-2"], targetId: "n2", position: "inside" }]);
+        expect(container.querySelector(".treegrid-row-lifted, .treegrid-drop-inside")).toBeNull();
+        grid.destroy();
+    });
+
+    test("a drop onto a row below itself is refused, as a mouse drop is", () =>
+    {
+        const onDrop = vi.fn();
+        const grid = createTreeGrid(dragOptions({ onDrop }));
+        const source = rowEl("n1");
+
+        press(source);
+        expect(source.classList.contains("treegrid-row-lifted")).toBe(true);
+        under(rowEl("n1-1"));
+        touch(source, "pointermove", 100, 220);
+        expect(rowEl("n1-1").classList.contains("treegrid-drop-inside")).toBe(false);
+        touch(source, "pointerup", 100, 220);
+        expect(onDrop).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+
+    test("with longPressMenu too, a lift that lets go without moving opens the menu and drops nothing", () =>
+    {
+        const onDrop = vi.fn();
+        const grid = createTreeGrid(dragOptions({ onDrop, enableContextMenu: true, longPressMenu: true,
+            contextMenuItems: [{ id: "open", label: "Open" }] }));
+        const source = rowEl("n1-2");
+
+        press(source);
+        expect(document.querySelector(".treegrid-context-menu")).toBeNull();
+        touch(source, "pointerup", 100, 100);
+        expect(document.querySelector(".treegrid-context-menu")).not.toBeNull();
+        expect(onDrop).not.toHaveBeenCalled();
+        grid.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: A FINGER SELECTS MORE THAN ONE ROW (#181, part 4)
+// ============================================================================
+
+describe("TreeGrid multiple selection under a coarse pointer", () =>
+{
+    // TOUCH_EXPERIENCE.md section 6.4: a finger has no Shift or Ctrl, so "multi" puts a checkbox on each row.
+    let real: typeof window.matchMedia;
+
+    function setCoarse(coarse: boolean): void
+    {
+        window.matchMedia = ((q: string) => ({ matches: coarse && q === "(any-pointer: coarse)", media: q,
+            addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof matchMedia;
+    }
+
+    // jsdom does not implement scrollIntoView, which a row click reaches through setFocusCell.
+    beforeEach(() =>
+    {
+        real = window.matchMedia;
+        Element.prototype.scrollIntoView = vi.fn();
+    });
+    afterEach(() =>
+    {
+        window.matchMedia = real;
+        delete (Element.prototype as Partial<Element>).scrollIntoView;
+    });
+
+    function check(id: string): HTMLElement
+    {
+        return container.querySelector<HTMLElement>(`[data-node-id="${id}"] .treegrid-row-check`)!;
+    }
+
+    function checked(id: string): boolean
+    {
+        return check(id).querySelector<HTMLInputElement>("input")!.checked;
+    }
+
+    function headerCheck(): HTMLInputElement
+    {
+        return container.querySelector<HTMLInputElement>(".treegrid-header .treegrid-row-check input")!;
+    }
+
+    test("multi puts a checkbox on each row under a coarse pointer, and two taps select two rows", () =>
+    {
+        setCoarse(true);
+        const onSelectionChange = vi.fn();
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi", onSelectionChange }));
+
+        check("n1").click();
+        check("n2").querySelector<HTMLInputElement>("input")!.click();
+
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["n1", "n2"]);
+        expect(onSelectionChange).toHaveBeenLastCalledWith([expect.objectContaining({ id: "n1" }),
+            expect.objectContaining({ id: "n2" })]);
+        expect(checked("n1")).toBe(true);
+        expect(checked("n2")).toBe(true);
+        grid.destroy();
+    });
+
+    test("a second tap on a checkbox removes that row and keeps the others", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi" }));
+
+        check("n1").click();
+        check("n2").click();
+        check("n1").click();
+
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["n2"]);
+        expect(checked("n1")).toBe(false);
+        grid.destroy();
+    });
+
+    test("a tap on the row itself still selects that row alone", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi" }));
+
+        check("n1").click();
+        container.querySelector<HTMLElement>('[data-node-id="n2"] .treegrid-label')!.click();
+
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["n2"]);
+        expect(checked("n1")).toBe(false);
+        grid.destroy();
+    });
+
+    test("the header checkbox selects every row that may be selected, shows a mixed state, and clears", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({
+            selectionMode: "multi",
+            nodes: [makeNode({ id: "a", label: "A" }), makeNode({ id: "b", label: "B", disabled: true }),
+                makeNode({ id: "c", label: "C" })],
+        }));
+
+        check("a").click();
+        expect(headerCheck().indeterminate).toBe(true);
+
+        headerCheck().click();
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["a", "c"]);
+        expect(headerCheck().checked).toBe(true);
+        expect(headerCheck().indeterminate).toBe(false);
+
+        headerCheck().click();
+        expect(grid.getSelectedNodes()).toEqual([]);
+        expect(headerCheck().checked).toBe(false);
+        grid.destroy();
+    });
+
+    test("selectNode and deselectNode move the checkbox too", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi" }));
+
+        grid.selectNode("n2");
+        expect(checked("n2")).toBe(true);
+        grid.deselectNode("n2");
+        expect(checked("n2")).toBe(false);
+        grid.destroy();
+    });
+
+    test("a recycled virtual row shows its own node's state", () =>
+    {
+        setCoarse(true);
+        const grid = createTreeGrid(makeOptions({ selectionMode: "multi", virtualScrolling: "enabled" }));
+
+        check("n2").click();
+        grid.collapseAll();
+        grid.expandAll();
+
+        expect(checked("n2")).toBe(true);
+        expect(checked("n1")).toBe(false);
+        grid.destroy();
+    });
+
+    test("multi puts no checkbox on a row with a mouse alone, and single none under a coarse pointer", () =>
+    {
+        setCoarse(false);
+        const multi = createTreeGrid(makeOptions({ selectionMode: "multi" }));
+        expect(container.querySelector(".treegrid-row-check")).toBeNull();
+        multi.destroy();
+
+        setCoarse(true);
+        const single = createTreeGrid(makeOptions({ selectionMode: "single" }));
+        expect(container.querySelector(".treegrid-row-check")).toBeNull();
+        single.destroy();
+    });
+});
+
+describe("TreeGrid select all", () =>
+{
+    beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
+    afterEach(() => { delete (Element.prototype as Partial<Element>).scrollIntoView; });
+
+    // #269: Ctrl+A selected a disabled row, and one with selectable: false, which a range selection leaves out.
+    test("Ctrl+A leaves out a disabled row and one that may not be selected", () =>
+    {
+        const grid = createTreeGrid(makeOptions({
+            selectionMode: "multi",
+            nodes: [makeNode({ id: "a", label: "A" }), makeNode({ id: "b", label: "B", disabled: true }),
+                makeNode({ id: "c", label: "C", selectable: false }), makeNode({ id: "d", label: "D" })],
+        }));
+        const cell = container.querySelector<HTMLElement>('[data-node-id="a"] .treegrid-cell')!;
+        cell.click();
+        cell.dispatchEvent(new KeyboardEvent("keydown", { key: "a", ctrlKey: true, bubbles: true, cancelable: true }));
+
+        expect(grid.getSelectedNodes().map((n) => n.id)).toEqual(["a", "d"]);
+        grid.destroy();
     });
 });

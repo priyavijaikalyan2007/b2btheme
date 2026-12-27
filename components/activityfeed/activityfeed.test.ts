@@ -638,3 +638,100 @@ describe("surface contract (B6)", () =>
         expect(heard).not.toHaveBeenCalled();
     });
 });
+
+// ============================================================================
+// KEYBOARD (#301)
+// ============================================================================
+
+describe("the keyboard opens what a click opens", () =>
+{
+    const long = "A long comment. ".repeat(20);
+
+    function mount(options: Partial<ActivityFeedOptions>): ReturnType<typeof createActivityFeed>
+    {
+        const ev = makeEvent({ id: "k-1", target: "Q3 plan", content: long });
+        return createActivityFeed(makeOptions({ events: [ev], groupByDate: false, ...options }), "test-activityfeed");
+    }
+
+    const q = (sel: string): HTMLElement => container.querySelector(sel) as HTMLElement;
+    const press = (el: HTMLElement, key: string): void =>
+    {
+        el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    };
+
+    test("Enter on a focusable card opens the event, and Space does not", () =>
+    {
+        const onEventClick = vi.fn();
+        const feed = mount({ onEventClick });
+
+        press(q(".activityfeed-event"), " ");
+        expect(onEventClick).not.toHaveBeenCalled();
+        press(q(".activityfeed-event"), "Enter");
+
+        expect(onEventClick).toHaveBeenCalledTimes(1);
+        expect(onEventClick.mock.calls[0][0].id).toBe("k-1");
+        feed.destroy();
+    });
+
+    test("an actor and a target with a callback are buttons, and Enter and Space open them, not the card", () =>
+    {
+        const onActorClick = vi.fn();
+        const onTargetClick = vi.fn();
+        const onEventClick = vi.fn();
+        const feed = mount({ onActorClick, onTargetClick, onEventClick });
+        const actor = q(".activityfeed-actor");
+        const target = q(".activityfeed-target");
+
+        expect([actor.getAttribute("role"), actor.getAttribute("tabindex")]).toEqual(["button", "0"]);
+        expect([target.getAttribute("role"), target.getAttribute("tabindex")]).toEqual(["button", "0"]);
+        press(actor, "Enter");
+        press(actor, " ");
+        press(target, "Enter");
+        press(target, " ");
+
+        expect(onActorClick).toHaveBeenCalledTimes(2);
+        expect(onTargetClick).toHaveBeenCalledTimes(2);
+        expect(onEventClick).not.toHaveBeenCalled();
+        feed.destroy();
+    });
+
+    test("without their callbacks an actor and a target stay plain text", () =>
+    {
+        const feed = mount({});
+
+        expect(q(".activityfeed-actor").hasAttribute("role")).toBe(false);
+        expect(q(".activityfeed-actor").hasAttribute("tabindex")).toBe(false);
+        expect(q(".activityfeed-target").hasAttribute("role")).toBe(false);
+        expect(q(".activityfeed-target").hasAttribute("tabindex")).toBe(false);
+        feed.destroy();
+    });
+
+    test("Enter on Show more does not open the card", () =>
+    {
+        const onEventClick = vi.fn();
+        const feed = mount({ onEventClick });
+
+        press(q(".activityfeed-show-more"), "Enter");
+
+        expect(onEventClick).not.toHaveBeenCalled();
+        feed.destroy();
+    });
+
+    test("a keydown with no key throws nothing, and Enter still opens the event", () =>
+    {
+        // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onEventClick = vi.fn();
+        const feed = mount({ onEventClick });
+
+        q(".activityfeed-event").dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        press(q(".activityfeed-event"), "Enter");
+        expect(onEventClick).toHaveBeenCalledTimes(1);
+        feed.destroy();
+    });
+});

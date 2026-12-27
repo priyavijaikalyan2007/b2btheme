@@ -78,6 +78,8 @@ export const DATAGRID_MANIFEST: CapabilityManifest =
     // How this component appears to agent protocols (ADR-219, ADR-222, readiness step 2 B6).
     protocol: {
         hostOnly: {
+            touchDrag: "It needs gesturerecognizer.js on the page, which only the host can load, "
+                + "and the grid throws when it is created without it.",
             "columns[].renderer": "A render function; the default cell rendering applies over A2UI.",
             "columns[].comparator": "A sort function; the default comparison applies over A2UI.",
             "columns[].aggregate": "An aggregate function; over A2UI the footer shows no aggregate for the column.",
@@ -89,6 +91,7 @@ export const DATAGRID_MANIFEST: CapabilityManifest =
             onRowClick: "Fires on a single click, which selects; the selection event carries the row.",
             onColumnResize: "Fires as the user resizes a column; that is view state, not information for an agent.",
             onColumnReorder: "Fires as the user reorders columns; that is view state, not information for an agent.",
+            adopt: "Adopts a table a static page wrote; an agent's surface has none.",
             onExport: "Writes a file in the user's browser; an agent cannot receive it.",
         },
         hostOnlyActions: {

@@ -132,8 +132,10 @@
         text-decoration: underline;
         cursor: pointer;
 
-        &:hover {
-            color: #{$blue-800};
+        @media (hover: hover) {
+            &:hover {
+                color: #{$blue-800};
+            }
         }
     }
 }
@@ -240,15 +242,22 @@
     cursor: pointer;
     transition: background-color 100ms ease, color 100ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
         outline: 2px solid #{$blue-500};
         outline-offset: -1px;
+    }
+
+    @media (any-pointer: coarse) {
+        width: 44px;
+        height: 44px;
     }
 }
 
@@ -256,8 +265,10 @@
     background-color: #{rgba($blue-500, 0.12)};
     color: #{$blue-700};
 
-    &:hover {
-        background-color: #{rgba($blue-500, 0.20)};
+    @media (hover: hover) {
+        &:hover {
+            background-color: #{rgba($blue-500, 0.20)};
+        }
     }
 }
 

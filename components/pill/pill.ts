@@ -78,8 +78,8 @@ export type PillColor = typeof VALID_COLORS[number];
 /** Configuration for a Pill instance. */
 export interface PillOptions
 {
-    /** Display text (required). */
-    label: string;
+    /** Display text. Required unless adopting. */
+    label?: string;
     /** Bootstrap icon class, e.g. "bi bi-person". */
     icon?: string;
     /** Preset: "blue" (default) | "gray" | "green" | "red" | "purple" | "orange". */
@@ -110,10 +110,19 @@ export interface PillOptions
     onClick?: (pill: Pill) => void;
     /** Called when dismiss button is clicked. */
     onDismiss?: (pill: Pill) => void;
-    /** Called on mouseenter. */
+    /** Called when a mouse or pen moves onto the pill. A touch pointer does not hover, so it never calls this. */
     onHover?: (pill: Pill, event: MouseEvent) => void;
-    /** Called on mouseleave. */
+    /** Called when a mouse or pen moves off the pill. */
     onHoverOut?: (pill: Pill, event: MouseEvent) => void;
+    /**
+     * Adopts the pill markup already in the container, as a static page writes
+     * it, in place of rendering it. The label, color and size are read from the
+     * markup, and clickable, dismissible, tooltip and the callbacks add their
+     * behavior to it. Default: false.
+     */
+    adopt?: boolean;
+    /** With adopt, the element that holds the page's pill. */
+    container?: HTMLElement;
 }
 
 /** The channels on() accepts. */
@@ -188,10 +197,21 @@ export class Pill implements PillHandle
     private boundHandlers: Array<{ el: HTMLElement; event: string; fn: EventListener }> = [];
     private readonly channelHandlers: Record<PillChannel, Set<(payload: unknown) => void>> =
         { click: new Set(), dismiss: new Set() };
+    /** True when the pill adopted the page's markup in place of rendering it. */
+    private readonly adopted: boolean;
+    /** In adopt mode, what destroy() undoes, so the markup is left as the page sent it. */
+    private readonly undo: Array<() => void> = [];
 
     constructor(options: PillOptions)
     {
         this.options = { ...options };
+        this.adopted = options.adopt === true;
+        if (this.adopted)
+        {
+            this.adoptMarkup();
+            logInfo("Adopted pill:", this.options.label);
+            return;
+        }
         this.buildRoot();
         logInfo("Created pill:", options.label);
     }
@@ -301,7 +321,12 @@ export class Pill implements PillHandle
         }
         this.boundHandlers = [];
 
-        if (this.rootEl?.parentNode)
+        if (this.adopted)
+        {
+            for (const step of this.undo.reverse()) { step(); }
+            this.undo.length = 0;
+        }
+        else if (this.rootEl?.parentNode)
         {
             this.rootEl.parentNode.removeChild(this.rootEl);
         }
@@ -315,6 +340,65 @@ export class Pill implements PillHandle
     // PRIVATE: DOM BUILD
     // ====================================================================
 
+    // ====================================================================
+    // PRIVATE: ADOPTION
+    // ====================================================================
+
+    /**
+     * Takes the pill a static page wrote in the container, reads its label,
+     * color and size, and adds only the behavior the options ask for. No node
+     * is replaced.
+     */
+    private adoptMarkup(): void
+    {
+        const root = this.options.container?.matches(".pill")
+            ? this.options.container
+            : this.options.container?.querySelector<HTMLElement>(".pill") ?? null;
+        if (!root)
+        {
+            throw new Error(`${LOG_PREFIX} adopt: the container holds no pill to adopt. Pass the element that holds `
+                + "a .pill, as the README's canonical markup writes it, as options.container.");
+        }
+        this.rootEl = root;
+        this.labelEl = root.querySelector<HTMLElement>(":scope > .pill-label");
+        this.options.label = this.labelEl?.textContent?.trim() || root.getAttribute("aria-label") || "";
+        this.options.color = VALID_COLORS.find((c) => root.classList.contains(`pill-${c}`)) ?? this.options.color;
+
+        const added = [this.options.cssClass, this.options.clickable ? "pill-clickable" : undefined,
+            this.options.dismissible ? "pill-dismissible" : undefined]
+            .join(" ").split(" ").filter((c) => c && !root.classList.contains(c));
+        root.classList.add(...added);
+        this.undo.push(() => { root.classList.remove(...added); });
+
+        if (this.options.tooltip !== undefined)
+        {
+            const before = root.getAttribute("title");
+            root.setAttribute("title", this.options.tooltip);
+            this.undo.push(() =>
+            {
+                if (before === null) { root.removeAttribute("title"); } else { root.setAttribute("title", before); }
+            });
+        }
+        if (this.options.clickable && !root.hasAttribute("tabindex"))
+        {
+            this.undo.push(() => { root.removeAttribute("tabindex"); });
+        }
+        if (this.options.dismissible)
+        {
+            const btn = this.buildDismissButton();
+            root.appendChild(btn);
+            this.undo.push(() => { btn.remove(); });
+        }
+        this.attachClickBehaviour();
+        this.attachHoverBehaviour();
+    }
+
+    /** The label. The factory requires it and adopting reads it, so it is set once the pill exists. */
+    private get label(): string
+    {
+        return this.options.label as string;
+    }
+
     /** Orchestrate DOM build. */
     private buildRoot(): void
     {
@@ -326,7 +410,7 @@ export class Pill implements PillHandle
         this.rootEl = createElement(tag, classes);
         setAttr(this.rootEl, {
             role: "status",
-            "aria-label": this.options.label
+            "aria-label": this.label
         });
 
         if (this.options.href)
@@ -390,7 +474,7 @@ export class Pill implements PillHandle
     private buildLabel(): HTMLElement
     {
         const span = createElement("span", "pill-label");
-        span.textContent = this.options.label;
+        span.textContent = this.label;
         return span;
     }
 
@@ -413,7 +497,9 @@ export class Pill implements PillHandle
             e.stopPropagation();
             this.options.onDismiss?.(this);
             this.emit("dismiss");
+            const root = this.rootEl;
             this.destroy();
+            if (this.adopted) { root?.remove(); }
         };
 
         btn.addEventListener("click", handler);
@@ -517,27 +603,32 @@ export class Pill implements PillHandle
         }
     }
 
-    /** mouseenter/mouseleave handlers. */
+    /**
+     * Hover handlers. A tap sends pointerenter and pointerleave at once, and the browser's mouse events after
+     * it, so a touch pointer does not hover (TOUCH_EXPERIENCE.md section 9, item 6).
+     */
     private attachHoverBehaviour(): void
     {
         if (!this.rootEl) { return; }
         if (!this.options.onHover && !this.options.onHoverOut) { return; }
 
-        const enterHandler = (e: Event): void =>
+        const enterHandler = (e: PointerEvent): void =>
         {
-            this.options.onHover?.(this, e as MouseEvent);
+            if (e.pointerType === "touch") { return; }
+            this.options.onHover?.(this, e);
         };
 
-        const leaveHandler = (e: Event): void =>
+        const leaveHandler = (e: PointerEvent): void =>
         {
-            this.options.onHoverOut?.(this, e as MouseEvent);
+            if (e.pointerType === "touch") { return; }
+            this.options.onHoverOut?.(this, e);
         };
 
-        this.rootEl.addEventListener("mouseenter", enterHandler);
-        this.rootEl.addEventListener("mouseleave", leaveHandler);
+        this.rootEl.addEventListener("pointerenter", enterHandler);
+        this.rootEl.addEventListener("pointerleave", leaveHandler);
         this.boundHandlers.push(
-            { el: this.rootEl, event: "mouseenter", fn: enterHandler as EventListener },
-            { el: this.rootEl, event: "mouseleave", fn: leaveHandler as EventListener }
+            { el: this.rootEl, event: "pointerenter", fn: enterHandler as EventListener },
+            { el: this.rootEl, event: "pointerleave", fn: leaveHandler as EventListener }
         );
     }
 }
@@ -553,11 +644,11 @@ export function createPill(options: PillOptions): PillHandle
     // ERR-2. AGENTS.md: a missing option throws, it does not
     // get a silent default. Absent means undefined, so an empty
     // array and a zero are present and pass.
-    if (options.label === undefined)
+    if (options.label === undefined && !options.adopt)
     {
         throw new Error(
             `${LOG_PREFIX} options.label is required. `
-            + "Pass it when creating the Pill.");
+            + "Pass it when creating the Pill, or adopt the page's pill with adopt: true.");
     }
 
     return new Pill(options);

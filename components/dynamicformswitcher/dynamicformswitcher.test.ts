@@ -769,6 +769,25 @@ describe("a11y", () =>
         handle.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("segmentedKeyboardArrowNavigation after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const handle = build({ showSelector: true, selectorStyle: "segmented" });
+        const tablist = container.querySelector('[role="tablist"]') as HTMLElement;
+        const segs = tablist.querySelectorAll<HTMLElement>('[role="tab"]');
+        segs[0].focus();
+        segs[0].dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        segs[0].dispatchEvent(new KeyboardEvent("keydown",
+            { key: "ArrowRight", bubbles: true }));
+        expect(handle.getVariant()).toBe("basic");
+        handle.destroy();
+    });
+
     test("tabsAriaSelectedReflectsActive", () =>
     {
         const handle = build({ showSelector: true, selectorStyle: "tabs" });

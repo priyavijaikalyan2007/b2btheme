@@ -1134,8 +1134,11 @@ export class NavRail implements NavRailHandle
         );
 
         if (!hasChildren) { return; }
-        btn.addEventListener("mouseenter",
-            () => this.onItemPointerEnter(item, btn));
+        // A mouse or a pen over a collapsed item opens its flyout. A tap opens it by its click (#241).
+        btn.addEventListener("pointerenter", (e: PointerEvent) =>
+        {
+            if (e.pointerType !== "touch") { this.onItemPointerEnter(item, btn); }
+        });
         btn.addEventListener("focus",
             () => this.onItemPointerEnter(item, btn));
     }
@@ -1303,6 +1306,8 @@ export class NavRail implements NavRailHandle
         item: NavRailItem, btn: HTMLElement, e: KeyboardEvent
     ): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const key = e.key;
 
@@ -1518,6 +1523,8 @@ export class NavRail implements NavRailHandle
 
     private onDocumentKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "Escape" && this.flyoutEl)
         {

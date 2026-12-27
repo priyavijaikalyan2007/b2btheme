@@ -293,6 +293,25 @@ describe("HelpDrawer keyboard", () =>
         expect(handle.isOpen()).toBe(false);
         handle.destroy();
     });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("escapeKey_ClosesOpenDrawer after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const handle = createHelpDrawer();
+        handle.open(topic1);
+        expect(handle.isOpen()).toBe(true);
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Escape", bubbles: true,
+        }));
+        expect(handle.isOpen()).toBe(false);
+        handle.destroy();
+    });
 });
 
 // ============================================================================
@@ -354,6 +373,42 @@ describe("HelpDrawer edge cases", () =>
         const handle = createHelpDrawer();
         handle.open({ id: "empty", title: "Empty" } as HelpTopic);
         expect(handle.isOpen()).toBe(false);
+        handle.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: A CANCELED RESIZE PUTS THE WIDTH BACK (#181)
+// ============================================================================
+
+describe("HelpDrawer resize on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    test("a canceled resize puts the width back, and a finished one keeps its width", () =>
+    {
+        HTMLElement.prototype.setPointerCapture = vi.fn();
+        HTMLElement.prototype.releasePointerCapture = vi.fn();
+        const handle = createHelpDrawer({ width: 400 });
+        const drawer = getDrawer()!;
+        const edge = document.querySelector<HTMLElement>(".helpdrawer-resize-handle")!;
+        const fire = (type: string, x: number): boolean => edge.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch", clientX: x }));
+
+        fire("pointerdown", 500);
+        fire("pointermove", 400);
+        expect(drawer.style.width).toBe("500px");
+        fire("pointercancel", 400);
+        expect(drawer.style.width).toBe("400px");
+        expect(edge.getAttribute("aria-valuenow")).toBe("400");
+
+        // The canceled drag let go: a later move does nothing.
+        fire("pointermove", 300);
+        expect(drawer.style.width).toBe("400px");
+
+        fire("pointerdown", 500);
+        fire("pointermove", 450);
+        fire("pointerup", 450);
+        expect(drawer.style.width).toBe("450px");
         handle.destroy();
     });
 });

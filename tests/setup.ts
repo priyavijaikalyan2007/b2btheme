@@ -28,6 +28,30 @@ if (typeof globalThis.ResizeObserver === "undefined")
 }
 
 /**
+ * IntersectionObserver is not available in jsdom either. Provide the same
+ * kind of no-op, which never calls back; a test that needs an intersection
+ * stubs its own.
+ */
+if (typeof globalThis.IntersectionObserver === "undefined")
+{
+    globalThis.IntersectionObserver = class IntersectionObserver
+    {
+        readonly root = null;
+        readonly rootMargin = "0px";
+        readonly thresholds: ReadonlyArray<number> = [0];
+        private callback: IntersectionObserverCallback;
+        constructor(callback: IntersectionObserverCallback)
+        {
+            this.callback = callback;
+        }
+        observe(): void { /* no-op */ }
+        unobserve(): void { /* no-op */ }
+        disconnect(): void { /* no-op */ }
+        takeRecords(): IntersectionObserverEntry[] { return []; }
+    };
+}
+
+/**
  * Web Storage is missing under Node 22 and later.
  *
  * Node ships its own experimental `localStorage` global. It SHADOWS the one
@@ -106,6 +130,33 @@ if (typeof window !== "undefined" && typeof window.matchMedia !== "function")
             removeEventListener: () => { /* no-op */ },
             dispatchEvent: () => false,
         }),
+    });
+}
+
+/**
+ * jsdom has no visualViewport. The writing components read it to keep a toolbar above the on-screen keyboard
+ * (TOUCH_EXPERIENCE.md section 6.3). This one matches the window, as a page with no keyboard and no zoom does. A test
+ * that opens a keyboard sets `height` and dispatches `resize`, and puts both back after.
+ */
+if (typeof window !== "undefined" && !window.visualViewport)
+{
+    class TestVisualViewport extends EventTarget
+    {
+        offsetLeft = 0;
+        offsetTop = 0;
+        pageLeft = 0;
+        pageTop = 0;
+        scale = 1;
+        width = window.innerWidth;
+        height = window.innerHeight;
+        onresize = null;
+        onscroll = null;
+        onscrollend = null;
+    }
+
+    Object.defineProperty(window, "visualViewport", {
+        configurable: true,
+        value: new TestVisualViewport(),
     });
 }
 

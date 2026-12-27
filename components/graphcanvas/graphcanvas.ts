@@ -81,6 +81,19 @@ interface SafariGestureEvent extends UIEvent
     readonly clientY: number;
 }
 
+// GestureRecognizer is its own component (#182), so its types come from the
+// window global rather than an import, which the build would strip. The same
+// as DiagramEngine and Timeline.
+type GestureFactory = NonNullable<Window["createGestureRecognizer"]>;
+type GestureRecognizerHandle = ReturnType<GestureFactory>;
+type GestureOptions = Parameters<GestureFactory>[1];
+type PointerGesture = Parameters<NonNullable<GestureOptions["onPress"]>>[0];
+type DragGesture = Parameters<NonNullable<GestureOptions["onDragStart"]>>[0];
+type TwoFingerGesture = Parameters<NonNullable<GestureOptions["onTwoFingerStart"]>>[0];
+
+/** What a one-pointer drag does, chosen when it starts from what was pressed. */
+type DragMode = "none" | "node" | "pan" | "rubberBand" | "edge";
+
 const DEFAULT_MIN_ZOOM = 0.1;
 const DEFAULT_MAX_ZOOM = 4.0;
 const ZOOM_STEP = 0.15;
@@ -105,6 +118,10 @@ const FORCE_MAX_STEP = 50;
 const NODE_GAP = 12;
 /** Most overlap-separation passes after the force iterations. A pass that moves nothing ends it early. */
 const SEPARATION_PASSES = 100;
+/** The padding of a namespace's background around its node boxes, in the group-by-namespace layout. */
+const GROUP_BG_PAD = 40;
+/** The space between two namespaces' node boxes: both backgrounds' padding, and a node gap between the backgrounds. */
+const GROUP_GAP = GROUP_BG_PAD * 2 + NODE_GAP;
 /**
  * Extra px a separated pair moves past the gap. Without it, a node pressed
  * between two others is pushed back and forth by halves, and the passes
@@ -310,9 +327,9 @@ export interface GraphCanvasOptions
     hubDegreeThreshold?: number;
     /** Shows each node's icon. Default: true. */
     showNodeIcons?: boolean;
-    /** Shows a minimap in a corner. */
+    /** Does nothing: GraphCanvas draws no minimap. Create a GraphMinimap with the canvas instead (#309). */
     showMinimap?: boolean;
-    /** Shows a legend of node types. */
+    /** Does nothing: GraphCanvas draws no legend. Create a GraphLegend instead (#309). */
     showLegend?: boolean;
     /** Field of properties to group nodes by. */
     groupByField?: string;
@@ -365,7 +382,12 @@ export interface GraphCanvasOptions
 /** The surface contract's channels (B9). */
 const GRAPH_CHANNELS = ["nodeClick", "nodeDoubleClick", "edgeClick", "selection", "edgeCreated",
     "expandRequest"] as const;
-type GraphChannel = typeof GRAPH_CHANNELS[number];
+/**
+ * Channels for the host page only. They are not in the manifest, so an agent never sees them. "layoutComplete"
+ * fires after every layout, and GraphMinimap redraws on it (#309).
+ */
+const HOST_CHANNELS = ["layoutComplete"] as const;
+type GraphChannel = typeof GRAPH_CHANNELS[number] | typeof HOST_CHANNELS[number];
 
 /** A node or edge as a channel payload: a JSON copy without properties, which are host-only (B9). */
 function itemPayload(item: GraphNode | GraphEdge): unknown
@@ -412,8 +434,14 @@ export interface GraphCanvas
      * edge, without properties), "selection" ({ nodeIds, edgeIds }),
      * "edgeCreated" ({ sourceId, targetId }) or "expandRequest" (the node id).
      * Each fires after its callback. Returns the unsubscribe.
+     *
+     * The host page may also subscribe to "layoutComplete" (no payload). It
+     * fires after every layout: at setData, addNode, setLayout and relayout.
+     * onLayoutComplete still fires only at setLayout and relayout.
      */
     on(channel: string, handler: (payload: unknown) => void): () => void;
+    /** Removes a handler that on() added. */
+    off(channel: string, handler: (payload: unknown) => void): void;
     /** { selection: { nodeIds, edgeIds } }. */
     getState(): Record<string, unknown>;
     /** Restores the selection silently: no onSelectionChange, no channel. */
@@ -424,6 +452,7 @@ export interface GraphCanvas
     removeEdge(edgeId: string): void;
     updateNode(nodeId: string, updates: Partial<GraphNode>): void;
     updateEdge(edgeId: string, updates: Partial<GraphEdge>): void;
+    /** Copies of the nodes. A node on the canvas has x and y set to where it is drawn. */
     getNodes(): GraphNode[];
     getEdges(): GraphEdge[];
     getSelectedNodes(): GraphNode[];
@@ -438,6 +467,13 @@ export interface GraphCanvas
     getZoomLevel(): number;
     setZoomLevel(level: number): void;
     centerOnNode(nodeId: string): void;
+    /**
+     * The view: x and y are the canvas point at its top left, zoom is the
+     * scale, and width and height are its size in px.
+     */
+    getViewport(): { x: number; y: number; zoom: number; width: number; height: number };
+    /** Moves the view so the canvas point (x, y) is at its center. The zoom stays. */
+    panTo(x: number, y: number): void;
     setLayout(layout: string, direction?: string): void;
     relayout(): void;
     setNodeFilter(typeKeys: string[] | null): void;
@@ -1201,7 +1237,11 @@ function arrangeRadialRing(
     }
 }
 
-/** Group nodes by namespace, arrange groups in grid, mini force within. */
+/**
+ * Lays out each namespace alone, then places the namespaces in rows by their real size. Each used to get an equal
+ * cell of the canvas, and a namespace wider than its cell spilled onto its neighbor's nodes, where one box took the
+ * other's clicks (apps request, 23 November 2026). Placed by size, no two namespaces' boxes or backgrounds overlap.
+ */
 function runGroupByNamespaceLayout(
     nodes: GraphNode[],
     edges: GraphEdge[],
@@ -1211,32 +1251,52 @@ function runGroupByNamespaceLayout(
     random: () => number
 ): Map<string, NodePos>
 {
-    const pos = new Map<string, NodePos>();
-    const nsGroups = partitionByNamespace(nodes);
-    const nsKeys = Array.from(nsGroups.keys());
-    const cols = Math.ceil(Math.sqrt(nsKeys.length));
+    const groups = Array.from(partitionByNamespace(nodes).values());
+    const cols = Math.ceil(Math.sqrt(groups.length));
     const cellW = w / cols;
-    const cellH = h / Math.ceil(nsKeys.length / cols);
-
-    for (let i = 0; i < nsKeys.length; i++)
+    const cellH = h / Math.ceil(groups.length / cols);
+    const laid = groups.map((groupNodes) =>
     {
-        const col = i % cols;
-        const row = Math.floor(i / cols);
-        const ox = col * cellW;
-        const oy = row * cellH;
-        const groupNodes = nsGroups.get(nsKeys[i])!;
-        const groupEdges = edges.filter((e) =>
+        const sub = runForceLayout(groupNodes, edgesWithin(groupNodes, edges), cellW, cellH, box, random);
+        return { sub, bounds: boxBounds(sub, box) };
+    });
+    const pos = new Map<string, NodePos>();
+    let top = 0;
+
+    for (let first = 0; first < laid.length; first += cols)
+    {
+        const row = laid.slice(first, first + cols);
+        let left = 0;
+
+        for (const { sub, bounds } of row)
         {
-            const sids = new Set(groupNodes.map((n) => n.id));
-            return sids.has(e.sourceId) && sids.has(e.targetId);
-        });
-        const sub = runForceLayout(groupNodes, groupEdges, cellW, cellH, box, random);
-        sub.forEach((p, id) =>
-        {
-            pos.set(id, { x: p.x + ox, y: p.y + oy });
-        });
+            sub.forEach((p, id) => pos.set(id, { x: p.x - bounds.minX + left, y: p.y - bounds.minY + top }));
+            left += bounds.maxX - bounds.minX + GROUP_GAP;
+        }
+        top += Math.max(...row.map(({ bounds }) => bounds.maxY - bounds.minY)) + GROUP_GAP;
     }
+    centerPositions(pos, w, h);
     return pos;
+}
+
+/** The edges whose two ends are both in the group. */
+function edgesWithin(groupNodes: GraphNode[], edges: GraphEdge[]): GraphEdge[]
+{
+    const ids = new Set(groupNodes.map((n) => n.id));
+    return edges.filter((e) => ids.has(e.sourceId) && ids.has(e.targetId));
+}
+
+/** The box around every node box of a layout, from the nodes' centres. */
+function boxBounds(pos: Map<string, NodePos>, box: NodeBox): { minX: number; minY: number; maxX: number; maxY: number }
+{
+    const xs = Array.from(pos.values(), (p) => p.x);
+    const ys = Array.from(pos.values(), (p) => p.y);
+    return {
+        minX: Math.min(...xs) - box.w / 2,
+        minY: Math.min(...ys) - box.h / 2,
+        maxX: Math.max(...xs) + box.w / 2,
+        maxY: Math.max(...ys) + box.h / 2,
+    };
 }
 
 /** Partition nodes by namespace field. */
@@ -1261,7 +1321,7 @@ function partitionByNamespace(
 class GraphCanvasImpl implements GraphCanvas
 {
     private readonly channelHandlers = new Map<GraphChannel, Set<(payload: unknown) => void>>(
-        GRAPH_CHANNELS.map((c) => [c, new Set()]));
+        [...GRAPH_CHANNELS, ...HOST_CHANNELS].map((c) => [c, new Set()]));
 
     private opts: Required<Pick<GraphCanvasOptions, "container">> & GraphCanvasOptions;
     private nodes: GraphNode[] = [];
@@ -1309,12 +1369,24 @@ class GraphCanvasImpl implements GraphCanvas
     private placedLabelBoxes: Array<{ x: number; y: number; w: number; h: number }> = [];
 
     // Interaction state
-    private isPanning = false;
     private panStart = { x: 0, y: 0 };
-    private isDragging = false;
     private dragNodeId: string | null = null;
     private dragStart = { x: 0, y: 0 };
-    private isRubberBand = false;
+    /** The pressed node's position and pin at the drag's start, for a cancel to put back. */
+    private dragOrigin: { x: number; y: number; pinned: boolean | undefined } | null = null;
+    private dragMode: DragMode = "none";
+    /** The element the pointer went down on. A drag reports the element under it now. */
+    private pressTarget: Element | null = null;
+    /** The viewport when a pan or a pinch began, for a cancel to put back. */
+    private gestureViewport = { tx: 0, ty: 0, scale: 1 };
+    private pinching = false;
+    /** The canvas point under the fingers' midpoint when the pinch began. */
+    private pinchAnchor = { x: 0, y: 0 };
+    /** Touch pointers down on the canvas. Safari's own gesture events yield to them. */
+    private touchesDown = new Set<number>();
+    /** The pointer that pressed the canvas last, so a touch contextmenu event yields to the long press. */
+    private lastPointerType = "";
+    private gestures: GestureRecognizerHandle | null = null;
     private rubberBandStart = { x: 0, y: 0 };
     private rubberBandRect: SVGElement | null = null;
     private isCreatingEdge = false;
@@ -1326,6 +1398,7 @@ class GraphCanvasImpl implements GraphCanvas
     private boundPointerDown: ((e: PointerEvent) => void) | null = null;
     private boundPointerMove: ((e: PointerEvent) => void) | null = null;
     private boundPointerUp: ((e: PointerEvent) => void) | null = null;
+    private boundPointerCancel: ((e: PointerEvent) => void) | null = null;
     private boundKeyDown: ((e: KeyboardEvent) => void) | null = null;
     private boundContextMenu: ((e: MouseEvent) => void) | null = null;
     private boundPinchStart: ((e: Event) => void) | null = null;
@@ -1337,6 +1410,7 @@ class GraphCanvasImpl implements GraphCanvas
 
     constructor(opts: GraphCanvasOptions)
     {
+        requireGestureRecognizer();
         this.opts = opts as typeof this.opts;
         this.mode = opts.mode ?? "schema";
         this.layout = opts.layout ?? "force";
@@ -1472,7 +1546,8 @@ class GraphCanvasImpl implements GraphCanvas
         this.boundWheel = (e) => { this.onWheel(e); };
         this.boundPointerDown = (e) => { this.onPointerDown(e); };
         this.boundPointerMove = (e) => { this.onPointerMove(e); };
-        this.boundPointerUp = (e) => { this.onPointerUp(e); };
+        this.boundPointerUp = (e) => { this.onPointerLift(e); };
+        this.boundPointerCancel = (e) => { this.onPointerLift(e); };
         this.boundKeyDown = (e) => { this.onKeyDown(e); };
         this.boundContextMenu = (e) => { this.onContextMenuEvent(e); };
         this.boundPinchStart = (e) => { this.onSafariPinchStart(e as SafariGestureEvent); };
@@ -1488,17 +1563,46 @@ class GraphCanvasImpl implements GraphCanvas
         this.root!.addEventListener("pointerdown", this.boundPointerDown);
         this.root!.addEventListener("pointermove", this.boundPointerMove);
         this.root!.addEventListener("pointerup", this.boundPointerUp);
+        this.root!.addEventListener("pointercancel", this.boundPointerCancel);
         this.root!.addEventListener("keydown", this.boundKeyDown);
         this.root!.addEventListener("contextmenu", this.boundContextMenu);
+        this.attachGestures(this.svg!);
+    }
+
+    /**
+     * Reads the pointer on the canvas through GestureRecognizer (TOUCH_EXPERIENCE.md
+     * sections 6.2 and 9). It captures a dragged pointer, so a node drag or a pan
+     * that leaves the canvas keeps going, and a lift outside it ends the drag. Only
+     * the main button and a finger count. The secondary button opens the menu.
+     */
+    private attachGestures(svg: SVGElement): void
+    {
+        this.gestures = window.createGestureRecognizer!(svg, {
+            accept: (e) => e.button === 0,
+            onPress: (g) => { this.pressTarget = g.event.target as Element; },
+            onTap: () => this.onGestureTap(),
+            onLongPress: (g) => this.onGestureLongPress(g),
+            onDragStart: (g) => this.onGestureDragStart(g),
+            onDragMove: (g) => this.onGestureDragMove(g),
+            onDragEnd: (g) => this.onGestureDragEnd(g),
+            onDragCancel: () => this.onGestureDragCancel(),
+            onTwoFingerStart: (g) => this.onPinchStart(g),
+            onTwoFingerMove: (g) => this.onPinchMove(g),
+            onTwoFingerEnd: () => { this.pinching = false; },
+            onTwoFingerCancel: () => this.onPinchCancel(),
+        });
     }
 
     private unbindEvents(): void
     {
+        this.gestures?.destroy();
+        this.gestures = null;
         if (!this.root) { return; }
         if (this.boundWheel) { this.root.removeEventListener("wheel", this.boundWheel); }
         if (this.boundPointerDown) { this.root.removeEventListener("pointerdown", this.boundPointerDown); }
         if (this.boundPointerMove) { this.root.removeEventListener("pointermove", this.boundPointerMove); }
         if (this.boundPointerUp) { this.root.removeEventListener("pointerup", this.boundPointerUp); }
+        if (this.boundPointerCancel) { this.root.removeEventListener("pointercancel", this.boundPointerCancel); }
         if (this.boundKeyDown) { this.root.removeEventListener("keydown", this.boundKeyDown); }
         if (this.boundContextMenu) { this.root.removeEventListener("contextmenu", this.boundContextMenu); }
         if (this.boundPinchStart) { this.root.removeEventListener("gesturestart", this.boundPinchStart); }
@@ -1526,6 +1630,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.edges = [...(second as GraphEdge[])];
         this.computeLayout();
         this.renderAll();
+        this.emitChannel("layoutComplete", () => undefined);
     }
 
     // ====================================================================
@@ -1535,17 +1640,31 @@ class GraphCanvasImpl implements GraphCanvas
     /** Subscribes to a declared channel; returns the unsubscribe. */
     public on(channel: string, handler: (payload: unknown) => void): () => void
     {
-        const handlers = this.channelHandlers.get(channel as GraphChannel);
-
-        if (!handlers)
-        {
-            throw new Error(`${LOG_PREFIX} on("${channel}"): the valid channels are `
-                + `${GRAPH_CHANNELS.map((c) => `"${c}"`).join(", ")}.`);
-        }
+        const handlers = this.handlersFor("on", channel);
 
         handlers.add(handler);
 
         return () => { handlers.delete(handler); };
+    }
+
+    /** Removes a handler that on() added. */
+    public off(channel: string, handler: (payload: unknown) => void): void
+    {
+        this.handlersFor("off", channel).delete(handler);
+    }
+
+    /** The handlers of a channel. A name that is not a channel throws. */
+    private handlersFor(method: "on" | "off", channel: string): Set<(payload: unknown) => void>
+    {
+        const handlers = this.channelHandlers.get(channel as GraphChannel);
+
+        if (!handlers)
+        {
+            throw new Error(`${LOG_PREFIX} ${method}("${channel}"): the valid channels are `
+                + `${[...GRAPH_CHANNELS, ...HOST_CHANNELS].map((c) => `"${c}"`).join(", ")}.`);
+        }
+
+        return handlers;
     }
 
     /** The selection, as ids. */
@@ -1593,6 +1712,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.computeLayout();
         this.renderAll();
         this.updateSelectionVisuals();
+        this.emitChannel("layoutComplete", () => undefined);
     }
 
     /** Delivers a payload to each subscriber, isolated so one throw cannot starve the rest. */
@@ -1617,6 +1737,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.nodes.push(node);
         this.computeLayout();
         this.renderAll();
+        this.emitChannel("layoutComplete", () => undefined);
     }
 
     /** Add a single edge and re-render. */
@@ -1661,7 +1782,15 @@ class GraphCanvasImpl implements GraphCanvas
     }
 
     /** Return a copy of all nodes. */
-    public getNodes(): GraphNode[] { return [...this.nodes]; }
+    public getNodes(): GraphNode[]
+    {
+        return this.nodes.map((n) =>
+        {
+            const pos = this.positions.get(n.id);
+
+            return pos ? { ...n, x: pos.x, y: pos.y } : { ...n };
+        });
+    }
     /** Return a copy of all edges. */
     public getEdges(): GraphEdge[] { return [...this.edges]; }
 
@@ -1747,10 +1876,26 @@ class GraphCanvasImpl implements GraphCanvas
     public centerOnNode(nodeId: string): void
     {
         const pos = this.positions.get(nodeId);
-        if (!pos || !this.svg) { return; }
+        if (!pos) { return; }
+        this.panTo(pos.x, pos.y);
+    }
+
+    /** The canvas point at the view's top left, the scale, and the view's size. */
+    public getViewport(): { x: number; y: number; zoom: number; width: number; height: number }
+    {
+        const rect = this.svg?.getBoundingClientRect();
+        const { tx, ty, scale } = this.viewport;
+
+        return { x: -tx / scale, y: -ty / scale, zoom: scale, width: rect?.width ?? 0, height: rect?.height ?? 0 };
+    }
+
+    /** Moves the view so the canvas point (x, y) is at its center, keeping the zoom. */
+    public panTo(x: number, y: number): void
+    {
+        if (!this.svg) { return; }
         const rect = this.svg.getBoundingClientRect();
-        this.viewport.tx = rect.width / 2 - pos.x * this.viewport.scale;
-        this.viewport.ty = rect.height / 2 - pos.y * this.viewport.scale;
+        this.viewport.tx = rect.width / 2 - x * this.viewport.scale;
+        this.viewport.ty = rect.height / 2 - y * this.viewport.scale;
         this.applyTransform();
     }
 
@@ -1772,6 +1917,7 @@ class GraphCanvasImpl implements GraphCanvas
         this.computeLayout();
         this.renderAll();
         this.opts.onLayoutComplete?.();
+        this.emitChannel("layoutComplete", () => undefined);
     }
 
     // ====================================================================
@@ -2027,7 +2173,7 @@ class GraphCanvasImpl implements GraphCanvas
         }
         if (minX === Infinity) { return; }
 
-        const pad = 40;
+        const pad = GROUP_BG_PAD;
         const rect = svgCreate("rect", {
             x: String(minX - this.nodeW / 2 - pad),
             y: String(minY - this.nodeH / 2 - pad),
@@ -2252,13 +2398,16 @@ class GraphCanvasImpl implements GraphCanvas
             e.stopPropagation();
             this.onEdgeClick(edge);
         });
-        g.addEventListener("mouseenter", () =>
+        // A tap is not a hover. After a tap the browser sends a mouse enter and no leave (#316).
+        g.addEventListener("pointerenter", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.opts.onEdgeHover?.(edge);
             this.showEdgeHoverCard(edge, g);
         });
-        g.addEventListener("mouseleave", () =>
+        g.addEventListener("pointerleave", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.opts.onEdgeHover?.(null);
             this.hideHoverCard();
         });
@@ -2653,22 +2802,18 @@ class GraphCanvasImpl implements GraphCanvas
             e.stopPropagation();
             this.onNodeDblClick(node);
         });
-        g.addEventListener("mouseenter", () =>
+        // A tap is not a hover. After a tap the browser sends a mouse enter and no leave (#316).
+        g.addEventListener("pointerenter", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.opts.onNodeHover?.(node);
             this.showNodeHoverCard(node, g);
         });
-        g.addEventListener("mouseleave", () =>
+        g.addEventListener("pointerleave", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.opts.onNodeHover?.(null);
             this.hideHoverCard();
-        });
-        g.addEventListener("pointerdown", (e) =>
-        {
-            if (e.button === 0 && this.opts.dragEnabled !== false)
-            {
-                this.startDrag(node.id, e as PointerEvent);
-            }
         });
     }
 
@@ -2737,11 +2882,12 @@ class GraphCanvasImpl implements GraphCanvas
     /**
      * A trackpad pinch starts in Safari on macOS (TOUCH_EXPERIENCE.md
      * section 9, item 14). Safari on iOS sends the same events for two
-     * fingers, so a pinch during a press is not taken as a zoom.
+     * fingers on the screen, which GestureRecognizer reads as a pinch
+     * already, so these yield while a finger is down or a drag is on.
      */
     private onSafariPinchStart(e: SafariGestureEvent): void
     {
-        if (this.opts.zoomEnabled === false || this.isPanning || this.isDragging) { return; }
+        if (this.opts.zoomEnabled === false || this.touchesDown.size > 0 || this.dragMode !== "none") { return; }
         e.preventDefault();
         this.safariPinchScale = e.scale;
     }
@@ -2757,22 +2903,80 @@ class GraphCanvasImpl implements GraphCanvas
         this.zoomAtClient(e.scale / last, e.clientX, e.clientY);
     }
 
-    private startPan(e: PointerEvent): void
+    private startPan(x: number, y: number): void
     {
-        this.isPanning = true;
-        this.panStart = { x: e.clientX - this.viewport.tx, y: e.clientY - this.viewport.ty };
+        this.panStart = { x: x - this.viewport.tx, y: y - this.viewport.ty };
     }
 
-    private doPan(e: PointerEvent): void
+    private doPan(x: number, y: number): void
     {
-        this.viewport.tx = e.clientX - this.panStart.x;
-        this.viewport.ty = e.clientY - this.panStart.y;
+        this.viewport.tx = x - this.panStart.x;
+        this.viewport.ty = y - this.panStart.y;
         this.applyTransform();
     }
 
-    private endPan(): void
+    /** The viewport now, for a cancel to put back. */
+    private recordGestureViewport(): void
     {
-        this.isPanning = false;
+        this.gestureViewport = { ...this.viewport };
+    }
+
+    private restoreGestureViewport(): void
+    {
+        this.viewport.tx = this.gestureViewport.tx;
+        this.viewport.ty = this.gestureViewport.ty;
+        this.viewport.scale = this.gestureViewport.scale;
+        this.applyTransform();
+    }
+
+    /**
+     * Two fingers pan and zoom at once (TOUCH_EXPERIENCE.md section 6.2). The
+     * canvas point under their midpoint at the start stays under the midpoint,
+     * and the distance between them scales the zoom. A drag that the second
+     * finger ended has put its node or its pan back already.
+     */
+    private onPinchStart(g: TwoFingerGesture): void
+    {
+        this.hideContextMenu();
+        this.pinching = true;
+        this.recordGestureViewport();
+        const rect = this.root!.getBoundingClientRect();
+        this.pinchAnchor = {
+            x: (g.startCenterX - rect.left - this.viewport.tx) / this.viewport.scale,
+            y: (g.startCenterY - rect.top - this.viewport.ty) / this.viewport.scale
+        };
+    }
+
+    /**
+     * Measures from the start on every move, not from the last move, so the
+     * pinch does not drift. `zoomEnabled` false keeps the scale, and
+     * `panEnabled` false holds the midpoint where it began.
+     */
+    private onPinchMove(g: TwoFingerGesture): void
+    {
+        logTrace("pinch move:", { scale: g.scale, x: g.centerX, y: g.centerY });
+        if (!this.pinching) { return; }
+
+        const start = this.gestureViewport;
+        const scale = this.opts.zoomEnabled === false ? start.scale
+            : Math.max(this.minZoom, Math.min(this.maxZoom, start.scale * g.scale));
+        const pan = this.opts.panEnabled !== false;
+        const rect = this.root!.getBoundingClientRect();
+        const cx = (pan ? g.centerX : g.startCenterX) - rect.left;
+        const cy = (pan ? g.centerY : g.startCenterY) - rect.top;
+
+        this.viewport.scale = scale;
+        this.viewport.tx = cx - this.pinchAnchor.x * scale;
+        this.viewport.ty = cy - this.pinchAnchor.y * scale;
+        this.applyTransform();
+    }
+
+    private onPinchCancel(): void
+    {
+        if (!this.pinching) { return; }
+        logDebug("Pinch cancelled; viewport restored");
+        this.pinching = false;
+        this.restoreGestureViewport();
     }
 
     private zoomToRect(x: number, y: number, w: number, h: number): void
@@ -2869,65 +3073,164 @@ class GraphCanvasImpl implements GraphCanvas
     // INTERNAL — INTERACTION EVENTS
     // ====================================================================
 
+    /**
+     * Every press on the root, before any drag. A press outside the menu closes
+     * it. A press inside the menu leaves it open, so its item takes the click
+     * (#308).
+     */
     private onPointerDown(e: PointerEvent): void
     {
-        this.hideContextMenu();
-        if (e.button !== 0) { return; }
-
-        const target = e.target as Element;
-        const nodeG = target.closest(".gc-node");
-        if (nodeG) { return; } // handled by registerNodeGroup
-
-        if (e.shiftKey)
+        this.lastPointerType = e.pointerType;
+        if (e.pointerType === "touch")
         {
-            this.startRubberBand(e);
-            return;
+            // The primary touch is the only finger down. A finger that lifted outside the canvas sent no lift here.
+            if (e.isPrimary) { this.touchesDown.clear(); }
+            this.touchesDown.add(e.pointerId);
         }
-        if (this.opts.panEnabled !== false)
-        {
-            this.startPan(e);
-        }
+        if (!(e.target as Element).closest(".gc-context-menu")) { this.hideContextMenu(); }
     }
 
+    private onPointerLift(e: PointerEvent): void
+    {
+        this.touchesDown.delete(e.pointerId);
+    }
+
+    /** A mouse that moves with its button up draws the edge being created. A drag draws it through the recognizer. */
     private onPointerMove(e: PointerEvent): void
     {
         logTrace("pointermove handler:", { x: e.clientX, y: e.clientY });
-        if (this.isDragging) { this.doDrag(e); return; }
-        if (this.isPanning) { this.doPan(e); return; }
-        if (this.isRubberBand) { this.doRubberBand(e); return; }
-        if (this.isCreatingEdge) { this.doEdgeCreate(e); return; }
-        // HoverCard manages its own position via anchor bbox; no cursor tracking.
+        if (this.isCreatingEdge && this.dragMode === "none") { this.doEdgeCreate(e.clientX, e.clientY); }
     }
 
-    private onPointerUp(e: PointerEvent): void
+    /** A tap or a click while an edge is being created ends the edge on what it pressed. */
+    private onGestureTap(): void
     {
-        if (this.isDragging) { this.endDrag(); return; }
-        if (this.isPanning) { this.endPan(); return; }
-        if (this.isRubberBand) { this.endRubberBand(); return; }
-        if (this.isCreatingEdge) { this.endEdgeCreate(e); return; }
+        if (this.isCreatingEdge) { this.endEdgeCreate(this.pressTarget); }
     }
 
-    private startDrag(nodeId: string, e: PointerEvent): void
+    /**
+     * A long press on a node or an edge opens its menu (TOUCH_EXPERIENCE.md
+     * section 6.2). Some browsers also send a contextmenu event for it, which
+     * then yields, so one menu opens (section 9, item 8).
+     */
+    private onGestureLongPress(g: PointerGesture): void
     {
-        e.stopPropagation();
-        this.isDragging = true;
+        if (this.isCreatingEdge || !this.pressTarget) { return; }
+        this.openContextMenuAt(this.pressTarget, g.x, g.y);
+    }
+
+    /**
+     * Chooses what the drag does from what it pressed. A node moves, unless
+     * `dragEnabled` is false, when a finger pans instead and a mouse does
+     * nothing, as before. On the background, `Shift` with a mouse, or a long
+     * press first with a finger, draws a selection rectangle, and otherwise the
+     * view pans.
+     */
+    private onGestureDragStart(g: DragGesture): void
+    {
+        this.hideContextMenu();
+        const nodeG = this.pressTarget?.closest(".gc-node");
+
+        if (this.isCreatingEdge)
+        {
+            this.dragMode = "edge";
+        }
+        else if (nodeG && this.opts.dragEnabled !== false)
+        {
+            const multi = this.opts.multiSelectEnabled !== false && (g.event.ctrlKey || g.event.metaKey);
+            this.startDrag(nodeG.getAttribute("data-node-id")!, g.startX, g.startY, multi);
+        }
+        else if (nodeG && g.pointerType !== "touch")
+        {
+            this.dragMode = "none";
+        }
+        else if (!nodeG && (g.event.shiftKey || g.afterLongPress))
+        {
+            this.startRubberBand(g.startX, g.startY);
+        }
+        else if (this.opts.panEnabled !== false)
+        {
+            this.dragMode = "pan";
+            this.recordGestureViewport();
+            this.startPan(g.startX, g.startY);
+        }
+        logDebug("Drag start:", this.dragMode, g.pointerType);
+    }
+
+    private onGestureDragMove(g: DragGesture): void
+    {
+        switch (this.dragMode)
+        {
+            case "node": this.doDrag(g.x, g.y); break;
+            case "pan": this.doPan(g.x, g.y); break;
+            case "rubberBand": this.doRubberBand(g.x, g.y); break;
+            case "edge": this.doEdgeCreate(g.x, g.y); break;
+            default: break;
+        }
+    }
+
+    /** A drag captures its pointer, so the lift reports the canvas. The edge ends on the element under the lift. */
+    private onGestureDragEnd(g: DragGesture): void
+    {
+        switch (this.dragMode)
+        {
+            case "node": this.endDrag(); break;
+            case "pan": break;
+            case "rubberBand": this.endRubberBand(); break;
+            case "edge": this.endEdgeCreate(document.elementFromPoint(g.x, g.y)); break;
+            default: break;
+        }
+        this.dragMode = "none";
+    }
+
+    /**
+     * A `pointercancel`, or a second finger, stops the drag. It puts back what
+     * the drag changed: the node and its pin, the view, or no rectangle and no
+     * selection. An edge being drawn stops being drawn (TOUCH_EXPERIENCE.md
+     * section 9, item 5).
+     */
+    private onGestureDragCancel(): void
+    {
+        logDebug("Drag cancelled:", this.dragMode);
+        switch (this.dragMode)
+        {
+            case "node": this.restoreDraggedNode(); break;
+            case "pan": this.restoreGestureViewport(); break;
+            case "rubberBand": this.removeRubberBand(); break;
+            case "edge": this.cancelEdgeCreate(); break;
+            default: break;
+        }
+        this.dragMode = "none";
+    }
+
+    /**
+     * A node drag selects the node first, as section 6.2 says, and `Ctrl` or
+     * `Cmd` adds it to the selection, as a click does. The drag captures the
+     * pointer, so no click reaches the node after it.
+     */
+    private startDrag(nodeId: string, x: number, y: number, multi: boolean): void
+    {
+        const pos = this.positions.get(nodeId);
+        const node = this.nodes.find((n) => n.id === nodeId);
+
+        if (!pos || !node) { return; }
+        this.dragMode = "node";
         this.dragNodeId = nodeId;
-        this.dragStart = {
-            x: e.clientX,
-            y: e.clientY
-        };
+        this.dragStart = { x, y };
+        this.dragOrigin = { x: pos.x, y: pos.y, pinned: node.pinned };
+        if (!this.selection.nodeIds.has(nodeId)) { this.selectNodeInternal(nodeId, multi); }
     }
 
-    private doDrag(e: PointerEvent): void
+    private doDrag(x: number, y: number): void
     {
         if (!this.dragNodeId) { return; }
         const pos = this.positions.get(this.dragNodeId);
         if (!pos) { return; }
-        const dx = (e.clientX - this.dragStart.x) / this.viewport.scale;
-        const dy = (e.clientY - this.dragStart.y) / this.viewport.scale;
+        const dx = (x - this.dragStart.x) / this.viewport.scale;
+        const dy = (y - this.dragStart.y) / this.viewport.scale;
         pos.x += dx;
         pos.y += dy;
-        this.dragStart = { x: e.clientX, y: e.clientY };
+        this.dragStart = { x, y };
         // Pin the node
         const node = this.nodes.find((n) => n.id === this.dragNodeId);
         if (node) { node.pinned = true; }
@@ -2936,17 +3239,32 @@ class GraphCanvasImpl implements GraphCanvas
 
     private endDrag(): void
     {
-        this.isDragging = false;
         this.dragNodeId = null;
+        this.dragOrigin = null;
     }
 
-    private startRubberBand(e: PointerEvent): void
+    private restoreDraggedNode(): void
     {
-        this.isRubberBand = true;
+        const id = this.dragNodeId;
+        const origin = this.dragOrigin;
+        const pos = id ? this.positions.get(id) : undefined;
+        const node = id ? this.nodes.find((n) => n.id === id) : undefined;
+
+        this.endDrag();
+        if (!pos || !node || !origin) { return; }
+        pos.x = origin.x;
+        pos.y = origin.y;
+        node.pinned = origin.pinned;
+        this.renderAll();
+    }
+
+    private startRubberBand(clientX: number, clientY: number): void
+    {
+        this.dragMode = "rubberBand";
         const rect = this.root!.getBoundingClientRect();
         this.rubberBandStart = {
-            x: (e.clientX - rect.left - this.viewport.tx) / this.viewport.scale,
-            y: (e.clientY - rect.top - this.viewport.ty) / this.viewport.scale
+            x: (clientX - rect.left - this.viewport.tx) / this.viewport.scale,
+            y: (clientY - rect.top - this.viewport.ty) / this.viewport.scale
         };
         this.rubberBandRect = svgCreate("rect", {
             class: "gc-rubber-band",
@@ -2958,12 +3276,12 @@ class GraphCanvasImpl implements GraphCanvas
         this.overlayG!.appendChild(this.rubberBandRect);
     }
 
-    private doRubberBand(e: PointerEvent): void
+    private doRubberBand(clientX: number, clientY: number): void
     {
         if (!this.rubberBandRect) { return; }
         const rect = this.root!.getBoundingClientRect();
-        const cx = (e.clientX - rect.left - this.viewport.tx) / this.viewport.scale;
-        const cy = (e.clientY - rect.top - this.viewport.ty) / this.viewport.scale;
+        const cx = (clientX - rect.left - this.viewport.tx) / this.viewport.scale;
+        const cy = (clientY - rect.top - this.viewport.ty) / this.viewport.scale;
         const x = Math.min(this.rubberBandStart.x, cx);
         const y = Math.min(this.rubberBandStart.y, cy);
         const w = Math.abs(cx - this.rubberBandStart.x);
@@ -2976,14 +3294,12 @@ class GraphCanvasImpl implements GraphCanvas
 
     private endRubberBand(): void
     {
-        this.isRubberBand = false;
         if (!this.rubberBandRect) { return; }
         const rx = parseFloat(this.rubberBandRect.getAttribute("x") ?? "0");
         const ry = parseFloat(this.rubberBandRect.getAttribute("y") ?? "0");
         const rw = parseFloat(this.rubberBandRect.getAttribute("width") ?? "0");
         const rh = parseFloat(this.rubberBandRect.getAttribute("height") ?? "0");
-        this.rubberBandRect.remove();
-        this.rubberBandRect = null;
+        this.removeRubberBand();
 
         if (rw < RUBBER_BAND_MIN || rh < RUBBER_BAND_MIN) { return; }
 
@@ -2997,6 +3313,12 @@ class GraphCanvasImpl implements GraphCanvas
         });
         this.updateSelectionVisuals();
         this.fireSelectionChange();
+    }
+
+    private removeRubberBand(): void
+    {
+        this.rubberBandRect?.remove();
+        this.rubberBandRect = null;
     }
 
     private startEdgeCreate(sourceId: string): void
@@ -3018,31 +3340,34 @@ class GraphCanvasImpl implements GraphCanvas
         this.overlayG!.appendChild(this.tempEdgeLine);
     }
 
-    private doEdgeCreate(e: PointerEvent): void
+    private doEdgeCreate(clientX: number, clientY: number): void
     {
         if (!this.tempEdgeLine) { return; }
         const rect = this.root!.getBoundingClientRect();
-        const x = (e.clientX - rect.left - this.viewport.tx) / this.viewport.scale;
-        const y = (e.clientY - rect.top - this.viewport.ty) / this.viewport.scale;
+        const x = (clientX - rect.left - this.viewport.tx) / this.viewport.scale;
+        const y = (clientY - rect.top - this.viewport.ty) / this.viewport.scale;
         setAttr(this.tempEdgeLine, "x2", String(x));
         setAttr(this.tempEdgeLine, "y2", String(y));
     }
 
-    private endEdgeCreate(e: PointerEvent): void
+    /** Ends the edge on the node that holds `at`, or drops it when `at` is not on another node. */
+    private endEdgeCreate(at: Element | null): void
     {
-        this.isCreatingEdge = false;
-        if (this.tempEdgeLine) { this.tempEdgeLine.remove(); this.tempEdgeLine = null; }
+        const sourceId = this.edgeSourceId;
+        const targetId = at?.closest(".gc-node")?.getAttribute("data-node-id");
 
-        const target = (e.target as Element).closest(".gc-node");
-        if (!target || !this.edgeSourceId) { this.edgeSourceId = null; return; }
-
-        const targetId = target.getAttribute("data-node-id");
-        if (targetId && targetId !== this.edgeSourceId)
+        this.cancelEdgeCreate();
+        if (sourceId && targetId && targetId !== sourceId)
         {
-            const sourceId = this.edgeSourceId;
             this.opts.onEdgeCreated?.(sourceId, targetId);
             this.emitChannel("edgeCreated", () => ({ sourceId, targetId }));
         }
+    }
+
+    private cancelEdgeCreate(): void
+    {
+        this.isCreatingEdge = false;
+        if (this.tempEdgeLine) { this.tempEdgeLine.remove(); this.tempEdgeLine = null; }
         this.edgeSourceId = null;
     }
 
@@ -3076,6 +3401,8 @@ class GraphCanvasImpl implements GraphCanvas
 
     private onKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.root || document.activeElement !== this.root) { return; }
 
@@ -3166,7 +3493,14 @@ class GraphCanvasImpl implements GraphCanvas
     private onContextMenuEvent(e: MouseEvent): void
     {
         e.preventDefault();
-        const target = e.target as Element;
+        // A finger opens the menu by the long press (TOUCH_EXPERIENCE.md section 9, item 8).
+        if (this.lastPointerType === "touch") { return; }
+        this.openContextMenuAt(e.target as Element, e.clientX, e.clientY);
+    }
+
+    /** Opens the menu of the node or the edge that holds `target`, at a point in client coordinates. */
+    private openContextMenuAt(target: Element, clientX: number, clientY: number): void
+    {
         const nodeG = target.closest(".gc-node");
         const edgeG = target.closest(".gc-edge");
 
@@ -3174,13 +3508,13 @@ class GraphCanvasImpl implements GraphCanvas
         {
             const nodeId = nodeG.getAttribute("data-node-id");
             const node = this.nodes.find((n) => n.id === nodeId);
-            if (node) { this.showContextMenu(e, this.buildNodeContextMenu(node)); }
+            if (node) { this.showContextMenu(clientX, clientY, this.buildNodeContextMenu(node)); }
         }
         else if (edgeG)
         {
             const edgeId = edgeG.getAttribute("data-edge-id");
             const edge = this.edges.find((ed) => ed.id === edgeId);
-            if (edge) { this.showContextMenu(e, this.buildEdgeContextMenu(edge)); }
+            if (edge) { this.showContextMenu(clientX, clientY, this.buildEdgeContextMenu(edge)); }
         }
     }
 
@@ -3291,7 +3625,8 @@ class GraphCanvasImpl implements GraphCanvas
     // ====================================================================
 
     private showContextMenu(
-        e: MouseEvent,
+        clientX: number,
+        clientY: number,
         items: { label: string; action: () => void }[]
     ): void
     {
@@ -3311,8 +3646,8 @@ class GraphCanvasImpl implements GraphCanvas
             this.contextMenuEl.appendChild(btn);
         }
         const rect = this.root!.getBoundingClientRect();
-        this.contextMenuEl.style.left = `${e.clientX - rect.left}px`;
-        this.contextMenuEl.style.top = `${e.clientY - rect.top}px`;
+        this.contextMenuEl.style.left = `${clientX - rect.left}px`;
+        this.contextMenuEl.style.top = `${clientY - rect.top}px`;
         this.contextMenuEl.style.display = "block";
     }
 
@@ -3455,6 +3790,22 @@ class GraphCanvasImpl implements GraphCanvas
 // ============================================================================
 // FACTORY
 // ============================================================================
+
+/**
+ * GraphCanvas reads the pointer on its canvas through GestureRecognizer
+ * (TOUCH_EXPERIENCE.md section 9, item 3). Every GraphCanvas needs it, so a
+ * page without it fails here, at creation, and not at the first touch.
+ *
+ * @throws When gesturerecognizer.js is not loaded.
+ */
+function requireGestureRecognizer(): void
+{
+    if (typeof window.createGestureRecognizer !== "function")
+    {
+        throw new Error(`${LOG_PREFIX} GraphCanvas needs GestureRecognizer for touch and the pointer. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before graphcanvas.js.");
+    }
+}
 
 /** Create a GraphCanvas instance. */
 // @entrypoint

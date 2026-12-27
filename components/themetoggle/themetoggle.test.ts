@@ -247,6 +247,77 @@ describe("ThemeToggle destroy", () =>
 // SURFACE CONTRACT (B4)
 // ============================================================================
 
+describe("ThemeToggle storage key", () =>
+{
+    afterEach(() => { localStorage.removeItem("outcrop-theme"); });
+
+    test("StorageKey_SavedMode_WinsOverDefaultTheme", () =>
+    {
+        localStorage.setItem("outcrop-theme", "light");
+        const handle = createThemeToggle(makeOptions({ storageKey: "outcrop-theme", defaultTheme: "dark" }));
+
+        expect([handle.getMode(), document.documentElement.getAttribute("data-bs-theme")]).toEqual(["light", "light"]);
+        handle.destroy();
+    });
+
+    test("StorageKey_EachMode_IsWrittenUnderTheKey", () =>
+    {
+        const handle = createThemeToggle(makeOptions({ storageKey: "outcrop-theme" }));
+
+        handle.setTheme("dark");
+        const afterDark = localStorage.getItem("outcrop-theme");
+        handle.setTheme("auto");
+
+        expect([afterDark, localStorage.getItem("outcrop-theme")]).toEqual(["dark", "auto"]);
+        handle.destroy();
+    });
+
+    test("StorageKey_NotAMode_IsIgnored", () =>
+    {
+        localStorage.setItem("outcrop-theme", "purple");
+        const handle = createThemeToggle(makeOptions({ storageKey: "outcrop-theme", defaultTheme: "dark" }));
+
+        expect(handle.getMode()).toBe("dark");
+        handle.destroy();
+    });
+
+    test("StorageKey_BlockedStorage_StillSwitchesWithinThePage", () =>
+    {
+        const get = vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
+        const set = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
+        try
+        {
+            const handle = createThemeToggle(makeOptions({ storageKey: "outcrop-theme" }));
+            handle.setTheme("dark");
+
+            expect([handle.getMode(), document.documentElement.getAttribute("data-bs-theme")])
+                .toEqual(["dark", "dark"]);
+            handle.destroy();
+        }
+        finally
+        {
+            get.mockRestore();
+            set.mockRestore();
+        }
+    });
+
+    test("NoStorageKey_WritesNothing", () =>
+    {
+        const set = vi.spyOn(Storage.prototype, "setItem");
+        const handle = createThemeToggle(makeOptions());
+
+        handle.setTheme("dark");
+        expect(set).not.toHaveBeenCalled();
+        set.mockRestore();
+        handle.destroy();
+    });
+
+    test("StorageKey_NotAKey_Throws", () =>
+    {
+        expect(() => createThemeToggle(makeOptions({ storageKey: "my theme;" }))).toThrow(/is not a key/);
+    });
+});
+
 describe("surface contract (B4)", () =>
 {
     function clickMode(mode: ThemeMode): void

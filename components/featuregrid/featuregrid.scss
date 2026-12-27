@@ -1,0 +1,273 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: FeatureGridStyles
+ * 📜 PURPOSE: Styles for a grid of short items on a public page: plain or
+ *    tiles, linked tiles, numbered items. This file is the contract: it works
+ *    on hand-written markup with no script on the page.
+ * 🔗 RELATES: [[FeatureGrid]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// GRID (F1)
+// ============================================================================
+// One column on a phone, at most two until the large breakpoint, then the
+// count the page names.
+
+.featuregrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacer * 2 $spacer * 1.5;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: map-get($grid-breakpoints, md)) {
+    .featuregrid-cols-2,
+    .featuregrid-cols-3,
+    .featuregrid-cols-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: map-get($grid-breakpoints, lg)) {
+    .featuregrid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .featuregrid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+// ============================================================================
+// ITEM (F2, F4 to F8)
+// ============================================================================
+// The grid stretches the items of a row to one height, and the link sits at
+// the bottom of each.
+
+.featuregrid-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+// The tile holds any glyph: an <i> or a <span> of an icon font, or an <svg>.
+.featuregrid-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: $spacer;
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-selected-bg);
+    color: var(--theme-primary-text);
+    font-size: 1.375rem;
+    line-height: 1;
+
+    > svg {
+        width: 1.375rem;
+        height: 1.375rem;
+    }
+}
+
+.featuregrid-title {
+    margin: 0;
+    color: var(--theme-text-primary);
+    font-size: var(--theme-item-title);
+    font-weight: $font-weight-semibold;
+    line-height: 1.3;
+
+    > a {
+        color: inherit;
+        text-decoration: none;
+
+        @media (hover: hover) {
+            &:hover { text-decoration: underline; }
+        }
+    }
+
+    // A title with no address, as an agent writes it, is a button that looks
+    // like the title.
+    > button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+
+        @media (hover: hover) {
+            &:hover { text-decoration: underline; }
+        }
+    }
+}
+
+// The badge carries its meaning in its text, so it needs no color of its own.
+.featuregrid-badge {
+    align-self: flex-start;
+    margin: $spacer * 0.5 0 0;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--theme-border-color);
+    border-radius: 999px;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+}
+
+.featuregrid-text {
+    margin: $spacer * 0.5 0 0;
+    color: var(--theme-text-secondary);
+}
+
+.featuregrid-more {
+    margin: auto 0 0;
+    padding-top: $spacer;
+}
+
+.featuregrid-link {
+    font-weight: $font-weight-semibold;
+    text-decoration: none;
+
+    @media (hover: hover) {
+        &:hover { text-decoration: underline; }
+    }
+
+    // The arrow is decoration, so its alternative text is empty.
+    &::after {
+        content: "\2192" / "";
+        margin-left: 0.35em;
+    }
+}
+
+button.featuregrid-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--theme-primary-text);
+    font: inherit;
+    font-weight: $font-weight-semibold;
+    cursor: pointer;
+}
+
+// ============================================================================
+// TILES (F3)
+// ============================================================================
+
+.featuregrid-tiles > .featuregrid-item {
+    padding: $spacer * 1.5;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-surface-raised-bg);
+}
+
+// ============================================================================
+// LINKED (F9): the whole item is the title's link, with one focus stop
+// ============================================================================
+
+.featuregrid-linked {
+    > .featuregrid-item {
+        border-radius: $border-radius-lg;
+    }
+
+    .featuregrid-title > :is(a, button)::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    // The ring goes round the whole item. A browser without :has() keeps the
+    // link's own ring.
+    > .featuregrid-item:has(.featuregrid-title > :focus-visible) {
+        outline: 2px solid var(--theme-focus-border);
+        outline-offset: 2px;
+
+        .featuregrid-title > :focus-visible { outline: none; }
+    }
+}
+
+@media (hover: hover) {
+    .featuregrid-tiles.featuregrid-linked > .featuregrid-item:hover {
+        border-color: var(--theme-primary);
+    }
+}
+
+// ============================================================================
+// NUMBERED (F10)
+// ============================================================================
+// The list gives each item its number, so a screen reader hears it once. The
+// figure drawn here has empty alternative text.
+
+.featuregrid-numbered {
+    counter-reset: featuregrid;
+
+    > .featuregrid-item {
+        counter-increment: featuregrid;
+
+        &::before {
+            content: counter(featuregrid) / "";
+            display: block;
+            margin-bottom: $spacer * 0.5;
+            color: var(--theme-primary-text);
+            font-size: var(--theme-figure);
+            font-variant-numeric: tabular-nums;
+            font-weight: $font-weight-semibold;
+            line-height: 1;
+        }
+    }
+}
+
+// ============================================================================
+// ON THE EMPHASIS BAND (F11)
+// ============================================================================
+// The band sets the text tokens to its ink, but a tile's fill, the icon's
+// accent and the focus ring are page colors. So they take the band's ink.
+
+.sitesection-emphasis .featuregrid {
+    .featuregrid-icon,
+    > .featuregrid-item::before {
+        background-color: transparent;
+        color: var(--theme-text-on-inverse);
+    }
+
+    .featuregrid-icon {
+        border: 1px solid var(--theme-text-on-inverse);
+    }
+
+    .featuregrid-badge,
+    &.featuregrid-tiles > .featuregrid-item {
+        border-color: var(--theme-text-on-inverse);
+    }
+
+    &.featuregrid-tiles > .featuregrid-item {
+        background-color: transparent;
+    }
+
+    &.featuregrid-linked > .featuregrid-item:has(.featuregrid-title > :focus-visible) {
+        outline-color: var(--theme-text-on-inverse);
+    }
+
+    .featuregrid-link,
+    button.featuregrid-link {
+        color: var(--theme-text-on-inverse);
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .featuregrid-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}

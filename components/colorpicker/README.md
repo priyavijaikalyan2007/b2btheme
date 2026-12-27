@@ -89,6 +89,11 @@ createColorPicker(containerId, options?)  // Create, show, and return
 window.createColorPicker
 ```
 
+## Pointer and touch
+
+- **Drags.** The palette takes every direction (`touch-action: none`). A vertical swipe across the opacity bar, and a sideways one across the hue strip, scroll the page. A canceled drag puts the color back. `onInput` hears it, and `onChange` hears nothing, since nothing was committed (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the button, each swatch, the copy button, the tabs and the fields are 44 px. The hue strip is 44 px wide, and the opacity bar keeps its height while a finger takes the 44 px around it (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Accessibility
 
 | Context | Key | Action |

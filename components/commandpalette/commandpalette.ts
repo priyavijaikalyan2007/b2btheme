@@ -601,6 +601,8 @@ export class CommandPalette implements CommandPaletteHandle
         const hk = this.parseHotkey();
         this.hotkeyHandler = function(e: KeyboardEvent)
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (self.matchesHotkey(e, hk))
             {
@@ -639,6 +641,8 @@ export class CommandPalette implements CommandPaletteHandle
         hk: { key: string; ctrl: boolean; meta: boolean; shift: boolean; alt: boolean }
     ): boolean
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return false; }
         return e.key.toLowerCase() === hk.key &&
             e.ctrlKey === hk.ctrl &&
             e.metaKey === hk.meta &&
@@ -859,6 +863,8 @@ export class CommandPalette implements CommandPaletteHandle
 
     private onPaletteKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "close"))
         {
@@ -1108,7 +1114,8 @@ export class CommandPalette implements CommandPaletteHandle
             const idx = this.visibleItems.indexOf(el);
             if (idx >= 0) { this.highlightIdx = idx; this.executeHighlighted(); }
         });
-        el.addEventListener("mouseenter", () =>
+        // A pointer over a row highlights it, from any pointer (TOUCH_EXPERIENCE.md section 9, item 1).
+        el.addEventListener("pointerenter", () =>
         {
             const idx = this.visibleItems.indexOf(el);
             if (idx >= 0) { this.setHighlight(idx); }
@@ -1274,7 +1281,7 @@ export class CommandPalette implements CommandPaletteHandle
                 self.executeHighlighted();
             }
         });
-        el.addEventListener("mouseenter", function()
+        el.addEventListener("pointerenter", function()
         {
             const idx = self.visibleItems.indexOf(el);
             if (idx >= 0) { self.setHighlight(idx); }

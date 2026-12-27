@@ -47,6 +47,15 @@ export interface FileNode
     isSystem?: boolean;
 }
 
+/** One move, by a drag or Move to: what onDrop heard, and what undoMove receives. */
+export interface FileMove
+{
+    /** The folder the items went into. */
+    target: FileNode;
+    /** The ids of the items that moved. */
+    ids: string[];
+}
+
 /** A context menu item. */
 export interface FileContextMenuItem
 {
@@ -115,6 +124,20 @@ export interface FileExplorerOptions
     /** Right-click menu items, or a function returning them for the node clicked. */
     contextMenuItems?: FileContextMenuItem[]
         | ((node: FileNode | null) => FileContextMenuItem[]);
+    /**
+     * A touch long press on an item opens the context menu, as a secondary click does (TOUCH_EXPERIENCE.md rule 3).
+     * It needs gesturerecognizer.js, and the explorer throws at creation without it. Without it, each item's More
+     * button, Shift+F10 and the Menu key still open the menu. Default: false.
+     */
+    longPressMenu?: boolean;
+    /**
+     * A touch long press lifts an item, with the rest of the selection when it is selected, and a finger that then
+     * moves drags it onto a folder, as a mouse drag does (TOUCH_EXPERIENCE.md section 6.4). It applies when onDrop
+     * is set, and a mouse keeps the HTML drag. With longPressMenu on too, one long press serves both: a finger that
+     * lets go without moving opens the menu. It needs gesturerecognizer.js, and the explorer throws at creation
+     * without it. Default: false.
+     */
+    touchDrag?: boolean;
     /** CSS height of the component. Default: "500px". */
     height?: string;
     /** Additional CSS class(es) on the root. */
@@ -157,8 +180,14 @@ export interface FileExplorerOptions
     onContextMenuAction?: (actionId: string, node: FileNode | null) => void;
     /** Fired when items start being dragged. */
     onDragStart?: (nodes: FileNode[]) => void;
-    /** Fired when items are dropped on a folder. */
+    /** Fired when items are dropped on a folder, and when Move to moves them. */
     onDrop?: (target: FileNode, ids: string[]) => void;
+    /**
+     * Undoes a move. When set, the explorer shows a Toast with Undo after each move by a drag or Move to, and calls
+     * this on a tap. Resolve true when the move was undone; the host then draws the explorer again, as after a drop.
+     * It needs toast.js, and the explorer throws at creation without it (TOUCH_EXPERIENCE.md section 6.4).
+     */
+    undoMove?: (move: FileMove) => Promise<boolean>;
     /** Fired when external items are dropped on a folder. */
     onExternalDrop?: (target: FileNode, dataTransfer: DataTransfer) => void;
     /** Override default key combos. Keys are action names, values are combo strings. */
@@ -216,6 +245,9 @@ void [logInfo, logWarn, logError, logDebug, logTrace];
 
 let instanceCounter = 0;
 
+/** The action id of the built-in Move to item, which onContextMenuAction never hears. */
+const MOVE_TO_ACTION = "__fileexplorer-move-to__";
+
 const DEFAULT_KEY_BINDINGS: Record<string, string> = {
     "moveUp": "ArrowUp",
     "moveDown": "ArrowDown",
@@ -226,6 +258,7 @@ const DEFAULT_KEY_BINDINGS: Record<string, string> = {
     "delete": "Delete",
     "escape": "Escape",
     "selectAll": "Ctrl+a",
+    "openMenu": "Shift+F10",
 };
 
 type SortField = "name" | "modified" | "size" | "type";
@@ -276,6 +309,23 @@ function createElement(
     if (classes.length > 0) { el.classList.add(...classes); }
     if (text) { el.textContent = text; }
     return el;
+}
+
+/**
+ * The long-press menu and the touch drag take their long press from GestureRecognizer (TOUCH_EXPERIENCE.md
+ * section 9, item 3). An explorer that asks for one without the script fails here, at creation, and not at the
+ * first long press.
+ *
+ * @param option - The option that needs it.
+ * @throws When gesturerecognizer.js is not loaded.
+ */
+function requireGestureRecognizer(option: string): void
+{
+    if (typeof window.createGestureRecognizer !== "function" || typeof window.createLiftDrag !== "function")
+    {
+        throw new Error(`${LOG_PREFIX} ${option} needs GestureRecognizer. Load `
+            + `components/gesturerecognizer/gesturerecognizer.js before fileexplorer.js, or leave ${option} off.`);
+    }
 }
 
 function setAttr(el: HTMLElement, name: string, value: string): void
@@ -464,9 +514,38 @@ export class FileExplorer implements FileExplorerHandle
     private boundContentKeydown: ((e: KeyboardEvent) => void) | null = null;
     private boundContentContext: ((e: MouseEvent) => void) | null = null;
     private boundDocClick: ((e: MouseEvent) => void) | null = null;
+    /** Where focus goes back when the menu closes on Escape: the More button, or what had focus when it opened. */
+    private contextMenuReturnFocus: HTMLElement | null = null;
+    /** A key opened the open menu, so the contextmenu event the browser may send after the key is not a second one. */
+    private contextMenuFromKey = false;
+    /** The pointer that pressed the listing last, so a touch contextmenu event can yield to the long press. */
+    private lastPointerType = "";
+    private boundContentPointerDown: ((e: PointerEvent) => void) | null = null;
+    /** The long press on an item, when longPressMenu or touchDrag is on. */
+    private itemGestures: { destroy(): void } | null = null;
+
+    /** The folder a touch drag marks as its drop target. */
+    private touchDropMark: { el: HTMLElement; node: FileNode } | null = null;
+    /** The open Move to dialog, or null. */
+    private moveDialogEl: HTMLElement | null = null;
 
     constructor(options: FileExplorerOptions)
     {
+        if (options.longPressMenu)
+        {
+            requireGestureRecognizer("longPressMenu");
+        }
+        if (options.touchDrag)
+        {
+            requireGestureRecognizer("touchDrag");
+        }
+
+        if (options.undoMove && typeof window.showToast !== "function")
+        {
+            throw new Error(`${LOG_PREFIX} undoMove needs Toast to offer Undo. Load `
+                + "components/toast/toast.js before fileexplorer.js, or leave undoMove off.");
+        }
+
         // multiSelect sugar
         if (options.multiSelect && !options.selectable)
         {
@@ -866,6 +945,11 @@ export class FileExplorer implements FileExplorerHandle
     private buildDOM(): void
     {
         this.root = createElement("div", ["fileexplorer"]);
+        if (this.opts.touchDrag)
+        {
+            // A long press lifts an item, so the browser's own callout and text selection must not answer it.
+            this.root.classList.add("fileexplorer-touch-drag");
+        }
         setAttr(this.root, "role", "region");
         setAttr(this.root, "aria-label", "File Explorer");
         if (this.opts.height)
@@ -1073,12 +1157,29 @@ export class FileExplorer implements FileExplorerHandle
             this.treeContainer.style.width = newW + "px";
         };
 
-        const onUp = (): void =>
+        // The listeners go first, then the pointer the event names is released. It released pointer 0, which a
+        // mouse is not, so the call threw and the pane went on following the mouse (#258).
+        const end = (e: PointerEvent): void =>
         {
-            divider.releasePointerCapture(0);
             document.removeEventListener(
                 "pointermove", onMove as EventListener);
-            document.removeEventListener("pointerup", onUp);
+            document.removeEventListener("pointerup", onUp as EventListener);
+            document.removeEventListener("pointercancel", onCancel as EventListener);
+            if (divider.hasPointerCapture(e.pointerId))
+            {
+                divider.releasePointerCapture(e.pointerId);
+            }
+        };
+
+        const onUp = (e: PointerEvent): void => end(e);
+
+        // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the width goes
+        // back (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onCancel = (e: PointerEvent): void =>
+        {
+            end(e);
+            if (this.treeContainer) { this.treeContainer.style.width = startWidth + "px"; }
+            logDebug("Divider drag canceled; the width is back");
         };
 
         divider.addEventListener("pointerdown", (e: PointerEvent) =>
@@ -1090,7 +1191,8 @@ export class FileExplorer implements FileExplorerHandle
             divider.setPointerCapture(e.pointerId);
             document.addEventListener(
                 "pointermove", onMove as EventListener);
-            document.addEventListener("pointerup", onUp);
+            document.addEventListener("pointerup", onUp as EventListener);
+            document.addEventListener("pointercancel", onCancel as EventListener);
         });
     }
 
@@ -1822,6 +1924,10 @@ export class FileExplorer implements FileExplorerHandle
         card.appendChild(name);
 
         this.attachDragListeners(card, node);
+        if (this.hasItemMenu())
+        {
+            card.appendChild(this.buildItemMoreButton());
+        }
         return card;
     }
 
@@ -1903,6 +2009,10 @@ export class FileExplorer implements FileExplorerHandle
         }
 
         this.attachDragListeners(row, node);
+        if (this.hasItemMenu())
+        {
+            row.appendChild(this.buildItemMoreButton());
+        }
         return row;
     }
 
@@ -2023,6 +2133,10 @@ export class FileExplorer implements FileExplorerHandle
         }
 
         this.attachDragListeners(row, node);
+        if (this.hasItemMenu())
+        {
+            row.appendChild(this.buildItemMoreButton());
+        }
         return row;
     }
 
@@ -2372,7 +2486,7 @@ export class FileExplorer implements FileExplorerHandle
 
     private showContextMenu(x: number, y: number): void
     {
-        const menuItems = this.resolveContextMenuItems();
+        const menuItems = [...this.resolveContextMenuItems(), ...this.moveMenuItems()];
         if (menuItems.length === 0) { return; }
 
         this.closeContextMenu();
@@ -2413,7 +2527,7 @@ export class FileExplorer implements FileExplorerHandle
             {
                 this.closeContextMenu();
                 item.action(this.getSelectedFiles());
-                if (this.opts.onContextMenuAction)
+                if (this.opts.onContextMenuAction && item.id !== MOVE_TO_ACTION)
                 {
                     const sel = this.getSelectedFiles();
                     this.opts.onContextMenuAction(
@@ -2435,8 +2549,12 @@ export class FileExplorer implements FileExplorerHandle
         this.contextMenu.style.left = x + "px";
         this.contextMenu.style.top = y + "px";
         this.root!.appendChild(this.contextMenu);
+        this.keepMenuInView(this.contextMenu, x, y);
+        this.contextMenu.addEventListener("keydown", (e) => this.onContextMenuKeydown(e));
+        this.contextMenu.querySelector<HTMLElement>(".fileexplorer-context-item:not([disabled])")?.focus();
 
-        // Click outside to close
+        // A press outside closes, for a mouse, a pen and a finger alike: iOS sends no mousedown for a tap
+        // (TOUCH_EXPERIENCE.md section 9, item 1).
         setTimeout(() =>
         {
             this.boundDocClick = (e: MouseEvent) =>
@@ -2447,8 +2565,46 @@ export class FileExplorer implements FileExplorerHandle
                     this.closeContextMenu();
                 }
             };
-            document.addEventListener("mousedown", this.boundDocClick);
+            document.addEventListener("pointerdown", this.boundDocClick);
         }, 0);
+    }
+
+    /** Moves the menu, placed at (x, y) in the root, back inside the viewport when it runs past an edge. */
+    private keepMenuInView(menu: HTMLElement, x: number, y: number): void
+    {
+        const r = menu.getBoundingClientRect();
+        const over = Math.max(0, r.right - window.innerWidth + 4);
+        const under = Math.max(0, r.bottom - window.innerHeight + 4);
+        menu.style.left = (x - over) + "px";
+        menu.style.top = (y - under) + "px";
+    }
+
+    /** Arrow keys, Home and End move through the menu. Escape closes it and gives focus back. */
+    private onContextMenuKeydown(e: KeyboardEvent): void
+    {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
+        logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
+        const items = Array.from(this.contextMenu?.querySelectorAll<HTMLElement>(
+            ".fileexplorer-context-item:not([disabled])") ?? []);
+        const at = items.indexOf(document.activeElement as HTMLElement);
+        const go = (i: number): void => { e.preventDefault(); items[(i + items.length) % items.length]?.focus(); };
+        switch (e.key)
+        {
+            case "ArrowDown": go(at + 1); break;
+            case "ArrowUp": go(at - 1); break;
+            case "Home": go(0); break;
+            case "End": go(items.length - 1); break;
+            case "Escape":
+            {
+                e.preventDefault();
+                e.stopPropagation();
+                const back = this.contextMenuReturnFocus;
+                this.closeContextMenu();
+                back?.focus();
+                break;
+            }
+        }
     }
 
     private closeContextMenu(): void
@@ -2460,9 +2616,10 @@ export class FileExplorer implements FileExplorerHandle
         }
         if (this.boundDocClick)
         {
-            document.removeEventListener("mousedown", this.boundDocClick);
+            document.removeEventListener("pointerdown", this.boundDocClick);
             this.boundDocClick = null;
         }
+        this.contextMenuFromKey = false;
     }
 
     // ====================================================================
@@ -2595,6 +2752,122 @@ export class FileExplorer implements FileExplorerHandle
             "keydown", this.boundContentKeydown);
         this.listingEl.addEventListener(
             "contextmenu", this.boundContentContext);
+
+        const listing = this.listingEl;
+        this.boundContentPointerDown = (e) => { this.lastPointerType = e.pointerType; };
+        listing.addEventListener("pointerdown", this.boundContentPointerDown);
+        this.attachItemGestures(listing);
+    }
+
+    // ── The long press: the menu, and the touch drag (TOUCH_EXPERIENCE.md section 6.4) ──
+
+    /**
+     * Attaches the long press to the listing. With touchDrag, GestureRecognizer's lift drag lifts an item, and a
+     * finger that then moves drags it onto a folder; with longPressMenu too, a lift that lets go without moving opens
+     * the menu. With longPressMenu alone, a long press opens the menu.
+     */
+    private attachItemGestures(listing: HTMLElement): void
+    {
+        this.itemGestures?.destroy();
+        this.itemGestures = null;
+        const menu = !!this.opts.longPressMenu;
+        const drag = !!this.opts.touchDrag && !!this.opts.onDrop;
+        const openMenu = menu ? (node: FileNode, x: number, y: number) =>
+            this.openItemMenu(this.itemElementFor(node.id), x, y, document.activeElement as HTMLElement | null, false)
+            : undefined;
+        const nodeAt = (target: EventTarget | null): FileNode | null =>
+        {
+            const id = target instanceof HTMLElement ? this.findItemElement(target)?.getAttribute("data-id") : null;
+            return (id && this.nodeMap.get(id)) || null;
+        };
+        if (!drag && menu)
+        {
+            this.itemGestures = window.createGestureRecognizer!(listing, {
+                accept: (e: PointerEvent) => e.pointerType === "touch" && nodeAt(e.target) !== null,
+                onLongPress: (g) =>
+                {
+                    const node = nodeAt(g.event.target);
+                    if (node)
+                    {
+                        openMenu!(node, g.x, g.y);
+                    }
+                },
+            });
+            return;
+        }
+        if (!drag)
+        {
+            return;
+        }
+        this.itemGestures = window.createLiftDrag!<FileNode>(listing, {
+            itemAt: nodeAt,
+            canLift: () => true,
+            // As a mouse drag does: an item outside the selection becomes the selection, and the selection moves.
+            sourcesOf: (node) =>
+            {
+                if (!this.selection.has(node.id))
+                {
+                    this.selection.clear();
+                    this.selection.add(node.id);
+                    this.updateSelectionVisuals();
+                }
+                return this.getSelectedFiles();
+            },
+            labelOf: (sources) => (sources.length === 1 ? sources[0].name : `${sources.length} items`),
+            setLifted: (sources, lifted) =>
+            {
+                for (const source of sources)
+                {
+                    this.itemElementFor(source.id)?.classList.toggle("fileexplorer-lifted", lifted);
+                }
+            },
+            start: (sources) => this.opts.onDragStart?.(sources),
+            mark: (x, y, sources) => this.markDropAt(x, y, sources),
+            clearMark: () => this.clearTouchDropMark(),
+            drop: (sources) => this.dropOnMark(sources),
+            onMenu: openMenu,
+            scrollElement: () => this.listingEl,
+            draggableSelector: ".fileexplorer-grid-item, .fileexplorer-list-row, .fileexplorer-detail-row",
+        });
+    }
+
+    /** The listing's element for an item, when it is drawn. */
+    private itemElementFor(id: string): HTMLElement | null
+    {
+        return this.listingEl?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`) ?? null;
+    }
+
+    /** Marks the folder under a point for a touch drag, by the mouse drop's rule: a folder not among the items. */
+    private markDropAt(x: number, y: number, sources: FileNode[]): void
+    {
+        this.clearTouchDropMark();
+        const hit = document.elementFromPoint(x, y);
+        const el = hit instanceof HTMLElement && this.listingEl?.contains(hit) ? this.findItemElement(hit) : null;
+        const id = el?.getAttribute("data-id");
+        const node = id ? this.nodeMap.get(id) : undefined;
+        if (el && node?.type === "folder" && !sources.some((s) => s.id === node.id))
+        {
+            el.classList.add("fileexplorer-drop-target");
+            this.touchDropMark = { el, node };
+        }
+    }
+
+    /** Clears a touch drag's drop mark. */
+    private clearTouchDropMark(): void
+    {
+        this.touchDropMark?.el.classList.remove("fileexplorer-drop-target");
+        this.touchDropMark = null;
+    }
+
+    /** Drops a touch drag's items on the marked folder, through the commit a mouse drop uses. */
+    private dropOnMark(sources: FileNode[]): void
+    {
+        const mark = this.touchDropMark;
+        if (mark)
+        {
+            this.commitMove(mark.node, sources.map((s) => s.id));
+            logInfo("Touch drop:", sources.length, "item(s) into", mark.node.name);
+        }
     }
 
     private detachListeners(): void
@@ -2621,8 +2894,15 @@ export class FileExplorer implements FileExplorerHandle
                 this.listingEl.removeEventListener(
                     "contextmenu", this.boundContentContext);
             }
+            if (this.boundContentPointerDown)
+            {
+                this.listingEl.removeEventListener("pointerdown", this.boundContentPointerDown);
+            }
         }
+        this.itemGestures?.destroy();
+        this.itemGestures = null;
         this.closeContextMenu();
+        this.closeMoveDialog();
     }
 
     // ====================================================================
@@ -2696,7 +2976,10 @@ export class FileExplorer implements FileExplorerHandle
 
     private onContentKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
+        if (this.handleKeyMenu(e)) { return; }
         if (this.handleKeyOpen(e)) { return; }
         if (this.handleKeyRename(e)) { return; }
         if (this.handleKeyDelete(e)) { return; }
@@ -2820,26 +3103,84 @@ export class FileExplorer implements FileExplorerHandle
         }
     }
 
+    /**
+     * Handles a secondary click. With longPressMenu on, a touch opens the menu by the long press, and the contextmenu
+     * event some browsers also send for it is ignored, so one menu opens (TOUCH_EXPERIENCE.md section 9, item 8). A
+     * key that opened the menu may be followed by a contextmenu event, which is ignored too.
+     */
     private onContentContext(e: MouseEvent): void
     {
         e.preventDefault();
-        const target = this.findItemElement(e.target as HTMLElement);
-        if (target)
+        // With touchDrag, the long press lifts an item, and opens no menu on its own either.
+        const pressOwnsTouch = this.opts.longPressMenu || (this.opts.touchDrag && !!this.opts.onDrop);
+        if ((this.contextMenuFromKey && this.contextMenu) || (pressOwnsTouch && this.lastPointerType === "touch"))
         {
-            const id = target.getAttribute("data-id");
-            if (id && !this.selection.has(id))
-            {
-                this.selection.clear();
-                this.selection.add(id);
-                this.lastClickedId = id;
-                this.updateSelectionVisuals();
-                this.renderStatusLine();
-            }
+            return;
+        }
+        const target = this.findItemElement(e.target as HTMLElement);
+        this.openItemMenu(target, e.clientX, e.clientY, document.activeElement as HTMLElement | null, false);
+    }
+
+    /**
+     * Selects an item, unless it is already in the selection, and opens the context menu at a viewport point. Every
+     * way in comes here: a secondary click, the More button, a key and a long press. With no item, the menu acts on
+     * the selection as it is.
+     */
+    private openItemMenu(item: HTMLElement | null, x: number, y: number, returnFocus: HTMLElement | null,
+        fromKey: boolean): void
+    {
+        const id = item?.getAttribute("data-id");
+        if (id && !this.selection.has(id))
+        {
+            this.selection.clear();
+            this.selection.add(id);
+            this.lastClickedId = id;
+            this.updateSelectionVisuals();
+            this.renderStatusLine();
         }
 
         const rect = this.root!.getBoundingClientRect();
-        this.showContextMenu(
-            e.clientX - rect.left, e.clientY - rect.top);
+        this.showContextMenu(x - rect.left, y - rect.top);
+        this.contextMenuReturnFocus = returnFocus;
+        this.contextMenuFromKey = fromKey;
+    }
+
+    /**
+     * The More button on an item opens its context menu, so a finger and a mouse reach the commands without a
+     * secondary click (TOUCH_EXPERIENCE.md section 8). It is out of the tab order: a key opens the menu for the
+     * focused item.
+     */
+    private buildItemMoreButton(): HTMLElement
+    {
+        const btn = createElement("button", ["fileexplorer-item-more"]);
+        setAttr(btn, "type", "button");
+        setAttr(btn, "tabindex", "-1");
+        setAttr(btn, "aria-label", "More actions");
+        setAttr(btn, "aria-haspopup", "menu");
+        btn.appendChild(createElement("i", ["bi", "bi-three-dots"]));
+        btn.addEventListener("click", (e) =>
+        {
+            e.stopPropagation();
+            const r = btn.getBoundingClientRect();
+            this.openItemMenu(this.findItemElement(btn), r.left, r.bottom, btn, false);
+        });
+        btn.addEventListener("dblclick", (e) => e.stopPropagation());
+        return btn;
+    }
+
+    /** Opens the context menu for the focused item, or the first selected one, from Shift+F10 or the Menu key. */
+    private handleKeyMenu(e: KeyboardEvent): boolean
+    {
+        if (!this.matchesKeyCombo(e, "openMenu") && e.key !== "ContextMenu") { return false; }
+        e.preventDefault();
+        if (!this.hasItemMenu()) { return true; }
+        const focused = this.findItemElement(document.activeElement as HTMLElement);
+        const first = this.listingEl?.querySelector<HTMLElement>("[data-id][aria-selected='true']") ?? null;
+        const item = focused ?? first;
+        const r = (item ?? this.listingEl!).getBoundingClientRect();
+        this.openItemMenu(item, r.left + 16, item ? r.bottom : r.top + 16,
+            document.activeElement as HTMLElement | null, true);
+        return true;
     }
 
     /** Find the closest item element from an event target. */
@@ -2971,6 +3312,192 @@ export class FileExplorer implements FileExplorerHandle
     }
 
     /** Handle drop event on a folder. */
+    // ── Moving without a drag (TOUCH_EXPERIENCE.md section 6.4 and section 8) ──
+
+    /** Whether an item has a context menu to open: the host's items, or Move to when the host hears drops. */
+    private hasItemMenu(): boolean
+    {
+        return !!this.opts.contextMenuItems || !!this.opts.onDrop;
+    }
+
+    /** The Move to item, after a line below the host's items, when every selected item may move. */
+    private moveMenuItems(): FileContextMenuItem[]
+    {
+        const sel = this.getSelectedFiles();
+        if (!this.opts.onDrop || sel.length === 0 || sel.some((f) => f.readOnly || f.isSystem))
+        {
+            return [];
+        }
+        return [{ id: MOVE_TO_ACTION, label: "Move to\u2026", icon: "bi-folder-symlink",
+            action: (files) => this.openMoveDialog(files) }];
+    }
+
+    /** Hands a move to the host by the callback a drop calls, then offers Undo when undoMove is set. */
+    private commitMove(target: FileNode, ids: string[]): void
+    {
+        if (!this.opts.onDrop)
+        {
+            return;
+        }
+        this.opts.onDrop(target, ids);
+        const undo = this.opts.undoMove;
+        if (!undo)
+        {
+            return;
+        }
+        const move: FileMove = { target, ids };
+        const one = ids.length === 1 ? this.nodeMap.get(ids[0]) : undefined;
+        const what = one ? `\u201c${one.name}\u201d` : `${ids.length} items`;
+        window.showToast!({
+            message: `Moved ${what} to ${target.name}`,
+            actionLabel: "Undo",
+            onAction: () =>
+            {
+                undo(move).then(
+                    (ok) => logInfo(ok ? "Move undone" : "The host did not undo the move"),
+                    (err: unknown) => logError("undoMove failed", err));
+            },
+        });
+    }
+
+    /**
+     * The folders the items may move into: not one of them, not inside one of them, not where they are, not read-only,
+     * and not the virtual root.
+     */
+    private moveTargets(files: FileNode[]): { node: FileNode; depth: number }[]
+    {
+        const ids = new Set(files.map((f) => f.id));
+        const here = new Set(files.map((f) => this.parentMap.get(f.id) ?? ""));
+        const depthOf = (id: string): number =>
+        {
+            let depth = 0;
+            for (let p = this.parentMap.get(id); p; p = this.parentMap.get(p)) { depth++; }
+            return depth;
+        };
+        const inside = (id: string): boolean =>
+        {
+            for (let p: string | undefined = id; p; p = this.parentMap.get(p))
+            {
+                if (ids.has(p)) { return true; }
+            }
+            return false;
+        };
+        const out: { node: FileNode; depth: number }[] = [];
+        for (const node of this.nodeMap.values())
+        {
+            // The virtual root is the tree's frame, not a folder a drop lands on.
+            if (node.type === "folder" && node.id !== this.virtualRoot?.id && !inside(node.id) && !here.has(node.id)
+                && !node.readOnly)
+            {
+                out.push({ node, depth: depthOf(node.id) });
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Opens the Move to dialog: the folders the items may go into, as an indented list. Arrow keys move, Enter or a
+     * tap chooses, and Escape or a tap outside cancels. Focus goes back to where it was.
+     */
+    private openMoveDialog(files: FileNode[]): void
+    {
+        this.closeMoveDialog();
+        const returnFocus = this.contextMenuReturnFocus ?? (document.activeElement as HTMLElement | null);
+        const backdrop = createElement("div", ["fileexplorer-moveto-backdrop"]);
+        const dialog = createElement("div", ["fileexplorer-moveto"]);
+        const titleId = `${this.id}-moveto-title`;
+        setAttr(dialog, "role", "dialog");
+        setAttr(dialog, "aria-modal", "true");
+        setAttr(dialog, "aria-labelledby", titleId);
+        const what = files.length === 1 ? `\u201c${files[0].name}\u201d` : `${files.length} items`;
+        const title = createElement("div", ["fileexplorer-moveto-title"], `Move ${what} to`);
+        title.id = titleId;
+        dialog.appendChild(title);
+
+        const list = createElement("div", ["fileexplorer-moveto-list"]);
+        setAttr(list, "data-dui-region", "fileexplorer:moveto-list");
+        setAttr(list, "role", "listbox");
+        setAttr(list, "aria-labelledby", titleId);
+        const targets = this.moveTargets(files);
+        for (const t of targets)
+        {
+            const opt = createElement("button", ["fileexplorer-moveto-option"]);
+            setAttr(opt, "type", "button");
+            setAttr(opt, "role", "option");
+            opt.style.paddingLeft = `${8 + t.depth * 16}px`;
+            const icon = createElement("i", ["bi", "bi-folder-fill", "fileexplorer-icon-folder"]);
+            setAttr(icon, "aria-hidden", "true");
+            opt.appendChild(icon);
+            opt.appendChild(createElement("span", ["fileexplorer-moveto-label"], t.node.name));
+            opt.addEventListener("click", () =>
+            {
+                this.closeMoveDialog();
+                this.commitMove(t.node, files.map((f) => f.id));
+                returnFocus?.focus();
+            });
+            list.appendChild(opt);
+        }
+        if (targets.length === 0)
+        {
+            list.appendChild(createElement("div", ["fileexplorer-moveto-empty"],
+                "There is no other folder to move to."));
+        }
+        dialog.appendChild(list);
+
+        const footer = createElement("div", ["fileexplorer-moveto-footer"]);
+        const cancel = createElement("button", ["btn", "btn-sm", "btn-outline-secondary", "fileexplorer-moveto-cancel"],
+            "Cancel");
+        setAttr(cancel, "type", "button");
+        const back = (): void =>
+        {
+            this.closeMoveDialog();
+            returnFocus?.focus();
+        };
+        cancel.addEventListener("click", back);
+        footer.appendChild(cancel);
+        dialog.appendChild(footer);
+
+        dialog.addEventListener("keydown", (e) =>
+        {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
+            logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
+            const opts = Array.from(list.querySelectorAll<HTMLElement>(".fileexplorer-moveto-option"));
+            const at = opts.indexOf(document.activeElement as HTMLElement);
+            if (e.key === "Escape")
+            {
+                e.preventDefault();
+                e.stopPropagation();
+                back();
+            }
+            else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && opts.length > 0)
+            {
+                e.preventDefault();
+                const next = at < 0 ? 0 : (at + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+                opts[next].focus();
+            }
+        });
+        backdrop.addEventListener("pointerdown", (e) =>
+        {
+            if (e.target === backdrop)
+            {
+                back();
+            }
+        });
+
+        backdrop.appendChild(dialog);
+        document.body.appendChild(backdrop);
+        this.moveDialogEl = backdrop;
+        (list.querySelector<HTMLElement>(".fileexplorer-moveto-option") ?? cancel).focus();
+    }
+
+    /** Removes the Move to dialog, if open. */
+    private closeMoveDialog(): void
+    {
+        this.moveDialogEl?.remove();
+        this.moveDialogEl = null;
+    }
+
     private handleDrop(e: DragEvent, target: FileNode): void
     {
         if (!e.dataTransfer) { return; }
@@ -2980,10 +3507,7 @@ export class FileExplorer implements FileExplorerHandle
             const ids: string[] = JSON.parse(raw);
             // No self-drop
             if (ids.includes(target.id)) { return; }
-            if (this.opts.onDrop)
-            {
-                this.opts.onDrop(target, ids);
-            }
+            this.commitMove(target, ids);
         }
         else if (this.opts.onExternalDrop)
         {

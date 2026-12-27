@@ -244,6 +244,82 @@ describe("suggestions", () =>
 });
 
 // ============================================================================
+// ASYNC SUGGESTIONS — a newer query always wins (#225)
+// ============================================================================
+
+/** An async source whose answers the test releases one at a time, in any order. */
+function deferredSource(): { fn: (q: string) => Promise<string[]>; answer: (q: string, items: string[]) => void }
+{
+    const pending = new Map<string, (items: string[]) => void>();
+    return {
+        fn: (q) => new Promise<string[]>((resolve) => { pending.set(q, resolve); }),
+        answer: (q, items) => { pending.get(q)!(items); },
+    };
+}
+
+function typeInto(text: string): void
+{
+    const input = queryInput()!;
+    input.value = text;
+    input.dispatchEvent(new Event("input"));
+}
+
+function shownSuggestions(): string[]
+{
+    return Array.from(container.querySelectorAll(".searchbox-suggestion")).map((el) => el.textContent ?? "");
+}
+
+describe("async suggestions", () =>
+{
+    test("OlderAnswerArrivingLast_DoesNotReplaceTheNewer", async () =>
+    {
+        const source = deferredSource();
+        const sb = new SearchBox({ suggestions: source.fn, minChars: 1 });
+        sb.show("test-searchbox");
+
+        typeInto("ab");
+        typeInto("abc");
+        source.answer("abc", ["abc one"]);
+        await vi.runAllTimersAsync();
+        source.answer("ab", ["ab one", "ab two"]);
+        await vi.runAllTimersAsync();
+
+        expect(shownSuggestions()).toEqual(["abc one"]);
+    });
+
+    test("OlderAnswer_LeavesTheNewerRequestsSpinner", async () =>
+    {
+        const source = deferredSource();
+        const sb = new SearchBox({ suggestions: source.fn, minChars: 1 });
+        sb.show("test-searchbox");
+
+        typeInto("ab");
+        typeInto("abc");
+        source.answer("ab", ["ab one"]);
+        await vi.runAllTimersAsync();
+
+        const spinner = container.querySelector(".searchbox-spinner") as HTMLElement;
+        expect(spinner.style.display).not.toBe("none");
+        expect(shownSuggestions()).toEqual([]);
+    });
+
+    test("AnswerAfterTheFieldIsCleared_DoesNotOpenTheList", async () =>
+    {
+        const source = deferredSource();
+        const sb = new SearchBox({ suggestions: source.fn, minChars: 1 });
+        sb.show("test-searchbox");
+
+        typeInto("ab");
+        typeInto("");
+        source.answer("ab", ["ab one"]);
+        await vi.runAllTimersAsync();
+
+        expect(querySuggestions()!.style.display).toBe("none");
+        expect((container.querySelector(".searchbox-spinner") as HTMLElement).style.display).toBe("none");
+    });
+});
+
+// ============================================================================
 // ARIA / ACCESSIBILITY
 // ============================================================================
 
@@ -364,6 +440,30 @@ describe("surface contract", () =>
         sb.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("on(submit)_FiresOnEnter_EvenWithoutAnOnSubmitOption after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const heard = vi.fn();
+        const sb = new SearchBox({});
+        sb.show("test-searchbox");
+        const off = sb.on("submit", heard);
+        const input = queryInput()!;
+
+        input.value = "go";
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        off();
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+        expect(heard.mock.calls).toEqual([["go"]]);
+        sb.destroy();
+    });
+
     test("getState_SetState_RoundTripTheQuery", () =>
     {
         const sb = new SearchBox({});
@@ -386,5 +486,43 @@ describe("surface contract", () =>
         expect(() => sb.on("change", () => undefined)).toThrow("search");
         expect(() => sb.setData("suggestions", [])).toThrow("no data slots");
         sb.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: A SUGGESTION IS CHOSEN ON THE UP EVENT (#181)
+// ============================================================================
+
+describe("choosing a suggestion", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, items 1 and 2: a press that slides off, or a finger that scrolls, chooses nothing.
+    test("a press alone chooses nothing, and keeps focus in the field", async () =>
+    {
+        const sb = new SearchBox({ suggestions: ["Apple", "Apricot"], minChars: 1 });
+        sb.show("test-searchbox");
+        typeInto("Ap");
+        await vi.runAllTimersAsync();
+        const item = container.querySelector<HTMLElement>(".searchbox-suggestion")!;
+
+        const press = new Event("pointerdown", { bubbles: true, cancelable: true });
+        item.dispatchEvent(press);
+
+        expect(press.defaultPrevented).toBe(true);
+        expect(queryInput()!.value).toBe("Ap");
+        expect(shownSuggestions()).toEqual(["Apple", "Apricot"]);
+    });
+
+    test("a click chooses the suggestion", async () =>
+    {
+        const onSearch = vi.fn();
+        const sb = new SearchBox({ suggestions: ["Apple", "Apricot"], minChars: 1, onSearch });
+        sb.show("test-searchbox");
+        typeInto("Ap");
+        await vi.runAllTimersAsync();
+
+        container.querySelectorAll<HTMLElement>(".searchbox-suggestion")[1].click();
+
+        expect(queryInput()!.value).toBe("Apricot");
+        expect(onSearch).toHaveBeenLastCalledWith("Apricot");
     });
 });

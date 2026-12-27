@@ -154,6 +154,11 @@ Each icon in `icons` takes one of:
 
 This is the same rule as GraphCanvas and TypeBadge. The keys are `positive`, `positiveActive`, `negative`, `negativeActive`, `star`, `starActive`, `comment`, `report`, `copy` and `copied`. The `…Active` icons show the chosen state. Load the stylesheet that defines a class. Monochrome icons follow the text colour; colour-pack icons keep their palette.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each thumb, star and button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Stars.** A hover over the stars previews the score with a mouse. A tap sets the score, and the preview does not stay after the finger lifts.
+
 ## Accessibility
 
 - The toolbar is `role="toolbar"` with a label, and every button has a name.

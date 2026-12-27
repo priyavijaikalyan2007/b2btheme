@@ -398,3 +398,25 @@ describe("edge cases", () =>
         expect(group?.classList.contains("input-group-sm")).toBe(true);
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing in the input, and Ctrl+Shift+H still reveals the value", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const entry = createMaskedEntry("test-maskedentry", { value: "secret" });
+        const input = queryInput()!;
+        expect(input.type).toBe("password");
+
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "h", ctrlKey: true, shiftKey: true, bubbles: true }));
+        expect(input.type).toBe("text");
+        entry.destroy();
+    });
+});

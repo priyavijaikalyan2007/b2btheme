@@ -146,12 +146,13 @@ const LOG_PREFIX = "[MarkdownEditor]";
  * static.knobby.io, a local build, or a fork — rather than hardcoding one
  * domain into a component other people deploy.
  *
- * Pinned to the version this component was built against. A Vditor upgrade
- * must bump BOTH this constant and the vendored tree in
- * `scripts/vendor-closure.mjs`, or the editor silently fetches a mismatched
- * engine.
+ * Pinned to the version this component was built against, for a page that
+ * loads vditor from somewhere other than this library's /lib/. A page that
+ * loads it from /lib/ gets that script's own tree (vditorTreeOfPage). A
+ * Vditor upgrade must bump this constant, the ones in Conversation and
+ * ReasoningAccordion, and the vendored tree in `scripts/vendor-closure.mjs`.
  */
-const VDITOR_VERSION = "3.11.2";
+const VDITOR_VERSION = "3.11.3";
 
 const VDITOR_CDN = ((): string =>
 {
@@ -171,6 +172,36 @@ const VDITOR_CDN = ((): string =>
         return `/lib/vditor-${VDITOR_VERSION}`;
     }
 })();
+
+/**
+ * The vditor tree the page's own vditor script came from: `<origin>[/prefix]/lib/vditor-<version>` for a script at
+ * `/lib/vditor-integrity-<version>.js` or `/lib/vditor-<version>/dist/index.min.js`, or null when no script is.
+ *
+ * The page pins its vditor script by URL and hash, while this component's script changes on deploy. Taking the tree
+ * from the script keeps the engine, its chunks and vditor-integrity's hash table on one version through an upgrade's
+ * 60 days, whichever version the page is on. The last match wins, as the last one loaded defines window.Vditor.
+ */
+function vditorTreeOfPage(): string | null
+{
+    let tree: string | null = null;
+
+    for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]")))
+    {
+        const url = new URL(script.src, document.baseURI);
+        const m = /^(.*\/lib\/vditor-)(?:integrity-(\d+\.\d+\.\d+)\.js|(\d+\.\d+\.\d+)\/dist\/index(?:\.min)?\.js)$/
+            .exec(url.pathname);
+
+        if (m) { tree = `${url.origin}${m[1]}${m[2] ?? m[3]}`; }
+    }
+
+    return tree;
+}
+
+/** The `cdn` option for a new Vditor: the page's tree, or this library's own when the page loaded vditor elsewhere. */
+function vditorCdn(): string
+{
+    return vditorTreeOfPage() ?? VDITOR_CDN;
+}
 
 const _lu = (typeof window.createLogUtility === "function")
     ? window.createLogUtility().getLogger(LOG_PREFIX.slice(1, -1))
@@ -246,6 +277,93 @@ const INLINE_TOOLBAR_ITEMS: { label: string; icon: string; prefix: string; suffi
 // ============================================================================
 // DOM HELPERS
 // ============================================================================
+
+// ============================================================================
+// THE TOOLBAR ABOVE THE ON-SCREEN KEYBOARD (#181)
+// ============================================================================
+
+/** The least height, in CSS pixels, that the visible area must lose to count as an open on-screen keyboard. */
+const KEYBOARD_MIN_HEIGHT = 120;
+
+/** The space, in CSS pixels, between the inline toolbar and the selection. */
+const INLINE_TOOLBAR_GAP = 4;
+
+/**
+ * Pins a toolbar to the bottom of the visible area while focus is in `root` and the on-screen keyboard is open, so
+ * the keyboard does not hide it (TOUCH_EXPERIENCE.md section 6.3). A spacer holds the toolbar's place, so the text
+ * does not move. `toolbarOf` is read at each change, because a toolbar can be built again. Returns the function
+ * that stops it and puts the toolbar back.
+ */
+function pinToolbarAboveKeyboard(
+    root: HTMLElement, toolbarOf: () => HTMLElement | null, pinnedClass: string
+): () => void
+{
+    const visible = window.visualViewport!;
+    const spacer = document.createElement("div");
+    let focused = root.contains(document.activeElement);
+    let pinned: HTMLElement | null = null;
+
+    spacer.setAttribute("aria-hidden", "true");
+
+    const unpin = (): void =>
+    {
+        if (!pinned) { return; }
+        pinned.classList.remove(pinnedClass);
+        pinned.style.removeProperty("top");
+        pinned.style.removeProperty("left");
+        pinned.style.removeProperty("width");
+        spacer.remove();
+        pinned = null;
+        logDebug("Toolbar back in place");
+    };
+
+    const update = (): void =>
+    {
+        // A pinch zoom shrinks the visible area too, so the scale is taken out first.
+        const keyboardOpen = window.innerHeight - visible.height * visible.scale >= KEYBOARD_MIN_HEIGHT;
+        const toolbar = focused && keyboardOpen ? toolbarOf() : null;
+
+        if (toolbar !== pinned) { unpin(); }
+        if (!toolbar) { return; }
+        if (!pinned)
+        {
+            spacer.style.height = `${toolbar.offsetHeight}px`;
+            toolbar.before(spacer);
+            toolbar.classList.add(pinnedClass);
+            pinned = toolbar;
+            logDebug("Toolbar pinned above the keyboard");
+        }
+        toolbar.style.left = `${visible.offsetLeft}px`;
+        toolbar.style.width = `${visible.width}px`;
+        toolbar.style.top = `${visible.offsetTop + visible.height - toolbar.offsetHeight}px`;
+    };
+
+    const onFocusIn = (): void => { focused = true; update(); };
+    const onFocusOut = (e: FocusEvent): void =>
+    {
+        focused = root.contains(e.relatedTarget as Node | null);
+        update();
+    };
+    const onVisibleAreaChange = (): void =>
+    {
+        logTrace("visualViewport change handler");
+        update();
+    };
+
+    root.addEventListener("focusin", onFocusIn);
+    root.addEventListener("focusout", onFocusOut);
+    visible.addEventListener("resize", onVisibleAreaChange);
+    visible.addEventListener("scroll", onVisibleAreaChange);
+
+    return (): void =>
+    {
+        root.removeEventListener("focusin", onFocusIn);
+        root.removeEventListener("focusout", onFocusOut);
+        visible.removeEventListener("resize", onVisibleAreaChange);
+        visible.removeEventListener("scroll", onVisibleAreaChange);
+        unpin();
+    };
+}
 
 /**
  * Post-render fix: Vditor injects inline/scoped styles on table cells
@@ -489,6 +607,7 @@ export class MarkdownEditor implements MarkdownEditorHandle
     private previewCollapsed = false;
     private hasDOMPurify = false;
     private boundHandlers: Record<string, EventListener> = {};
+    private stopToolbarPin: (() => void) | null = null;
     private themeObserver: MutationObserver | null = null;
 
     /**
@@ -659,7 +778,9 @@ export class MarkdownEditor implements MarkdownEditorHandle
         {
             VditorClass.preview(this.previewArea, this.displayValue, {
                 // As in the editor: preview() fetches lute and its renderers too.
-                cdn: VDITOR_CDN,
+                cdn: vditorCdn(),
+                // preview() defaults to zh_CN and sets the page's Vditor strings to it (#329).
+                lang: "en_US",
                 mode: isDark ? "dark" : "light",
                 hljs: {
                     enable: true,
@@ -1025,7 +1146,9 @@ export class MarkdownEditor implements MarkdownEditorHandle
         {
             VditorClass.preview(this.previewArea, markdown, {
                 // As in the editor: preview() fetches lute and its renderers too.
-                cdn: VDITOR_CDN,
+                cdn: vditorCdn(),
+                // preview() defaults to zh_CN and sets the page's Vditor strings to it (#329).
+                lang: "en_US",
                 mode: isDark ? "dark" : "light",
                 hljs: {
                     enable: true,
@@ -1199,6 +1322,7 @@ export class MarkdownEditor implements MarkdownEditorHandle
 
         let startY = 0;
         let startHeight = 0;
+        let startStyleHeight = "";
 
         const onPointerMove = (e: PointerEvent): void =>
         {
@@ -1211,13 +1335,27 @@ export class MarkdownEditor implements MarkdownEditorHandle
             this.wrapper!.style.height = `${newHeight}px`;
         };
 
-        const onPointerUp = (e: PointerEvent): void =>
+        const endDrag = (e: PointerEvent): void =>
         {
-            this.resizeHandle!.releasePointerCapture(e.pointerId);
+            if (this.resizeHandle!.hasPointerCapture(e.pointerId))
+            {
+                this.resizeHandle!.releasePointerCapture(e.pointerId);
+            }
             this.resizeHandle!.removeEventListener("pointermove", onPointerMove);
             this.resizeHandle!.removeEventListener("pointerup", onPointerUp);
+            this.resizeHandle!.removeEventListener("pointercancel", onPointerCancel);
             document.body.style.cursor = "";
             document.body.style.userSelect = "";
+        };
+
+        const onPointerUp = (e: PointerEvent): void => { endDrag(e); };
+
+        // A cancel, as when a call arrives, puts the height back (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onPointerCancel = (e: PointerEvent): void =>
+        {
+            endDrag(e);
+            this.wrapper!.style.height = startStyleHeight;
+            logInfo("Resize cancelled, height put back");
         };
 
         this.resizeHandle.addEventListener("pointerdown", (e: PointerEvent) =>
@@ -1226,10 +1364,12 @@ export class MarkdownEditor implements MarkdownEditorHandle
             this.resizeHandle!.setPointerCapture(e.pointerId);
             startY = e.clientY;
             startHeight = this.wrapper!.offsetHeight;
+            startStyleHeight = this.wrapper!.style.height;
             document.body.style.cursor = "row-resize";
             document.body.style.userSelect = "none";
             this.resizeHandle!.addEventListener("pointermove", onPointerMove);
             this.resizeHandle!.addEventListener("pointerup", onPointerUp);
+            this.resizeHandle!.addEventListener("pointercancel", onPointerCancel);
         });
 
         this.wrapper!.appendChild(this.resizeHandle);
@@ -1323,11 +1463,11 @@ export class MarkdownEditor implements MarkdownEditorHandle
             // third-party code arriving on a page that may be showing an
             // admin session, from an origin nobody here controls.
             //
-            // VDITOR_CDN points at this library's own mirror of the full
-            // tree (ADR-149). A consumer that must override it can still
-            // pass `cdn` through `vditorOptions`, which Object.assign()s
-            // over these defaults below.
-            cdn: VDITOR_CDN,
+            // vditorCdn() points at this library's own mirror of the full
+            // tree (ADR-149), at the version the page's vditor script is. A
+            // consumer that must override it can still pass `cdn` through
+            // `vditorOptions`, which Object.assign()s over these defaults below.
+            cdn: vditorCdn(),
             icon: "ant",
             toolbar: this.resolveToolbar(),
             tab: "\t",
@@ -1490,9 +1630,6 @@ export class MarkdownEditor implements MarkdownEditorHandle
 
         if (!this.vditor) { return; }
 
-        const pos = this.vditor.getCursorPosition();
-        if (!pos) { return; }
-
         this.inlineToolbar = createElement("div", "mde-inline-toolbar");
         setAttr(this.inlineToolbar, { role: "toolbar", "aria-label": "Text formatting" });
 
@@ -1506,27 +1643,53 @@ export class MarkdownEditor implements MarkdownEditorHandle
                 "aria-label": item.label,
             });
 
-            btn.addEventListener("pointerdown", (e) =>
+            // The press keeps the selection. The click acts, so a press that slides off the button does nothing
+            // (TOUCH_EXPERIENCE.md section 9, items 1 and 2).
+            btn.addEventListener("pointerdown", (e) => { e.preventDefault(); });
+            btn.addEventListener("click", () =>
             {
-                e.preventDefault();
                 this.applyInlineFormat(item.prefix, item.suffix);
             });
 
             this.inlineToolbar.appendChild(btn);
         }
 
-        // Position relative to the wrapper
-        const wrapperRect = this.wrapper!.getBoundingClientRect();
-        const top = pos.top - wrapperRect.top - 40;
-        const left = pos.left - wrapperRect.left;
-
-        this.inlineToolbar.style.top = `${Math.max(0, top)}px`;
-        this.inlineToolbar.style.left = `${Math.max(0, left)}px`;
-
         this.wrapper!.appendChild(this.inlineToolbar);
+        this.placeInlineToolbar();
+        window.visualViewport!.addEventListener("resize", this.onVisibleAreaChange);
+        window.visualViewport!.addEventListener("scroll", this.onVisibleAreaChange);
 
         logDebug("Inline toolbar shown");
     }
+
+    /**
+     * Places the inline toolbar above the selection, or below it when the visible area has no room above. The
+     * visible area ends at the on-screen keyboard (TOUCH_EXPERIENCE.md section 6.3).
+     */
+    private placeInlineToolbar(): void
+    {
+        const selection = window.getSelection();
+        if (!this.inlineToolbar || !selection || selection.rangeCount === 0) { return; }
+
+        const rect = selection.getRangeAt(0).getBoundingClientRect();
+        const wrapperRect = this.wrapper!.getBoundingClientRect();
+        const visible = window.visualViewport!;
+        const height = this.inlineToolbar.offsetHeight;
+        const above = rect.top - height - INLINE_TOOLBAR_GAP;
+        const below = above < visible.offsetTop;
+        const top = below ? rect.bottom + INLINE_TOOLBAR_GAP : above;
+
+        this.inlineToolbar.classList.toggle("mde-inline-toolbar-below", below);
+        this.inlineToolbar.style.top = `${top - wrapperRect.top}px`;
+        this.inlineToolbar.style.left = `${Math.max(0, rect.left - wrapperRect.left)}px`;
+    }
+
+    /** Places the shown inline toolbar again when the visible area changes, as when the keyboard opens. */
+    private readonly onVisibleAreaChange = (): void =>
+    {
+        logTrace("visualViewport change handler");
+        this.placeInlineToolbar();
+    };
 
     /**
      * Hides the inline selection toolbar.
@@ -1535,6 +1698,8 @@ export class MarkdownEditor implements MarkdownEditorHandle
     {
         if (this.inlineToolbar)
         {
+            window.visualViewport!.removeEventListener("resize", this.onVisibleAreaChange);
+            window.visualViewport!.removeEventListener("scroll", this.onVisibleAreaChange);
             this.inlineToolbar.remove();
             this.inlineToolbar = null;
         }
@@ -1625,6 +1790,13 @@ export class MarkdownEditor implements MarkdownEditorHandle
             }
         };
         document.addEventListener("keydown", this.boundHandlers.keydown);
+
+        // Vditor's toolbar moves above the on-screen keyboard while a person types (#181).
+        this.stopToolbarPin = pinToolbarAboveKeyboard(
+            this.wrapper!,
+            () => (this.resolveToolbar().length > 0
+                ? this.wrapper!.querySelector<HTMLElement>(".vditor-toolbar") : null),
+            "mde-toolbar-pinned");
     }
 
     /**
@@ -1638,6 +1810,8 @@ export class MarkdownEditor implements MarkdownEditorHandle
             document.removeEventListener("keydown", handler);
         }
         this.boundHandlers = {};
+        this.stopToolbarPin?.();
+        this.stopToolbarPin = null;
     }
 
     // ========================================================================

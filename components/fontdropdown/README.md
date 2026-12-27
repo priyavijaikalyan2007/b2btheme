@@ -91,6 +91,12 @@ The component ships with 17 web-safe fonts when no custom `fonts` array is provi
 
 Arial, Calibri, Cambria, Comic Sans MS, Consolas, Courier New, Georgia, Helvetica, Impact, JetBrains Mono, Lucida Console, Open Sans, Palatino, Tahoma, Times New Roman, Trebuchet MS, Verdana.
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger, the search and each font are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The font list keeps its scroll at the end.
+
 ## Keyboard Interactions
 
 | Key | Closed | Open |

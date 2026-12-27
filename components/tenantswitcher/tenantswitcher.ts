@@ -369,7 +369,7 @@ export class TenantSwitcher implements TenantSwitcherHandle
         this.updateTriggerExpanded(true);
         this.focusSearchOrFirst();
 
-        document.addEventListener("mousedown", this.boundOnDocClick, true);
+        document.addEventListener("pointerdown", this.boundOnDocClick, true);
         document.addEventListener("keydown", this.boundOnDocKeydown, true);
 
         safeCallback(this.opts.onOpen);
@@ -897,6 +897,8 @@ export class TenantSwitcher implements TenantSwitcherHandle
 
     private onDocKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.opened) { return; }
 
@@ -1087,7 +1089,7 @@ export class TenantSwitcher implements TenantSwitcherHandle
 
         this.updateTriggerExpanded(false);
 
-        document.removeEventListener("mousedown", this.boundOnDocClick, true);
+        document.removeEventListener("pointerdown", this.boundOnDocClick, true);
         document.removeEventListener("keydown", this.boundOnDocKeydown, true);
 
         safeCallback(this.opts.onClose);

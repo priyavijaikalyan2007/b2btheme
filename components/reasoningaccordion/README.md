@@ -107,6 +107,11 @@ interface ReasoningAccordionOptions {
 | `setStepContent(stepId, markdown)` | Set/replace step markdown content |
 | `getTotalDuration()` | Sum of all step durations (ms) |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each step's header is 44 px high, and the expand-all button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** A code block keeps its sideways scroll at the end, and a vertical swipe on it still scrolls the steps.
+
 ## Keyboard
 
 | Key | Action |

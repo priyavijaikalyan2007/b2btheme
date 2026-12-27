@@ -78,6 +78,19 @@ describe("compileMessageValidator", () =>
         expect(v.components.Ruler({ id: "r", component: "Ruler", length: "long" })).toBe(false);
     });
 
+    // A point series and a time series both match points with a numeric x. Under oneOf, every agent's scatter, bubble
+    // and millisecond time series failed (#370).
+    test("a ChartPanel takes scatter points, and time points in milliseconds or ISO strings", () =>
+    {
+        const chart = (kind: string, xAxis: unknown, x: unknown) => ({ id: "c", component: "ChartPanel", kind,
+            ariaLabel: "Chart", categories: [], xAxis, series: [{ id: "s", label: "S", points: [{ x, y: 2 }] }] });
+
+        expect(v.components.ChartPanel(chart("scatter", {}, 1))).toBe(true);
+        expect(v.components.ChartPanel(chart("line", { type: "time" }, 1796083200000))).toBe(true);
+        expect(v.components.ChartPanel(chart("line", { type: "time" }, "2026-12-01T00:00:00Z"))).toBe(true);
+        expect(v.components.ChartPanel(chart("line", { type: "time" }, true))).toBe(false);
+    });
+
     test("an updateComponents naming an unknown component fails, because catalog.json resolves to our catalog", () =>
     {
         const message = (component: string) => ({ version: V, updateComponents:

@@ -138,9 +138,11 @@
     flex-shrink: 0;
     border-radius: $border-radius;
 
-    &:hover {
-        color: var(--theme-text-secondary);
-        background-color: rgba(var(--theme-text-primary-rgb), 0.08);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-secondary);
+            background-color: rgba(var(--theme-text-primary-rgb), 0.08);
+        }
     }
 
     &:focus {
@@ -183,6 +185,8 @@
     z-index: 1050;
     max-height: 280px;
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     background-color: var(--theme-surface-bg);
     border: $border-width solid var(--theme-border-color);
     border-radius: $border-radius;
@@ -238,8 +242,10 @@
     cursor: pointer;
     user-select: none;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -283,8 +289,10 @@
     cursor: pointer;
     user-select: none;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -480,5 +488,22 @@
 
     .tagger-wrap {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .tagger-chip-remove {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .tagger-wrap,
+    .tagger-dropdown-item,
+    .tagger-dropdown-create {
+        min-height: 44px;
     }
 }

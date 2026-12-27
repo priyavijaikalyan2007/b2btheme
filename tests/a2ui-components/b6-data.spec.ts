@@ -125,6 +125,17 @@ test.describe("B6 data views under @a2ui/lit", () =>
         await sent(page, [["open", expect.objectContaining({ id: "n1", title: "Build failed" })], ["gone", "n2"]]);
     });
 
+    test("NotificationCenter: Acknowledge on an alert sends onAcknowledge with its id", async ({ page }) =>
+    {
+        await mount(page, "NotificationCenter", { ...EV, onAcknowledge: act("ack", "acknowledge"), notifications: [{
+            id: "a1", title: "Disk full", timestamp: "2026-10-29T10:00:00.000Z", kind: "alert", severity: "alarm" }] });
+
+        await page.getByRole("button", { name: "Notifications, 1 alarm" }).click();
+        await page.getByRole("button", { name: "Acknowledge", exact: true }).click();
+
+        await sent(page, [["ack", ["a1"]]]);
+    });
+
     test("FacetSearch: typing and pressing Enter sends onSearch with the parsed query", async ({ page }) =>
     {
         await mount(page, "FacetSearch", { ...EV, onSearch: act("search", "search"),
@@ -159,6 +170,21 @@ test.describe("B6 data views under @a2ui/lit", () =>
         await expect(page.locator('head script[src$="/lib/chart.js-4.5.1.js"]'))
             .toHaveAttribute("integrity", /^sha384-/);
         expect(await errors(page)).toEqual([]);
+    });
+
+    test("ChartPanel: Enter on the focused chart sends select with the bar", async ({ page }) =>
+    {
+        await mount(page, "ChartPanel", { ...EV, onSelect: act("pick", "select"), selectable: true, kind: "bar",
+            ariaLabel: "Sales", categories: ["Q1", "Q2"], series: [{ id: "s", label: "Sales", data: [3, 5] }] });
+
+        const chart = page.getByRole("application", { name: "Sales" });
+
+        await chart.focus();
+        await chart.press("ArrowRight");
+        await chart.press("Enter");
+
+        await sent(page, [["pick", { seriesId: "s", seriesLabel: "Sales", index: 1, category: "Q2", value: 5,
+            point: null }]]);
     });
 
     test("LogConsole: shows the entries the agent supplies", async ({ page }) =>

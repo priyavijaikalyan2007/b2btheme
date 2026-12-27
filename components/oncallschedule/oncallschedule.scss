@@ -1,0 +1,70 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: OnCallScheduleStyles
+ * 📜 PURPOSE: Styles for OnCallSchedule (specs/oncallschedule.prd.md C4 to
+ *    C12): the toolbar over Gantt, the chips in the bars, and the gaps, which
+ *    have an icon and words, so color is never the only sign.
+ * 🔗 RELATES: [[OnCallSchedule]], [[Gantt]], [[PersonChip]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.oncallschedule {
+    display: flex;
+    flex-direction: column;
+    gap: $sp-8;
+    height: 100%;
+    min-height: 0;
+    color: var(--bs-body-color);
+}
+
+.oncallschedule-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $sp-8;
+}
+
+.oncallschedule-nav,
+.oncallschedule-edits {
+    display: flex;
+    gap: $sp-4;
+}
+
+.oncallschedule-period {
+    font-weight: 600;
+}
+
+.oncallschedule-gaps {
+    color: var(--bs-danger-text-emphasis);
+    font-size: $font-size-sm;
+    font-weight: 600;
+}
+
+.oncallschedule-views {
+    margin-left: auto;
+}
+
+.oncallschedule-body {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+// C5. A chip fills a shift, and a short shift shows as much of it as fits.
+.oncallschedule .gantt-bar-content {
+    overflow: hidden;
+}
+
+.oncallschedule .gantt-bar-content .personchip {
+    max-width: 100%;
+}
+
+.oncallschedule-nobody {
+    margin-left: $sp-4;
+    font-weight: 600;
+}

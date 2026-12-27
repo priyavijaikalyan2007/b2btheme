@@ -352,7 +352,7 @@ export class UserMenu implements UserMenuHandle
         setAttr(this.triggerEl!, "aria-expanded", "true");
         this.focusItem(0);
 
-        document.addEventListener("mousedown", this.boundOnDocumentClick, true);
+        document.addEventListener("pointerdown", this.boundOnDocumentClick, true);
         logDebug("Dropdown opened");
     }
 
@@ -375,7 +375,7 @@ export class UserMenu implements UserMenuHandle
         }
 
         this.clearItemHighlights();
-        document.removeEventListener("mousedown", this.boundOnDocumentClick, true);
+        document.removeEventListener("pointerdown", this.boundOnDocumentClick, true);
         logDebug("Dropdown closed");
     }
 
@@ -823,7 +823,7 @@ export class UserMenu implements UserMenuHandle
         this.triggerEl?.removeEventListener("click", this.boundOnTriggerClick);
         this.triggerEl?.removeEventListener("keydown", this.boundOnTriggerKeydown);
         this.dropdownEl?.removeEventListener("keydown", this.boundOnDropdownKeydown);
-        document.removeEventListener("mousedown", this.boundOnDocumentClick, true);
+        document.removeEventListener("pointerdown", this.boundOnDocumentClick, true);
     }
 
     // ========================================================================
@@ -849,6 +849,8 @@ export class UserMenu implements UserMenuHandle
 
     private onTriggerKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "toggle") || this.matchesKeyCombo(e, "toggleAlt"))
         {
@@ -866,6 +868,8 @@ export class UserMenu implements UserMenuHandle
 
     private onDropdownKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "close"))
         {

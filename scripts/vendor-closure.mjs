@@ -33,11 +33,13 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 import { GATED_DIR, GATES } from "./gated.mjs";
-import { LICENSES_DIR, LICENSES_INDEX, applyPlan, licenseKey, licensePlan, licensesField, readIndex,
-    readLicenseSource, sameSource, treeProblems, unrecordedProblems } from "./lib-licenses.mjs";
-import { RETAINED_DIR, currentProblems, noticeData, readRecord, recordCurrent, retainedPath, retainedProblems,
-    sriOf, todayUtc, writeRecord } from "./lib-retention.mjs";
+import { LICENSES_DIR, LICENSES_INDEX, applyPlan, bundledKeys, licenseKey, licensePlan, licensesField,
+    otherLicensesField, readIndex, readLicenseSource, sameSource, treeProblems, unrecordedProblems }
+    from "./lib-licenses.mjs";
+import { RETAINED_DIR, currentProblems, missingReplacements, noticeData, readRecord, recordCurrent, retainedPath,
+    retainedProblems, sriOf, todayUtc, writeRecord } from "./lib-retention.mjs";
 import { hashTable, patchEntry } from "./vditor-integrity.mjs";
+import { THEME_FONTS, fontVersion } from "./theme-fonts.mjs";
 
 const OUT_DIR = "dist/lib";
 const MANIFEST = "dist/lib-manifest.json";
@@ -56,7 +58,7 @@ const LICENSES_OUT = "dist/licenses";
  * `npm audit` covers them — a vendored library with a known CVE becomes our
  * problem the moment we serve it.
  */
-const ASSETS = [
+export const ASSETS = [
     {
         name: "dompurify",
         kind: "copy",
@@ -197,6 +199,42 @@ const ASSETS = [
         note: "also served unversioned at /vendor/chart.js/ for existing consumers",
     },
     {
+        name: "chartjs-chart-matrix",
+        kind: "copy",
+        from: "node_modules/chartjs-chart-matrix/dist/chartjs-chart-matrix.min.js",
+        global: "chartjs-chart-matrix",
+        note: "registers the matrix chart type with window.Chart, so chart.js loads first; Heatmap draws with it",
+    },
+    {
+        // Luxon's own global build. It publishes window.luxon, which chartjs-adapter-luxon reads, and ChartPanel
+        // reads times in a time zone with it.
+        name: "luxon",
+        kind: "copy",
+        from: "node_modules/luxon/build/global/luxon.min.js",
+        global: "luxon",
+        note: "date and time library with time zones; chartjs-adapter-luxon and ChartPanel's time axis use it",
+    },
+    {
+        name: "chartjs-adapter-luxon",
+        kind: "copy",
+        from: "node_modules/chartjs-adapter-luxon/dist/chartjs-adapter-luxon.umd.min.js",
+        note: "publishes no global; sets Chart._adapters._date from window.luxon, so chart.js and luxon load first",
+    },
+    {
+        name: "chartjs-plugin-annotation",
+        kind: "copy",
+        from: "node_modules/chartjs-plugin-annotation/dist/chartjs-plugin-annotation.min.js",
+        global: "chartjs-plugin-annotation",
+        note: "registers itself with window.Chart, so chart.js loads first; ChartPanel lines, bands and markers use it",
+    },
+    {
+        name: "chartjs-plugin-zoom",
+        kind: "copy",
+        from: "node_modules/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js",
+        global: "ChartZoom",
+        note: "registers itself with window.Chart, so chart.js loads first; ChartPanel zoom, pan and brush use it",
+    },
+    {
         // The stylesheet is copied VERBATIM — never rewritten to drop the
         // .ttf fallbacks it references, even though no browser that supports
         // woff2 will ever fetch one. Byte-identical output means anyone can
@@ -241,7 +279,7 @@ const ASSETS = [
         kind: "tree",
         assetType: "script",
         global: "Vditor",
-        version: "3.11.2",
+        version: "3.11.3",
         pkg: "vditor",
         entry: "dist/index.min.js",
         include: [
@@ -250,6 +288,24 @@ const ASSETS = [
         // Installed here and bundled into dist/index.min.js, so it is
         // audited like any package.
         members: ["diff-match-patch"],
+        /*
+         * Files built here in place of vditor's prebuilt ones, by the same
+         * esbuild path and closure check as a `bundle` asset. The packages
+         * each one pulls in join this tree's `packages`, so audit:vendor
+         * and the licence texts cover them.
+         *
+         * Mermaid: vditor 3.11.2 shipped Mermaid 11.6.0, whose architecture
+         * diagrams ran script from a note (GHSA-8gwm-58g9-j8pw), and every
+         * Mermaid release bundles a DOMPurify with advisories (11.17.2 has
+         * 3.4.12). This build takes Mermaid from node_modules, where the
+         * override in package.json holds its DOMPurify to the copy we serve.
+         * vditor loads the file from its usual path and calls
+         * mermaid.initialize and mermaid.render, which Mermaid 11 keeps.
+         */
+        rebuild: [
+            { to: "dist/js/mermaid/mermaid.min.js", members: ["mermaid", "dompurify"],
+                entry: 'import mermaid from "mermaid";\nglobalThis.mermaid = mermaid;' },
+        ],
         /*
          * The libraries vditor ships prebuilt under dist/js and injects when a
          * note needs them. They are not installed here, so `packages` (and
@@ -261,19 +317,41 @@ const ASSETS = [
          * own must be declared, so the next vditor bump that changes one
          * fails here. An entry with a `source` is not on npm. A null
          * `version` is a library whose release could not be identified.
-         * Prebuilt files may bundle further libraries (zrender in echarts,
-         * Raphael in flowchart.js, d3 and js-yaml in markmap); those are
-         * not listed.
+         *
+         * `contains` lists the libraries a prebuilt file holds in turn, for the
+         * SBOM (#332, specs/sbom.prd.md section 3). Each is proved present by
+         * a `marker` its code puts in the file. Its `version` is proved when
+         * the marker carries it. Otherwise it is null, and `declared` is what
+         * the parent's package.json asks for, with `licenseVersion` the
+         * release whose license text is saved. A declared dependency with no
+         * code found in the file is not listed, and the entry's note says so.
+         * An entry with a `licenseUrl` is not on npm.
          */
         bundled: [
             { name: "abcjs", version: "5.10.3", file: "dist/js/abcjs/abcjs_basic.min.js",
                 marker: "abcjs_basic v5.10.3" },
             { name: "echarts", version: "5.5.1", file: "dist/js/echarts/echarts.min.js",
-                marker: "t.version=\"5.5.1\"" },
+                marker: "t.version=\"5.5.1\"",
+                contains: [
+                    { name: "zrender", version: "5.6.0", marker: "t.dependencies={zrender:\"5.6.0\"}" },
+                ] },
             { name: "flowchart.js", version: "1.14.1", file: "dist/js/flowchart.js/flowchart.min.js",
-                marker: "flowchart.js, v1.14.1" },
+                marker: "flowchart.js, v1.14.1",
+                contains: [
+                    { name: "raphael", version: "2.3.0", marker: "e.version=\"2.3.0\",e.eve=t" },
+                    // Its package.json names no license. Its LICENSE file and eve.js's header are Apache 2.0.
+                    { name: "eve-raphael", version: "0.5.0", license: "Apache-2.0",
+                        marker: "x.version=\"0.5.0\",x.toString=function(){return\"You are running Eve" },
+                ] },
             { name: "viz.js", version: "2.1.2", file: "dist/js/graphviz/viz.js",
-                marker: "Viz.js 2.1.2 (Graphviz 2.40.1" },
+                marker: "Viz.js 2.1.2 (Graphviz 2.40.1",
+                // Its header names the two libraries it holds in object code.
+                contains: [
+                    { name: "graphviz", version: "2.40.1", marker: "Graphviz 2.40.1", license: "EPL-1.0",
+                        licenseUrl: "https://gitlab.com/graphviz/graphviz/-/raw/2.40.1/COPYING" },
+                    { name: "expat", version: "2.2.5", marker: "Expat 2.2.5", license: "MIT",
+                        licenseUrl: "https://raw.githubusercontent.com/libexpat/libexpat/R_2_2_5/expat/COPYING" },
+                ] },
             { name: "highlight.js", version: "11.7.0", file: "dist/js/highlight.js/highlight.min.js",
                 marker: "Highlight.js v11.7.0" },
             { name: "highlightjs-sap-abap", version: "0.2.0", file: "dist/js/highlight.js/third-languages.js",
@@ -283,24 +361,57 @@ const ASSETS = [
             { name: "katex", version: "0.16.9", file: "dist/js/katex/katex.min.js",
                 marker: "version:\"0.16.9\",render:" },
             { name: "lute", version: "1.7.6", file: "dist/js/lute/lute.min.js",
-                source: "https://github.com/88250/lute", marker: "{k:\"Version\",v:new $String(\"1.7.6\")}" },
+                source: "https://github.com/88250/lute", license: "MulanPSL-2.0",
+                marker: "{k:\"Version\",v:new $String(\"1.7.6\")}" },
             { name: "markmap-lib", version: "0.14.3", file: "dist/js/markmap/markmap.min.js",
-                marker: "markmap-lib v0.14.3" },
+                marker: "markmap-lib v0.14.3",
+                // markmap-lib and markmap-view share one file. Each holds what its own package.json asks for, and
+                // markmap-lib holds markmap-common, their shared peer.
+                contains: [
+                    { name: "markmap-common", version: "0.14.2", marker: "markmap-common v0.14.2" },
+                    { name: "@gera2ld/jsx-dom", version: "2.1.1", marker: "@gera2ld/jsx-dom v2.1.1" },
+                    { name: "js-yaml", version: "4.1.0", marker: "js-yaml 4.1.0" },
+                    { name: "katex", version: "0.16.0", marker: "{version:\"0.16.0\",render:" },
+                    { name: "remarkable", version: null, declared: "^2.0.1", licenseVersion: "2.0.1",
+                        marker: "Wrong `remarkable` preset" },
+                ] },
             { name: "markmap-view", version: "0.14.3", file: "dist/js/markmap/markmap.min.js",
-                marker: "markmap-view v0.14.3" },
+                marker: "markmap-view v0.14.3",
+                contains: [
+                    { name: "d3", version: "6.7.0", marker: "t.version=\"6.7.0\",t.window=" },
+                    { name: "d3-flextree", version: "2.1.2",
+                        marker: "name: \"d3-flextree\",\n        version: \"2.1.2\"" },
+                ] },
             { name: "mathjax", version: "3.1.2", file: "dist/js/mathjax/tex-svg-full.js",
                 marker: "MathJax={version:\"3.1.2\"" },
-            { name: "mermaid", version: "11.6.0", file: "dist/js/mermaid/mermaid.min.js",
-                marker: "{name:\"mermaid\",version:\"11.6.0\"" },
             { name: "plantuml-encoder", version: null, file: "dist/js/plantuml/plantuml-encoder.min.js",
                 sha256: "42c936291042379a95657ec1fbcfb622f425d40a9cef6dea575b41090695a2aa",
-                note: "its modules match the 1.2.6 release, but its bytes match no release" },
+                licenseVersion: "1.2.6",
+                note: "its modules match the 1.2.6 release, but its bytes match no release",
+                // The versions are what plantuml-encoder 1.2.6's package.json pins.
+                contains: [
+                    { name: "pako", version: null, declared: "1.0.3", licenseVersion: "1.0.3",
+                        marker: "pako deflate (from Nodeca project)" },
+                    { name: "utf8-bytes", version: null, declared: "0.0.1", licenseVersion: "0.0.1",
+                        marker: "\"utf8-bytes\":" },
+                ] },
+            { name: "wavedrom", version: "3.6.2", file: "dist/js/wavedrom/wavedrom.min.js",
+                marker: "/*! wavedrom 3.6.2 ",
+                note: "its package.json also declares bit-field, json5, logidrom and tspan, whose code is not found "
+                    + "in the file",
+                contains: [
+                    { name: "onml", version: null, declared: "^2.1.0", licenseVersion: "2.1.0",
+                        marker: "onml={stringify:" },
+                ] },
             { name: "smiles-drawer", version: "2.1.7", file: "dist/js/smiles-drawer/smiles-drawer.min.js",
-                sha256: "955285fac52a7017b3c3658e2cb84bef7f1f76732f3f7cd565d1bb0903232dc2" },
+                sha256: "955285fac52a7017b3c3658e2cb84bef7f1f76732f3f7cd565d1bb0903232dc2",
+                contains: [
+                    { name: "chroma-js", version: "2.4.2", marker: "chroma$k.version=\"2.4.2\"" },
+                ] },
         ],
         // vditor's own language packs and icon sets.
         ownDirs: ["dist/js/i18n", "dist/js/icons"],
-        note: "whole dist tree; set vditor's `cdn` option to /lib/vditor-3.11.2",
+        note: "whole dist tree; set vditor's `cdn` option to /lib/vditor-3.11.3",
     },
     {
         // Vditor's stylesheet as its own SRI-hashed asset, so the A2UI adapter
@@ -311,7 +422,7 @@ const ASSETS = [
         name: "vditor-css",
         kind: "tree",
         assetType: "stylesheet",
-        version: "3.11.2",
+        version: "3.11.3",
         pkg: "vditor",
         entry: "index.css",
         include: [
@@ -332,7 +443,7 @@ const ASSETS = [
         global: "Vditor",
         pkg: "vditor",
         members: ["diff-match-patch"],
-        note: "vditor's entry with a hash for every chunk it loads; set vditor's `cdn` option to /lib/vditor-3.11.2",
+        note: "vditor's entry with a hash for every chunk it loads; set vditor's `cdn` option to /lib/vditor-3.11.3",
     },
     {
         name: "bootstrap",
@@ -410,6 +521,36 @@ const ASSETS = [
             { from: "node_modules/bootstrap-icons/font/fonts", to: "fonts" },
         ],
         note: "the same release as /icons/bootstrap-icons.css, hashed and served with CORS",
+    },
+    // The theme's fonts, Inter and JetBrains Mono, so a site can load them from this origin. Each entry is the
+    // stylesheet scripts/theme-fonts.mjs writes from the package's own rules, under the family name the theme's
+    // font stack asks for, beside the woff2 files it names. The fonts cannot carry a hash; the stylesheet does.
+    ...THEME_FONTS.map((font) => ({
+        name: font.name,
+        kind: "tree",
+        assetType: "stylesheet",
+        version: fontVersion(font),
+        pkg: font.pkg,
+        entry: `${font.name}.css`,
+        include: [
+            { from: `cdn/fonts/${font.name}.css`, to: `${font.name}.css` },
+            ...readdirSync(`node_modules/${font.pkg}/files`).filter((f) => font.files.test(f))
+                .map((f) => ({ from: `node_modules/${font.pkg}/files/${f}`, to: `files/${f}` })),
+        ],
+        note: font.note,
+    })),
+    {
+        // The ANTLR runtime the QueryLanguage component's generated parser
+        // runs on (#205). Pinned to 4.13.1, the version the apps generate
+        // their C# with, because generated code must match its runtime.
+        // The package ships ESM and CommonJS only, so esbuild makes it one
+        // file that publishes window.antlr4.
+        name: "antlr4",
+        kind: "bundle",
+        pkg: "antlr4",
+        entry: 'export * from "antlr4";',
+        global: "antlr4",
+        note: "the ANTLR runtime for the query language's syntax colors (#205)",
     },
 ];
 
@@ -508,9 +649,17 @@ export function bundledOf(asset, baseDir)
             : bytes.toString("utf8").includes(b.marker);
 
         if (!proved) { problems.push(`${b.name}: ${b.file} no longer carries ${b.sha256 ? "its hash" : b.marker}`); }
+
+        const text = bytes.toString("utf8");
+
+        for (const c of (b.contains ?? []).filter((c) => !text.includes(c.marker)))
+        {
+            problems.push(`${b.name} holds ${c.name}: ${b.file} no longer carries ${c.marker}`);
+        }
     }
 
-    const declared = new Set([...asset.ownDirs, ...asset.bundled.map((b) => dirname(b.file))]);
+    const declared = new Set([...asset.ownDirs, ...asset.bundled.map((b) => dirname(b.file)),
+        ...(asset.rebuild ?? []).map((r) => dirname(r.to))]);
     const dirs = readdirSync(join(baseDir, "dist/js")).map((d) => `dist/js/${d}`)
         .filter((d) => statSync(join(baseDir, d)).isDirectory());
 
@@ -525,12 +674,20 @@ export function bundledOf(asset, baseDir)
             + `Update \`bundled\` in scripts/vendor-closure.mjs:\n  ${problems.join("\n  ")}`);
     }
 
-    return Object.fromEntries(asset.bundled.map(({ name, version, file, source, note }) => [name, {
-        version,
-        url: `/lib/${asset.name}-${asset.version}/${file}`,
-        ...(source ? { source } : {}),
-        ...(note ? { note } : {}),
-    }]));
+    return Object.fromEntries(asset.bundled.map(({ name, version, file, source, licenseVersion, note, contains }) =>
+        [name, {
+            version,
+            url: `/lib/${asset.name}-${asset.version}/${file}`,
+            ...(source ? { source } : {}),
+            ...(licenseVersion ? { licenseVersion } : {}),
+            ...(note ? { note } : {}),
+            ...(contains ? { contains: Object.fromEntries(contains.map((c) => [c.name, {
+                version: c.version,
+                ...(c.declared ? { declared: c.declared } : {}),
+                ...(c.licenseVersion ? { licenseVersion: c.licenseVersion } : {}),
+                ...(c.licenseUrl ? { source: c.licenseUrl } : {}),
+            }])) } : {}),
+        }]));
 }
 
 function packageOf(asset)
@@ -568,7 +725,7 @@ function treeFiles(baseDir, servedBase)
  * version of a and b, which lib:deprecate has just deprecated. Any other
  * change is refused, so recording cannot skip a deprecation.
  */
-function applyRetention(built, outDir, recording, moved)
+function applyRetention(built, urls, outDir, recording, moved)
 {
     const record = readRecord();
 
@@ -579,12 +736,20 @@ function applyRetention(built, outDir, recording, moved)
         if (problems.length > 0) { throw new Error(`[vendor-closure] ${problems.join("\n  ")}`); }
 
         record.current = current;
+        for (const { entry, url } of missingReplacements(record, urls))
+        {
+            entry.replacement = url;
+            console.log(`  record   -> ${entry.asset} ${entry.version} is replaced by ${url}`);
+        }
         writeRecord(record);
         console.log(`  record   -> cdn/lib-versions.json (${Object.keys(current).length} current assets)`);
     }
     else
     {
-        const problems = currentProblems(record, built);
+        const unnamed = missingReplacements(record, urls).map(({ entry, url }) =>
+            `${entry.asset} ${entry.version} is deprecated with no replacement, though ${url} serves its asset. `
+            + "Every reader of the manifest would be told to load nothing. Run `npm run lib:record`.");
+        const problems = [...currentProblems(record, built), ...unnamed];
 
         if (problems.length > 0) { throw new Error(`[vendor-closure] ${problems.join("\n  ")}`); }
     }
@@ -612,7 +777,12 @@ function applyRetention(built, outDir, recording, moved)
     return record;
 }
 
-/** Bundle an ESM package to a self-contained IIFE; assert the closure. */
+/**
+ * Bundle an ESM package to a self-contained IIFE; assert the closure.
+ *
+ * `asset.otherVersions: true` lets a package appear at more than one version, as Mermaid's closure needs. The copy
+ * npm hoisted to node_modules/<name> is the one in `packages`, and the rest go in `otherVersions`.
+ */
 async function bundleAsset(asset, outFile)
 {
     const result = await build({
@@ -663,6 +833,7 @@ async function bundleAsset(asset, outFile)
     // them, and a list maintained by hand answers for the half somebody
     // remembered. scripts/vendor-audit.mjs reads this set.
     const packages = new Map();
+    const versions = new Map();
     const roots = [];
 
     for (const inputPath of Object.keys(result.metafile.inputs))
@@ -671,6 +842,22 @@ async function bundleAsset(asset, outFile)
         if (!found) { continue; }
 
         const seen = packages.get(found.name);
+
+        if (!roots.some((r) => r.root === found.root))
+        {
+            roots.push({ key: licenseKey(found.name, found.version), root: found.root });
+        }
+
+        if (asset.otherVersions)
+        {
+            if (!versions.has(found.name)) { versions.set(found.name, new Set()); }
+            versions.get(found.name).add(found.version);
+            if (found.root === `node_modules/${found.name}` || seen === undefined)
+            {
+                packages.set(found.name, found.version);
+            }
+            continue;
+        }
 
         // Two versions of one name inside a single hashed file is a real
         // change in what this origin serves. Let it break.
@@ -683,8 +870,12 @@ async function bundleAsset(asset, outFile)
         }
 
         packages.set(found.name, found.version);
-        roots.push({ key: licenseKey(found.name, found.version), root: found.root });
     }
+
+    const otherVersions = Object.fromEntries([...versions]
+        .map(([name, all]) => [name, [...all].filter((v) => v !== packages.get(name)).sort()])
+        .filter(([, others]) => others.length > 0)
+        .sort((a, b) => a[0].localeCompare(b[0])));
 
     // A declared member that was not bundled means the pin list check
     // [28] holds is a list of packages this artifact does not contain.
@@ -705,6 +896,7 @@ async function bundleAsset(asset, outFile)
             Object.values(result.metafile.outputs)[0].inputs).length,
         packages: Object.fromEntries([...packages].sort(
             (a, b) => a[0].localeCompare(b[0]))),
+        otherVersions,
         roots,
     };
 }
@@ -719,7 +911,7 @@ async function bundleAsset(asset, outFile)
  * @param {boolean} recording - True for `--record`.
  * @returns {object} The index, as committed after this run.
  */
-function applyLicenses(roots, record, recording)
+function applyLicenses(roots, record, recording, bundled)
 {
     const current = new Map();
 
@@ -738,10 +930,13 @@ function applyLicenses(roots, record, recording)
         current.set(key, sources[0].source);
     }
 
-    const deprecated = new Set(record.deprecated.flatMap((entry) =>
-        Object.entries(entry.packages).map(([name, version]) => licenseKey(name, version))));
+    const deprecated = new Set(record.deprecated.flatMap((entry) => [
+        ...Object.entries(entry.packages).map(([name, version]) => licenseKey(name, version)),
+        ...Object.entries(entry.otherVersions ?? {}).flatMap(([name, vs]) => vs.map((v) => licenseKey(name, v))),
+        ...Object.entries(entry.bundled ?? {}).map(([name, version]) => licenseKey(name, version)),
+    ]));
     let index = readIndex();
-    const plan = licensePlan(index, current, deprecated);
+    const plan = licensePlan(index, current, deprecated, bundled);
     const problems = [...plan.problems, ...(recording ? [] : unrecordedProblems(plan))];
 
     if (problems.length > 0) { throw new Error(`[vendor-closure] ${problems.join("\n  ")}`); }
@@ -865,6 +1060,29 @@ async function main()
         {
             const baseDir = join(outDir, `${asset.name}-${version}`);
             const entryFile = copyTree(asset, baseDir);
+            const otherVersions = {};
+
+            for (const r of asset.rebuild ?? [])
+            {
+                const built = await bundleAsset({ name: `${asset.name} ${r.to}`, entry: r.entry, members: r.members,
+                    otherVersions: true }, join(baseDir, r.to));
+
+                for (const [name, v] of Object.entries(built.packages))
+                {
+                    // One manifest entry cannot report two versions of one package.
+                    if (packages[name] !== undefined && packages[name] !== v)
+                    {
+                        throw new Error(`[vendor-closure] ${asset.name} holds ${name} at ${packages[name]} `
+                            + `and, in ${r.to}, at ${v}.`);
+                    }
+                    packages[name] = v;
+                }
+                Object.assign(otherVersions, built.otherVersions);
+                built.roots.forEach(({ key, root }) => noteRoot(key, root));
+                console.log(`  ${asset.name.padEnd(12)} ${r.to}: ${built.inputs} inputs, `
+                    + `${Object.keys(built.packages).length} packages, 0 external`);
+            }
+
             const bytes = readFileSync(entryFile);
             const bundled = bundledOf(asset, baseDir);
 
@@ -879,6 +1097,7 @@ async function main()
                 type: asset.assetType ?? "stylesheet",
                 ...(asset.global ? { global: asset.global } : {}),
                 packages,
+                ...(Object.keys(otherVersions).length > 0 ? { otherVersions } : {}),
                 ...(bundled ? { bundled } : {}),
                 bytes: bytes.length,
                 // Honest: the stylesheet is hashed, the fonts it pulls are not.
@@ -917,12 +1136,16 @@ async function main()
 
             for (const member of asset.members ?? []) { packages[member] = versionOf(member); }
 
+            // The entry hashes the whole tree and loads from it, so it reports what the tree holds.
+            packages = { ...built.packages, ...packages };
+
             manifest.assets[asset.name] = {
                 version,
                 url: `/lib/${fileName}`,
                 integrity: sriOf(bytes),
                 global: asset.global,
                 packages,
+                ...(built.otherVersions ? { otherVersions: built.otherVersions } : {}),
                 ...(built.bundled ? { bundled: built.bundled } : {}),
                 bytes: bytes.length,
                 cdn: `/lib/${tree.name}-${built.version}`,
@@ -978,18 +1201,38 @@ async function main()
     }
 
     // A gated run publishes nothing to dist/, so it has no retention record.
-    const record = gated ? null : applyRetention(published, outDir, recording, moved);
+    const urls = Object.fromEntries(Object.entries(manifest.assets).map(([name, a]) => [name, a.url]));
+    const record = gated ? null : applyRetention(published, urls, outDir, recording, moved);
     const generated = new Date().toISOString();
 
     if (record)
     {
         const notice = noticeData(record, manifest.assets, todayUtc(), generated);
-        const index = applyLicenses(licenseRoots, record, recording);
+        const bundled = new Set(Object.values(manifest.assets)
+            .flatMap((a) => (a.bundled ? bundledKeys(a.bundled) : [])));
+        const index = applyLicenses(licenseRoots, record, recording, bundled);
 
-        for (const asset of Object.values(manifest.assets)) { asset.licenses = licensesField(asset.packages, index); }
+        for (const asset of Object.values(manifest.assets))
+        {
+            asset.licenses = licensesField(asset.packages, index);
+            if (asset.otherVersions) { asset.otherLicenses = otherLicensesField(asset.otherVersions, index); }
 
-        manifest.deprecated = notice.deprecated.map((entry) =>
-            ({ ...entry, licenses: licensesField(entry.packages, index) }));
+            // The same form as an asset's `licenses`, for each library the file bundles prebuilt. The tree and
+            // vditor-integrity share one `bundled` object, so both carry it.
+            for (const [name, b] of Object.entries(asset.bundled ?? {}))
+            {
+                b.licenses = licensesField({ [name]: b.licenseVersion ?? b.version }, index);
+
+                for (const [inner, c] of Object.entries(b.contains ?? {}))
+                {
+                    c.licenses = licensesField({ [inner]: c.licenseVersion ?? c.version }, index);
+                }
+            }
+        }
+
+        manifest.deprecated = notice.deprecated.map((entry) => ({ ...entry,
+            licenses: licensesField(entry.packages, index),
+            ...(entry.otherVersions ? { otherLicenses: otherLicensesField(entry.otherVersions, index) } : {}) }));
         manifest.retired = notice.retired;
     }
 

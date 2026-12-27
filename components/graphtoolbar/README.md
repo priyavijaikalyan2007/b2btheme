@@ -75,6 +75,10 @@ const handle = createGraphToolbar({
 
 GraphToolbar is in the A2UI catalog (ADR-245). The adapter passes it a container, so it is contained, and its document-wide keyboard shortcuts are off. Every tool sends `onToolClick` with its id, such as `gt-zoom-in`; the agent updates the graph in response. `toolbarOptions` and the per-tool callbacks are the host's.
 
+## Pointer and touch
+
+- GraphToolbar draws its buttons with Toolbar, which gives each a 44 px target under a coarse pointer and shows hover colors only on a device with hover (`TOUCH_EXPERIENCE.md` section 7). See Toolbar's README.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
@@ -82,8 +86,10 @@ GraphToolbar is in the A2UI catalog (ADR-245). The adapter passes it a container
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y` / `Ctrl+Shift+Z` | Redo |
 | `Delete` | Delete selected |
-| `Ctrl+=` | Zoom in |
+| `Ctrl+=` / `Ctrl++` | Zoom in |
 | `Ctrl+-` | Zoom out |
 | `Ctrl+0` | Zoom to fit |
 
 Shortcuts are suppressed when focus is in an input field or a modal is open.
+
+A shortcut whose key is a symbol, such as `+`, matches with or without Shift. On most keyboards `+` needs Shift, and on a number pad it does not. A shortcut whose key is a letter or a named key, such as `Ctrl+Shift+Z`, still needs Shift exactly as written.

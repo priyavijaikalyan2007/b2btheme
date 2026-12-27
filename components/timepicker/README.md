@@ -67,6 +67,12 @@ interface TimeValue {
 | `enable()` / `disable()` | `void` | Toggle state |
 | `destroy()` | `void` | Remove from DOM |
 
+## Pointer and touch
+
+- **Help.** A tap on the help button shows the format help, and a second tap hides it. A mouse hover shows it too (`TOUCH_EXPERIENCE.md` section 9, item 6, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle, the help button, the spinner arrows and values, the AM/PM switch, the Now button and the time zone toggle are 44 px, and the fields and each zone 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The zone list keeps its scroll at the end.
+
 ## Dependencies
 
 - Bootstrap 5 CSS, Bootstrap Icons, Enterprise Theme CSS

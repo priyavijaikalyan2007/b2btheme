@@ -65,6 +65,19 @@ describe("diffCatalogs", () =>
 
         expect(diffCatalogs(before, after)).toEqual({ breaking: [], additive: ["Widget.icon widened"] });
     });
+    // A oneOf of overlapping objects rejected a value both arms took, such as an agent's scatter series (#370).
+    test("a oneOf that becomes an anyOf of the same arms widens, and one that loses an arm does not", () =>
+    {
+        const a = { type: "object", properties: { x: { type: "number" } } };
+        const b = { type: "object", properties: { y: { type: "number" } } };
+        const before = cat({ v: { anyOf: [{ oneOf: [a, b] }] } });
+
+        expect(diffCatalogs(before, cat({ v: { anyOf: [{ anyOf: [a, b] }] } })))
+            .toEqual({ breaking: [], additive: ["Widget.v widened"] });
+        expect(diffCatalogs(before, cat({ v: { anyOf: [{ anyOf: [a] }] } })).breaking).toEqual(["Widget.v changed"]);
+        expect(diffCatalogs(cat({ v: { anyOf: [{ anyOf: [a, b] }] } }), before).breaking)
+            .toEqual(["Widget.v changed"]);
+    });
     test("a prop whose pattern narrows is breaking", () =>
     {
         const before = cat({ icon: { anyOf: [{ type: "string", pattern: "^[A-Za-z0-9 _-]+$" }] } });
@@ -354,6 +367,40 @@ describe("unions that widen (FacetSearch labelled values, apps report 2026-11-09
         const after = cat({ v: { type: "array", maxItems: 3, items: { oneOf: [{ type: "string" }, LABELLED] } } });
 
         expect(diffCatalogs(before, after).breaking).toEqual(["Widget.v changed"]);
+    });
+});
+
+describe("an optional property added to a closed object (#278)", () =>
+{
+    const closed = (props: Record<string, unknown>, required = ["value"]) => ({ type: "object",
+        properties: { value: { type: "string" }, ...props }, required, additionalProperties: false });
+
+    test("is widened, also in a union's arm and in a def", () =>
+    {
+        expect(diffCatalogs(cat({ v: closed({}) }), cat({ v: closed({ detail: { type: "string" } }) })))
+            .toEqual({ breaking: [], additive: ["Widget.v widened"] });
+
+        const arm = (props: Record<string, unknown>) => ({ oneOf: [{ type: "string" }, closed(props)] });
+        const withDef = (props: Record<string, unknown>) =>
+            ({ ...BASE, $defs: { ...BASE.$defs, Widget__V: arm(props) } });
+        expect(diffCatalogs(withDef({}), withDef({ detail: { type: "string" } })))
+            .toEqual({ breaking: [], additive: ["$defs.Widget__V widened"] });
+    });
+
+    test("is breaking when it is required, when the object was open, or beside another change", () =>
+    {
+        expect(diffCatalogs(cat({ v: closed({}) }), cat({ v: closed({ detail: { type: "string" } },
+            ["value", "detail"]) })).breaking).toEqual(["Widget.v changed"]);
+
+        // An open object accepted `detail` of any type, and the new one takes only a string.
+        const open = (props: Record<string, unknown>) => ({ type: "object", properties: { value: { type: "string" },
+            ...props } });
+        expect(diffCatalogs(cat({ v: open({}) }), cat({ v: open({ detail: { type: "string" } }) })).breaking)
+            .toEqual(["Widget.v changed"]);
+
+        const narrowed = { ...closed({ detail: { type: "string" } }), properties: { value: { type: "number" },
+            detail: { type: "string" } } };
+        expect(diffCatalogs(cat({ v: closed({}) }), cat({ v: narrowed })).breaking).toEqual(["Widget.v changed"]);
     });
 });
 

@@ -108,9 +108,38 @@ const NOT_MOUNTABLE: Readonly<Record<string, string>> =
         + "reads the pointer events of an element that another component "
         + "owns. It renders nothing, so there is nothing for a canvas to mount.",
 
+    expressionbuilder:
+        "Query-tree editor (#207). It edits the tree that the host's Parse "
+        + "and Print calls make and take, and a canvas cannot call them, as "
+        + "FacetSearch keeps its query syntax host-only.",
+
+    querylanguage:
+        "Syntax-color service (#205). colorQuery(text) returns the colored "
+        + "ranges of query text for FacetSearch to draw. It renders nothing, "
+        + "so there is nothing for a canvas to mount.",
+
     typebadge:
         "Element builder. createTypeBadge(options) returns an HTMLElement for "
         + "the caller to place; there is no handle and nothing to destroy.",
+
+    sitebackdrop:
+        "Decoration fixed behind a whole public page, under every component. "
+        + "It belongs to the site's page, not to a canvas, and one page has one.",
+
+    consentbanner:
+        "A page-level region fixed to the viewport, as Toast is. A site's "
+        + "consent to cookies belongs to the site, not to an agent's surface, "
+        + "and one page has one banner.",
+
+    consentprompt:
+        "Consent is the app's legal record of what a person allowed: an "
+        + "agent must not word the purpose or ask for it. It needs the page's "
+        + "consent core, which holds the host's recorder.",
+
+    consentcore:
+        "Not UI: the consent state, records and recorder rules that "
+        + "ConsentBanner and ConsentPrompt share. It renders nothing and has "
+        + "no element to mount.",
 
     themeinit:
         "Pre-paint boot script (ADR-137). Runs once before render and exposes "
@@ -553,6 +582,15 @@ describe("fleet gate — conformance", () =>
     });
 
     /**
+     * This test imports the fleet's glue, manifests and components. Alone it
+     * takes under 200 ms, but in the full parallel unit run, whichever test
+     * here first loads the fleet transforms it cold, which passed vitest's 5 s
+     * default (#223). It is not a performance check, so it gets the room the
+     * factory censuses give theirs. A hang still fails.
+     */
+    const FLEET_LOAD_TIMEOUT_MS = 60_000;
+
+    /**
      * The `data-changes-render` check (ADR-167) only runs when a target
      * carries fixture options, so it goes silent if the glue stops reaching
      * the target. This asserts the wiring it depends on, because a check
@@ -598,7 +636,7 @@ describe("fleet gate — conformance", () =>
         // loader silently matching nothing, which would leave
         // data-changes-render running on no component at all.
         expect(withFixtures.length).toBeGreaterThanOrEqual(13);
-    });
+    }, FLEET_LOAD_TIMEOUT_MS);
 
     test.runIf(migrated.length > 0).each(migrated)(
         "%s conforms to its declared level",

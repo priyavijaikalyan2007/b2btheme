@@ -19,6 +19,8 @@ import { destroyProbe } from "../../tests/destroy-probe";
 import {
     TimezonePicker,
     createTimezonePicker,
+    searchTimezones,
+    timezoneMatches,
 } from "./timezonepicker";
 import type { TimezonePickerOptions } from "./timezonepicker";
 
@@ -377,5 +379,195 @@ describe("destroy", () =>
         expect(first).toBeGreaterThan(0);
         expect(probe.total()).toBe(first);
         probe.restore();
+    });
+});
+
+// ============================================================================
+// ZONE SEARCH -- shared with FacetSearch (#206), current names (#213)
+// ============================================================================
+
+describe("zone search", () =>
+{
+    /** The name this runtime lists India's zone by: the old one in Chrome and Node, the current one elsewhere. */
+    const INDIA = Intl.supportedValuesOf("timeZone").find((z) => z === "Asia/Calcutta" || z === "Asia/Kolkata")!;
+
+    test.each([
+        ["the name, in any case", "America/Los_Angeles", "AMERICA/LOS"],
+        ["the city with a space", "America/Los_Angeles", "los angeles"],
+        ["the city with a hyphen", "America/Los_Angeles", "los-angeles"],
+        ["the offset, as before", "America/Los_Angeles", "gmt-8"],
+        ["the current name of an old one", "Asia/Calcutta", "kolkata"],
+        ["the old name itself, as before", "Asia/Calcutta", "calcutta"],
+        ["a hyphen in the name itself", "America/Port-au-Prince", "port-au"],
+    ])("timezoneMatches finds a zone by %s", (_name, tz, query) =>
+    {
+        expect(timezoneMatches(tz, "GMT-8", query)).toBe(true);
+    });
+
+    test("timezoneMatches leaves a zone that does not hold the query", () =>
+    {
+        expect(timezoneMatches("Asia/Calcutta", "GMT+5:30", "tokyo")).toBe(false);
+    });
+
+    test("searchTimezones gives current names, the cities that start with the query first, with offsets", () =>
+    {
+        const found = searchTimezones("kol");
+
+        // Asia/Srednekolymsk holds `kol` too, but its city does not start with it.
+        expect(found.map((z) => z.zone).slice(0, 2)).toEqual(["Asia/Kolkata", "Asia/Srednekolymsk"]);
+        expect(found[0].offset).toBe(new Intl.DateTimeFormat("en-US", { timeZone: INDIA, timeZoneName: "shortOffset" })
+            .formatToParts(new Date()).find((p) => p.type === "timeZoneName")!.value);
+        expect(searchTimezones("kyiv").map((z) => z.zone)).toEqual(["Europe/Kyiv"]);
+        // The browser lists America/Guadeloupe first, but the cities that start with `ade` come first.
+        expect(searchTimezones("ade").map((z) => z.zone)).toEqual(["Asia/Aden", "Australia/Adelaide",
+            "America/Guadeloupe", "Atlantic/Madeira", "Europe/Belgrade"]);
+    });
+
+    test("the picker's own search finds an old name by its current one, and keeps the name it lists", () =>
+    {
+        const picker = new TimezonePicker("test-timezonepicker-container");
+        picker.open();
+        const search = container.querySelector<HTMLInputElement>(".timezonepicker-search input")!;
+
+        search.value = "Kolkata";
+        search.dispatchEvent(new Event("input", { bubbles: true }));
+
+        const shown = Array.from(container.querySelectorAll<HTMLElement>("[data-tz]"))
+            .filter((el) => el.style.display !== "none").map((el) => el.getAttribute("data-tz"));
+        expect(new Set(shown)).toEqual(new Set([INDIA]));
+        picker.destroy();
+    });
+});
+
+// ============================================================================
+// COMPACT FORM (#208)
+// ============================================================================
+
+describe("compact", () =>
+{
+    const button = (): HTMLButtonElement => container.querySelector(".timezonepicker-compact-button")!;
+    const open = (): boolean => button().getAttribute("aria-expanded") === "true";
+
+    test("is one button with the city and offset, and no field, hint or help", () =>
+    {
+        const picker = new TimezonePicker("test-timezonepicker-container",
+            { compact: true, timezone: "America/Los_Angeles" });
+
+        expect(container.querySelector(".timezonepicker-input")).toBeNull();
+        expect(container.querySelector(".timezonepicker-hint")).toBeNull();
+        expect(button().querySelector(".timezonepicker-compact-city")!.textContent).toBe("Los Angeles");
+        expect(button().querySelector(".timezonepicker-compact-offset")!.textContent).toBe(picker.getOffset());
+        expect(button().getAttribute("aria-label")).toBe("Time zone: America/Los_Angeles, " + picker.getOffset());
+        expect(button().getAttribute("aria-haspopup")).toBe("listbox");
+        picker.destroy();
+    });
+
+    test("names a zone the browser lists by an old name by its current one, and keeps the value", () =>
+    {
+        const picker = new TimezonePicker("test-timezonepicker-container",
+            { compact: true, timezone: "Asia/Calcutta" });
+
+        expect(button().querySelector(".timezonepicker-compact-city")!.textContent).toBe("Kolkata");
+        expect(picker.getValue()).toBe("Asia/Calcutta");
+        picker.destroy();
+    });
+
+    test.each([
+        ["a click", () => button().click()],
+        ["Enter", () => button().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))],
+        ["ArrowDown", () => button().dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }))],
+    ])("%s opens the dropdown, and Escape closes it", (_name, press) =>
+    {
+        const onOpen = vi.fn();
+        const picker = new TimezonePicker("test-timezonepicker-container", { compact: true, onOpen });
+
+        press();
+        expect(open()).toBe(true);
+        expect(onOpen).toHaveBeenCalledTimes(1);
+
+        button().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(open()).toBe(false);
+        picker.destroy();
+    });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key on the compact button throws nothing, and Enter still opens the dropdown", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = new TimezonePicker("test-timezonepicker-container", { compact: true });
+
+        button().dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(open()).toBe(false);
+        button().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        expect(open()).toBe(true);
+        picker.destroy();
+    });
+
+    test("a choice rewrites the button and fires onChange", () =>
+    {
+        const onChange = vi.fn();
+        const picker = new TimezonePicker("test-timezonepicker-container", { compact: true, onChange });
+
+        button().click();
+        // An option chooses on the click, on the up event (TOUCH_EXPERIENCE.md section 9, item 2).
+        container.querySelector<HTMLElement>("[data-tz='Asia/Tokyo']")!.click();
+
+        expect(onChange).toHaveBeenCalledWith("Asia/Tokyo");
+        expect(button().querySelector(".timezonepicker-compact-city")!.textContent).toBe("Tokyo");
+        expect(open()).toBe(false);
+        picker.setValue("Europe/Paris");
+        expect(button().querySelector(".timezonepicker-compact-city")!.textContent).toBe("Paris");
+        picker.destroy();
+    });
+
+    test("disable and enable reach the button", () =>
+    {
+        const picker = new TimezonePicker("test-timezonepicker-container", { compact: true, disabled: true });
+
+        expect(button().disabled).toBe(true);
+        picker.enable();
+        expect(button().disabled).toBe(false);
+        picker.disable();
+        expect(button().disabled).toBe(true);
+        picker.destroy();
+    });
+
+    test("the default form is unchanged", () =>
+    {
+        const picker = new TimezonePicker("test-timezonepicker-container");
+
+        expect(container.querySelector(".timezonepicker-compact-button")).toBeNull();
+        expect(container.querySelector(".timezonepicker-input")).not.toBeNull();
+        picker.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: CHOOSE ON THE UP EVENT (#181)
+// ============================================================================
+
+describe("TimezonePicker press and click", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6: a press keeps focus and chooses nothing.
+    test("a press on an option is canceled and chooses nothing, and the click chooses", () =>
+    {
+        const onChange = vi.fn();
+        const picker = new TimezonePicker("test-timezonepicker-container", { compact: true, onChange });
+        container.querySelector<HTMLElement>(".timezonepicker-compact-button")!.click();
+        const tokyo = container.querySelector<HTMLElement>("[data-tz='Asia/Tokyo']")!;
+
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        tokyo.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+        expect(onChange).not.toHaveBeenCalled();
+
+        tokyo.click();
+        expect(onChange).toHaveBeenCalledWith("Asia/Tokyo");
+        picker.destroy();
     });
 });

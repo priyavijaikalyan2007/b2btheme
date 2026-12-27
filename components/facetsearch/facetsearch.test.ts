@@ -20,9 +20,14 @@ import type
 {
     FacetSearchOptions,
     FacetDefinition,
+    FacetValue,
     FacetSearchQuery,
     QueryValue,
 } from "./facetsearch";
+// The query syntax suggests zones with the picker's search, which this publishes as window.searchTimezones.
+import "../timezonepicker/timezonepicker";
+// The query syntax colors its text with window.colorQuery, which this publishes (#205).
+import "../querylanguage/querylanguage";
 
 // ============================================================================
 // HELPERS
@@ -306,6 +311,25 @@ describe("surface contract (B6)", () =>
         fs.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key in the input throws nothing, and Enter still searches", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onSearch = vi.fn();
+        const fs = createFacetSearch("test-facetsearch", makeOptions({ value: "status:open hello", onSearch }));
+        const input = fs.getElement()!.querySelector("input") as HTMLInputElement;
+
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        pressEnter(fs);
+        expect(onSearch).toHaveBeenCalledTimes(1);
+        fs.destroy();
+    });
+
     test("on(search)_WithoutOnSearch_StillEmitsTheQuery", () =>
     {
         const heard = vi.fn();
@@ -461,6 +485,39 @@ describe("values with labels: the chip shows the label, the query keeps the valu
         fs.destroy();
     });
 
+    test("a value's detail is a second line, with no hint, and a typed filter matches it", async () =>
+    {
+        const people = [{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" },
+            { value: "u2", label: "Asha Rao", detail: "asha.rao@example.com" }, { value: "u3", label: "Ben" }];
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", values: people }] });
+        const details = (): (string | null)[] => Array.from(container.querySelectorAll(".facetsearch-dropdown-item"))
+            .map((el) => el.querySelector(".facetsearch-dropdown-item-detail")?.textContent ?? null);
+
+        await typeIn(fs, "owner:");
+        // The id is not shown beside a value that has a detail. A value without one keeps its hint.
+        expect(items()).toEqual([["Asha Rao", null], ["Asha Rao", null], ["Ben", "u3"]]);
+        expect(details()).toEqual(["asha@knobby.io", "asha.rao@example.com", null]);
+        expect(container.querySelector(".facetsearch-dropdown-item")!.getAttribute("aria-label"))
+            .toBe("Asha Rao, asha@knobby.io");
+
+        await typeIn(fs, "owner:example.com");
+        expect(details()).toEqual(["asha.rao@example.com"]);
+        fs.destroy();
+    });
+
+    test("a detail from loadValues is a second line too", async () =>
+    {
+        const loadValues = vi.fn().mockResolvedValue([{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }]);
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", loadValues }] });
+
+        await typeIn(fs, "owner:as");
+        await vi.advanceTimersByTimeAsync(300);
+        expect(container.querySelector(".facetsearch-dropdown-item-detail")?.textContent).toBe("asha@knobby.io");
+        fs.destroy();
+    });
+
     test("picking a labelled value makes a chip that shows the label, and the query reports the value", async () =>
     {
         const onSearch = vi.fn();
@@ -529,6 +586,72 @@ describe("values with labels: the chip shows the label, the query keeps the valu
         fs.setValue("status:open");
         expect(chipTexts()).toEqual(["status:open"]);
         expect(fs.getFacets()).toEqual([{ key: "status", operator: ":", value: "open", negated: false }]);
+        fs.destroy();
+    });
+
+    // #225. A newer query always wins (UI_EXPERIENCE.md section 2.8).
+    function deferredLoad(): { loadValues: (q: string) => Promise<FacetValue[]>; answer: (q: string,
+        values: FacetValue[]) => void; reject: (q: string) => void; }
+    {
+        const pending = new Map<string, { resolve: (v: FacetValue[]) => void; reject: (e: Error) => void }>();
+        return {
+            loadValues: (q) => new Promise<FacetValue[]>((resolve, reject) => { pending.set(q, { resolve, reject }); }),
+            answer: (q, values) => { pending.get(q)!.resolve(values); },
+            reject: (q) => { pending.get(q)!.reject(new Error("offline")); },
+        };
+    }
+
+    test("an older loadValues answer that arrives last does not replace the newer one", async () =>
+    {
+        const load = deferredLoad();
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", loadValues: load.loadValues }] });
+
+        await typeIn(fs, "owner:a");
+        await typeIn(fs, "owner:ab");
+        load.answer("ab", [{ value: "u2", label: "Abe" }]);
+        await vi.advanceTimersByTimeAsync(0);
+        load.answer("a", [{ value: "u1", label: "Ada" }, { value: "u3", label: "Al" }]);
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(items()).toEqual([["Abe", "u2"]]);
+        fs.destroy();
+    });
+
+    test("an older failure that arrives last does not replace the newer values", async () =>
+    {
+        const load = deferredLoad();
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", loadValues: load.loadValues }] });
+
+        await typeIn(fs, "owner:a");
+        await typeIn(fs, "owner:ab");
+        load.answer("ab", [{ value: "u2", label: "Abe" }]);
+        await vi.advanceTimersByTimeAsync(0);
+        load.reject("a");
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(items()).toEqual([["Abe", "u2"]]);
+        expect(container.querySelector(".facetsearch-dropdown-empty")).toBeNull();
+        fs.destroy();
+    });
+
+    test("a pending load does not start, or draw, after the person moves back to the keys", async () =>
+    {
+        const load = deferredLoad();
+        const fs = createFacetSearch("test-facetsearch", { facets: [
+            { key: "owner", label: "Owner", valueType: "text", loadValues: load.loadValues },
+            { key: "type", label: "Type", valueType: "enum", values: ["a"] }] });
+
+        const input = fs.getElement()!.querySelector("input")!;
+        input.value = "owner:a";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        // Past the 50 ms input pause and inside the 200 ms load pause: the load is scheduled, not started.
+        await vi.advanceTimersByTimeAsync(100);
+        await typeIn(fs, "ty");
+
+        expect(items()).toEqual([["Type", "type:"]]);
+        expect(container.querySelector(".facetsearch-dropdown-loading")).toBeNull();
         fs.destroy();
     });
 });
@@ -742,6 +865,22 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         fs.destroy();
     });
 
+    // Apps request of 9 December 2026: the chip showed the quoted id, though the host had taught its name.
+    test("a resource chip takes the label learnLabels gave its id, and keeps the bare id as its value", () =>
+    {
+        const text = "within:\"u1\"";
+        const fs = make({ value: text });
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "within", op: "Equals", value: { resource: "u1" },
+            span: { start: 0, end: text.length } } } });
+
+        fs.learnLabels("within", [{ value: "u1", label: "Asha" }]);
+
+        expect(chipTexts()).toEqual(["within:Asha"]);
+        expect(fs.getQuery()).toMatchObject({ facets: [{ key: "within", value: "u1", label: "Asha" }] });
+        expect(fs.getValue()).toBe("within equals \"u1\"");
+        fs.destroy();
+    });
+
     test("whatIsNotAChip_StaysInTheInput_AsTheTextItCameFrom", () =>
     {
         const text = "type:task budget (a or b) -within:x note:urgent";
@@ -841,6 +980,15 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         [{ var: "p" }, "?p"],
         [{ param: "who" }, "$who"],
         [{ resource: "1f0c" }, "\"1f0c\""],
+        // The apps' Formats.Period, and the days TreeJson.cs reads as a period: two or more back.
+        [{ period: { unit: "week", offset: -1 } }, "last-week"],
+        [{ period: { unit: "month", offset: 0 }, zone: "Asia/Kolkata" }, "this-month@Asia/Kolkata"],
+        [{ period: { unit: "quarter", offset: 1 } }, "next-quarter"],
+        [{ period: { unit: "year", offset: -1 } }, "last-year"],
+        [{ period: { unit: "day", offset: -3 } }, "today-3d"],
+        [{ me: true }, "me"],
+        [{ ref: "me" }, "me"],
+        [{ ref: "my-team" }, "my-team"],
     ] as [QueryValue, string][])("eachValueForm_IsWrittenAsTheAppsPrinterWritesIt %#", (value, written) =>
     {
         const fs = make({ value: "x" });
@@ -849,6 +997,53 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
             span: { start: 0, end: 1 } } } });
 
         expect(fs.getValue()).toBe("amount greater-or-equal " + written);
+        fs.destroy();
+    });
+
+    test.each([
+        // today and yesterday are days, so a duration from them has no spelling. Writing the anchor alone named
+        // another day (#276).
+        [{ relative: { anchor: "today", duration: "-P3D" } }],
+        [{ relative: { anchor: "yesterday", duration: "P1D" } }],
+        // Only now counts a duration. Reading the duration alone counted it from now.
+        [{ relative: { anchor: "start-of-week", duration: "-P3D" } }],
+        [{ relative: { anchor: "now", duration: "-P1DT2H" } }],
+        // A day is a period only two or more days back. Today and yesterday are relative dates.
+        [{ period: { unit: "day", offset: 0 } }],
+        [{ period: { unit: "day", offset: -1 } }],
+        [{ period: { unit: "day", offset: 2 } }],
+        // Only last, this and next have a spelling.
+        [{ period: { unit: "week", offset: -2 } }],
+        [{ period: { unit: "fortnight", offset: 0 } } as unknown as QueryValue],
+    ] as [QueryValue][])("aDateTheBarCannotWrite_StaysText %#", (value) =>
+    {
+        const text = "amount >= x";
+        const fs = make({ value: text });
+
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "amount", op: "GreaterOrEqual", value,
+            span: { start: 0, end: text.length } } } });
+
+        expect(chipTexts()).toEqual([]);
+        expect(input().value).toBe(text);
+        fs.destroy();
+    });
+
+    test("aPeriodOrMeChip_TakesTheLabelOfItsSpelling_InAnyZone", () =>
+    {
+        const text = "created_at in last-week and within:me";
+        const fs = make({ value: text });
+
+        fs.learnLabels("created_at", [{ value: "last-week", label: "last week" }]);
+        // A { me: true } chip's value is the reserved @me, as a person key's value list holds it (Part B).
+        fs.learnLabels("within", [{ value: "@me", label: "Me" }]);
+        fs.setParsed({ text, tree: { root: { kind: "and", children: [
+            { kind: "filter", key: "created_at", op: "Equals",
+                value: { period: { unit: "week", offset: -1 }, zone: "Asia/Kolkata" }, span: { start: 0, end: 22 } },
+            { kind: "filter", key: "within", op: "Equals", value: { me: true }, span: { start: 27, end: 36 } },
+        ] } } });
+
+        expect(chipTexts()).toEqual(["created_at:last week", "within:Me"]);
+        expect(fs.getValue()).toBe("created_at equals last-week@Asia/Kolkata and within equals me");
         fs.destroy();
     });
 
@@ -958,6 +1153,675 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         expect(chipTexts()).toEqual([]);
         expect(onSearch.mock.calls[0][0]).toMatchObject({ raw: "type:a type:b", text: "type:a type:b", facets: [] });
         expect(fs.getQuery()).toMatchObject({ raw: "type:a type:b", facets: [] });
+        fs.destroy();
+    });
+});
+
+// ============================================================================
+// THE QUERY LANGUAGE: PROBLEMS FROM PARSE, AND SUGGESTIONS (#206)
+// ============================================================================
+
+describe("syntax: \"query\", Parse's problems and the suggestions (#206)", () =>
+{
+    const FACETS: FacetDefinition[] = [
+        { key: "type", label: "Type", valueType: "enum", multiple: true,
+            values: [{ value: "note", label: "Note" }, "task"] },
+        { key: "created_at", label: "Created", valueType: "date" },
+        { key: "amount", label: "Amount", valueType: "number", values: ["5", "10"] },
+    ];
+
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    function make(overrides?: Partial<FacetSearchOptions>): ReturnType<typeof createFacetSearch>
+    {
+        return createFacetSearch("test-facetsearch", { facets: FACETS, syntax: "query", ...overrides });
+    }
+
+    const input = (): HTMLInputElement => container.querySelector("input")!;
+    const message = (): HTMLElement => container.querySelector(".facetsearch-message")!;
+    const said = (): string => message().querySelector(".facetsearch-message-text")?.textContent ?? "";
+    const live = (): HTMLElement => container.querySelector("[role=status][aria-live]")!;
+    /**
+     * Each mark behind the input: its severity and the text it underlines. A mark over text of two colors is
+     * drawn in two pieces, so pieces next to each other for one problem are read as one.
+     */
+    const marks = (): string[][] =>
+    {
+        const rows: string[][] = [];
+        let last: Element | null = null;
+        for (const m of Array.from(container.querySelectorAll(".facetsearch-mark")))
+        {
+            const joins = last !== null && m.previousSibling === last && !!m.textContent && !!last.textContent
+                && m.getAttribute("data-problem") === last.getAttribute("data-problem");
+            if (joins) { rows[rows.length - 1][1] += m.textContent; }
+            else
+            {
+                rows.push([m.classList.contains("facetsearch-mark-error") ? "error" : "warning", m.textContent ?? ""]);
+            }
+            last = m;
+        }
+        return rows;
+    };
+    const chipMarks = (): string[] => Array.from(container.querySelectorAll(".facetsearch-chip")).map((c) =>
+        c.classList.contains("facetsearch-chip-error") ? "error"
+            : c.classList.contains("facetsearch-chip-warning") ? "warning" : "");
+
+    /** A problem on the bar's value at the first `find`, after `from`. */
+    function at(code: string, text: string, find: string, from = 0): { code: string; title: string; detail: string;
+        start: number; end: number }
+    {
+        const start = text.indexOf(find, from);
+        return { code, title: code + " title", detail: code + " detail.", start, end: start + find.length };
+    }
+
+    async function typeIn(text: string, caret = text.length): Promise<void>
+    {
+        input().value = text;
+        input().setSelectionRange(caret, caret);
+        input().dispatchEvent(new Event("input", { bubbles: true }));
+        await vi.advanceTimersByTimeAsync(300);
+    }
+
+    const items = (): string[][] => Array.from(container.querySelectorAll(".facetsearch-dropdown-item")).map((el) =>
+        [el.querySelector(".facetsearch-dropdown-item-label")?.textContent ?? "",
+            el.querySelector(".facetsearch-dropdown-item-hint")?.textContent ?? ""]);
+
+    async function pick(label: string): Promise<void>
+    {
+        const item = Array.from(container.querySelectorAll(".facetsearch-dropdown-item")).find((el) =>
+            el.querySelector(".facetsearch-dropdown-item-label")?.textContent === label)!;
+        // A press, then the click at the release, as a tap or a mouse click sends them.
+        item.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+        item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        await vi.advanceTimersByTimeAsync(300);
+    }
+
+    test("aHiddenKey_IsNotOffered_ButATreeFilterOnItIsAChip", async () =>
+    {
+        const fs = make({ facets: [...FACETS,
+            { key: "typed_as", label: "Typed as", valueType: "text", hidden: true }] });
+
+        await typeIn("ty");
+        expect(items().map((i) => i[0])).toEqual(["Type"]);
+
+        const text = "typed_as:x";
+        fs.setValue(text);
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "typed_as", op: "Equals", value: { text: "x" },
+            span: { start: 0, end: text.length } } } });
+        expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+            .toEqual(["typed_as:x"]);
+        fs.destroy();
+    });
+
+    describe("person and item keys (Part B)", () =>
+    {
+        const ME = { value: "@me", label: "Me" };
+        const ASHA = { value: "u1", label: "Asha Rao", detail: "asha@knobby.io" };
+        const PLANS = { value: "f9", label: "Plans", detail: "/Docs/Plans" };
+
+        function people(extra: Partial<FacetDefinition> = {}): FacetDefinition[]
+        {
+            return [{ key: "created_by", label: "Created by", valueType: "person", values: [ME, ASHA], ...extra },
+                { key: "within", label: "Within", valueType: "item", values: [], ...extra }];
+        }
+
+        test("@me is written as the bare word me, and its hint says so; a person is written as its quoted id",
+            async () =>
+            {
+                make({ facets: people() });
+
+                await typeIn("created_by:");
+                expect(items()).toEqual([["Me", "me"], ["Asha Rao", ""]]);
+                await pick("Me");
+                expect(input().value).toBe("created_by:me ");
+
+                await typeIn("created_by:as");
+                await pick("Asha Rao");
+                expect(input().value).toBe("created_by:\"u1\" ");
+            });
+
+        test.each([[{ ref: "me" }], [{ me: true }]] as [QueryValue][])(
+            "a reference chip's value is @ and its word, so the label of @me fits it %#", (value) =>
+            {
+                const text = "created_by:me";
+                const fs = make({ facets: people(), value: text });
+
+                fs.setParsed({ text, tree: { root: { kind: "filter", key: "created_by", op: "Equals", value,
+                    span: { start: 0, end: text.length } } } });
+
+                expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+                    .toEqual(["created_by:Me"]);
+                expect(fs.getQuery().facets).toEqual([expect.objectContaining({ value: "@me", label: "Me" })]);
+                expect(fs.getValue()).toBe("created_by equals me");
+                fs.destroy();
+            });
+
+        test("a later reference such as @my-team is written as its bare word, and its hint says so", async () =>
+        {
+            const TEAM = { value: "@my-team", label: "My team" };
+            const fs = make({ facets: people({ values: [ME, TEAM] }) });
+
+            await typeIn("created_by:");
+            expect(items()).toEqual([["Me", "me"], ["My team", "my-team"]]);
+            await pick("My team");
+
+            expect(input().value).toBe("created_by:my-team ");
+            fs.destroy();
+        });
+
+        test("a value that only looks like a reference is an id, and is quoted", async () =>
+        {
+            make({ facets: people({ values: [{ value: "@Me", label: "Odd id" }] }) });
+
+            await typeIn("created_by:");
+            await pick("Odd id");
+
+            expect(input().value).toBe("created_by:\"@Me\" ");
+        });
+
+        test("Browse is the last value, and the item it returns is written and keeps its label", async () =>
+        {
+            const browse = vi.fn().mockResolvedValue(PLANS);
+            const fs = make({ facets: people({ browse }) });
+
+            await typeIn("within:");
+            expect(items()).toEqual([["Browse…", ""]]);
+            await pick("Browse…");
+
+            expect(browse).toHaveBeenCalledTimes(1);
+            expect(input().value).toBe("within:\"f9\" ");
+
+            const text = input().value.trim();
+            fs.setParsed({ text, tree: { root: { kind: "filter", key: "within", op: "Equals",
+                value: { resource: "f9" }, span: { start: 0, end: text.length } } } });
+            expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+                .toEqual(["within:Plans"]);
+            fs.destroy();
+        });
+
+        test("a canceled Browse changes nothing, and a Browse answer after more typing is dropped", async () =>
+        {
+            let answer: (v: FacetValue | null) => void = () => undefined;
+            const browse = vi.fn(() => new Promise<FacetValue | null>((resolve) => { answer = resolve; }));
+            make({ facets: people({ browse }) });
+
+            await typeIn("within:");
+            await pick("Browse…");
+            answer(null);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(input().value).toBe("within:");
+
+            await typeIn("within:");
+            await pick("Browse…");
+            await typeIn("budget");
+            answer(PLANS);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(input().value).toBe("budget");
+        });
+    });
+
+    test("aDatePreset_IsWrittenAsTheBareTerm_NotAsQuotedText", async () =>
+    {
+        make({ facets: [{ key: "created_at", label: "Created on", valueType: "date",
+            values: [{ value: "-7d", label: "Last 7 days" }, { value: "this-month", label: "This month" }] }] });
+
+        await typeIn("created_at:");
+        expect(items()).toEqual([["Last 7 days", "-7d"], ["This month", "this-month"]]);
+
+        await pick("Last 7 days");
+        expect(input().value).toBe("created_at:-7d ");
+    });
+
+    test("needsTheTimezonePicker_ForItsZones_AndSaysSo", () =>
+    {
+        const search = window.searchTimezones;
+        delete window.searchTimezones;
+        try
+        {
+            expect(() => make()).toThrow(/timezonepicker\.js/);
+            // Today's syntax suggests no zones, so it needs no picker.
+            expect(() => createFacetSearch("test-facetsearch", { facets: FACETS }).destroy()).not.toThrow();
+        }
+        finally
+        {
+            window.searchTimezones = search;
+        }
+    });
+
+    test("anErrorInTheText_IsUnderlined_SaidUnderTheBar_AndAnnounced", async () =>
+    {
+        const text = "budget (type:";
+        const fs = make({ value: text });
+
+        expect(fs.setParsed({ text, errors: [{ code: "QL_UNCLOSED_BRACKET", title: "A bracket is not closed",
+            detail: "The `(` at column 8 is never closed.", suggestion: "Add a `)` to close it.",
+            start: 7, end: 8 }], warnings: [] })).toBe(false);
+        await vi.advanceTimersByTimeAsync(20);
+
+        expect(marks()).toEqual([["error", "("]]);
+        expect(container.querySelector(".facetsearch-marks")!.textContent).toBe(text);
+        expect(message().hidden).toBe(false);
+        expect(message().textContent).toContain("Error: ");
+        expect(said()).toBe("A bracket is not closed. The `(` at column 8 is never closed. Add a `)` to close it.");
+        expect(input().getAttribute("aria-invalid")).toBe("true");
+        expect(input().getAttribute("aria-describedby")).toBe(message().id);
+        expect(live().textContent).toBe("1 error in the query. " + said());
+        // The text stays as typed.
+        expect(input().value).toBe(text);
+        fs.destroy();
+    });
+
+    test("aRangeInAChip_MarksTheChip_AndARangeAfterTheChips_MapsIntoTheInput", () =>
+    {
+        const fs = make();
+        fs.addFacet("type", "note");
+        input().value = "  budget x";
+        const text = fs.getValue();
+
+        expect(text).toBe("type:\"note\" and budget x");
+        fs.setParsed({ text, errors: [at("QL_A", text, "type")], warnings: [at("QL_B", text, "x")] });
+
+        expect(chipMarks()).toEqual(["error"]);
+        expect(container.querySelector(".facetsearch-chip")!.textContent).toContain("(has an error)");
+        // The input's two leading spaces are not in the bar's value, and the mark allows for them.
+        expect(marks()).toEqual([["warning", "x"]]);
+        fs.destroy();
+    });
+
+    test("typedTextWithOr_IsBracketedBesideChips_AndAMarkStillLandsOnItsCharacters", () =>
+    {
+        const fs = make();
+        fs.addFacet("type", "note");
+        input().value = "a or bee";
+        const text = fs.getValue();
+
+        expect(text).toBe("type:\"note\" and (a or bee)");
+        fs.setParsed({ text, errors: [at("QL_A", text, "bee"), at("QL_B", text, "(a")] });
+
+        // A range on the `(` the bar added marks from the start of the typed text.
+        expect(marks()).toEqual([["error", "a"], ["error", "bee"]]);
+        fs.destroy();
+    });
+
+    test("inAList_ARangeOnOneValue_MarksItsChip_AndOneOnTheKey_MarksThemAll", () =>
+    {
+        const fs = make();
+        fs.addFacet("type", "note");
+        fs.addFacet("type", "task");
+        const text = fs.getValue();
+
+        expect(text).toBe("type in (\"note\", \"task\")");
+        fs.setParsed({ text, errors: [at("QL_A", text, "\"task\"")] });
+        expect(chipMarks()).toEqual(["", "error"]);
+
+        fs.setParsed({ text, warnings: [at("QL_B", text, "type")] });
+        expect(chipMarks()).toEqual(["warning", "warning"]);
+        fs.destroy();
+    });
+
+    test("withATree_EachProblemFollowsItsTextToTheChipOrToWhereTheTextNowIs", () =>
+    {
+        const text = "type:note typ:x (a or b)";
+        const fs = make({ value: text });
+
+        expect(fs.setParsed({ text, tree: { root: { kind: "and", children: [
+            { kind: "filter", key: "type", op: "Equals", value: { text: "note" }, span: { start: 0, end: 9 } },
+            { kind: "text", phrase: "typ:x", span: { start: 10, end: 15 } },
+            { kind: "or", children: [], span: { start: 17, end: 23 } },
+        ] } }, warnings: [at("QL_SEARCHED_AS_TEXT", text, "typ:"), at("QL_A", text, "b"),
+            at("QL_B", text, "note")] })).toBe(true);
+
+        expect(input().value).toBe("typ:x (a or b)");
+        expect(fs.getValue()).toBe("type equals \"note\" and typ:x (a or b)");
+        expect(marks()).toEqual([["warning", "typ:"], ["warning", "b"]]);
+        expect(chipMarks()).toEqual(["warning"]);
+        fs.destroy();
+    });
+
+    test("aRangeOverTwoPartsOfText_CoversBoth_AndARangeOnAGroupsBracket_MarksTheGroup", () =>
+    {
+        const text = "type:note alpha beta (c or d)";
+        const fs = make({ value: text });
+
+        fs.setParsed({ text, tree: { root: { kind: "and", children: [
+            { kind: "filter", key: "type", op: "Equals", value: { text: "note" }, span: { start: 0, end: 9 } },
+            { kind: "text", phrase: "alpha", span: { start: 10, end: 15 } },
+            { kind: "text", phrase: "beta", span: { start: 16, end: 20 } },
+            { kind: "or", children: [], span: { start: 22, end: 28 } },
+        ] } }, warnings: [{ code: "QL_A", title: "A", detail: "A.", start: 12, end: 18 },
+            { code: "QL_B", title: "B", detail: "B.", start: 21, end: 22 }] });
+
+        expect(input().value).toBe("alpha beta (c or d)");
+        expect(marks()).toEqual([["warning", "pha be"], ["warning", "("]]);
+        fs.destroy();
+    });
+
+    test("anEmptyRange_IsAMarkOfNoWidth_AndNoPlace_IsSaidOnly", () =>
+    {
+        const text = "type:";
+        const fs = make({ value: text });
+
+        fs.setParsed({ text, errors: [{ code: "QL_A", title: "A value is missing", detail: "Add one.",
+            start: 5, end: 5 }, { code: "QL_B", title: "B", detail: "B." }] });
+
+        const empty = container.querySelector(".facetsearch-mark-empty")!;
+        expect(empty.textContent).toBe("");
+        // The text before it is drawn in its colors, a piece for each.
+        let before = "";
+        for (let n = empty.previousSibling; n; n = n.previousSibling) { before = n.textContent + before; }
+        expect(before).toBe("type:");
+        expect(marks()).toEqual([["error", ""]]);
+        expect(said()).toBe("A value is missing. Add one.");
+        fs.destroy();
+    });
+
+    test("anErrorOutranksAWarning_TheCaretAndThePointerChooseTheLine_AndItCounts", () =>
+    {
+        const text = "budget (type:";
+        const fs = make({ value: text });
+
+        fs.setParsed({ text, warnings: [at("QL_W", text, "budget (")], errors: [at("QL_E", text, "(")] });
+
+        // The overlap takes the error, and the line starts on the error.
+        expect(marks()).toEqual([["warning", "budget "], ["error", "("]]);
+        expect(said()).toBe("QL_E title. QL_E detail.");
+        expect(message().querySelector(".facetsearch-message-count")!.textContent).toBe("1 of 2");
+
+        // The caret chooses only while the person is in the input.
+        input().setSelectionRange(2, 2);
+        input().dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowLeft" }));
+        expect(said()).toBe("QL_E title. QL_E detail.");
+        input().focus();
+        input().dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowLeft" }));
+        expect(said()).toBe("QL_W title. QL_W detail.");
+        expect(message().classList.contains("facetsearch-message-warning")).toBe(true);
+        expect(message().textContent).toContain("Warning: ");
+        expect(message().querySelector(".facetsearch-message-count")!.textContent).toBe("2 of 2");
+
+        input().setSelectionRange(8, 8);
+        input().dispatchEvent(new KeyboardEvent("keyup", { key: "End" }));
+        expect(said()).toBe("QL_E title. QL_E detail.");
+
+        // jsdom gives each mark an empty box at 0, 0, so the pointer there is on the first mark, the warning.
+        // The pointer comes before the caret, and while it rests, a caret move does not take the line.
+        input().dispatchEvent(new MouseEvent("pointermove", { clientX: 0, clientY: 0 }));
+        expect(said()).toBe("QL_W title. QL_W detail.");
+        input().dispatchEvent(new KeyboardEvent("keyup", { key: "End" }));
+        expect(said()).toBe("QL_W title. QL_W detail.");
+        input().dispatchEvent(new MouseEvent("pointerleave"));
+        expect(said()).toBe("QL_E title. QL_E detail.");
+        fs.destroy();
+    });
+
+    test("typingDropsTheMarks_AndTheSameProblemsAreAnnouncedOnce", async () =>
+    {
+        const text = "budget (";
+        const fs = make({ value: text });
+        const parse = { text, errors: [at("QL_E", text, "(")] };
+
+        fs.setParsed(parse);
+        await vi.advanceTimersByTimeAsync(20);
+        expect(live().textContent).toContain("1 error in the query.");
+
+        input().dispatchEvent(new Event("input", { bubbles: true }));
+        expect(marks()).toEqual([]);
+        expect(message().hidden).toBe(true);
+        expect(input().hasAttribute("aria-invalid")).toBe(false);
+        expect(input().hasAttribute("aria-describedby")).toBe(false);
+
+        live().textContent = "";
+        fs.setParsed(parse);
+        await vi.advanceTimersByTimeAsync(20);
+        expect(marks()).toEqual([["error", "("]]);
+        expect(live().textContent).toBe("");
+
+        fs.setParsed({ text, warnings: [at("QL_W", text, "budget")] });
+        await vi.advanceTimersByTimeAsync(20);
+        expect(live().textContent).toBe("1 warning in the query. QL_W title. QL_W detail.");
+        expect(input().hasAttribute("aria-invalid")).toBe(false);
+        fs.destroy();
+    });
+
+    test.each([
+        ["setValue", (fs: FacetSearch) => fs.setValue("x")],
+        ["clear", (fs: FacetSearch) => fs.clear()],
+        ["addFacet", (fs: FacetSearch) => fs.addFacet("type", "task")],
+        ["removeFacet", (fs: FacetSearch) => fs.removeFacet("type")],
+    ])("%s drops the problems, whose places no longer hold", (_name, change) =>
+    {
+        const fs = make() as FacetSearch;
+        fs.addFacet("type", "note");
+        const text = fs.getValue();
+        fs.setParsed({ text, errors: [at("QL_E", text, "type")] });
+
+        change(fs);
+
+        expect(chipMarks().filter(Boolean)).toEqual([]);
+        expect(message().hidden).toBe(true);
+        fs.destroy();
+    });
+
+    test("aParseOfOlderText_ShowsNoProblems", () =>
+    {
+        const fs = make({ value: "budget" });
+
+        expect(fs.setParsed({ text: "budge", errors: [at("QL_E", "budge", "b")] })).toBe(false);
+        expect(marks()).toEqual([]);
+        expect(message().hidden).toBe(true);
+        fs.destroy();
+    });
+
+    test("todaysSyntax_HasNoMarkLayerAndNoMessageLine", () =>
+    {
+        const fs = createFacetSearch("test-facetsearch", { facets: FACETS });
+
+        expect(container.querySelector(".facetsearch-marks")).toBeNull();
+        expect(container.querySelector(".facetsearch-message")).toBeNull();
+        expect(input().parentElement!.classList.contains("facetsearch-bar")).toBe(true);
+        fs.destroy();
+    });
+
+    test.each([
+        ["a key", "typ", "keys"],
+        ["a value after `key:`", "-type:t", "values"],
+        ["a value after a joined `>=`, read whole", "amount>=1", "values"],
+        ["a value after a word operator", "budget type equals ", "values"],
+        ["a value after a short form", "amount gte ", "values"],
+        ["a value after a symbol written apart", "amount >= ", "values"],
+        ["a value in a list", "type in (note, t", "values"],
+        ["a key after a value", "type equals note ty", "keys"],
+        ["a key after `exists`, which takes no value", "type exists ", "keys"],
+        ["a zone after a date", "created_at on 2026-11-15@kol", "zones"],
+        ["a zone after a relative date", "created_at after -7d@kol", "zones"],
+        ["a zone after `zone:`", "zone:kol", "zones"],
+        ["nothing inside quotes", "type:\"no", "none"],
+    ])("the caret in %s (%s) suggests %s", async (_name, text, expected) =>
+    {
+        const fs = make();
+        await typeIn(text);
+
+        const header = container.querySelector(".facetsearch-dropdown-header")?.textContent ?? "";
+        const shown = (container.querySelector(".facetsearch-dropdown") as HTMLElement).style.display !== "none";
+        const kind = !shown ? "none" : header === "Facets" ? "keys" : header === "Time zones" ? "zones"
+            : header.endsWith(" values") ? "values" : "other: " + header;
+        expect(kind).toBe(expected);
+        fs.destroy();
+    });
+
+    // TOUCH_EXPERIENCE.md section 9, item 2: a press that slides off, or a finger that scrolls, chooses nothing.
+    test("a press alone picks nothing and keeps focus in the field, and the click at the release picks", async () =>
+    {
+        make({});
+        await typeIn("type:no", "type:no".length);
+        const item = Array.from(container.querySelectorAll(".facetsearch-dropdown-item")).find((el) =>
+            el.querySelector(".facetsearch-dropdown-item-label")?.textContent === "Note")!;
+
+        const press = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+        item.dispatchEvent(press);
+        await vi.advanceTimersByTimeAsync(300);
+        expect(press.defaultPrevented).toBe(true);
+        expect(input().value).toBe("type:no");
+
+        item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        await vi.advanceTimersByTimeAsync(300);
+        expect(input().value).toBe("type:\"note\" ");
+    });
+
+    test("zones_ComeFromThePickersSearch_ByCity_AndAPickWritesTheIanaName", async () =>
+    {
+        const onChange = vi.fn();
+        make({ onChange });
+        await typeIn("created_at on 2026-11-15@kol and x", "created_at on 2026-11-15@kol".length);
+
+        expect(items()[0][0]).toBe("Asia/Kolkata");
+        expect(items()[0][1]).toBe(window.searchTimezones!("Asia/Kolkata")[0].offset);
+        await pick("Asia/Kolkata");
+
+        // The text after the caret is kept.
+        expect(input().value).toBe("created_at on 2026-11-15@Asia/Kolkata  and x");
+        expect(input().selectionStart).toBe("created_at on 2026-11-15@Asia/Kolkata ".length);
+        expect(onChange).toHaveBeenLastCalledWith("created_at on 2026-11-15@Asia/Kolkata  and x");
+    });
+
+    test.each([
+        ["after `key:`", "type:no", "Note", "type:\"note\" "],
+        ["after a word operator", "type equals ", "task", "type equals \"task\" "],
+        ["in a list", "type in (\"task\", n", "Note", "type in (\"task\", \"note\""],
+        ["after `in`, which opens a list for it", "type in ", "Note", "type in (\"note\") "],
+        ["for a number, unquoted", "amount gte 1", "10", "amount gte 10 "],
+        ["for a key", "-ty", "Type", "-type:"],
+    ])("a pick %s is written as text, and the host's parse makes the chip", async (_name, typed, label, written) =>
+    {
+        const onChange = vi.fn();
+        const fs = make({ onChange });
+        await typeIn(typed);
+        await pick(label);
+
+        expect(input().value).toBe(written);
+        expect(container.querySelectorAll(".facetsearch-chip")).toHaveLength(0);
+        expect(onChange).toHaveBeenLastCalledWith(written.trim());
+        fs.destroy();
+    });
+});
+
+// ============================================================================
+// THE QUERY LANGUAGE: SYNTAX COLORS (#205)
+// ============================================================================
+
+describe("syntax: \"query\", the syntax colors (#205)", () =>
+{
+    const FACETS: FacetDefinition[] = [{ key: "type", label: "Type", valueType: "enum", multiple: true }];
+
+    const make = (overrides?: Partial<FacetSearchOptions>): ReturnType<typeof createFacetSearch> =>
+        createFacetSearch("test-facetsearch", { facets: FACETS, syntax: "query", ...overrides });
+    const input = (): HTMLInputElement => container.querySelector("input")!;
+    /** Each colored piece of the layer: its color and its text. */
+    const colored = (): string[] => Array.from(container.querySelectorAll(".facetsearch-marks span"))
+        .map((el) => Array.from(el.classList).find((c) => c.startsWith("facetsearch-tok-"))?.slice(16) + ":"
+            + el.textContent)
+        .filter((c) => !c.startsWith("undefined:"));
+
+    test("needsQueryLanguage_ForItsColors_AndSaysSo", () =>
+    {
+        const color = window.colorQuery;
+        delete window.colorQuery;
+        try
+        {
+            expect(() => make()).toThrow(/querylanguage\.js/);
+            expect(() => make()).toThrow(/\/lib\/antlr4-4\.13\.1\.js/);
+            expect(() => createFacetSearch("test-facetsearch", { facets: FACETS }).destroy()).not.toThrow();
+        }
+        finally
+        {
+            window.colorQuery = color;
+        }
+    });
+
+    test("theHostColorQuery_ColorsTheText_WithNoQueryLanguageLoaded", () =>
+    {
+        const color = window.colorQuery;
+        delete window.colorQuery;
+        try
+        {
+            const colorQuery = vi.fn((text: string) => [{ start: 0, end: text.indexOf(" "), kind: "key" as const }]);
+            const fs = make({ value: "status open", colorQuery });
+
+            expect(colored()).toEqual(["key:status"]);
+            expect(colorQuery).toHaveBeenCalledWith("status open");
+            fs.destroy();
+            expect(() => make()).toThrow(/colorQuery option/);
+        }
+        finally
+        {
+            window.colorQuery = color;
+        }
+    });
+
+    test("theHostColorQuery_WinsOverTheQueryLanguageComponent", () =>
+    {
+        // QueryLanguage reads "type" here as a key. The host reads the whole text as one keyword.
+        const fs = make({ value: "type in (note)",
+            colorQuery: (text) => [{ start: 0, end: text.length, kind: "keyword" }] });
+
+        expect(colored()).toEqual(["keyword:type in (note)"]);
+        fs.destroy();
+    });
+
+    test("theLayer_DrawsTheTypedText_InTheColorsTheGrammarGives", () =>
+    {
+        const fs = make({ value: "type in (note) meeting in march" });
+
+        expect(colored()).toEqual(["key:type", "operator:in", "value:note"]);
+        expect(container.querySelector(".facetsearch-marks")!.textContent).toBe("type in (note) meeting in march");
+        fs.destroy();
+    });
+
+    test.each([
+        ["typing", (fs: FacetSearch) =>
+        {
+            input().value = "not type:x";
+            input().dispatchEvent(new Event("input", { bubbles: true }));
+            return fs;
+        }],
+        ["setValue", (fs: FacetSearch) => { fs.setValue("not type:x"); return fs; }],
+    ])("%s redraws the colors", (_name, change) =>
+    {
+        const fs = make() as FacetSearch;
+
+        change(fs);
+
+        expect(colored()).toEqual(["keyword:not", "key:type", "operator::", "value:x"]);
+        fs.destroy();
+    });
+
+    test("clear_EmptiesTheLayer_AndSetParsed_ColorsTheTextLeftInTheInput", () =>
+    {
+        const text = "type:note a or b";
+        const fs = make({ value: text });
+
+        fs.setParsed({ text, tree: { root: { kind: "and", children: [
+            { kind: "filter", key: "type", op: "Equals", value: { text: "note" }, span: { start: 0, end: 9 } },
+            { kind: "or", children: [], span: { start: 10, end: 16 } },
+        ] } } });
+        expect(input().value).toBe("(a or b)");
+        expect(colored()).toEqual(["keyword:or"]);
+
+        fs.clear();
+        expect(container.querySelector(".facetsearch-marks")!.textContent).toBe("");
+        fs.destroy();
+    });
+
+    test("aMarkOnColoredText_KeepsTheColor", () =>
+    {
+        const text = "type:x";
+        const fs = make({ value: text });
+
+        fs.setParsed({ text, errors: [{ code: "QL_A", title: "A", detail: "A.", start: 0, end: 4 }] });
+
+        const key = container.querySelector(".facetsearch-marks .facetsearch-tok-key")!;
+        expect(key.classList.contains("facetsearch-mark-error")).toBe(true);
+        expect(key.textContent).toBe("type");
         fs.destroy();
     });
 });

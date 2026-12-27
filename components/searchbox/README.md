@@ -154,6 +154,12 @@ var sb = createSearchBox("container", {
 });
 ```
 
+## Pointer and touch
+
+- **Choosing a suggestion.** A suggestion is chosen on the click, at the release, so a press that slides off a wrong one chooses nothing, and a finger that scrolls the list chooses nothing (`TOUCH_EXPERIENCE.md` section 9, items 1 and 2). The press keeps focus in the field.
+- **Targets.** Under a coarse pointer the field, the clear button and each suggestion are 44 px, in every size (section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the suggestions stays in the list.
+
 ## Accessibility
 
 - Root element: `role="search"`

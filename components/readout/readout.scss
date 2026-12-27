@@ -1,0 +1,146 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: ReadoutStyles
+ * 📜 PURPOSE: Styles for Readout (specs/readout.prd.md). Each quality and
+ *    alert has its own look and a word, never color alone. ReadoutList lays
+ *    readouts out in its own columns (readoutlist.scss).
+ * 🔗 RELATES: [[Readout]], [[ReadoutList]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+$readout-edge: 3px;
+
+.readout {
+    display: inline-grid;
+    padding: $sp-8 $sp-12;
+    color: var(--bs-body-color);
+    font-variant-numeric: tabular-nums;
+}
+
+.readout [hidden] {
+    display: none;
+}
+
+.readout-label {
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+}
+
+.readout-value {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.readout-unit {
+    color: var(--bs-secondary-color);
+    white-space: nowrap;
+}
+
+.readout-target,
+.readout-suggested,
+.readout-source {
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+    white-space: nowrap;
+}
+
+.readout-status {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: $sp-4;
+}
+
+.readout-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-4;
+    padding: 0 $sp-6;
+    border: 1px solid currentColor;
+    border-radius: var(--bs-border-radius-pill);
+    font-size: $font-size-sm;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+// ============================================================================
+// VERTICAL: the label above a large value, with the rest below (D6)
+// ============================================================================
+
+.readout-vertical {
+    grid-template-columns: max-content 1fr;
+    grid-template-areas:
+        "label label"
+        "value unit"
+        "target target"
+        "suggested suggested"
+        "source source"
+        "status status";
+    align-items: baseline;
+    column-gap: $sp-4;
+    row-gap: $sp-2;
+
+    .readout-label { grid-area: label; }
+    .readout-value { grid-area: value; font-size: 1.75rem; line-height: 1.2; }
+    .readout-unit { grid-area: unit; }
+    .readout-target { grid-area: target; }
+    .readout-suggested { grid-area: suggested; }
+    .readout-source { grid-area: source; }
+    .readout-status { grid-area: status; margin-top: $sp-4; }
+}
+
+// ============================================================================
+// HORIZONTAL: everything in one row (D6)
+// ============================================================================
+
+.readout-horizontal {
+    grid-auto-flow: column;
+    align-items: baseline;
+    column-gap: $sp-8;
+}
+
+// ============================================================================
+// QUALITY (D3) and ALERT (D4)
+// ============================================================================
+
+.readout-stale .readout-value,
+.readout-stale .readout-unit {
+    opacity: 0.6;
+}
+
+.readout-estimated .readout-value {
+    font-style: italic;
+}
+
+.readout-invalid .readout-value {
+    text-decoration: line-through;
+}
+
+.readout-tag-quality {
+    color: var(--bs-secondary-color);
+}
+
+.readout-tag-invalid {
+    color: var(--bs-danger-text-emphasis);
+}
+
+.readout-alert-warning {
+    box-shadow: inset $readout-edge 0 0 var(--bs-warning);
+}
+
+.readout-alert-critical {
+    box-shadow: inset $readout-edge 0 0 var(--bs-danger);
+}
+
+.readout-tag-warning {
+    color: var(--bs-warning-text-emphasis);
+}
+
+.readout-tag-critical {
+    color: var(--bs-danger-text-emphasis);
+}

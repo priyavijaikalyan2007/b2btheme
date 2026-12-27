@@ -34,6 +34,10 @@ export const CONFORMANCE_GLUE =
 {
     options: { label: "Fixture", clickable: true, dismissible: true },
 
+    // A rendered pill needs a label. The type makes it optional only so a pill can adopt a page's markup, which
+    // an agent's surface has none of, so a sweep keeps it.
+    heldProps: { label: "Fixture" },
+
     // A pill listens for clicks and shows its dismiss button only when asked; an agent sets these too.
     eventProps: { clickable: true, dismissible: true },
 

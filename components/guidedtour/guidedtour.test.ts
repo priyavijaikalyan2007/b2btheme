@@ -313,6 +313,25 @@ describe("GuidedTour keyboard", () =>
         handle!.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("escapeKey_DismissesTour after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onTourDismiss = vi.fn();
+        const handle = createGuidedTour(defaultOptions({ onTourDismiss }));
+        handle!.start();
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Escape", bubbles: true,
+        }));
+        expect(onTourDismiss).toHaveBeenCalled();
+        handle!.destroy();
+    });
+
     test("arrowRight_GoesToNextStep", () =>
     {
         const handle = createGuidedTour(defaultOptions());

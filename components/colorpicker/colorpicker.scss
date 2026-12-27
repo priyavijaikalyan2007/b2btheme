@@ -44,8 +44,10 @@
         cursor: not-allowed;
         pointer-events: auto; // allow cursor to show
 
-        &:hover {
-            border-color: var(--theme-border-color); // suppress hover effect
+        @media (hover: hover) {
+            &:hover {
+                border-color: var(--theme-border-color); // suppress hover effect
+            }
         }
     }
 
@@ -58,8 +60,10 @@
     .colorpicker-swatch {
         cursor: not-allowed;
 
-        &:hover {
-            transform: none; // suppress hover scale
+        @media (hover: hover) {
+            &:hover {
+                transform: none; // suppress hover scale
+            }
         }
     }
 }
@@ -95,9 +99,11 @@
     color: var(--theme-text-primary);
     transition: border-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        border-color: var(--theme-text-muted);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            border-color: var(--theme-text-muted);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -160,6 +166,9 @@
     width: 100%;
     height: 160px;
     border: 1px solid var(--theme-border-color);
+    // A finger moves across the area in every direction, so the drag takes each one (TOUCH_EXPERIENCE.md section 9,
+    // the touch-action table).
+    touch-action: none;
 }
 
 .colorpicker-palette-cursor {
@@ -184,6 +193,8 @@
     height: 160px;
     border: 1px solid var(--theme-border-color);
     cursor: pointer;
+    // A vertical slider: a sideways swipe still scrolls the page.
+    touch-action: pan-x;
 }
 
 .colorpicker-hue-indicator {
@@ -206,6 +217,8 @@
     height: $icon-size-sm;
     margin-bottom: $sp-10;
     cursor: pointer;
+    // A horizontal slider: a vertical swipe still scrolls the page.
+    touch-action: pan-y;
     // Checkerboard background for transparency preview
     background-image:
         linear-gradient(45deg, var(--theme-border-color) 25%, transparent 25%),
@@ -257,8 +270,10 @@
     opacity: 0.7;
     transition: opacity 150ms ease;
 
-    &:hover {
-        opacity: 1;
+    @media (hover: hover) {
+        &:hover {
+            opacity: 1;
+        }
     }
 }
 
@@ -285,9 +300,11 @@
     text-align: center;
     transition: background-color 150ms ease, color 150ms ease;
 
-    &:hover {
-        background: var(--theme-border-color);
-        border-radius: $border-radius-sm;
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-border-color);
+            border-radius: $border-radius-sm;
+        }
     }
 
     &:focus-visible {
@@ -301,8 +318,10 @@
     color: var(--theme-text-on-primary);
     border-color: var(--theme-primary);
 
-    &:hover {
-        background: var(--theme-primary);
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-primary);
+        }
     }
 }
 
@@ -370,8 +389,10 @@
     flex-shrink: 0;
     transition: color 150ms ease;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
     }
 
     &:focus-visible {
@@ -399,9 +420,11 @@
     padding: 0;
     transition: transform 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        transform: scale(1.15);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -488,10 +511,32 @@
         width: 16px;
     }
 
-    .colorpicker-swatch
+    .colorpicker-swatch,
+    .colorpicker-trigger,
+    .colorpicker-copy-btn
     {
         min-width: 44px;
         min-height: 44px;
+    }
+
+    .colorpicker-tab,
+    .colorpicker-input
+    {
+        min-height: 44px;
+    }
+
+    // The hue strip is a canvas, which takes no hit area of its own, so it is 44 px wide.
+    .colorpicker-hue-wrap
+    {
+        width: 44px;
+    }
+
+    // The opacity bar keeps its height, and a finger takes the 44 px around it.
+    .colorpicker-opacity-bar::after
+    {
+        content: "";
+        position: absolute;
+        inset: -14px 0;
     }
 }
 

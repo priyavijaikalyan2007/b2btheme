@@ -554,15 +554,18 @@ class ToastContainerInstance
         }
     }
 
-    /** Add hover pause listeners. */
+    /**
+     * Pause the timer while a pointer is on the toast. A finger counts too: a toast holds while it is pressed,
+     * and the browser's mouse events after a tap do not hold it until the next tap elsewhere.
+     */
     private addHoverPause(element: HTMLElement): void
     {
-        element.addEventListener("mouseenter", () =>
+        element.addEventListener("pointerenter", () =>
         {
             const state = this.findState(element);
             if (state) { this.pauseTimer(state); }
         });
-        element.addEventListener("mouseleave", () =>
+        element.addEventListener("pointerleave", () =>
         {
             const state = this.findState(element);
             if (state) { this.resumeTimer(state); }

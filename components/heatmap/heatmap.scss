@@ -1,0 +1,105 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: HeatmapStyles
+ * 📜 PURPOSE: Styles for Heatmap (specs/heatmap.prd.md M6, M9, M11): the
+ *    chart area and its focus ring, and the legend. A pressed band has a
+ *    border and aria-pressed, so color is never the only sign.
+ * 🔗 RELATES: [[Heatmap]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.heatmap {
+    display: flex;
+    flex-direction: column;
+    gap: $sp-8;
+    margin: 0;
+    color: var(--bs-body-color);
+}
+
+// M2. The matrix form fills its container; the calendar keeps its cells square.
+.heatmap-matrix {
+    height: 100%;
+    min-height: 0;
+}
+
+.heatmap-area {
+    position: relative;
+
+    &:focus {
+        outline: none;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-focus-ring-color);
+        outline-offset: 2px;
+    }
+}
+
+// M3. A calendar narrower than its weeks at their smallest scrolls sideways.
+.heatmap-calendar .heatmap-area {
+    overflow-x: auto;
+}
+
+.heatmap-matrix .heatmap-area {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.heatmap-canvas {
+    position: relative;
+}
+
+.heatmap-matrix .heatmap-canvas {
+    height: 100%;
+}
+
+// M9. The focused cell's ring, over the canvas.
+.heatmap-ring {
+    position: absolute;
+    border: 2px solid var(--bs-emphasis-color);
+    border-radius: 2px;
+    pointer-events: none;
+}
+
+.heatmap-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $sp-6;
+    font-size: $font-size-sm;
+}
+
+.heatmap-ramp {
+    width: 120px;
+    height: 10px;
+    border-radius: 2px;
+}
+
+.heatmap-legend-value {
+    color: var(--bs-secondary-color);
+}
+
+.heatmap-band {
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-4;
+    border: 1px solid transparent;
+    color: var(--bs-body-color);
+
+    &[aria-pressed="true"] {
+        border-color: var(--bs-emphasis-color);
+        font-weight: 600;
+    }
+}
+
+.heatmap-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}

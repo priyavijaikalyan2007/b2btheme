@@ -277,6 +277,53 @@ describe("GraphToolbar callbacks", () =>
         expect(onUndo).toHaveBeenCalledTimes(1);
         handle.destroy();
     });
+
+    // #298. zoomInAlt is "Ctrl++", and the matcher read it as an empty key. The + key is Shift and = on most
+    // keyboards, so it comes with Shift, which the binding does not name.
+    test("OnZoomIn_FiresOnCtrlPlus_WithOrWithoutShift", () =>
+    {
+        const onZoomIn = vi.fn();
+        const handle = mount({ onZoomIn });
+
+        document.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "+", ctrlKey: true, shiftKey: true, bubbles: true }));
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "+", ctrlKey: true, bubbles: true }));
+
+        expect(onZoomIn).toHaveBeenCalledTimes(2);
+        handle.destroy();
+    });
+
+    test("OnRedo_StillNeedsShift_OnCtrlShiftZ", () =>
+    {
+        const onRedo = vi.fn();
+        const onUndo = vi.fn();
+        const handle = mount({ showUndo: true, onRedo, onUndo });
+
+        document.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Z", ctrlKey: true, shiftKey: true, bubbles: true }));
+
+        expect(onRedo).toHaveBeenCalledTimes(1);
+        expect(onUndo).not.toHaveBeenCalled();
+        handle.destroy();
+    });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("AKeydownWithNoKey_ThrowsNothing_AndTheNextShortcutWorks", () =>
+    {
+        const onUndo = vi.fn();
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const handle = mount({ showUndo: true, onUndo });
+
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }));
+        expect(onUndo).toHaveBeenCalledTimes(1);
+        handle.destroy();
+    });
 });
 
 // ============================================================================

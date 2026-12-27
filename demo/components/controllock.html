@@ -1,0 +1,184 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-ControlLock
+  PURPOSE: Standalone demo page for the ControlLock component (specs/controllock.prd.md).
+  RELATES: [[ControlLock]], [[PersonChip]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ControlLock - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/personchip/personchip.css">
+    <link rel="stylesheet" href="../../dist/components/controllock/controllock.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            ControlLock
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="controllock-section">
+            <h2><i class="bi bi-lock"></i> ControlLock</h2>
+            <p class="text-muted">Who holds control of a shared thing. Each button asks the host, and the host
+                answers with the new holder. On this page a made-up server answers after a short wait.</p>
+
+            <h3 class="h5 mt-4">One edit lock, seen by two people</h3>
+            <p class="text-muted small">Both views share one made-up server. Take the lock in Ana's view, then ask
+                for it in Sam's view, and answer in Ana's view.</p>
+            <div class="d-flex flex-wrap gap-5">
+                <div>
+                    <div class="small text-muted mb-1">Ana's view</div>
+                    <div id="controllock-demo-ana"></div>
+                </div>
+                <div>
+                    <div class="small text-muted mb-1">Sam's view</div>
+                    <div id="controllock-demo-sam"></div>
+                </div>
+            </div>
+
+            <h3 class="h5 mt-4">An incident role, with take over</h3>
+            <div id="controllock-demo-role"></div>
+
+            <h3 class="h5 mt-4">A request waiting on the holder</h3>
+            <div id="controllock-demo-waiting"></div>
+
+            <p class="small mt-4 mb-0">Last action: <code id="controllock-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/personchip/personchip.js"></script>
+    <script src="../../dist/components/controllock/controllock.js"></script>
+
+    <script>
+    // ControlLock demos. A made-up server owns the holder, as a real host's server would.
+    var log = document.getElementById("controllock-log");
+    var ANA = { id: "ana", name: "Ana Diaz", status: "online" };
+    var SAM = { id: "sam", name: "Sam Lee", status: "online" };
+    var KIM = { id: "kim", name: "Kim Park", status: "busy" };
+    var WAIT_MS = 400;
+
+    /** The server's answer to one person's action, after a short wait. */
+    function serverAnswer(lockState, person, action)
+    {
+        return new Promise(function(resolve)
+        {
+            setTimeout(function()
+            {
+                var asker = lockState.request ? lockState.request.by : null;
+                if (action === "take" && !lockState.holder) { lockState.holder = person; }
+                if (action === "takeOver") { lockState.holder = person; lockState.request = null; }
+                if (action === "release") { lockState.holder = null; lockState.request = null; }
+                if (action === "request") { lockState.request = { by: person }; }
+                if (action === "cancel" || action === "keep") { lockState.request = null; }
+                if (action === "handOver" && asker) { lockState.holder = asker; lockState.request = null; }
+                resolve();
+            }, WAIT_MS);
+        });
+    }
+
+    // One edit lock, two views.
+    var shared = { holder: null, request: null };
+    var views = [];
+
+    function sharedView(containerId, person)
+    {
+        var view = createControlLock(containerId, {
+            label: "Editing the refund policy",
+            me: person,
+            onAction: function(action)
+            {
+                log.textContent = person.name + ": " + action;
+                return serverAnswer(shared, person, action).then(function()
+                {
+                    views.forEach(function(v)
+                    {
+                        v.update({ holder: shared.holder, request: shared.request,
+                            reason: shared.holder ? "Editing from the web app" : "" });
+                    });
+                });
+            },
+        });
+        views.push(view);
+    }
+
+    sharedView("controllock-demo-ana", ANA);
+    sharedView("controllock-demo-sam", SAM);
+
+    // An incident role held by someone else, which Ana may take over.
+    var role = { holder: KIM, request: null };
+    var roleLock = createControlLock("controllock-demo-role", {
+        label: "Incident commander",
+        me: ANA,
+        holder: KIM,
+        reason: "Since 14:05",
+        allowTakeOver: true,
+        onAction: function(action)
+        {
+            log.textContent = "Ana Diaz: " + action;
+            return serverAnswer(role, ANA, action).then(function()
+            {
+                roleLock.update({ holder: role.holder, request: role.request });
+            });
+        },
+    });
+
+    // Ana has asked Sam for a remote session's control, and waits.
+    var session = { holder: SAM, request: { by: ANA } };
+    var sessionLock = createControlLock("controllock-demo-waiting", {
+        label: "Remote session control",
+        me: ANA,
+        holder: SAM,
+        request: { by: ANA },
+        onAction: function(action)
+        {
+            log.textContent = "Ana Diaz: " + action;
+            return serverAnswer(session, ANA, action).then(function()
+            {
+                sessionLock.update({ holder: session.holder, request: session.request });
+            });
+        },
+    });
+    </script>
+</body>
+</html>

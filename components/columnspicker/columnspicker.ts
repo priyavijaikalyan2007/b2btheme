@@ -611,6 +611,8 @@ export function createColumnsPicker(
 
     function onTriggerKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")
         {
@@ -632,6 +634,8 @@ export function createColumnsPicker(
 
     function onDocumentKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!isOpen) { return; }
 
@@ -706,13 +710,13 @@ export function createColumnsPicker(
 
     function addGlobalListeners(): void
     {
-        document.addEventListener("mousedown", boundDocClick, true);
+        document.addEventListener("pointerdown", boundDocClick, true);
         document.addEventListener("keydown", boundDocKey, true);
     }
 
     function removeGlobalListeners(): void
     {
-        document.removeEventListener("mousedown", boundDocClick, true);
+        document.removeEventListener("pointerdown", boundDocClick, true);
         document.removeEventListener("keydown", boundDocKey, true);
     }
 

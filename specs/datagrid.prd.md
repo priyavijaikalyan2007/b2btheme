@@ -696,13 +696,24 @@ The DataGrid follows the [WAI-ARIA Grid Pattern](https://www.w3.org/WAI/ARIA/apg
 | **Right Arrow** | Moves focus to the next cell in the row. |
 | **Left Arrow** | Moves focus to the previous cell in the row. |
 | **Down Arrow** | Moves focus to the same column in the next row. |
-| **Up Arrow** | Moves focus to the same column in the previous row. |
+| **Up Arrow** | Moves focus to the same column in the previous row. From the first row, it moves to the column's header (#396). |
 | **Home** | Moves focus to the first cell in the current row. |
 | **End** | Moves focus to the last cell in the current row. |
-| **Ctrl+Home** | Moves focus to the first cell in the first row. |
+| **Ctrl+Home** | Moves focus to the first cell in the first body row. |
 | **Ctrl+End** | Moves focus to the last cell in the last row. |
 | **Page Down** | Scrolls down by one viewport page of rows. Focus follows. |
 | **Page Up** | Scrolls up by one viewport page of rows. Focus follows. |
+
+### 7.1a Sorting (#396)
+
+The header row is the grid's first row, so a keyboard user can sort as a mouse user can (WCAG 2.1.1). It is part of the roving focus. Tab enters the grid at the focused cell, which is the first body cell until the arrows move it. Until #396 no cell was a tab stop before an arrow key was pressed, so Tab passed over the grid. Each render keeps one tab stop: the focused cell, or its column's header when the page has no rows. Ctrl+Home and Ctrl+End stay on the body rows, as they always have.
+
+| Key | Action |
+|-----|--------|
+| **Enter** or **Space** on a header | Sorts by the column, ascending, then descending, then not at all, as a click does. Focus stays on the header. A header that does not sort takes no action. |
+| **Shift+Enter** or **Shift+Space** on a header | Adds the column to the sort, as a Shift+click does. |
+
+Space on a header sorts and never selects a row. The row-number column's header is not part of the roving focus, since its body cells are not.
 
 ### 7.2 Selection
 
@@ -957,3 +968,27 @@ The `destroy()` method must:
 | **Frozen rows** | Pin rows to the top (e.g., totals row always visible). |
 | **Context menu** | Right-click row for actions (copy, edit, delete, etc.). |
 | **Column persistence** | Built-in save/restore of column widths, order, visibility, sort, and filter state. |
+
+## Adopt mode (added 2026-12-26)
+
+The www.knobby.io team asked for its docs and legal tables, such as the subprocessor list, to be in the markup the site's build sends, so they show with scripts blocked, in a reader view and to a search engine. Request: `specs/bugreports/2026-12-23-adopt-mode-for-breadcrumb-badges-and-tables.md`, items 1 to 3 and 7 to 9. It follows the adopt modes of Breadcrumb, StatusBadge and Pill. The owner chose the full grid keyboard model for the adopted table on 2026-12-26, over a sortable table that stays a table.
+
+| # | Decision | Choice |
+|---|---|---|
+| DA1 | Opt in | `createDataGrid({ adopt: true }, containerId)`. `columns` becomes optional in the type, and render mode throws without it, so existing callers see no change. The factory refuses a missing container first, then adopt without a `containerId`, then render mode without `columns`. |
+| DA2 | The contract | The README's "A static page's table": a `table.datagrid-table` with a `caption`, `thead` headers with `scope="col"` and one `tbody`, inside the `.datagrid` root and its `.datagrid-scroll-container`. It is the one DataGrid markup the factory does not render, since render mode draws its grid with `div`s, so there is no README-to-factory equality test. The unit tests adopt the README's markup instead. |
+| DA3 | The stylesheet | New rules that match `table.datagrid-table` only, so render mode is untouched: cell padding and borders, a sticky header row on the raised surface, `datagrid-striped` on alternate body rows, `datagrid-dense`, the focus ring on a cell, and the sorted header's color. |
+| DA4 | Scrolling | The static wrapper is the existing `.datagrid-scroll-container`: `role="region"`, `aria-labelledby` the caption, `tabindex="0"`, and the existing `data-dui-region="datagrid:scroll-container"`, so no new region needs naming. With no inline height it scrolls sideways only, inside itself, and the page never does. |
+| DA5 | The grid | Adopting sets `role="grid"` and `aria-readonly="true"` on the table, so a screen reader treats it as a widget. With no script it reads as a table. The scroll region's `tabindex` becomes `-1`, so the grid is one tab stop. |
+| DA6 | Keys | DataGrid's: the arrows move between cells, Home and End to the ends of a row, Ctrl+Home and Ctrl+End to the first and last cells, and Ctrl+Shift+Left and Right move the focused column. The header row is part of the grid, and Enter or Space on a header sorts by it, Shift adding it to the sort. Render mode's headers sort by click only. The focus is a roving `tabindex`, and a cell focused any way, by a click, Tab or a script, becomes the focused one. |
+| DA7 | Sorting | A header click or key toggles ascending, descending and none, and Shift sorts by several columns. Rows are moved, never replaced, from the order the page sent. A cell sorts by its `data-sort-value`, else its text, as a number when both are, through DataGrid's `defaultCompare`. `aria-sort` and the sort indicator follow, `onSort` and the `sort` channel hear it, and a live region announces it. |
+| DA8 | Resizing | Each header gains DataGrid's resize handle. A drag sets the header's width through the CSSOM, which a strict Content-Security-Policy allows, and calls `onColumnResize`. |
+| DA9 | Column moves | Ctrl+Shift+Left and Right move the focused column's cells in every row, unless `enableColumnReorder` is false, and call `onColumnReorder`. Dragging a header to reorder is not part of adopt mode. |
+| DA10 | Not adopted | Editing, selection, paging, filters, the footer, CSV export, and showing and hiding columns. The table is read-only, and the page sends every row. |
+| DA11 | The handle | A separate class in `datagrid.ts`, implementing the same handle. `sort`, `clearSort`, `getState` and `setState` (the `sort` key), `getColumns` (from the headers, each id the header's `data-col-id` or its text), `setColumnWidth`, `on` and `getElement` work. `getPage` and `getPageCount` return 1 and `getSelectedRows` none. The rest throw, saying the table shows the rows the page sent. |
+| DA12 | Teardown | `destroy()` puts every node back in the order the page sent it, text included, and restores every attribute it changed. |
+| DA13 | Refusal | Adopting throws, naming the markup it needs, when the container holds no `table.datagrid-table` with a `thead` row and a `tbody`. |
+| DA14 | Over A2UI | `adopt` is host-only. The conformance glue holds `columns`, since the type makes them optional. |
+
+Ribbon: no change. A table is not a Ribbon control.
+
