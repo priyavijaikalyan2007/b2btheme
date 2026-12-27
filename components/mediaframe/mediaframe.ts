@@ -163,6 +163,8 @@ export interface MediaFrameOptions
     caption?: string;
     /** The frame's aspect ratio. Default: "16:9". */
     ratio?: MediaFrameRatio;
+    /** No border, corners, surface or shadow, for an illustration drawn on the page's own background. */
+    plain?: boolean;
     /** The strings the frame shows. English by default. */
     labels?: MediaFrameLabels;
     /** Additional CSS class(es) on the root. */
@@ -326,6 +328,7 @@ export class MediaFrame implements MediaFrameHandle
     private buildRoot(): HTMLElement
     {
         const classes = ["mediaframe", RATIO_CLASSES[this.options.ratio ?? "16:9"]];
+        if (this.options.plain) { classes.push("mediaframe-plain"); }
         if (this.options.cssClass) { classes.push(this.options.cssClass); }
         const root = createElement("figure", classes.join(" "));
         const media = createElement("div", "mediaframe-media");
