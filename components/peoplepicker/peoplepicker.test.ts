@@ -182,6 +182,28 @@ describe("options", () =>
         expect(pp.getElement()).not.toBeNull();
     });
 
+    // Two people can share a name. A finger has no tooltip, so the email is a second line (apps request of
+    // 9 December 2026).
+    test("showEmail_PutsEachEmailUnderTheName_InTheDropdown_AndItIsOffByDefault", () =>
+    {
+        const twins: PersonData[] = [{ id: "a", name: "Asha Rao", email: "asha@knobby.io" },
+            { id: "b", name: "Asha Rao", email: "asha.rao@example.com" }, { id: "c", name: "Ben" }];
+        const emails = (): (string | null)[] => Array.from(document.querySelectorAll(".peoplepicker-row"))
+            .map((r) => r.querySelector(".peoplepicker-row-email")?.textContent ?? null);
+
+        const pp = new PeoplePicker({ frequentContacts: twins, showEmail: true });
+        pp.show("test-peoplepicker");
+        queryRoot()!.querySelector<HTMLElement>(".peoplepicker-input-area")!.click();
+        expect(emails()).toEqual(["asha@knobby.io", "asha.rao@example.com", null]);
+        pp.destroy();
+
+        const plain = new PeoplePicker({ frequentContacts: twins });
+        plain.show("test-peoplepicker");
+        queryRoot()!.querySelector<HTMLElement>(".peoplepicker-input-area")!.click();
+        expect(emails()).toEqual([null, null, null]);
+        plain.destroy();
+    });
+
     test("placeholder_SetsInputPlaceholder", () =>
     {
         const pp = new PeoplePicker({
@@ -247,6 +269,92 @@ describe("accessibility", () =>
         pp.show("test-peoplepicker");
         const root = queryRoot();
         expect(root?.getAttribute("aria-expanded")).not.toBeNull();
+    });
+});
+
+// ============================================================================
+// THE LIST ON A CLICK, AND ESCAPE IN A DIALOG (#293, #294)
+// ============================================================================
+
+describe("the list on a click, and Escape", () =>
+{
+    const open = (): string | null | undefined => queryRoot()?.getAttribute("aria-expanded");
+
+    test("a click opens the list of a picker that has the focus with its list closed", () =>
+    {
+        const pp = new PeoplePicker({ frequentContacts: MOCK_PEOPLE });
+        pp.show("test-peoplepicker");
+        const input = queryInput()!;
+
+        input.focus();
+        expect(open()).toBe("true");
+        // A click outside closes the list, and the focus stays in the input.
+        document.body.click();
+        expect(open()).toBe("false");
+        expect(document.activeElement).toBe(input);
+
+        input.click();
+
+        expect(open()).toBe("true");
+        pp.destroy();
+    });
+
+    test("a click with nothing to show opens no list", () =>
+    {
+        const pp = new PeoplePicker({});
+        pp.show("test-peoplepicker");
+
+        queryInput()!.click();
+
+        expect(open()).toBe("false");
+        pp.destroy();
+    });
+
+    test("Escape that closes the list stays in the picker, and Escape with it closed goes on", () =>
+    {
+        const pp = new PeoplePicker({ frequentContacts: MOCK_PEOPLE });
+        pp.show("test-peoplepicker");
+        const input = queryInput()!;
+        const outside = vi.fn();
+        document.addEventListener("keydown", outside);
+
+        input.focus();
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(open()).toBe("false");
+        expect(outside).not.toHaveBeenCalled();
+
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(outside).toHaveBeenCalledTimes(1);
+
+        document.removeEventListener("keydown", outside);
+        pp.destroy();
+    });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Escape that closes the list stays in the picker after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const pp = new PeoplePicker({ frequentContacts: MOCK_PEOPLE });
+        pp.show("test-peoplepicker");
+        const input = queryInput()!;
+        input.focus();
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        const outside = vi.fn();
+        document.addEventListener("keydown", outside);
+
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(open()).toBe("false");
+        expect(outside).not.toHaveBeenCalled();
+
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(outside).toHaveBeenCalledTimes(1);
+
+        document.removeEventListener("keydown", outside);
+        pp.destroy();
     });
 });
 

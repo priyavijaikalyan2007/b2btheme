@@ -115,12 +115,19 @@ Read `lib.assets` rather than this table — it is generated, this is not.
 
 | Asset | Global | Notes |
 |---|---|---|
-| `dompurify` | `window.DOMPurify` | Served at **3.4.17**. Ribbon needs it for gallery `preview` HTML (§5). See the warning in §6. |
+| `dompurify` | `window.DOMPurify` | Served at **3.5.1**. Ribbon needs it for gallery `preview` HTML (§5). See the warning in §6. |
 | `maxgraph` | `window.maxgraph` | ESM bundled to IIFE; a drop-in for code already reading `window.maxgraph` |
 | `signalr` | `window.signalR` | |
 | `cytoscape` | `window.cytoscape` | |
 | `chart.js` | `window.Chart` | Also at `/vendor/chart.js/` unversioned, for existing consumers |
+| `chartjs-chart-matrix` | `window["chartjs-chart-matrix"]` | Registers the `matrix` chart type with `window.Chart`, so load `chart.js` first |
+| `luxon` | `window.luxon` | Dates and times with time zones |
+| `chartjs-adapter-luxon` | — (sets `Chart._adapters._date`) | The Luxon date adapter for Chart.js's time axis. Load `chart.js` and `luxon` first |
+| `chartjs-plugin-annotation` | `window["chartjs-plugin-annotation"]` | Registers the annotation plugin with `window.Chart`, so load `chart.js` first |
+| `chartjs-plugin-zoom` | `window.ChartZoom` | Registers the zoom plugin with `window.Chart`, so load `chart.js` first |
 | `font-awesome` | — (stylesheet) | `/lib/font-awesome-6.5.1/css/all.min.css`. See below. |
+| `inter` | — (stylesheet) | `/lib/inter-5.3.2/inter.css`: the theme's text font, Inter, with its woff2 files beside it. Load it before the theme CSS, in place of Google Fonts. See `docs/FONT_GUIDE.md`. |
+| `jetbrains-mono` | — (stylesheet) | `/lib/jetbrains-mono-5.3.1/jetbrains-mono.css`: the theme's code font, JetBrains Mono 400 and 700. |
 | `bootstrap-icons` | — (stylesheet) | `/lib/bootstrap-icons-1.13.1/bootstrap-icons.min.css`, with its fonts beside it. Hashed and served with CORS, so a page that loads it with `crossorigin` can read its rules. `/icons/bootstrap-icons.css` stays for pages that need neither. |
 | `bootstrap` | `window.bootstrap` | Bootstrap's JS bundle with an SRI hash. A page that already loads `/js/bootstrap.bundle.min.js` must not load it again; a second copy doubles every `data-bs-toggle`. |
 
@@ -128,7 +135,7 @@ Read `lib.assets` rather than this table — it is generated, this is not.
 
 If you use `createMarkdownEditor`, **there is nothing to configure**. The
 component points vditor at this origin's mirror of its full dependency tree
-(`/lib/vditor-3.11.2/`), so vditor's markdown engine, icons, language pack and
+(`/lib/vditor-3.11.3/`), so vditor's markdown engine, icons, language pack and
 optional renderers no longer come from `unpkg.com`.
 
 The one caveat worth knowing: those chunks are injected by vditor itself and
@@ -282,8 +289,8 @@ Generate them at build time from the manifest and commit the result. Never
 hand-maintain the hash.
 
 ```html
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 ```
 
@@ -464,6 +471,59 @@ need no change. Their previews now go through it, as intended. Options
 without `preview` are unaffected, and the A2UI catalog does not expose
 `preview`.
 
+### ChartPanel needs a part for each feature it draws (2026-12-22, breaking for zoomable charts)
+
+**A zoomable ChartPanel now needs Slider on the page.** Since 2026-12-22, a
+chart with `zoomable: true` shows a range slider of its times under the
+chart. Without `slider.js`, the chart shows "Slider is not loaded." in place
+of the chart. A chart that does not zoom needs no Slider.
+
+Each feature of ChartPanel needs its own parts. A chart that lacks one shows
+a literate error in place of the chart. It never draws without the part, and
+never draws a part of itself. Load each part after Chart.js and before
+`chartpanel.js`.
+
+| Feature | Load | Without it |
+|---|---|---|
+| Every chart | `chart.js` (`window.Chart`) | "Chart.js is not loaded." |
+| A time axis, `xAxis.type: "time"` | `luxon`, then `chartjs-adapter-luxon` | "The Chart.js date adapter is not loaded." A time string or a time zone without Luxon throws, and the error names Luxon. |
+| Lines, bands or markers | `chartjs-plugin-annotation` | "The chart annotation plugin is not loaded." |
+| Markers | HoverCard: `hovercard.js` and `hovercard.css` | "HoverCard is not loaded." |
+| `zoomable: true` | `chartjs-plugin-zoom`, and Slider: `slider.js` and `slider.css` | "The chart zoom plugin is not loaded.", or "Slider is not loaded." |
+
+```html
+<!-- A zoomable chart with a time axis. These hashes match lib.assets today: read them from it (section 3). -->
+<script src="https://static.knobby.io/lib/chart.js-4.5.1.js"
+        integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+        crossorigin="anonymous"></script>
+<script src="https://static.knobby.io/lib/luxon-3.7.2.js"
+        integrity="sha384-MPG/j0tMZel8D/wdSK2M2n+fUXFQ6lHE3r5wnJZ25xVC8KKtBOvT9BGMOmLfSxGT"
+        crossorigin="anonymous"></script>
+<script src="https://static.knobby.io/lib/chartjs-adapter-luxon-1.3.1.js"
+        integrity="sha384-7cWzHabR6ZyfMWzZgVssYaOQRTccHUWZ0F09AanlF3RAJ/JNyFnIma2JTYIVKEUP"
+        crossorigin="anonymous"></script>
+<script src="https://static.knobby.io/lib/chartjs-plugin-zoom-3.0.2.js"
+        integrity="sha384-2Sy2OtYjj5HL+3RIPPXqceG6z7wB+96eO7Ud1ZMQiOBCNzt/WSq6zNPfwQWdtrVY"
+        crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://static.knobby.io/components/slider/slider.css">
+<script src="https://static.knobby.io/components/slider/slider.js"></script>
+<link rel="stylesheet" href="https://static.knobby.io/components/chartpanel/chartpanel.css">
+<script src="https://static.knobby.io/components/chartpanel/chartpanel.js"></script>
+```
+
+**To migrate**, add `slider.js` and `slider.css` to each page with a
+zoomable chart. A zoomable chart was possible only from 2026-12-21, one day
+before. A page with plain charts loads Chart.js and ChartPanel alone, as
+before.
+
+The date-fns adapter, `/lib/chartjs-adapter-date-fns-3.0.0.js`, is
+deprecated. It is served until 2027-02-19 (see Deprecations, in section 3).
+A page that gives its times as numbers or `Date` objects keeps working with
+it until then. Time strings and time zones need Luxon.
+
+An agent's host needs none of this by hand. The agent catalog lists
+ChartPanel's libraries and components, and the host loads them all.
+
 ### This library will now throw at you
 
 Two consequences of ADR-148 that consuming code must handle:
@@ -493,7 +553,7 @@ known holes, and moving where it is fetched from would not have closed one of
 them.
 
 **Check the version you depend on, not only the host you fetch it from.** This
-origin serves DOMPurify at 3.4.17; if your application pins an older one
+origin serves DOMPurify at 3.5.1; if your application pins an older one
 anywhere else, that pin is the exposure.
 
 ## 7. Using the components from an AI agent

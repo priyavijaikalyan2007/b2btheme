@@ -334,3 +334,51 @@ describe("UserMenu surface contract", () =>
         menu.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: A PRESS OUTSIDE CLOSES IT, FROM ANY POINTER (#181)
+// ============================================================================
+
+describe("UserMenu outside press", () =>
+{
+    // Safari on iOS sends no mousedown for a tap on blank space, so the menu listens for pointerdown
+    // (TOUCH_EXPERIENCE.md section 9, item 1).
+    test("a pointerdown outside closes it, and one inside does not", () =>
+    {
+        const menu = new UserMenu(makeOptions());
+        menu.show("usermenu-test-container");
+        menu.open();
+
+        container.querySelector(".usermenu")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(menu.isOpen()).toBe(true);
+
+        document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        expect(menu.isOpen()).toBe(true);
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(menu.isOpen()).toBe(false);
+        menu.destroy();
+    });
+});
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the trigger, and Enter still opens the menu", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const menu = new UserMenu(makeOptions());
+        menu.show("usermenu-test-container");
+        const trigger = menu.getElement()!.querySelector<HTMLElement>("button")!;
+
+        trigger.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(menu.isOpen()).toBe(false);
+        trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        expect(menu.isOpen()).toBe(true);
+        menu.destroy();
+    });
+});

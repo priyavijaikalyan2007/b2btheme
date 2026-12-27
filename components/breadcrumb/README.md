@@ -38,6 +38,47 @@ Hierarchical path display with clickable segments, optional terminal dropdown ac
 </script>
 ```
 
+## Canonical markup
+
+The stylesheet lays out this markup with no script, so a static page can send the path itself. It is the markup the factory renders for a path with no actions and no truncation, and a unit test compares the two.
+
+### A path
+
+```html
+<nav class="breadcrumb-nav" aria-label="Breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a class="breadcrumb-nav-link" href="/"><span>Home</span></a></li>
+    <li class="breadcrumb-item"><a class="breadcrumb-nav-link" href="/platform/"><span>Platform</span></a></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="breadcrumb-nav-terminal"><span>Explorer</span></span></li>
+  </ol>
+</nav>
+```
+
+- **The `nav`** is named "Breadcrumb", and holds an ordered list of the path.
+- **Each segment but the last** is a link, its label in a `span`. A segment can start with an icon: `<i class="bi bi-house-fill breadcrumb-nav-icon" aria-hidden="true"></i>`.
+- **The last segment** is the current page: `active`, with `aria-current="page"`, its label in a `span` inside `breadcrumb-nav-terminal`.
+- **The separator** is the default `/`, drawn by the stylesheet. The factory's `separator` option sets an inline style, which a strict Content-Security-Policy rejects, so a static page keeps the default.
+
+## Adopting a static page's markup
+
+```javascript
+var bc = createBreadcrumb({
+    container: document.getElementById("page-path"),
+    adopt: true,
+    onItemClick: function(item, index) { console.log(item.label); }
+});
+```
+
+`adopt: true` takes the breadcrumb the page sent, in place of rendering one, and replaces no node:
+
+- **The path** is read from the markup, so `getItems()` returns it, and `items`, `maxVisible`, `separator` and `size` are ignored.
+- **A click** on a segment calls `onItemClick` and sends `itemClick`. A link with an `href` still follows it.
+- **Actions** are added when given: the caret joins the last segment, and `setActions()` changes them.
+- **The path setters,** `setItems()`, `addItem()` and `removeItem()`, throw, since they would render a new list over the page's. Write the new path in the markup, or render the breadcrumb with the factory.
+- **No truncation.** An adopted breadcrumb shows every segment the page wrote, so a page writes the path it wants shown.
+- **`destroy()`** removes the listeners and the caret, and leaves the markup as the page sent it.
+- **Adopting needs** a `nav.breadcrumb-nav` holding an `ol.breadcrumb` in the container. The factory throws without one.
+
 ## API
 
 ### `createBreadcrumb(options): BreadcrumbHandle`
@@ -57,6 +98,7 @@ Factory function — creates and mounts a breadcrumb instance.
 | `cssClass` | `string` | — | Additional CSS class(es) on root |
 | `onItemClick` | `(item, index) => void` | — | Click callback for segments |
 | `onActionClick` | `(actionId, item) => void` | — | Click callback for actions |
+| `adopt` | `boolean` | `false` | Adopts the breadcrumb markup already in the container. See "Adopting a static page's markup". |
 
 ### BreadcrumbItem
 
@@ -139,6 +181,11 @@ var bc = createBreadcrumb({
 | Small | `breadcrumb-nav-sm` | 0.75rem |
 | Medium | *(default)* | `$breadcrumb-font-size` (0.8125rem) |
 | Large | `breadcrumb-nav-lg` | 1rem |
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each segment link, the ellipsis, the actions caret and each dropdown item are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **The dropdown** keeps its scroll to itself at the end.
 
 ## Keyboard
 

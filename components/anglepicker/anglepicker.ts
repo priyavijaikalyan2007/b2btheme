@@ -293,6 +293,8 @@ export class AnglePicker implements AnglePickerHandle
     private angle: number = 0;
     private sizeConfig: SizeConfig;
     private isDragging: boolean = false;
+    /** The angle from before the press, which a canceled drag puts back. */
+    private dragStartAngle: number = 0;
     private isOpen: boolean = false;
     private destroyed: boolean = false;
 
@@ -683,6 +685,8 @@ export class AnglePicker implements AnglePickerHandle
 
     private onInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === DEFAULT_KEY_BINDINGS.confirmInput)
         {
@@ -863,6 +867,7 @@ export class AnglePicker implements AnglePickerHandle
         svg.addEventListener("pointerdown", (e) => this.onPointerDown(e));
         svg.addEventListener("pointermove", (e) => this.onPointerMove(e));
         svg.addEventListener("pointerup", (e) => this.onPointerUp(e));
+        svg.addEventListener("pointercancel", (e) => this.onPointerCancel(e));
     }
 
     private onPointerDown(e: PointerEvent): void
@@ -872,6 +877,7 @@ export class AnglePicker implements AnglePickerHandle
         const svg = e.currentTarget as SVGElement;
         svg.setPointerCapture(e.pointerId);
         this.isDragging = true;
+        this.dragStartAngle = this.angle;
         this.updateAngleFromPointer(e);
     }
 
@@ -889,6 +895,18 @@ export class AnglePicker implements AnglePickerHandle
         const svg = e.currentTarget as SVGElement;
         svg.releasePointerCapture(e.pointerId);
         this.isDragging = false;
+    }
+
+    /**
+     * The browser canceled the drag, when a call arrived or the system took the gesture: the angle from before the
+     * press comes back, and onChange hears it (TOUCH_EXPERIENCE.md section 9, item 5).
+     */
+    private onPointerCancel(e: PointerEvent): void
+    {
+        if (!this.isDragging) { return; }
+        this.onPointerUp(e);
+        this.setAngle(this.dragStartAngle, true);
+        logDebug("Drag canceled; the angle is back");
     }
 
     private updateAngleFromPointer(e: PointerEvent): void
@@ -914,6 +932,8 @@ export class AnglePicker implements AnglePickerHandle
 
     private onDialKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.opts.disabled) { return; }
         const step = e.shiftKey ? this.opts.snapStep : this.opts.step;
@@ -963,6 +983,8 @@ export class AnglePicker implements AnglePickerHandle
 
     private onTriggerKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.opts.disabled) { return; }
         if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")
@@ -985,6 +1007,8 @@ export class AnglePicker implements AnglePickerHandle
 
     private onDocumentKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.isOpen) { return; }
         if (e.key === "Tab")

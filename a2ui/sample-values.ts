@@ -89,29 +89,33 @@ export function sampleValue(schema: Schema, variant: Variant, root: Schema, poin
 
     if ("const" in schema) { return schema.const; }
 
-    if (Array.isArray(schema.oneOf)) { return sampleOneOf(schema.oneOf as Schema[], variant, root, pointer); }
+    if (Array.isArray(schema.oneOf)) { return sampleOneOf(schema.oneOf as Schema[], variant, root, pointer, "oneOf"); }
+
+    // A value of one arm is valid under anyOf too: a union of objects that can overlap (#370).
+    if (Array.isArray(schema.anyOf)) { return sampleOneOf(schema.anyOf as Schema[], variant, root, pointer, "anyOf"); }
 
     return sampleTyped(schema, variant, root, pointer);
 }
 
 const COMPONENT_ID = "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentId";
 
-const HANDLED = new Set(["$ref", "const", "oneOf", "type", "items", "properties", "required", "format", "pattern"]);
+const HANDLED = new Set(["$ref", "const", "oneOf", "anyOf", "type", "items", "properties", "required", "format",
+    "pattern"]);
 
 /**
- * Samples a oneOf, skipping a null arm (`{ type: "null" }` or `{ const: null }`): an A2UI data model cannot
+ * Samples a oneOf or an anyOf, skipping a null arm (`{ type: "null" }` or `{ const: null }`): an A2UI data model cannot
  * hold null (setting it deletes the key), so a bound null would never arrive.
  */
-function sampleOneOf(arms: Schema[], variant: Variant, root: Schema, pointer: string): unknown
+function sampleOneOf(arms: Schema[], variant: Variant, root: Schema, pointer: string, key: "oneOf" | "anyOf"): unknown
 {
     const usable = arms.map((arm, i) => ({ arm, i })).filter(({ arm }) => arm.type !== "null" && arm.const !== null);
 
-    if (usable.length === 0) { throw new Error(`sampleValue: every arm of the oneOf at ${pointer} is null.`); }
+    if (usable.length === 0) { throw new Error(`sampleValue: every arm of the ${key} at ${pointer} is null.`); }
 
     const pick = variant === 1 && usable.length > 1 ? usable[1] : usable[0];
     const inner: Variant = variant === 1 && usable.length > 1 ? 0 : variant;
 
-    return sampleValue(pick.arm, inner, root, `${pointer}/oneOf/${pick.i}`);
+    return sampleValue(pick.arm, inner, root, `${pointer}/${key}/${pick.i}`);
 }
 
 /** A sample for a schema with a type: by format, pattern, scalar type, or object and array structure. */
@@ -136,7 +140,7 @@ function sampleTyped(schema: Schema, variant: Variant, root: Schema, pointer: st
             [k, sampleValue(props[k], variant, root, `${pointer}/properties/${k}`)]));
     }
 
-    throw new Error(`sampleValue: no type, const, oneOf or $ref at ${pointer}; extend a2ui/sample-values.ts.`);
+    throw new Error(`sampleValue: no type, const, oneOf, anyOf or $ref at ${pointer}; extend a2ui/sample-values.ts.`);
 }
 
 /** The sample for a string format; an unknown format throws so FORMATS is extended rather than guessed. */

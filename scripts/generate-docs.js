@@ -668,7 +668,8 @@ function categorizeComponent(name)
     if (["conversation", "reasoningaccordion", "prompttemplatemanager"].includes(name)) return "AI & ML";
     if (["errordialog", "confirmdialog", "progressmodal"].includes(name)) return "Dialogs & Modals";
     if (["toast", "statusbadge", "skeletonloader", "emptystate"].includes(name)) return "Feedback & Status";
-    if (["editablecombobox", "multiselectcombo", "maskedentry", "searchbox"].includes(name)) return "Inputs & Selection";
+    const inputs = ["editablecombobox", "multiselectcombo", "maskedentry", "numberinput", "searchbox"];
+    if (inputs.includes(name)) return "Inputs & Selection";
     if (["tagger", "facetsearch", "commandpalette"].includes(name)) return "Search & Filtering";
     if (["timeline", "activityfeed", "gauge"].includes(name)) return "Data Visualization";
     if (["fileupload", "commentoverlay", "codeeditor", "markdowneditor"].includes(name)) return "Content & Editing";

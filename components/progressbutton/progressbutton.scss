@@ -1,0 +1,228 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: ProgressButtonStyles
+ * 📜 PURPOSE: Styles for ProgressButton (specs/progressbutton.prd.md). The
+ *    button is a Bootstrap button. The linear bar is drawn inside it in its
+ *    text color; the circular ring sits around it in the variant's color.
+ * 🔗 RELATES: [[ProgressButton]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+$progressbutton-bar-height: 3px;
+$progressbutton-ring-stroke: 3;
+$progressbutton-tones: primary, secondary, success, danger, warning, info, light, dark;
+
+.progressbutton {
+    --progressbutton-progress: 0;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $sp-4;
+}
+
+@each $tone in $progressbutton-tones {
+    .progressbutton-tone-#{$tone} {
+        --progressbutton-tone: var(--bs-#{$tone});
+    }
+}
+
+.progressbutton-row {
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-8;
+}
+
+.progressbutton-frame {
+    position: relative;
+    display: inline-flex;
+}
+
+.progressbutton-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-6;
+    overflow: hidden;
+}
+
+.progressbutton-icon {
+    line-height: 1;
+}
+
+.progressbutton-running .progressbutton-btn {
+    cursor: progress;
+}
+
+.progressbutton-message {
+    font-size: $font-size-sm;
+    color: var(--bs-danger-text-emphasis);
+}
+
+// ============================================================================
+// LINEAR: a thin bar along the inside of the bottom edge
+// ============================================================================
+
+.progressbutton-bar {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: $progressbutton-bar-height;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.progressbutton-running .progressbutton-bar {
+    visibility: visible;
+}
+
+.progressbutton-bar-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    transform: scaleX(var(--progressbutton-progress));
+    transform-origin: left center;
+    transition: transform 0.2s ease-out;
+}
+
+.progressbutton-open-ended .progressbutton-bar-fill {
+    width: 40%;
+    transform: none;
+    transition: none;
+    animation: progressbutton-slide 1.2s ease-in-out infinite;
+}
+
+@keyframes progressbutton-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+}
+
+// ============================================================================
+// CIRCULAR: an icon button inside a ring, with its label below
+// ============================================================================
+
+.progressbutton-circular {
+    --progressbutton-size: 48px;
+    align-items: center;
+}
+
+.progressbutton-circular.progressbutton-sm {
+    --progressbutton-size: 36px;
+}
+
+.progressbutton-circular.progressbutton-lg {
+    --progressbutton-size: 60px;
+}
+
+.progressbutton-circular .progressbutton-frame {
+    padding: $sp-4;
+}
+
+.progressbutton-circular .progressbutton-btn {
+    justify-content: center;
+    width: var(--progressbutton-size);
+    height: var(--progressbutton-size);
+    padding: 0;
+    border-radius: 50%;
+}
+
+.progressbutton-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    transform: rotate(-90deg);
+}
+
+.progressbutton-ring-track,
+.progressbutton-ring-fill {
+    fill: none;
+    stroke-width: $progressbutton-ring-stroke;
+}
+
+.progressbutton-ring-track {
+    stroke: transparent;
+}
+
+.progressbutton-running .progressbutton-ring-track {
+    stroke: var(--bs-border-color);
+}
+
+.progressbutton-ring-fill {
+    stroke: var(--progressbutton-tone);
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - 100 * var(--progressbutton-progress));
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.2s ease-out;
+}
+
+.progressbutton-circular:not(.progressbutton-running) .progressbutton-ring-fill {
+    stroke: transparent;
+}
+
+.progressbutton-open-ended .progressbutton-ring {
+    animation: progressbutton-spin 1s linear infinite;
+}
+
+.progressbutton-open-ended .progressbutton-ring-fill {
+    stroke-dashoffset: 75;
+    transition: none;
+}
+
+@keyframes progressbutton-spin {
+    from { transform: rotate(-90deg); }
+    to { transform: rotate(270deg); }
+}
+
+.progressbutton-circular > .progressbutton-label {
+    font-size: $font-size-sm;
+}
+
+// ============================================================================
+// REDUCED MOTION: the open-ended state stands still, half filled (P12)
+// ============================================================================
+
+@media (prefers-reduced-motion: reduce) {
+    .progressbutton-bar-fill,
+    .progressbutton-ring-fill {
+        transition: none;
+    }
+
+    .progressbutton-open-ended .progressbutton-bar-fill {
+        width: 50%;
+        opacity: 0.6;
+        animation: none;
+    }
+
+    .progressbutton-open-ended .progressbutton-ring {
+        animation: none;
+    }
+
+    .progressbutton-open-ended .progressbutton-ring-fill {
+        stroke-dashoffset: 50;
+        opacity: 0.6;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .progressbutton-linear .progressbutton-btn,
+    .progressbutton-cancel {
+        min-height: 44px;
+    }
+
+    .progressbutton-circular.progressbutton-sm {
+        --progressbutton-size: 44px;
+    }
+}

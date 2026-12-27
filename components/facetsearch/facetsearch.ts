@@ -19,8 +19,31 @@
 // INTERFACES
 // ============================================================================
 
-/** Value type for a facet definition. */
-export type FacetValueType = "text" | "enum" | "date" | "number" | "boolean";
+/**
+ * Value type for a facet definition. A `person` or an `item` value is an id, which the query writes quoted and
+ * the chip shows by its label. On a `person` key, a value such as `@me` is a reference, a word the API reads when the
+ * query runs. `@me` is the person who runs it.
+ */
+export type FacetValueType = "text" | "enum" | "date" | "number" | "boolean" | "person" | "item";
+
+/**
+ * A reference on a `person` key, such as `@me`: `@` and a word. The query language writes the bare word, and the tree
+ * writes `{ ref: word }`. The pattern is strict, so no email and no id matches it.
+ */
+const REFERENCE = /^@([a-z][a-z0-9-]*)$/;
+
+/** The word of a reference value, such as "me" for "@me", or null when the value is not a reference. */
+function referenceWord(value: string): string | null
+{
+    return REFERENCE.exec(value)?.[1] ?? null;
+}
+
+/** A tree value's reference word: its `ref`, or "me" for the older `{ me: true }`. Null when it is not a reference. */
+function treeReference(v: QueryValue): string | null
+{
+    if (v.ref !== undefined) { return referenceWord("@" + v.ref); }
+    return (v.me === true) ? "me" : null;
+}
 
 /** Size variant for the search bar. */
 export type FacetSearchSize = "sm" | "default" | "lg";
@@ -28,9 +51,10 @@ export type FacetSearchSize = "sm" | "default" | "lg";
 /**
  * A facet value: a plain string, or a stored value with the label a person reads, such as
  * { value: "thinker.session", label: "Brainstorm Session" }. The chip and the dropdown show the label, and the
- * query reports the value.
+ * query reports the value. `detail` is a second line in the dropdown, such as a person's email or an item's path,
+ * so two values with one label look different. The chip shows the label only.
  */
-export type FacetValue = string | { value: string; label: string };
+export type FacetValue = string | { value: string; label: string; detail?: string };
 
 /** Defines a single searchable facet. */
 export interface FacetDefinition
@@ -46,6 +70,25 @@ export interface FacetDefinition
     operators?: string[];
     color?: string;
     valuePlaceholder?: string;
+    /**
+     * Read by ExpressionBuilder, not by the bar (#207). The key links to an item or a person, such as
+     * `rel.created_by` or `created_by`. A condition on it can take a variable, "the same item as" another row,
+     * and a search inside it with `where`. Its values are item ids, as `resource` values in the tree.
+     */
+    relationship?: boolean;
+    /** Read by ExpressionBuilder, not by the bar: the link's own fields, for `link ( … )` on this key. */
+    link?: FacetDefinition[];
+    /**
+     * Opens the host's own chooser, such as ExplorerPicker in a dialog, for a person who knows where an item is but
+     * not its name. The bar shows "Browse…" as the last value. Resolve with the chosen value, or null when the
+     * person cancels. The value is written as a pick from the list is.
+     */
+    browse?: () => Promise<FacetValue | null>;
+    /**
+     * The key is not offered in the key suggestions, or in ExpressionBuilder's key list for a new row. A filter on
+     * it that is typed, or in setParsed's tree, is still a chip with this facet's label.
+     */
+    hidden?: boolean;
 }
 
 /** A single parsed facet from the query string. */
@@ -66,6 +109,17 @@ export interface ParsedFacet
  */
 export type FacetSearchSyntax = "facet" | "query";
 
+/** What a range of query text is, for its color. Each kind has a class, `facetsearch-tok-<kind>`. */
+export type FacetSearchColorKind = "keyword" | "key" | "operator" | "value" | "variable";
+
+/** A colored range of the query text, in UTF-16 units, up to but not including `end`. Plain text has none. */
+export interface FacetSearchColorRange
+{
+    start: number;
+    end: number;
+    kind: FacetSearchColorKind;
+}
+
 /** A value in a query-language tree, in the shape the apps' Parse call writes. */
 export interface QueryValue
 {
@@ -83,6 +137,12 @@ export interface QueryValue
     resource?: string;
     var?: string;
     param?: string;
+    /** A whole day, week, month, quarter or year, counted from the current one, with `zone` beside it. */
+    period?: { unit: "day" | "week" | "month" | "quarter" | "year"; offset: number };
+    /** A reference, a word the API reads when the query runs, such as "me" for the person who runs it. */
+    ref?: string;
+    /** The person who runs the query, the older form of `{ ref: "me" }`. */
+    me?: true;
 }
 
 /** A node of a query-language tree, as the apps' Parse call returns it. `span` indexes the parsed text. */
@@ -203,6 +263,12 @@ export interface FacetSearchOptions
      * `setParsed`, and the bar writes its chips in the language's standard spelling.
      */
     syntax?: FacetSearchSyntax;
+    /**
+     * With syntax "query", colors the typed text: returns the colored ranges of the text, from the host's own
+     * grammar. The colors never say a query is wrong. Default: `window.colorQuery`, which the QueryLanguage
+     * component publishes (#203).
+     */
+    colorQuery?: (text: string) => FacetSearchColorRange[];
     onSearch?: (query: FacetSearchQuery) => void;
     onChange?: (value: string) => void;
     onFacetAdd?: (key: string, value: string) => void;
@@ -360,16 +426,41 @@ function quoteQueryText(text: string): string
     return '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
 }
 
-/** A relative date as the language writes it, such as -30d, +2mo, now or today, without its zone. */
+/**
+ * A relative date as the language writes it, such as -30d, +2mo, now or today, without its zone; null for a form
+ * the language has no spelling for. today and yesterday take no duration, and only now counts one.
+ */
 function relativeQueryText(relative: { anchor: string; duration: string }): string | null
 {
-    if (relative.anchor === "today" || relative.anchor === "yesterday") { return relative.anchor; }
-
     const m = QUERY_DURATION.exec(relative.duration);
 
     if (!m) { return null; }
-    if (Number(m[3]) === 0) { return "now"; }
+
+    const zero = Number(m[3]) === 0;
+
+    if (relative.anchor === "today" || relative.anchor === "yesterday") { return zero ? relative.anchor : null; }
+    if (relative.anchor !== "now") { return null; }
+    if (zero) { return "now"; }
     return (m[1] === "-" ? "-" : "+") + m[3] + QUERY_UNITS[m[4]];
+}
+
+/** The units a period can count, as the language writes them. */
+const QUERY_PERIOD_UNITS = new Set(["day", "week", "month", "quarter", "year"]);
+
+/**
+ * A period as the apps' printer writes it, without its zone: last-week, this-month, next-year, or today-3d for a
+ * day. A day is a period only two or more days back, as the apps' TreeJson.cs reads it, because today and
+ * yesterday are relative dates. null for a period with no spelling.
+ */
+function periodQueryText(period: { unit: string; offset: number }): string | null
+{
+    const { unit, offset } = period;
+
+    if (!QUERY_PERIOD_UNITS.has(unit) || !Number.isInteger(offset)) { return null; }
+    if (unit === "day") { return (offset <= -2) ? "today-" + (-offset) + "d" : null; }
+    if (offset === -1) { return "last-" + unit; }
+    if (offset === 0) { return "this-" + unit; }
+    return (offset === 1) ? "next-" + unit : null;
 }
 
 /** A tree value as the standard spelling writes it; null for a form this bar does not know. */
@@ -387,6 +478,13 @@ function queryValueText(v: QueryValue): string | null
         const text = relativeQueryText(v.relative);
         return (text === null) ? null : text + zone;
     }
+    if (v.period !== undefined)
+    {
+        const text = periodQueryText(v.period);
+        return (text === null) ? null : text + zone;
+    }
+    const word = treeReference(v);
+    if (word !== null) { return word; }
     if (v.resource !== undefined) { return quoteQueryText(v.resource); }
     if (v.var !== undefined) { return "?" + v.var; }
     if (v.param !== undefined) { return "$" + v.param; }
@@ -678,9 +776,11 @@ function stripQuotes(s: string): string
 
 interface Suggestion
 {
-    type: "facet-key" | "facet-value" | "recent" | "zone";
+    type: "facet-key" | "facet-value" | "recent" | "zone" | "browse";
     label: string;
     hint?: string;
+    /** A second line under the label, from a value's `detail`. */
+    detail?: string;
     icon?: string;
     facetKey?: string;
     value?: string;
@@ -767,6 +867,13 @@ export class FacetSearch implements FacetSearchHandle
     private highlightIdx = -1;
     private dropdownOpen = false;
     private loadTimer: number | null = null;
+    /**
+     * The number of the latest change to the suggestions. A `loadValues`
+     * answer, or a pending load, whose number is older is dropped. So a slow
+     * answer for "ab" cannot replace the answer for "abc", or the key list
+     * that the person moved on to (#225, UI_EXPERIENCE.md section 2.8).
+     */
+    private suggestionRequest = 0;
     private parseTimer: number | null = null;
     private activeContext: "keys" | "values" | "recent" | "zones" | null = null;
     private activeFacetKey: string | null = null;
@@ -777,6 +884,8 @@ export class FacetSearch implements FacetSearchHandle
     private marks: HTMLElement | null = null;
     private message: HTMLElement | null = null;
     private problems: Problem[] = [];
+    /** Colors the typed text: the host's `colorQuery`, or the QueryLanguage component's (#203). */
+    private readonly colorQuery: ((text: string) => FacetSearchColorRange[]) | undefined;
     /** The problem under the pointer, which the message line says before the one at the caret. */
     private hoveredProblem: number | null = null;
     /** The codes last announced, so a screen reader hears a set of problems once, not after each pause. */
@@ -793,6 +902,7 @@ export class FacetSearch implements FacetSearchHandle
     private boundBlurHandler: (() => void) | null = null;
     private boundClickOutside: ((e: MouseEvent) => void) | null = null;
     private boundDropdownClick: ((e: MouseEvent) => void) | null = null;
+    private readonly boundDropdownPress = (e: Event): void => e.preventDefault();
 
     constructor(options: FacetSearchOptions)
     {
@@ -814,12 +924,13 @@ export class FacetSearch implements FacetSearchHandle
             throw new Error(`${LOG_PREFIX} syntax: "query" suggests time zones with window.searchTimezones, `
                 + "which the TimezonePicker component publishes. Load timezonepicker.js before this bar.");
         }
-        if (this.opts.syntax === "query" && typeof window.colorQuery !== "function")
+        // The colors come from the host's grammar, so the bar and the API read a query the same way.
+        this.colorQuery = this.opts.colorQuery ?? window.colorQuery;
+        if (this.opts.syntax === "query" && typeof this.colorQuery !== "function")
         {
-            // The colors come from the apps' own grammar, so the bar and the API read a query the same way.
-            throw new Error(`${LOG_PREFIX} syntax: "query" colors the query with window.colorQuery, which the `
-                + "QueryLanguage component publishes. Load /lib/antlr4-4.13.1.js and querylanguage.js before "
-                + "this bar.");
+            throw new Error(`${LOG_PREFIX} syntax: "query" colors the query with the colorQuery option, from the `
+                + "host's grammar, or with window.colorQuery, which the QueryLanguage component publishes. Pass "
+                + "colorQuery, or load /lib/antlr4-4.13.1.js and querylanguage.js before this bar.");
         }
 
         this.id = "facetsearch-" + (++instanceCounter);
@@ -890,6 +1001,7 @@ export class FacetSearch implements FacetSearchHandle
         this.chips = [];
         this.problems = [];
         this.suggestions = [];
+        this.suggestionRequest += 1;
         this.searchHandlers.clear();
         if (this.loadTimer !== null) { clearTimeout(this.loadTimer); }
         if (this.parseTimer !== null) { clearTimeout(this.parseTimer); }
@@ -991,13 +1103,57 @@ export class FacetSearch implements FacetSearchHandle
         return label === undefined ? facet : { ...facet, label };
     }
 
-    /** A value's dropdown suggestion: its label, with the value as the hint when the two differ. */
+    /**
+     * A value's dropdown suggestion: its label, with its detail as a second line. Without a detail, the value is
+     * the hint when it differs from the label. With one, the value is an id a person should not see.
+     */
     private valueSuggestion(fd: FacetDefinition, v: FacetValue): Suggestion
     {
         const value = typeof v === "string" ? v : v.value;
         const label = typeof v === "string" ? v : v.label;
+        const detail = typeof v === "string" ? undefined : v.detail;
+        if (detail !== undefined) { return { type: "facet-value", label, facetKey: fd.key, value, detail }; }
+        // A reference such as `@me` is written `me`, so the hint shows what a person can type.
+        const word = (fd.valueType === "person") ? referenceWord(value) : null;
+        const hint = word ?? value;
         return { type: "facet-value", label, facetKey: fd.key, value,
-            ...(label !== value ? { hint: value } : {}) };
+            ...(label !== hint ? { hint } : {}) };
+    }
+
+    /** The "Browse…" entry after a key's values, when the facet has `browse`. */
+    private browseSuggestions(fd: FacetDefinition): Suggestion[]
+    {
+        return fd.browse ? [{ type: "browse", label: "Browse…", icon: "bi bi-folder2-open", facetKey: fd.key }] : [];
+    }
+
+    /**
+     * Asks the host's `browse` for a value, and writes it as a pick from the list. A person who typed while the
+     * chooser was open keeps the newer text, and the answer is dropped (UI_EXPERIENCE.md section 2.8).
+     */
+    private browseFor(key: string): void
+    {
+        const fd = this.facetMap.get(key.toLowerCase());
+        const input = this.input;
+        if (!fd?.browse || !input) { return; }
+
+        const before = input.value;
+        this.closeDropdown();
+        fd.browse().then((v) =>
+        {
+            if (this.destroyed) { return; }
+            if (input.value !== before)
+            {
+                logDebug("Dropped a Browse answer, because the text changed:", fd.key);
+                return;
+            }
+            if (v === null)
+            {
+                input.focus();
+                return;
+            }
+            this.rememberLabels(fd.key, [v]);
+            this.selectSuggestion(this.valueSuggestion(fd, v));
+        }).catch((err) => logError("Browse failed for " + fd.key + ":", err));
     }
 
     removeFacet(key: string, value?: string): void
@@ -1202,7 +1358,7 @@ export class FacetSearch implements FacetSearchHandle
 
     /**
      * Writes the input's text into the layer behind it, which draws the text the person sees. Each range
-     * QueryLanguage colors takes its token color (#205), and each problem's range is in a mark. A character
+     * colorQuery colors takes its token color (#205), and each problem's range is in a mark. A character
      * takes the first problem on it, which is an error when one is there, because errors come first. An empty
      * range is a mark of no width at its place.
      */
@@ -1213,7 +1369,7 @@ export class FacetSearch implements FacetSearchHandle
 
         const value = this.input.value;
         const kind = new Array<string | null>(value.length).fill(null);
-        for (const r of window.colorQuery!(value))
+        for (const r of this.colorQuery!(value))
         {
             for (let k = r.start; k < r.end; k++) { kind[k] = r.kind; }
         }
@@ -1361,7 +1517,13 @@ export class FacetSearch implements FacetSearchHandle
         {
             const literal = queryValueText(v);
             if (literal === null) { return null; }
-            chips.push(this.withLabel({ key: fd.key, operator: op, value: v.text ?? literal, negated, literal }));
+            // A chip's value is the bare value a host's labels and getFacets use. The literal quotes text and a
+            // resource id, so a resource chip keyed on it missed the label learnLabels gave its id. A period's value
+            // leaves out its zone, so one label fits it in any zone.
+            const word = treeReference(v);
+            const value = v.text ?? v.resource
+                ?? (v.period ? periodQueryText(v.period)! : (word !== null ? "@" + word : literal));
+            chips.push(this.withLabel({ key: fd.key, operator: op, value, negated, literal }));
         }
         return chips;
     }
@@ -1884,6 +2046,8 @@ export class FacetSearch implements FacetSearchHandle
     private valueLiteral(key: string, value: string): string
     {
         const type = this.facetMap.get(key.toLowerCase())?.valueType;
+        const word = (type === "person") ? referenceWord(value) : null;
+        if (word !== null) { return word; }
         return (type === "number" || type === "date" || type === "boolean") ? value : quoteQueryText(value);
     }
 
@@ -2033,6 +2197,7 @@ export class FacetSearch implements FacetSearchHandle
         this.dropdown.style.display = "none";
         this.highlightIdx = -1;
         this.suggestions = [];
+        this.suggestionRequest += 1;
         if (this.input)
         {
             setAttr(this.input, "aria-expanded", "false");
@@ -2042,6 +2207,7 @@ export class FacetSearch implements FacetSearchHandle
 
     private updateSuggestions(): void
     {
+        this.suggestionRequest += 1;
         this.detectContext();
 
         if (this.activeContext === "values" && this.activeFacetKey)
@@ -2077,6 +2243,7 @@ export class FacetSearch implements FacetSearchHandle
 
         const filtered = this.opts.facets.filter(fd =>
         {
+            if (fd.hidden) { return false; }
             const lk = fd.key.toLowerCase();
             const ll = fd.label.toLowerCase();
             return lk.startsWith(partial) || ll.startsWith(partial);
@@ -2108,13 +2275,13 @@ export class FacetSearch implements FacetSearchHandle
             return;
         }
 
-        if (fd.values)
+        if (fd.values || fd.browse)
         {
-            // A labelled value matches on its label or its value.
+            // A labelled value matches on its label, its value or its detail.
             const lower = partial.toLowerCase();
-            const matches = fd.values.filter((v) => (typeof v === "string" ? [v] : [v.label, v.value])
-                .some((t) => t.toLowerCase().includes(lower)));
-            this.suggestions = matches.map((v) => this.valueSuggestion(fd, v));
+            const matches = (fd.values ?? []).filter((v) => (typeof v === "string" ? [v]
+                : [v.label, v.value, v.detail ?? ""]).some((t) => t.toLowerCase().includes(lower)));
+            this.suggestions = [...matches.map((v) => this.valueSuggestion(fd, v)), ...this.browseSuggestions(fd)];
             this.renderDropdown();
         }
     }
@@ -2139,20 +2306,33 @@ export class FacetSearch implements FacetSearchHandle
         fd: FacetDefinition, query: string): void
     {
         if (this.loadTimer !== null) { clearTimeout(this.loadTimer); }
+        const request = this.suggestionRequest;
 
         this.loadTimer = window.setTimeout(() =>
         {
+            if (request !== this.suggestionRequest) { return; }
             this.showLoadingIndicator(fd.label);
             fd.loadValues!(query)
                 .then(values =>
                 {
+                    if (request !== this.suggestionRequest)
+                    {
+                        logDebug("Dropped the values for an older query:", { facet: fd.key, query });
+                        return;
+                    }
                     this.rememberLabels(fd.key, values);
-                    this.suggestions = values.map((v) => this.valueSuggestion(fd, v));
+                    this.suggestions = [...values.map((v) => this.valueSuggestion(fd, v)),
+                        ...this.browseSuggestions(fd)];
                     this.renderDropdown();
                     this.announce(values.length + " values loaded");
                 })
                 .catch(err =>
                 {
+                    if (request !== this.suggestionRequest)
+                    {
+                        logDebug("Dropped a failure for an older query:", { facet: fd.key, query });
+                        return;
+                    }
                     logError("Failed to load values:", err);
                     this.showLoadError();
                 });
@@ -2258,7 +2438,7 @@ export class FacetSearch implements FacetSearchHandle
         if (this.suggestions.length === 0) { return null; }
         const type = this.suggestions[0].type;
         if (type === "facet-key") { return "Facets"; }
-        if (type === "facet-value" && this.activeFacetKey)
+        if ((type === "facet-value" || type === "browse") && this.activeFacetKey)
         {
             const fd = this.facetMap.get(this.activeFacetKey);
             return fd ? fd.label + " values" : null;
@@ -2287,7 +2467,16 @@ export class FacetSearch implements FacetSearchHandle
 
         const label = createElement("span",
             ["facetsearch-dropdown-item-label"], suggestion.label);
-        item.appendChild(label);
+        if (suggestion.detail !== undefined)
+        {
+            // Two lines, read as one name: the label, then the detail.
+            const text = createElement("span", ["facetsearch-dropdown-item-text"]);
+            text.appendChild(label);
+            text.appendChild(createElement("span", ["facetsearch-dropdown-item-detail"], suggestion.detail));
+            item.appendChild(text);
+            setAttr(item, "aria-label", suggestion.label + ", " + suggestion.detail);
+        }
+        else { item.appendChild(label); }
 
         if (suggestion.hint)
         {
@@ -2352,6 +2541,11 @@ export class FacetSearch implements FacetSearchHandle
     private selectSuggestion(suggestion: Suggestion): void
     {
         if (!this.input) { return; }
+        if (suggestion.type === "browse" && suggestion.facetKey)
+        {
+            this.browseFor(suggestion.facetKey);
+            return;
+        }
         if (this.opts.syntax === "query")
         {
             this.selectQuerySuggestion(suggestion);
@@ -2475,7 +2669,10 @@ export class FacetSearch implements FacetSearchHandle
         this.input.addEventListener("focus", this.boundFocusHandler);
         this.input.addEventListener("blur", this.boundBlurHandler);
         document.addEventListener("pointerdown", this.boundClickOutside);
-        this.dropdown.addEventListener("pointerdown", this.boundDropdownClick);
+        // Canceling the press keeps focus in the input, and the click on the up event chooses, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        this.dropdown.addEventListener("pointerdown", this.boundDropdownPress);
+        this.dropdown.addEventListener("click", this.boundDropdownClick);
         if (this.opts.syntax === "query") { this.attachQueryListeners(this.input); }
     }
 
@@ -2526,8 +2723,8 @@ export class FacetSearch implements FacetSearchHandle
         }
         if (this.dropdown && this.boundDropdownClick)
         {
-            this.dropdown.removeEventListener(
-                "pointerdown", this.boundDropdownClick);
+            this.dropdown.removeEventListener("pointerdown", this.boundDropdownPress);
+            this.dropdown.removeEventListener("click", this.boundDropdownClick);
         }
         for (const [type, listener] of this.queryListeners) { this.input?.removeEventListener(type, listener); }
         this.queryListeners.length = 0;
@@ -2585,6 +2782,8 @@ export class FacetSearch implements FacetSearchHandle
 
     private handleKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "moveDown"))
         {
@@ -2712,7 +2911,6 @@ export class FacetSearch implements FacetSearchHandle
 
     private handleDropdownClick(e: MouseEvent): void
     {
-        e.preventDefault(); // Keep focus on input
         const target = (e.target as HTMLElement).closest(
             ".facetsearch-dropdown-item") as HTMLElement | null;
         if (!target) { return; }

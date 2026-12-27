@@ -312,7 +312,9 @@ test.describe("B7 collaboration and AI under @a2ui/lit", () =>
             await page.locator(".actionitems").focus();
             await page.keyboard.press("Control+Shift+ArrowDown");
 
-            await sent(page, [["moved", { itemId: "i1", newOrder: 2, newParentId: null }]]);
+            // #260: the item goes after i2 by the order a drop computes, (2 + 3) / 2. Swapping orders gave it 2
+            // and moved i2 to 1 without reporting i2.
+            await sent(page, [["moved", { itemId: "i1", newOrder: 2.5, newParentId: null }]]);
             await expect(page.locator(".actionitems-section").first().locator(".actionitems-item").first())
                 .toHaveAttribute("data-id", "i2");
         });
@@ -592,7 +594,7 @@ test.describe("B7 collaboration and AI under @a2ui/lit", () =>
             expect(await errors(page)).toEqual([]);
             // The preview's renderers came from the library's own mirror, never from unpkg (B7-2).
             expect(fetched.filter((u) => u.includes("unpkg.com"))).toEqual([]);
-            expect(fetched.some((u) => u.includes("/lib/vditor-3.11.2/dist/js/lute/"))).toBe(true);
+            expect(fetched.some((u) => u.includes("/lib/vditor-3.11.3/dist/js/lute/"))).toBe(true);
             // Through the hashing entry: each renderer tag carries its file's hash.
             await expect(page.locator("#vditorLuteScript")).toHaveAttribute("integrity", /^sha384-/);
         });

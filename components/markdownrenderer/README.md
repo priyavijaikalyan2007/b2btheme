@@ -278,6 +278,10 @@ Bob --> Alice: Hi back
 ```
 ````
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The rendered output is text: a long press selects it, and a tap on a link follows it. MarkdownRenderer adds no pointer input of its own.
+
 ## Security
 
 The component has two inputs, and it treats them differently on purpose.

@@ -46,7 +46,7 @@ Out of scope:
 - A navigation bar, cards, badges, buttons, or grid utilities. The website uses
   Bootstrap's own for these.
 - A theme switch. `ThemeToggle` already exists and must not be duplicated.
-- Any new spacing or type tokens. See decision D2.
+- Any new spacing or type tokens. See decision D2, which D6 replaced on 2026-12-24.
 - An automated contrast gate. See section 8.
 
 ## 3. Decisions taken during design
@@ -57,10 +57,12 @@ recorded here so a later reader does not undo them by accident.
 | Id | Decision | Reason |
 |---|---|---|
 | D1 | Both ship as first-class library components under the normal additive contract, not as a frozen parity contract and not in the website repository. | The website is the first consumer, not the only one. A freeze like AuthCard's is warranted only when another team mirrors the markup verbatim, which is not the case here. |
-| D2 | Both use the existing compact enterprise scale. No new spacing or type tokens. | The public site should look unmistakably like the product. A separate public-surface scale would add tokens that only two components use. |
+| D2 | ~~Both use the existing compact enterprise scale. No new spacing or type tokens.~~ **Replaced 2026-12-24 by D6.** | The public site should look unmistakably like the product. A separate public-surface scale would add tokens that only two components use. |
 | D3 | The stylesheet is the contract. A thin factory exists as a convenience. | Matches AuthCard, which already proved the pattern against an external consumer. The factory is what earns the Layout Studio stencil, the Component Studio entry, and a passing conformance gate. |
 | D4 | In `MarketingHero`, the eyebrow follows the heading in the DOM and is lifted above it with `order: -1`. | The request asks both for an eyebrow and for the heading to stay first in document order. Nothing in that block is focusable, so displaced visual order carries no keyboard hazard. Nesting the eyebrow inside the heading would pollute the heading's accessible name. |
 | D5 | In `SiteFooter`, unvisited links use muted text and visited links pick up the accent colour. | The user chose this to make the visited state genuinely obvious while keeping the footer quiet by default. It inverts the usual convention, so it is written down rather than left to look like an accident. Colour is not the only signal: hover and focus add an underline. |
+| D6 | Added 2026-12-23 for www.knobby.io, and settled on 2026-12-24. Both read the page tokens of `specs/public-surfaces.prd.md`, on every page. The hero takes the page's hero title, lede and space. Both hold their content in the 1200 px page width, in line with SiteHeader, while the background runs the full window. There is no opt-in class: a component behaves the same on every page. This replaces D2: the hero is no longer on the compact scale. Ribbon: no change, since the Ribbon holds none of these. | The owner judged the first release of the public site too small and too wide. The owner then ruled out a public mode, because one behaviour on some pages and another on others is where bugs start. No app page uses either component. |
+| D7 | Added 2026-12-23. MarketingHero gains three modifiers, each a class and an option that is `false` by default: `marketinghero-display` (`display`), the display title with 25% more space, for a home page; `marketinghero-aside-wide` (`asideWide`), a split of 5 columns of text to 7 of aside; and `marketinghero-band` (`band`), the muted band, with a top and bottom border under forced colours. Ribbon: no change, as D6. | A home page and a page with a wide screenshot need more than the three layouts give. |
 
 ## 4. Architecture
 

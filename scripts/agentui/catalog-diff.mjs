@@ -105,7 +105,8 @@ const UNION_KEYS = ["oneOf", "anyOf"];
 /**
  * Whether `next` keeps every `prev` arm and adds some: a schema that became a union with it as one arm, such as a
  * string that may now also be { value, label }, or a union that gained arms. Every value the old schema accepted
- * is still accepted (FacetSearch's labelled values, apps report 2026-11-09).
+ * is still accepted (FacetSearch's labelled values, apps report 2026-11-09). A oneOf that became an anyOf of the
+ * same arms widens too: it still takes each value that matched one arm, and now one that matches two (#370).
  */
 function unionWidens(a, given, defs)
 {
@@ -116,13 +117,15 @@ function unionWidens(a, given, defs)
     const key = UNION_KEYS.find((k) => Array.isArray(b[k]));
     if (!key) { return false; }
 
-    const oldArms = Array.isArray(a[key]) ? a[key] : (UNION_KEYS.some((k) => k in a) ? null : [a]);
+    const relaxed = key === "anyOf" && Array.isArray(a.oneOf) && !("anyOf" in a);
+    const oldKey = relaxed ? "oneOf" : key;
+    const oldArms = Array.isArray(a[oldKey]) ? a[oldKey] : (UNION_KEYS.some((k) => k in a) ? null : [a]);
     if (!oldArms) { return false; }
 
     const rest = Object.keys(b).filter((k) => k !== key && k !== "description");
-    const ownRest = Array.isArray(a[key]) ? rest.every((k) => sameish(a[k], b[k])) : rest.length === 0;
+    const ownRest = Array.isArray(a[oldKey]) ? rest.every((k) => sameish(a[k], b[k])) : rest.length === 0;
 
-    return ownRest && b[key].length > oldArms.length
+    return ownRest && (relaxed ? b[key].length >= oldArms.length : b[key].length > oldArms.length)
         && oldArms.every((arm) => b[key].some((candidate) => sameish(arm, candidate)));
 }
 
@@ -147,9 +150,17 @@ function onlyWidens(prev, next, defs = {})
         }
 
         const copy = Array.isArray(b) ? [] : {};
+        const added = addedOptional(a, b);
+
+        if (added.length > 0) { widened = true; }
 
         for (const k of Object.keys(b))
         {
+            if (k === "properties" && added.length > 0)
+            {
+                copy[k] = align(a[k], Object.fromEntries(Object.entries(b[k]).filter(([p]) => !added.includes(p))));
+                continue;
+            }
             const isPattern = k === "pattern" && typeof a[k] === "string" && typeof b[k] === "string";
 
             if (isPattern && a[k] !== b[k] && patternWidens(a[k], b[k]))
@@ -166,6 +177,22 @@ function onlyWidens(prev, next, defs = {})
     const aligned = align(prev, next);
 
     return widened && sameish(prev, aligned);
+}
+
+/**
+ * The properties `next` adds to a closed object that are not required (#278). A closed object rejected any other
+ * name, so every value it accepted is still accepted. An open object accepted the name with any type, so a typed
+ * property there can narrow, and none is counted.
+ */
+function addedOptional(prev, next)
+{
+    const closed = prev.additionalProperties === false || prev.unevaluatedProperties === false;
+
+    if (!closed || !isNode(prev.properties) || !isNode(next.properties)) { return []; }
+
+    const required = Array.isArray(next.required) ? next.required : [];
+
+    return Object.keys(next.properties).filter((p) => !(p in prev.properties) && !required.includes(p));
 }
 
 /** A pattern that is a whole string of one character class, `^[...]+$` or `^[...]*$`. */

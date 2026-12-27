@@ -95,10 +95,12 @@
     gap: 0.25rem;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        background: var(--theme-active-bg);
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-active-bg);
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -476,19 +478,26 @@
 // 7. MESSAGE ACTIONS
 // ============================================================================
 
-// Action buttons row below a message (copy, thumbs-up, thumbs-down, etc.).
-// Hidden by default and revealed on hover or keyboard focus within the
-// message. Uses a subtle opacity fade as the only transition in this file.
+// Action buttons row below a message, such as copy, thumbs up and thumbs down.
+// On a device with hover they are hidden until the message is hovered or has
+// focus within. A device without hover always shows them (#181).
 .conversation-message-actions {
     display: flex;
     gap: 0.25rem;
     margin-top: 0.25rem;
-    opacity: 0;
     transition: opacity 0.15s ease;
+
+    @media (hover: hover) {
+        opacity: 0;
+    }
 }
 
-// Show actions when the parent message is hovered or has focus within.
-.conversation-message:hover .conversation-message-actions,
+@media (hover: hover) {
+    .conversation-message:hover .conversation-message-actions {
+        opacity: 1;
+    }
+}
+
 .conversation-message:focus-within .conversation-message-actions {
     opacity: 1;
 }
@@ -505,10 +514,12 @@
     align-items: center;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        background: var(--theme-hover-bg);
-        color: var(--theme-text-secondary);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-hover-bg);
+            color: var(--theme-text-secondary);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -674,9 +685,11 @@
     height: 36px;
     transition: box-shadow 150ms ease;
 
-    &:hover:not(:disabled) {
-        background: var(--theme-primary-hover);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background: var(--theme-primary-hover);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:disabled {
@@ -830,10 +843,12 @@
     cursor: pointer;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        background: var(--theme-hover-bg);
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-hover-bg);
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -852,9 +867,11 @@
     cursor: pointer;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        background: var(--theme-primary-hover);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-primary-hover);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -988,15 +1005,17 @@
 // 17. FOCUS, KEYBOARD & TOUCH
 // ============================================================================
 
-// On touch devices (coarse pointer), always show message actions since
-// hover is unreliable. Also increase touch target size for action buttons.
-@media (pointer: coarse) {
-    .conversation-message-actions {
-        opacity: 1;
-    }
-
-    .conversation-action-btn {
-        padding: 0.25rem 0.5rem;
+// On a touch screen, buttons are 44px (#181). Section 7 shows the message
+// actions on a device without hover.
+@media (any-pointer: coarse) {
+    .conversation-header-btn,
+    .conversation-action-btn,
+    .conversation-send-btn,
+    .conversation-canvas-close,
+    .conversation-mcp-expand-btn {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
     }
 }
 
@@ -1035,14 +1054,20 @@
     padding: $sp-2 $sp-6;
     cursor: pointer;
     font-size: $font-size-xs;
-    opacity: 0;
     transition: opacity 0.15s ease;
     z-index: 1;
     display: flex;
     align-items: center;
 
-    &:hover {
-        background: var(--conversation-overlay-btn-hover-bg, #{rgba(var(--theme-text-primary-rgb), 0.8)});
+    // A device without hover always shows it (#181).
+    @media (hover: hover) {
+        opacity: 0;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--conversation-overlay-btn-hover-bg, #{rgba(var(--theme-text-primary-rgb), 0.8)});
+        }
     }
 
     &:focus-visible {
@@ -1053,7 +1078,12 @@
 }
 
 // Show expand button on hover or focus within the MCP frame.
-.conversation-mcp-frame:hover .conversation-mcp-expand-btn,
+@media (hover: hover) {
+    .conversation-mcp-frame:hover .conversation-mcp-expand-btn {
+        opacity: 1;
+    }
+}
+
 .conversation-mcp-frame:focus-within .conversation-mcp-expand-btn {
     opacity: 1;
 }
@@ -1068,6 +1098,9 @@
     display: flex;
     flex-direction: row;
     overflow: hidden;
+    position: relative;
+    // The canvas covers the chat on the wrapper's own width (#181).
+    container-type: inline-size;
 
     // The main conversation area fills remaining space.
     > .conversation {
@@ -1126,10 +1159,12 @@
     align-items: center;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        background: var(--theme-active-bg);
-        color: var(--theme-text-primary);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-active-bg);
+            color: var(--theme-text-primary);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -1162,10 +1197,29 @@
     cursor: col-resize;
     background: var(--theme-fill-strong);
     position: relative;
+    z-index: 1;
     user-select: none;
+    -webkit-touch-callout: none;
+    // A sideways drag. A vertical swipe still scrolls (TOUCH_EXPERIENCE.md section 9, the values for touch-action).
+    touch-action: pan-y;
 
-    &:hover {
-        background: var(--theme-border-color);
+    // The bar stays 4px. A finger gets 44px across it.
+    @media (any-pointer: coarse) {
+        &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 44px;
+            transform: translateX(-50%);
+        }
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background: var(--theme-border-color);
+        }
     }
 
     &:active {
@@ -1175,6 +1229,22 @@
     &:focus-visible {
         outline: 2px solid var(--theme-focus-border);
         outline-offset: -2px;
+    }
+}
+
+// Below 480px, an open canvas fills the conversation's place, and its close
+// button brings the chat back. There is no room for both or for the handle (#181).
+@container (max-width: 479px) {
+    .conversation-with-canvas > .conversation-canvas {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        border-left: none;
+        z-index: 2;
+    }
+
+    .conversation-with-canvas > .conversation-canvas-handle {
+        display: none;
     }
 }
 

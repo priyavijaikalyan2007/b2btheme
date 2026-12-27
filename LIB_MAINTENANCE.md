@@ -342,6 +342,14 @@ cytoscape 3.26.0 was due to retire after 2027-01-13. Run `npm run lib:retire -- 
    grep -rn "cytoscape-3.26.0" ~/Work/knobby/apps --include=*.html --include=*.ts --include=*.js --include=*.cshtml
    ```
    If anything is found, **stop**. Tell the owner, because those pages will break. There is no command to extend the 60 days.
+
+   Then count the requests the version still gets, from Cloudflare's analytics. It needs a token with Zone > Analytics > Read on each zone, and each served host with its zone id:
+   ```bash
+   CLOUDFLARE_API_TOKEN=<token> \
+   CLOUDFLARE_ZONES="static.knobby.io=<zone id>,static.outcrop.us=<zone id>" \
+   npm run lib:usage
+   ```
+   It prints a table of the last 30 days, for every deprecated version, on each host. Paste it into the pull request of step 7. The counts are estimates from samples, so a zero is not proof that nobody uses the version. The search above stays the check. If the table shows requests the search did not explain, tell the owner before you go on.
 3. Make a branch:
    ```bash
    git checkout -b chore/retire-cytoscape-3.26.0
@@ -424,6 +432,8 @@ Only the owner decides whether an advisory may be excused instead. An exception 
 7. Add a row for it to the "Currently served" table in `CDN_CONTRACT.md`, and a CHANGELOG line.
 8. Stage, check, commit and open a pull request, as in Operation B, steps 6 to 8.
 
+**The theme fonts.** `inter` and `jetbrains-mono` are the one exception to "a package's own bytes": each entry stylesheet is written by `scripts/theme-fonts.mjs` from the package's rules, under the theme's family names, and committed in `cdn/fonts/`. After you install a new version of either package, run `node scripts/theme-fonts.mjs` before `npm run lib:record`. `scripts/theme-fonts.test.ts` fails until you do.
+
 ### Operation G: stop serving a library completely
 
 This works like an upgrade, but nothing replaces the old version. It still serves for 60 days.
@@ -466,6 +476,7 @@ Find the start of the message in the left column.
 | `… changed bytes under the same URL` | A file changed, but its address did not. | Operation C. |
 | `… is served but not in cdn/lib-versions.json` | A new asset is in `vendor-closure.mjs`. | Operation F, step 5. |
 | `… is in cdn/lib-versions.json but no longer built` | An asset was removed from `vendor-closure.mjs`. | Operation G, step 5. If you did not mean to remove it, put it back. |
+| `… is deprecated with no replacement, though … serves its asset` | `lib:deprecate` names the replacement at its end, after it records the new version. A record step run apart from it leaves the replacement out. | Run `npm run lib:record`. It names the address the asset serves now. |
 | `… is both current and deprecated` | One address would have two hashes. This usually means a bundle (Operation C) was deprecated. | Undo your changes (see below), then do Operation C. |
 | `cdn/lib-retained/… does not match its recorded hash` | Someone edited a frozen file. | Undo your changes to `cdn/` (see below). |
 | `cdn/lib-retained/… is missing` | A frozen file was deleted. | Undo your changes to `cdn/` (see below). |
@@ -473,6 +484,8 @@ Find the start of the message in the left column.
 | `… is served, but cdn/licenses.json has no license text for it` | A package version inside an asset has no saved license text. | Run `npm run lib:record`. `lib:deprecate` does this for you. |
 | `… is in cdn/licenses.json, but no current or deprecated asset holds it` | A license text is left over. | Run `npm run lib:record`. `lib:retire` does this for you. |
 | `… ships no license file` | The package on npm has no license text. | Operation F, step 5. |
+| `… holds …: … no longer carries …` | A vditor upgrade changed a prebuilt file, and a library listed in its `contains` is gone or moved. | Search the new file for that library, as `specs/sbom.prd.md` section 3 says, and update `contains` in `vendor-closure.mjs`. Then run `npm run lib:bundled-licenses` and `npm run lib:record`. |
+| `… is bundled in a served file, but cdn/licenses.json has no text for it` | A vditor upgrade changed a library it ships prebuilt (`bundled` in `vendor-closure.mjs`). | Run `npm run lib:bundled-licenses`, then `npm run lib:record`. It reads the network, so check each `source` it prints. |
 | `cdn/licenses/… is missing`, `… does not match its hash` or `… is not named in cdn/licenses.json`, or `… differ from the package's own` | Someone changed a license text or the index by hand. | Undo your changes to `cdn/` (see below). |
 | `lib:deprecate: … is still X in node_modules` | A bundle's address would not change. | Operation C. Nothing was changed. |
 | `lib:deprecate: https://static.knobby.io serves … but … records …` | The website and the record disagree about the version. | Wait a few minutes if `main` was just merged, then retry. Otherwise run Operation H and tell the owner. Nothing was changed. |
@@ -499,7 +512,7 @@ git clean -fd cdn/lib-retained cdn/licenses
 
 | Asset | Its version comes from | Version today | Address |
 |---|---|---|---|
-| `dompurify` | `dompurify` | 3.4.17 | `/lib/dompurify-3.4.17.js` |
+| `dompurify` | `dompurify` | 3.5.1 | `/lib/dompurify-3.5.1.js` |
 | `codemirror6` | `@codemirror/view` (bundle of 28) | 6.43.15 | `/lib/codemirror6-6.43.15.js` |
 | `maxgraph` | `@maxgraph/core` | 0.22.0 | `/lib/maxgraph-0.22.0.js` |
 | `a2ui-runtime` | `@a2ui/web_core` (bundle of 14) | 0.15.0 | `/lib/a2ui-runtime-0.15.0.js` |
@@ -507,15 +520,22 @@ git clean -fd cdn/lib-retained cdn/licenses
 | `signalr` | `@microsoft/signalr` | 8.0.0 | `/lib/signalr-8.0.0.js` |
 | `cytoscape` | `cytoscape` | 3.26.0 | `/lib/cytoscape-3.26.0.js` |
 | `chart.js` | `chart.js` | 4.5.1 | `/lib/chart.js-4.5.1.js` |
-| `vditor` | `vditor` | 3.11.2 | `/lib/vditor-3.11.2/` (419 files) |
-| `vditor-css` | `vditor` | 3.11.2 | `/lib/vditor-css-3.11.2/index.css` |
-| `vditor-integrity` | `vditor` | 3.11.2 | `/lib/vditor-integrity-3.11.2.js` |
+| `chartjs-chart-matrix` | `chartjs-chart-matrix` | 3.1.0 | `/lib/chartjs-chart-matrix-3.1.0.js` |
+| `luxon` | `luxon` | 3.7.2 | `/lib/luxon-3.7.2.js` |
+| `chartjs-adapter-luxon` | `chartjs-adapter-luxon` | 1.3.1 | `/lib/chartjs-adapter-luxon-1.3.1.js` |
+| `chartjs-plugin-annotation` | `chartjs-plugin-annotation` | 3.1.0 | `/lib/chartjs-plugin-annotation-3.1.0.js` |
+| `chartjs-plugin-zoom` | `chartjs-plugin-zoom` | 3.0.2 | `/lib/chartjs-plugin-zoom-3.0.2.js` |
+| `vditor` | `vditor` (and `mermaid`, built into the tree) | 3.11.3 | `/lib/vditor-3.11.3/` (421 files) |
+| `vditor-css` | `vditor` | 3.11.3 | `/lib/vditor-css-3.11.3/index.css` |
+| `vditor-integrity` | `vditor` | 3.11.3 | `/lib/vditor-integrity-3.11.3.js` |
 | `bootstrap` | `bootstrap` | 5.3.8 | `/lib/bootstrap-5.3.8.js` |
 | `marked` | `marked` | 18.1.3 | `/lib/marked-18.1.3.js` |
 | `katex` | `katex` | 0.19.1 | `/lib/katex-0.19.1.js` |
 | `katex-css` | `katex` | 0.19.1 | `/lib/katex-css-0.19.1/` |
 | `font-awesome` | `@fortawesome/fontawesome-free` | 6.5.1 | `/lib/font-awesome-6.5.1/` |
 | `bootstrap-icons` | `bootstrap-icons` | 1.13.1 | `/lib/bootstrap-icons-1.13.1/` |
+| `inter` | `@fontsource-variable/inter` | 5.3.2 | `/lib/inter-5.3.2/` |
+| `jetbrains-mono` | `@fontsource/jetbrains-mono` | 5.3.1 | `/lib/jetbrains-mono-5.3.1/` |
 
 This table is a snapshot from 2026-11-14. The live list is always at `https://static.knobby.io/lib-deprecations.json`, under `current`.
 
@@ -525,7 +545,7 @@ Some packages make more than one asset:
 
 When one of those packages moves, deprecate all of its assets in one `lib:deprecate` command.
 
-A vditor deprecation is large. It freezes 419 files, about 22 MB, for 60 days. That is allowed, but tell the owner before you do it.
+A vditor deprecation is large. It freezes about 420 files, about 22 MB, for 60 days. That is allowed, but tell the owner before you do it.
 
 ---
 

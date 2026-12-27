@@ -4,7 +4,7 @@
 
 Compact status summary of the master component list. For full specs and descriptions, see [MASTER_COMPONENT_LIST.md](MASTER_COMPONENT_LIST.md).
 
-**126 implemented** of 276 component entries.
+**161 implemented** of 336 component entries.
 
 ## By Section
 
@@ -22,7 +22,7 @@ Compact status summary of the master component list. For full specs and descript
 | 10 | Metrics & Visualization | 8 | 9 | ✅Gauge (Time / Value), ✅KPI / Metric Card, ✅Chart Panel (Chart.js wrapper), ⬜Dashboard Grid, ✅SpineMap (Capability Map), +4 more |
 | 11 | Events & Activity | 2 | 3 | ✅Event Timeline, ✅Activity Feed, ⬜Changelog / Release Notes Display |
 | 12 | User Experience & Onboarding | 10 | 11 | ✅Walkthrough (Guided Tour), ✅Command Palette (AI-Enhanced), ⬜Contextual Onboarding Hotspots, ✅Empty State, ✅Skeleton Loader, +6 more |
-| 13 | Filtering, Search & Tagging | 4 | 6 | ⬜Facet Filter Sidebar, ✅Facet-Aware Search Bar, ✅Freeform & Taxonomy Tagger, ⬜Saved Views / Saved Filters, ✅Search Box, ✅Query Language Syntax Colors |
+| 13 | Filtering, Search & Tagging | 5 | 7 | ⬜Facet Filter Sidebar, ✅Facet-Aware Search Bar, ✅Freeform & Taxonomy Tagger, ⬜Saved Views / Saved Filters, ✅Search Box, +2 more |
 | 14 | File & Content Management | 3 | 4 | ✅File Upload / Download Manager, ⬜Screenshot & Video Capture, ✅File Explorer / Asset Browser, ✅ExplorerPicker (Resource Selection) |
 | 15 | Workspace & Navigation | 4 | 6 | ✅Multi-Tenant Switcher, ⬜Draggable Workspace Tabs, ✅Breadcrumb Navigation (Contextual), ⬜Multi-Level Collapsible Sidebar, ✅User Menu, ✅App Launcher |
 | 16 | Governance & Security | 2 | 3 | ✅RBAC Permission Matrix, ✅Immutable Audit Log Viewer, ⬜Secret / API Key Manager |
@@ -31,14 +31,15 @@ Compact status summary of the master component list. For full specs and descript
 | 19 | Layout & Presentation | 2 | 5 | ⬜Kanban Board, ⬜Calendar / Scheduler View, ⬜Comparison Table, ✅Property Inspector (Slide-out Drawer), ✅Split / Resizable Panes |
 | 20 | System Feedback & Indicators | 10 | 11 | ✅Status Badges & Health Indicators, ✅Toast / Snackbar Notifications, ⬜Inline Validation & Field-Level Feedback, ✅Pill (Inline Entity Reference), ✅RichTextInput (Lightweight Rich Text), +6 more |
 | 21 | Layout Container Components | 11 | 17 | ⬜Background, ⬜Layout Container Components, ✅Border Layout Container, ✅Box Layout Container (Stack), ✅Flow Layout Container (Wrap), +12 more |
-| 22 | Work, Execution & Automation Management | 1 | 29 | ⬜Work Item & Record Management, ⬜Dynamic Form Builder, ⬜Custom Field Definition Manager, ⬜Work Item Card (Configurable), ⬜Record Detail Page (Composable), +24 more |
+| 22 | Work, Execution & Automation Management | 3 | 29 | ⬜Work Item & Record Management, ⬜Dynamic Form Builder, ⬜Custom Field Definition Manager, ⬜Work Item Card (Configurable), ⬜Record Detail Page (Composable), +24 more |
 | 23 | Operations, Strategy, Change Management, Approval, Orchestration & Infrastructure | 1 | 27 | ⬜Background, ⬜Strategic Goal & OKR Management, ⬜OKR Hierarchy Tree, ⬜Goal Progress Dashboard, ⬜Scenario Planner / What-If Comparator, +22 more |
 | 24 | Log Console & Enterprise Engagement | 1 | 11 | ⬜Background, ⬜Developer & Operations Tooling, ✅Log Console, ⬜Enterprise Engagement & Social, ⬜Social Post Composer, +6 more |
 | 25 | Smart Text Input Engine | 1 | 14 | ⬜Background, ✅Smart Text Input Engine (STIE), ⬜Sub-Systems, ⬜Trigger Registry, ⬜Input Adapter Interface, +9 more |
 | 26 | ERP, ITSM, Process Intelligence, Orchestration & Agentic Enterprise | 0 | 20 | ⬜Background & Research Sources, ⬜Process Mining & Intelligence, ⬜Process Discovery Map, ⬜BPMN Heatmap Overlay, ⬜Variant Explorer, +15 more |
 | 27 | Dynamic UI | 5 | 5 | ✅DynamicCanvas, ✅WorkspaceShell, ✅ChatDock, ✅StickyNote, ✅Annotation |
-| 28 | Public Surfaces | 4 | 4 | ✅Marketing Hero, ✅Site Footer, ✅Auth Card (Login Surface Parity), ✅Theme Init (Pre-Paint Theme Script) |
+| 28 | Public Surfaces | 20 | 20 | ✅Marketing Hero, ✅Site Footer, ✅Auth Card (Login Surface Parity), ✅Theme Init (Pre-Paint Theme Script), ✅Site Header, +15 more |
 | 30 | Workflow System Components | 0 | 19 | ⬜Background, ⬜New Components, ⬜CEL Editor, ⬜Protected Value, ⬜Evidence-Linked Prose, +14 more |
+| 31 | General Components, Charts and Operations | 16 | 43 | ⬜Background, ⬜New Components, ✅Rich Button (P1), ✅Split Button (P1), ✅Progress Button (P1), +38 more |
 
 ## Implemented Components
 
@@ -66,7 +67,7 @@ Compact status summary of the master component list. For full specs and descript
 
 **12. User Experience & Onboarding:** 12.1 Walkthrough (Guided Tour) | 12.2 Command Palette (AI-Enhanced) | 12.4 Empty State | 12.5 Skeleton Loader | 12.6 DocViewer (Documentation Layout) | 12.7 HelpDrawer (Contextual Help Panel) | 12.8 HelpTooltip (Contextual Help Icon) | 12.9 HoverCard (Informational Hover Preview) | 12.10 Context Menu | 12.11 Gesture Recognizer (Touch, Mouse and Pen)
 
-**13. Filtering, Search & Tagging:** 13.2 Facet-Aware Search Bar | 13.3 Freeform & Taxonomy Tagger | 13.5 Search Box | 13.6 Query Language Syntax Colors
+**13. Filtering, Search & Tagging:** 13.2 Facet-Aware Search Bar | 13.3 Freeform & Taxonomy Tagger | 13.5 Search Box | 13.7 Query Expression Builder | 13.6 Query Language Syntax Colors
 
 **14. File & Content Management:** 14.1 File Upload / Download Manager | 14.3 File Explorer / Asset Browser | 14.4 ExplorerPicker (Resource Selection)
 
@@ -84,7 +85,7 @@ Compact status summary of the master component list. For full specs and descript
 
 **21. Layout Container Components:** 21.2.1 Border Layout Container | 21.2.2 Box Layout Container (Stack) | 21.2.3 Flow Layout Container (Wrap) | 21.2.4 Grid Layout Container (Uniform) | 21.2.5 Flex Grid Layout Container (Advanced) | 21.2.6 Card Layout Container (Indexed Stack) | 21.2.7 Layer Layout Container (Z-Stack) | 21.2.8 Anchor Layout Container (Constraint) | 21.2.9 Dock Layout Container (IDE-Style) | 21.2.10 Split Layout Container (Resizable Panes) | 21.2.11 Stack Layout (Collapsible Panels)
 
-**22. Work, Execution & Automation Management:** 22.1.5 Relationship / Link Manager
+**22. Work, Execution & Automation Management:** 22.1.5 Relationship / Link Manager | 22.2.1 Gantt / Timeline Chart | 22.3.2 SLA Timer / Countdown Display
 
 **23. Operations, Strategy, Change Management, Approval, Orchestration & Infrastructure:** 23.5.4 Dependency Topology Map
 
@@ -94,7 +95,9 @@ Compact status summary of the master component list. For full specs and descript
 
 **27. Dynamic UI:** 27.1 DynamicCanvas | 27.2 WorkspaceShell | 27.3 ChatDock | 27.4 StickyNote | 27.5 Annotation
 
-**28. Public Surfaces:** 28.1 Marketing Hero | 28.2 Site Footer | 28.3 Auth Card (Login Surface Parity) | 28.4 Theme Init (Pre-Paint Theme Script)
+**28. Public Surfaces:** 28.1 Marketing Hero | 28.2 Site Footer | 28.3 Auth Card (Login Surface Parity) | 28.4 Theme Init (Pre-Paint Theme Script) | 28.5 Site Header | 28.6 Media Frame | 28.7 Consent Banner | 28.8 Consent Prompt | 28.9 Site Section | 28.10 Feature Grid | 28.11 Feature Row | 28.12 CTA Band | 28.13 Stack Diagram | 28.14 FAQ List | 28.15 Comparison Table | 28.16 Logo Cloud | 28.17 Testimonials | 28.18 Stat Band | 28.19 Pricing Table | 28.20 Site Backdrop
+
+**31. General Components, Charts and Operations:** 31.2.1 Rich Button (P1) | 31.2.2 Split Button (P1) | 31.2.3 Progress Button (P1) | 31.2.5 Choice Cards (P1) | 31.2.6 Number Input (P1) | 31.2.7 Readout and Readout List (P1) | 31.2.10 Control Lock (P2) | 31.3.1 NotificationCenter (17.1): alerts that need acknowledgment (P1) | 31.3.5 ConfirmDialog (2.3): slide to confirm (P1) | 31.4.1 ChartPanel: more kinds that Chart.js draws (P1) | 31.4.2 ChartPanel: reference lines, bands and event markers (P1) | 31.4.3 ChartPanel: time axis, zoom and linked charts (P1) | 31.4.5 Heatmap and Calendar Heatmap (P1) | 31.5.1 On-Call Schedule (P1) | 31.5.4 Incident Header and Responder Roster (P1) | 31.5.5 Uptime Bar (P1)
 
 ## Not Yet Implemented
 
@@ -130,7 +133,7 @@ Compact status summary of the master component list. For full specs and descript
 
 **21. Layout Container Components:** 21.1 Background | 21.2 Layout Container Components | 21.3 Composability Infrastructure | 21.3.1 Layout Composition Rules | 21.4 Comparison Matrix | 21.5 Priority & Implementation Order
 
-**22. Work, Execution & Automation Management:** 22.1 Work Item & Record Management | 22.1.1 Dynamic Form Builder | 22.1.2 Custom Field Definition Manager | 22.1.3 Work Item Card (Configurable) | 22.1.4 Record Detail Page (Composable) | 22.2. Planning & Tracking Views | 22.2.1 Gantt / Timeline Chart | 22.2.2 Backlog / Priority List | 22.2.3 Sprint / Cycle Board | 22.2.4 Roadmap / Initiative View | 22.3. Case & Lifecycle Management | 22.3.1 Case Lifecycle Stage Tracker | 22.3.2 SLA Timer / Countdown Display | 22.3.3 Triage / Inbox Queue | 22.4. Automation, Agents & Policy | 22.4.1 Snippet / Template Manager | 22.4.2 Agent Workflow Monitor (Live) | 22.4.3 Policy Rule Editor | 22.4.4 Decision Table | 22.4.5 Automation Rule Builder (Event → Condition → Action) | 22.5. Burndown, Velocity & Analytics | 22.5.1 Burndown / Burnup Chart | 22.5.2 Velocity Chart | 22.5.3 Cumulative Flow Diagram (CFD) | 22.6. Communication & Context | 22.6.1 Mention / Autocomplete Popover | 22.6.2 Rich Activity Log (Unified) | 22.7. Cross-Reference: How These Components Compose
+**22. Work, Execution & Automation Management:** 22.1 Work Item & Record Management | 22.1.1 Dynamic Form Builder | 22.1.2 Custom Field Definition Manager | 22.1.3 Work Item Card (Configurable) | 22.1.4 Record Detail Page (Composable) | 22.2. Planning & Tracking Views | 22.2.2 Backlog / Priority List | 22.2.3 Sprint / Cycle Board | 22.2.4 Roadmap / Initiative View | 22.3. Case & Lifecycle Management | 22.3.1 Case Lifecycle Stage Tracker | 22.3.3 Triage / Inbox Queue | 22.4. Automation, Agents & Policy | 22.4.1 Snippet / Template Manager | 22.4.2 Agent Workflow Monitor (Live) | 22.4.3 Policy Rule Editor | 22.4.4 Decision Table | 22.4.5 Automation Rule Builder (Event → Condition → Action) | 22.5. Burndown, Velocity & Analytics | 22.5.1 Burndown / Burnup Chart | 22.5.2 Velocity Chart | 22.5.3 Cumulative Flow Diagram (CFD) | 22.6. Communication & Context | 22.6.1 Mention / Autocomplete Popover | 22.6.2 Rich Activity Log (Unified) | 22.7. Cross-Reference: How These Components Compose
 
 **23. Operations, Strategy, Change Management, Approval, Orchestration & Infrastructure:** 23.1 Background | 23.2 Strategic Goal & OKR Management | 23.2.1 OKR Hierarchy Tree | 23.2.2 Goal Progress Dashboard | 23.2.3 Scenario Planner / What-If Comparator | 23.3 Approval & Change Management | 23.3.1 Approval Flow Designer | 23.3.2 Approval Task Card | 23.3.3 Change Request Tracker | 23.4 Orchestration & Pipeline Management | 23.4.1 Pipeline Execution Visualizer | 23.4.2 Environment Manager | 23.4.3 Deployment Strategy Selector | 23.5 Service Catalog & Infrastructure Health | 23.5.1 Service Catalog Browser | 23.5.2 Service Scorecard | 23.5.3 Resource Capacity Planner | 23.6 Engineering Intelligence & Flow Metrics | 23.6.1 DORA Metrics Dashboard | 23.6.2 Cycle Time Breakdown Chart | 23.6.3 Investment Allocation Tracker | 23.7 Knowledge & Collaboration | 23.7.1 Knowledge Page Editor (Structured Wiki) | 23.7.2 Status Update / Check-In Composer | 23.7.3 Runbook / Playbook Runner | 23.8 Cross-Reference: How These Components Compose
 
@@ -141,4 +144,6 @@ Compact status summary of the master component list. For full specs and descript
 **26. ERP, ITSM, Process Intelligence, Orchestration & Agentic Enterprise:** 26.1 Background & Research Sources | 26.2 Process Mining & Intelligence | 26.2.1 Process Discovery Map | 26.2.2 BPMN Heatmap Overlay | 26.2.3 Variant Explorer | 26.2.4 Conformance Overlay (As-Is vs. To-Be) | 26.3 Guided Operations & Contextual Actions | 26.3.1 Guided Decision Tree | 26.3.2 Related Actions Menu (Context-Sensitive) | 26.3.3 Worklet / Quick-Action Tile Grid | 26.4 Agentic Enterprise — Agent Management & Governance | 26.4.1 Agent Registry / Fleet Dashboard | 26.4.2 Agent Guardrail Configuration Panel | 26.4.3 Agent Execution Trace Viewer | 26.4.4 Human-in-the-Loop Intervention Panel | 26.5 Analytical Compositions & ERP Patterns | 26.5.1 Analytical List Page | 26.5.2 Business Process Instance Viewer | 26.6 Cross-Reference: Composition Patterns | 26.7 Research Notes: Components Considered But Already Covered
 
 **30. Workflow System Components:** 30.1 Background | 30.2 New Components | 30.2.1 CEL Editor | 30.2.2 Protected Value | 30.2.3 Evidence-Linked Prose | 30.2.4 Point-in-Time Control | 30.2.5 Evidence Panel | 30.2.6 Proposal Card | 30.2.7 Screen Builder (Planned, Tentative) | 30.2.8 Proposal Review | 30.3 Required Extensions to Existing Components | 30.3.1 GraphCanvas (10.5, 10.6) | 30.3.2 Form Dialog (2.5) and Multi-Stage Stepper (18.2) | 30.3.3 Chart Panel (10.2.1) | 30.3.4 Data Grid (5.1) | 30.3.5 Pill (20.4) | 30.3.6 Event Timeline (11.1) and Immutable Audit Log Viewer (16.2) | 30.4 Cross-Reference: How These Components Compose | 30.5 Names in the Addendum and in This Library
+
+**31. General Components, Charts and Operations:** 31.1 Background | 31.2 New Components | 31.2.4 State Switch (P2) | 31.2.8 Alert Frame (P2) | 31.2.9 Voice Recorder (P2) | 31.2.11 Verdict Toggle (P2) | 31.2.12 On-Screen Number Pad (P3) | 31.3 Extensions to Existing Components | 31.3.2 Gauge (10.1): a trend variant (P2) | 31.3.3 19.2 Calendar / Scheduler View: compact forms (P2) | 31.3.4 Stepper (18.2): dots, and live run states (P3) | 31.3.6 WorkspaceShell (27.2) or StatusBar (7.2): a clock (P3) | 31.3.7 Toolbar (7.1): toggle buttons with two icons (P3) | 31.4 Charts | 31.4.4 ChartPanel: export and patterns (P2) | 31.4.6 Treemap and Sunburst (P2) | 31.4.7 Funnel (P2) | 31.4.8 Box Plot (P3) | 31.4.9 Other kinds (P3) | 31.5 Operations and Incident Response | 31.5.2 Escalation Policy Editor (P2) | 31.5.3 Alert Console (P2) | 31.5.6 Service Status Board (P2) | 31.5.7 Maintenance Window (P3) | 31.5.8 Event Timeline (11.1): an incident log (P2) | 31.6 Already Covered | 31.7 Owner Decisions, 15 December 2026
 

@@ -64,6 +64,8 @@ export const ACTIONITEMS_MANIFEST: CapabilityManifest =
     // How this component appears to agent protocols (ADR-219, ADR-222, ADR-230, readiness step 2 B7).
     protocol: {
         hostOnly: {
+            undoMove: "Undoing a move means undoing the host's save, which only the host can reach. "
+                + "It also needs toast.js on the page, and the list throws when it is created without it.",
             renderItemHoverCard: "A render function that may return a DOM element; the built-in hover card "
                 + "applies over A2UI.",
             onContentEdit: "Fires with onItemUpdate on the same edit; the itemUpdate event carries the new "

@@ -453,6 +453,33 @@ describe("surface contract (B7)", () =>
         mgr.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("on(save)_FiresSynchronouslyWithoutOnSave_AndPayloadIsAJsonCopy after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const mgr = createPromptTemplateManager(makeOptions({ templates: [makeTemplate({ id: "t1",
+            name: "Greeting", metadata: { secret: 1 } })] }), "test-promptmgr");
+        const seen: Record<string, unknown>[] = [];
+        mgr.on("save", (p) => seen.push(p as Record<string, unknown>));
+
+        el<HTMLInputElement>(".promptmanager-name-input").value = "Hello there";
+        el(".promptmanager-name-input").dispatchEvent(new Event("input"));
+        container.querySelector(".promptmanager")!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        container.querySelector(".promptmanager")!.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "s", ctrlKey: true, bubbles: true }));
+
+        expect(seen).toHaveLength(1);
+        expect(seen[0]).toEqual(expect.objectContaining({ id: "t1", name: "Hello there", version: 1 }));
+        expect(seen[0]).not.toHaveProperty("metadata");
+        (seen[0].tags as string[]).push("mutated");
+        expect(mgr.getTemplates()[0].tags).toEqual(["greeting"]);
+        mgr.destroy();
+    });
+
     test("on(save)_SilentWhenOnSaveRejects", async () =>
     {
         const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -823,6 +850,42 @@ describe("Use (#58)", () =>
         useButton()!.click();
 
         expect(second!.variables.name).toBe("Ada");
+        mgr.destroy();
+    });
+});
+
+// ============================================================================
+// #181. The divider under a finger (TOUCH_EXPERIENCE.md section 9, item 5)
+// ============================================================================
+
+describe("the PromptTemplateManager divider (#181)", () =>
+{
+    /** The divider, with the pointer capture jsdom lacks. */
+    function divider(): HTMLElement
+    {
+        const el = document.querySelector<HTMLElement>(".promptmanager-divider")!;
+        el.setPointerCapture = vi.fn();
+        el.hasPointerCapture = vi.fn(() => true);
+        el.releasePointerCapture = vi.fn();
+        return el;
+    }
+
+    test("a drag sets the list width, and a cancel puts the width from before the drag back", () =>
+    {
+        const mgr = createPromptTemplateManager(makeOptions({ listWidth: 280 }), "test-promptmgr");
+        const list = document.querySelector<HTMLElement>(".promptmanager-list-pane-inner")!;
+        const bar = divider();
+        expect(list.style.getPropertyValue("--promptmanager-list-width")).toBe("280px");
+
+        // jsdom gives the list no width, so a drag of 260 sets it to 260px.
+        bar.dispatchEvent(new PointerEvent("pointerdown", { clientX: 100, pointerId: 1, cancelable: true }));
+        bar.dispatchEvent(new PointerEvent("pointermove", { clientX: 360, pointerId: 1 }));
+        expect(list.style.getPropertyValue("--promptmanager-list-width")).toBe("260px");
+
+        bar.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1 }));
+        bar.dispatchEvent(new PointerEvent("pointermove", { clientX: 600, pointerId: 1 }));
+
+        expect(list.style.getPropertyValue("--promptmanager-list-width")).toBe("280px");
         mgr.destroy();
     });
 });

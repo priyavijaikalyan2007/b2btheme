@@ -114,6 +114,14 @@ Creates and mounts a LatexEditor instance.
 | `destroy()` | `void` | Clean up and remove |
 | `getElement()` | `HTMLElement` | Root DOM element |
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The source is a plain text area, so the operating system owns its caret, selection and scroll.
+
+- **The toolbar stays above the on-screen keyboard.** While the source has focus and the keyboard is open, the toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the source does not move. It goes back when the keyboard closes or focus leaves (#181).
+- **A press on a toolbar button keeps the focus in the source**, so the keyboard stays open. The click acts.
+- **Targets.** Under a coarse pointer, the toolbar's buttons, the palette's cells and its tabs are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |

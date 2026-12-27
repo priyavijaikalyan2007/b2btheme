@@ -1,0 +1,98 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: ControlLockStyles
+ * 📜 PURPOSE: Styles for ControlLock (specs/controllock.prd.md). A free
+ *    control has an open lock and the word Free; a held one has a closed lock
+ *    and the holder's chip, so color is never the only sign.
+ * 🔗 RELATES: [[ControlLock]], [[PersonChip]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.controllock {
+    display: inline-flex;
+    flex-direction: column;
+    gap: $sp-4;
+    color: var(--bs-body-color);
+
+    &:focus-visible {
+        outline: 2px solid var(--bs-focus-ring-color);
+        outline-offset: 2px;
+    }
+}
+
+.controllock-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $sp-6;
+}
+
+.controllock-icon {
+    color: var(--bs-secondary-color);
+}
+
+.controllock-label {
+    font-weight: 600;
+}
+
+.controllock-holder {
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-4;
+}
+
+.controllock-free {
+    color: var(--bs-success-text-emphasis);
+}
+
+.controllock-you {
+    padding: 0 $sp-6;
+    border: 1px solid currentColor;
+    border-radius: var(--bs-border-radius-pill);
+    color: var(--bs-primary-text-emphasis);
+    font-size: $font-size-sm;
+    line-height: 1.4;
+}
+
+.controllock-note,
+.controllock-reason {
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.controllock[data-status="mine"] .controllock-note {
+    color: var(--bs-warning-text-emphasis);
+}
+
+.controllock-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $sp-4;
+
+    &:empty {
+        display: none;
+    }
+}
+
+.controllock-actions [aria-disabled="true"] {
+    opacity: 0.65;
+    cursor: progress;
+}
+
+.controllock[data-status="free"] .controllock-icon {
+    color: var(--bs-success-text-emphasis);
+}
+
+.controllock[data-status="mine"] .controllock-icon {
+    color: var(--bs-primary-text-emphasis);
+}

@@ -92,4 +92,42 @@ describe("anchorProblems (#28)", () =>
                 .toEqual([expect.stringMatching(/TypeBadge\.icon changed/)]);
         });
     });
+
+    describe("a recorded removal", () =>
+    {
+        type Defs = { $defs: Record<string, { properties: Record<string, unknown> }> };
+        const removal = ACCEPTED_NARROWINGS.find((n) => "def" in n) as { def: string; removes: string };
+        const defOf = (c: unknown) => (c as Defs).$defs[removal.def];
+        const withField = () =>
+        {
+            const c = copy();
+            defOf(c).properties[removal.removes] = { type: "string" };
+            return c;
+        };
+        const without = () => { const c = withField(); delete defOf(c).properties[removal.removes]; return c; };
+
+        test("passes exactly the recorded property leaving its type", () =>
+        {
+            expect(anchorProblems(new Map([[FILE, withField()]]), new Map([[FILE, without()]]))).toEqual([]);
+        });
+
+        test("does not pass the removal alongside another edit to the type", () =>
+        {
+            const next = without();
+            defOf(next).properties.extra = { type: "string" };
+            const base = withField();
+            defOf(base).properties.other = { type: "string" };
+
+            expect(anchorProblems(new Map([[FILE, base]]), new Map([[FILE, next]])))
+                .toEqual([expect.stringMatching(new RegExp(`\\$defs\\.${removal.def} changed`))]);
+        });
+
+        test("does not pass the removal in another file", () =>
+        {
+            const file = "catalog-v2.json";
+
+            expect(anchorProblems(new Map([[file, withField()]]), new Map([[file, without()]])))
+                .toEqual([expect.stringMatching(new RegExp(`\\$defs\\.${removal.def} changed`))]);
+        });
+    });
 });

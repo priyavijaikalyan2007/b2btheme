@@ -1,0 +1,175 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-SplitButton
+  PURPOSE: Standalone demo page for the SplitButton component (specs/splitbutton.prd.md).
+  RELATES: [[SplitButton]], [[ContextMenu]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SplitButton - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/contextmenu/contextmenu.css">
+    <link rel="stylesheet" href="../../dist/components/splitbutton/splitbutton.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            SplitButton
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="splitbutton-section">
+            <h2><i class="bi bi-menu-button-wide"></i> SplitButton</h2>
+            <p class="text-muted">A button in two parts. The main part runs the default action, and the arrow part
+                opens a menu of related actions. Press the arrow part, or press Alt and ArrowDown on the main part.</p>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h3 class="h5">Save, with other ways to save</h3>
+                    <p class="text-muted small">The menu lists the other actions.</p>
+                    <div id="splitbutton-demo-save"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Export, remembered, with options</h3>
+                    <p class="text-muted small">A format picked from the menu becomes the main action. The options
+                        go with every export.</p>
+                    <div id="splitbutton-demo-export"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Merge, in green, with a danger action</h3>
+                    <div id="splitbutton-demo-merge"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Send, small and large</h3>
+                    <div class="d-flex gap-3 align-items-center">
+                        <div id="splitbutton-demo-send-sm"></div>
+                        <div id="splitbutton-demo-send-lg"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Each part disabled on its own</h3>
+                    <div class="d-flex flex-wrap gap-3">
+                        <div id="splitbutton-demo-main-off"></div>
+                        <div id="splitbutton-demo-menu-off"></div>
+                        <div id="splitbutton-demo-all-off"></div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="small mt-4 mb-0">Last action: <code id="splitbutton-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/contextmenu/contextmenu.js"></script>
+    <script src="../../dist/components/splitbutton/splitbutton.js"></script>
+
+    <script>
+    // SplitButton demos. Each action writes to the log line, as text.
+    var log = document.getElementById("splitbutton-log");
+
+    function logAction(id, options)
+    {
+        log.textContent = id + " " + JSON.stringify(options);
+    }
+
+    var SEND = [
+        { id: "send", label: "Send", icon: "send" },
+        { id: "schedule", label: "Schedule send", icon: "clock" },
+    ];
+
+    createSplitButton("splitbutton-demo-save", {
+        actions: [
+            { id: "save", label: "Save", icon: "save" },
+            { id: "save-as", label: "Save as" },
+            { id: "copy", label: "Save a copy", icon: "files" },
+        ],
+        onAction: logAction,
+    });
+
+    createSplitButton("splitbutton-demo-export", {
+        actions: [
+            { id: "pdf", label: "Export as PDF", icon: "filetype-pdf" },
+            { id: "csv", label: "Export as CSV", icon: "filetype-csv" },
+            { id: "xlsx", label: "Export as Excel", icon: "filetype-xlsx" },
+        ],
+        variant: "outline-primary",
+        rememberLast: true,
+        options: [
+            { id: "comments", label: "With comments" },
+            { id: "hidden", label: "Hidden rows", checked: true },
+        ],
+        menuLabel: "Other formats and options",
+        onAction: logAction,
+        onPrimaryChange: function(id) { console.log("[Demo] primary is now", id); },
+    });
+
+    createSplitButton("splitbutton-demo-merge", {
+        actions: [
+            { id: "merge", label: "Merge pull request", icon: "git" },
+            { id: "squash", label: "Squash and merge" },
+            { id: "rebase", label: "Rebase and merge" },
+            { id: "close", label: "Close without merging", danger: true },
+        ],
+        variant: "success",
+        onAction: logAction,
+    });
+
+    createSplitButton("splitbutton-demo-send-sm", { actions: SEND, size: "sm", onAction: logAction });
+    createSplitButton("splitbutton-demo-send-lg", { actions: SEND, size: "lg", onAction: logAction });
+
+    createSplitButton("splitbutton-demo-main-off", {
+        actions: SEND, variant: "secondary", primaryDisabled: true, onAction: logAction,
+    });
+    createSplitButton("splitbutton-demo-menu-off", {
+        actions: SEND, variant: "secondary", menuDisabled: true, onAction: logAction,
+    });
+    createSplitButton("splitbutton-demo-all-off", {
+        actions: SEND, variant: "secondary", disabled: true, onAction: logAction,
+    });
+    </script>
+</body>
+</html>

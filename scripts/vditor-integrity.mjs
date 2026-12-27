@@ -16,7 +16,7 @@
  *
  * WHY A NEW FILE, NOT AN EDIT OF THE SERVED ENTRY
  * -----------------------------------------------
- * `/lib/vditor-3.11.2/dist/index.min.js` is immutable, and pages already pin
+ * `/lib/vditor-3.11.3/dist/index.min.js` is immutable, and pages already pin
  * its hash. Changing its bytes would make every one of those pages refuse it.
  * The tree stays a verbatim copy of the npm release, and this file is the one
  * place that differs from it.
@@ -71,7 +71,7 @@ function filesUnder(baseDir, dir)
  * build that deploys. An unsorted table would give the deployed file a
  * different hash from a local build.
  *
- * @param {string} baseDir The copied tree, such as dist/lib/vditor-3.11.2.
+ * @param {string} baseDir The copied tree, such as dist/lib/vditor-3.11.3.
  * @returns {Record<string, string>} Path to SRI hash.
  */
 export function hashTable(baseDir)
@@ -115,7 +115,7 @@ const MATHJAX_REFUSED = "[vditor-integrity] MathJax cannot be loaded with an int
     + "because vditor runs it from downloaded text. Set math.engine to \\\"KaTeX\\\".";
 
 /**
- * The edits, each with the exact text it replaces in Vditor 3.11.2's
+ * The edits, each with the exact text it replaces in Vditor 3.11.3's
  * dist/index.min.js. Module 413 holds the two script loaders, and module 290
  * holds the stylesheet loader. Vditor.preview() and the editor share them.
  */
@@ -123,8 +123,8 @@ export const PATCHES = [
     {
         name: "prelude",
         why: "the hash table and its lookup, in scope for every module",
-        find: "return(()=>{var e={173:",
-        replace: (table, version) => "return(()=>{" + prelude(table, version) + "var e={173:",
+        find: "return(()=>{var e={132:",
+        replace: (table, version) => "return(()=>{" + prelude(table, version) + "var e={132:",
     },
     {
         name: "script loader",

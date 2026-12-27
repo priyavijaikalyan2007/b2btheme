@@ -103,6 +103,11 @@ interface PeriodValue {
 | `setYear(year)` | `void` | Navigate to year |
 | `destroy()` | `void` | Clean up DOM and listeners |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the toggle and the year buttons are 44 px, and the input and each period 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |

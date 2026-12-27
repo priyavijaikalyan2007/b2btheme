@@ -10,9 +10,9 @@ HelpDrawer is a **singleton** component — one per page. It slides in from the 
 
 ```html
 <!-- Vditor CDN (required for markdown rendering) -->
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
 
 <!-- HelpDrawer -->
@@ -82,6 +82,12 @@ drawer.close();
 | `title` | `string` | Yes | Header title |
 | `markdown` | `string` | No | Inline markdown |
 | `url` | `string` | No | URL to fetch markdown |
+
+## Pointer and touch
+
+- **The edge** takes a finger 22 px either side under a coarse pointer, and leaves a vertical swipe to the page (`touch-action: pan-y`). A canceled resize puts the width back (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the back and close buttons are 44 px. Hover colors show only on a device with hover.
+- **Scrolling and height.** The body and its code blocks keep their scroll at the end. The drawer sizes with `100dvh`, so its bottom stays above the browser's toolbar on a phone.
 
 ## Keyboard
 

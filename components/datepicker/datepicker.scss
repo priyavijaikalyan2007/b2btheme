@@ -37,8 +37,10 @@
     border-color: var(--theme-input-border);
     color: var(--theme-text-secondary);
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -79,10 +81,12 @@
     padding: $padding-y-sm $padding-x-sm;
     transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        color: var(--theme-primary-text);
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -95,11 +99,13 @@
     line-height: 1;
     transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        color: var(--theme-primary-text);
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius;
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius;
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -150,9 +156,11 @@
     position: relative;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover:not(.datepicker-day-disabled):not(.datepicker-day-selected) {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover:not(.datepicker-day-disabled):not(.datepicker-day-selected) {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus {
@@ -165,8 +173,10 @@
 .datepicker-day-today:not(.datepicker-day-selected) {
     box-shadow: inset 0 0 0 2px $primary;
 
-    &:hover {
-        box-shadow: inset 0 0 0 2px $primary, 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            box-shadow: inset 0 0 0 2px $primary, 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -184,8 +194,10 @@
     color: var(--theme-text-muted);   // DEBT-VR-11: a border token is not a text colour
     cursor: not-allowed;
 
-    &:hover {
-        background: none;
+    @media (hover: hover) {
+        &:hover {
+            background: none;
+        }
     }
 }
 
@@ -210,9 +222,11 @@
     text-align: center;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -247,9 +261,11 @@
     text-align: center;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 }
 
@@ -305,8 +321,10 @@
     font-size: $font-size-sm;
     line-height: 1;
 
-    &:hover {
-        color: var(--theme-primary-text);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
     }
 }
 
@@ -424,5 +442,24 @@
     {
         min-width: unset;
         width: 90vw;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .datepicker-toggle,
+    .datepicker-help-icon,
+    .datepicker-today-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .datepicker-input,
+    .datepicker-month,
+    .datepicker-year {
+        min-height: 44px;
     }
 }

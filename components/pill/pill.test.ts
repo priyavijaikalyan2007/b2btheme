@@ -10,6 +10,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import
 {
     Pill,
@@ -378,3 +380,137 @@ describe("surface contract (B4)", () =>
         expect(JSON.parse(JSON.stringify(payloads))).toEqual(payloads);
     });
 });
+
+// ============================================================================
+// TOUCH: A TAP IS NOT A HOVER (#181)
+// ============================================================================
+
+describe("Pill hover on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 6: the pointer decides, not the device.
+    test("a mouse calls onHover and onHoverOut, and a finger calls neither", () =>
+    {
+        const onHover = vi.fn();
+        const onHoverOut = vi.fn();
+        const pill = new Pill(makeOptions({ onHover, onHoverOut }));
+        const el = pill.getElement();
+        const point = (type: string, pointerType: string): boolean =>
+            el.dispatchEvent(new PointerEvent(type, { pointerType }));
+
+        point("pointerenter", "touch");
+        point("pointerleave", "touch");
+        expect(onHover).not.toHaveBeenCalled();
+        expect(onHoverOut).not.toHaveBeenCalled();
+
+        point("pointerenter", "mouse");
+        point("pointerleave", "mouse");
+        expect(onHover).toHaveBeenCalledTimes(1);
+        expect(onHoverOut).toHaveBeenCalledTimes(1);
+        pill.destroy();
+    });
+});
+
+// ============================================================================
+// CANONICAL MARKUP AND ADOPT MODE
+// ============================================================================
+
+/** The README's markup block under a heading. */
+function readmeBlock(heading: string): string
+{
+    const readme = readFileSync(join(process.cwd(), "components", "pill", "README.md"), "utf8");
+    const block = new RegExp(`### ${heading}\\s+\`\`\`html\\n([\\s\\S]*?)\`\`\``).exec(readme);
+    if (!block) { throw new Error(`The README has no markup block under "${heading}".`); }
+    return block[1];
+}
+
+/** The element tree as tags, sorted attributes and trimmed text. */
+function shape(el: Element): unknown
+{
+    const attrs = Array.from(el.attributes).map(a => [a.name, a.value]).sort();
+    const kids = Array.from(el.childNodes)
+        .filter(n => n.nodeType === Node.ELEMENT_NODE || (n.textContent ?? "").trim() !== "")
+        .map(n => n.nodeType === Node.ELEMENT_NODE ? shape(n as Element) : (n.textContent ?? "").trim());
+    return [el.tagName.toLowerCase(), attrs, kids];
+}
+
+describe("Pill canonical markup and adopt mode", () =>
+{
+    let host: HTMLElement;
+
+    beforeEach(() =>
+    {
+        host = document.createElement("p");
+        host.innerHTML = `MCP ${readmeBlock("A pill in text")}`;
+        document.body.appendChild(host);
+    });
+
+    afterEach(() =>
+    {
+        host.remove();
+    });
+
+    test("Readme_APillInText_EqualsTheFactoryMarkup", () =>
+    {
+        const pill = createPill({ label: "Shipped", color: "green" });
+
+        expect(shape(pill.getElement())).toEqual(shape(host.querySelector(".pill") as Element));
+        pill.destroy();
+    });
+
+    test("Adopt_ThePagesPill_ReplacesNoNodeAndReadsIt", () =>
+    {
+        const page = host.querySelector(".pill") as HTMLElement;
+        const pill = createPill({ adopt: true, container: host });
+
+        expect(pill.getElement()).toBe(page);
+        expect(host.querySelectorAll(".pill").length).toBe(1);
+        pill.setLabel("Live");
+        expect(page.querySelector(".pill-label")?.textContent).toBe("Live");
+        pill.destroy();
+        expect(host.querySelector(".pill")).toBe(page);
+    });
+
+    test("Adopt_Clickable_SendsTheLabelAndDestroyLeavesTheMarkupAsSent", () =>
+    {
+        const page = host.querySelector(".pill") as HTMLElement;
+        const before = page.outerHTML;
+        const onClick = vi.fn();
+        const pill = createPill({ adopt: true, container: host, clickable: true, onClick, tooltip: "Details" });
+        const heard: unknown[] = [];
+        pill.on("click", (p) => { heard.push(p); });
+        const tabindex = page.getAttribute("tabindex");
+
+        page.click();
+        pill.destroy();
+
+        expect(tabindex).toBe("0");
+        expect(onClick).toHaveBeenCalledTimes(1);
+        expect(heard).toEqual(["Shipped"]);
+        expect(page.outerHTML).toBe(before);
+    });
+
+    test("Adopt_Dismissible_AddsTheButtonAndADismissRemovesThePill", () =>
+    {
+        const pill = createPill({ adopt: true, container: host, dismissible: true });
+        const heard: unknown[] = [];
+        pill.on("dismiss", (p) => { heard.push(p); });
+
+        (host.querySelector(".pill-dismiss") as HTMLElement).click();
+
+        expect(heard).toEqual(["Shipped"]);
+        expect(host.querySelector(".pill")).toBeNull();
+    });
+
+    test("Adopt_NoPillInTheContainer_Throws", () =>
+    {
+        const empty = document.createElement("div");
+
+        expect(() => createPill({ adopt: true, container: empty })).toThrow(/holds no pill to adopt/);
+    });
+
+    test("Render_WithoutLabel_Throws", () =>
+    {
+        expect(() => createPill({})).toThrow(/options\.label is required/);
+    });
+});
+

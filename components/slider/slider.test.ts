@@ -114,6 +114,16 @@ describe("createSlider", () =>
         }).toThrow(/was not found/);
     });
 
+    test("withElement_MountsIntoIt_BeforeItIsInTheDocument", () =>
+    {
+        const host = document.createElement("div");
+        const slider = createSlider(host, { min: 0, max: 100 });
+        expect(host.firstElementChild).toBe(slider.getElement());
+        container.appendChild(host);
+        expect(container.querySelector(".slider-thumb")).not.toBeNull();
+        slider.destroy();
+    });
+
     test("withDefaultOptions_SetsDefaultValues", () =>
     {
         const slider = createDefaultSlider();
@@ -316,6 +326,23 @@ describe("keyboard navigation", () =>
         slider.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("arrowRight_IncreasesValueByStep after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const slider = createDefaultSlider({ value: 50, step: 1 });
+        const root = slider.getElement();
+        const thumb = getThumb(root)!;
+        thumb.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        pressKey(thumb, "ArrowRight");
+        expect(slider.getValue()).toBe(51);
+        slider.destroy();
+    });
+
     test("arrowLeft_DecreasesValueByStep", () =>
     {
         const slider = createDefaultSlider({ value: 50, step: 1 });
@@ -454,6 +481,65 @@ describe("ARIA attributes", () =>
         const root = slider.getElement();
         const thumb = getThumb(root)!;
         expect(thumb.getAttribute("aria-orientation")).toBe("horizontal");
+        slider.destroy();
+    });
+
+    test("setMinAndSetMax_UpdateAriaValueMinAndMax_OnEachThumb", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range" });
+        const root = slider.getElement();
+        slider.setMin(10);
+        slider.setMax(60);
+        for (const thumb of [getThumbLow(root)!, getThumbHigh(root)!])
+        {
+            expect([thumb.getAttribute("aria-valuemin"), thumb.getAttribute("aria-valuemax")]).toEqual(["10", "60"]);
+        }
+        slider.destroy();
+    });
+
+    test("withFormatValue_SetsAriaValueText_AndKeepsItCurrent", () =>
+    {
+        const slider = createDefaultSlider({ value: 40, formatValue: v => `${v} percent` });
+        const thumb = getThumb(slider.getElement())!;
+        expect(thumb.getAttribute("aria-valuetext")).toBe("40 percent");
+        slider.setValue(60);
+        expect(thumb.getAttribute("aria-valuetext")).toBe("60 percent");
+        slider.destroy();
+    });
+
+    test("withoutFormatValue_HasNoAriaValueText", () =>
+    {
+        const slider = createDefaultSlider({ value: 40 });
+        expect(getThumb(slider.getElement())!.hasAttribute("aria-valuetext")).toBe(false);
+        slider.destroy();
+    });
+
+    test("rangeWithFormatValue_SetsAriaValueText_OnEachThumb", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range", valueLow: 10, valueHigh: 90, formatValue: v => `${v} kg` });
+        const root = slider.getElement();
+        slider.setRange(20, 80);
+        expect(getThumbLow(root)!.getAttribute("aria-valuetext")).toBe("20 kg");
+        expect(getThumbHigh(root)!.getAttribute("aria-valuetext")).toBe("80 kg");
+        slider.destroy();
+    });
+
+    test("rangeWithThumbLabels_NamesEachThumb", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range", label: "Price", labelLow: "Lowest price",
+            labelHigh: "Highest price" });
+        const root = slider.getElement();
+        expect(getThumbLow(root)!.getAttribute("aria-label")).toBe("Lowest price");
+        expect(getThumbHigh(root)!.getAttribute("aria-label")).toBe("Highest price");
+        slider.destroy();
+    });
+
+    test("rangeWithLabelAlone_GivesBothThumbsTheLabel", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range", label: "Price" });
+        const root = slider.getElement();
+        expect(getThumbLow(root)!.getAttribute("aria-label")).toBe("Price");
+        expect(getThumbHigh(root)!.getAttribute("aria-label")).toBe("Price");
         slider.destroy();
     });
 
@@ -669,6 +755,77 @@ describe("surface contract", () =>
 
         expect(() => slider.on("slideEnd", () => undefined)).toThrow("change");
         expect(() => slider.setData("value", 1)).toThrow("no data slots");
+        slider.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: A CANCELED DRAG PUTS THE VALUE BACK (#181)
+// ============================================================================
+
+describe("Slider drag on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort. The browser cancels a drag when it takes a
+    // vertical swipe for a scroll, so a finger that scrolls across a slider leaves its value alone (section 6.6).
+    function track(slider: SliderHandle): HTMLElement
+    {
+        const wrap = slider.getElement().querySelector<HTMLElement>(".slider-track-wrap")!;
+        wrap.getBoundingClientRect = () => ({ left: 0, top: 0, right: 100, bottom: 20, width: 100, height: 20,
+            x: 0, y: 0, toJSON: () => ({}) });
+        return wrap;
+    }
+
+    function press(el: HTMLElement, type: string, x: number): void
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1,
+            pointerType: "touch", clientX: x, clientY: 10 }));
+    }
+
+    beforeEach(() =>
+    {
+        HTMLElement.prototype.setPointerCapture = vi.fn();
+    });
+
+    test("a canceled drag puts the value back, and onChange hears it", () =>
+    {
+        const onChange = vi.fn();
+        const onSlideEnd = vi.fn();
+        const slider = createDefaultSlider({ value: 50, onChange, onSlideEnd });
+        const wrap = track(slider);
+
+        press(wrap, "pointerdown", 20);
+        press(wrap, "pointermove", 30);
+        expect(slider.getValue()).toBe(30);
+        press(wrap, "pointercancel", 30);
+        expect(slider.getValue()).toBe(50);
+        expect(onChange).toHaveBeenLastCalledWith(50);
+        expect(onSlideEnd).toHaveBeenCalledTimes(1);
+
+        // The canceled drag let go: a later move does nothing.
+        press(wrap, "pointermove", 80);
+        expect(slider.getValue()).toBe(50);
+        slider.destroy();
+    });
+
+    test("a canceled drag in range mode puts both values back", () =>
+    {
+        const slider = createDefaultSlider({ mode: "range", valueLow: 20, valueHigh: 80 });
+        const wrap = track(slider);
+
+        press(wrap, "pointerdown", 90);
+        press(wrap, "pointercancel", 90);
+        expect(slider.getRange()).toEqual({ low: 20, high: 80 });
+        slider.destroy();
+    });
+
+    test("a finished drag keeps its value", () =>
+    {
+        const slider = createDefaultSlider({ value: 50 });
+        const wrap = track(slider);
+
+        press(wrap, "pointerdown", 20);
+        press(wrap, "pointerup", 20);
+        expect(slider.getValue()).toBe(20);
         slider.destroy();
     });
 });

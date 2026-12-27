@@ -1,0 +1,223 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-NumberInput
+  PURPOSE: Standalone demo page for the NumberInput component (specs/numberinput.prd.md).
+  RELATES: [[NumberInput]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NumberInput - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/numberinput/numberinput.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            NumberInput
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="numberinput-section">
+            <h2><i class="bi bi-123"></i> NumberInput</h2>
+            <p class="text-muted">A field for one number, with a unit, the separators of a locale, limits and step
+                buttons. Type a number and press Enter, or use the arrow keys, PageUp and PageDown. The value is a
+                number, or null when the field is empty.</p>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h3 class="h5">Plus and minus, with a unit</h3>
+                    <p class="text-muted small">From 0 to 10,000 in steps of 50. A screen reader hears
+                        "milliseconds".</p>
+                    <div id="numberinput-demo-timeout"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Up and down</h3>
+                    <p class="text-muted small">Steps of 0.5, so one fraction digit is shown.</p>
+                    <div id="numberinput-demo-percent"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Left and right, a unit at the start</h3>
+                    <p class="text-muted small">A price in dollars, with two fraction digits.</p>
+                    <div id="numberinput-demo-price"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">German</h3>
+                    <p class="text-muted small">The field shows "1.234,50". Type "2.000,75" and press Enter.</p>
+                    <div id="numberinput-demo-german"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Stepper only, large</h3>
+                    <p class="text-muted small">For a touch screen: the text cannot be typed, and no keyboard
+                        opens.</p>
+                    <div id="numberinput-demo-stepper"></div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">A value outside the limits, and a host error</h3>
+                    <p class="text-muted small">The host gave 150 with a maximum of 100. The value is kept and
+                        marked invalid.</p>
+                    <div id="numberinput-demo-error"></div>
+                    <div class="mt-2 d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="numberinput-set-error">
+                            Show a host error</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="numberinput-clear-error">
+                            Clear it</button>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">No buttons, in a native form</h3>
+                    <p class="text-muted small">The hidden input holds the plain number.</p>
+                    <form id="numberinput-demo-form" class="d-flex gap-2 align-items-start">
+                        <div id="numberinput-demo-plain" class="flex-grow-1"></div>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </form>
+                    <p class="small mt-2 mb-0">Submitted: <code id="numberinput-submitted">nothing yet</code></p>
+                </div>
+
+                <div class="col-md-6">
+                    <h3 class="h5">Small and disabled</h3>
+                    <div id="numberinput-demo-small"></div>
+                    <div id="numberinput-demo-disabled" class="mt-2"></div>
+                </div>
+            </div>
+
+            <p class="small mt-4 mb-0">Last change: <code id="numberinput-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/numberinput/numberinput.js"></script>
+
+    <script>
+    // NumberInput demos. Each onChange writes to the log line, as text.
+    var log = document.getElementById("numberinput-log");
+
+    function logChange(name)
+    {
+        return function(v) { log.textContent = name + " = " + String(v); };
+    }
+
+    createNumberInput("numberinput-demo-timeout", {
+        label: "Timeout",
+        helpText: "How long to wait before a retry.",
+        value: 250, min: 0, max: 10000, step: 50,
+        unit: "ms", unitLabel: "milliseconds",
+        onChange: logChange("timeout"),
+    });
+
+    createNumberInput("numberinput-demo-percent", {
+        label: "Alert threshold",
+        value: 75, min: 0, max: 100, step: 0.5,
+        unit: "%", buttons: "up-down",
+        onChange: logChange("threshold"),
+    });
+
+    createNumberInput("numberinput-demo-price", {
+        label: "Price",
+        value: 19.99, min: 0, step: 0.01,
+        unit: "$", unitPosition: "start", unitLabel: "dollars", buttons: "left-right",
+        onChange: logChange("price"),
+    });
+
+    createNumberInput("numberinput-demo-german", {
+        label: "Preis",
+        value: 1234.5, decimals: 2, min: 0,
+        unit: "€", locale: "de-DE",
+        labels: { decrease: "Weniger", increase: "Mehr" },
+        onChange: logChange("preis"),
+    });
+
+    createNumberInput("numberinput-demo-stepper", {
+        label: "Seats",
+        value: 4, min: 1, max: 20,
+        stepperOnly: true, size: "lg",
+        onChange: logChange("seats"),
+    });
+
+    var withError = createNumberInput("numberinput-demo-error", {
+        label: "Replicas",
+        value: 150, min: 0, max: 100,
+        onChange: logChange("replicas"),
+    });
+
+    document.getElementById("numberinput-set-error").addEventListener("click", function()
+    {
+        withError.setError("Your plan allows 100 replicas.");
+    });
+
+    document.getElementById("numberinput-clear-error").addEventListener("click", function()
+    {
+        withError.setError(null);
+    });
+
+    createNumberInput("numberinput-demo-plain", {
+        ariaLabel: "Quota",
+        value: 1024, min: 0, unit: "GB",
+        buttons: "none", name: "quota",
+        onChange: logChange("quota"),
+    });
+
+    document.getElementById("numberinput-demo-form").addEventListener("submit", function(e)
+    {
+        e.preventDefault();
+        var data = new FormData(e.target);
+        document.getElementById("numberinput-submitted").textContent = "quota=" + data.get("quota");
+    });
+
+    createNumberInput("numberinput-demo-small", {
+        ariaLabel: "Retries",
+        value: 3, min: 0, max: 10, size: "sm",
+        onChange: logChange("retries"),
+    });
+
+    createNumberInput("numberinput-demo-disabled", {
+        ariaLabel: "Disabled",
+        value: 8, disabled: true,
+    });
+    </script>
+</body>
+</html>

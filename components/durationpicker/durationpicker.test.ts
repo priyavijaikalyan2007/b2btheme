@@ -451,3 +451,51 @@ describe("destroy", () =>
         probe.restore();
     });
 });
+
+// ============================================================================
+// TOUCH: THE TOGGLE ACTS ON THE UP EVENT (#181)
+// ============================================================================
+
+describe("DurationPicker toggle press and click", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 2: a press keeps focus in the input and opens nothing. The click opens.
+    test("a press is canceled and opens nothing, and the click opens and closes the dropdown", () =>
+    {
+        const picker = createDurationPicker("test-durationpicker-container");
+        const toggle = container.querySelector<HTMLElement>(".durationpicker-toggle")!;
+        const expanded = (): string | null => container.querySelector("[aria-expanded]")!.getAttribute("aria-expanded");
+
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        toggle.dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+        expect(expanded()).toBe("false");
+
+        toggle.click();
+        expect(expanded()).toBe("true");
+        toggle.click();
+        expect(expanded()).toBe("false");
+        picker.destroy();
+    });
+});
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("DurationPicker, a keydown with no key", () =>
+{
+    test("it throws nothing in the open dropdown, and a typed digit still sets the hours", () =>
+    {
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const picker = createDurationPicker("test-durationpicker-container", { pattern: "h-m" });
+        container.querySelector<HTMLElement>(".durationpicker-toggle")!.click();
+        const dropdown = document.querySelector<HTMLElement>(".durationpicker-dropdown")!;
+
+        dropdown.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        dropdown.dispatchEvent(new KeyboardEvent("keydown", { key: "5", bubbles: true, cancelable: true }));
+        expect(picker.getValue().h).toBe(5);
+        picker.destroy();
+    });
+});

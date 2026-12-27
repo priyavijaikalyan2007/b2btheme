@@ -169,8 +169,8 @@ Subscribe via `engine.on(eventName, handler)`. Each returns an `Unsubscribe` fun
 
 | Event | Payload | Description |
 |-------|---------|-------------|
-| `trigger:open` | `{ triggerName, triggerDef, queryText, position }` | A trigger character was detected |
-| `trigger:query` | `{ triggerName, queryText, position }` | Query text changed (debounced) |
+| `trigger:open` | `{ triggerName, triggerDef, queryText, position, visibleArea }` | A trigger character was detected |
+| `trigger:query` | `{ triggerName, queryText, position, visibleArea }` | Query text changed (debounced) |
 | `trigger:close` | `{ triggerName, reason }` | Session ended; reason: `"resolved"`, `"cancelled"`, `"blur"`, `"escape"` |
 | `token:inserted` | `ResolvedToken` | A token was inserted into the input |
 | `token:removed` | `ResolvedToken` | A token was removed |
@@ -179,6 +179,15 @@ Subscribe via `engine.on(eventName, handler)`. Each returns an `Unsubscribe` fun
 | `select` | `{}` | Enter pressed during active session |
 | `dismiss` | `{}` | Escape pressed during active session |
 | `content:change` | `{ content }` | Input content changed |
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The engine draws no popover, so the host's popover meets these rules:
+
+- **Place the popover in the visible area.** `trigger:open` and `trigger:query` carry `visibleArea`, `{ top, left, width, height }`, in the coordinates of `position`. It ends at the top of the on-screen keyboard (#181). Show the popover below the caret when it fits above `visibleArea.top + visibleArea.height`, and above the caret when it does not.
+- **Make each item 44 px high** under `@media (any-pointer: coarse)`.
+- **Triggers work with an on-screen keyboard.** The engine finds a trigger from the `input` event, not from a key, because an Android keyboard reports no reliable key.
+- **Targets.** A token keeps the size of its line of text. Hover colors show only on a device with hover.
 
 ## Token Model
 

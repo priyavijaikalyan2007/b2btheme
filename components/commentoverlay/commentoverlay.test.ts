@@ -434,3 +434,76 @@ describe("CommentOverlay edge cases", () =>
         probe.restore();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing in the reply box, and Escape still closes the mention list", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const anchor = document.createElement("div");
+        container.appendChild(anchor);
+        const overlay = createCommentOverlay("comment-container", defaultOptions({
+            mentionUsers: [{ id: "u1", name: "Alice" }],
+            pins: [makePin("mention-pin", anchor)],
+        }));
+        overlay.openThread("mention-pin");
+        const ta = document.querySelector("textarea")!;
+        ta.value = "@A";
+        ta.selectionStart = 2;
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        expect(document.querySelector(".commentoverlay-mention-dropdown")).not.toBeNull();
+
+        ta.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        ta.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(document.querySelector(".commentoverlay-mention-dropdown")).toBeNull();
+        overlay.destroy();
+    });
+});
+
+// TOUCH_EXPERIENCE.md section 9, item 5 (#181).
+describe("CommentOverlay pin drag", () =>
+{
+    afterEach(() =>
+    {
+        vi.useRealTimers();
+    });
+
+    test("a cancel puts the pin back, reports no move, and stops following the pointer", () =>
+    {
+        vi.useFakeTimers();
+        // jsdom has no pointer capture, which the drag takes.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        const onPinMove = vi.fn();
+        const anchor = document.createElement("div");
+        container.appendChild(anchor);
+        const overlay = createCommentOverlay("comment-container", defaultOptions({
+            onPinMove, pins: [makePin("p1", anchor)],
+        }));
+        const pin = container.querySelector<HTMLElement>(".commentoverlay-pin")!;
+        const before = { left: pin.style.left, top: pin.style.top };
+        const send = (type: string, x: number): void =>
+        {
+            pin.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: x,
+                clientY: 50 }));
+        };
+
+        send("pointerdown", 50);
+        vi.advanceTimersByTime(200);
+        send("pointermove", 90);
+        expect(pin.style.left).not.toBe(before.left);
+
+        send("pointercancel", 90);
+        send("pointermove", 150);
+
+        expect({ left: pin.style.left, top: pin.style.top }).toEqual(before);
+        expect(onPinMove).not.toHaveBeenCalled();
+        overlay.destroy();
+    });
+});

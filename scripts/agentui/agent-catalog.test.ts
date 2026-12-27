@@ -41,6 +41,16 @@ describe("the lean rendering of catalog v1", () =>
         expect(leanProblems(catalog, lean())).toEqual([]);
     });
 
+    // Feedback.summary is a union of two objects, written anyOf since #370. The notation's anyOf lists a value's arms,
+    // so the union stays one arm, nested, and the rendering stays lossless.
+    test("keeps a value that is itself an anyOf as one nested arm", () =>
+    {
+        const summary = lean().components.Feedback.properties.summary;
+
+        expect(summary.anyOf).toHaveLength(1);
+        expect(summary.anyOf[0].anyOf).toHaveLength(2);
+    });
+
     test("renders each of our components and lists each basic re-export by name", () =>
     {
         const l = lean();
@@ -93,8 +103,9 @@ describe("the lossless check", () =>
     });
     test("catches a dropped required flag", () =>
     {
-        expect(broken((l) => { delete l.components.StatusBadge.required; }))
-            .toEqual([expect.stringContaining("components/StatusBadge/allOf/2/required")]);
+        // MarketingHero's title is required. StatusBadge's status stopped being, when it gained adopt mode.
+        expect(broken((l) => { delete l.components.MarketingHero.required; }))
+            .toEqual([expect.stringContaining("components/MarketingHero/allOf/2/required")]);
     });
     test("catches a binding-only prop rendered as one that takes a value", () =>
     {

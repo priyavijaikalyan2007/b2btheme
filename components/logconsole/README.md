@@ -174,6 +174,11 @@ logConsole.info("Application started");
 
 Filename: `{prefix}-YYYY-MM-DDTHH-MM-SS.txt`
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the level chips and the action buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A swipe on the log scrolls it, and then the page, so a finger on a short log still scrolls the page (#304).
+
 ## Accessibility
 
 - All text is natively selectable (no `user-select: none` on entries)

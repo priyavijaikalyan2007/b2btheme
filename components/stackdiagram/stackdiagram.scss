@@ -1,0 +1,186 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: StackDiagramStyles
+ * 📜 PURPOSE: Styles for a platform drawn as stacked layers in HTML, with an
+ *    optional rail. This file is the contract: it works on hand-written
+ *    markup with no script on the page.
+ * 🔗 RELATES: [[StackDiagram]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// FIGURE (D1, D4, D7)
+// ============================================================================
+// Below the medium breakpoint the rail sits under the layers. From it up the
+// rail is a column on the right, as tall as all the layers.
+
+.stackdiagram {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacer;
+    margin: 0;
+}
+
+@media (min-width: map-get($grid-breakpoints, md)) {
+    .stackdiagram:has(> .stackdiagram-rail) {
+        grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+    }
+}
+
+.stackdiagram-layers {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 0.75;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+// ============================================================================
+// LAYER (D2, D3)
+// ============================================================================
+
+.stackdiagram-layer {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 0.75;
+    min-width: 0;
+    padding: $spacer;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-surface-raised-bg);
+}
+
+@media (min-width: map-get($grid-breakpoints, md)) {
+    .stackdiagram-layer {
+        flex-direction: row;
+        align-items: center;
+
+        > .stackdiagram-label {
+            flex: 0 0 10rem;
+        }
+    }
+}
+
+// The layer a page is about. Its border is heavier, so the emphasis does not
+// rest on color alone.
+.stackdiagram-layer-emphasis {
+    border: 2px solid var(--theme-primary);
+    background-color: var(--theme-selected-bg);
+}
+
+.stackdiagram-label {
+    margin: 0;
+    color: var(--theme-text-primary);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+// ============================================================================
+// ITEMS (D5, D6)
+// ============================================================================
+
+.stackdiagram-items {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: $spacer * 0.5;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $spacer * 0.375;
+        padding: $spacer * 0.375 $spacer * 0.75;
+        border: 1px solid var(--theme-border-color);
+        border-radius: $border-radius;
+        background-color: var(--theme-surface-bg);
+        color: var(--theme-text-primary);
+        overflow-wrap: anywhere;
+    }
+
+    a {
+        color: inherit;
+        font-weight: $font-weight-semibold;
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+    }
+}
+
+.stackdiagram-badge {
+    padding: 0 0.375rem;
+    border: 1px solid var(--theme-border-color);
+    border-radius: 999px;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+}
+
+// ============================================================================
+// RAIL (D4)
+// ============================================================================
+
+.stackdiagram-rail {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 0.75;
+    min-width: 0;
+    padding: $spacer;
+    border: 1px dashed var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-surface-sunken-bg);
+
+    > .stackdiagram-items {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+// ============================================================================
+// CAPTION
+// ============================================================================
+
+.stackdiagram > figcaption {
+    grid-column: 1 / -1;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+}
+
+// ============================================================================
+// ON THE EMPHASIS BAND (D10)
+// ============================================================================
+// The band sets the text tokens to its ink, but the layers' fills and borders
+// are page colors. So they drop their fill and take the band's ink.
+
+.sitesection-emphasis .stackdiagram {
+    .stackdiagram-layer,
+    .stackdiagram-rail,
+    .stackdiagram-items > li,
+    .stackdiagram-badge {
+        border-color: var(--theme-text-on-inverse);
+        background-color: transparent;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .stackdiagram-items a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}

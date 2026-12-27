@@ -355,3 +355,28 @@ describe("edge cases", () =>
         expect(root?.classList.contains("my-upload")).toBe(true);
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the drop zone, and Enter still opens the file chooser", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const fu = createFileUpload("test-fileupload", {});
+        const zone = queryDropzone()!;
+        const choose = vi.spyOn(container.querySelector<HTMLInputElement>("input[type=\"file\"]")!, "click");
+
+        zone.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(choose).not.toHaveBeenCalled();
+        zone.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        // The input sits in the zone, so its click reaches the zone's click handler, which calls click() again.
+        // A browser ignores that call while the first click runs. jsdom counts it.
+        expect(choose).toHaveBeenCalled();
+        fu.destroy();
+    });
+});

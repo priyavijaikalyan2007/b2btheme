@@ -39,9 +39,12 @@
     transition: opacity 0.15s ease, box-shadow 150ms ease;
 }
 
-.presence-indicator-stack:hover
+@media (hover: hover)
 {
-    box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    .presence-indicator-stack:hover
+    {
+        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    }
 }
 
 .presence-indicator-stack:focus-visible
@@ -212,5 +215,18 @@
     .presence-indicator-list
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse)
+{
+    .presence-indicator-stack
+    {
+        min-width: 44px;
+        min-height: 44px;
     }
 }

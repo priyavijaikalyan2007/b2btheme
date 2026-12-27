@@ -217,11 +217,11 @@ Do not call a task easy, simple, quick, obvious, or trivial unless the facts sup
 
 Do not replace an explanation with a vague summary. Show how the main parts work together. If space is limited, explain the key process and state what you left out.
 
-Use an analogy only when it makes a hard idea clearer. Choose a familiar comparison that people around the world will know. Explain its limits. Avoid American sports, local culture, current entertainment, and niche hobbies.
+Use an analogy only when it makes a hard idea clearer. Choose a familiar comparison that people around the world will know. Explain its limits. Avoid sports, local culture, current entertainment, and niche hobbies.
 
 ## Write for a worldwide audience
 
-Use neutral international English with American spelling. Use standard formal English grammar and a restrained, professional tone. Choose words that are widely understood across English-speaking regions. The spelling rule follows STE Rule 1.14.
+Use neutral international English with American spelling. Use standard formal English grammar and a restrained, professional tone. Choose words that are widely understood across English-speaking regions. The spelling rule follows STE Rule 1.14. As far as possible, adhere to the curated word list in STE; when deviating, pick equivalent simpler words a high school student may understand.
 
 Avoid slang, idioms, jokes, sarcasm, and local references. Avoid figurative language when readers could interpret it literally. Explain local laws, customs, units, and public bodies when they affect the answer.
 

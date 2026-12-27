@@ -17,8 +17,8 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 
 import {
-    LICENSE_FILE, applyPlan, entryOf, licensePlan, licensesField, readIndex, readLicenseSource, treeProblems,
-    unrecordedProblems,
+    LICENSE_FILE, applyPlan, bundledKeys, entryOf, licensePlan, licensesField, otherLicensesField, readIndex,
+    readLicenseSource, treeProblems, unrecordedProblems,
 } from "./lib-licenses.mjs";
 
 const MIT = { license: "MIT", files: { LICENSE: Buffer.from("MIT text") } };
@@ -37,6 +37,16 @@ describe("license file names", () =>
         {
             expect(LICENSE_FILE.test(name)).toBe(false);
         }
+    });
+
+    test("readLicenseSource gives a null expression when package.json has none", () =>
+    {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lib-licenses-"));
+
+        fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "khroma" }));
+        fs.writeFileSync(path.join(dir, "license"), "mit");
+
+        expect(readLicenseSource(dir).license).toBeNull();
     });
 
     test("readLicenseSource takes the SPDX expression and every license file, sorted", () =>
@@ -98,6 +108,59 @@ describe("licensePlan", () =>
         expect(licensePlan(sourced, new Map([["@microsoft/signalr@8.0.0", NONE]]), new Set()).problems).toEqual([]);
     });
 
+    test("a bundled library needs a text with its source, and is never stray", () =>
+    {
+        const bundled = new Set(["lute@1.7.6"]);
+
+        expect(licensePlan({}, new Map(), new Set(), bundled).problems.join("\n"))
+            .toContain("lute@1.7.6 is bundled in a served file, but cdn/licenses.json has no text for it. "
+                + "Run `npm run lib:bundled-licenses`");
+        expect(licensePlan({ "lute@1.7.6": entryOf(MIT) }, new Map(), new Set(), bundled).problems.join("\n"))
+            .toContain("must name its `source`");
+
+        const saved = { "lute@1.7.6": { ...entryOf(MIT),
+            source: "https://raw.githubusercontent.com/88250/lute/v1.7.6/LICENSE" } };
+
+        expect(licensePlan(saved, new Map(), new Set(), bundled)).toEqual({ problems: [], add: new Map(), stray: [] });
+        expect(licensePlan(saved, new Map(), new Set()).stray).toEqual(["lute@1.7.6"]);
+    });
+
+    test("bundledKeys takes licenseVersion when the release could not be identified", () =>
+    {
+        expect(bundledKeys({ lute: { version: "1.7.6" },
+            "plantuml-encoder": { version: null, licenseVersion: "1.2.6" } }))
+            .toEqual(["lute@1.7.6", "plantuml-encoder@1.2.6"]);
+        expect(() => bundledKeys({ x: { version: null } })).toThrow("bundled x has no version");
+    });
+
+    test("bundledKeys includes the libraries each prebuilt file holds", () =>
+    {
+        expect(bundledKeys({ echarts: { version: "5.5.1", contains: { zrender: { version: "5.6.0" } } },
+            wavedrom: { version: "3.6.2", contains: { onml: { version: null, licenseVersion: "2.1.0" } } } }))
+            .toEqual(["echarts@5.5.1", "zrender@5.6.0", "wavedrom@3.6.2", "onml@2.1.0"]);
+        expect(() => bundledKeys({ a: { version: "1.0.0", contains: { b: { version: null } } } }))
+            .toThrow("bundled b has no version");
+    });
+
+    test("a package.json with no SPDX expression needs a hand entry that says where it came from", () =>
+    {
+        const bare = { license: null, files: MIT.files };
+
+        const missing = licensePlan({}, new Map([["khroma@2.1.0", bare]]), new Set()).problems.join("\n");
+
+        expect(missing).toContain("khroma@2.1.0's package.json has no SPDX \"license\" string");
+        expect(missing).toContain("`licenseFrom`");
+
+        const recorded = { "khroma@2.1.0": { ...entryOf(MIT),
+            licenseFrom: "its license file, The MIT License (MIT)" } };
+
+        expect(licensePlan(recorded, new Map([["khroma@2.1.0", bare]]), new Set()).problems).toEqual([]);
+        expect(licensePlan(recorded, new Map([["khroma@2.1.0", { ...bare, files: { LICENSE: Buffer.from("x") } }]]),
+            new Set()).problems.join("\n")).toContain("differ from the package's own");
+        expect(licensePlan(recorded, new Map([["khroma@2.1.0", MIT]]), new Set()).problems.join("\n"))
+            .toContain("`licenseFrom` in cdn/licenses.json is out of date");
+    });
+
     test("a text or an SPDX expression that changed under the same version fails", () =>
     {
         const index = { "a@1.0.0": entryOf(MIT) };
@@ -153,6 +216,14 @@ describe("manifest field", () =>
             license: "(MPL-2.0 OR Apache-2.0)",
             files: ["/licenses/%40scope/a%401.0.0/LICENSE", "/licenses/%40scope/a%401.0.0/LICENSE-MPL"] } });
         expect(() => licensesField({ b: "1.0.0" }, index)).toThrow(/b@1\.0\.0 has no entry/);
+    });
+
+    test("otherLicensesField names each second copy's license, keyed by name and then version", () =>
+    {
+        const index = { "d3-array@2.12.1": { license: "BSD-3-Clause", files: { LICENSE: "x" } } };
+
+        expect(otherLicensesField({ "d3-array": ["2.12.1"] }, index)).toEqual({ "d3-array": { "2.12.1": {
+            license: "BSD-3-Clause", files: ["/licenses/d3-array%402.12.1/LICENSE"] } } });
     });
 
     test("the committed index covers every package of the committed record's deprecated entries", () =>

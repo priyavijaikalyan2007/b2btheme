@@ -66,12 +66,14 @@ A highly configurable, generic tree view component for representing multi-tree s
 | `enableDragDrop` | `boolean` | `false` | Enable drag and drop |
 | `enableInlineRename` | `boolean` | `false` | Enable F2 inline rename |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts a node, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in pixels |
 | `height` | `string` | `"100%"` | Component height CSS value |
 | `width` | `string` | `"100%"` | Component width CSS value |
 | `cssClass` | `string` | — | Additional CSS class on root element |
 | `emptyMessage` | `string` | `"No items to display"` | Message shown when tree is empty |
-| `rowHeight` | `number` | `28` | Fixed row height in pixels (required for virtual scrolling) |
+| `rowHeight` | `number` | `28`, or `44` under a coarse pointer | Fixed row height in pixels (required for virtual scrolling) |
 | `virtualScrolling` | `"auto" \| "enabled" \| "disabled"` | `"auto"` | Virtual scrolling mode. "auto" enables above 5000 visible nodes |
 | `scrollBuffer` | `number` | `50` | Number of rows rendered above/below viewport in virtual mode |
 | `searchAsyncThreshold` | `number` | `5000` | Node count above which async/chunked search is used |
@@ -88,7 +90,8 @@ A highly configurable, generic tree view component for representing multi-tree s
 | `onRename` | `(node, newLabel) => Promise<boolean> \| boolean` | Inline rename handler |
 | `onStarToggle` | `(node, starred)` | Star state toggled |
 | `onDragValidate` | `(sources[], target, position) => boolean` | Validate drop |
-| `onDrop` | `(sources[], target, position)` | Nodes dropped |
+| `onDrop` | `(sources[], target, position)` | Nodes dropped, or moved by Move to or a key |
+| `undoMove` | `(move) => Promise<boolean>` | After a move by a drag, Move to or a key, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onContextMenuAction` | `(actionId, node)` | Context menu action clicked |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
@@ -157,6 +160,16 @@ When loaded via `<script>` tag:
 
 - `window.createTreeView` — Factory function
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, a node's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A node has a More button when its kind has menu items, or when it may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection. `Escape` gives focus back to the node.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treeview.js`, or the tree throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Touch drag.** `touchDrag: true` lifts a node at a touch long press, and a finger that then moves drags it onto another node, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The list scrolls when the finger is within 48 px of its top or bottom. The drop uses the mouse drop's position and checks, and calls `onDrop` after `onDragValidate`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the tree throws at creation.
+- **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the star, the toolbar buttons and the menu items are 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list is a scrollable collection (`touch-action: pan-x pan-y`) and keeps its scroll at the end.
+- **Moving without a drag.** With `enableDragDrop` and `onDrop`, a node that may move has **Move to** in its menu. It lists the parents that accept a drop, other than the node, the nodes below it and its current parent. `Ctrl+Shift+Up` and `Down` move the focused node before or after its sibling, in the order the tree shows. Both call `onDrop` as a drop does, after `onDragValidate` (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move by a drag, Move to or a key shows a Toast with **Undo**, which hands the move back. The host undoes its save and draws the tree again. Load `components/toast/toast.js` first, or the tree throws at creation.
+
 ## Keyboard Navigation
 
 | Key | Action |
@@ -170,6 +183,7 @@ When loaded via `<script>` tag:
 | `Space` | Toggle selection |
 | `Enter` | Activate node (fires onActivate) |
 | `F2` | Start inline rename (when enabled) |
+| `Shift+F10`, Menu key | Open the context menu for the focused node (the `openMenu` key binding) |
 | `*` | Expand all siblings |
 | `Ctrl+A` | Select all visible nodes (multi-select mode) |
 | `Escape` | Close context menu / cancel rename |

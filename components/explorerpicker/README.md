@@ -214,6 +214,12 @@ interface ExplorerPickerSelection
 - **Dark mode** with lightness-clamped ontology colours
 - **Reduced motion** support
 
+## Pointer and touch
+
+- **Choosing.** A tap selects an item, and **Confirm** chooses it. A double-click or double tap does both at once, as a shortcut (`TOUCH_EXPERIENCE.md` rule 4). A tap on a folder's arrow opens it.
+- **Targets.** Under a coarse pointer the arrows, the clear button, Cancel and Confirm are 44 px, and the search, each row, each result, each breadcrumb and Load more 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The body keeps its scroll at the end.
+
 ## Keyboard Shortcuts
 
 | Key | Action |

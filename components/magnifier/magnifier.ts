@@ -37,7 +37,7 @@ export interface MagnifierOptions
     showCrosshair?: boolean;
     /** Start in disabled state. Default: false. */
     disabled?: boolean;
-    /** Called on each mouse move with cursor coordinates. */
+    /** Called on each mouse move with cursor coordinates, and as a finger moves the lens. */
     onMove?: (x: number, y: number) => void;
 }
 
@@ -47,6 +47,11 @@ export interface MagnifierOptions
 
 /** Log prefix for all console messages from this component. */
 const LOG_PREFIX = "[Magnifier]";
+
+// GestureRecognizer is its own component (#182), so its types come from the
+// window global rather than an import, which the build would strip.
+type GestureFactory = NonNullable<Window["createGestureRecognizer"]>;
+type GestureRecognizerHandle = ReturnType<GestureFactory>;
 
 const _lu = (typeof window.createLogUtility === "function")
     ? window.createLogUtility().getLogger(LOG_PREFIX.slice(1, -1))
@@ -109,6 +114,9 @@ const DEFAULT_BORDER_WIDTH = 2;
 
 /** Default cursor offset for lens position. */
 const DEFAULT_OFFSET = { x: 20, y: 20 };
+
+/** The space between a finger and the lens above it, so the finger does not hide the lens. */
+const TOUCH_LENS_GAP = 24;
 
 /** Instance counter for unique IDs. */
 let instanceCounter = 0;
@@ -177,12 +185,40 @@ export class Magnifier implements MagnifierHandle
     private zoom: number;
     private diameter: number;
 
-    private boundMouseMove: (e: MouseEvent) => void;
-    private boundMouseEnter: (e: MouseEvent) => void;
-    private boundMouseLeave: (e: MouseEvent) => void;
+    private boundMouseMove: (e: PointerEvent) => void;
+    private boundMouseEnter: (e: PointerEvent) => void;
+    private boundMouseLeave: (e: PointerEvent) => void;
+    /** Reads a long press on the target, which shows the lens for a finger. */
+    private gestures: GestureRecognizerHandle | null = null;
+    /** True while a finger holds the lens up. */
+    private touchLens = false;
+    /** While a finger holds the lens up, the finger moves the lens and not the page (section 9, item 9). */
+    private readonly holdPage = (e: TouchEvent): void =>
+    {
+        if (this.touchLens) { e.preventDefault(); }
+    };
+    /** A long press would open the system menu too. While a finger presses the target, it opens none. */
+    private readonly blockTouchMenu = (e: MouseEvent): void =>
+    {
+        if (this.touchPressing) { e.preventDefault(); }
+    };
+    /** True from a finger's press on the target to its lift. */
+    private touchPressing = false;
+    /**
+     * The browser sends a click after a touch ends, even after a long press. After the lens it would act on the
+     * target, such as selecting a shape, so the touch that showed the lens ends with none. A canceled touch sends
+     * none, so touchcancel only removes this. The same as GestureRecognizer's lift drag.
+     */
+    private readonly endLensTouch = (e: TouchEvent): void =>
+    {
+        if (e.type === "touchend") { e.preventDefault(); }
+        document.removeEventListener("touchend", this.endLensTouch);
+        document.removeEventListener("touchcancel", this.endLensTouch);
+    };
 
     constructor(containerId: string, options: MagnifierOptions = {})
     {
+        requireGestureRecognizer();
         instanceCounter++;
 
         // ERR-1. The lens is appended to document.body, so this id is the
@@ -202,9 +238,9 @@ export class Magnifier implements MagnifierHandle
         this.diameter = options.diameter ?? DEFAULT_DIAMETER;
         this.enabled = !(options.disabled === true);
 
-        this.boundMouseMove = (e: MouseEvent) => this.handleMouseMove(e);
-        this.boundMouseEnter = (e: MouseEvent) => this.handleMouseEnter(e);
-        this.boundMouseLeave = () => this.handleMouseLeave();
+        this.boundMouseMove = (e: PointerEvent) => this.handleMouseMove(e);
+        this.boundMouseEnter = (e: PointerEvent) => this.handleMouseEnter(e);
+        this.boundMouseLeave = (e: PointerEvent) => this.handleMouseLeave(e);
 
         this.targetEl = this.resolveTarget(options.target);
         this.lensEl = this.buildLens();
@@ -460,10 +496,13 @@ export class Magnifier implements MagnifierHandle
     // PRIVATE: MOUSE EVENT HANDLERS
     // ====================================================================
 
-    /** Handle mouse entering the target — show the lens. */
-    private handleMouseEnter(_e: MouseEvent): void
+    /**
+     * A mouse or a pen entering the target shows the lens. A finger does not:
+     * a tap would leave the lens up, so a long press shows it instead.
+     */
+    private handleMouseEnter(e: PointerEvent): void
     {
-        if (!this.enabled)
+        if (!this.enabled || e.pointerType === "touch")
         {
             return;
         }
@@ -471,42 +510,94 @@ export class Magnifier implements MagnifierHandle
         this.showLens();
     }
 
-    /** Handle mouse leaving the target — hide the lens. */
-    private handleMouseLeave(): void
+    /** A mouse or a pen leaving the target hides the lens. */
+    private handleMouseLeave(e: PointerEvent): void
     {
-        this.hideLens();
-    }
-
-    /** Handle mouse movement over the target — reposition lens and offset clone. */
-    private handleMouseMove(e: MouseEvent): void
-    {
-        logTrace("mousemove handler:", { x: e.clientX, y: e.clientY });
-        if (!this.enabled || !this.lensEl || !this.cloneEl || !this.targetEl)
+        if (e.pointerType === "touch")
         {
             return;
         }
 
-        this.positionLensAtCursor(e);
-        this.offsetCloneToCenter(e);
-        this.options.onMove?.(e.clientX, e.clientY);
+        this.hideLens();
     }
 
-    /** Position the lens element near the cursor with offset. */
-    private positionLensAtCursor(e: MouseEvent): void
+    /** A mouse or a pen moving over the target moves the lens and the clone. */
+    private handleMouseMove(e: PointerEvent): void
     {
-        if (!this.lensEl)
+        logTrace("pointermove handler:", { x: e.clientX, y: e.clientY });
+        if (!this.enabled || e.pointerType === "touch" || !this.lensEl || !this.cloneEl || !this.targetEl)
         {
             return;
         }
 
         const offset = this.options.offset ?? DEFAULT_OFFSET;
 
-        this.lensEl.style.left = `${e.clientX + offset.x}px`;
-        this.lensEl.style.top = `${e.clientY + offset.y}px`;
+        this.moveLens(e.clientX + offset.x, e.clientY + offset.y, e.clientX, e.clientY);
     }
 
-    /** Offset the clone so the area under the cursor appears centred in the lens. */
-    private offsetCloneToCenter(e: MouseEvent): void
+    /**
+     * A long press on the target shows the lens above the finger, and the
+     * finger then moves it until the lift (TOUCH_EXPERIENCE.md section 3,
+     * rule 4). Any other touch is left to the page, so it scrolls as usual.
+     */
+    private attachTouchLens(target: HTMLElement): void
+    {
+        this.gestures = window.createGestureRecognizer!(target, {
+            accept: (e) => e.pointerType === "touch",
+            onPress: () => { this.touchPressing = true; },
+            onLongPress: (g) => this.showTouchLens(g.x, g.y),
+            onDragStart: (g) => { if (this.touchLens) { this.moveTouchLens(g.x, g.y); } },
+            onDragMove: (g) => { if (this.touchLens) { this.moveTouchLens(g.x, g.y); } },
+            onRelease: () => this.hideTouchLens(),
+        });
+        target.addEventListener("contextmenu", this.blockTouchMenu);
+    }
+
+    private showTouchLens(x: number, y: number): void
+    {
+        if (!this.enabled) { return; }
+        this.touchLens = true;
+        document.addEventListener("touchmove", this.holdPage, { passive: false });
+        document.addEventListener("touchend", this.endLensTouch, { passive: false });
+        document.addEventListener("touchcancel", this.endLensTouch);
+        this.showLens();
+        this.moveTouchLens(x, y);
+        logDebug("Touch lens shown");
+    }
+
+    /** Puts the lens centered above the finger, which magnifies the point under the finger. */
+    private moveTouchLens(x: number, y: number): void
+    {
+        this.moveLens(x - this.diameter / 2, y - this.diameter - TOUCH_LENS_GAP, x, y);
+    }
+
+    /** The finger lifted, or the press was cancelled. */
+    private hideTouchLens(): void
+    {
+        this.touchPressing = false;
+        if (!this.touchLens) { return; }
+        this.touchLens = false;
+        document.removeEventListener("touchmove", this.holdPage);
+        this.hideLens();
+        logDebug("Touch lens hidden");
+    }
+
+    /** Puts the lens's top left at (left, top), and magnifies the target at (x, y). */
+    private moveLens(left: number, top: number, x: number, y: number): void
+    {
+        if (!this.lensEl || !this.cloneEl)
+        {
+            return;
+        }
+
+        this.lensEl.style.left = `${left}px`;
+        this.lensEl.style.top = `${top}px`;
+        this.offsetCloneToCenter(x, y);
+        this.options.onMove?.(x, y);
+    }
+
+    /** Offset the clone so the area under the pointer appears centered in the lens. */
+    private offsetCloneToCenter(x: number, y: number): void
     {
         if (!this.cloneEl || !this.targetEl)
         {
@@ -514,8 +605,8 @@ export class Magnifier implements MagnifierHandle
         }
 
         const targetRect = this.targetEl.getBoundingClientRect();
-        const mouseRelX = e.clientX - targetRect.left;
-        const mouseRelY = e.clientY - targetRect.top;
+        const mouseRelX = x - targetRect.left;
+        const mouseRelY = y - targetRect.top;
         const radius = this.diameter / 2;
 
         this.cloneEl.style.transform = `scale(${this.zoom})`;
@@ -535,9 +626,10 @@ export class Magnifier implements MagnifierHandle
             return;
         }
 
-        this.targetEl.addEventListener("mousemove", this.boundMouseMove);
-        this.targetEl.addEventListener("mouseenter", this.boundMouseEnter);
-        this.targetEl.addEventListener("mouseleave", this.boundMouseLeave);
+        this.targetEl.addEventListener("pointermove", this.boundMouseMove);
+        this.targetEl.addEventListener("pointerenter", this.boundMouseEnter);
+        this.targetEl.addEventListener("pointerleave", this.boundMouseLeave);
+        this.attachTouchLens(this.targetEl);
     }
 
     /** Detach mouse event listeners from the target element. */
@@ -548,9 +640,15 @@ export class Magnifier implements MagnifierHandle
             return;
         }
 
-        this.targetEl.removeEventListener("mousemove", this.boundMouseMove);
-        this.targetEl.removeEventListener("mouseenter", this.boundMouseEnter);
-        this.targetEl.removeEventListener("mouseleave", this.boundMouseLeave);
+        this.targetEl.removeEventListener("pointermove", this.boundMouseMove);
+        this.targetEl.removeEventListener("pointerenter", this.boundMouseEnter);
+        this.targetEl.removeEventListener("pointerleave", this.boundMouseLeave);
+        this.targetEl.removeEventListener("contextmenu", this.blockTouchMenu);
+        this.gestures?.destroy();
+        this.gestures = null;
+        this.hideTouchLens();
+        document.removeEventListener("touchend", this.endLensTouch);
+        document.removeEventListener("touchcancel", this.endLensTouch);
     }
 
     // ====================================================================
@@ -582,6 +680,22 @@ export class Magnifier implements MagnifierHandle
 // ============================================================================
 
 // @entrypoint
+
+/**
+ * A finger shows the lens with a long press, which GestureRecognizer reads
+ * (TOUCH_EXPERIENCE.md section 9, item 3). Every Magnifier needs it, so a
+ * page without it fails here, at creation, and not at the first touch.
+ *
+ * @throws When gesturerecognizer.js is not loaded.
+ */
+function requireGestureRecognizer(): void
+{
+    if (typeof window.createGestureRecognizer !== "function")
+    {
+        throw new Error(`${LOG_PREFIX} Magnifier needs GestureRecognizer for touch. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before magnifier.js.");
+    }
+}
 
 /**
  * Create a Magnifier instance.

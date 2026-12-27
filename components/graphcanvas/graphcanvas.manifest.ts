@@ -67,6 +67,8 @@ export const GRAPHCANVAS_MANIFEST: CapabilityManifest =
 
     // How this component appears to agent protocols (ADR-219, ADR-222, readiness step 2 B9).
     protocol: {
+        // Every GraphCanvas reads its pointer through GestureRecognizer (#181).
+        dependencies: { components: ["gesturerecognizer"] },
         hostOnly: {
             onNodeHover: "Fires as the pointer enters and leaves a node; hover is not information for an agent.",
             onEdgeHover: "Fires as the pointer enters and leaves an edge; hover is not information for an agent.",

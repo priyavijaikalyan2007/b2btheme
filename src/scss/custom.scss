@@ -1,3 +1,8 @@
+/*! Enterprise Bootstrap Theme | MIT License | (c) 2026 Priya Vijai Kalyan
+ *  Includes Bootstrap v5.3.8 (https://getbootstrap.com/) | MIT License | Copyright 2011-2025 The Bootstrap Authors */
+// The banner above is a "/*!" comment, which Sass and the minifier keep, so the served file carries both notices.
+// Structure check [34] fails when it is missing, or when its Bootstrap version is not the one installed.
+
 /*
  * ----------------------------------------------------------------------------
  * ⚓ COMPONENT: CustomComponents
@@ -22,6 +27,10 @@
 
 // 4. Touch/mobile mixins + global touch rules
 @import 'touch';
+
+// 5. Page layout: the shared values and mixins, and the page tokens
+@import 'page';
+@import 'page-tokens';
 
 // ============================================================================
 // GLOBAL TEXT RENDERING

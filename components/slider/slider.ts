@@ -37,13 +37,17 @@ export interface SliderOptions
     valueHigh?: number;
     /** Label text above the slider. */
     label?: string;
+    /** The name a screen reader gives the low thumb in range mode. Default: label. */
+    labelLow?: string;
+    /** The name a screen reader gives the high thumb in range mode. Default: label. */
+    labelHigh?: string;
     /** Show the current value label. Default: true. */
     showValue?: boolean;
     /** Show tick marks along the track. Default: false. */
     showTicks?: boolean;
     /** Interval between tick marks. Defaults to step. */
     tickInterval?: number;
-    /** Custom value formatter. */
+    /** Custom value formatter. A screen reader reads each thumb's value through it too. */
     formatValue?: (v: number) => string;
     /** Disable the slider. Default: false. */
     disabled?: boolean;
@@ -530,9 +534,15 @@ class SliderImpl implements SliderHandle
             "aria-orientation": this.orientation,
         });
 
-        if (this.opts.label)
+        const name = (role === "low" ? this.opts.labelLow : role === "high" ? this.opts.labelHigh : undefined)
+            ?? this.opts.label;
+        if (name)
         {
-            setAttr(thumb, { "aria-label": this.opts.label });
+            setAttr(thumb, { "aria-label": name });
+        }
+        if (this.opts.formatValue)
+        {
+            setAttr(thumb, { "aria-valuetext": this.formatVal(this.getThumbValue(role)) });
         }
 
         thumb.addEventListener("keydown", (e) => this.onThumbKeydown(e, role));
@@ -707,17 +717,28 @@ class SliderImpl implements SliderHandle
         return String(v);
     }
 
-    /** Update ARIA valuenow on thumb(s). */
+    /** Update ARIA valuenow on thumb(s), and valuetext when a formatter is given. */
     private updateAriaValues(): void
     {
         if (this.mode === "range")
         {
-            this.thumbLowEl?.setAttribute("aria-valuenow", String(this.valueLow));
-            this.thumbHighEl?.setAttribute("aria-valuenow", String(this.valueHigh));
+            this.setThumbAria(this.thumbLowEl, this.valueLow);
+            this.setThumbAria(this.thumbHighEl, this.valueHigh);
         }
         else
         {
-            this.thumbEl.setAttribute("aria-valuenow", String(this.value));
+            this.setThumbAria(this.thumbEl, this.value);
+        }
+    }
+
+    private setThumbAria(thumb: HTMLElement | null, v: number): void
+    {
+        thumb?.setAttribute("aria-valuemin", String(this.opts.min));
+        thumb?.setAttribute("aria-valuemax", String(this.opts.max));
+        thumb?.setAttribute("aria-valuenow", String(v));
+        if (this.opts.formatValue)
+        {
+            thumb?.setAttribute("aria-valuetext", this.formatVal(v));
         }
     }
 
@@ -730,10 +751,11 @@ class SliderImpl implements SliderHandle
 
         e.preventDefault();
         const val = this.pointerToSnappedValue(e);
+        const before = { value: this.value, low: this.valueLow, high: this.valueHigh };
 
         this.activeThumb = this.resolveClosestThumb(val);
         this.applyThumbValue(val);
-        this.beginDrag(e);
+        this.beginDrag(e, before);
     }
 
     /** Convert a pointer event to a snapped slider value. */
@@ -746,8 +768,8 @@ class SliderImpl implements SliderHandle
         return clamp(snapped, this.opts.min, this.opts.max);
     }
 
-    /** Attach pointermove/pointerup listeners for drag tracking. */
-    private beginDrag(e: PointerEvent): void
+    /** Attach pointermove/pointerup listeners for drag tracking. `before` holds the values from before the press. */
+    private beginDrag(e: PointerEvent, before: { value: number; low: number; high: number }): void
     {
         const target = e.target as HTMLElement;
         target.setPointerCapture(e.pointerId);
@@ -761,12 +783,27 @@ class SliderImpl implements SliderHandle
         {
             target.removeEventListener("pointermove", onMove);
             target.removeEventListener("pointerup", onUp);
+            target.removeEventListener("pointercancel", onCancel);
             this.activeThumb = null;
             safeCallback(this.opts.onSlideEnd);
         };
 
+        // The browser canceled the drag, when it took a vertical swipe for a scroll or a call arrived: the values
+        // from before the press come back, and onChange hears them (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onCancel = (): void =>
+        {
+            this.value = before.value;
+            this.valueLow = before.low;
+            this.valueHigh = before.high;
+            this.updatePositions();
+            this.fireChange();
+            logDebug("Drag canceled; the value is back");
+            onUp();
+        };
+
         target.addEventListener("pointermove", onMove);
         target.addEventListener("pointerup", onUp);
+        target.addEventListener("pointercancel", onCancel);
 
         safeCallback(this.opts.onSlideStart);
     }
@@ -832,6 +869,8 @@ class SliderImpl implements SliderHandle
     /** Handle keydown on a thumb element. */
     private onThumbKeydown(e: KeyboardEvent, role: "single" | "low" | "high"): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.isDisabled) { return; }
 
@@ -963,24 +1002,24 @@ class SliderImpl implements SliderHandle
 
 /**
  * Create a Slider component and mount it into a container.
- * @param containerId - ID of the DOM element to mount into.
- * @param options     - Slider configuration options.
+ * @param containerOrId - The element to mount into, or its ID. An element need not be in the document yet.
+ * @param options       - Slider configuration options.
  * @returns A SliderHandle for programmatic control.
  */
 export function createSlider(
-    containerId: string, options?: SliderOptions
+    containerOrId: string | HTMLElement, options?: SliderOptions
 ): SliderHandle
 {
     const impl = new SliderImpl(options ?? {});
 
-    const container = document.getElementById(containerId);
+    const container = typeof containerOrId === "string" ? document.getElementById(containerOrId) : containerOrId;
 
     // ERR-1. The else branch used to warn and carry on, so the caller got
     // a working handle to a slider that was nowhere on the page.
     if (!container)
     {
         throw new Error(
-            `${LOG_PREFIX} Container "${containerId}" was not found. `
+            `${LOG_PREFIX} Container "${containerOrId}" was not found. `
             + "Insert the element before creating the slider.");
     }
 

@@ -617,6 +617,25 @@ describe("createErrorDialog, contained (ADR-246)", () =>
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key inside the dialog throws nothing, and Escape inside still closes it", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onClose = vi.fn();
+        const dialog = createErrorDialog("test-error-container", { ...ERROR, contained: true });
+        dialog.on("close", onClose);
+
+        dialog.getElement()!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(onClose).not.toHaveBeenCalled();
+        dialog.getElement()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
     test("showRetry puts up Retry without onRetry; onRetry fires before the retry channel", () =>
     {
         const order: string[] = [];

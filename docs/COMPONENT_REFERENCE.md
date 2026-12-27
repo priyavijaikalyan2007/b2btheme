@@ -23,15 +23,22 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [cardlayout](#cardlayout) | `components/cardlayout/cardlayout.css` | `components/cardlayout/cardlayout.js` |
 | [chartpanel](#chartpanel) | `components/chartpanel/chartpanel.css` | `components/chartpanel/chartpanel.js` |
 | [chatdock](#chatdock) | `components/chatdock/chatdock.css` | `components/chatdock/chatdock.js` |
+| [choicecards](#choicecards) | `components/choicecards/choicecards.css` | `components/choicecards/choicecards.js` |
 | [codeeditor](#codeeditor) | `components/codeeditor/codeeditor.css` | `components/codeeditor/codeeditor.js` |
 | [colorpicker](#colorpicker) | `components/colorpicker/colorpicker.css` | `components/colorpicker/colorpicker.js` |
 | [columnspicker](#columnspicker) | `components/columnspicker/columnspicker.css` | `components/columnspicker/columnspicker.js` |
 | [commandpalette](#commandpalette) | `components/commandpalette/commandpalette.css` | `components/commandpalette/commandpalette.js` |
 | [commentoverlay](#commentoverlay) | `components/commentoverlay/commentoverlay.css` | `components/commentoverlay/commentoverlay.js` |
+| [comparisontable](#comparisontable) | `components/comparisontable/comparisontable.css` | `components/comparisontable/comparisontable.js` |
 | [confirmdialog](#confirmdialog) | `components/confirmdialog/confirmdialog.css` | `components/confirmdialog/confirmdialog.js` |
+| [consentbanner](#consentbanner) | `components/consentbanner/consentbanner.css` | `components/consentbanner/consentbanner.js` |
+| [consentcore](#consentcore) | `components/consentcore/consentcore.css` | `components/consentcore/consentcore.js` |
+| [consentprompt](#consentprompt) | `components/consentprompt/consentprompt.css` | `components/consentprompt/consentprompt.js` |
 | [contextmenu](#contextmenu) | `components/contextmenu/contextmenu.css` | `components/contextmenu/contextmenu.js` |
+| [controllock](#controllock) | `components/controllock/controllock.css` | `components/controllock/controllock.js` |
 | [conversation](#conversation) | `components/conversation/conversation.css` | `components/conversation/conversation.js` |
 | [cronpicker](#cronpicker) | `components/cronpicker/cronpicker.css` | `components/cronpicker/cronpicker.js` |
+| [ctaband](#ctaband) | `components/ctaband/ctaband.css` | `components/ctaband/ctaband.js` |
 | [datagrid](#datagrid) | `components/datagrid/datagrid.css` | `components/datagrid/datagrid.js` |
 | [datepicker](#datepicker) | `components/datepicker/datepicker.css` | `components/datepicker/datepicker.js` |
 | [diagramengine](#diagramengine) | `components/diagramengine/diagramengine.css` | `components/diagramengine/diagramengine.js` |
@@ -44,7 +51,11 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [emptystate](#emptystate) | `components/emptystate/emptystate.css` | `components/emptystate/emptystate.js` |
 | [errordialog](#errordialog) | `components/errordialog/errordialog.css` | `components/errordialog/errordialog.js` |
 | [explorerpicker](#explorerpicker) | `components/explorerpicker/explorerpicker.css` | `components/explorerpicker/explorerpicker.js` |
+| [expressionbuilder](#expressionbuilder) | `components/expressionbuilder/expressionbuilder.css` | `components/expressionbuilder/expressionbuilder.js` |
 | [facetsearch](#facetsearch) | `components/facetsearch/facetsearch.css` | `components/facetsearch/facetsearch.js` |
+| [faqlist](#faqlist) | `components/faqlist/faqlist.css` | `components/faqlist/faqlist.js` |
+| [featuregrid](#featuregrid) | `components/featuregrid/featuregrid.css` | `components/featuregrid/featuregrid.js` |
+| [featurerow](#featurerow) | `components/featurerow/featurerow.css` | `components/featurerow/featurerow.js` |
 | [feedback](#feedback) | `components/feedback/feedback.css` | `components/feedback/feedback.js` |
 | [fileexplorer](#fileexplorer) | `components/fileexplorer/fileexplorer.css` | `components/fileexplorer/fileexplorer.js` |
 | [fileupload](#fileupload) | `components/fileupload/fileupload.css` | `components/fileupload/fileupload.js` |
@@ -52,6 +63,7 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [flowlayout](#flowlayout) | `components/flowlayout/flowlayout.css` | `components/flowlayout/flowlayout.js` |
 | [fontdropdown](#fontdropdown) | `components/fontdropdown/fontdropdown.css` | `components/fontdropdown/fontdropdown.js` |
 | [formdialog](#formdialog) | `components/formdialog/formdialog.css` | `components/formdialog/formdialog.js` |
+| [gantt](#gantt) | `components/gantt/gantt.css` | `components/gantt/gantt.js` |
 | [gauge](#gauge) | `components/gauge/gauge.css` | `components/gauge/gauge.js` |
 | [gesturerecognizer](#gesturerecognizer) | `components/gesturerecognizer/gesturerecognizer.css` | `components/gesturerecognizer/gesturerecognizer.js` |
 | [gradientpicker](#gradientpicker) | `components/gradientpicker/gradientpicker.css` | `components/gradientpicker/gradientpicker.js` |
@@ -61,9 +73,11 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [graphtoolbar](#graphtoolbar) | `components/graphtoolbar/graphtoolbar.css` | `components/graphtoolbar/graphtoolbar.js` |
 | [gridlayout](#gridlayout) | `components/gridlayout/gridlayout.css` | `components/gridlayout/gridlayout.js` |
 | [guidedtour](#guidedtour) | `components/guidedtour/guidedtour.css` | `components/guidedtour/guidedtour.js` |
+| [heatmap](#heatmap) | `components/heatmap/heatmap.css` | `components/heatmap/heatmap.js` |
 | [helpdrawer](#helpdrawer) | `components/helpdrawer/helpdrawer.css` | `components/helpdrawer/helpdrawer.js` |
 | [helptooltip](#helptooltip) | `components/helptooltip/helptooltip.css` | `components/helptooltip/helptooltip.js` |
 | [hovercard](#hovercard) | `components/hovercard/hovercard.css` | `components/hovercard/hovercard.js` |
+| [incidentheader](#incidentheader) | `components/incidentheader/incidentheader.css` | `components/incidentheader/incidentheader.js` |
 | [inlinetoolbar](#inlinetoolbar) | `components/inlinetoolbar/inlinetoolbar.css` | `components/inlinetoolbar/inlinetoolbar.js` |
 | [latexeditor](#latexeditor) | `components/latexeditor/latexeditor.css` | `components/latexeditor/latexeditor.js` |
 | [layerlayout](#layerlayout) | `components/layerlayout/layerlayout.css` | `components/layerlayout/layerlayout.js` |
@@ -73,6 +87,7 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [linetypepicker](#linetypepicker) | `components/linetypepicker/linetypepicker.css` | `components/linetypepicker/linetypepicker.js` |
 | [linewidthpicker](#linewidthpicker) | `components/linewidthpicker/linewidthpicker.css` | `components/linewidthpicker/linewidthpicker.js` |
 | [logconsole](#logconsole) | `components/logconsole/logconsole.css` | `components/logconsole/logconsole.js` |
+| [logocloud](#logocloud) | `components/logocloud/logocloud.css` | `components/logocloud/logocloud.js` |
 | [logutility](#logutility) | `components/logutility/logutility.css` | `components/logutility/logutility.js` |
 | [magnifier](#magnifier) | `components/magnifier/magnifier.css` | `components/magnifier/magnifier.js` |
 | [marginspicker](#marginspicker) | `components/marginspicker/marginspicker.css` | `components/marginspicker/marginspicker.js` |
@@ -80,10 +95,14 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [markdownrenderer](#markdownrenderer) | `components/markdownrenderer/markdownrenderer.css` | `components/markdownrenderer/markdownrenderer.js` |
 | [marketinghero](#marketinghero) | `components/marketinghero/marketinghero.css` | `components/marketinghero/marketinghero.js` |
 | [maskedentry](#maskedentry) | `components/maskedentry/maskedentry.css` | `components/maskedentry/maskedentry.js` |
+| [mediaframe](#mediaframe) | `components/mediaframe/mediaframe.css` | `components/mediaframe/mediaframe.js` |
 | [metriccard](#metriccard) | `components/metriccard/metriccard.css` | `components/metriccard/metriccard.js` |
 | [multiselectcombo](#multiselectcombo) | `components/multiselectcombo/multiselectcombo.css` | `components/multiselectcombo/multiselectcombo.js` |
 | [navrail](#navrail) | `components/navrail/navrail.css` | `components/navrail/navrail.js` |
 | [notificationcenter](#notificationcenter) | `components/notificationcenter/notificationcenter.css` | `components/notificationcenter/notificationcenter.js` |
+| [numberinput](#numberinput) | `components/numberinput/numberinput.css` | `components/numberinput/numberinput.js` |
+| [oncallnow](#oncallnow) | `components/oncallnow/oncallnow.css` | `components/oncallnow/oncallnow.js` |
+| [oncallschedule](#oncallschedule) | `components/oncallschedule/oncallschedule.css` | `components/oncallschedule/oncallschedule.js` |
 | [orientationpicker](#orientationpicker) | `components/orientationpicker/orientationpicker.css` | `components/orientationpicker/orientationpicker.js` |
 | [peoplepicker](#peoplepicker) | `components/peoplepicker/peoplepicker.css` | `components/peoplepicker/peoplepicker.js` |
 | [periodpicker](#periodpicker) | `components/periodpicker/periodpicker.css` | `components/periodpicker/periodpicker.js` |
@@ -91,29 +110,42 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [personchip](#personchip) | `components/personchip/personchip.css` | `components/personchip/personchip.js` |
 | [pill](#pill) | `components/pill/pill.css` | `components/pill/pill.js` |
 | [presenceindicator](#presenceindicator) | `components/presenceindicator/presenceindicator.css` | `components/presenceindicator/presenceindicator.js` |
+| [pricingtable](#pricingtable) | `components/pricingtable/pricingtable.css` | `components/pricingtable/pricingtable.js` |
+| [progressbutton](#progressbutton) | `components/progressbutton/progressbutton.css` | `components/progressbutton/progressbutton.js` |
 | [progressmodal](#progressmodal) | `components/progressmodal/progressmodal.css` | `components/progressmodal/progressmodal.js` |
 | [prompttemplatemanager](#prompttemplatemanager) | `components/prompttemplatemanager/prompttemplatemanager.css` | `components/prompttemplatemanager/prompttemplatemanager.js` |
 | [propertyinspector](#propertyinspector) | `components/propertyinspector/propertyinspector.css` | `components/propertyinspector/propertyinspector.js` |
 | [querylanguage](#querylanguage) | `components/querylanguage/querylanguage.css` | `components/querylanguage/querylanguage.js` |
+| [readout](#readout) | `components/readout/readout.css` | `components/readout/readout.js` |
+| [readoutlist](#readoutlist) | `components/readoutlist/readoutlist.css` | `components/readoutlist/readoutlist.js` |
 | [reasoningaccordion](#reasoningaccordion) | `components/reasoningaccordion/reasoningaccordion.css` | `components/reasoningaccordion/reasoningaccordion.js` |
 | [relationshipmanager](#relationshipmanager) | `components/relationshipmanager/relationshipmanager.css` | `components/relationshipmanager/relationshipmanager.js` |
+| [responderroster](#responderroster) | `components/responderroster/responderroster.css` | `components/responderroster/responderroster.js` |
 | [ribbon](#ribbon) | `components/ribbon/ribbon.css` | `components/ribbon/ribbon.js` |
 | [ribbonbuilder](#ribbonbuilder) | `components/ribbonbuilder/ribbonbuilder.css` | `components/ribbonbuilder/ribbonbuilder.js` |
+| [richbutton](#richbutton) | `components/richbutton/richbutton.css` | `components/richbutton/richbutton.js` |
 | [richtextinput](#richtextinput) | `components/richtextinput/richtextinput.css` | `components/richtextinput/richtextinput.js` |
 | [ruler](#ruler) | `components/ruler/ruler.css` | `components/ruler/ruler.js` |
 | [searchbox](#searchbox) | `components/searchbox/searchbox.css` | `components/searchbox/searchbox.js` |
 | [sharedialog](#sharedialog) | `components/sharedialog/sharedialog.css` | `components/sharedialog/sharedialog.js` |
 | [sidebar](#sidebar) | `components/sidebar/sidebar.css` | `components/sidebar/sidebar.js` |
+| [sitebackdrop](#sitebackdrop) | `components/sitebackdrop/sitebackdrop.css` | `components/sitebackdrop/sitebackdrop.js` |
 | [sitefooter](#sitefooter) | `components/sitefooter/sitefooter.css` | `components/sitefooter/sitefooter.js` |
+| [siteheader](#siteheader) | `components/siteheader/siteheader.css` | `components/siteheader/siteheader.js` |
+| [sitesection](#sitesection) | `components/sitesection/sitesection.css` | `components/sitesection/sitesection.js` |
 | [sizespicker](#sizespicker) | `components/sizespicker/sizespicker.css` | `components/sizespicker/sizespicker.js` |
 | [skeletonloader](#skeletonloader) | `components/skeletonloader/skeletonloader.css` | `components/skeletonloader/skeletonloader.js` |
+| [slatimer](#slatimer) | `components/slatimer/slatimer.css` | `components/slatimer/slatimer.js` |
 | [slider](#slider) | `components/slider/slider.css` | `components/slider/slider.js` |
 | [smarttextinput](#smarttextinput) | `components/smarttextinput/smarttextinput.css` | `components/smarttextinput/smarttextinput.js` |
 | [spacingpicker](#spacingpicker) | `components/spacingpicker/spacingpicker.css` | `components/spacingpicker/spacingpicker.js` |
 | [spinemap](#spinemap) | `components/spinemap/spinemap.css` | `components/spinemap/spinemap.js` |
+| [splitbutton](#splitbutton) | `components/splitbutton/splitbutton.css` | `components/splitbutton/splitbutton.js` |
 | [splitlayout](#splitlayout) | `components/splitlayout/splitlayout.css` | `components/splitlayout/splitlayout.js` |
 | [sprintpicker](#sprintpicker) | `components/sprintpicker/sprintpicker.css` | `components/sprintpicker/sprintpicker.js` |
+| [stackdiagram](#stackdiagram) | `components/stackdiagram/stackdiagram.css` | `components/stackdiagram/stackdiagram.js` |
 | [stacklayout](#stacklayout) | `components/stacklayout/stacklayout.css` | `components/stacklayout/stacklayout.js` |
+| [statband](#statband) | `components/statband/statband.css` | `components/statband/statband.js` |
 | [statusbadge](#statusbadge) | `components/statusbadge/statusbadge.css` | `components/statusbadge/statusbadge.js` |
 | [statusbar](#statusbar) | `components/statusbar/statusbar.css` | `components/statusbar/statusbar.js` |
 | [stepper](#stepper) | `components/stepper/stepper.css` | `components/stepper/stepper.js` |
@@ -122,6 +154,7 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [tabbedpanel](#tabbedpanel) | `components/tabbedpanel/tabbedpanel.css` | `components/tabbedpanel/tabbedpanel.js` |
 | [tagger](#tagger) | `components/tagger/tagger.css` | `components/tagger/tagger.js` |
 | [tenantswitcher](#tenantswitcher) | `components/tenantswitcher/tenantswitcher.css` | `components/tenantswitcher/tenantswitcher.js` |
+| [testimonials](#testimonials) | `components/testimonials/testimonials.css` | `components/testimonials/testimonials.js` |
 | [themeinit](#themeinit) | `components/themeinit/themeinit.css` | `components/themeinit/themeinit.js` |
 | [themetoggle](#themetoggle) | `components/themetoggle/themetoggle.css` | `components/themetoggle/themetoggle.js` |
 | [timeline](#timeline) | `components/timeline/timeline.css` | `components/timeline/timeline.js` |
@@ -133,6 +166,7 @@ Complete reference for all custom components shipped with the enterprise theme.
 | [treegrid](#treegrid) | `components/treegrid/treegrid.css` | `components/treegrid/treegrid.js` |
 | [treeview](#treeview) | `components/treeview/treeview.css` | `components/treeview/treeview.js` |
 | [typebadge](#typebadge) | `components/typebadge/typebadge.css` | `components/typebadge/typebadge.js` |
+| [uptimebar](#uptimebar) | `components/uptimebar/uptimebar.css` | `components/uptimebar/uptimebar.js` |
 | [usermenu](#usermenu) | `components/usermenu/usermenu.css` | `components/usermenu/usermenu.js` |
 | [visualtableeditor](#visualtableeditor) | `components/visualtableeditor/visualtableeditor.css` | `components/visualtableeditor/visualtableeditor.js` |
 | [workspaceshell](#workspaceshell) | `components/workspaceshell/workspaceshell.css` | `components/workspaceshell/workspaceshell.js` |
@@ -261,11 +295,19 @@ const list = createActionItems({
 | `onDueDateChange` | `(itemId: string, dueDate?: string) => void` | Fired when due date changes |
 | `onSelectionChange` | `(selectedIds: string[]) => void` | Fired on selection changes |
 | `onTagChange` | `(itemId: string, tags: ActionItemTag[]) => void` | Fired on tag add/remove |
-| `onItemReorder` | `(itemId, newOrder, newParentId?) => void` | Fired when an item is reordered via drag-and-drop |
+| `onItemReorder` | `(itemId, newOrder, newParentId?) => void` | Fired when an item is reordered by a drag or `Ctrl+Shift+Up` and `Down` |
+| `undoMove` | `(move) => Promise<boolean>` | After a move, a Toast offers Undo and calls this. When it resolves true, the list puts the item's order and status back. Needs `toast.js`, and throws at creation without it. |
 | `onBulkStatusChange` | `(itemIds: string[], newStatus) => void` | Fired on bulk status change |
 | `onBulkDelete` | `(itemIds: string[]) => void` | Fired on bulk delete request |
 | `onBulkAssign` | `(itemIds: string[], currentAssignee?) => void` | Fired on bulk assign request |
 | `onExport` | `(format, items: ActionItem[]) => void` | Fired on export request |
+
+## Pointer and touch
+
+- **The drag handle** shows while a mouse is over its item. On a device without hover, or under a coarse pointer, it always shows, and under a coarse pointer it is 44 px. It declares `touch-action: none`, so the drag starts at once, and a press on it opens no system callout. A canceled drag moves nothing (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Hover styles** show only on a device with hover, so a tapped item does not keep its hover color.
+- **Moving without a drag.** `Ctrl+Shift+Up` and `Down` move the focused item before or after its sibling, by the order a drop computes, so only the moved item's order changes.
+- **Undo.** With `undoMove`, each move by a drag or a key shows a Toast with **Undo**. Load `components/toast/toast.js` first, or the list throws at creation.
 
 ## Keyboard Shortcuts
 
@@ -394,9 +436,9 @@ const feed = createActivityFeed({
 | `maxInitialEvents` | `number` | `20` | Max initial render |
 | `height` | `string` | `"auto"` | Container height |
 | `onLoadMore` | `() => Promise<ActivityEvent[]>` | - | Infinite scroll callback |
-| `onEventClick` | `(ev) => void` | - | Event card click |
-| `onActorClick` | `(actor) => void` | - | Actor name click |
-| `onTargetClick` | `(ev) => void` | - | Target link click |
+| `onEventClick` | `(ev) => void` | - | Event card click. Makes each card focusable, and `Enter` opens it |
+| `onActorClick` | `(actor) => void` | - | Actor name click. Makes the name a button that `Enter` and `Space` open |
+| `onTargetClick` | `(ev) => void` | - | Target link click. A target without a URL becomes a button that `Enter` and `Space` open |
 
 ## API
 
@@ -424,6 +466,35 @@ and a bulk load would otherwise read the whole batch aloud.
 Before 2026-10-21 the region was built and appended on every mount and
 nothing ever wrote to it, so a screen-reader user was told nothing when new
 activity arrived (UNUSED-1).
+
+## Keyboard
+
+| Key | Where | Action |
+|-----|-------|--------|
+| `Tab` | Feed | Moves to each focusable card, actor, target, Show more and Retry. |
+| `Enter` | Card, with `onEventClick` | Opens the event, as a click does. |
+| `Enter`, `Space` | Actor or target, with its callback | Opens it, as a click does. A target with a URL is a link. |
+
+A key on an actor, a target or Show more inside a card does not also open the card. Before #301, no key opened a card, an actor or a target.
+
+## Pointer and touch
+
+- **Activation.** A tap or a click opens a card, an actor or a target, on the release.
+- **Scroll.** A swipe on the feed scrolls the feed, and then the page. The feed does not hold the page's scroll, because a short feed would then stop the page (#304).
+- **Hover.** Hover colors show only on a device with hover (section 9, item 10).
+- **Targets.** Under a coarse pointer, the Retry button is 44 px (section 7). The actor, the target and Show more are words in a sentence, so they keep the size of the text.
+- **No drag.** The feed has no drag and no context menu, so it needs no non-drag alternative.
+
+## States
+
+| State | What shows |
+|-------|------------|
+| Empty | The empty message, when there are no events. |
+| Loading more | "Loading..." at the end of the feed, while `onLoadMore` runs. `aria-busy="true"` on the feed. |
+| Load failed | "Failed to load." and a Retry button at the end of the feed. Retry calls `onLoadMore` again. Before #302, the button was cleared as soon as it was drawn. |
+| End | Nothing more loads after `onLoadMore` returns no events. |
+
+The feed has no `disabled` or read-only state. It changes no data.
 
 ## Event Types
 
@@ -730,6 +801,11 @@ var picker = createAnglePicker("toolbar-angle", {
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down and remove from DOM |
 
+## Pointer and touch
+
+- **The dial** takes every direction of a drag (`touch-action: none`). A canceled drag puts the angle back, and `onChange` hears it (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the dropdown's button is 44 px, and the number field 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 ### Dial Focused
@@ -899,6 +975,10 @@ The root is `pointer-events: none`, so an overlay drawn across a grid never inte
 
 Short enough that deliberately resting on a marker feels immediate; long enough that sweeping the pointer across a canvas of twenty annotations opens none of them. It matches the HoverCard convention (ADR-125), and click always works regardless — `expandOnHover: false` leaves click as the only route where hover is unavailable.
 
+## Pointer and touch
+
+A click or a tap on the marker opens the annotation, and another closes it. Under a coarse pointer the marker's hit area is 44 px, though the marker stays 22 px (`TOUCH_EXPERIENCE.md` sections 6.2 and 7). Its hover style shows only on a device with hover (#181).
+
 ## Why the pin never moves, and why there is no tail
 
 The marker is the pointer's target: expanding it used to swap it for a callout, which pulled the element out from under the cursor, fired `pointerleave`, collapsed it, and put the marker back — a self-sustaining flicker. The pin is now permanent and the card opens *beside* it.
@@ -1045,6 +1125,13 @@ const fullpage = createAppLauncher({
 | `setSearchQuery(q)` | `void` | Programmatic search |
 | `getMode()` | `string` | Current mode |
 
+## Pointer and touch
+
+- **A press outside** the launcher closes it, from `pointerdown`, so a tap on blank space closes it in Safari on iOS too (`TOUCH_EXPERIENCE.md` section 9, item 1).
+- **Targets.** Under a coarse pointer the trigger, the close button, the sidebar items, the tabs, the favorite star and the footer link are 44 px. Hover colors show only on a device with hover.
+- **The favorite star** shows on hover or focus with a mouse. On a device with no hover it shows always, so a finger can see what it taps.
+- **Scrolling.** The sidebar and the app list keep their scroll to themselves at the end.
+
 ## Keyboard
 
 | Key | Context | Action |
@@ -1163,6 +1250,11 @@ const viewer = createAuditLogViewer({
 | `exportCSV()` | Export as CSV |
 | `exportJSON()` | Export as JSON |
 | `refresh()` | Re-render |
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the rows, filters, severity checkboxes, export buttons and pagination buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7). A tap on a row that has a detail expands it, as a click does.
+- **Hover and scroll.** Hover colors show only on a device with hover. A swipe on the table, or on an entry's detail, scrolls it, and then the page, so a finger on a short one still scrolls the page (#304).
 
 ## Severity Levels
 
@@ -1308,6 +1400,11 @@ markup themselves — the login must work with JavaScript disabled.
   application-authored static literal (brand SVG icons), never user input.
   Anything that does not parse to a single `<svg>` root is discarded with a
   console warning.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each sign-in provider button and each link in a step is 44 px (`TOUCH_EXPERIENCE.md` section 7).
+- **Scrolling.** The main area keeps its scroll at the end.
 
 ## Scope notes
 
@@ -1479,6 +1576,11 @@ When visible, the banner sets `--bannerbar-height` on `<html>` to its measured p
 ```
 
 The property is removed when the banner is hidden or destroyed.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the action button and the close button are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **A long message** scrolls inside the banner and keeps its scroll to itself at the end.
 
 ## Accessibility
 
@@ -1851,6 +1953,47 @@ Hierarchical path display with clickable segments, optional terminal dropdown ac
 </script>
 ```
 
+## Canonical markup
+
+The stylesheet lays out this markup with no script, so a static page can send the path itself. It is the markup the factory renders for a path with no actions and no truncation, and a unit test compares the two.
+
+### A path
+
+```html
+<nav class="breadcrumb-nav" aria-label="Breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a class="breadcrumb-nav-link" href="/"><span>Home</span></a></li>
+    <li class="breadcrumb-item"><a class="breadcrumb-nav-link" href="/platform/"><span>Platform</span></a></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="breadcrumb-nav-terminal"><span>Explorer</span></span></li>
+  </ol>
+</nav>
+```
+
+- **The `nav`** is named "Breadcrumb", and holds an ordered list of the path.
+- **Each segment but the last** is a link, its label in a `span`. A segment can start with an icon: `<i class="bi bi-house-fill breadcrumb-nav-icon" aria-hidden="true"></i>`.
+- **The last segment** is the current page: `active`, with `aria-current="page"`, its label in a `span` inside `breadcrumb-nav-terminal`.
+- **The separator** is the default `/`, drawn by the stylesheet. The factory's `separator` option sets an inline style, which a strict Content-Security-Policy rejects, so a static page keeps the default.
+
+## Adopting a static page's markup
+
+```javascript
+var bc = createBreadcrumb({
+    container: document.getElementById("page-path"),
+    adopt: true,
+    onItemClick: function(item, index) { console.log(item.label); }
+});
+```
+
+`adopt: true` takes the breadcrumb the page sent, in place of rendering one, and replaces no node:
+
+- **The path** is read from the markup, so `getItems()` returns it, and `items`, `maxVisible`, `separator` and `size` are ignored.
+- **A click** on a segment calls `onItemClick` and sends `itemClick`. A link with an `href` still follows it.
+- **Actions** are added when given: the caret joins the last segment, and `setActions()` changes them.
+- **The path setters,** `setItems()`, `addItem()` and `removeItem()`, throw, since they would render a new list over the page's. Write the new path in the markup, or render the breadcrumb with the factory.
+- **No truncation.** An adopted breadcrumb shows every segment the page wrote, so a page writes the path it wants shown.
+- **`destroy()`** removes the listeners and the caret, and leaves the markup as the page sent it.
+- **Adopting needs** a `nav.breadcrumb-nav` holding an `ol.breadcrumb` in the container. The factory throws without one.
+
 ## API
 
 ### `createBreadcrumb(options): BreadcrumbHandle`
@@ -1870,6 +2013,7 @@ Factory function — creates and mounts a breadcrumb instance.
 | `cssClass` | `string` | — | Additional CSS class(es) on root |
 | `onItemClick` | `(item, index) => void` | — | Click callback for segments |
 | `onActionClick` | `(actionId, item) => void` | — | Click callback for actions |
+| `adopt` | `boolean` | `false` | Adopts the breadcrumb markup already in the container. See "Adopting a static page's markup". |
 
 ### BreadcrumbItem
 
@@ -1952,6 +2096,11 @@ var bc = createBreadcrumb({
 | Small | `breadcrumb-nav-sm` | 0.75rem |
 | Medium | *(default)* | `$breadcrumb-font-size` (0.8125rem) |
 | Large | `breadcrumb-nav-lg` | 1rem |
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each segment link, the ellipsis, the actions caret and each dropdown item are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **The dropdown** keeps its scroll to itself at the end.
 
 ## Keyboard
 
@@ -2153,6 +2302,8 @@ Theme-aware Chart.js wrapper for bar, line, area, and sparkline charts. Reads `w
 | CSS | `components/chartpanel/chartpanel.css` |
 | JS  | `components/chartpanel/chartpanel.js`  |
 
+**Requires:** Bootstrap Icons CSS, for the expand button's glyph. Without it the button is an empty square. A chart made with `expandable: false`, and a sparkline, need no icons.
+
 ## External dependency
 
 Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy under `dist/vendor/chart.js/` (via `npm run copy:js`), so the demos and apps that ship from this CDN can load it locally:
@@ -2168,11 +2319,47 @@ Chart.js must be loaded **before** `chartpanel.js`. The build vendors a copy und
 <!-- not immutable and cannot be hashed. -->
 <script src="vendor/chart.js/chart.umd.min.js"></script>
 
+<!-- Only for a time axis: Luxon and its date adapter, after Chart.js. -->
+<script src="https://static.knobby.io/lib/luxon-3.7.2.js"
+        integrity="sha384-MPG/j0tMZel8D/wdSK2M2n+fUXFQ6lHE3r5wnJZ25xVC8KKtBOvT9BGMOmLfSxGT"
+        crossorigin="anonymous"></script>
+<script src="https://static.knobby.io/lib/chartjs-adapter-luxon-1.3.1.js"
+        integrity="sha384-7cWzHabR6ZyfMWzZgVssYaOQRTccHUWZ0F09AanlF3RAJ/JNyFnIma2JTYIVKEUP"
+        crossorigin="anonymous"></script>
+
+<!-- Only for lines, bands and markers: the annotation plugin, after Chart.js. -->
+<script src="https://static.knobby.io/lib/chartjs-plugin-annotation-3.1.0.js"
+        integrity="sha384-3N9GHhCtN3CQef6tNfqgZlv7sQLYIkcChN+uaTZ7xVdzKYp/SjBNPxa92+hM7EAY"
+        crossorigin="anonymous"></script>
+
+<!-- Only for zoom and pan: the zoom plugin, after Chart.js, and Slider for the range slider. -->
+<script src="https://static.knobby.io/lib/chartjs-plugin-zoom-3.0.2.js"
+        integrity="sha384-2Sy2OtYjj5HL+3RIPPXqceG6z7wB+96eO7Ud1ZMQiOBCNzt/WSq6zNPfwQWdtrVY"
+        crossorigin="anonymous"></script>
+<link rel="stylesheet" href="components/slider/slider.css">
+<script src="components/slider/slider.js"></script>
+
+<!-- Only for markers: HoverCard shows a marker's details. -->
+<link rel="stylesheet" href="components/hovercard/hovercard.css">
+<script src="components/hovercard/hovercard.js"></script>
+
 <link rel="stylesheet" href="components/chartpanel/chartpanel.css">
 <script src="components/chartpanel/chartpanel.js"></script>
 ```
 
 If Chart.js is missing at instantiation time, the panel renders a literate error block instead of throwing — the same shape as `CodeEditor` does for missing CodeMirror.
+
+A chart with lines, bands or markers also needs the `chartjs-plugin-annotation` plugin, loaded after Chart.js. It registers itself with Chart.js as it loads. A chart without them does not need it. If a chart has lines, bands or markers and the plugin is missing, the panel shows "The chart annotation plugin is not loaded." in place of the chart. It does not draw the chart without them.
+
+A chart with a time axis also needs Luxon (`window.luxon`) and its date adapter, `chartjs-adapter-luxon`, loaded after Chart.js. The adapter sets Chart.js's date adapter as it loads, and publishes no global. A chart without a time axis needs neither. If a chart has a time axis and no date adapter is loaded, the panel shows "The Chart.js date adapter is not loaded." in place of the chart. A time string, `xAxis.timeZone` or `xAxis.dataTimeZone` without Luxon throws, and the error names Luxon.
+
+A page that loads the date-fns adapter from `/lib/chartjs-adapter-date-fns-3.0.0.js` and gives its times as numbers or `Date` objects keeps working, in the viewer's zone, while that file is retained, until 2027-02-19. Time strings and time zones need Luxon.
+
+A zoomable chart also needs the `chartjs-plugin-zoom` plugin (`window.ChartZoom`), loaded after Chart.js. It registers itself with Chart.js as it loads. A chart that does not zoom does not need it. If a chart is zoomable and the plugin is missing, the panel shows "The chart zoom plugin is not loaded." in place of the chart. A zoomable chart also needs the Slider component, for its range slider. If `window.createSlider` is missing, the panel shows "Slider is not loaded." in place of the chart.
+
+A chart with markers also needs the HoverCard component, which shows a marker's details. A chart without markers does not need it. If a chart has markers and `window.createHoverCard` is missing, the panel shows "HoverCard is not loaded." in place of the chart. Once the lines, bands or markers that need a missing part are gone, the chart draws again.
+
+If Chart.js cannot get a drawing context from the canvas, it only logs. The panel then shows "ChartPanel failed to render." with the reason, and keeps no chart.
 
 ## Quick start
 
@@ -2213,13 +2400,27 @@ Factory: constructs a panel and mounts it into `options.container`.
 | Option              | Type                                                      | Default        | Description |
 |---------------------|-----------------------------------------------------------|----------------|-------------|
 | `container`         | `HTMLElement`                                             | required       | Mount point. |
-| `kind`              | `"bar" \| "line" \| "area" \| "sparkline"`                | required       | Chart kind. `area` is `line` with fill. `sparkline` is `line` with no axes/legend. |
-| `categories`        | `string[]`                                                | required       | x-axis labels. |
-| `series`            | `ChartPanelSeries[]`                                      | required       | One or more series. |
-| `yAxis`             | `{min?, max?, integer?, label?, format?, grid?}`          | —              | y-axis options. |
-| `xAxis`             | `{label?, grid?, rotate?}`                                | —              | x-axis options. |
-| `showLegend`        | `boolean`                                                 | `series.length > 1` | Show legend. |
-| `showValueLabels`   | `boolean`                                                 | `false`        | Draw values atop bars/points. |
+| `kind`              | see [Kinds](#kinds)                                       | required       | Chart kind. |
+| `categories`        | `string[]`                                                | required       | x-axis labels, or the slices of a pie, donut or polar chart, or the spokes of a radar. A scatter or bubble chart ignores them: pass `[]`. |
+| `series`            | `Array<ChartPanelSeries \| ChartPanelPointSeries>`        | required       | One or more series. A scatter or bubble chart takes `ChartPanelPointSeries`, every other kind `ChartPanelSeries`. A pie, donut, polar or waterfall chart takes exactly one. |
+| `yAxis`             | `{min?, max?, integer?, label?, format?, grid?}`          | —              | The value axis. `label` is drawn as the axis title. On a horizontal bar chart it is the axis along the bottom. On a radar or polar chart it is the round axis. |
+| `xAxis`             | `{label?, grid?, rotate?, type?, maxGap?, format?, timeZone?, dataTimeZone?}` | —              | The category axis, or the x axis of a scatter or bubble chart. `label` is drawn as the axis title. `type: "time"` makes it a time axis on a line, area, sparkline or bar chart, with `maxGap` and `format`. See [Time axis](#time-axis). |
+| `showLegend`        | `boolean`                                                 | `series.length > 1`, and always on a pie, donut or polar chart, never on a waterfall | Show legend. |
+| `showValueLabels`   | `boolean`                                                 | `false`        | Prints each value over its bar or point, in a bar, line, area, scatter, bubble, waterfall or combo chart. Other kinds ignore it. A series of more than 2000 values gets none. |
+| `stack`             | `"stacked" \| "percent"`                                  | —              | Stacks the series of a bar or area chart. `"percent"` shows each as its share of the category's total, from 0 to 100, and needs values of 0 or more. Other kinds ignore it. |
+| `horizontal`        | `boolean`                                                 | `false`        | Draws a bar chart's bars across. Other kinds ignore it. |
+| `y2Axis`            | `{min?, max?, integer?, label?, format?, grid?}`          | —              | The second value axis of a combo chart, on the right, for the series with `axis: "y2"`. Its grid lines are not drawn across the plot. |
+| `centerLabel`       | `string`                                                  | —              | Text in the hole of a donut, such as the total. The chart's label says it too, for screen readers. Other kinds ignore it. |
+| `totals`            | `string[]`                                                | —              | The categories of a waterfall that show the running total. Each one's value must be 0. Other kinds ignore it. Set when the chart is made: `setData` does not change it. To change the totals, destroy the chart and make a new one. |
+| `lines`             | `ChartPanelLine[]`                                        | —              | Lines across the chart at a value, such as a threshold or a target. Needs the annotation plugin. See [Lines and bands](#lines-and-bands). |
+| `bands`             | `ChartPanelBand[]`                                        | —              | Shaded ranges across the chart, such as a normal range. Needs the annotation plugin. See [Lines and bands](#lines-and-bands). |
+| `markers`           | `ChartPanelMarker[]`                                      | —              | Events at categories, such as deploys and incidents, each with a card of its details. Needs the annotation plugin and HoverCard. See [Markers](#markers). |
+| `onSelect`          | `(selection: ChartPanelSelection) => void`                | —              | Called when a person chooses a bar, point or slice, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Choosing an item](#choosing-an-item). |
+| `onMarker`          | `(marker: ChartPanelMarker) => void`                      | —              | Called with a copy of a marker when a person chooses it, by a click, or by `Enter` or `Space` after the arrow keys. With it, the chart takes the keyboard focus. See [Markers](#markers). |
+| `selectable`        | `boolean`                                                 | `false`        | Lets a person choose a bar, point or slice for the `select` event, and a marker for the `marker` event, when there is no `onSelect` or `onMarker`, as on an agent's chart. |
+| `zoomable`          | `boolean`                                                 | `false`        | Lets a person zoom and pan a line, area or bar chart with a time axis. Needs the zoom plugin and Slider. Other kinds ignore it. See [Zoom and pan](#zoom-and-pan). |
+| `onRange`           | `(range: ChartPanelRange) => void`                        | —              | Called with the range a person picked, with `Shift` and a drag once the chart has zoomed to it, or with the "Pick the times shown" button. See [Zoom and pan](#zoom-and-pan). |
+| `linkGroup`         | `string`                                                  | —              | Links the chart to every chart on the page with the same name. Charts with a time axis share a crosshair, and the zoomable ones the span shown. Other kinds ignore it. See [Linked charts](#linked-charts). |
 | `smoothing`         | `"none" \| "monotone"`                                    | `"monotone"`   | Line/area only. |
 | `state`             | `"ready" \| "loading" \| "error" \| "empty"`              | `"ready"`      | Lifecycle state. |
 | `errorText`         | `string`                                                  | —              | Shown when `state === "error"`. |
@@ -2227,6 +2428,7 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `ariaLabel`         | `string`                                                  | **required**   | TS-enforced. The chart is not decorative. |
 | `fallbackTable`     | `boolean`                                                 | `true`         | Renders a visually-hidden `<table>` with the same data, for screen readers. |
 | `height`            | `string`                                                  | 100% of the container, at least 80px | CSS height, such as `"240px"`. Give one where the container has no definite height, such as an A2UI surface. |
+| `expandable`        | `boolean`                                                 | `true`         | Shows the expand button, which opens the chart to fill the window. A sparkline never shows it. |
 | `cssClass`          | `string`                                                  | —              | Extra CSS class(es). |
 | `id`                | `string`                                                  | —              | DOM id on the root. |
 
@@ -2237,17 +2439,114 @@ Factory: constructs a panel and mounts it into `options.container`.
 | `id`     | `string`                                                              | Stable ID. Same ID across `setData` calls => no animation, just data swap. |
 | `label`  | `string`                                                              | Shown in legend and screen-reader table. |
 | `data`   | `number[]`                                                            | One value per category. |
-| `intent` | `"primary"\|"success"\|"warning"\|"danger"\|"info"\|"neutral"`        | Maps to a `--theme-*` colour. If omitted, the wrapper cycles a stable palette across series index. |
+| `intent` | `"primary"\|"success"\|"warning"\|"danger"\|"info"\|"neutral"`        | Maps to a `--theme-*` colour. If omitted, the series takes the next colour in the order primary, success, warning, danger, neutral. A pie, donut or polar chart colours each slice in that order instead, and ignores it. |
+| `type`   | `"bar"\|"line"`                                                       | In a combo chart, bars or a line. Default `"bar"`. A line draws over the bars. Other kinds ignore it. |
+| `axis`   | `"y"\|"y2"`                                                           | In a combo chart, `"y2"` puts the series on the second value axis. Default `"y"`. |
+
+#### `ChartPanelPointSeries`
+
+For a scatter or bubble chart, and for a chart with a time axis.
+
+| Field    | Type                                  | Notes |
+|----------|---------------------------------------|-------|
+| `id`     | `string`                              | Stable ID, as in `ChartPanelSeries`. |
+| `label`  | `string`                              | Shown in the legend and the screen-reader table. |
+| `points` | `Array<{x: number, y: number, r?: number}>` | The items. `r` is the bubble's radius in pixels: required in a bubble chart, ignored in a scatter chart. On a time axis, a series may be a `ChartPanelTimeSeries` instead, whose `x` is any `ChartPanelTime` (see [Time axis](#time-axis)), with the points in time order. |
+| `intent` | as above                              | The series colour. |
+
+#### `ChartPanelSelection`
+
+What `onSelect` and the `select` event receive.
+
+| Field         | Type                          | Notes |
+|---------------|-------------------------------|-------|
+| `seriesId`    | `string`                      | The series' id. |
+| `seriesLabel` | `string`                      | The series' label. |
+| `index`       | `number`                      | The item's place in its series. |
+| `category`    | `string \| null`              | The item's category, or `null` in a scatter or bubble chart and on a time axis. |
+| `value`       | `number \| null`              | The value as given, or `null` in a scatter or bubble chart. In a waterfall, the change, or the running total for a total. In a percent stack, the value, not the share. On a time axis, the point's `y`. |
+| `point`       | `{x, y, r?} \| null`          | The item in a scatter or bubble chart or on a time axis, or `null`. |
+
+#### `ChartPanelLine`
+
+| Field    | Type                    | Notes |
+|----------|-------------------------|-------|
+| `id`     | `string`                | Unique among the lines. |
+| `value`  | `number \| string \| Date` | Where the line sits: a number on a value axis or a scatter or bubble chart's x axis, a category name on an axis of categories, or a `ChartPanelTime` on a time axis. |
+| `label`  | `string`                | Shown at the end of the line. |
+| `axis`   | `"y"\|"y2"\|"x"`        | The axis `value` is on. Default `"y"`. See [Lines and bands](#lines-and-bands). |
+| `intent` | as in `ChartPanelSeries` | The line's colour. Default `"neutral"`. |
+
+#### `ChartPanelBand`
+
+| Field    | Type                    | Notes |
+|----------|-------------------------|-------|
+| `id`     | `string`                | Unique among the bands. |
+| `from`   | `number \| string \| Date` | Where the range starts, as for a line's `value`. |
+| `to`     | `number \| string \| Date` | Where the range ends. It may come before `from`. |
+| `label`  | `string`                | Shown at the top left of the band. |
+| `axis`   | `"y"\|"y2"\|"x"`        | The axis the range is on. Default `"y"`. |
+| `intent` | as in `ChartPanelSeries` | The band's colour, drawn faint under the data. Default `"neutral"`. |
+
+#### `ChartPanelMarker`
+
+| Field         | Type                     | Notes |
+|---------------|--------------------------|-------|
+| `id`          | `string`                 | Unique among the markers. |
+| `at`          | `string \| number \| Date` | The category the event is at, or on a time axis its time, as a `ChartPanelTime`. |
+| `label`       | `string`                 | Required. The event's name: at the top of its line, the title of its card, and in the read-out. |
+| `description` | `string`                 | More about the event, in its card and in the hidden table. |
+| `intent`      | as in `ChartPanelSeries` | The line's colour. Default `"primary"`. |
+
+#### `ChartPanelRange`
+
+| Field  | Type     | Notes |
+|--------|----------|-------|
+| `from` | `number` | The first time in the span, in milliseconds since 1970. |
+| `to`   | `number` | The last time in the span, in milliseconds since 1970. |
+
+### Kinds
+
+| Kind        | Draws | Data |
+|-------------|-------|------|
+| `bar`       | Bars across categories. `stack` and `horizontal` apply. | `ChartPanelSeries` |
+| `line`      | Lines across categories. | `ChartPanelSeries` |
+| `area`      | Filled lines. `stack` applies. | `ChartPanelSeries` |
+| `sparkline` | A line with no axes, legend or expand button. | `ChartPanelSeries` |
+| `pie`       | Each category as a slice of a circle. | One `ChartPanelSeries` |
+| `donut`     | A pie with a hole, and `centerLabel` in it. | One `ChartPanelSeries` |
+| `polar`     | Each category as a sector whose radius shows its value. | One `ChartPanelSeries` |
+| `radar`     | Each category as a spoke, and each series as a shape over them, such as a scorecard. | `ChartPanelSeries` |
+| `scatter`   | Points by two measures. | `ChartPanelPointSeries` |
+| `bubble`    | Points by two measures, sized by a third. | `ChartPanelPointSeries` |
+| `waterfall` | A total and the changes that make it, as floating bars: a rise in the success colour, a fall in danger, a total in neutral. `totals` names the totals. | One `ChartPanelSeries` |
+| `combo`     | Bars and lines together, with each series' `type`, and an optional second value axis. | `ChartPanelSeries` |
+
+An option that a kind does not read is ignored. Data that a kind cannot draw throws, from the factory and from `setData`: points on a kind that takes values, values on a scatter or bubble chart, other than one series on a pie, donut, polar or waterfall chart, a waterfall total whose value is not 0 or that names no category, a bubble point with no `r`, and a negative value in a percent stack. A waterfall's `totals` are set when it is made, so a waterfall whose total categories change is made again.
 
 ### `ChartPanelHandle`
 
 | Method                                | Description |
 |---------------------------------------|-------------|
-| `setData(categories, series)`         | Update data. If series IDs match the previous shape, the chart updates in place with no animation; otherwise it rebuilds. |
-| `setState(state, errorText?)`         | Switch lifecycle state. Drops the chart instance for non-`ready` states; re-creates it on the way back to `ready`. |
+| `setData(categories, series)`         | Update data. If the series have the same ids, each the same sort of series with the same `type` and `axis`, the chart updates in place with no animation. Otherwise it rebuilds. Checks the data as the factory does. |
+| `setData("series", series)`           | The surface contract: the same, over the current categories. |
+| `setData("lines", lines)`             | Replaces the lines, in place with no animation. Checks them as the factory does. |
+| `setData("bands", bands)`             | Replaces the bands, in the same way. |
+| `setData("markers", markers)`         | Replaces the markers, in the same way. |
+| `setState(state, errorText?)`         | Switch lifecycle state. Drops the chart instance for non-`ready` states; re-creates it on the way back to `ready`. Handed a record (the surface contract), it does nothing. |
+| `on("select", handler)`               | Subscribes to choices: the handler gets a `ChartPanelSelection`, after `onSelect`. Returns the unsubscribe. A listener alone does not let a person choose: set `onSelect` or `selectable`. A channel other than `select`, `marker` and `range` throws. |
+| `on("marker", handler)`               | Subscribes to chosen markers: the handler gets a copy of the `ChartPanelMarker`, after `onMarker`. Returns the unsubscribe. A listener alone does not let a person choose: set `onMarker` or `selectable`. |
+| `on("range", handler)`                | Subscribes to picked ranges: the handler gets a `ChartPanelRange`, after `onRange`. Returns the unsubscribe. |
+| `getRange()`                          | The `ChartPanelRange` a zoomable chart shows, or `null` on a chart that does not zoom or is not drawn. |
+| `setRange(from, to)`                  | Zooms a zoomable chart to show `from` to `to`, each a `ChartPanelTime`. The span is kept within the data, and is no narrower than the smallest gap between two points. Sends no event. Throws on a chart that does not zoom, and when `from` is not before `to`. |
+| `resetZoom()`                         | Zooms a zoomable chart out to all its times. Sends no event. Throws on a chart that does not zoom. |
+| `getState()`                          | Returns `{}`: a choice is an event, not state. |
 | `resize()`                            | Force a Chart.js resize (already handled automatically via `ResizeObserver` debounced 100 ms). |
 | `exportPNG()`                         | `Promise<Blob>` — canvas PNG. |
 | `getRootElement()`                    | Returns the root `HTMLElement` (or `null` after `destroy`). |
+| `expand()`                            | Opens the chart to fill the window. Throws on a sparkline, on a chart made with `expandable: false`, and after `destroy`. |
+| `collapse()`                          | Puts an expanded chart back in its place. Does nothing on a chart that is not expanded. |
+| `isExpanded()`                        | `true` while the chart fills the window. |
 | `destroy()`                           | Tear down: disconnect observers, destroy the Chart.js instance, detach the root. Idempotent. |
 
 `exportSVG` is intentionally not provided — Chart.js renders to canvas. If you need SVG, render server-side from the same data.
@@ -2269,31 +2568,189 @@ Factory: constructs a panel and mounts it into `options.container`.
 
 Transitioning back to `ready` recreates the Chart.js instance from the current `categories` / `series`.
 
+The expand button shows only in `ready`. An expanded chart keeps its button in every state, so a person can always close it.
+
+There is no `disabled` or read-only state. A chart takes no input that changes data.
+
+## Lines and bands
+
+A line marks one value across the chart, such as a threshold, a target or a service level objective. A band shades a range, such as the normal range of a value, or the days of an incident.
+
+```js
+createChartPanel({
+    container, kind: "line", ariaLabel: "Response time",
+    categories: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    series: [{ id: "p95", label: "p95", data: [210, 240, 520, 260, 230] }],
+    yAxis: { format: (v) => `${v} ms` },
+    lines: [{ id: "slo", value: 300, label: "SLO", intent: "danger" }],
+    bands: [
+        { id: "normal", from: 150, to: 250, label: "Normal", intent: "success" },
+        { id: "incident", from: "Wed", to: "Wed", axis: "x", label: "Incident", intent: "warning" },
+    ],
+});
+```
+
+- **Axis.** `"y"`, the default, is the value axis, and `"y2"` a combo chart's second value axis. `"x"` is the axis of categories, or a scatter or bubble chart's x axis. As with `yAxis` and `xAxis`, a horizontal bar chart keeps these meanings, so `"y"` is still the value axis, now along the bottom.
+- **Kinds.** Bar, line, area, sparkline, scatter, bubble, waterfall and combo charts draw them. Pie, donut, polar and radar charts have no straight axis and ignore them.
+- **Look.** A line is dashed, in its intent's colour, over the data, with its label at its end. A band is its intent's colour, faint, under the data, with its label at its top left. The value axis stretches to show a line or band past the data, so a target above every value still shows.
+- **Categories.** A band over categories covers its first and last category whole, so a band from `"Wed"` to `"Wed"` covers Wednesday's bar. A line or band that names a category the chart does not have is not drawn, and is not in the table. So a dashboard that rolls its categories forward keeps its lines, and each shows again once its category is back.
+- **Errors.** These throw, from the factory and from `setData`: a position that is not a finite number on a value axis or a scatter or bubble chart's x axis, a position that is not a category name on an axis of categories, `"y2"` on a kind other than combo, and two lines or two bands with one id.
+- **Changes.** `setData("lines", lines)` and `setData("bands", bands)` replace them in place, with no animation. New categories redraw them.
+- **Screen readers.** A second hidden table, "Reference lines, bands and markers", lists each line and band the chart draws: its label, "Line" or "Band", and where it is, in the axis's format. It stays when the main table becomes a summary.
+
+## Markers
+
+A marker is an event at a category, such as a deploy, an incident or a config change. Each is a solid line across the plot with its label at the top, and a card of its details.
+
+```js
+createChartPanel({
+    container, kind: "line", ariaLabel: "Errors by day",
+    categories: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    series: [{ id: "err", label: "Errors", data: [12, 14, 48, 31, 13] }],
+    markers: [
+        { id: "deploy", at: "Tue", label: "Deploy v2.4", description: "Rolled out the new checkout service." },
+        { id: "incident", at: "Wed", label: "Incident", intent: "danger" },
+    ],
+    onMarker: (m) => openTimeline(m.id),
+});
+```
+
+- **Kinds.** Bar, line, area, sparkline, waterfall and combo charts draw them: the kinds with an axis of categories. Scatter, bubble, pie, donut, polar and radar charts ignore them. On a horizontal bar chart, a marker's line lies across, at its category.
+- **Look.** A marker's line is solid, in its intent's colour, over the data, so it stands apart from a dashed reference line. Its label is at the top of the line, or at the left on a horizontal bar chart. Its description shows only in its card.
+- **Card.** HoverCard shows the label, the category and the description, when the pointer is on the line or its label, and when the arrow keys reach the marker.
+- **Choosing.** With `onMarker`, or with `selectable: true`, a click on a marker's line or label chooses it, and so do `Enter` and `Space` when the arrow keys are on it. `onMarker` hears first, then each `marker` listener, each with its own copy. A click on a marker never also chooses the bar under it. Markers alone do not put the chart in the tab order: a chart with markers but no `onSelect`, `onMarker` or `selectable` stays an image, and its card shows on hover.
+- **Keyboard.** The markers are a row after the last series, in the order of their categories. `ArrowDown` past the last series reaches the first marker at or after the highlighted category. `ArrowLeft`, `ArrowRight`, `Home` and `End` move along the markers, and `ArrowUp` goes back to the last series, at the marker's category. A live region reads the marker out, such as "Marker: Deploy v2.4, Tue".
+- **Categories.** A marker at a category the chart does not have is not drawn, and is not in the table, as a line or band is not. 31.4.3 adds a time axis, and then `at` also takes a time.
+- **Errors.** These throw, from the factory and from `setData`: a list that is not an array, two markers with one id, an `at` that is not a string, and a `label` that is not a string.
+- **Changes.** `setData("markers", markers)` replaces them in place, with no animation. New categories redraw them.
+- **Screen readers.** Each drawn marker is a row of the "Reference lines, bands and markers" table: its label, "Marker", its category, and its description, under "Details".
+
+## Time axis
+
+With `xAxis: { type: "time" }`, a line, area, sparkline or bar chart places each point at its time. Each series is a `ChartPanelTimeSeries`, whose `points` are `{ x, y }`, and `categories` is ignored. `x` is a `ChartPanelTime`:
+
+- a number, milliseconds since 1970, as `Date.getTime()` gives;
+- an ISO 8601 string, such as `"2026-12-01T10:00:00Z"` or `"2026-12-01T15:30:00+05:30"`;
+- an SQL timestamp string, such as `"2026-12-01 10:00:00"`, as a database writes one;
+- a `Date`.
+
+```js
+createChartPanel({
+    container, kind: "line", ariaLabel: "p95 response time", categories: [],
+    xAxis: { type: "time", maxGap: 2 * 3600000, timeZone: "UTC" },
+    yAxis: { format: (v) => `${v} ms` },
+    series: [{ id: "p95", label: "p95", points: rows.map((r) => ({ x: r.recorded_at, y: r.p95 })) }],
+});
+```
+
+- **Time zones.** A string with `Z` or an offset is exact. A string with no zone is read in `xAxis.dataTimeZone`, which is `"UTC"` by default, since most backends store UTC. `xAxis.timeZone` is the zone the ticks, the tooltip, the read-out and the table show, and is the viewer's own by default. Each takes `"local"`, `"UTC"` or an IANA zone such as `"Asia/Kolkata"`, and an unknown zone throws. With a zone set, the tooltip and the table add its name, such as "UTC".
+- **The choice.** `onSelect` and the `select` event give `point.x` in milliseconds, whatever form the host gave. `index` is the point's place in the host's series.
+
+- **Gaps.** A gap in the samples shows as distance along the axis. With `maxGap`, in milliseconds, a line breaks where two points are further apart than that. By default it joins every point.
+- **Labels.** Chart.js chooses the tick unit, in `xAxis.timeZone`. The tooltip's title, the read-out and the table write a time with `xAxis.format` when given, and otherwise as a medium date and time. Bars take one label each, in the unit of their spacing.
+- **Downsampling.** A line, area or sparkline of more than 2000 points is drawn with Chart.js's decimation, by `min-max`, which keeps each peak and trough. The arrow keys walk the drawn points, and a choice gives the host's own point and its place in the series. Bars are never downsampled.
+- **Lines, bands and markers.** A line's `value`, a band's `from` and `to` with `axis: "x"`, and a marker's `at` are times. The axis stretches to show a line or band, as a value axis does. A marker outside the times of the data is not drawn, and is not in the table.
+- **Errors.** These throw, from the factory and from `setData`: a series of `data` in place of `points`, an `x` that is not a time, a `y` that is not a finite number, and points out of time order. Equal times are allowed.
+- **Ignored.** `stack` and `horizontal` are ignored on a time axis. Combo, waterfall, scatter and bubble charts ignore `xAxis.type`.
+- **Screen readers.** The table has a row for each point: the series, the time and the value.
+
+## Zoom and pan
+
+With `zoomable: true`, a person can zoom and pan a line, area or bar chart with a time axis. A sparkline, a chart of categories and the other kinds ignore it.
+
+```js
+createChartPanel({
+    container, kind: "line", ariaLabel: "Request rate", categories: [],
+    xAxis: { type: "time" }, zoomable: true,
+    series: [{ id: "rate", label: "Requests a minute", points }],
+    onRange: ({ from, to }) => dashboard.filter(from, to),
+});
+```
+
+- **Mouse.** A drag pans a zoomed chart. `Shift` and a drag pick a range: the chart zooms to it, and `onRange` hears it, then each `range` listener. The range is a `ChartPanelRange`, `{ from, to }`, in milliseconds since 1970. A click that ends a pan or a pick chooses nothing.
+- **Buttons.** A row under the chart holds "Zoom in", "Zoom out", "Show all times" and "Pick the times shown". Zoom in and out halve and double the span, around its middle. "Pick the times shown" sends the span in view, or all the data's times, as a brush does, so a person with one finger or a keyboard can pick a range too. A button that would do nothing has `aria-disabled="true"`, and keeps the focus.
+- **Range slider.** The zoom bar also holds a range slider of all the chart's times. Its thumbs, "Start of the times shown" and "End of the times shown", mark the span in view, and a drag or a key on a thumb moves it. An arrow key moves a thumb by a hundredth of all the times, and `PageUp` and `PageDown` by a tenth. The thumbs follow every other zoom and pan. A screen reader reads each thumb's time. A thumb sends no `range`, as a pan sends none.
+- **Keyboard.** The chart is in the tab order. `+` zooms in, `-` zooms out, and `0` shows all times, as on Timeline and Gantt. When an arrow key moves past the edge of a zoomed chart, the chart pans just enough to show the next point. `Home` and `End` reach the first and last point.
+- **Wheel and touch.** An embedded chart never stops the page scroll (`TOUCH_EXPERIENCE.md` section 6.5): the wheel scrolls the page, and a pinch zooms the page. A finger's drag does not pan it. An expanded chart zooms with `Ctrl` and the wheel, a trackpad pinch, or a pinch, and pans with one finger.
+- **Limits.** The span stays within the data, and is no narrower than the smallest gap between two points. A line or band beyond the data stretches the axis, and the span can reach it.
+- **The span is kept.** New data in place, a rebuild after a state change, and a new theme keep the span, within the new times.
+- **The read-out.** A zoom from the buttons, the keys or a pick is read out, such as "Showing Dec 1, 2026, 6:00:00 AM to Dec 2, 2026, 6:00:00 AM".
+- **The handle.** `getRange()`, `setRange(from, to)` and `resetZoom()` read and set the span. They send no event.
+
+## Linked charts
+
+Charts with a time axis and the same `linkGroup` are linked. A person can compare them at one point in time.
+
+```js
+createChartPanel({ container: rateEl, kind: "line", ariaLabel: "Request rate", categories: [],
+    xAxis: { type: "time" }, zoomable: true, linkGroup: "service-health", series: [rate] });
+createChartPanel({ container: errorsEl, kind: "bar", ariaLabel: "Errors an hour", categories: [],
+    xAxis: { type: "time" }, zoomable: true, linkGroup: "service-health", series: [errors] });
+```
+
+- **Crosshair.** The time under the pointer on one chart shows on each chart of the group as a dashed line. The other charts also highlight the nearest point of each series, with their tooltip. Leaving the plot clears them. A time outside the span a chart shows draws nothing there.
+- **Keyboard.** The arrow keys on one chart show the time of the item, or the marker, on the others.
+- **Zoom.** When a zoomable chart of the group zooms or pans, each other zoomable chart shows the same span, within its own times. Only the chart a person brushed sends `range`. A zoomable chart added to a zoomed group shows the group's span.
+- **Scope.** The group is every chart on the page with that name. A chart of categories ignores `linkGroup`. `destroy()` takes a chart out of its group.
+
+## Choosing an item
+
+With `onSelect`, or with `selectable: true`, a person can choose a bar, a point or a slice. A listener on the `select` event alone does not do it, since an agent's host listens to every channel, whether or not the agent asked for the event. Over A2UI, an agent sets `selectable` with its `onSelect` action.
+
+- **Pointer.** A click or a tap on an item chooses it. The pointer is a hand over an item. A click on empty space chooses nothing.
+- **Keyboard.** The chart is in the tab order. On focus, the first item of the first series is highlighted, as a hover would, with its tooltip, and a live region reads it out, such as "Errors, Tue: 9". `ArrowLeft` and `ArrowRight` move along the series, `Home` and `End` go to its first and last item, and `ArrowUp` and `ArrowDown` move to the series before or after. The keys stop at the ends. `Enter` or `Space` chooses the item. New data keeps the highlight on an item that still exists.
+- **Roles.** A chart that takes a choice is `role="application"` with `aria-roledescription="chart"`, so a screen reader passes the arrow keys to it. A chart with neither `onSelect` nor `selectable` stays `role="img"`, out of the tab order, as before. The hidden table stays the way to read every value.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.5 applies.
+
+- **Embedded.** A vertical drag scrolls the page, and a pinch zooms the page (`touch-action: pan-y pinch-zoom`). A horizontal drag moves Chart.js's tooltip. An embedded chart never stops the page scroll.
+- **Tooltip.** A tap on a bar or a point pins Chart.js's tooltip, and a tap on the plot's background removes it. A tap outside the plot, on an axis or the padding, leaves it. With a mouse, the tooltip follows the pointer.
+- **Legend.** A tap or a click on a legend item shows or hides its series.
+- **Expand.** The button at the top right opens the chart to fill the window, over the page and under the dialogs. The same button closes it, and so does `Escape`, wherever the focus is. `Escape` then goes no further, so a dialog around the chart stays open. Focus moves to the button. The page behind the chart is not locked, and a chart inside an element with a `transform` fills that element, not the window, as MarkdownEditor's full screen does. With a mouse, the button shows on the chart's hover or the button's focus. On a device without hover it always shows. Under a coarse pointer it is 44 px.
+- **Choose.** With `onSelect`, a tap or a click on a bar, point or slice chooses it (see [Choosing an item](#choosing-an-item)). With `onMarker`, a tap or a click on a marker's line or label chooses it (see [Markers](#markers)).
+- **Zoom.** A chart that does not zoom has no zoom buttons, and no drag. A zoomable chart follows the [Zoom and pan](#zoom-and-pan) rules: an embedded one leaves the wheel, a pinch and a finger's drag to the page, and an expanded one takes them (`touch-action: none`). Its buttons and its range slider are the tap alternatives to a pinch (section 8). Under a coarse pointer the buttons are 44 px. A sideways drag on the range slider moves a thumb, and a vertical drag scrolls the page.
+
 ## Performance
 
 - ResizeObserver on the container, debounced at 100 ms.
 - `setData` with the same series IDs reuses the Chart.js instance and calls `update("none")` — single-frame swap, no animation.
 - Initial render < 50 ms for 30 datapoints (target).
+- Large data. Three limits keep a large chart usable on a slow computer. Each comes from the benchmark on #347 (`npm run bench:chartpanel`):
+  - Above 2000 values (series times points), the chart draws without animating.
+  - Above 2000 points in a series, a line has no dots and no curve. The tooltip still marks the point under the pointer.
+  - Above 1000 values, the screen-reader table holds a summary of each series in place of every value (see Accessibility).
+- On a time axis, a line of more than 2000 points is downsampled by Chart.js, keeping each peak and trough (see [Time axis](#time-axis)).
 - Wrapper is ≤ 8 KB gzip; Chart.js itself is the consumer's load (caches across apps).
 
 ## Accessibility
 
 - `ariaLabel` is **required** by the TS type — the chart announces itself.
-- `role="img"` on the root.
+- The canvas wrap has `role="img"` and the `ariaLabel`. The root is a `figure` with the same label, so the expand button and the table sit beside the image. An image's children are presentational in ARIA.
+- The expand button's name is "Expand the chart", and "Close the expanded chart" while open, with `aria-expanded`.
 - A visually-hidden `<table>` (`fallbackTable: true`, default) renders the same data for screen-reader users. Disable only if the data is also presented elsewhere on the page.
+- Above 1000 values, the table lists a summary of each series: its number of points, lowest, highest, mean, first and last value. Its caption says the chart has too many values to list. A table that long took seconds to lay out on a slow computer, and no one reads it out in full. A host whose readers need every value should offer the data as a download or a grid.
 - With the system's reduced-motion setting on, the chart draws and redraws without animation.
+- A chart that takes a choice is an application in the tab order, moved through with the arrow keys and read out by a live region (see [Choosing an item](#choosing-an-item)). One that does not stays an image.
+- Lines, bands and markers are in a second hidden table (see [Lines and bands](#lines-and-bands) and [Markers](#markers)). The arrow keys reach the markers on a chart that takes a choice.
+- A scatter or bubble chart's table lists each point with its measures. A waterfall's table lists the changes and the running total.
 - Tooltips are themed (`--theme-surface-raised-bg` / `--theme-border-color` / `--theme-text-primary`).
 
 ## Limitations
 
-- Pie / donut / radar / stacked / grouped variants are out of scope for v1 (per spec).
+- Grouped bars are the default for several series. There is no grouped-and-stacked mix.
+- A pie, donut or polar chart takes one series, so there are no rings of several series.
+- A waterfall's `totals` are set when the chart is made. `setData` cannot change them, and it throws if a total is no longer one of the categories. To change the totals, destroy the chart and make a new one.
 - `exportSVG` not provided.
-- Drill-down / linked charts not provided.
+- In Safari on macOS, a trackpad pinch over an expanded chart zooms the page, not the chart. Safari sends `gesturechange` for it, which the zoom plugin does not read. `Ctrl` and the wheel, the buttons and the keys zoom the chart there.
+- Combo, waterfall, scatter and bubble charts have no time axis.
 
 ## See also
 
 - [`gauge`](../gauge/) — single-value radial/linear/tile gauge for a single metric (use this when a chart would be overkill).
 - [`metriccard`](../metriccard/) — KPI strip cards (often paired with ChartPanel on dashboards; ADR-129).
+- [`hovercard`](../hovercard/) — the card that shows a marker's details.
 
 
 ---
@@ -2385,6 +2842,14 @@ They are separate controls because they are very different acts. Selecting a tur
 
 The branch control is revealed on hover to keep the transcript quiet at rest, and is always visible on coarse pointers where hover does not exist.
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The input belongs to the operating system.
+
+- **The branch button shows on a device without hover.** With hover it shows while a pointer is over the turn, or on focus (#181).
+- **The input is left to the browser**, which scrolls a focused field into view when the on-screen keyboard opens. A host that fixes ChatDock to the bottom of the window should test it on an iPhone, where a fixed element can sit under the keyboard.
+- **Targets.** Under a coarse pointer, the branch and send buttons are 44 px. Hover colors show only on a device with hover.
+
 ## Accessibility
 
 The transcript is `role="log"` with `aria-live="polite"`, so new turns are announced without stealing focus. Turns are keyboard-reachable and respond to Enter. Every control is a real `<button type="button">`.
@@ -2399,6 +2864,144 @@ Turn text may be model output and is therefore untrusted. It is only ever assign
 - [WorkspaceShell](../workspaceshell/README.md) — the workspace tier
 - [Conversation](../conversation/README.md) — richer turn rendering
 - `specs/dynamicui.prd.md` §12.2
+
+
+---
+
+<a id="choicecards"></a>
+
+# ChoiceCards
+
+A set of options shown as cards, where the person picks one, or several when allowed. Each card can carry a title, a description, an icon, a badge such as "Recommended", and a line for a price or a value. It is a radio group or a checkbox group with room to explain each option, such as a plan, a project type or a sharing level.
+
+For actions, use RichButton. For a long list, use a select or one of the pickers.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/choicecards/choicecards.css">
+
+<div id="plan"></div>
+<script src="components/choicecards/choicecards.js"></script>
+<script>
+    const plan = createChoiceCards("plan", {
+        label: "Plan",
+        layout: "grid",
+        value: ["team"],
+        choices: [
+            { id: "free", title: "Free", description: "For one person.", meta: "$0" },
+            { id: "team", title: "Team", description: "For a team of up to 20.", badge: "Recommended",
+              meta: "$12 a month" },
+        ],
+        onChange: (value) => console.log("Plan", value[0]),
+    });
+</script>
+```
+
+## The value
+
+The value is always an array of the chosen ids, in the order of the choices:
+- For one choice, it is `[]` before a choice, then `["team"]`. Read `value[0]`.
+- With `multiple`, it holds any number of ids.
+
+One shape in every mode keeps DynamicFormSwitcher and the agent catalog simple. `onChange` fires on every change, by the person or by `setValue`, and not when `setValue` leaves the choice the same.
+
+## In a form
+
+Each card holds a native input, so a form submits the choice with no extra code.
+
+```js
+createChoiceCards("share", {
+    label: "Who can open it",
+    name: "share",
+    required: true,
+    choices: [...],
+});
+
+// new FormData(form).getAll("share") is the chosen ids.
+```
+
+With `required`, the browser refuses an empty submission. With `multiple`, `required` means at least one card. Call `setError(message)` to show your own message below the cards, and `setError(null)` to clear it.
+
+In DynamicFormSwitcher, use `type: "choice-cards"`. Pass `label` in `componentOptions`, with `hideLabel: true` when the form already shows the field's label.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The group's name, shown as its legend. |
+| `hideLabel` | `boolean` | `false` | Hides the legend on screen. A screen reader still reads it. |
+| `choices` | `ChoiceCard[]` | required | The options, in order. See below. |
+| `multiple` | `boolean` | `false` | Several cards can be chosen, as checkboxes. |
+| `value` | `string[]` | `[]` | The chosen ids: at most one, unless `multiple`. |
+| `layout` | `"list" \| "grid"` | `"list"` | Stacked cards, or a responsive grid whose rows have even heights. |
+| `minCardWidth` | `number` | `200` | The narrowest a card gets in the grid, in pixels. |
+| `name` | `string` | none | The name the inputs submit under in a form. |
+| `required` | `boolean` | `false` | A choice must be made before a form submits. |
+| `disabled` | `boolean` | `false` | Disables every card. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onChange` | `(value: string[]) => void` | none | Fires when the choice changes, by the person or by `setValue`. |
+
+Each choice is `{ id, title, description?, icon?, badge?, meta?, disabled?, disabledReason? }`:
+- `icon` is a Bootstrap Icons name, such as `"rocket"`, or icon classes.
+- `badge` is a short tag, such as "Recommended".
+- `meta` is a price or a value, such as "$12 a month".
+- `disabledReason` is shown through HelpTooltip, so load it first.
+
+`createChoiceCards` throws in these cases:
+- The container is missing.
+- `label` is empty.
+- `choices` is empty, or two choices share an id.
+- `value` is not an array, names no choice, or has more than one id without `multiple`.
+- `layout` is not a known value.
+- A `disabledReason` is given and HelpTooltip is not loaded.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `getValue()` | `string[]` | The chosen ids, in the order of the choices. |
+| `setValue(ids)` | `void` | Chooses by id, and fires `onChange` when the choice changes. Throws on an unknown id, or on more than one without `multiple`. |
+| `setChoiceDisabled(id, disabled, reason?)` | `void` | Disables or enables one card, with an optional reason. |
+| `setError(message)` | `void` | Shows a message below the cards and marks them invalid. `null` clears it. |
+| `enable()` / `disable()` | `void` | Enables or disables every card. A card disabled on its own stays disabled. |
+| `focus()` | `void` | Focuses the chosen card, or the first enabled one. |
+| `getElement()` | `HTMLElement` | The root `fieldset`. |
+| `destroy()` | `void` | Removes the cards and their tooltips. A second call does nothing. |
+
+## Keyboard
+
+The inputs are the browser's own radios and checkboxes.
+
+| Key | Action |
+|-----|--------|
+| `Tab` | Into the group of one choice, onto the chosen card; or to each card of several |
+| `ArrowDown` / `ArrowRight` | One choice: choose the next card, skipping a disabled one |
+| `ArrowUp` / `ArrowLeft` | One choice: choose the card before |
+| `Space` | Check or uncheck a card of several, or choose a card of one |
+
+## Agent catalog
+
+It is `ChoiceCards` in the A2UI and MCP Apps catalog, at `field` conformance. The value is two-way: an array of the chosen ids. `name` and `cssClass` are host-only. HelpTooltip is a declared dependency, so the adapter loads it.
+
+## Accessibility
+
+- The group is a `fieldset` named by its `legend`. One choice is a `radiogroup`, with `aria-required` when required.
+- Each input is named by the card's title, and described by its description, its badge, its value line, and a disabled reason.
+- A disabled card's input is `disabled`, so the arrow keys skip it. Its reason can be reached through the help tooltip's button.
+- The focus ring shows on the card whose input has the keyboard focus.
+- The icons and the check marks are hidden from a screen reader.
+- Under a coarse pointer, each card is at least 44 px high.
+
+## Dependencies
+
+| Dependency | Required | Notes |
+|------------|----------|-------|
+| HelpTooltip | For `disabledReason` | Shows the reason |
+| Bootstrap 5 CSS | Yes | The badge, and the hidden inputs |
+| Bootstrap Icons | For icons | Or an icon pack's stylesheet |
+| Enterprise Theme CSS | Yes | Theme variables |
 
 
 ---
@@ -2660,6 +3263,14 @@ pressed.
 - **Tab handling** — Tab inserts spaces (respects tabSize)
 - **Ctrl+S** — Fires onSave callback
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. CodeMirror leaves the caret, the selection and the scroll to the operating system.
+
+- **The toolbar stays above the on-screen keyboard.** While the code has focus and the keyboard is open, the toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the code does not move. It goes back when the keyboard closes or focus leaves (#181).
+- **A press on a toolbar button keeps the focus in the code**, so the keyboard stays open. The click acts. The language list opens as usual.
+- **Targets.** Under a coarse pointer, the toolbar's buttons and the language list are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -2773,6 +3384,11 @@ createColorPicker(containerId, options?)  // Create, show, and return
 ```
 window.createColorPicker
 ```
+
+## Pointer and touch
+
+- **Drags.** The palette takes every direction (`touch-action: none`). A vertical swipe across the opacity bar, and a sideways one across the hue strip, scroll the page. A canceled drag puts the color back. `onInput` hears it, and `onChange` hears nothing, since nothing was committed (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the button, each swatch, the copy button, the tabs and the fields are 44 px. The hue strip is 44 px wide, and the opacity bar keeps its height while a finger takes the 44 px around it (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard Accessibility
 
@@ -2951,6 +3567,11 @@ var picker = createColumnsPicker({
 | `hide()` | Close the dropdown |
 | `destroy()` | Remove from DOM and clean up |
 | `getElement()` | Get the root DOM element |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px, and each preset and the custom link 44 px high (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -3131,6 +3752,13 @@ interface PaletteResult {
 | `clearRecent()` | Clear recent history |
 | `destroy()` | Full cleanup |
 | `openCommandPalette()` | Global: open singleton |
+
+## Pointer and touch
+
+- **On a phone,** which has no `Ctrl` key, give the page a visible search button that calls `open()` (`TOUCH_EXPERIENCE.md` section 6.1). A tap on a result runs it.
+- **A pointer over a result** highlights it, from `pointerenter`, for any pointer.
+- **Targets.** Under a coarse pointer each result and the footer link are 44 px. Hover colors show only on a device with hover.
+- **Scrolling.** The results keep their scroll to themselves at the end.
 
 ## Keyboard
 
@@ -3344,11 +3972,199 @@ Transparent overlay system for anchoring comment pins to DOM elements, enabling 
 | **Enter** | @mention highlighted | Select user |
 | **Escape** | @mention dropdown | Close dropdown |
 
+## Pointer and touch
+
+- **A click or a tap on a pin opens its thread.**
+- **A pin is a drag handle**, with `draggablePins` on. Hold it for 150 ms, then drag it, with the mouse, a pen or one finger. The page does not scroll under a pin, and a long press on one opens no callout (`touch-action: none`).
+- **A cancel puts the pin back.** A `pointercancel`, such as a call during the drag, returns the pin to where the press found it, and `onPinMove` is not called (#181).
+- **Targets.** Under a coarse pointer, a pin's hit area is 44 px, though the pin keeps its `pinSize`. The thread's buttons and menu items are 44 px too.
+- **Hover.** A comment's actions button shows when a mouse is over the comment. On a device without hover it always shows. Hover colors show only on a device with hover.
+
 ## @Mention Format
 
 Mentions are stored as `@[userId]` in comment text. When rendered, they are resolved against the `mentionUsers` list and displayed as styled chips. Use `onMentionSearch` for async user lookups.
 
 See `specs/commentoverlay.prd.md` for the full specification.
+
+
+---
+
+<a id="comparisontable"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the ComparisonTable component — a static table that compares products, CSS-first. -->
+
+<!-- ⚓ COMPONENT: ComparisonTable -->
+<!-- 📜 PURPOSE: Markup contract for groups, a highlighted column, marks, the scroll container and footnotes. -->
+<!-- 🔗 RELATES: [[SiteSection]], [[DataGrid]], specs/comparisontable.prd.md -->
+
+# ComparisonTable
+
+A static table that compares products row by row: capabilities in rows,
+grouped by area, and products in columns. Marks show "Yes", "Partly", "No"
+or "Planned" as a glyph with its word. One column can be highlighted, and
+cells can link to footnotes. The table scrolls inside a named container, with
+its header row and first column sticky, so the page itself never scrolls
+sideways.
+
+**The CSS is the contract; the JS is a convenience.** ComparisonTable needs
+no script. A static page links the stylesheet and writes the markup below.
+The factory renders the same markup from data. A unit test compares each
+markup block below with the factory's own.
+
+This is the static table of `MASTER_COMPONENT_LIST.md` 28.15. The
+interactive comparison of 19.3, with columns that can be added and removed,
+is a separate entry.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/comparisontable/comparisontable.css` |
+| JS (optional) | `components/comparisontable/comparisontable.js` |
+| Types | `components/comparisontable/comparisontable.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put a table in a SiteSection, so its edges line up with the header, the hero and the footer.
+
+### A table
+
+```html
+<div class="comparisontable" role="region" aria-labelledby="cmp-caption" tabindex="0" data-dui-region="comparisontable:comparisontable">
+  <table>
+    <caption id="cmp-caption">Knobby and Jira</caption>
+    <thead>
+      <tr><th scope="col">Capability</th><th class="comparisontable-highlight" scope="col">Knobby</th><th scope="col">Jira</th></tr>
+    </thead>
+    <tbody>
+      <tr class="comparisontable-group"><th scope="colgroup" colspan="3">Planning</th></tr>
+      <tr>
+        <th scope="row">Boards</th>
+        <td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-yes">Yes</span></td>
+        <td><span class="comparisontable-mark comparisontable-yes">Yes</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Agents that plan with you</th>
+        <td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-partly">Partly</span></td>
+        <td><span class="comparisontable-mark comparisontable-no">No</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+- **The container** is a named region the keyboard can reach: `role="region"`, `aria-labelledby` on the caption and `tabindex="0"`. So the keyboard can scroll it, and axe's `scrollable-region-focusable` rule passes. `data-dui-region` gives it a stable name for the Dynamic UI canvas.
+- **The table** has a `caption`, column headers in `thead`, and a row header `th scope="row"` in each row.
+- **Each area** is its own `tbody`, opened by a `comparisontable-group` row whose one header spans every column.
+- **`comparisontable-highlight`** on each cell of a column marks the product a page is about, with a border and a tint, so the highlight does not rest on color alone.
+- **A mark** is its word with a glyph before it: `comparisontable-yes`, `-partly`, `-no` or `-planned`. The glyph has empty alternative text, so a screen reader hears the word once. A cell can hold short text in place of a mark.
+- **Scrolling.** The table scrolls sideways inside its container on a narrow screen, and down inside it when it is taller than 80% of the window. The header row stays at the top and the first column at the left.
+
+### Marks as glyphs only, with a footnote
+
+```html
+<div class="comparisontable-block">
+  <div class="comparisontable" role="region" aria-labelledby="cmp-plans" tabindex="0" data-dui-region="comparisontable:comparisontable">
+    <table>
+      <caption id="cmp-plans">Plans</caption>
+      <thead>
+        <tr><th scope="col">Feature</th><th scope="col">Team</th></tr>
+      </thead>
+      <tbody>
+        <tr class="comparisontable-group"><th scope="colgroup" colspan="2">Support</th></tr>
+        <tr>
+          <th scope="row">Response time</th>
+          <td>One working day<a class="comparisontable-ref" href="#cmp-plans-note-1" id="cmp-plans-ref-1">1</a></td>
+        </tr>
+        <tr>
+          <th scope="row">A named contact</th>
+          <td><span class="comparisontable-mark comparisontable-planned comparisontable-mark-hidden"><span>Planned</span></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ol class="comparisontable-notes">
+    <li id="cmp-plans-note-1">Monday to Friday, in your region. <a href="#cmp-plans-ref-1" aria-label="Back to the table">↩</a></li>
+  </ol>
+</div>
+```
+
+- **`comparisontable-mark-hidden`** shows the glyph only. Its word stays in an inner `span`, hidden from sight but read aloud.
+- **A footnote reference** is a `comparisontable-ref` link to the note. The note, in `comparisontable-notes` below the table, links back to the first reference to it. Under a coarse pointer, both links are 44 px.
+- **The block** holds the table and its notes, so the notes do not scroll with the table.
+
+## Bands
+
+A table works on the page surface and on both SiteSection bands. On the emphasis band, the table takes the band's surface and its borders take the band's ink. The marks keep their own colors.
+
+## From data
+
+```js
+createComparisonTable("compare-host", {
+    caption: "Knobby and Jira",
+    rowHeader: "Capability",
+    columns: ["Knobby", "Jira"],
+    highlight: 0,
+    groups: [{ label: "Planning", rows: [
+        { label: "Boards", cells: [{ mark: "yes" }, { mark: "yes" }] },
+        { label: "Agents that plan with you", cells: [{ mark: "partly" }, { mark: "no" }] },
+    ] }],
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `caption` | `string` | required | The caption. It names the table and its container. |
+| `captionId` | `string` | a generated id | The caption's id. Footnote ids start with it. |
+| `rowHeader` | `string` | required | The header of the first column. |
+| `columns` | `string[]` | required | The products, one column each. |
+| `highlight` | `number` | none | The index of the highlighted product column. |
+| `groups` | `ComparisonTableGroup[]` | required | `{ label, rows }`. A row is `{ label, cells }`. |
+| `notes` | `string[]` | none | The footnotes, numbered from 1. |
+| `compact` | `boolean` | `false` | Shows each mark as its glyph only. |
+| `labels` | `ComparisonTableLabels` | English | `{ yes?, partly?, no?, planned?, back? }`. |
+| `cssClass` | `string` | none | Extra classes on the container. |
+
+A cell is `{ mark?, text?, note? }`, with a mark or text, and not both. `note` is the number of a footnote.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `caption`, `rowHeader`, `columns` or `groups` is missing or empty;
+- `highlight` is not the index of a column;
+- a row's cells do not match the columns in number;
+- a cell has both a mark and text, or neither, or an unknown mark;
+- a cell's `note` is not one of the notes.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root: the container, or the block that holds it and the notes. |
+| `destroy()` | Removes the table from the page. Idempotent. |
+
+## Accessibility
+
+- A table with a caption, column headers and row headers. Each area's header row spans every column.
+- The scroll container is a named region in the tab order, with the theme's focus ring.
+- A mark is never a color or a glyph alone: its word is shown, or read aloud when compact.
+- All text keeps WCAG 2.2 AA contrast in light and dark modes. The cells' borders hold under forced colors.
+- The page never scrolls sideways at 320 px. The table scrolls inside its container, as WCAG allows for a data table.
 
 
 ---
@@ -3440,6 +4256,32 @@ const confirmed = await dialog.show();
 | `closeOnBackdrop` | `boolean` | `true` | Close the dialog when the backdrop is clicked |
 | `cssClass` | `string` | -- | Additional CSS class on the dialog root |
 | `keyBindings` | `Partial<Record<string, string>>` | -- | Override default key combos |
+| `slide` | `{ label?, icon?, pressAgain? }` | -- | Confirm by sliding a handle, in place of the confirm button. See below |
+
+## Slide to confirm
+
+For an action that must not happen by accident, such as a purge or a forced deploy, pass `slide`. The dialog then shows a track with a handle in place of the confirm button, and the person drags the handle to the end. Pass it even empty to use the defaults.
+
+```js
+showConfirmDialog({
+    title: "Purge records",
+    message: "This deletes 12 records and their history. It cannot be undone.",
+    variant: "danger",
+    confirmLabel: "Purge",
+    slide: { label: "Slide to purge 12 records", icon: "trash", pressAgain: "Press again to purge" },
+}).then((purged) => { /* ... */ });
+```
+
+| Field | Default | Description |
+|-------|---------|-------------|
+| `label` | `"Slide to confirm"` | The text on the track |
+| `icon` | `"arrow-right"` | A Bootstrap Icons name for the handle |
+| `pressAgain` | `"Press again to confirm"` | Shown and announced after a first press |
+
+- **A drag** past 85 percent of the track confirms. A shorter drag, or a canceled one, springs back. A vertical swipe on the track still scrolls the page.
+- **The handle is a button**, named by `confirmLabel`. A press, by `Enter`, `Space`, a click or a screen reader, arms it: the track shows `pressAgain`, and a live region announces it. A second press within 3 seconds confirms. So a single stray press never confirms, and the dialog never needs a pointer.
+- The track takes the variant's color. In a right-to-left page, the handle slides to the left.
+- Without `slide`, the dialog works as it always has.
 
 ## Contained mode and the handle (ADR-246)
 
@@ -3467,6 +4309,11 @@ ConfirmDialog is in the A2UI catalog. It is always contained, so it renders in i
 | `warning` | `bi-exclamation-circle` | `btn-warning` | Potentially risky actions |
 | `info` | `bi-info-circle` | `btn-info` | Informational confirmation |
 
+## Pointer and touch
+
+- **A tap outside** closes the dialog as before. It holds no input, so nothing is lost (`TOUCH_EXPERIENCE.md` section 6.1).
+- **Targets.** Under a coarse pointer the close button and both buttons are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -3474,6 +4321,7 @@ ConfirmDialog is in the A2UI catalog. It is always contained, so it renders in i
 | `Escape` | Cancel (resolve `false`) |
 | `Enter` | Confirm -- only when the confirm button is focused |
 | `Tab` | Cycle focus between cancel and confirm buttons (focus trap) |
+| `Enter` / `Space` | With `slide`, on the handle: the first press arms it, and a second within 3 seconds confirms |
 
 Key bindings can be overridden via the `keyBindings` option:
 
@@ -3490,7 +4338,7 @@ showConfirmDialog({
 - Title linked via `aria-labelledby`
 - Message linked via `aria-describedby`
 - Focus is trapped within the dialog buttons (Tab cycles between them)
-- On open, focus moves to the confirm button
+- On open, focus moves to the confirm button, or with `slide` to the handle, where one press only arms it
 - On close, focus returns to the previously focused element
 - Close button has `aria-label="Close"`
 - Animations respect `prefers-reduced-motion: reduce`
@@ -3521,6 +4369,272 @@ div.confirmdialog-backdrop
 - **XSS safe** -- All content set via `textContent`, never `innerHTML`
 - **Auto-cleanup** -- DOM is removed when the dialog resolves
 - **No Bootstrap JS dependency** -- Fully standalone modal implementation
+
+
+---
+
+<a id="consentbanner"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for ConsentBanner, the cookie consent banner for a public site. -->
+
+<!-- ⚓ COMPONENT: ConsentBanner -->
+<!-- 📜 PURPOSE: How a site asks for consent to cookies, stores it, reopens it, and tells its tags. -->
+<!-- 🔗 RELATES: [[ConsentCore]], [[SiteFooter]], specs/consent.prd.md -->
+
+# ConsentBanner
+
+Asks a visitor whether a public site may use cookies by category, such as "Analytics". "Accept all" and "Reject all" have the same size, style and place, and "Choose" opens one switch per category. It stores the answer through [ConsentCore](../consentcore/README.md), lets the visitor change it later, and tells the site's tags. The rules are in [`specs/consent.prd.md`](../../specs/consent.prd.md), section 6.
+
+It is a region at the bottom of the viewport, never a dialog or a cookie wall. It does not cover the page, block scrolling, or trap the focus.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/consentbanner/consentbanner.css` |
+| JS | `components/consentcore/consentcore.js`, then `components/consentbanner/consentbanner.js` |
+
+It needs Bootstrap CSS for the theme tokens, the buttons and the switches, and Web Crypto, so HTTPS or `localhost`. It loads no third-party resource, and uses no inline script or style, so it works under a strict Content-Security-Policy.
+
+## Usage
+
+```html
+<link rel="stylesheet" href="https://static.knobby.io/components/consentbanner/consentbanner.css">
+<script src="https://static.knobby.io/components/consentcore/consentcore.js" defer></script>
+<script src="https://static.knobby.io/components/consentbanner/consentbanner.js" defer></script>
+<script src="/js/site.js" defer></script>
+```
+
+```js
+// site.js
+createConsentBanner({
+    categories: [{ id: "analytics", label: "Analytics", description: "Counts visits, so we can improve the site." }],
+    policyVersion: "2026-12",
+    policyHref: "/privacy/",
+    maxAgeDays: 180,
+    consentModeV2: true,
+    clearCookies: { analytics: ["_ga", "_ga_*"] },
+});
+```
+
+A footer button reopens the settings with no script of its own: any element with `data-consent-open`, such as SiteFooter's legal item `{ text: "Cookie settings", attributes: { "data-consent-open": "" } }`.
+
+## Google Consent Mode
+
+With `consentModeV2: true`, each change calls `gtag("consent", "update", { ... })`, and nothing else. `analytics` sets `analytics_storage`, and `advertising` sets `ad_storage`, `ad_user_data` and `ad_personalization`, each `"granted"` or `"denied"`. The site sets the defaults, by region, and loads the tag itself, before the banner:
+
+```js
+gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied",
+    ad_personalization: "denied", region: ["AT", "BE", "...", "GB", "CH"] });
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `categories` | `ConsentCategory[]` | required | `{ id, label, description? }` for each category that needs consent. Only these show. |
+| `policyVersion` | `string` | required | A stored answer to another version asks again. |
+| `policyHref` | `string` | required | The privacy policy, which the text links to. |
+| `core` | `ConsentCoreHandle` | none | The page's consent core, to share with ConsentPrompt. Without one, the banner makes its own. |
+| `storageKey`, `recorder`, `maxAgeDays` | | | For the banner's own core. See ConsentCore. |
+| `locale` | `string` | the page's `lang`, or `"en"` | The language of the text, sent in each record. |
+| `showWhen` | `() => boolean` | shows | Whether to show to a visitor with no answer, such as after the site reads a region. |
+| `consentModeV2` | `boolean` | `false` | See Google Consent Mode. |
+| `clearCookies` | `Record<string, string[]>` | none | First-party cookie names to delete when a category is withdrawn. `*` matches any run of characters. |
+| `onChange` | `(granted) => void` | none | The granted category ids, after the stored answer loads and after each choice. |
+| `labels` | `ConsentBannerLabels` | English | Every string the banner shows. |
+
+The `consentchange` event on `document` reports each change too, as ConsentCore describes.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `openSettings()` | Shows the banner in its settings view. |
+| `isOpen()` | True while the banner shows. |
+| `getGranted()` | The granted category ids. |
+| `getElement()` | The root `<section>`. |
+| `destroy()` | Removes the banner and its listeners, and a core it made. Idempotent. |
+
+## The rules, in short
+
+- **Every category starts off.** "Strictly necessary" shows on and disabled.
+- **The stored answer** keeps the banner closed. A new `policyVersion`, an answer older than `maxAgeDays`, or a damaged answer asks again. A damaged answer is never consent.
+- **With a recorder,** a grant waits for it. When it fails, the banner stays open with "Your choice was not saved." and "Try again". A refusal takes effect at once.
+- **A withdrawal** deletes the category's first-party cookies, on this host and its parent domains. It cannot delete an `HttpOnly` cookie or another site's.
+- **One banner per page.** A second one throws.
+- **A focused element is never hidden under the banner** (WCAG 2.2, 2.4.11), with no CSS from the site. While the banner shows, the stylesheet gives `<html>` a `scroll-padding-bottom` and `<body>` a `padding-bottom` of the banner's height, from `--consentbanner-height`. When it closes, both go, and the page keeps its own padding. A page that pads its bottom itself opts out with `class="consentbanner-no-page-padding"` on `<html>`.
+- **The banner's content sits in the page width,** so its text and buttons line up with SiteHeader, SiteSection and SiteFooter.
+
+## Keyboard and focus
+
+The banner does not take the focus when it shows. `Tab` reaches its links and buttons. In the settings, `Space` turns a switch, and `Escape` returns to the first layer. After a choice the focus returns to the element that opened the settings, or to `<main>`.
+
+## Pointer and touch
+
+Under a coarse pointer every button and the policy link are 44 px tall, and the switches are larger.
+
+
+---
+
+<a id="consentcore"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for ConsentCore, the consent state that ConsentBanner and ConsentPrompt share. -->
+
+<!-- ⚓ COMPONENT: ConsentCore -->
+<!-- 📜 PURPOSE: The states, the record, the recorder and loader rules, and the failure modes of consent. -->
+<!-- 🔗 RELATES: [[ConsentBanner]], [[ConsentPrompt]], specs/consent.prd.md -->
+
+# ConsentCore
+
+The consent state that ConsentBanner and ConsentPrompt share. It renders nothing. It keeps each purpose's decision, stores it in the browser, builds a record of each decision, and hands records to the host's recorder. The rules are in [`specs/consent.prd.md`](../../specs/consent.prd.md), which the owner approved.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| JS | `components/consentcore/consentcore.js` |
+| Types | `components/consentcore/consentcore.d.ts` |
+
+It needs Web Crypto, so the page must be served over HTTPS, or from `localhost`. It makes no network call: the host's `recorder` and `loader` make them.
+
+## Usage
+
+```js
+const consent = createConsentCore({
+    recorder: (record) => fetch("/api/consent", { method: "POST", body: JSON.stringify(record),
+        headers: { "Content-Type": "application/json" } }).then((r) => { if (!r.ok) { throw new Error(r.status); } }),
+    loader: () => fetch("/api/consent").then((r) => r.json()),
+});
+
+const outcome = await consent.decide({ purposeId: "ai-content", purposeVersion: "2", decision: "granted",
+    method: "prompt-button", notice: "Use my content to improve AI features. Allow. Do not allow.", locale: "en" });
+// outcome: { applied, recorded, error?, retry? }
+
+consent.getDecision("ai-content");   // { decision, purposeVersion, decidedAt, recorded, pending } or null
+```
+
+Pass the core to ConsentBanner and ConsentPrompt, so a page has one consent state. A second core for the same `storageKey` throws.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `storageKey` | `string` | `"consent"` | The localStorage key of the stored state. The outbox is `<key>:outbox`. Letters, digits, `.`, `_` and `-`. |
+| `recorder` | `(record) => Promise<void>` | none | Sends a record to the host's backend. |
+| `loader` | `() => Promise<ConsentDecision[]>` | none | Returns the current decisions from the backend. They win over the stored state. |
+| `maxAgeDays` | `number` | none | How long a decision lasts before it is unknown again. |
+| `onChange` | `(change) => void` | none | Called after each change. |
+
+## The rules
+
+- **Without a recorder,** a decision takes effect at once, and is stored in the browser only. `recorded` is false.
+- **A grant waits for the recorder.** It is `pending`, and the earlier state stays, until the recorder resolves. When the recorder rejects, `decide` resolves with `applied: false`, the error, and a `retry` that sends the same record, with the same `recordId`.
+- **A refusal or a withdrawal takes effect at once.** Its record goes into the outbox first, and is retried after 2, 4, 8 and 16 seconds, then every 5 minutes, on the `online` event, and by the next page's core, always with the same `recordId`.
+- **The loader wins.** Its decisions replace the stored ones, are marked recorded, and are announced with `source: "loader"`. While it runs, `isLoading()` is true. When it rejects, the stored state stays, and `isLoaded()` is false. `reload()` calls it again. `ready()` resolves when it has answered or failed, at once when there is no loader.
+- **Unknown is never consent.** A missing, damaged or unreadable stored state, a decision for another `purposeVersion`, and one older than `maxAgeDays` are all `null`.
+- **Blocked storage** keeps the state for the page, and `isPersisted()` is false.
+
+## The record
+
+`recordId`, `schemaVersion`, `purposeId`, `purposeVersion`, `decision`, `noticeHash` (`sha256:` and the hex SHA-256 of the exact text the person saw), `locale`, `method`, `decidedAt` (with its offset), `pageUrl` (no query or fragment) and `componentVersion`. It holds no identity: the backend adds it from its own session. Section 4 of the spec maps each field to its ISO/IEC TS 27560 concept.
+
+## Changes
+
+`onChange(handler)` and the `consentchange` event on `document` report `{ purposeId, decision, granted, source }`, where `granted` lists every purpose granted now and `source` is `"choice"`, `"loader"` or `"stored"`.
+
+
+---
+
+<a id="consentprompt"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for ConsentPrompt, which asks for consent to one stated purpose. -->
+
+<!-- ⚓ COMPONENT: ConsentPrompt -->
+<!-- 📜 PURPOSE: How an app asks for consent to one purpose, records it, and lets the person withdraw it. -->
+<!-- 🔗 RELATES: [[ConsentCore]], [[ConsentBanner]], [[FormDialog]], specs/consent.prd.md -->
+
+# ConsentPrompt
+
+Asks about one stated purpose, such as "Use my content to improve AI features". "Allow" and "Do not allow" have the same size, style and place. A granted purpose shows "Withdraw", with the same weight. Each decision goes through [ConsentCore](../consentcore/README.md), so the app's recorder keeps a record of it. The rules are in [`specs/consent.prd.md`](../../specs/consent.prd.md), section 7.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/consentprompt/consentprompt.css` |
+| JS | `components/consentcore/consentcore.js`, then `components/consentprompt/consentprompt.js` |
+
+It needs Bootstrap CSS, and Web Crypto, so HTTPS or `localhost`.
+
+## Usage
+
+```js
+const consent = createConsentCore({ recorder: saveConsent, loader: loadConsent });
+
+createConsentPrompt("ai-consent", {
+    core: consent,
+    purposeId: "ai-content",
+    purposeVersion: "2",
+    title: "Use my content to improve AI features",
+    text: "We use what you write to improve our models. You can withdraw at any time.",
+    detailsHref: "/privacy/ai/",
+    onChange: (decision) => console.log(decision),   // "granted", "denied" or "withdrawn"
+});
+
+consent.getDecision("ai-content");   // what app code reads, from one place
+```
+
+Inline, it renders in the container. For a dialog, put the container in a FormDialog: the prompt has no modal of its own.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `core` | `ConsentCoreHandle` | required | The page's consent core, with the recorder and the loader. |
+| `purposeId` | `string` | required | A stable id for the purpose. |
+| `purposeVersion` | `string` | required | The version of its text. A new version asks again. |
+| `title` | `string` | required | The purpose's title. |
+| `text` | `string` | required | The exact text of what the person allows. |
+| `detailsHref` | `string` | none | A link to more detail. |
+| `headingLevel` | `2` to `6` | `3` | The title's heading level. |
+| `locale` | `string` | the page's `lang`, or `"en"` | The language of the text, sent in each record. |
+| `onChange` | `(decision) => void` | none | Called after each decision takes effect. |
+| `labels` | `ConsentPromptLabels` | English | Every string the prompt shows. |
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getDecision()` | `"granted"`, `"denied"`, `"withdrawn"`, or `null` when unknown. |
+| `getElement()` | The root `<section>`. |
+| `destroy()` | Removes the prompt and its subscription. The core stays. Idempotent. |
+
+## The rules, in short
+
+- **While the core's loader runs,** a spinner shows in place of the buttons, and a screen reader hears "Checking your choice". The buttons appear when the loader answers.
+- **A grant waits for the recorder.** When the recorder fails, the prompt shows "Your choice was not saved." and "Try again", which sends the same record. The earlier state stays.
+- **"Do not allow" and "Withdraw" take effect at once,** and their records are retried until the recorder takes them.
+- **The record** holds a hash of the exact title, text and button labels the person saw.
+- **Under a coarse pointer,** the buttons and the link are 44 px tall.
 
 
 ---
@@ -3591,6 +4705,7 @@ A theme-aware, accessible context menu component with icons, keyboard shortcuts,
 | `autoClose` | `boolean` | `true` | Close on outside click |
 | `closeOnEscape` | `boolean` | `true` | Close on Escape key |
 | `animation` | `string` | `"fade"` | `fade`, `scale`, or `none` |
+| `sheetOnCompact` | `boolean` | `true` | On a viewport less than 768 CSS pixels wide, open as a sheet at the bottom of the screen. `false` keeps the menu at the pointer on every screen |
 
 ### ContextMenuItem
 
@@ -3621,7 +4736,7 @@ A theme-aware, accessible context menu component with icons, keyboard shortcuts,
 
 - **Theme-aware** — follows system light/dark mode via CSS custom properties; explicit `light`/`dark` override available
 - **Keyboard navigation** — Arrow Up/Down to navigate, Enter to select, Escape to close, Right to open sub-menu, Left to close sub-menu
-- **Sub-menus** — nested menus with hover delay and arrow indicator
+- **Sub-menus** — nested menus with hover delay and arrow indicator. A click or a tap on a sub-menu row opens it at once
 - **Viewport edge detection** — flips up/left when near viewport edges
 - **Checked/radio states** — checkmark icon with `aria-checked`
 - **Disabled items** — 50% opacity, no pointer events, `aria-disabled`
@@ -3631,6 +4746,16 @@ A theme-aware, accessible context menu component with icons, keyboard shortcuts,
 - **Animation** — fade-in (150ms), scale, or none
 - **Icons** — Bootstrap Icons with 20px icon column
 - **Shortcuts** — right-aligned muted shortcut hints
+
+## Pointer and touch
+
+- **On a phone, a sheet.** On a viewport less than 768 CSS pixels wide, the menu opens as a sheet at the bottom of the screen, full width, over a backdrop (`TOUCH_EXPERIENCE.md` section 6.1). `x` and `y`, `minWidth` and `maxWidth` do not apply there. The sheet is at most 70% of the screen high, scrolls inside itself, and keeps clear of the home indicator. Larger screens do not change. `sheetOnCompact: false` keeps the menu at the pointer.
+- **The backdrop.** A tap on it closes the sheet, unless `autoClose` is `false`. The tap reaches nothing under it.
+- **Sub-menus in the sheet** open in place of the list, with a **Back** row and the sub-menu's name first. **Back**, `ArrowLeft` or `Escape` returns to the list, and the focus goes back to the sub-menu's row. `Escape` with no sub-menu open closes the sheet.
+- **No hover needed.** A click or a tap on a sub-menu row opens it at once, on every screen. Hover still opens it after 200 milliseconds.
+- **Targets.** Under a coarse pointer each item is 44 px high, and 48 px in the sheet. Hover colors show only on a device with hover. A long press on an item opens no system callout.
+- **A press outside** closes the menu from `pointerdown`, from any pointer.
+- **`attachLongPress(target, getOptions)`** opens a menu after a 500 millisecond press that moves less than 10 px. It keeps its own timer, so a page that calls it needs no `gesturerecognizer.js`.
 
 ## Accessibility
 
@@ -3654,6 +4779,117 @@ A theme-aware, accessible context menu component with icons, keyboard shortcuts,
 - z-index: 1080
 
 See `specs/explorer-context-menu.req.md` for the full specification.
+
+
+---
+
+<a id="controllock"></a>
+
+# ControlLock
+
+A small control that shows who holds control of one shared thing, and lets the person take it, release it or ask for it. The thing can be an edit lock on a policy or a diagram, an incident role such as incident commander, or the control of a remote session.
+
+The host owns who holds control. Each button asks the host, and the host answers by updating the control. So two people never both see that they hold it. The holder shows as a PersonChip.
+
+## Quick Start
+
+The holder is a PersonChip, so load it first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/personchip/personchip.css">
+<link rel="stylesheet" href="components/controllock/controllock.css">
+
+<div id="policy-lock"></div>
+<script src="components/personchip/personchip.js"></script>
+<script src="components/controllock/controllock.js"></script>
+<script>
+    const lock = createControlLock("policy-lock", {
+        label: "Editing",
+        me: { id: user.id, name: user.name },
+        holder: policy.lockedBy,            // a person, or null when it is free
+        onAction: async (action) =>
+        {
+            const result = await api.post(`/policies/${policy.id}/lock`, { action });
+            lock.update({ holder: result.holder, request: result.request });
+        },
+    });
+
+    // When the server says someone else took it.
+    socket.on("lock", (state) => lock.update({ holder: state.holder, request: state.request }));
+</script>
+```
+
+## States
+
+| Status | When | Shown as | Buttons |
+|--------|------|----------|---------|
+| `free` | No holder | An open lock and "Free" | Take |
+| `mine` | The holder is `me` | A closed lock, my chip and "You" | Release, and Hand over and Keep when someone has asked |
+| `other` | Someone else holds it | A closed lock and their chip | Request, and Take over with `allowTakeOver` |
+| `requested` | Someone else holds it, and I asked | An hourglass, their chip and "You asked Sam Lee for control" | Cancel request, and Take over with `allowTakeOver` |
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | What is held, such as "Incident commander" or "Editing". |
+| `me` | `ControlLockPerson` | required | The person using the page. |
+| `holder` | `ControlLockPerson \| null` | `null` | The person who holds control, or `null` when it is free. |
+| `request` | `{ by } \| null` | `null` | A pending request for control. |
+| `reason` | `string` | none | A line under the holder, such as "Editing in the London office". |
+| `allowTakeOver` | `boolean` | `false` | Offers Take over when someone else holds control. |
+| `labels` | `object` | English | The words, so a host can translate them. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onAction` | `(action) => void \| Promise` | none | Asks the host to act. A promise keeps the buttons busy until it settles. |
+
+A person is `{ id, name, avatarUrl?, email?, role?, status? }`. Only `id` and `name` are required. `status` is the presence dot on the chip.
+
+`createControlLock` throws when the container is missing, when `label` is empty, when `me`, the holder or the requester has no `id` or `name`, or when PersonChip is not loaded.
+
+## Actions
+
+| Action | Button | What the host does |
+|--------|--------|--------------------|
+| `"take"` | Take | Makes `me` the holder, if it is still free |
+| `"release"` | Release | Frees it |
+| `"request"` | Request | Records a request by `me` and tells the holder |
+| `"cancel"` | Cancel request | Drops the request by `me` |
+| `"handOver"` | Hand over | Makes the requester the holder |
+| `"keep"` | Keep | Declines the request |
+| `"takeOver"` | Take over | Makes `me` the holder, from someone else |
+
+A press never changes the holder by itself. The host does the work, then calls `update` with the outcome. A rejected promise leaves the control as it was, and is logged as a warning, so the host shows its own error.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(partial)` | `void` | Applies the host's outcome: `holder`, `request` or `reason`. |
+| `getHolder()` | `ControlLockPerson \| null` | The holder. |
+| `getStatus()` | `"free" \| "mine" \| "other" \| "requested"` | The state. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the control and its chips. A second call does nothing. |
+| `on("action", handler)` | unsubscribe | The handler receives `{ action }`. |
+| `getState()` / `setState(state)` | | ControlLock keeps no view state, so these are empty. |
+
+## Keyboard
+
+The buttons are native buttons, reached with `Tab` and pressed with `Enter` or `Space`. When an update removes the focused button, the focus moves to the same action if it is still there, else to the first button, else to the group.
+
+## Agent catalog
+
+It is `ControlLock` in the A2UI and MCP Apps catalog, at `surface` conformance. A press sends the `action` event with `{ action }`. PersonChip is a declared dependency, so the adapter loads it. `onAction` and `cssClass` are host-only.
+
+## Accessibility
+
+- The control is a `role="group"` named by its label.
+- A new holder is announced, such as "Incident commander: Sam Lee holds it now", and so is a new request for me. The holder when the control is created is not announced.
+- A busy button has `aria-disabled="true"`, so it keeps its focus.
+
+## Ribbon
+
+No Ribbon version. A host can put Take and Release on a Ribbon as plain buttons, as a document check-out does. The holder belongs on the page, next to the thing that is held.
 
 
 ---
@@ -3703,11 +4939,11 @@ A programmable turn-by-turn conversation UI component for AI agent interactions 
 <link rel="stylesheet" href="icons/bootstrap-icons.css">
 <link rel="stylesheet" href="components/conversation/conversation.css">
 
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 <script src="components/conversation/conversation.js"></script>
 
@@ -4204,13 +5440,23 @@ Example MCP app HTML that communicates with the host:
 </html>
 ```
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. Messages and the message box are text, so a long press selects text and the operating system owns the caret and the selection.
+
+- **The send button** sends on a phone, which has no `Ctrl` + `Enter`.
+- **The message box is left to the browser**, which scrolls a focused text field into view when the on-screen keyboard opens.
+- **Message actions show on a device without hover.** On a device with hover they show while a pointer is over the message or focus is in it. The "expand to canvas" button works the same way (#181).
+- **The canvas** sits beside the chat, and its handle resizes it with the mouse, a pen or one finger. A vertical swipe on the handle still scrolls (`touch-action: pan-y`), and a cancel puts the width back. Below 480 px of width, an open canvas covers the chat instead, and its close button brings the chat back. The canvas width is the custom property `--conversation-canvas-width`.
+- **Targets.** Under a coarse pointer, the header, action, send, canvas close and expand buttons are 44 px. The handle keeps its size with a 44 px hit area. Hover colors show only on a device with hover.
+
 ## Security
 
 The Conversation component applies defence-in-depth to prevent cross-site scripting (XSS):
 
 - **User messages** are rendered using `textContent` only. HTML in user input is never interpreted.
 - **Assistant messages** are rendered through `Vditor.preview()` with `sanitize: true`, which strips dangerous markup before rendering Markdown.
-- **Vditor's lazily loaded renderers** (lute, highlight.js, KaTeX and the rest) come from this library's own mirror, `/lib/vditor-3.11.2` on the origin that served `conversation.js`, never from `unpkg.com` (ADR-149), so no third-party script reaches the page through the preview.
+- **Vditor's lazily loaded renderers** (lute, highlight.js, KaTeX and the rest) come from this library's own mirror: the tree of the page's vditor script, such as `/lib/vditor-3.11.3` for `/lib/vditor-integrity-3.11.3.js`, on that script's origin, or `/lib/vditor-3.11.3` on the origin that served `conversation.js` when the page loads vditor elsewhere, never from `unpkg.com` (ADR-149), so no third-party script reaches the page through the preview.
 - **HTML copy export** passes through `DOMPurify.sanitize()` before being written to the clipboard. If DOMPurify is not loaded, a console warning is emitted.
 - **System messages** and **error messages** use `textContent` for all user-visible strings.
 - **MCP App iframes** are sandboxed with `sandbox="allow-scripts allow-forms"` — no `allow-same-origin`, preventing access to the host page's DOM, cookies, or storage. A CSP meta tag is injected restricting `default-src` to `'none'`, `script-src` and `style-src` to `'unsafe-inline'`, and `connect-src` to explicitly listed domains only. PostMessage validation uses `event.source === iframe.contentWindow` (not origin, since sandboxed iframe origin is `"null"`). Each frame gets a unique ID for routing.
@@ -4357,11 +5603,152 @@ Six-field extended format: `second minute hour day-of-month month day-of-week`
 - **Presets** for common schedules with custom preset support
 - **Accessible** with ARIA roles on all interactive elements
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger, each mode button and each value chip are 44 px, and the fields 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Dependencies
 
 - Bootstrap CSS (form-control, form-select, btn)
 - Bootstrap Icons CSS
 - Does **not** require Bootstrap JS
+
+
+---
+
+<a id="ctaband"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the CTABand component — the strong band near the end of a public page, CSS-first. -->
+
+<!-- ⚓ COMPONENT: CTABand -->
+<!-- 📜 PURPOSE: Markup contract for a centered or split band on the primary or the muted surface. -->
+<!-- 🔗 RELATES: [[SiteSection]], [[SiteFooter]], [[MarketingHero]], specs/ctaband.prd.md -->
+
+# CTABand
+
+The strong band near the end of a public page, just before SiteFooter: a
+heading, one sentence and up to two actions. It sits on the primary band by
+default, or on the muted band, and restyles the page's own buttons so they
+keep their contrast on it.
+
+**The CSS is the contract; the JS is a convenience.** CTABand needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/ctaband/ctaband.css` |
+| JS (optional) | `components/ctaband/ctaband.js` |
+| Types | `components/ctaband/ctaband.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens, the page tokens and the buttons.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+### A centered band
+
+```html
+<section class="ctaband" aria-labelledby="cta-title">
+  <div class="ctaband-text">
+    <h2 class="ctaband-title" id="cta-title">Bring your enterprise to Knobby</h2>
+    <p class="ctaband-lede">One platform under every app, with every change in view.</p>
+  </div>
+  <div class="ctaband-actions">
+    <a class="btn btn-primary" href="/signin/">Sign in</a>
+    <a class="btn btn-outline-secondary" href="/contact/">Contact us</a>
+  </div>
+</section>
+```
+
+- **The band is a `section`,** named by its heading. The page chooses the level.
+- **It is a region of its own,** not a part of a SiteSection. Its background runs the full window, and its content sits in the page width, in line with the header, the hero and the footer.
+- **The primary band is the default.** Its text, links and focus ring take the primary ink.
+- **Write the ordinary button classes.** The band restyles them for its surface: `btn-primary` takes the band's ink as its fill, and `btn-outline-secondary` takes it as its line and text. Both keep WCAG 2.2 AA contrast, in light and dark modes. The actions and the lede are optional.
+
+### A split band on the muted surface
+
+```html
+<section class="ctaband ctaband-split ctaband-muted" aria-labelledby="cta-contact">
+  <div class="ctaband-text">
+    <h2 class="ctaband-title" id="cta-contact">Talk to us about your team</h2>
+  </div>
+  <div class="ctaband-actions">
+    <a class="btn btn-primary" href="/contact/">Contact us</a>
+  </div>
+</section>
+```
+
+- **`ctaband-split`** puts the text on the left and the actions on the right from 768 px up. Below it, the band is centered.
+- **`ctaband-muted`** sets the band on the muted surface, the quieter variant. The page's own button and link colors hold on it.
+
+## Spacing and forced colors
+
+- The band has `--theme-section-space` above and below. It keeps its padding after a section, because its background shows where it starts.
+- Under forced colors the band's fill is replaced, so a border marks its top and bottom.
+
+## From data
+
+```js
+createCTABand("cta-host", {
+    title: "Bring your enterprise to Knobby",
+    lede: "One platform under every app, with every change in view.",
+    actions: [{ text: "Sign in", href: "/signin/", primary: true }, { text: "Contact us", href: "/contact/" }],
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | `string` | required | The heading. It names the band. |
+| `titleId` | `string` | a generated id | The heading's id. |
+| `level` | `2`, `3` or `4` | `2` | The heading's level. |
+| `lede` | `string` | none | One sentence under the heading. |
+| `actions` | `{ text, href?, primary? }[]` | none | Up to two actions. |
+| `split` | `boolean` | `false` | Adds `ctaband-split`. |
+| `muted` | `boolean` | `false` | Adds `ctaband-muted`. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+An action with no `href` is a button, as when an agent writes it. A click on any action sends `action` with `{ text }`.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `title` is missing or empty;
+- `level` is not 2, 3 or 4;
+- `actions` holds more than two, or more than one is `primary`.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<section>`. |
+| `on("action", handler)` | A click on an action sends `{ text }`. Returns the unsubscribe. |
+| `destroy()` | Removes the band from the page. Idempotent. |
+
+`setData` throws, since the content is options. `getState` returns `{}`.
+
+## Accessibility
+
+- The band is a `section` named by its heading.
+- Its text, links, buttons and focus ring keep WCAG 2.2 AA contrast on the primary and the muted band, in light and dark modes.
+- Under a coarse pointer, each action is 44 px tall.
+- The band ships no motion. Usable at 320 px with no horizontal page scroll.
 
 
 ---
@@ -4398,29 +5785,87 @@ High-performance flat data table with sorting, filtering, pagination, column res
 </script>
 ```
 
+## A static page's table
+
+A static page can send a read-only table in its markup, so it shows with scripts blocked, in a reader view and to a search engine. The stylesheet styles it as a read-only DataGrid, and the script, with `adopt: true`, makes it a grid.
+
+This is the one DataGrid markup the factory does not render: render mode draws its grid with `div`s, and a page writes a `table`. The stylesheet styles both.
+
+### A table
+
+```html
+<div class="datagrid datagrid-striped">
+  <div class="datagrid-scroll-container" role="region" aria-labelledby="subprocessors-caption" tabindex="0" data-dui-region="datagrid:scroll-container">
+    <table class="datagrid-table">
+      <caption id="subprocessors-caption">Subprocessors</caption>
+      <thead>
+        <tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">Location</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Example Hosting</td><td>Hosting</td><td>United States</td></tr>
+        <tr><td>Sample Mail</td><td>Email</td><td>Ireland</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+```
+
+- **A plain table,** with a `caption`, column headers in `thead` with `scope="col"`, and the rows in one `tbody`. A row can start with a `th scope="row"`.
+- **The scroll container** is a named region the keyboard can reach: `role="region"`, `aria-labelledby` on the caption, and `tabindex="0"`. On a narrow screen the table scrolls sideways inside it, and the page never does. `data-dui-region` names it, as in render mode.
+- **`datagrid-striped`** shades alternate rows, and **`datagrid-dense`** makes the rows compact, as in render mode. The header row stays at the top.
+- **With no script** the table reads as a table, and nothing on it moves.
+
+### Adopting the table
+
+```javascript
+var grid = createDataGrid({ adopt: true, onSort: function(sorts) { console.log(sorts); } }, "subprocessors");
+```
+
+`adopt: true` takes the table in the container, in place of rendering a grid. It moves rows and cells, and replaces none:
+
+- **The grid.** The table takes `role="grid"` and `aria-readonly="true"`, so a screen reader then treats it as a widget. The grid is one tab stop in place of the scroll region's.
+- **The keys** are DataGrid's: the arrows move between cells, Home and End to the ends of a row, Ctrl+Home and Ctrl+End to the first and last cells, and Ctrl+Shift+Left and Right move the focused column. The header row is part of the grid: Enter or Space on a header sorts by it, and Shift adds it to the sort.
+- **Sorting.** A click on a header sorts by it, ascending, then descending, then not at all, and Shift adds it to the sort. Each header carries `aria-sort`, and each sort is announced. A cell sorts by its `data-sort-value` when the page gives one, else by its text, as a number when both are numbers. Sorting moves the rows.
+- **Resizing.** Each header has a resize handle. A width is set through the CSSOM, which a strict Content-Security-Policy allows.
+- **Not in adopt mode:** editing, selection, paging, filters, the footer, CSV export, showing and hiding columns, and dragging headers to reorder them. The table is read-only, and the page sends every row.
+- **`destroy()`** puts the rows, the cells and every attribute back as the page sent them.
+- **Adopting needs** the `containerId`, and a `table.datagrid-table` with a `thead` row and a `tbody` in that container. The factory throws without them.
+
+| Method | In adopt mode |
+|---|---|
+| `sort()`, `clearSort()`, `getState()`, `setState()` | Work. The state is `{ sort }`. |
+| `getColumns()` | The headers, each `{ id, label }`. A header's id is its `data-col-id`, or its text. |
+| `setColumnWidth()` | Works. |
+| `on()` | `"sort"` sends the sort, as in render mode. |
+| `getElement()` | The `.datagrid`. |
+| `getPage()`, `getPageCount()`, `getSelectedRows()` | 1, 1 and none. |
+| The rest | Throw: an adopted table shows the rows the page sent. |
+
 ## API
 
 ### `DataGridOptions`
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `columns` | `DataGridColumn[]` | *required* | Column definitions |
+| `columns` | `DataGridColumn[]` | *required* unless adopting | Column definitions |
 | `rows` | `DataGridRow[]` | `[]` | Initial row data |
 | `pageSize` | `number` | `50` | Rows per page (0 = no pagination) |
 | `pageSizeOptions` | `number[]` | `[25, 50, 100, 250]` | Page size dropdown options |
 | `serverSide` | `boolean` | `false` | Server-side pagination mode |
 | `virtualScrolling` | `"auto" \| "enabled" \| "disabled"` | `"auto"` | Virtual scrolling mode. "auto" activates above 5,000 rows |
-| `selectable` | `boolean \| "single" \| "multi" \| "checkbox"` | `false` | Row selection mode |
+| `selectable` | `boolean \| "single" \| "multi" \| "checkbox"` | `false` | Row selection mode. Under a coarse pointer `"multi"` shows the checkbox column too. |
 | `showRowNumbers` | `boolean` | `false` | Show row number column |
 | `showFooter` | `boolean` | `false` | Show footer aggregation row |
 | `striped` | `boolean` | `true` | Alternating row backgrounds |
 | `dense` | `boolean` | `false` | Compact row height (24px vs 32px) |
-| `enableColumnReorder` | `boolean` | `false` | Allow drag-and-drop column reorder |
+| `enableColumnReorder` | `boolean` | `true` | Allow column reorder by a header drag and by `Ctrl+Shift+Left` and `Right`. Only `false` turns it off. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts a column by its header, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `externalSort` | `boolean` | `false` | Disable built-in sorting (emit events only) |
 | `externalFilter` | `boolean` | `false` | Disable built-in filtering (emit events only) |
 | `height` | `string` | `"400px"` | Scroll container height |
 | `emptyStateOptions` | `object` | — | Options for empty state display |
 | `cssClass` | `string` | — | Additional CSS class on root |
+| `adopt` | `boolean` | `false` | Adopts the read-only table in the container. See "A static page's table". |
 
 ### `DataGridColumn`
 
@@ -4522,13 +5967,22 @@ High-performance flat data table with sorting, filtering, pagination, column res
 - **Dense mode** — Compact 24px rows for high-density data display.
 - **Row striping** — Alternating backgrounds for readability (enabled by default).
 
+## Pointer and touch
+
+- **Selecting more than one row.** A finger has no `Shift` or `Ctrl`, so under a coarse pointer `selectable: "multi"` shows the checkbox column, as `"checkbox"` does (`TOUCH_EXPERIENCE.md` section 6.4). The grid reads the pointer once, when it is created. A tap anywhere in a checkbox cell adds or removes its row, and a tap on the row itself still selects that row alone. With a mouse alone, `"multi"` looks as before.
+- **Targets.** Under a coarse pointer rows are 44 px high, dense or not, and virtual scrolling places them 44 px apart. The checkbox column, the headers, the filters and the pagination controls are 44 px (section 7). Hover colors show only on a device with hover. A swipe on the grid scrolls it, and then the page, so a finger on a short grid still scrolls the page (#304).
+- **Moving a column without a drag.** `Ctrl+Shift+Left` and `Right` move the focused cell's column one place, as a header drag does, so `onColumnReorder` hears it. Focus stays on the moved column (`TOUCH_EXPERIENCE.md` section 6.4 and section 8).
+- **Touch drag.** `touchDrag: true` lifts a column by its header at a touch long press, and a finger that then moves drags it onto another header, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The grid scrolls sideways when the finger is within 48 px of its left or right edge. A resize edge, the row numbers and the checkbox column do not lift, and `enableColumnReorder: false` turns it off. The drop uses the mouse drop's position and checks, and calls `onColumnReorder`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the grid throws at creation.
+- **Resizing.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
+
 ## Keyboard
 
 | Key | Action |
 |-----|--------|
-| Arrow keys | Navigate cells (2D grid pattern) |
+| Arrow keys | Navigate cells (2D grid pattern). ArrowUp from the first row reaches the header row |
 | Home / End | First / last cell in row |
-| Ctrl+Home / Ctrl+End | First / last cell in grid |
+| Ctrl+Home / Ctrl+End | First / last body cell in grid |
+| Enter / Space on a header | Sort by the column, as a click does. Shift adds it to the sort |
 | Space | Toggle row selection |
 | Enter / F2 | Start inline editing |
 | Escape | Cancel editing |
@@ -4615,6 +6069,11 @@ A calendar date picker with day, month, and year navigation views.
 | `setMaxDate(date)` | `void` | Set maximum date |
 | `destroy()` | `void` | Remove from DOM |
 
+## Pointer and touch
+
+- **Help.** A tap on the help button shows the format help, and a second tap hides it. A mouse hover shows it too (`TOUCH_EXPERIENCE.md` section 9, item 6, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle, the help button, the arrows, each day and the Today button are 44 px, and the input, each month and each year 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Interactions
 
 | Key | Day View |
@@ -4624,7 +6083,7 @@ A calendar date picker with day, month, and year navigation views.
 | PageUp / PageDown | Previous/next month |
 | Shift+PageUp/Down | Previous/next year |
 | Enter / Space | Select focused date |
-| Escape | Close calendar |
+| Escape | Close the calendar, or go back from the month or year view. The calendar keeps this Escape, so a dialog around the picker stays open. With the calendar closed, Escape is the page's |
 | t | Jump to today |
 
 ## Dependencies
@@ -5423,6 +6882,11 @@ Components like TreeGrid, TreeView, Conversation, and Timeline work naturally in
 
 DockLayout is in the A2UI catalog (ADR-241). Each slot (`toolbar`, `leftSidebar`, `rightSidebar`, `bottomPanel`, `statusBar`) and `content` is the id of another A2UI component, rendered as an element that sizes to its content. Over A2UI the layout fills its box rather than the window, and a slot's collapse and resize, which come from a docked component's handle, are the host's.
 
+## Pointer and touch
+
+- **Full height.** The layout fills the screen with `100dvh`, so its status bar stays above Safari's toolbar on iOS (`TOUCH_EXPERIENCE.md` section 9, item 17).
+- **Its parts.** The panels it holds bring their own touch behavior: Sidebar, TabbedPanel, Toolbar and StatusBar each describe theirs.
+
 ## Global Exports
 
 When loaded via `<script>` tag:
@@ -5452,7 +6916,9 @@ Full-page three-column documentation layout.
 
 ## Overview
 
-DocViewer renders documentation in a three-column CSS Grid layout: a hierarchical TOC tree on the left, MarkdownRenderer-rendered content in the center, and an "On This Page" outline on the right with IntersectionObserver-based scroll tracking.
+DocViewer renders documentation in a three-column CSS Grid layout: a hierarchical TOC tree on the left, MarkdownRenderer-rendered content in the center, and an "On this page" outline on the right with IntersectionObserver-based scroll tracking.
+
+A static documentation site whose build already renders each page uses [adopt mode](#static-pages-adopt-mode): the server sends the markup, the stylesheet lays it out with no script, and DocViewer adds its behavior to it.
 
 ## Usage
 
@@ -5510,7 +6976,9 @@ viewer.navigateTo("api");
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `container` | `HTMLElement` | Required | Parent element |
-| `pages` | `DocPage[]` | Required | Page tree |
+| `pages` | `DocPage[]` | Required, unless `adopt` | Page tree |
+| `adopt` | `boolean` | `false` | Adopts the documentation markup in the container. See [adopt mode](#static-pages-adopt-mode). |
+| `labels` | `DocViewerLabels` | English | `contents` ("Contents"), `search` ("Search..."), `outline` ("On this page"), `copy` ("Copy"), `copied` ("Copied!") and `toggle` ("Toggle table of contents"). |
 | `activePage` | `string` | First page | Initial page ID |
 | `showToc` | `boolean` | `true` | Show TOC panel |
 | `showOutline` | `boolean` | `true` | Show outline panel |
@@ -5558,6 +7026,106 @@ Three-column CSS Grid: `260px 1fr 220px` (configurable).
 - **< 1200px**: outline panel hides
 - **< 768px**: TOC hides, hamburger toggle appears
 
+## Static pages: adopt mode
+
+A static site whose build renders each page from Markdown writes the markup below, and links `docviewer.css`. With no script, the stylesheet lays out the page, and every link works. Search engines and visitors without JavaScript read the whole page. `createDocViewer({ container, adopt: true })`, from the page's own external script, then adds behavior to the markup. It replaces no node and needs no MarkdownRenderer or `marked`.
+
+### Canonical markup
+
+```html
+<div class="docviewer docviewer-page">
+  <button class="docviewer-toc-toggle" type="button" aria-expanded="false" aria-controls="docs-contents" hidden>Contents</button>
+  <nav class="docviewer-toc" id="docs-contents" aria-label="Contents">
+    <ul class="docviewer-tree">
+      <li><a href="/docs/">Introduction</a></li>
+      <li>
+        <details class="docviewer-branch" id="guides" open>
+          <summary>Guides</summary>
+          <ul class="docviewer-tree">
+            <li><a href="/docs/guides/start/" aria-current="page">Getting started</a></li>
+            <li><a href="/docs/guides/agents/">Agents</a></li>
+          </ul>
+        </details>
+      </li>
+    </ul>
+  </nav>
+  <div class="docviewer-content">
+    <article class="docviewer-article">
+      <h1>Getting started</h1>
+      <h2 id="install">Install</h2>
+      <pre><code>npm install @knobby/cli</code></pre>
+      <h3 id="check">Check the install</h3>
+      <p>Run the version command.</p>
+    </article>
+  </div>
+  <aside class="docviewer-outline" aria-label="On this page">
+    <p class="docviewer-outline-title">On this page</p>
+    <ul class="docviewer-outline-list">
+      <li class="docviewer-outline-item"><a class="docviewer-outline-link" href="#install">Install</a></li>
+      <li class="docviewer-outline-item docviewer-outline-sub"><a class="docviewer-outline-link" href="#check">Check the install</a></li>
+    </ul>
+  </aside>
+</div>
+```
+
+| Class or attribute | Where | Meaning |
+|---|---|---|
+| `docviewer docviewer-page` | The root | A page that scrolls as a document. The stylesheet lays it out. |
+| `docviewer-toc-toggle`, with `hidden` | A button | Shows the contents below 768 px. The script removes `hidden`. `aria-controls` names the contents' `id`. |
+| `docviewer-toc` | A `nav` | The contents. Leave it out for a page with no contents tree: the article then takes its room. |
+| `docviewer-tree` | Each `ul` of the contents | Nested lists of links. |
+| `aria-current="page"` | The current page's link | Marks it, with a bar beside it. |
+| `docviewer-branch`, with `open` | A `details` | A branch, with its title in the `summary`. `open` shows it open on first paint. Give it an `id` for `expandTocNode` and `collapseTocNode`. |
+| `docviewer-content` and `docviewer-article` | The article | The page's own HTML: its title, date, tags and headings with their ids. |
+| `docviewer-outline` | An `aside` | "On this page". Leave it out for a page with no outline. |
+| `docviewer-outline-link`, with `href="#id"` | Each outline link | Names a heading of the article by its `id`. `docviewer-outline-sub` marks a level 3 heading. |
+
+### The layout, from the stylesheet alone
+
+- **At 1200 px and wider:** the contents, the article and the outline in three columns. The contents and the outline stick below a sticky SiteHeader, through `--siteheader-height`, and scroll on their own.
+- **From 768 px:** the contents beside the article, and the outline above the article.
+- **Below 768 px:** the contents, then the outline, then the article, one above the other. With the script, the contents fold behind the toggle.
+- **With no contents tree,** the article and the outline alone. With neither, the article alone.
+- **A long code block** scrolls within itself, and the page stays within the window.
+- **Widths:** `--docviewer-toc-width` (260 px) and `--docviewer-outline-width` (220 px) on the root.
+
+### What the script adds
+
+- **The toggle** for the contents below 768 px. `Escape` in the open contents closes them, and returns the focus to the toggle.
+- **The tree's keys:** `ArrowRight` on a branch's title opens it. `ArrowLeft` closes it, from its title or from a link inside it, and moves the focus to the title. `Enter` follows a link. A branch's title also opens and closes with `Enter` or `Space`, without the script.
+- **The outline's tracking:** as a heading crosses the top of the window, its outline link shows as current. An outline link is an ordinary link to `#id`, so it works without the script, and stops below a sticky SiteHeader.
+- **The content enhancements:** a copy button on each code block, the image style and the 16:9 frame for an `iframe`, as in render mode.
+- **Each page is its own document.** A link in the contents loads the next page from the server. There are no previous and next buttons, and no search box, since a static site brings its own, such as Pagefind.
+
+### The handle in adopt mode
+
+| Method | In adopt mode |
+|---|---|
+| `getActivePage()` | The `href` of the link with `aria-current="page"`, or `""`. |
+| `expandTocNode(id)` / `collapseTocNode(id)` | Opens or closes the `details` with that `id`. Throws when there is none. |
+| `searchToc(query)` | Hides each contents entry whose text does not hold the query. |
+| `navigateTo(id)` | Throws: each page is its own document. |
+| `destroy()` | Removes the listeners and everything the script added. The markup stays as the server sent it. |
+
+```html
+<link rel="stylesheet" href="https://static.knobby.io/components/docviewer/docviewer.css">
+<script src="https://static.knobby.io/components/docviewer/docviewer.js" defer></script>
+<script src="/js/docs.js" defer></script>
+```
+
+```js
+// docs.js
+createDocViewer({ container: document.querySelector("main"), adopt: true });
+```
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The document is text, so a long press selects it, and a tap on a link follows it.
+
+- **The copy button shows on a device without hover**, and on keyboard focus. With hover it shows while a pointer is over the code (#181).
+- **The collapsible contents** fills `100dvh`, so Safari's toolbar does not cover its bottom.
+- **Targets.** Under a coarse pointer, the contents entries, the contents toggle and the copy button are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -5567,9 +7135,11 @@ Three-column CSS Grid: `260px 1fr 220px` (configurable).
 | `ArrowRight` | Expand TOC node |
 | `ArrowLeft` | Collapse TOC node |
 
+In adopt mode, `ArrowRight` and `ArrowLeft` open and close a branch, `Enter` follows a link, and `Escape` closes the open contents on a narrow screen. See [adopt mode](#what-the-script-adds).
+
 ## Dependencies
 
-- **MarkdownRenderer** (`window.createMarkdownRenderer`) — **required.**
+- **MarkdownRenderer** (`window.createMarkdownRenderer`) — **required in render mode.** Adopt mode does not use it.
   DocViewer throws without it rather than rendering the raw markdown as
   plain text, which it used to do: a reader then saw `## Heading` and
   `**bold**` as literal characters, with no way to tell that the
@@ -5655,6 +7225,11 @@ A duration/interval picker with configurable unit patterns and ISO 8601 support.
 ## Manual Input
 
 Accepts ISO 8601 (`PT4H30M`) or shorthand (`4h 30m`).
+
+## Pointer and touch
+
+- **The toggle** opens the dropdown on the click, on the up event, and keeps focus in the input (`TOUCH_EXPERIENCE.md` section 9, item 2).
+- **Targets.** Under a coarse pointer the toggle, the help button, the spinner arrows and the clear button are 44 px, and the input 44 px high (section 7). Hover colors show only on a device with hover.
 
 ## Dependencies
 
@@ -5800,6 +7375,15 @@ Spot anchors are unchanged and still do not survive reflow. Use a content anchor
 **Marks follow their content.** A spot-anchored overlay is repositioned against its target's live content box, and hidden — not destroyed — when the content it marks scrolls out of view. Scrolling repositions only that target's marks; it never re-packs or re-mounts anything.
 
 **A failed mount is legible.** If a component's factory throws, the frame renders a literate error naming the component and the likely cause, rather than sitting empty.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.2 applies. The canvas is a native scroll area, so one finger or the wheel scrolls it as the browser does.
+
+- **A frame's title bar is its drag handle**, with the mouse, a pen or one finger. The page does not scroll under it (`touch-action: none`). The drag captures its pointer, so it keeps going outside the title bar.
+- **A cancel puts the frame back.** A `pointercancel`, such as a call during the drag, returns the frame to where the press found it, and no patch is written (#181).
+- **Targets.** Under a coarse pointer, the title bar's buttons and the chips of decayed nodes are 44 px. Their hover colors show only on a device with hover.
+- **Not provided.** Section 6.2 also lists a pinch to zoom and zoom buttons. DynamicCanvas has `setZoom` and no gesture or button for it. Click to place uses a click or a tap.
 
 ## Security
 
@@ -6021,6 +7605,11 @@ createFormDialog({
 
 State is keyed by `(variantId, fieldName)`. A field named `base_url` in variant A is stored independently from `base_url` in variant B — by design, since a base URL for one auth scheme is rarely identical to another.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each field, list, segment, tab, radio and check row is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover. A picker inside a form, such as CronPicker, follows its own README.
+- **Keyboards.** Email, URL, number, date and time fields use their native input types, so a phone opens the matching keyboard or picker.
+
 ## Accessibility
 
 - The form region carries `role="region"`, `aria-label="{variant.label} configuration"`, and `aria-live="polite"`.
@@ -6204,6 +7793,12 @@ const combo = createEditableComboBox("my-combo", {
 | `disable()` | `void` | Disable the component |
 | `destroy()` | `void` | Remove from DOM and clean up |
 
+## Pointer and touch
+
+- **Choosing.** An option is chosen on the click, on the up event. A press keeps focus in the input, so a press that slides off an option, or a finger that scrolls the list, chooses nothing (`TOUCH_EXPERIENCE.md` section 9, item 2, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle is 44 px, and the input and each option 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard Interactions
 
 | Key | Closed | Open |
@@ -6310,6 +7905,10 @@ A centered placeholder component shown when a view, list, table, or container ha
 ```
 window.createEmptyState
 ```
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the action button and the secondary link are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
 
 ## Accessibility
 
@@ -6424,6 +8023,11 @@ ErrorDialog is in the A2UI catalog. It is always contained, so it shows no Boots
 - **Retry button** — Shown only when `onRetry` callback is provided
 - **XSS safe** — All content set via `textContent`, never `innerHTML`
 - **Auto-cleanup** — Modal DOM is removed when dismissed
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the close button, the footer's buttons, the copy button and the technical details toggle are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+- **The technical details** keep their scroll at the end.
 
 ## Accessibility
 
@@ -6654,6 +8258,12 @@ interface ExplorerPickerSelection
 - **Dark mode** with lightness-clamped ontology colours
 - **Reduced motion** support
 
+## Pointer and touch
+
+- **Choosing.** A tap selects an item, and **Confirm** chooses it. A double-click or double tap does both at once, as a shortcut (`TOUCH_EXPERIENCE.md` rule 4). A tap on a folder's arrow opens it.
+- **Targets.** Under a coarse pointer the arrows, the clear button, Cancel and Confirm are 44 px, and the search, each row, each result, each breadcrumb and Load more 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The body keeps its scroll at the end.
+
 ## Keyboard Shortcuts
 
 | Key | Action |
@@ -6700,6 +8310,255 @@ npx vitest run components/explorerpicker/explorerpicker.test.ts
 
 ---
 
+<a id="expressionbuilder"></a>
+
+# ExpressionBuilder
+
+A visual editor for a query in the apps' query language, for people who would rather not type one (#207). It shows the query as a grid of rows, like the query editor in Azure Boards (#237). Each condition is one row, each row joins the row above it with **And** or **Or**, and a group is a bracket beside its rows. It edits the tree that the API's Parse call returns: groups joined by **all** (`and`) or **any** (`or`), **not**, conditions on a key, words, searches inside a relationship (`where`), conditions on a link (`link`), variables ("the same item as"), and comparisons of variables. [FacetSearch](../facetsearch/README.md) edits the same query as text, and the host keeps the two in step with the API's Parse and Print calls.
+
+**The API decides what a query means.** The builder never reads text. It reports a tree that Print accepts.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="components/expressionbuilder/expressionbuilder.css">
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
+<script src="components/expressionbuilder/expressionbuilder.js"></script>
+
+<div id="builder"></div>
+```
+
+```js
+const builder = createExpressionBuilder("builder", {
+    facets,                     // the same list the search bar takes
+    onChange: async (tree) =>
+    {
+        // The builder changed the query: print it, and put the text in the bar.
+        const printed = await api.post("/api/v1/search/query/print", { tree, zone, mode: "search" });
+        bar.setValue(printed.text);
+    },
+});
+
+// The person typed in the bar: parse it, and give both the answer.
+async function parse(text)
+{
+    const answer = await api.post("/api/v1/search/query/parse", { text, zone, mode: "search" });
+    bar.setParsed({ text, ...answer });
+    builder.setParsed(answer);
+}
+```
+
+`createExpressionBuilder` throws when `gesturerecognizer.js` is not loaded, and names it. The builder drags rows through it. It also throws when a key has `valueType: "person"` and `peoplepicker.js` is not loaded, since a person row picks with PeoplePicker, and when a key has `valueType: "date"` and `datepicker.js` is not loaded, since a date row picks with DatePicker. A key with `mount` needs neither.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS   | `components/expressionbuilder/expressionbuilder.css` |
+| JS    | `components/expressionbuilder/expressionbuilder.js` |
+| Types | `components/expressionbuilder/expressionbuilder.d.ts` |
+
+**Requires:** Bootstrap CSS, Bootstrap Icons CSS, `components/gesturerecognizer/gesturerecognizer.js`. With a `person` key, also `components/peoplepicker/peoplepicker.js` and its CSS. With a `date` key, also `components/datepicker/datepicker.js` and its CSS.
+
+## Options (`ExpressionBuilderOptions`)
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `facets` | `ExpressionBuilderFacet[]` | (required) | The keys a condition can use. The same shape as FacetSearch's `FacetDefinition`, so pass the bar's list |
+| `tree` | `QueryTree` | none | The query to start with, as Parse returns it |
+| `onChange` | `(tree: QueryTree) => void` | none | Fired with the new tree when the person changes what the query means. The tree always prints |
+| `disabled` | `boolean` | `false` | Turns off every control |
+| `cssClass` | `string` | none | A class for the root element |
+| `keyBindings` | `Partial<Record<string, string>>` | none | Overrides the shortcuts below |
+
+## Facets
+
+Each facet is a key a condition can use: `key`, `label`, `valueType` (`text`, `enum`, `date`, `number`, `boolean`, `person` or `item`), and `values` or `loadValues` to suggest values.
+
+- **A `person` or an `item` key** holds ids, written as `resource` values. On a `person` key, a value of `@` and a word, such as `@me`, is a reference: `{ ref: "me" }` in the tree. `@me` is the person who runs the query. A later word, such as `@my-team`, needs no release. Give its label in `values`. The builder reads the older `{ me: true }` as `@me`, and writes `{ ref: "me" }`. Each row shows names, never ids. See **People and items** below.
+
+- **A value's `detail`,** such as `{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }`, shows beside its label in the value input's suggestions, as "Asha Rao — asha@knobby.io".
+- **`hidden: true`** leaves a key out of a new row's key list. A row that already uses the key shows it as its key. Use it for a key the API reads but the page does not offer.
+- **A `relative` date or a `period`,** such as `-7d` or `last-week`, is a date row's term. See **Dates** below. `{ me: true }` on a key that is not a person key is kept as it came.
+
+**Relationship keys** (spec section 9). A facet with `relationship: true` is a key that links to an item or a person, such as `rel.created_by`, or a column key that holds the same fact, such as `created_by`. A condition on it can hold three more things, each edited in the grid (see **Grids inside a row** below):
+
+- **"the same item as"** another condition, which writes a variable;
+- **"has one where"**, a search inside the item at the other end, with its own rows;
+- **Link conditions**, when the facet lists the link's own fields in `link`, such as `provenance`, `confidence` and `at`. They write `link ( … )`.
+
+Its values are item ids. The tree writes them as `resource` values, as the API's binder does.
+
+```js
+{ key: "rel.signed_off_by", label: "Signed off by", valueType: "text", relationship: true,
+  link: [
+      { key: "provenance", label: "Provenance", valueType: "enum", values: ["manual", "ai"] },
+      { key: "at", label: "Made", valueType: "date" },
+  ] }
+```
+
+FacetSearch takes the same list. `relationship` and `link` are in its `FacetDefinition` for this, and the bar ignores them.
+
+**Operators.** A condition offers the operators that fit its `valueType`:
+
+| `valueType` | Operators |
+|---|---|
+| `text` | is, is not, contains, starts with, ends with, is one of, has a value, has no value |
+| `enum` | is, is not, is one of, has a value, has no value |
+| `number` | is, is not, is more than, is at least, is less than, is at most, is one of, has a value, has no value |
+| `date` | is on, is after, is before, is on or after, is on or before, has a value, has no value |
+| `boolean` | is, is not, has a value, has no value |
+| `person`, `item` | is, is not, is one of, has a value, has no value |
+
+A facet that lists `operators` offers those instead. List the language's words, such as `on-or-after` and `descendant-of`. The bar's symbols are read as words too, such as `!:` as `not-equals` and `>=` as `greater-or-equal`. `:` is read as `equals`: it means the key's default, which only the API knows. **So a key whose default is `descendant-of`, such as `within`, lists `descendant-of`.** An unknown operator throws.
+
+### People and items
+
+```js
+{ key: "created_by", label: "Created by", valueType: "person",
+  values: [{ value: "@me", label: "Me" }],
+  loadValues: (q) => valueList("created_by", q) },   // each { value: id, label: name, detail: email }
+{ key: "within", label: "Within", valueType: "item",
+  loadValues: (q) => valueList("within", q),          // each { value: id, label: name, detail: path }
+  browse: () => pickFolder() },                       // { value, label, detail } or null on cancel
+```
+
+- **A person row** holds a PeoplePicker. It offers the key's `values` before the person types, so put `@me` there, and searches with `loadValues`. Each answer's `detail` shows as the email under the name, so two people with one name look different. A row with **is one of** holds several people in one picker. Any other row holds one, and a second pick replaces the first.
+- **An item row** holds a search that shows the item's name. Typing asks `loadValues`, and each answer shows its name and its `detail`, such as its path. Only a pick sets the value: text typed and not picked goes back to the name the row holds. The arrow keys and Enter choose, and Escape closes the list without closing a dialog around the builder. A press on an answer that slides off chooses nothing.
+- **Browse.** With `browse`, an item row has a Browse button. It calls your `browse()`, such as ExplorerPicker in a dialog. The item it resolves with is set, and `null` changes nothing.
+- **Names, not ids.** The rows and their announcements show a value's label when the builder knows one: from `values`, from `loadValues` answers, from Browse, and from `learnLabels(key, values)`. Call `learnLabels` with the labels the API's Parse answer gives for the ids in its tree.
+
+### Dates
+
+```js
+{ key: "created_at", label: "Created", valueType: "date",
+  values: [{ value: "today", label: "Today" }, { value: "-7d", label: "Last 7 days" },
+           { value: "last-week", label: "Last week" }] },   // the presets: the bar's terms, with your labels
+```
+
+- **A date row** holds a DatePicker for a day, written `{ date: "YYYY-MM-DD" }`. A day typed or picked keeps the `zone` of the value the row came with.
+- **A term box** sits beside the DatePicker. It takes any term the language writes, as the bar takes it, and the row writes the tree the API makes of it: `-7d` is `{ relative: { anchor: "now", duration: "-P7D" } }`, and `last-week` is `{ period: { unit: "week", offset: -1 } }`. The terms are `now`, `today`, `yesterday`, a count such as `-7d`, `-6h`, `+2mo` or `+1y`, a day such as `today-3d`, and `last-`, `this-` or `next-` with `week`, `month`, `quarter` or `year`.
+- **The presets** are the key's `values`, each a term with your label. A tap or a click on the term box lists them, as does ArrowDown, and typing narrows the list. The arrow keys and Enter choose, and Escape closes the list without closing a dialog around the builder.
+- **A row holds a day or a term.** A term from the tree, such as a saved `last-week`, shows in the term box, even when it is not a preset. The DatePicker is then empty. A day typed in the term box moves to the DatePicker. Other text stays as it was typed, and the row is a draft that needs a day or a term. DatePicker's own **Today** picks today's day, which stays that day. A preset `today` means the day the query runs.
+
+### A key's own control: `mount`
+
+A key with `mount` gets your control in its value cell instead of the type's own:
+
+```js
+{ key: "due", label: "Due", valueType: "date",
+  mount: (host, ctx) =>
+  {
+      // ctx.values: the row's tree values. ctx.multiple: whether the operator takes several.
+      // ctx.disabled. ctx.onChange(values): commit new tree values, such as [{ period: { unit: "week", offset: -1 } }].
+      const control = createMyDateControl(host, ctx);
+      return { destroy: () => control.destroy() };
+  } }
+```
+
+The builder calls `mount` each time it draws the row, after the host is in the document, and calls `destroy` before it draws again. The control speaks tree values, so it can hold any form, such as a period.
+
+## API (`ExpressionBuilderHandle`)
+
+| Method | Description |
+|--------|-------------|
+| `getTree()` | The query as a tree that Print accepts. It has no drafts and no spans |
+| `setParsed(parsed)` | Applies the answer to Parse or Print: `{ tree?, errors?, warnings? }`. See below |
+| `learnLabels(key, values)` | Labels for a key's values, such as `[{ value: "u1", label: "Asha Rao" }]`. The rows show them in place of the ids |
+| `focus()` | Focuses the first control |
+| `enable()` / `disable()` | Turns the controls on or off |
+| `getElement()` | The root element |
+| `destroy()` | Removes the builder. Safe to call twice |
+
+### Parse's answer, and the echo of a change
+
+When the builder changes the query, the host prints it and puts the text in the bar. The bar then parses that text, and the host gives the builder the answer. **A tree that means what the builder holds keeps the rows.** So a person typing in a value, or a group of one row, loses nothing. The comparison ignores spans, a group of one row, and a group inside a group of its own kind, which Print writes the same way. Another tree, from typing in the bar, replaces the rows. The host still debounces Parse, and drops an answer older than the bar's text, as it does for the bar.
+
+**Errors and warnings.** Each one with a place shows on the deepest row whose text holds it, and the others show above the rows. A problem with no place, such as one from Print, shows above the rows. With no tree, the bar's text has errors, so they show above the rows, and the rows stay as they were. Any edit in the builder removes them. A screen reader hears a new set once.
+
+## The grid
+
+Each line of the grid has these columns, from left to right (`specs/expressionbuilder-grid.prd.md` section 5):
+
+| Column | What it holds |
+|--------|---------------|
+| Handle | Drags the row, or on a group's line the whole group |
+| Check box | Checks the row for the toolbar |
+| Brackets | One narrow column for each level of groups. A group draws a solid bracket. A run of **And** rows inside an **Or** draws a dashed one |
+| Join | **And** or **Or**, which joins the row to the row above it, and **Not**. The first row of a level has only **Not** |
+| Key, operator, value | The condition, as before. Words show "Has the words" and their input |
+| Actions | **✕** removes the row. **⋯** opens **Insert condition above**, **Insert words above**, **Insert comparison above**, **Move up** and **Move down**, and **Add link conditions** on a relationship condition whose facet lists `link` fields |
+
+**How rows without a group read.** The language reads `not` first, then `and`, then `or`. So the rows `a`, **And** `b`, **Or** `c` mean `(a and b) or c`. The grid shows that reading with a dashed bracket around `a` and `b`. **Make a group**, at the top of a dashed bracket, turns it into a group, which changes nothing it means.
+
+**Groups.** A group's line has its own check box, join and **Not**, a list with **And** and **Or** that sets every join inside it but the first, and **Ungroup**. The list shows **Mixed** while the joins inside differ. **Ungroup** puts the rows back in place, and is off for a group with **Not**, because that would change what it means. A group a person makes or changes stays a group, even where the precedence would read it the same without one. A query back from the bar shows it dashed again, with the same meaning.
+
+**The footer.** **Add condition**, **Add words** and **Add comparison** add a row at the end, joined with **And**. **Add comparison** is off until the query names two items with "the same item as". The toolbar acts on the checked rows:
+
+| Button | On when |
+|--------|---------|
+| **Group** | Two or more checked rows next to each other in one level. The new group is checked in place of its rows |
+| **Ungroup** | One checked group with no **Not** |
+| **Move up**, **Move down** | Checked rows next to each other in one level, and not at the top or the bottom of the grid |
+| **Remove** | One or more checked rows, in any grid. A group goes with its rows, and a condition with its search inside and its link conditions |
+
+A button that is off says why in its title.
+
+**Moves.** **Move up** and **Move down** move one place in the grid. Past a group, they move the rows into it: at its end going up, at its start going down. At a group's edge, they move the rows out of it. Within a level each row keeps its join. Into another level, a row takes the join of the row it lands before, so a row added at the end and moved into an **Or** group joins it with **Or**. A group left with one row and no **Not** is ungrouped. A group cannot move into itself. A search inside takes rows in and lets them out as a group does, and a condition cannot move into its own. Nothing moves into or out of a link's grid, because its keys differ.
+
+## Grids inside a row
+
+A search inside and link conditions are each a grid of their own, indented under their condition's line, with their own columns, brackets, joins and groups (spec section 5.7). The link's grid comes first, as the bar reads them: `key link ( … ) where ( … )`. Row numbers count their lines.
+
+- **Has one where.** Choose **has one where** as a relationship condition's operator. A grid labeled "Has one where" opens under the row, with a new condition to fill in, and the builder's keys. It has its own **Add condition**, **Add words** and **Add comparison**. The condition is a draft, "Needs a condition inside", until a row inside is complete.
+- **Link conditions.** Choose **Add link conditions** in the ⋯ menu. A grid labeled "Link" opens under the row, with a new condition to fill in, and the keys of the facet's `link` list. It has only **Add condition**, because a link's fields take no words, and a button that removes the link conditions.
+- **The same item as.** A relationship condition with **is**, outside a link, has a list before its value: "a value", or "the same item as row 3, Created by" for each other such condition that has no value of its own or already names an item. Choosing one names one item for both, from the key, such as `?created_by`. An item that only a comparison or `return` names is offered by its name.
+- **Comparisons.** A comparison picks the first item, "is the same item as" or "is not the same item as", and the second item. Each item reads as its name and the rows that name it, such as "?created_by (rows 2 and 5)". It is a draft, "Needs two different items", until both sides name different items.
+
+**Drafts.** A new condition is a draft until it has a key, an operator and the value its operator needs. A draft is shown with a dashed line, and what it needs, such as "Needs a value", on a line under its value. So a draft is no wider than the complete row. It is left out of `getTree()` and `onChange`. So the tree always prints. So are empty words.
+
+**When `onChange` fires.** A choice from a list, a toggle and a move report at once. A typed value reports when the input commits, on `Enter` or when the focus leaves it. A change that means nothing new, such as a draft or a new group, reports nothing.
+
+**What it cannot edit, it keeps** (`UI_EXPERIENCE.md` section 5.7). These show as read-only rows, which say what they hold and "Edit this in the search bar":
+
+- a parameter, a relative date or a period the language has no term for, a date with a time, or an instant as a value
+- a variable, a search inside or a link condition on a key that is not a relationship, and a variable or a comparison inside a link
+- a key with no facet, or an operator the language does not have
+- `return`
+
+A read-only row checks, moves and goes like any other, and `getTree()` reports it exactly as it came. Two `not`s stay two.
+
+## Keyboard
+
+Every control is a native button, list, check box or input, so `Tab` reaches each one in order. The **Not** buttons are toggles with `aria-pressed`.
+
+| Shortcut | Action | Name |
+|----------|--------|------|
+| `↑` / `↓` | On a check box, to the check box of the line above or below | |
+| `Space` | Checks or unchecks the focused row | |
+| `Shift + ↑` / `Shift + ↓` | On a check box, checks the row above or below in the same level too | |
+| `Alt + G` | **Group** | `group` |
+| `Alt + Shift + G` | **Ungroup** | `ungroup` |
+| `Alt + ↑` / `Alt + ↓` | **Move up** / **Move down**, into and out of groups | `moveUp`, `moveDown` |
+
+The keys with a name act on the checked rows, or on the row that holds the focus when none is checked. A letter is read by the key's place, so `Alt + G` works on macOS too. After an edit, the focus stays on the same control of the same row. After an add, it goes to the new row's first choice. After **Group**, to the group's check box. After **Ungroup**, to the first row it held. After a remove, to the next line, or the line before, or **Add condition**.
+
+**In a dialog.** `Escape` closes the ⋯ menu, or ends a drag, and stops there. With nothing open, the builder leaves `Escape` alone, so it reaches the dialog. The value suggestions are the browser's own list, which the browser closes. The builder does not trap the focus.
+
+## Pointer and touch
+
+A row's handle drags it, and a group's handle drags the group, to any place in the grid: within its level, into a group, out of one, between groups, and into or out of a search inside. A line shows where it will land, and none shows across a link's edge. Over the top half of a line, the place is before it. Over the bottom half of a row, it is after it, and where groups end on that line, the bracket column under the pointer picks the level. Over the bottom half of a group's line, or of a condition with a search inside, it is first in the group or the search inside. `Escape` or a canceled touch moves nothing. The joins follow the rules of **Moves** above.
+
+The handle is a pointer accelerator. **Move up** and **Move down** make every move a drag makes, so no move needs a drag (`TOUCH_EXPERIENCE.md` rule 4). Under a coarse pointer, the handle, the check boxes, the lists, the value fields, the buttons and the menu items are 44 px. On a narrow screen, the grid scrolls sideways inside the builder.
+
+## Dependencies
+
+- GestureRecognizer, for the drags.
+- Bootstrap CSS and Bootstrap Icons CSS.
+
+
+---
+
 <a id="facetsearch"></a>
 
 # FacetSearch
@@ -6735,13 +8594,13 @@ Facet-aware search bar that combines free-text search with structured `key:value
 | JS    | `components/facetsearch/facetsearch.js` |
 | Types | `components/facetsearch/facetsearch.d.ts` |
 
-**Requires:** Bootstrap CSS, Bootstrap Icons CSS. With `syntax: "query"`, also these three scripts, loaded before the bar is made. Without them, the bar throws and names what is missing.
+**Requires:** Bootstrap CSS, Bootstrap Icons CSS. With `syntax: "query"`, also these scripts, loaded before the bar is made. Without them, the bar throws and names what is missing.
 
 | Script | Why |
 |--------|-----|
-| `/lib/antlr4-4.13.1.js` | The ANTLR runtime that QueryLanguage's parser runs on |
-| `components/querylanguage/querylanguage.js` | The syntax colors, from the apps' own grammar (#205) |
 | `components/timezonepicker/timezonepicker.js` | The time-zone search, so the bar and the picker find a zone the same way |
+| `/lib/antlr4-4.13.1.js` | The ANTLR runtime that QueryLanguage's parser runs on. Not needed when the host passes `colorQuery` |
+| `components/querylanguage/querylanguage.js` | The syntax colors, from the apps' grammar (#205). Not needed when the host passes `colorQuery` (#203) |
 
 ## Facet Definition (`FacetDefinition`)
 
@@ -6749,15 +8608,17 @@ Facet-aware search bar that combines free-text search with structured `key:value
 |----------|------|---------|-------------|
 | `key` | `string` | -- | Internal key for query syntax (e.g., `"status"`) |
 | `label` | `string` | -- | Human-readable label |
-| `valueType` | `FacetValueType` | -- | `"text"`, `"enum"`, `"date"`, `"number"`, `"boolean"` |
-| `values` | `FacetValue[]` | `undefined` | Static list of valid values (for enum type). Each is a string, or `{ value, label }` |
-| `loadValues` | `(query: string) => Promise<FacetValue[]>` | `undefined` | Async value loader. Each value is a string, or `{ value, label }` |
+| `valueType` | `FacetValueType` | -- | `"text"`, `"enum"`, `"date"`, `"number"`, `"boolean"`, `"person"`, `"item"`. See **People and items** below |
+| `values` | `FacetValue[]` | `undefined` | Static list of valid values (for enum type). Each is a string, or `{ value, label, detail? }` |
+| `loadValues` | `(query: string) => Promise<FacetValue[]>` | `undefined` | Async value loader. Each value is a string, or `{ value, label, detail? }` |
 | `icon` | `string` | `undefined` | Bootstrap Icons class |
 | `multiple` | `boolean` | `false` | Allow multiple values for the same key |
 | `defaultOperator` | `string` | `":"` | Default operator |
 | `operators` | `string[]` | `[":", "!:"]` | Allowed operators |
 | `color` | `string` | `undefined` | Chip background colour |
 | `valuePlaceholder` | `string` | `undefined` | Hint for value input |
+| `browse` | `() => Promise<FacetValue \| null>` | `undefined` | Opens your own chooser, such as ExplorerPicker in a dialog. The bar shows "Browse…" after the key's values. See **People and items** below |
+| `hidden` | `boolean` | `false` | Leave the key out of the key suggestions. A typed filter on it, or one in `setParsed`'s tree, is still a chip with its label. Use it for a key the API reads but the page does not offer |
 
 ### Values With Labels
 
@@ -6780,6 +8641,36 @@ createFacetSearch("search", {
 - **`getFacets()` and `getQuery().facets`** give each facet a `label` when one is known. The `value` is unchanged.
 - **A string value behaves as before:** no label and no hint.
 
+### A second line: `detail`
+
+Two people can share a name. Give each value a `detail`, such as an email or a path, and the dropdown shows it as a second line under the label:
+
+```javascript
+loadValues: (q) => api.people(q).then((ps) => ps.map((p) => ({ value: p.id, label: p.name, detail: p.email })))
+```
+
+- **The id is not shown.** A value with a `detail` has no hint beside its label.
+- **A screen reader reads both,** as "Asha Rao, asha@knobby.io".
+- **Typing matches the detail too,** for values in `values`. Your `loadValues` decides its own matches.
+- **The chip shows the label only.**
+
+### People and items
+
+A `person` or an `item` key holds ids, and shows names:
+
+```javascript
+{ key: "created_by", label: "Created by", valueType: "person",
+  values: [{ value: "@me", label: "Me" }],
+  loadValues: (q) => api.values("created_by", q) },   // each { value: id, label: name, detail: email }
+{ key: "within", label: "Within", valueType: "item",
+  loadValues: (q) => api.values("within", q),          // each { value: id, label: name, detail: path }
+  browse: () => openExplorerPickerDialog() },          // resolves with { value, label, detail } or null
+```
+
+- **A pick writes the id, quoted,** such as `created_by:"u1"`, and the chip shows the name.
+- **A value of `@` and a word is a reference on a `person` key**, such as `@me` for the person who runs the query. The word is lower case letters, digits and hyphens. A pick writes the bare word, such as `me`, which the query language reads, and the dropdown's hint shows it. A tree value `{ ref: "me" }`, or the older `{ me: true }`, becomes a chip whose value is `@me`, so the label you gave `@me` fits it. A later word, such as `@my-team`, works the same way with no release.
+- **Browse.** With `browse`, the dropdown ends with "Browse…". Choosing it calls `browse()`, and the value it resolves with is written as a pick from the list is, with its label remembered for the chip. `null` means the person canceled, and nothing changes. If the person types while your chooser is open, the newer text wins, and the answer is dropped.
+
 ## Options (`FacetSearchOptions`)
 
 | Property | Type | Default | Description |
@@ -6796,6 +8687,7 @@ createFacetSearch("search", {
 | `disabled` | `boolean` | `false` | Disable all interaction |
 | `cssClass` | `string` | `undefined` | Additional CSS class |
 | `syntax` | `"facet" \| "query"` | `"facet"` | The language the bar reads and writes. `"query"` is the apps' query language. See [The query language](#the-query-language) |
+| `colorQuery` | `(text) => FacetSearchColorRange[]` | `window.colorQuery` | With `syntax: "query"`, colors the typed text from the host's own grammar. See [Syntax colors](#the-query-language) |
 | `onSearch` | `(query) => void` | `undefined` | Submit callback |
 | `onChange` | `(value) => void` | `undefined` | Input change callback |
 | `onFacetAdd` | `(key, value) => void` | `undefined` | Facet added callback |
@@ -6888,6 +8780,10 @@ An error with no `start` shows in the line under the bar only.
 
 **A pick is written as text,** at the caret, and the host's next parse makes a chip of it. So the API decides what it is. A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean`. A value after `in` is written in brackets, such as `type in ("note")`. Each pick fires `onChange`.
 
+**Date presets.** Give a date facet its presets as labeled `values`, such as `{ value: "-7d", label: "Last 7 days" }` or `{ value: "this-month", label: "This month" }`. The dropdown offers them after `created_at:`, and a pick writes the bare term, such as `created_at:-7d`, not quoted text.
+
+**Periods and `me`.** A tree value `{ period: { unit, offset } }` is written as the apps' printer writes it: `last-week`, `this-month`, `next-quarter`, or `today-3d` for three days back. A day is a period only two or more days back, because today and yesterday are relative dates. `{ ref: "me" }` and the older `{ me: true }` are written `me`, and the chip's value is `@me` (see **People and items**). A period chip's value is its spelling without its zone, so `learnLabels("created_at", [{ value: "last-week", label: "last week" }])` labels it in any zone. A period with no spelling, such as a week two back, stays text.
+
 **What the bar writes.** `getValue()` writes the chips, joined by `and`, then the typed text:
 
 | Chips | `getValue()` |
@@ -6903,7 +8799,24 @@ A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean
 
 `getQuery()` reports the chips as `facets`, the typed text as `text`, and `getValue()` as `raw`. The operator of a chip from the tree is its word form, such as `on-or-after`.
 
-**Syntax colors.** The typed text takes the colors of the apps' grammar, which [QueryLanguage](../querylanguage/README.md) reads it with (#205). So a word is colored as the API reads it: `in` after a key is an operator, and the `in` of `meeting in march` is plain text. The colors never say a query is wrong. That is the job of Parse's errors, above.
+**The time zone.** A date in a query depends on the zone, so a page sends a zone with each search. Put a compact [TimezonePicker](../timezonepicker/README.md#compact-form) beside the bar, with `compact: true`, and send its `getValue()` with each Parse and each search (#208).
+
+**Syntax colors.** The typed text takes the colors of a grammar, so a word is colored as the API reads it: `in` after a key is an operator, and the `in` of `meeting in march` is plain text. The colors never say a query is wrong. That is the job of Parse's errors, above.
+
+The host should color with its own grammar, through the `colorQuery` option (#203). It is a function from the text to its colored ranges, which the bar calls each time the text changes:
+
+```typescript
+type FacetSearchColorKind = "keyword" | "key" | "operator" | "value" | "variable";
+interface FacetSearchColorRange { start: number; end: number; kind: FacetSearchColorKind }
+
+createFacetSearch("search", { facets, syntax: "query", colorQuery: (text) => colorWithMyGrammar(text) });
+```
+
+- `start` and `end` count UTF-16 units, as a JavaScript string does, and `end` is not in the range.
+- Plain text has no range.
+- Each kind takes the token in the table below.
+
+Without `colorQuery`, the bar uses `window.colorQuery`, which [QueryLanguage](../querylanguage/README.md) publishes from a copy of the apps' grammar (#205). That copy is tech debt: the library should not hold one app's grammar. It will leave the library once its hosts pass `colorQuery`.
 
 | Part | Token |
 |------|-------|
@@ -6915,6 +8828,11 @@ A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean
 | An error's and a warning's marks | `--theme-query-error`, `--theme-query-warning` |
 
 Each token has a light and a dark value, and passes 4.5 to 1 on the bar and on a chip. The colored text is drawn by the layer behind the input, which also draws the marks. The input itself draws only the caret, the placeholder and the selection.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the field, each chip's remove button, the clear button and the dropdown's items are 44 px (`TOUCH_EXPERIENCE.md` section 7). A dropdown item is chosen on the click, at the release.
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the dropdown stays in it.
 
 ## Keyboard Interaction
 
@@ -6938,6 +8856,511 @@ var result = parseFacetQuery("status:open priority:high bug fix", facetDefs);
 ```
 
 See `specs/facetsearch.prd.md` for the full specification.
+
+
+---
+
+<a id="faqlist"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the FAQList component — questions whose answers open in place, on details and summary. -->
+
+<!-- ⚓ COMPONENT: FAQList -->
+<!-- 📜 PURPOSE: Markup contract for a list of questions, group headings, and a header beside the list. -->
+<!-- 🔗 RELATES: [[SiteSection]], specs/faqlist.prd.md -->
+
+# FAQList
+
+A list of questions whose answers open in place, built on `details` and
+`summary`, so it needs no script. Each question is a row with a divider and a
+chevron that turns when the row opens. Find in page still reaches a closed
+answer.
+
+**The CSS is the contract; the JS is a convenience.** FAQList needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/faqlist/faqlist.css` |
+| JS (optional) | `components/faqlist/faqlist.js` |
+| Types | `components/faqlist/faqlist.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens and the page tokens.
+- **SiteSection's stylesheet**, only for a header beside the list.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put a list in a SiteSection, so its edges line up with the header, the hero and the footer.
+
+### A list of questions
+
+```html
+<div class="faqlist">
+  <details class="faqlist-item">
+    <summary class="faqlist-question">Where is my data stored?</summary>
+    <div class="faqlist-answer">
+      <p>In the region you choose when you create your workspace.</p>
+    </div>
+  </details>
+  <details class="faqlist-item" open>
+    <summary class="faqlist-question">Can I export my data?</summary>
+    <div class="faqlist-answer">
+      <p>Yes, at any time, as JSON.</p>
+    </div>
+  </details>
+</div>
+```
+
+- **The whole question row is the target,** with the theme's focus ring. Under a coarse pointer it is at least 44 px tall.
+- **Write the question as plain text.** A heading inside `summary` loses its role in some screen readers. To group questions, put a heading before each list, outside it.
+- **The answer** holds paragraphs, lists, links and inline code, at a readable measure.
+- **`open`** on a `details` shows its answer when the page loads.
+- **Find in page works.** A closed answer is hidden only by its `details`, so the browser opens the row that holds a match. Do not hide an answer any other way.
+- **The browser's own marker is hidden** in every engine, and the stylesheet draws the chevron. The chevron has no text, so a screen reader hears only the question and whether it is open.
+
+### A header beside the list
+
+```html
+<div class="faqlist-split">
+  <header class="sitesection-header">
+    <h2 class="sitesection-title" id="faq-title">Questions</h2>
+    <p class="sitesection-lede">What teams ask before they start.</p>
+  </header>
+  <div class="faqlist">
+    <details class="faqlist-item">
+      <summary class="faqlist-question">Where is my data stored?</summary>
+      <div class="faqlist-answer">
+        <p>In the region you choose when you create your workspace.</p>
+      </div>
+    </details>
+  </div>
+</div>
+```
+
+- **`faqlist-split`** puts a SiteSection header on the left and the questions on the right, 4 to 8 columns, from 992 px up. Below it, the header sits above the questions.
+- **Name the section by the header's heading,** with `aria-labelledby` on the SiteSection that holds the list.
+
+## Bands
+
+A list works on the page surface and on both SiteSection bands. On the emphasis band, the dividers and the focus ring take the band's ink.
+
+## From data
+
+```js
+createFAQList("faq-host", {
+    header: { title: "Questions", lede: "What teams ask before they start." },
+    items: [
+        { question: "Where is my data stored?", answer: "In the region you choose when you create your workspace." },
+        { question: "Can I export my data?", answer: "Yes, at any time, as JSON.", open: true },
+    ],
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `items` | `FAQListItem[]` | required | At least one. An item is `{ question, answer, open? }`. |
+| `header` | `FAQListHeader` | none | `{ title, titleId?, level?, eyebrow?, lede? }`. Renders `faqlist-split` with the header on the left. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+The factory writes each answer as one paragraph of plain text. For lists, links or code in an answer, write the markup.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `items` is missing or empty, or an item has no `question` or no `answer`;
+- a `header` has no `title`, or its `level` is not 2, 3 or 4.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root: the `faqlist`, or the `faqlist-split` that holds it. |
+| `destroy()` | Removes the list from the page. Idempotent. |
+
+## Accessibility
+
+- Each question is a `summary`, which a screen reader announces as a control that opens and closes, with its state.
+- The chevron turns with no animation, so the list ships no motion.
+- All text keeps WCAG 2.2 AA contrast in light and dark modes. The dividers are borders, so they hold under forced colors.
+- Usable at 320 px with no horizontal page scroll.
+
+
+---
+
+<a id="featuregrid"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the FeatureGrid component — a grid of short items on a public page, CSS-first. -->
+
+<!-- ⚓ COMPONENT: FeatureGrid -->
+<!-- 📜 PURPOSE: Markup contract for plain items, linked tiles and numbered items, and the factory's checks. -->
+<!-- 🔗 RELATES: [[SiteSection]], [[MarketingHero]], specs/featuregrid.prd.md -->
+
+# FeatureGrid
+
+A grid of short items on a public page, in two, three or four columns. Each
+item has an optional icon, a title, a sentence or two, and an optional link
+or badge. Items are plain or tiles. A linked tile is one link with one focus
+stop, and a numbered grid shows each item's number in place of an icon.
+
+**The CSS is the contract; the JS is a convenience.** FeatureGrid needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/featuregrid/featuregrid.css` |
+| JS (optional) | `components/featuregrid/featuregrid.js` |
+| Types | `components/featuregrid/featuregrid.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens and the page tokens.
+- **An icon font,** only for items with an icon. Any pack works: Bootstrap Icons, Font Awesome or a theme icon pack.
+- Does **not** require Bootstrap JS.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put a grid in a SiteSection, so its edges line up with the header, the hero and the footer.
+
+### Plain items
+
+```html
+<ul class="featuregrid featuregrid-cols-3">
+  <li class="featuregrid-item">
+    <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+    <h3 class="featuregrid-title">For teams</h3>
+    <p class="featuregrid-text">Plan and track the work your team shares.</p>
+    <p class="featuregrid-more"><a class="featuregrid-link" href="/teams/">How teams use it</a></p>
+  </li>
+  <li class="featuregrid-item">
+    <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-shield-check"></i></span>
+    <h3 class="featuregrid-title">For administrators</h3>
+    <p class="featuregrid-text">Control who can see and change each record.</p>
+  </li>
+</ul>
+```
+
+- **The columns.** `featuregrid-cols-2`, `featuregrid-cols-3` or `featuregrid-cols-4`. Below 768 px the grid has one column, and below 992 px at most two.
+- **The icon** is a tile that holds any glyph: an `<i>` or a `<span>` of an icon font, or an inline `<svg>`. It is hidden from assistive technology.
+- **The page chooses the heading level:** `h3` under a section's `h2`, or `h2` on its own.
+- **The link** sits at the bottom of its item, with an arrow the stylesheet adds. Items in a row have one height, so the links line up.
+- **Every part but the title is optional.**
+
+### Linked tiles
+
+```html
+<ul class="featuregrid featuregrid-cols-3 featuregrid-tiles featuregrid-linked">
+  <li class="featuregrid-item">
+    <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+    <h3 class="featuregrid-title"><a href="/platform/diagrams/">Diagrams</a></h3>
+    <p class="featuregrid-text">Draw and connect architecture and flow diagrams.</p>
+  </li>
+  <li class="featuregrid-item">
+    <span class="featuregrid-icon" aria-hidden="true"><i class="bi bi-plug"></i></span>
+    <h3 class="featuregrid-title"><a href="/platform/mcp/">MCP</a></h3>
+    <p class="featuregrid-badge">Coming soon</p>
+    <p class="featuregrid-text">Connect AI agents to the platform.</p>
+  </li>
+</ul>
+```
+
+- **`featuregrid-tiles`** sets each item on a raised surface with a border.
+- **`featuregrid-linked`** makes the whole item its title's link. A click anywhere on it follows the link. The keyboard stops once, on the title, and the focus ring goes round the whole item. A linked item holds no other link.
+- **The badge** follows the title. It carries its meaning in its text, so write the words it means, such as "Coming soon".
+
+### Numbered items
+
+```html
+<ol class="featuregrid featuregrid-cols-3 featuregrid-numbered">
+  <li class="featuregrid-item">
+    <h3 class="featuregrid-title">People and agents share the work</h3>
+    <p class="featuregrid-text">Each sees what the other did, and why.</p>
+  </li>
+  <li class="featuregrid-item">
+    <h3 class="featuregrid-title">Every change is kept</h3>
+    <p class="featuregrid-text">A record of each change, and of who made it.</p>
+  </li>
+</ol>
+```
+
+- **On an `ol`, `featuregrid-numbered`** shows each item's number as a large figure, in place of an icon. The list gives the number, so a screen reader hears it once.
+
+## Bands
+
+A grid works on the page surface and on both SiteSection bands. On the emphasis band, the tiles drop their fill and the icon, the badge, the link and the focus ring take the band's ink.
+
+## From data
+
+```js
+createFeatureGrid("capabilities", {
+    columns: 3, tiles: true, linked: true,
+    items: [
+        { icon: "bi bi-diagram-3", title: "Diagrams", href: "/platform/diagrams/",
+          text: "Draw and connect architecture and flow diagrams." },
+        { icon: "bi bi-plug", title: "MCP", href: "/platform/mcp/", badge: "Coming soon",
+          text: "Connect AI agents to the platform." },
+    ],
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `items` | `FeatureGridItem[]` | required | At least one. |
+| `columns` | `2`, `3` or `4` | `3` | The columns on a wide window. |
+| `tiles` | `boolean` | `false` | Adds `featuregrid-tiles`. |
+| `linked` | `boolean` | `false` | Adds `featuregrid-linked`. Each title links to its item's `href`. |
+| `numbered` | `boolean` | `false` | An `ol` with `featuregrid-numbered`. |
+| `level` | `2`, `3` or `4` | `3` | The heading level of each title. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+An item is `{ title, text?, icon?, href?, linkText?, badge? }`. `icon` is the classes of an icon font glyph, such as `"bi bi-plug"`. On a grid that is not linked, `href` and `linkText` make the link under the text.
+
+An item with no `href` gets a button in place of the link, as when an agent writes it. A click on it sends `itemClick`.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `items` is missing or empty, or an item has no `title`;
+- `columns` is not 2, 3 or 4, or `level` is not 2, 3 or 4;
+- an item of a numbered grid has an `icon`;
+- an item of a linked grid has `linkText`, since the title is the link;
+- an item of a grid that is not linked has an `href` and no `linkText`.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<ul>` or `<ol>`. |
+| `on("itemClick", handler)` | A click on an item's link or title button sends `{ title }`. Returns the unsubscribe. |
+| `destroy()` | Removes the grid from the page. Idempotent. |
+
+`setData` throws, since the items are options. `getState` returns `{}`.
+
+## Accessibility
+
+- The grid is a list, and each title is a heading.
+- A linked tile has one focus stop, and its ring goes round the whole tile. A browser without `:has()` shows the ring on the title.
+- The icon and the arrow are hidden from assistive technology, and a numbered item's figure has empty alternative text.
+- All text keeps WCAG 2.2 AA contrast in light and dark modes. Under forced colors, a tile keeps its border.
+- Under a coarse pointer, the link under the text is 44 px tall. A linked tile is larger than that.
+- The grid ships no motion. Usable at 320 px with no horizontal page scroll.
+
+
+---
+
+<a id="featurerow"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the FeatureRow component — a product image beside text on a public page, CSS-first. -->
+
+<!-- ⚓ COMPONENT: FeatureRow -->
+<!-- 📜 PURPOSE: Markup contract for a row of text beside media, reversed rows and equal columns. -->
+<!-- 🔗 RELATES: [[MediaFrame]], [[SiteSection]], [[FeatureGrid]], specs/featurerow.prd.md -->
+
+# FeatureRow
+
+A product image beside text on a public page. The text has an eyebrow, a
+heading, a short paragraph, optional points and a link or up to two buttons.
+The media, a MediaFrame, takes the wider column. Rows alternate sides down a
+page.
+
+**The CSS is the contract; the JS is a convenience.** FeatureRow needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/featurerow/featurerow.css` |
+| JS (optional) | `components/featurerow/featurerow.js` |
+| Types | `components/featurerow/featurerow.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens, the page tokens and the buttons.
+- **MediaFrame's stylesheet**, for the media.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put rows in a SiteSection, so their edges line up with the header, the hero and the footer. A section's header can sit above them.
+
+### A row
+
+```html
+<section class="featurerow" aria-labelledby="row-thinker">
+  <div class="featurerow-text">
+    <h3 class="featurerow-title" id="row-thinker">Thinker</h3>
+    <p class="featurerow-eyebrow">Apps</p>
+    <p>Capture ideas and work them into plans with your team.</p>
+    <ul class="featurerow-points">
+      <li>Ideas, notes and plans in one place</li>
+      <li>Agents draft, people decide</li>
+    </ul>
+    <p class="featurerow-more"><a class="featurerow-link" href="/platform/thinker/">Explore Thinker</a></p>
+  </div>
+  <div class="featurerow-media">
+    <figure class="mediaframe mediaframe-ratio-16x9">
+      <div class="mediaframe-media">
+        <img src="/shots/thinker.png" alt="Thinker, with a plan and its notes" width="1600" height="900" loading="lazy" decoding="async">
+      </div>
+    </figure>
+  </div>
+</section>
+```
+
+- **The row is a `section`,** named by its heading. The page chooses the level: `h3` under a section's `h2`, or `h2` on its own.
+- **The eyebrow follows the title** in the markup, and the stylesheet lifts it above the title, as in MarketingHero.
+- **The paragraph** keeps to a readable measure. The points, the link and the eyebrow are optional.
+- **The points** take a check mark from the stylesheet. The mark is decoration: the list carries the meaning.
+- **The media** is any MediaFrame, with its light and dark images or its "Video coming soon" placeholder, unchanged.
+- **From 992 px up,** the text and the media sit side by side, centered on each other, with the media in 7 of 12 columns. Below it, the text comes first and the media after it.
+
+### A reversed row with buttons
+
+```html
+<section class="featurerow featurerow-reverse featurerow-equal" aria-labelledby="row-checklists">
+  <div class="featurerow-text">
+    <h3 class="featurerow-title" id="row-checklists">Checklists</h3>
+    <p>Run repeatable work, step by step.</p>
+    <div class="featurerow-actions">
+      <a class="btn btn-primary" href="/signup/">Get started</a>
+      <a class="btn btn-outline-secondary" href="/platform/checklists/">Read more</a>
+    </div>
+  </div>
+  <div class="featurerow-media"></div>
+</section>
+```
+
+- **`featurerow-reverse`** puts the media on the left from 992 px up, so rows can alternate. The markup keeps the text first, so the reading order never changes.
+- **`featurerow-equal`** gives the two columns equal width.
+- **`featurerow-actions`** holds up to two buttons, in place of the link. One is `btn-primary`.
+
+### A row on its own, with a lede
+
+```html
+<section class="featurerow" aria-labelledby="the-problem">
+  <div class="featurerow-text">
+    <h2 class="featurerow-title" id="the-problem">As organizations grow, decisions take longer</h2>
+    <p class="featurerow-lede">A change agreed in one meeting can take days to reach the people who need it.</p>
+    <p>AI agents now produce more work every day.</p>
+  </div>
+  <div class="featurerow-media">
+    <figure class="mediaframe mediaframe-ratio-4x3 mediaframe-plain">
+      <div class="mediaframe-media">
+        <img src="/art/panel-tangle.webp" alt="The control panel in a tangle" width="1200" height="900" loading="lazy" decoding="async">
+      </div>
+    </figure>
+  </div>
+</section>
+```
+
+- **An `h2` title** is sized as a section title, `sitesection-title`, for a row that stands on its own. An `h3`, under a section's header, stays one step smaller.
+- **`featurerow-lede`** is a larger first paragraph, at the size and color of `sitesection-lede`, so a row and a section read alike. On the emphasis band it takes the band's ink. Write at most one, before the plain paragraphs.
+- **A plain MediaFrame** suits an illustration drawn on the page's own background: `mediaframe-plain` drops the frame's border, corners, surface and shadow.
+
+## Spacing and bands
+
+- Rows that follow one another have `--theme-section-space` between them.
+- A row works on the page surface and on both SiteSection bands. On the emphasis band, the check marks and the link take the band's ink.
+
+## From data
+
+```js
+createFeatureRow("row-host", {
+    eyebrow: "Apps",
+    title: "Thinker",
+    text: "Capture ideas and work them into plans with your team.",
+    points: ["Ideas, notes and plans in one place", "Agents draft, people decide"],
+    link: { text: "Explore Thinker", href: "/platform/thinker/" },
+    media: frame.getElement(),   // a MediaFrame, or any element
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | `string` | required | The heading. It names the row. |
+| `titleId` | `string` | a generated id | The heading's id. |
+| `level` | `2`, `3` or `4` | `3` | The heading's level. |
+| `eyebrow` | `string` | none | A small label above the heading. |
+| `lede` | `string` | none | A larger first paragraph, `featurerow-lede`, before `text`. |
+| `text` | `string` | none | The short paragraph. |
+| `points` | `string[]` | none | Points, each with a check mark. |
+| `link` | `{ text, href? }` | none | A text link with an arrow. |
+| `actions` | `{ text, href?, primary? }[]` | none | Up to two buttons. |
+| `media` | `HTMLElement` | none | Appended in the media column, as a node. Never parsed. |
+| `reverse` | `boolean` | `false` | Adds `featurerow-reverse`. |
+| `equal` | `boolean` | `false` | Adds `featurerow-equal`. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+A link or an action with no `href` is a button, as when an agent writes it. A click on the link or on any button sends `action` with `{ text }`.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `title` is missing or empty;
+- `level` is not 2, 3 or 4;
+- both `link` and `actions` are given;
+- `actions` holds more than two, or more than one is `primary`.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<section>`. |
+| `on("action", handler)` | A click on the link or a button sends `{ text }`. Returns the unsubscribe. |
+| `destroy()` | Removes the row from the page. Idempotent. |
+
+`setData` throws, since the content is options. `getState` returns `{}`.
+
+## Accessibility
+
+- The row is a `section` named by its heading, and the heading comes before the eyebrow in the markup.
+- The text comes before the media in the markup in both orientations, so the reading order never changes.
+- The check marks and the arrow are hidden from assistive technology.
+- All text keeps WCAG 2.2 AA contrast in light and dark modes.
+- Under a coarse pointer, the link and the buttons are 44 px tall.
+- The row ships no motion. Usable at 320 px with no horizontal page scroll.
 
 
 ---
@@ -7098,6 +9521,11 @@ Each icon in `icons` takes one of:
 
 This is the same rule as GraphCanvas and TypeBadge. The keys are `positive`, `positiveActive`, `negative`, `negativeActive`, `star`, `starActive`, `comment`, `report`, `copy` and `copied`. The `…Active` icons show the chosen state. Load the stylesheet that defines a class. Monochrome icons follow the text colour; colour-pack icons keep their palette.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each thumb, star and button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Stars.** A hover over the stars previews the score with a mouse. A tap sets the score, and the preview does not stay after the finger lifts.
+
 ## Accessibility
 
 - The toolbar is `role="toolbar"` with a label, and every button has a name.
@@ -7248,6 +9676,8 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `selectable` | `"single" \| "multi"` | `"multi"` | Selection mode |
 | `multiSelect` | `boolean` | -- | Sugar for `selectable: "multi"` |
 | `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic) |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts an item, with the rest of the selection when it is selected, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `height` | `string` | `"500px"` | Explorer height |
 | `showStatusLine` | `boolean` | `true` | Show status line |
 | `sortField` | `string` | `"name"` | Initial sort field |
@@ -7269,7 +9699,8 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `onBreadcrumbNavigate` | `(segmentId) => void` | -- | Breadcrumb click callback (flat mode) |
 | `onContextMenuAction` | `(actionId, node) => void` | -- | Context menu action callback |
 | `onDragStart` | `(nodes) => void` | -- | Drag start callback |
-| `onDrop` | `(target, ids) => void` | -- | Drop on folder callback |
+| `onDrop` | `(target, ids) => void` | -- | Drop on folder callback, and Move to |
+| `undoMove` | `(move) => Promise<boolean>` | -- | After a move by a drag or Move to, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(target, dataTransfer) => void` | -- | External drop callback |
 
 ## Over A2UI (#68)
@@ -7329,6 +9760,18 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 - **`none`**: No visual grouping
 - **Custom function**: `(items) => Array<{ label: string; items: FileNode[] }>`
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, an item's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). Each item has a More button when `contextMenuItems` or `onDrop` is set. A coarse pointer always shows it. A mouse shows it on the item's hover, focus or selection. It selects its item, as a secondary click does.
+- **In the menu.** The first item takes focus. The arrow keys, `Home` and `End` move, and `Escape` closes the menu and gives focus back. A press outside closes it for a mouse, a pen and a finger alike.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `fileexplorer.js`, or the explorer throws at creation.
+- **Touch drag.** `touchDrag: true` lifts an item, with the rest of the selection when it is selected, at a touch long press, and a finger that then moves drags it onto a folder, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The listing scrolls when the finger is within 48 px of its top or bottom. `onDragStart` hears the drag when the finger first moves. The drop uses the mouse drop's position and checks, and calls `onDrop`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the explorer throws at creation.
+- **Targets.** Under a coarse pointer rows, tree items, breadcrumbs and menu items are 44 px high, and the buttons and the More button 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The tree and the listing keep their scroll at the end.
+- **Moving without a drag.** With `onDrop`, the menu ends with **Move to**, which lists the folders the selection may go into: not one of the items, not inside one, not where they are, and not read-only. It calls `onDrop(target, ids)` as a drop does (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move by a drag or Move to shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the explorer throws at creation.
+- **The divider** declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled drag puts the width back (section 9, item 5).
+
 ## Keyboard
 
 | Key | Action |
@@ -7336,6 +9779,7 @@ The `navigate` and `breadcrumb` channels are also on `on()` for any host. Moving
 | **ArrowDown/Up** | Navigate items |
 | **Enter** | Open file or navigate folder |
 | **F2** | Start inline rename (guarded by `readOnly`/`isSystem`) |
+| **Shift+F10**, Menu key | Open the context menu for the focused item (the `openMenu` key binding) |
 | **Delete** | Delete selected items (filters out `readOnly`/`isSystem`) |
 | **Escape** | Cancel rename, close menu, deselect |
 | **Backspace** | Navigate to parent (tree) or fire `onBreadcrumbNavigate` (flat) |
@@ -7551,6 +9995,11 @@ window.createFileUpload
 | `uploading` | Upload in progress | Blue progress bar animating, percentage text |
 | `completed` | Upload succeeded | Green progress bar at 100%, "Completed" text |
 | `failed` | Upload failed | Red progress bar, error text, retry action button |
+
+## Pointer and touch
+
+- **Choosing files.** A tap on the drop zone opens the file picker, so a phone needs no drag (`TOUCH_EXPERIENCE.md` section 8).
+- **Targets.** Under a coarse pointer each file's actions and each download link are 44 px. Hover colors show only on a device with hover.
 
 ## Keyboard Shortcuts
 
@@ -7995,6 +10444,12 @@ The component ships with 17 web-safe fonts when no custom `fonts` array is provi
 
 Arial, Calibri, Cambria, Comic Sans MS, Consolas, Courier New, Georgia, Helvetica, Impact, JetBrains Mono, Lucida Console, Open Sans, Palatino, Tahoma, Times New Roman, Trebuchet MS, Verdana.
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger, the search and each font are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The font list keeps its scroll at the end.
+
 ## Keyboard Interactions
 
 | Key | Closed | Open |
@@ -8161,7 +10616,7 @@ A modal dialog optimized for form-based workflows (create, edit, invite, assign)
 |--------|------|---------|-------------|
 | `title` | `string` | **required** | Dialog title |
 | `description` | `string` | -- | Description text below the header |
-| `size` | `string` | `"md"` | `"sm"` (400px), `"md"` (550px), `"lg"` (750px), `"xl"` (960px) |
+| `size` | `string` | `"md"` | `"sm"` (400px), `"md"` (550px), `"lg"` (750px), `"xl"` (960px), `"wide"` (70% of the viewport and at least 960px wide, 60% of it high, for a wide editor such as ExpressionBuilder) |
 | `fields` | `FormFieldDef[]` | -- | Single-page mode field definitions |
 | `sections` | `FormSection[]` | -- | Collapsible section definitions |
 | `steps` | `FormStep[]` | -- | Wizard mode step definitions (mutually exclusive with `fields`) |
@@ -8178,7 +10633,7 @@ A modal dialog optimized for form-based workflows (create, edit, invite, assign)
 | `customContent` | `HTMLElement` | -- | Custom DOM appended after fields |
 | `showFooter` | `boolean` | `true` | Show footer with Submit/Cancel buttons; set `false` when `customContent` manages its own actions |
 | `autoClose` | `boolean` | `true` | Auto-close after successful submit |
-| `closeOnBackdrop` | `boolean` | `true` | Close on backdrop click |
+| `closeOnBackdrop` | `boolean` | `true` | Close on a tap or a click on the backdrop. A form with unsaved changes stays open, or with `warnOnDirty` asks first |
 | `closeOnEscape` | `boolean` | `true` | Close on Escape key |
 | `warnOnDirty` | `boolean` | `false` | Show confirm dialog before discarding changes |
 | `cssClass` | `string` | -- | Additional CSS class on dialog |
@@ -8374,6 +10829,14 @@ Pass `contained: true` with a `container` element and `createFormDialog` shows t
 
 FormDialog is in the A2UI catalog. It is always contained, so it renders in its surface and blocks nothing outside it. Submit sends `onSubmit` with `{ values }`, and cancelling sends `onCancel`. Fields, sections and steps take no `validate`, `customElement` or `"custom"` type; `panel`, `customContent` and `warnOnDirty` are the host's.
 
+## Pointer and touch
+
+- **A tap outside** closes the dialog only when the form has no unsaved changes (`TOUCH_EXPERIENCE.md` section 6.1). With unsaved changes, the tap does nothing, so a tap beside a phone's keyboard loses no work. With `warnOnDirty`, it asks first. **Cancel**, `Escape` and `close()` do not change. `closeOnBackdrop: false` turns the tap off.
+- **The panel's divider** takes a finger 22 px either side of its line under a coarse pointer, and leaves a vertical swipe to the page (`touch-action: pan-y`). A canceled drag puts the panel's width back.
+- **Targets.** Under a coarse pointer the close button, the footer's buttons, each section toggle, field, radio and check row are 44 px. Hover colors show only on a device with hover.
+- **Scrolling and height.** The form, the panel and the steps keep their scroll at the end. The dialog's height uses `100dvh`, so its buttons stay above Safari's toolbar on iOS.
+- **Keyboards.** Email, URL and number fields use their native input types, so a phone opens the matching keyboard.
+
 ## Keyboard
 
 | Key | Context | Action |
@@ -8488,6 +10951,159 @@ div.formdialog-overlay
 - **XSS safe** -- all content set via `textContent`, never `innerHTML`
 - **Auto-cleanup** -- DOM removed on `destroy()`
 - **No Bootstrap JS dependency** -- fully standalone modal implementation
+
+
+---
+
+<a id="gantt"></a>
+
+# Gantt
+
+Bars on a horizontal time axis. The left column holds the row labels, in a tree of groups that expand and collapse. Each row holds one bar or many. A bar shows its progress, a bar with no length is a milestone, and arrows link one bar to another. A group row shows a summary bar over everything beneath it. A line marks the current time.
+
+In `edit` mode a person can move a bar, change its start or end, link two bars, and drag across an empty part of a row to choose a time range. The host decides each one. Gantt shows the result only when the host calls `updateBar`, or replaces the bars.
+
+A project plan gives each task its own row with one bar. A rota gives each person or layer one row of many shifts.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/hovercard/hovercard.css">
+<link rel="stylesheet" href="components/toast/toast.css">
+<link rel="stylesheet" href="components/gantt/gantt.css">
+
+<div id="plan" style="height: 360px"></div>
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
+<script src="components/hovercard/hovercard.js"></script>
+<script src="components/toast/toast.js"></script>
+<script src="components/gantt/gantt.js"></script>
+<script>
+    const gantt = createGantt("plan", {
+        label: "Release plan",
+        rows: [
+            { id: "design", label: "Design" },
+            { id: "wireframes", label: "Wireframes", parentId: "design" },
+            { id: "review", label: "Review", parentId: "design" },
+            { id: "launch", label: "Launch" },
+        ],
+        bars: [
+            { id: "w", row: "wireframes", start: new Date("2026-03-02"), end: new Date("2026-03-06"), progress: 0.6 },
+            { id: "r", row: "review", start: new Date("2026-03-06"), end: new Date("2026-03-09") },
+            { id: "go", row: "launch", start: new Date("2026-03-16"), end: new Date("2026-03-16"), label: "Go live" },
+        ],
+        links: [{ id: "w-r", from: "w", to: "r" }],
+        interactionMode: "edit",
+        onChange: async (change) =>
+        {
+            await api.reschedule(change.bar, change.start, change.end);
+            gantt.updateBar(change.bar, { start: change.start, end: change.end });
+        },
+    });
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `rows` | `GanttRow[]` | required | The rows, in order, each under its parent. |
+| `bars` | `GanttBar[]` | `[]` | The bars. |
+| `links` | `GanttLink[]` | `[]` | The arrows between bars. |
+| `label` | `string` | `"Gantt chart"` | The chart's name for a screen reader. |
+| `start`, `end` | `Date` | the bars' span | The axis. Pass both or neither. Without them the axis covers the bars, with one more unit on each side. |
+| `scale` | `"hour" \| "day" \| "week" \| "month" \| "quarter"` | `"day"` | The column. Reset zoom returns to it. |
+| `fit` | `boolean` | `false` | Stretches the whole axis to the chart's width, with no sideways scroll. The zoom is off, and the host moves the span with `setRange`. |
+| `timezone` | `string` | the viewer's | The IANA zone of the header, the snap and the hover card. |
+| `weekStart` | `number` | `1` | The first day of a week, 0 for Sunday to 6 for Saturday. |
+| `snap` | `number` | `1440`, or `15` on the hour scale | Minutes a move snaps to, 1 to 1440, counted from local midnight. |
+| `labelWidth` | `number` | `200` | The label column's width in pixels. |
+| `interactionMode` | `"view" \| "comment" \| "edit"` | `"view"` | Only `edit` lets a person change or link bars, or choose a range. Gantt has no comments, so `comment` is the same as `view`. |
+| `linkable` | `boolean` | `true` | `false` keeps a person from linking bars in edit mode: no link handles and no `L` key. The links the host passes still show. |
+| `locale` | `string` | the browser's | The locale for the dates. |
+| `labels` | `GanttLabels` | English | The words shown and read. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `renderBar` | `(bar, element) => void` | none | Fills a bar with the host's own content in place of its label, such as a PersonChip. The content must not take focus. |
+| `describeBar` | `(bar) => HoverCardInput` | none | The hover card for a bar, in place of the default one. |
+| `onSelect` | `(bar) => void` | none | A bar was selected, by a click, a tap or Space. |
+| `onOpen` | `(bar) => void` | none | A bar was opened, by a double click, a double tap or Enter. |
+| `onChange` | `(change) => void \| Promise` | none | Asks the host to move a bar or change an end, with `{ bar, start, end }`. |
+| `onLink` | `(link) => void` | none | Asks the host to link two bars, with `{ from, to, type }`. |
+| `onRangeSelect` | `(range) => void` | none | A range was chosen on a row in edit mode, with `{ row, start, end }`. |
+
+A row is `{ id, label, parentId, collapsed }`. A row with child rows is a group. It holds no bars of its own, and shows a summary bar from the earliest start to the latest end beneath it. `collapsed: true` starts a group collapsed. Without `collapsed`, a row keeps its state across `setRows`.
+
+A bar is `{ id, row, start, end, label, progress, tone, draggable }`. A bar whose end equals its start is a milestone, shown as a diamond. `progress`, from 0 to 1, fills the bar from its start. `tone` is `danger`, `warning`, `info`, `success` or `neutral`. `draggable: false` keeps the bar where it is, even in edit mode. Without `label`, a bar is named by its row.
+
+A link is `{ id, from, to, type }`. `type` is `finishToStart`, the default, or `startToStart`. A link to a bar in a collapsed group ends at the group.
+
+`createGantt` throws when the container is missing, when two rows, bars or links share an id, when a parent names no row or the parents form a loop, when a bar names no row or a group row, when a date is not a valid `Date` or a bar ends before it starts, when `progress` is outside 0 to 1, when a link names no bar or links a bar to itself, when `end` is not after `start`, when a scale, mode, tone or link type is not known, when the zone is not known, when `weekStart`, `snap` or `labelWidth` is out of range, or when GestureRecognizer, HoverCard or Toast is not loaded.
+
+## The axis
+
+The header has two tiers: day over hour, month over day, month over week, year over month, and year over quarter. Every unit is counted in `timezone`, so a day with a change of clocks has 23 or 25 hours on the hour scale. A line marks each column, and a red line marks now. It moves once a minute.
+
+The toolbar has Zoom out, Zoom in, Reset zoom and Today. A zoom steps through the scales and keeps the time under the pointer, or the middle of the chart, in place. `Ctrl` + wheel, a trackpad pinch and a two-finger pinch zoom too. With `fit` the toolbar is left out, since the host owns the span.
+
+## Edit mode: the host decides
+
+| Gesture | Request |
+|---------|---------|
+| Drag a bar | `onChange` with a new start and end, the same length |
+| Drag either end of a bar | `onChange` with that end changed |
+| Drag from the round handle at either end to another bar | `onLink`. From the end it is `finishToStart`, and from the start `startToStart` |
+| Drag across an empty part of a row | `onRangeSelect` |
+
+Moves snap to `snap`. While `onChange` runs, the bar shows its new place. A returned promise keeps it there, with `aria-busy`, until it settles. Then the bar shows what Gantt holds, so the host accepts a change by calling `updateBar` before it returns or before its promise settles. A rejection logs a warning. A pointer change the host accepted shows a toast with Undo, which asks the host again with the old start and end.
+
+Outside edit mode a drag across a row zooms to that range, and a drag on a bar moves nothing.
+
+Every drag has an alternative that needs no drag: the keyboard below, and the host's own form, which `onOpen` can show.
+
+## Keyboard
+
+The chart is one tab stop, with a roving focus over the row labels and the bars.
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | The row above or below, to the bar nearest in time |
+| `←` / `→` | The bar before or after, or between a label and its first bar |
+| `→` / `←` on a group label | Expand or collapse the group. `←` on a child row goes to its group |
+| `Home` / `End` | The first or last bar of the row |
+| `Space` | Select the bar |
+| `Enter` | Open the bar, or expand or collapse a group |
+| `Alt` + `←` / `→` | In edit mode, move the bar by one snap |
+| `Alt` + `Shift` + `←` / `→` | In edit mode, move the bar's end by one snap |
+| `L`, then `Enter` on another bar | In edit mode, ask for a `finishToStart` link. `Escape` stops |
+| `+` / `-` / `0` | Zoom in, zoom out, reset the zoom |
+| `T` | Scroll to today |
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `setRows(rows)` | `void` | Replaces the rows. |
+| `setBars(bars)` | `void` | Replaces the bars. A link to a bar that is gone is dropped. |
+| `setLinks(links)` | `void` | Replaces the links. |
+| `updateBar(id, partial)` | `void` | Changes one bar, such as the host's answer to `onChange`. |
+| `setRange(start, end)` | `void` | Sets the axis. |
+| `setScale(scale)` | `void` | Sets the column, and makes it the scale Reset zoom returns to. |
+| `getScale()` | `GanttScale` | The column shown now. |
+| `toggleRow(id, expanded?)` | `void` | Expands or collapses a group. |
+| `selectBar(id)` / `getSelectedBar()` | | Selects a bar, or none, without calling `onSelect`. |
+| `scrollToDate(date)` | `void` | Scrolls the date to the middle. With `fit` it does nothing. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the chart. A second call does nothing. |
+| `on(channel, handler)` | unsubscribe | `select`, `open`, `change`, `rangeSelect` or `link`, with the same payloads as the callbacks. |
+| `getState()` / `setState(state)` | | The selected bar, the scale and the collapsed rows. |
+
+## Accessibility
+
+The chart is a `treegrid`. Each row has a label cell and a cell for its bars. A group row has `aria-expanded`, each row has `aria-level`, and each bar is named by its label, its dates and its progress, such as "Wireframes, Mar 2, 2026 to Mar 6, 2026, 60% done". The selected bar has `aria-current`. An accepted change, a link and a range are announced through a polite live region. The hover card opens on keyboard focus as well as on hover.
+
+## Agent catalog
+
+It is `Gantt` in the A2UI and MCP Apps catalog, at `surface` conformance. It emits `select`, `open`, `change`, `rangeSelect` and `link`, and accepts `rows`, `bars` and `links`. The dates are date-times. The callbacks, `renderBar`, `describeBar` and `cssClass` are host-only.
 
 
 ---
@@ -8664,6 +11280,12 @@ For "remaining" scenarios where lower is worse, use `invertThresholds: true`.
 
 Omit `size` for fluid mode — the gauge fills its parent container with `aspect-ratio: 1` (tile/ring) and scales typography via CSS container queries.
 
+## Pointer and touch
+
+A gauge takes no pointer input. It sets no `touch-action`, so on a touch screen a drag on a gauge scrolls the page, and a pinch zooms the page (`TOUCH_EXPERIENCE.md` section 6.5). Before #300, a rule of `touch-action: none` under a coarse pointer stopped the page scroll on a gauge.
+
+A gauge has no `disabled` or read-only state, because it changes no value.
+
 ## Keyboard Accessibility
 
 | Key | Action |
@@ -8778,6 +11400,40 @@ A cancel keeps the last position. The `pointercancel` event's own position is no
 | `thresholds` | `GESTURE_THRESHOLDS`, frozen |
 | `cancel()` | Cancels the gesture in progress, with `onDragCancel` then `onRelease`, or with `onTwoFingerCancel` |
 | `destroy()` | Removes the listeners and the timer. Safe to call more than once. |
+
+### `createLiftDrag(root, options)`
+
+The long-press drag of `TOUCH_EXPERIENCE.md` section 6.4, for a finger, built on the recognizer. A long press lifts an item, and a finger that then moves drags it. TreeView's `touchDrag` uses it, and the other grids follow. A mouse and a pen are left to the component, which keeps its own drag for them.
+
+It does the parts that are the same everywhere:
+
+- The lifted state shows at the long press, before the finger moves.
+- A label with `labelOf(sources)` follows above the finger, so the finger does not hide it.
+- While items are lifted, the page holds still, so the finger drags the items and not the page.
+- Within 48 pixels of the scroll element's edge, the element scrolls, faster nearer the edge, and `mark` runs again after each step.
+- The lifting touch ends with no click from the browser, which would otherwise close a menu the lift opened or act on the drop target.
+- A `pointercancel` puts everything back, with no drop.
+- Elements matching `draggableSelector` stay draggable for a mouse and not for a finger. Mobile browsers start their own drag on a long press of a draggable element, which would cancel this one.
+
+The component supplies what is its own:
+
+| Option | Description |
+| :--- | :--- |
+| `itemAt(target)` | The item a touch at this target would lift, or `null` |
+| `canLift(item)` | Whether a long press lifts it. When it does not, the long press opens the menu, if `onMenu` is set. |
+| `sourcesOf(item)` | The items that move with it, such as its selection. Default: the item alone. |
+| `labelOf(sources)` | The label's text |
+| `setLifted(sources, lifted)` | Shows or clears the lifted state |
+| `start(sources)` | Optional. The drag starts: the finger moved after the lift. A lift that lets go never starts one. |
+| `mark(x, y, sources)` | Marks the drop target under a point, or none |
+| `clearMark()` | Clears the mark |
+| `drop(sources)` | Drops on the target `mark` just marked at the lift point. The mark is cleared after it returns. |
+| `onMenu(item, x, y)` | Optional. A long press on an item that cannot lift, or a lift that lets go without moving, opens the menu. |
+| `scrollElement()` | Optional. The element that scrolls near its edge. |
+| `axis` | `"y"` for a list, `"x"` for a header row. Default: `"y"`. |
+| `draggableSelector` | Optional. The HTML drag sources inside `root`. |
+
+It returns `{ lifted, cancel(), destroy() }`. `destroy()` puts back a lift in progress first. A re-render that replaces `root` needs a new drag.
 
 ### `GESTURE_THRESHOLDS`
 
@@ -9040,6 +11696,12 @@ var def = diagramEngine.getShapeFill(shapeId);
 gradient.fromGradientDefinition(def);
 ```
 
+## Pointer and touch
+
+- **Removing a stop.** Select it, then press the stop editor's **Remove** button, or `Delete` or `Backspace`. Remove is disabled at `minStops`. A secondary click on a stop no longer removes it (`TOUCH_EXPERIENCE.md` rules 3 and 4).
+- **Drags.** A vertical swipe across the track scrolls the page, and a handle's drag starts at once. A canceled drag puts the stop back. `onChange` hears nothing, and no color picker opens (section 9, item 5).
+- **Targets.** Under a coarse pointer the buttons, swatches and presets are 44 px, and the track 44 px high. A handle keeps its size, and a finger takes the 44 px around it (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard Accessibility
 
 | Context | Key | Action |
@@ -9059,7 +11721,7 @@ gradient.fromGradientDefinition(def);
 | Click on bar (empty area) | Add new stop at click position with interpolated colour |
 | Click on handle | Select the stop for editing |
 | Drag handle | Reposition stop (clamped 0-1, cannot pass adjacent stops) |
-| Right-click handle | Remove stop (if above minStops) |
+| **Remove** button in the stop editor | Remove the selected stop. Disabled at `minStops`. |
 | Double-click handle | Open ColorPicker for that stop |
 | Delete/Backspace on selected | Remove selected stop (if above minStops) |
 
@@ -9198,8 +11860,11 @@ Interactive SVG graph visualization with multiple layout algorithms, zoom/pan, s
 
 ```html
 <link rel="stylesheet" href="components/graphcanvas/graphcanvas.css" />
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/graphcanvas/graphcanvas.js"></script>
 ```
+
+GraphCanvas reads the pointer through GestureRecognizer, so every page that creates one must load `gesturerecognizer.js`. Without it, `createGraphCanvas` throws and names the script.
 
 ```javascript
 const canvas = createGraphCanvas({
@@ -9249,7 +11914,7 @@ Font Awesome needs its two-class form (`"fa-solid fa-user"`, `"fa-brands fa-gith
 | `hierarchical` | BFS-based level assignment with configurable direction |
 | `radial` | Concentric rings from root nodes |
 | `dagre` | Delegates to `window.dagre` if loaded; falls back to hierarchical |
-| `group-by-namespace` | Groups nodes by namespace, grid arrangement, mini-force within |
+| `group-by-namespace` | Lays out each namespace with the force layout, then places the namespaces in rows by their real size. No two node boxes overlap, and no two namespace backgrounds overlap. With many namespaces the layout can be larger than the canvas: `zoomToFit()` or the `0` key shows all of it. |
 
 The force layout keeps every node box at least 12 px clear of the others, at the `nodeSize` you give, so a person can click each node. It still starts from random positions, so the same graph can lay out differently on each load. Pass `layoutSeed` to get the same layout every time, for example in tests:
 
@@ -9271,18 +11936,32 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 | `F` | Center on selected node |
 | Arrow keys | Nudge selected nodes |
 
-## Interactions
+## Pointer and touch
 
-- **Click node** — Select, triggers `onNodeClick`
-- **Ctrl+click** — Multi-select
-- **Drag node** — Move and pin position
-- **Shift+drag canvas** — Rubber-band selection
-- **Wheel, or a trackpad scroll with two fingers** — Pan. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed.
-- **`Ctrl` or `Cmd` with the wheel, or a trackpad pinch** — Zoom around the pointer. A wheel notch zooms one 15% step, and a pinch zooms in small steps that follow the fingers. Safari's pinch events zoom the same way.
-- `panEnabled: false` leaves the wheel to the page, and `zoomEnabled: false` leaves `Ctrl` with the wheel and a pinch to the page.
-- **Click+drag canvas** — Pan
-- **Right-click** — Context menu
-- **Double-click node** — Triggers `onNodeDoubleClick`
+`TOUCH_EXPERIENCE.md` section 6.2 applies. GraphCanvas reads the pointer on its canvas through GestureRecognizer, so the thresholds are the library's (section 7). A drag captures its pointer, so a node drag or a pan that leaves the canvas keeps going, and a lift outside the canvas ends it.
+
+| Input | What it does |
+|-------|--------------|
+| Click or tap on a node | Selects it and calls `onNodeClick`. `Ctrl` or `Cmd` with a click adds it to the selection. |
+| Double-click a node | Calls `onNodeDoubleClick`. |
+| Drag a node, with the mouse or one finger | Selects the node, then moves it and pins it. `Ctrl` or `Cmd` with the drag adds the node to the selection. With `dragEnabled: false`, a mouse drag on a node does nothing, and a finger pans. |
+| Drag the background, with the mouse or one finger | Pans, when `panEnabled` is on. The page does not scroll (`touch-action: none`). |
+| `Shift` + drag, or a long press on the background and then a drag | Draws a selection rectangle. |
+| Two fingers | Zoom around their midpoint and pan as it moves, both at once. `zoomEnabled: false` keeps the zoom, and `panEnabled: false` holds the midpoint. The page does not zoom. |
+| Wheel, or a trackpad scroll with two fingers | Pans. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed. |
+| `Ctrl` or `Cmd` with the wheel, or a trackpad pinch | Zooms around the pointer. A wheel notch zooms one 15% step, and a pinch zooms in small steps that follow the fingers. Safari's pinch events zoom the same way. |
+| Right-click, or a long press on a node or an edge | Opens its menu. A press outside the menu closes it. |
+| A cancel, such as a call during a drag | Puts back what the drag changed: the node and its pin, the view, or no rectangle. An edge being drawn stops. |
+
+`panEnabled: false` leaves the wheel to the page, and `zoomEnabled: false` leaves `Ctrl` with the wheel and a trackpad pinch to the page.
+
+**Creating an edge.** With `edgeCreationEnabled: true`, a node's menu offers "Create edge from here". A dashed line then follows the mouse, or a finger that drags. A click or a tap on another node, or a drag that ends on one, creates the edge and calls `onEdgeCreated`. A click or a tap anywhere else drops it.
+
+**Hover and press.** Hover styles show only on a device with hover. Under a coarse pointer, each menu item is 44 px tall. A long press opens no system callout.
+
+**A tap is not a hover.** A mouse or a pen over a node or an edge opens the hover card and calls `onNodeHover` or `onEdgeHover`. A finger does neither, because a tap selects. Before #316 a tap opened the card and called the callback, and the card stayed open until the next tap elsewhere.
+
+**Not provided.** Section 6.2 also lists a double tap to edit a label, resize handles, connection points, a canvas menu on the background, and a middle-button pan. GraphCanvas has none of these. Its nodes have no editable text or size.
 
 ## Public API
 
@@ -9290,7 +11969,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 - `setData(nodes, edges)` — Replace all data
 - `addNode(node)` / `removeNode(id)` / `updateNode(id, updates)`
 - `addEdge(edge)` / `removeEdge(id)` / `updateEdge(id, updates)`
-- `getNodes()` / `getEdges()`
+- `getNodes()` / `getEdges()`. `getNodes()` gives copies, and a node on the canvas has `x` and `y` set to its drawn center. Before #309 it gave the nodes themselves, without positions.
 
 ### Selection
 - `selectNode(id)` / `selectEdge(id)` / `clearSelection()`
@@ -9299,6 +11978,8 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 ### Viewport
 - `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToNode(id)`
 - `getZoomLevel()` / `setZoomLevel(level)` / `centerOnNode(id)`
+- `getViewport()`: the canvas point at the view's top left (`x`, `y`), the `zoom`, and the view's `width` and `height` in px
+- `panTo(x, y)`: puts a canvas point at the center of the view, keeping the zoom
 
 ### Layout
 - `setLayout(layout, direction?)` / `relayout()`
@@ -9317,6 +11998,23 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 
 ### Lifecycle
 - `setMode(mode)` / `getMode()` / `resize()` / `destroy()`
+
+## Minimap and legend
+
+GraphCanvas draws no minimap or legend of its own. The `showMinimap` and `showLegend` options do nothing (#309). Create the components beside the canvas:
+
+```javascript
+var canvas = createGraphCanvas({ container: graphHost, nodes: nodes, edges: edges });
+var minimap = createGraphMinimap({ container: minimapHost, graphCanvas: canvas });
+```
+
+GraphMinimap reads the canvas through `getNodes`, `getEdges`, `getViewport`, `panTo`, `on` and `off`. It redraws on the `"layoutComplete"` channel, which only the host page can subscribe to:
+
+- `canvas.on("layoutComplete", handler)` calls `handler` after every layout: at `setData`, `addNode`, `setLayout` and `relayout`. The manifest does not list it, so an agent never sees it.
+- `canvas.off(channel, handler)` removes a handler that `on` added, on any channel.
+- `onLayoutComplete` still fires only at `setLayout` and `relayout`, as before.
+
+GraphLegend takes its types as options, so it needs nothing from the canvas. See its README.
 
 ## Edge label density
 
@@ -9454,7 +12152,11 @@ const legend = createGraphLegend({
 | Property | Signature | Description |
 |----------|-----------|-------------|
 | `onTypeClick` | `(typeKey: string) => void` | Called when a type item is clicked. |
-| `onTypeHover` | `(typeKey: string \| null) => void` | Called on mouseenter/mouseleave. |
+| `onTypeHover` | `(typeKey: string \| null) => void` | Called on mouseenter/mouseleave. On a touch screen, a tap sends mouseenter, and a later tap elsewhere sends mouseleave. |
+
+## Pointer and touch
+
+A click, a tap, `Enter` or `Space` on an item calls `onTypeClick`. Hover colors show only on a device with hover. Under a coarse pointer, the collapse button and each clickable item are 44 px tall (`TOUCH_EXPERIENCE.md` section 7).
 
 ## Dependencies
 
@@ -9498,21 +12200,24 @@ A small, always-visible overview widget that shows a miniaturised view of the en
 ## Requirements
 
 - **Bootstrap CSS** — for SCSS variables
-- A `GraphCanvasHandle`-compatible graph canvas instance
+- A graph canvas that implements `GraphCanvasHandle`. GraphCanvas does, so you can pass a GraphCanvas as it is (#309).
 - Does **not** require Bootstrap JS
 
 ## Quick Start
 
 ```html
 <link rel="stylesheet" href="components/graphminimap/graphminimap.css">
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
+<script src="components/graphcanvas/graphcanvas.js"></script>
 <script src="components/graphminimap/graphminimap.js"></script>
 <script>
+    var canvas = createGraphCanvas({ container: document.getElementById("graph-host"), nodes: nodes, edges: edges });
     var minimap = createGraphMinimap({
         container: document.getElementById("minimap-host"),
-        graphCanvas: myGraphCanvasInstance
+        graphCanvas: canvas
     });
 
-    // Manually refresh after data changes
+    // Redraw after a change that is not a layout, such as removeNode or a pan on the canvas
     minimap.refresh();
 
     // Toggle visibility
@@ -9550,18 +12255,24 @@ A small, always-visible overview widget that shows a miniaturised view of the en
 
 ### GraphCanvasHandle Interface
 
-The graph canvas passed to the minimap must implement this interface:
+The graph canvas passed to the minimap must implement this interface. GraphCanvas implements it.
 
 ```typescript
 interface GraphCanvasHandle {
-    getNodes(): { id: string; x: number; y: number; color?: string }[];
-    getEdges(): { source: string; target: string }[];
+    getNodes(): { id: string; x?: number; y?: number; color?: string }[];
+    getEdges(): { sourceId: string; targetId: string }[];
     getViewport(): { x: number; y: number; zoom: number; width: number; height: number };
     panTo(x: number, y: number): void;
     on(event: string, callback: Function): void;
     off(event: string, callback: Function): void;
 }
 ```
+
+- `getNodes` gives each node's center in canvas units. The minimap leaves out a node with no `x` or `y`, which is a node not on the canvas.
+- `getEdges` names the nodes an edge joins by `sourceId` and `targetId`, as GraphCanvas's edges do. Before #309 the fields were `source` and `target`. No canvas in the library had them, so a canvas you wrote yourself must rename them.
+- `getViewport` gives the canvas point at the view's top left, the zoom, and the view's size in px.
+- `panTo` puts a canvas point at the center of the view.
+- `on("layoutComplete", ...)` must call back after each layout.
 
 ### GraphMinimap Handle
 
@@ -9577,12 +12288,12 @@ interface GraphCanvasHandle {
 ## Behaviour
 
 1. **Nodes** are rendered as small filled circles (3px radius). Nodes with a `color` property use that colour; otherwise the configured `nodeColor` is used.
-2. **Edges** are rendered as 1px lines connecting source and target nodes.
+2. **Edges** are rendered as 1px lines connecting the nodes they join.
 3. **Viewport rectangle** shows the currently visible region with a semi-transparent fill and solid border.
 4. **Click** anywhere on the minimap to pan the main canvas to that position.
-5. **Drag** the viewport rectangle (or anywhere) to pan the main canvas in real-time.
-6. **Auto-refresh** occurs when the graph canvas fires a `layoutComplete` event.
-7. **Collapse/expand** via the toggle button in the header.
+5. **Drag** the viewport rectangle (or anywhere) to pan the main canvas in real-time. A finger drags the same way, and the page does not scroll under it (`touch-action: none`). The drag captures its pointer, and a cancel, such as a call during the drag, pans the canvas back to where the press found it (`TOUCH_EXPERIENCE.md` section 9, item 5).
+6. **Auto-refresh** occurs when the graph canvas fires a `layoutComplete` event. A click or a drag on the minimap moves its viewport rectangle at once. A pan or a zoom on the canvas itself does not, so call `refresh()` after one if the rectangle must follow.
+7. **Collapse/expand** via the toggle button in the header. Its hover color shows only on a device with hover, and under a coarse pointer it is 44 px.
 8. **Performance**: For graphs with more than 500 nodes, edge rendering is automatically skipped.
 
 ## Accessibility
@@ -9677,6 +12388,10 @@ const handle = createGraphToolbar({
 
 GraphToolbar is in the A2UI catalog (ADR-245). The adapter passes it a container, so it is contained, and its document-wide keyboard shortcuts are off. Every tool sends `onToolClick` with its id, such as `gt-zoom-in`; the agent updates the graph in response. `toolbarOptions` and the per-tool callbacks are the host's.
 
+## Pointer and touch
+
+- GraphToolbar draws its buttons with Toolbar, which gives each a 44 px target under a coarse pointer and shows hover colors only on a device with hover (`TOUCH_EXPERIENCE.md` section 7). See Toolbar's README.
+
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
@@ -9684,11 +12399,13 @@ GraphToolbar is in the A2UI catalog (ADR-245). The adapter passes it a container
 | `Ctrl+Z` | Undo |
 | `Ctrl+Y` / `Ctrl+Shift+Z` | Redo |
 | `Delete` | Delete selected |
-| `Ctrl+=` | Zoom in |
+| `Ctrl+=` / `Ctrl++` | Zoom in |
 | `Ctrl+-` | Zoom out |
 | `Ctrl+0` | Zoom to fit |
 
 Shortcuts are suppressed when focus is in an input field or a modal is open.
+
+A shortcut whose key is a symbol, such as `+`, matches with or without Shift. On most keyboards `+` needs Shift, and on a number pad it does not. A shortcut whose key is a letter or a named key, such as `Ctrl+Shift+Z`, still needs Shift exactly as written.
 
 
 ---
@@ -9970,6 +12687,10 @@ if (tour && !tour.isCompleted()) {
 | `resetProgress()` | Clear completion |
 | `destroy()` | Clean up |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the Previous, Next, Done and Skip buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+
 ## Keyboard
 
 | Key | Action |
@@ -9997,6 +12718,131 @@ JS:  components/guidedtour/guidedtour.js
 
 ---
 
+<a id="heatmap"></a>
+
+# Heatmap
+
+Values as colors in a grid, with a legend of the colors. One component with two forms:
+
+- **Matrix**: labeled rows by labeled columns, such as pages by hour and weekday, or errors by service and hour.
+- **Calendar**: days in weeks, with the months over them, such as a year of activity.
+
+The legend is a continuous ramp, or a few stepped bands. A press on a band shows only the cells in it. Each cell has a hover card, and a person moves across the cells with the arrow keys, with each value read out.
+
+Chart.js draws the cells with the `chartjs-chart-matrix` plugin. A visually hidden table holds every value for a screen reader.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/hovercard/hovercard.css">
+<link rel="stylesheet" href="components/heatmap/heatmap.css">
+
+<div id="pages" style="height: 240px"></div>
+<script src="lib/chart.js-4.5.1.js"></script>
+<script src="lib/chartjs-chart-matrix-3.1.0.js"></script>
+<script src="components/hovercard/hovercard.js"></script>
+<script src="components/heatmap/heatmap.js"></script>
+<script>
+    createHeatmap("pages", {
+        label: "Pages by hour and weekday",
+        rows: [{ id: "mon", label: "Mon" }, { id: "tue", label: "Tue" }],
+        columns: [{ id: "h9", label: "09:00" }, { id: "h10", label: "10:00" }],
+        cells: [
+            { row: "mon", column: "h9", value: 3 },
+            { row: "tue", column: "h10", value: 7 },
+        ],
+        unit: "pages",
+        onSelect: (cell) => console.log(cell),
+    });
+</script>
+```
+
+Chart.js loads first, since the plugin registers itself with `window.Chart` when it loads. Both are served from `/lib/` with their integrity hashes, as `CDN_CONTRACT.md` lists them.
+
+A calendar:
+
+```js
+createHeatmap("activity", {
+    label: "Deploys over the year",
+    form: "calendar",
+    cells: deploys.map((d) => ({ date: d.day, value: d.count })),
+    scale: "stepped",
+    steps: [1, 3, 6, 10],
+    tone: "success",
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The chart's name for a screen reader. |
+| `form` | `"matrix" \| "calendar"` | `"matrix"` | Rows by columns, or days in weeks. |
+| `rows`, `columns` | `HeatmapAxisItem[]` | required for a matrix | Each `{ id, label }`, rows top to bottom and columns left to right. Empty lists are an empty grid. |
+| `cells` | `HeatmapCell[]` | `[]` | The values. A matrix cell has `row` and `column`, and a calendar cell has `date`. |
+| `start`, `end` | `Date` | the 53 weeks that end with today's week | The calendar's first and last day. |
+| `timezone` | `string` | the viewer's | The IANA zone that counts the calendar's days. |
+| `weekStart` | `number` | `1` | The first day of a week, 0 for Sunday to 6 for Saturday. |
+| `scale` | `"continuous" \| "stepped"` | `"continuous"` | A ramp, or bands. |
+| `steps` | `number[]` | five even bands | The start of each band after the first, ascending. |
+| `min`, `max` | `number` | the smallest and largest values | The domain of the colors. A value past it takes the end color. |
+| `tone` | `"primary" \| "info" \| "success" \| "warning" \| "danger"` | `"primary"` | The theme color of the values. |
+| `unit` | `string` | none | Follows each value, such as "pages". |
+| `locale` | `string` | the browser's | The locale for the numbers and dates. |
+| `labels` | `HeatmapLabels` | English | The words shown and read. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `format` | `(value) => string` | none | The text of a value, in place of the number and the unit. |
+| `describeCell` | `(cell) => HoverCardInput` | none | The hover card for a cell, in place of the default one. |
+| `onSelect` | `(cell) => void` | none | A cell was selected, by a click, a tap, `Enter` or `Space`. |
+| `onFilter` | `(range) => void` | none | A person changed the filter from the legend, with `{ min, max }` or `null`. |
+
+A cell is `{ row, column, date, value }`. A cell with no entry, or with `value: null`, has no data. It shows as an empty outlined square, never as the lowest color, since no data is not zero.
+
+`createHeatmap` throws when the container is missing, when `label` is empty, when the form, scale or tone is not known, when a matrix's rows or columns are not lists, when two rows or two columns share an id, when a matrix cell names no row or column, or has a date, when a calendar cell has no date, or has a row or a column, when two cells fall in one place, when a value is not a finite number or null, when a date is not valid or `end` is before `start`, when `min` is not below `max`, when `steps` are not ascending, when the zone is not known, when `weekStart` is out of range, or when Chart.js, the matrix plugin or HoverCard is not loaded.
+
+## The colors and the filter
+
+Continuous mixes from a light tint of the tone at the domain's low end to the full tone at its high end. Stepped gives each band one color. The colors come from the theme's tokens, and a change between light and dark draws them again.
+
+A filter is a range, `{ min, max }`, from `min` up to but not including `max`. Either end can be left out. A stepped legend's bands are buttons: a press shows only the cells in that band and dims the rest, and a second press clears it. `setFilter(range)` filters by any range in either scale, and `setFilter(null)` clears it, without calling `onFilter`.
+
+## Keyboard
+
+The chart is one tab stop.
+
+| Key | Action |
+|-----|--------|
+| `←` `→` `↑` `↓` | Move to the next cell. A move off the grid, or to a day outside the calendar's span, stays put |
+| `Home` / `End` | The first or last cell of the row |
+| `Ctrl` + `Home` / `Ctrl` + `End` | The first or last cell of the grid |
+| `Enter` / `Space` | Select the cell |
+
+Each move draws a ring round the cell, opens its hover card and reads it out, such as "Tue, 14:00: 12 pages".
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `setCells(cells)` | `void` | Replaces the values. |
+| `setFilter(range)` / `getFilter()` | | Sets or reads the filter. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the heatmap and its chart. A second call does nothing. |
+| `setData("cells", cells)` | `void` | The same as `setCells`. |
+| `on(channel, handler)` | unsubscribe | `select`, with the cell, or `filter`, with the range or `null`. |
+| `getState()` / `setState(state)` | | The filter. |
+
+## Accessibility
+
+The root is a `figure` named by `label`. The canvas is `aria-hidden`, inside an element with `role="application"` that takes the focus and names its keys. The hidden table has the rows and the columns, or the days and the weeks, with every value, and "No data" where there is none. Each move of the focus is read out through a polite live region. A pressed band has `aria-pressed` and a border, so color is never the only sign.
+
+## Agent catalog
+
+It is `Heatmap` in the A2UI and MCP Apps catalog, at `surface` conformance. It emits `select` and `filter`, accepts `cells`, and its state is the filter. The dates are date-times. The callbacks, `format`, `describeCell` and `cssClass` are host-only. It loads the `chart.js` and `chartjs-chart-matrix` libraries and HoverCard.
+
+
+---
+
 <a id="helpdrawer"></a>
 
 # HelpDrawer
@@ -10011,9 +12857,9 @@ HelpDrawer is a **singleton** component — one per page. It slides in from the 
 
 ```html
 <!-- Vditor CDN (required for markdown rendering) -->
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
 
 <!-- HelpDrawer -->
@@ -10083,6 +12929,12 @@ drawer.close();
 | `title` | `string` | Yes | Header title |
 | `markdown` | `string` | No | Inline markdown |
 | `url` | `string` | No | URL to fetch markdown |
+
+## Pointer and touch
+
+- **The edge** takes a finger 22 px either side under a coarse pointer, and leaves a vertical swipe to the page (`touch-action: pan-y`). A canceled resize puts the width back (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the back and close buttons are 44 px. Hover colors show only on a device with hover.
+- **Scrolling and height.** The body and its code blocks keep their scroll at the end. The drawer sizes with `100dvh`, so its bottom stays above the browser's toolbar on a phone.
 
 ## Keyboard
 
@@ -10179,6 +13031,11 @@ var tooltip = createHelpTooltip(document.getElementById("my-field"), {
 | `getElement()` | Returns icon element |
 | `destroy()` | Remove and clean up |
 
+## Pointer and touch
+
+- **A tap opens the help.** The icon opens its text on a click, so a tap reaches it (`TOUCH_EXPERIENCE.md` rule 4). The hover preview is for a mouse.
+- **Targets.** Under a coarse pointer a finger takes the 44 px around the icon, and the icon keeps its size on the field's corner (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -10257,7 +13114,7 @@ HoverCard is the **informational** sibling of ContextMenu. It yields to ContextM
 | Function | Returns | Description |
 |----------|---------|-------------|
 | `createHoverCard(options?)` | `HoverCardHandle` | Create a reusable hover card instance. |
-| `attachHoverCard(anchor, getContent, options?)` | `() => void` | Wire an element's hover/focus events to a card; returns a detach function. No-ops on touch-primary devices. |
+| `attachHoverCard(anchor, getContent, options?)` | `() => void` | Wire an element's hover and keyboard focus to a card; returns a detach function. A tap opens the card only with `openOnTap`. See **Pointer and touch**. |
 
 ### HoverCardOptions
 
@@ -10275,6 +13132,8 @@ HoverCard is the **informational** sibling of ContextMenu. It yields to ContextM
 | `className` | `string` | — | Extra class on the root element. |
 | `onShow` | `(anchor) => void` | — | Fires when the card becomes visible. |
 | `onHide` | `() => void` | — | Fires when the card hides. |
+
+`attachHoverCard` also takes `shared` (a handle to reuse across many anchors) and `openOnTap` (`boolean`, default `false`: a tap on the anchor pins the card).
 
 ### HoverCardContent (declarative path)
 
@@ -10295,7 +13154,7 @@ Content can also be an `HTMLElement` (appended as-is) or a `string` (placed via 
 
 | Method | Description |
 |--------|-------------|
-| `show(anchor, content)` | Open (after `openDelay`) or update in-place. |
+| `show(anchor, content, opts?)` | Open (after `openDelay`) or update in-place. `{ pinned: true }` opens it at once and closes it on a tap or click outside the card and the anchor. |
 | `hide()` | Close (after `closeDelay`). |
 | `update(content)` | Replace content without moving the card. |
 | `reposition()` | Recompute position against current anchor. |
@@ -10314,13 +13173,22 @@ The card hides on any of:
 - Browser's native `contextmenu` DOM event (yields to ContextMenu, native or ours).
 - Custom `hovercard:yield` event on `document` (opt-in broadcast channel).
 - Anchor element detached from the DOM.
+- A pinned card: a tap or click outside the card and the anchor, or a second tap on an `openOnTap` anchor.
+
+### Pointer and touch
+
+- **The pointer decides, not the device** (`TOUCH_EXPERIENCE.md` section 9, item 6). A mouse or pen hover opens the card, and so does keyboard focus. A laptop with a touch screen gets the card from its mouse.
+- **A tap opens the card only when you ask.** A touch pointer does not hover, so `attachHoverCard` opens nothing on a tap by default, and a tap that focuses the anchor does not open it either. The anchor's own tap action comes first: an ActionItems row selects, a graph node opens.
+- **`openOnTap: true`** makes a tap pin the card, for an anchor with no tap action of its own, such as an information icon or a badge. The card opens at once. A second tap, a tap outside, `Escape`, a scroll or a resize closes it.
+- **Hosts that call `show()` themselves** pin the card with `show(anchor, content, { pinned: true })` from their own tap handler.
+- **Without a tap,** give touch users another way to the details, such as PropertyInspector or visible text (`TOUCH_EXPERIENCE.md` section 8). A long press belongs to ContextMenu, so it never opens the card.
 
 ### Accessibility
 
 - Root: `role="tooltip"`, `aria-live="polite"`.
 - `attachHoverCard` sets/clears `aria-describedby` on the anchor.
 - `pointer-events: none` — card never captures events or participates in the tab order.
-- Keyboard focus on an anchor surfaces the card with identical delay + content as pointer hover.
+- Keyboard focus (`:focus-visible`) on an anchor surfaces the card with identical delay + content as pointer hover.
 - `prefers-reduced-motion: reduce` disables the fade transition.
 
 ### Z-index
@@ -10400,6 +13268,130 @@ const handle = createHoverCard({
 - **Scrollable content.** The card is `pointer-events: none`; scrolling would strand users. Overflow is clipped with a fade mask.
 - **Touch long-press.** ContextMenu owns long-press; HoverCard no-ops on `hover: none` devices.
 - **Replacing Bootstrap's text-only `title=` tooltip** — HoverCard is the card-shaped alternative when you need more than a single line.
+
+
+---
+
+<a id="incidentheader"></a>
+
+# IncidentHeader
+
+The top of an incident's page. It shows the incident's reference and title, its state, severity and priority, how long it has run, how long since the last status update, and the affected services, with the main actions.
+
+The host decides every change. A choice from a menu or a press on a button asks the host, and the host answers with `update`. ResponderRoster shows the incident's roles and responders beside it.
+
+## Quick Start
+
+The clocks are a SlaTimer, the services Pills, and the menus ContextMenus, so load them first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/slatimer/slatimer.css">
+<link rel="stylesheet" href="components/pill/pill.css">
+<link rel="stylesheet" href="components/contextmenu/contextmenu.css">
+<link rel="stylesheet" href="components/incidentheader/incidentheader.css">
+
+<div id="incident-header"></div>
+<script src="components/slatimer/slatimer.js"></script>
+<script src="components/pill/pill.js"></script>
+<script src="components/contextmenu/contextmenu.js"></script>
+<script src="components/incidentheader/incidentheader.js"></script>
+<script>
+    const header = createIncidentHeader("incident-header", {
+        reference: "INC-1042",
+        title: "Checkout errors in eu-west",
+        state: "investigating",
+        severity: "sev1",
+        priority: "p2",
+        startedAt: new Date(incident.startedAt),
+        lastUpdateAt: new Date(incident.lastUpdateAt),
+        services: ["Checkout", "Payments"],
+        actions: ["postUpdate", "escalate", "addResponders", "resolve"],
+        sticky: true,
+        onChange: async ({ field, value }) =>
+        {
+            await api.patch(`/incidents/${incident.id}`, { [field]: value });
+            header.update({ [field]: value });
+        },
+        onAction: (action) => openActionForm(action),
+    });
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | `string` | required | The incident's title. |
+| `state` | `string` | required | The state's value, one of `stateChoices`. |
+| `startedAt` | `Date` | required | When the incident began. |
+| `reference` | `string` | none | The incident's reference, such as "INC-1042". |
+| `headingLevel` | `number` | `1` | The heading level of the title, 1 to 6. |
+| `severity` | `string` | none | The severity's value. Without it, no severity shows. |
+| `priority` | `string` | none | The priority's value. Without it, no priority shows. |
+| `stateChoices` | `IncidentChoice[]` | see below | The states, each `{ value, label, tone }`. |
+| `severityChoices` | `IncidentChoice[]` | SEV1 to SEV4 | The severities, as `"sev1"` to `"sev4"`. |
+| `priorityChoices` | `IncidentChoice[]` | P1 to P5 | The priorities, as `"p1"` to `"p5"`. |
+| `editable` | `boolean` | `true` | Lets the person change the state, severity and priority from menus. |
+| `lastUpdateAt` | `Date` | none | When the last status update was posted. Without it, the update clock is left out. |
+| `updateEvery` | `number` | `30` | Minutes between status updates. |
+| `resolvedAt` | `Date` | none | Stops the clock, shows "Resolved", and leaves out the update clock. |
+| `services` | `string[]` | none | The affected services, each shown as a Pill. |
+| `actions` | `IncidentAction[]` | all five | The buttons, in order: `"acknowledge"`, `"escalate"`, `"addResponders"`, `"postUpdate"` and `"resolve"`. The first is the primary button. |
+| `sticky` | `boolean` | `false` | Keeps the header at the top as the page scrolls, shrunk to one line. |
+| `stickyTop` | `number` | `0` | Where a sticky header stops, in pixels from the top, such as under an app bar. |
+| `locale` | `string` | the browser's | The locale for the clocks. |
+| `labels` | `object` | English | The words, so a host can translate them. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onChange` | `({ field, value }) => void` | none | Asks the host to change a field. |
+| `onAction` | `(action) => void` | none | Asks the host to act. |
+
+The default states are triggered, acknowledged, investigating, identified, monitoring and resolved. A tone is `"danger"`, `"warning"`, `"info"`, `"success"` or `"neutral"`. Each value shows its label too, so color is never the only sign.
+
+`createIncidentHeader` throws when the container is missing, when `title` is empty, when a date is not a valid `Date`, when `updateEvery` is not more than 0, when the state, severity or priority is not one of its choices, when a choice list is empty or repeats a value, when an action is not known, when `headingLevel` is not 1 to 6, when `stickyTop` is negative, or when SlaTimer, Pill or ContextMenu is not loaded. It does not check the order of the dates.
+
+## The clocks
+
+The clocks are one SlaTimer. "Elapsed" counts from `startedAt`. "Since update" counts from `lastUpdateAt`, and an update is due `updateEvery` minutes later. Five minutes before, it shows "Update due", and after, "Update overdue", and each change is announced.
+
+## Sticky
+
+With `sticky: true` the header stays at the top as the page scrolls. Once the page has scrolled under it, it shrinks to one line: the reference, the title, the state, the severity and the elapsed time. A sticky element only sticks inside its parent, so the header's container becomes the sticky element, and a marker goes just before it. Place the container where the header should stay, such as at the top of the page's main region. An IntersectionObserver watches the marker, so no scroll handler runs. `destroy` gives the container back as it was. On a page with its own sticky app bar, pass the bar's height as `stickyTop`, so the header stops under it and shrinks at that line.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(partial)` | `void` | Applies the host's outcome, such as a new state or a new last update. A new state is announced. |
+| `isCompact()` | `boolean` | True while the sticky header is shrunk to one line. |
+| `getElement()` | `HTMLElement` | The `<header>` element. |
+| `destroy()` | `void` | Removes the header, its clocks, pills and menu. A second call does nothing. |
+| `on("change" \| "action", handler)` | unsubscribe | The handler receives `{ field, value }` or `{ action }`. |
+| `getState()` / `setState(state)` | | IncidentHeader keeps no view state, so these are empty. |
+
+## Keyboard
+
+| Key | Action |
+|-----|--------|
+| `Enter` / `Space` on a field | Opens its menu, with the current value marked |
+| `ArrowUp` / `ArrowDown` in the menu | Moves between the choices |
+| `Enter` in the menu | Asks the host for that choice |
+| `Escape` in the menu | Closes it, and the focus goes back to the field |
+
+## Agent catalog
+
+It is `IncidentHeader` in the A2UI and MCP Apps catalog, at `surface` conformance, with the `change` and `action` events. SlaTimer, Pill and ContextMenu are declared dependencies, so the adapter loads them. The callbacks and `cssClass` are host-only.
+
+## Accessibility
+
+- The header is a `<header>` named by the title, and the title is a real heading.
+- Each field is a button named such as "State: Investigating", with `aria-haspopup="menu"` and `aria-expanded`. When not editable, the field name is read before its value.
+- The services are a list named "Affected services".
+- A new state is announced, such as "State: Identified".
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings for a document, and an incident's header is the page's own heading, with its actions beside it.
 
 
 ---
@@ -10495,6 +13487,10 @@ A compact inline toolbar that renders INSIDE a container element as a flex row. 
 - Three sizes: xs (24px), sm (28px), md (32px)
 - Compact mode with reduced gaps
 - Theme-aware via CSS custom properties (light/dark mode)
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
 
 ## Accessibility
 
@@ -10643,6 +13639,14 @@ Creates and mounts a LatexEditor instance.
 | `focus()` | `void` | Focus the editor |
 | `destroy()` | `void` | Clean up and remove |
 | `getElement()` | `HTMLElement` | Root DOM element |
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The source is a plain text area, so the operating system owns its caret, selection and scroll.
+
+- **The toolbar stays above the on-screen keyboard.** While the source has focus and the keyboard is open, the toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the source does not move. It goes back when the keyboard closes or focus leaves (#181).
+- **A press on a toolbar button keeps the focus in the source**, so the keyboard stays open. The click acts.
+- **Targets.** Under a coarse pointer, the toolbar's buttons, the palette's cells and its tabs are 44 px. Hover colors show only on a device with hover.
 
 ## Keyboard Shortcuts
 
@@ -11013,6 +14017,13 @@ var picker = createLayoutPicker({
 });
 ```
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **No touch listener.** It also closed on `touchstart`, which ran its handler a second time for each tap. That listener went.
+- **Targets.** Under a coarse pointer the trigger is 44 px, the Ribbon's compact one too, and each layout 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The panel keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -11166,6 +14177,12 @@ var startPicker = createLineEndingPicker("start-picker", {
 startPicker.setMode("end");
 ```
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger and each option are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -11242,6 +14259,12 @@ var picker = createLineShapePicker("my-shape-picker", {
 | `disable()` | `void` | Disable the picker |
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down component |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger and each option are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard
 
@@ -11334,6 +14357,12 @@ var picker = createLineTypePicker("my-type-picker", {
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down component |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger and each option are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -11402,6 +14431,12 @@ var picker = createLineWidthPicker("my-width-picker", {
 | `disable()` | `void` | Disable the picker |
 | `getElement()` | `HTMLElement \| null` | Root DOM element |
 | `destroy()` | `void` | Tear down component |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger and each option are 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard
 
@@ -11592,6 +14627,11 @@ logConsole.info("Application started");
 
 Filename: `{prefix}-YYYY-MM-DDTHH-MM-SS.txt`
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the level chips and the action buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A swipe on the log scrolls it, and then the page, so a finger on a short log still scrolls the page (#304).
+
 ## Accessibility
 
 - All text is natively selectable (no `user-select: none` on entries)
@@ -11599,6 +14639,147 @@ Filename: `{prefix}-YYYY-MM-DDTHH-MM-SS.txt`
 - `role="log"` with `aria-live="polite"` for screen reader announcements
 
 See `specs/2026-02-17-shared-log-console-requirements.md` for the full specification.
+
+
+---
+
+<a id="logocloud"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the LogoCloud component — a heading over a row of organization logos, CSS-first. -->
+
+<!-- ⚓ COMPONENT: LogoCloud -->
+<!-- 📜 PURPOSE: Markup contract for the row, the muted tone, light and dark logos, links and the count line. -->
+<!-- 🔗 RELATES: [[MediaFrame]], [[SiteSection]], specs/logocloud.prd.md -->
+
+# LogoCloud
+
+A short heading, such as "Trusted by" or "Works with", over a row of
+organization logos. The logos share one height and one muted tone by
+default, so no brand's colors take over the page. Each logo can have a light
+and a dark copy, which follow the theme as MediaFrame's images do.
+
+**The CSS is the contract; the JS is a convenience.** LogoCloud needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/logocloud/logocloud.css` |
+| JS (optional) | `components/logocloud/logocloud.js` |
+| Types | `components/logocloud/logocloud.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put a logo cloud in a SiteSection, so its edges line up with the header, the hero and the footer.
+
+### Logos with a light and a dark copy
+
+```html
+<section class="logocloud" aria-labelledby="logos-title">
+  <h2 class="logocloud-title" id="logos-title">Trusted by</h2>
+  <ul class="logocloud-list">
+    <li class="logocloud-item">
+      <img class="logocloud-light" src="/logos/example-light.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async">
+      <img class="logocloud-dark" src="/logos/example-dark.svg" alt="Example Corp" width="160" height="40" loading="lazy" decoding="async">
+    </li>
+    <li class="logocloud-item">
+      <img src="/logos/sample.svg" alt="Sample Org" loading="lazy" decoding="async">
+    </li>
+  </ul>
+  <p class="logocloud-more">and 40 more</p>
+</section>
+```
+
+- **The region is a `section`,** named by its heading. The heading takes the shared eyebrow style.
+- **Every image's `alt` is the organization's name.**
+- **The two images** are the light and the dark logo. The stylesheet shows the one that matches `data-bs-theme`, as MediaFrame does, and sets the other to `display: none`. A screen reader skips an element with `display: none`, so it hears the name once. On SiteSection's emphasis band, which is the inverse surface, the pair swaps the other way.
+- **One image** needs no class.
+- **The row** wraps, with every logo 40 px tall, and up to 160 px wide. On a narrow window two or three sit on a line, and none shrinks below that height.
+- **`logocloud-more`** is an optional line under the row, such as "and 40 more".
+
+### Linked logos, aligned left, in full color
+
+```html
+<section class="logocloud logocloud-start logocloud-color" aria-labelledby="works-title">
+  <h2 class="logocloud-title" id="works-title">Works with</h2>
+  <ul class="logocloud-list">
+    <li class="logocloud-item">
+      <a href="/integrations/sample/"><img src="/logos/sample.svg" alt="Sample Org" loading="lazy" decoding="async"></a>
+    </li>
+  </ul>
+</section>
+```
+
+- **A logo in a link** gives the link the organization's name, from the image's `alt`. With a light and a dark copy inside the link, only the one that shows names it.
+- **`logocloud-start`** aligns the heading and the row left. They are centered by default.
+- **`logocloud-color`** shows each logo in its own colors, in place of the muted tone.
+
+## From data
+
+```js
+createLogoCloud("logos-host", {
+    title: "Trusted by",
+    logos: [
+        { name: "Example Corp", src: "/logos/example-light.svg", dark: "/logos/example-dark.svg",
+          width: 160, height: 40 },
+        { name: "Sample Org", src: "/logos/sample.svg" },
+    ],
+    more: "and 40 more",
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | `string` | required | The heading. It names the region. |
+| `titleId` | `string` | a generated id | The heading's id. |
+| `level` | `2`, `3` or `4` | `2` | The heading's level. |
+| `logos` | `LogoCloudLogo[]` | required | `{ name, src, dark?, width?, height?, href? }`. An empty list draws the heading only. |
+| `more` | `string` | none | The line under the row. |
+| `start` | `boolean` | `false` | Adds `logocloud-start`. |
+| `color` | `boolean` | `false` | Adds `logocloud-color`. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+A logo with no `href` is not a link, as when an agent writes it. Images load lazily.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `title` is missing or empty, or `level` is not 2, 3 or 4;
+- `logos` is not a list;
+- a logo has no `name` or no `src`.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<section>`. |
+| `destroy()` | Removes the logo cloud from the page. Idempotent. |
+
+## Accessibility
+
+- A `section` named by its heading, holding a list of logos.
+- Each logo's alt text is the organization's name, read once even with a light and a dark copy.
+- A linked logo takes the theme's focus ring, and under a coarse pointer it is 44 px tall.
+- Logos are exempt from WCAG's contrast rules, as logotypes. The muted tone and the dark copies keep them legible on both themes.
+- The row ships no motion. Usable at 320 px with no horizontal page scroll.
 
 
 ---
@@ -11836,13 +15017,14 @@ A cursor-following magnifying glass overlay that clones and scales the content o
 ## Requirements
 
 - **Bootstrap CSS** -- for SCSS variables (`$gray-*`, `$shadow-md`)
+- **GestureRecognizer** -- `components/gesturerecognizer/gesturerecognizer.js`. A long press shows the lens for a finger, and every Magnifier needs the script. `createMagnifier` throws without it (#181).
 - Does **not** require Bootstrap JS or Bootstrap Icons.
-- No external dependencies.
 
 ## Quick Start
 
 ```html
 <link rel="stylesheet" href="components/magnifier/magnifier.css">
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/magnifier/magnifier.js"></script>
 
 <div id="magnify-target" style="width: 600px; height: 400px; overflow: auto;">
@@ -11875,7 +15057,7 @@ A cursor-following magnifying glass overlay that clones and scales the content o
 | `offset` | `{ x: number; y: number }` | `{ x: 20, y: 20 }` | Pixel offset from cursor to lens position. |
 | `showCrosshair` | `boolean` | `true` | Display crosshair lines at the centre of the lens. |
 | `disabled` | `boolean` | `false` | Start with magnification disabled. |
-| `onMove` | `(x: number, y: number) => void` | -- | Callback fired on each mouse move with cursor coordinates. |
+| `onMove` | `(x: number, y: number) => void` | -- | Callback fired on each mouse move with cursor coordinates, and as a finger moves the lens. |
 
 ## API
 
@@ -11898,10 +15080,20 @@ The `containerId` parameter serves as the logical owner identifier. The lens ele
 
 ## How It Works
 
-1. On `mouseenter` over the target, the component clones the target element's DOM subtree into the lens.
+1. When a mouse or a pen enters the target, the component clones the target element's DOM subtree into the lens.
 2. The clone is scaled by the `zoom` factor using CSS `transform: scale()`.
-3. On each `mousemove`, the lens repositions near the cursor (offset by `offset.x` and `offset.y`), and the clone is translated so that the area directly under the cursor appears centred in the lens.
-4. On `mouseleave`, the lens hides and the clone is removed.
+3. As the pointer moves, the lens repositions near the cursor (offset by `offset.x` and `offset.y`), and the clone is translated so that the area directly under the cursor appears centered in the lens.
+4. When the pointer leaves, the lens hides and the clone is removed.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 3, rule 4 applies: a finger cannot hover, so it needs another way in.
+
+- **A mouse or a pen** shows the lens on hover, as above. A tap shows no lens, though the browser sends a mouse enter for it.
+- **A long press with one finger** shows the lens, centered above the finger so the finger does not hide it. `offset` does not apply. The finger then moves the lens until the lift, and the page holds still. The lift or a cancel hides it, and the lift sends the target no click, so it selects nothing under the finger.
+- **Any other touch** is left to the page, so a swipe on the target scrolls as usual. The target keeps its own `touch-action`.
+- **A long press opens no system menu** on the target while the magnifier is enabled.
+- **On text,** the browser may start a selection under a long press. Point the magnifier at a canvas or an image, as the Diagrams app does, rather than at `document.body`.
 
 ## Global Exports
 
@@ -12036,6 +15228,12 @@ var picker = createMarginsPicker({
 });
 ```
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px, and each preset and the custom link 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard Navigation
 
 | Key | Action |
@@ -12062,17 +15260,17 @@ A Bootstrap 5-themed Markdown editor wrapper around [Vditor](https://github.com/
 This component requires external libraries loaded before the component script:
 
 ```html
-<!-- Vditor (>= 3.8.13 required for security fixes; 3.11.2 recommended) -->
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<!-- Vditor (>= 3.8.13 required for security fixes; 3.11.3 recommended) -->
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
 
 <!-- DOMPurify, strongly recommended for XSS protection. This origin serves
      it at 3.4.16 with a published hash. Do NOT load 3.2.4, which carries 19
      open advisories including cross-site-scripting bypasses. -->
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 
 <!-- Component CSS + JS -->
@@ -12085,18 +15283,22 @@ This component requires external libraries loaded before the component script:
 **The tag above is the entry point, not the whole library.** Vditor lazily
 injects script tags for its markdown engine, its icon set, its language
 pack and every optional renderer. Its built-in default for those is
-`https://unpkg.com/vditor@3.11.2`, hardcoded.
+`https://unpkg.com/vditor@3.11.3`, hardcoded.
 
 This component does not leave that at the default. It sets Vditor's `cdn`
-option to `<origin>/lib/vditor-3.11.2`, where `<origin>` is read from the
-`src` of the `markdowneditor.js` tag itself. So the whole tree comes from
-wherever you loaded the component from.
+option to the tree of the vditor script on the page: a page that loads
+`/lib/vditor-integrity-<version>.js` or `/lib/vditor-<version>/dist/index.min.js`
+gets `/lib/vditor-<version>` on that script's origin. So the engine, its
+chunks and vditor-integrity's hashes stay on one version, even while a page
+still pins an older release. A page that loads vditor from somewhere else
+gets `<origin>/lib/vditor-3.11.3`, where `<origin>` is read from the `src` of
+the `markdowneditor.js` tag itself.
 
 **That has one consequence worth knowing before you self-host.** If you
 serve `markdowneditor.js` from your own origin, as the snippet above does,
-Vditor will look for its chunks under `/lib/vditor-3.11.2/` on *your*
+Vditor will look for its chunks under `/lib/vditor-3.11.3/` on *your*
 origin. Either load `markdowneditor.js` from `https://static.knobby.io`,
-or mirror `/lib/vditor-3.11.2/` alongside it. The component will not
+or mirror `/lib/vditor-3.11.3/` alongside it. The component will not
 silently reach for a public CDN to cover the gap.
 
 With the tag above, the chunks Vditor adds carry no `integrity` attribute.
@@ -12105,8 +15307,8 @@ chunk checked too, load Vditor's `vditor-integrity` entry in place of the
 tree's entry. It holds a hash for every chunk and adds it to each tag:
 
 ```html
-<script src="https://static.knobby.io/lib/vditor-integrity-3.11.2.js"
-        integrity="sha384-bVs+HxsNugl+IJwcSL4cX9K+U0+KViSkI0lGbVt2e8TXahI5cJk7ATZRPOHbAB7o"
+<script src="https://static.knobby.io/lib/vditor-integrity-3.11.3.js"
+        integrity="sha384-1PJy3Y5ZEA3WByCqNs9cfinQtRRmAHrQXy64E4P6oSalI1FCiPD7mp+NLCHm3IgA"
         crossorigin="anonymous"></script>
 ```
 
@@ -12340,6 +15542,15 @@ Via Vditor, the editor supports:
 - **Diagrams**: MermaidJS, Graphviz (DOT), PlantUML (rendered inline)
 - **Syntax highlighting**: 170+ languages in fenced code blocks
 - **Math**: LaTeX formulas via KaTeX
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The text belongs to the operating system: a tap puts the caret, a long press starts its selection, and a drag selects or scrolls as the browser does.
+
+- **The toolbar stays above the on-screen keyboard.** While the text has focus and the keyboard is open, Vditor's toolbar pins to the bottom of the visible area, read from `visualViewport`. A spacer holds its place, so the text does not move. It goes back when the keyboard closes or focus leaves (#181). A naked or read-only editor has no toolbar to pin.
+- **The inline toolbar shows just above the selection**, or below it when the visible area has no room above. It moves when the keyboard opens or closes. Its buttons act on the click, and a press keeps the selection (#313).
+- **The resize handle** takes a vertical drag with the mouse, a pen or one finger. A sideways swipe on it still scrolls the page (`touch-action: pan-x`). A cancel, such as a call during the drag, puts the height back.
+- **Targets.** Under a coarse pointer, the header's buttons, the tabs, the pane buttons, the inline toolbar's buttons and Vditor's toolbar buttons are 44 px. The resize handle stays 6 px with a 44 px hit area. Hover colors show only on a device with hover.
 
 ## Keyboard Shortcuts
 
@@ -12657,6 +15868,10 @@ Bob --> Alice: Hi back
 ```
 ````
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The rendered output is text: a long press selects it, and a tap on a link follows it. MarkdownRenderer adds no pointer input of its own.
+
 ## Security
 
 The component has two inputs, and it treats them differently on purpose.
@@ -12787,6 +16002,9 @@ Recorded as ADR-146, decision D4.
 | `.marketinghero-lede` | Supporting paragraph. Capped at a 60-character measure. |
 | `.marketinghero-actions` | Flex row for the actions. Wraps. |
 | `.marketinghero-aside` | Media, illustration, or callout slot. |
+| `.marketinghero-display` | The 44 to 64 px display title and 25% more space, for a home page. |
+| `.marketinghero-aside-wide` | In a split hero, the aside takes 7 of 12 columns and the text 5. Equal columns stay the default. |
+| `.marketinghero-band` | Sets the hero on the muted band, the sunken surface. |
 
 With no layout modifier the hero is a single left-aligned column. In both
 single-column modes the aside renders below the content, so one markup shape
@@ -12821,6 +16039,9 @@ serves all three layouts.
 | `primaryAction` | `{ text, href?, onClick? }?` | none | Rendered `btn btn-primary`. |
 | `secondaryAction` | `{ text, href?, onClick? }?` | none | Rendered `btn btn-outline-secondary`. |
 | `aside` | `HTMLElement?` | none | Media slot. Appended as a node. |
+| `display` | `boolean?` | `false` | Adds `.marketinghero-display`. |
+| `asideWide` | `boolean?` | `false` | Adds `.marketinghero-aside-wide`. Ignored unless `layout` is `"split"`. |
+| `band` | `boolean?` | `false` | Adds `.marketinghero-band`. |
 | `cssClass` | `string?` | none | Extra class(es) on the root. |
 
 An action with an `href` renders an `<a>`; one with only `onClick` renders a
@@ -12836,12 +16057,17 @@ side-by-side above 1400px is a single-column hero on nearly every screen.
 `destroy()` — removes listeners and DOM. Idempotent.
 `show(containerId?)` / `hide()` — attach and detach without discarding state.
 
+## Width and scale
+
+The hero takes the theme's page tokens: a title of 40 to 56 px (`--theme-hero-title`), a lede of 18 to 20 px (`--theme-lede`), and 48 to 96 px of space above and below (`--theme-hero-space`). Its content sits in the 1200 px page width (`--theme-page-width`), in line with SiteHeader and SiteFooter, while the background runs the full window. Below 1239 px the content sits 19.5 px from each edge. See `specs/public-surfaces.prd.md`.
+
 ## Motion and forced colours
 
 The hero ships **no animation at all**, which is a stronger guarantee than
 honouring `prefers-reduced-motion`. Under `forced-colors: active` the aside
 takes a system-coloured border so it stays a distinct region when the system
-palette replaces the theme.
+palette replaces the theme. The muted band takes a top and bottom border, because
+its background is replaced.
 
 ## Scope notes
 
@@ -12856,6 +16082,10 @@ palette replaces the theme.
   the Sass. It declares no component palette, so check `[13]` does not apply.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each action button is 44 px (`TOUCH_EXPERIENCE.md` section 7).
 
 
 ---
@@ -12951,6 +16181,10 @@ window.createMaskedEntry
 
 **Custom mode** (`maskMode: "custom"`) keeps the input as `type="text"` at all times. When concealed, the component replaces the display value with repeated mask characters. The actual value is stored internally.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the field and its show and copy buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+
 ## Accessibility
 
 - Input linked to label via `for`/`id`, or has `aria-label` when no label
@@ -12995,6 +16229,181 @@ var entry = createMaskedEntry("inline-container", {
 ```
 
 See `specs/maskedentry.prd.md` for the complete specification.
+
+
+---
+
+<a id="mediaframe"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the MediaFrame component — a framed screenshot or video, CSS-first. -->
+
+<!-- ⚓ COMPONENT: MediaFrame -->
+<!-- 📜 PURPOSE: Markup contract for a screenshot, a video and a placeholder, and the factory's checks. -->
+<!-- 🔗 RELATES: [[MarketingHero]], [[SiteHeader]], specs/mediaframe.prd.md -->
+
+# MediaFrame
+
+One product screenshot or one product video in a frame the theme styles, with
+an optional caption. A screenshot follows the light or dark theme. A video
+that does not exist yet shows its poster as a placeholder.
+
+**The CSS is the contract; the JS is a convenience.** MediaFrame needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data, and checks what markup cannot:
+alt text, sizes, a poster, and captions for speech. A unit test compares each
+markup block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/mediaframe/mediaframe.css` |
+| JS (optional) | `components/mediaframe/mediaframe.js` |
+| Types | `components/mediaframe/mediaframe.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens.
+- Does **not** require Bootstrap JS, Bootstrap Icons, or a video player.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+### A screenshot
+
+```html
+<figure class="mediaframe mediaframe-ratio-16x9">
+  <div class="mediaframe-media">
+    <img class="mediaframe-light" src="/shots/board-light.png" alt="The board, with three agents at work" width="1600" height="900" loading="lazy" decoding="async">
+    <img class="mediaframe-dark" src="/shots/board-dark.png" alt="The board, with three agents at work" width="1600" height="900" loading="lazy" decoding="async">
+  </div>
+  <figcaption class="mediaframe-caption">The board shows each agent's work.</figcaption>
+</figure>
+```
+
+- **The two images** are the light and the dark screenshot. The stylesheet shows the one that matches `data-bs-theme`, which the theme sets on `<html>`. ThemeToggle switches it at once. Give both the same alt text. A screen reader reads only the one that shows.
+- **One image** needs no class: leave out `mediaframe-dark` and the `mediaframe-light` class.
+- **`width` and `height`** are the image's own size. The browser reserves the space from them, so the page does not shift.
+- **The first image on a page** may load at once: write `loading="eager" fetchpriority="high"` in place of `loading="lazy" decoding="async"`. Both copies then load.
+
+### An illustration
+
+```html
+<figure class="mediaframe mediaframe-ratio-4x3 mediaframe-plain">
+  <div class="mediaframe-media">
+    <img class="mediaframe-light" src="/art/panel-light.webp" alt="A control panel of knobs and dials" width="1200" height="900" loading="lazy" decoding="async">
+    <img class="mediaframe-dark" src="/art/panel-dark.webp" alt="A control panel of knobs and dials" width="1200" height="900" loading="lazy" decoding="async">
+  </div>
+</figure>
+```
+
+- **`mediaframe-plain`** drops the border, the rounded corners, the surface and the shadow, for an illustration drawn on the page's own background. A screenshot keeps the frame, which gives it an edge.
+- **Everything else stays:** the light and dark images, the ratio, no cropping, and the reserved space.
+
+### A video
+
+```html
+<figure class="mediaframe mediaframe-ratio-16x9">
+  <div class="mediaframe-media">
+    <video class="mediaframe-video" controls preload="none" poster="/video/tour.jpg" width="1280" height="720"><source src="/video/tour.mp4" type="video/mp4"><track kind="captions" src="/video/tour.en.vtt" srclang="en" label="English" default></video>
+  </div>
+  <figcaption class="mediaframe-caption">A tour of the board. <a class="mediaframe-transcript" href="/video/tour.html">Read the transcript</a></figcaption>
+</figure>
+```
+
+- **The browser's own player**, with its controls. It never plays by itself, so it never plays with sound.
+- **A captions track is required** for a video with speech. The transcript link is optional.
+
+### A placeholder
+
+```html
+<figure class="mediaframe mediaframe-ratio-16x9">
+  <div class="mediaframe-media">
+    <video class="mediaframe-video" preload="none" poster="/video/tour.jpg" width="1280" height="720"></video>
+    <p class="mediaframe-soon">Video coming soon</p>
+  </div>
+</figure>
+```
+
+- **No `controls`**, so the placeholder shows no play control. The label shows over the poster. Write any label text.
+- **To make it playable,** add the `<source>` and the `<track>` inside the `<video>`, and the `controls` attribute. The stylesheet hides the label once the video holds a `<source>`. A browser without `:has()` keeps the label, so a build can also leave the label out once the video exists.
+
+### A placeholder for each mode
+
+```html
+<figure class="mediaframe mediaframe-ratio-16x9">
+  <div class="mediaframe-media">
+    <video class="mediaframe-video mediaframe-light" preload="none" poster="/video/tour-light.jpg" width="1280" height="720"></video>
+    <video class="mediaframe-video mediaframe-dark" preload="none" poster="/video/tour-dark.jpg" width="1280" height="720"></video>
+    <p class="mediaframe-soon">Video coming soon</p>
+  </div>
+</figure>
+```
+
+- **The two videos** hold the light and the dark poster. The stylesheet shows the one that matches `data-bs-theme`, as it does for two screenshots. A placeholder has no source, so the browser downloads only the posters.
+- **A playable video keeps one `<video>`,** so the page has one player. Its `poster` is an attribute, which CSS cannot change. So a playable video with a poster for each mode needs the factory: give `video.posterDark`, and the factory swaps `poster` when `data-bs-theme` changes. A static page that writes a playable video by hand gives it one poster.
+
+### Ratios
+
+`mediaframe-ratio-16x9` is the default. `mediaframe-ratio-4x3`, `mediaframe-ratio-3x2` and `mediaframe-ratio-1x1` are the others. The media fits inside the frame, and a screenshot of another shape is never cut.
+
+## From data
+
+```js
+createMediaFrame("shot-host", {
+    image: { src: "/shots/board-light.png", dark: "/shots/board-dark.png",
+             alt: "The board, with three agents at work", width: 1600, height: 900 },
+    caption: "The board shows each agent's work.",
+});
+
+createMediaFrame("tour-host", {
+    video: { poster: "/video/tour.jpg", width: 1280, height: 720 },   // a placeholder, until src is given
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `image` | `MediaFrameImage` | none | `{ src, dark?, alt, width, height, eager? }`. Give `image` or `video`, never both. |
+| `video` | `MediaFrameVideo` | none | `{ poster, posterDark?, width, height, src?, type?, captions?, speech?, transcript? }`. Without `src`, a placeholder. `posterDark` is the poster for the dark theme. |
+| `caption` | `string` | none | The text under the media. |
+| `ratio` | `"16:9"`, `"4:3"`, `"3:2"` or `"1:1"` | `"16:9"` | The frame's aspect ratio. |
+| `plain` | `boolean` | `false` | Adds `mediaframe-plain`: no border, corners, surface or shadow, for an illustration. |
+| `labels` | `{ soon?, transcript? }` | `"Video coming soon"`, `"Read the transcript"` | The strings the frame shows. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+A video's `captions` is `{ src, srclang, label }`, and its `transcript` is `{ href, text? }`.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- neither `image` nor `video` is given, or both are;
+- `width` or `height` is missing or not a positive number;
+- an image has no `alt` (use `""` for a decorative image);
+- a video has no `poster`;
+- a video with a `src` has no `captions`, unless `speech: false`.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<figure>`. |
+| `destroy()` | Removes the frame from the page. Idempotent. |
+
+## Accessibility
+
+- The root is a `<figure>`, and the caption its `<figcaption>`.
+- Only the image that shows is read, so a screen reader hears one alt text.
+- A video never plays by itself. With `prefers-reduced-motion`, it shows its poster with no motion.
+- The frame and the label take the theme tokens, in light and dark modes. Under a coarse pointer, the transcript link is 44 px tall.
 
 
 ---
@@ -13127,6 +16536,13 @@ This avoids the common anti-pattern of `role="link"` on a `<div>` with manual ke
 | `empty`   | Value displays an em-dash. No error text.                       | —           |
 
 `loading → ready` does not change card geometry: `min-height` reserves the space and the value cell is always present (just visibility-hidden during loading).
+
+## Pointer and touch
+
+- **Activation.** A clickable card is a native `<a>` or `<button>`, so a tap, a click, `Enter` and, for a button, `Space` activate it, on the release.
+- **Hover.** The hover color shows only on a device with hover, so a tapped card does not keep it (`TOUCH_EXPERIENCE.md` section 9, item 10).
+- **Long press.** A long press on a clickable card opens no system callout and selects no text (section 9, item 15). A card that is not clickable keeps both, so its value can be copied.
+- **Targets.** The smallest card is at least 72 px tall, so a finger needs no extra rule for the height (section 7). Its width follows its content and its host.
 
 ## Theme tokens
 
@@ -13281,6 +16697,12 @@ A multi-select combo box that allows users to choose multiple items from a filte
 - Dropdown positioning (above/below based on viewport)
 - Full keyboard navigation
 - `prefers-reduced-motion` support
+
+## Pointer and touch
+
+- **The chevron** opens and closes the list on the click, on the up event, and keeps focus where it is (`TOUCH_EXPERIENCE.md` section 9, item 2).
+- **Targets.** Under a coarse pointer the chevron and each chip's remove button are 44 px, and the input area, the filter, Select all and each option 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard
 
@@ -13514,15 +16936,18 @@ switches the rail automatically — no JavaScript needed.
 
 See `_dark-mode.scss` for the full set.
 
-## Mobile / touch
+## Pointer and touch
 
 - Every interactive target is at least **40px tall** (44px under
-  `@media (hover: none)` or `(pointer: coarse)` per WCAG 2.5.5).
+  `@media (hover: none)` or `(pointer: coarse)` per WCAG 2.5.5), the flyout's
+  items too.
 - Collapsed width grows from 48px → 56px on coarse pointers.
 - Expanded width clamps to `min(80vw, 260px)` below 576px so the rail fits
   narrow phones.
-- Hover-only interactions (flyout on `mouseenter`) are duplicated on `focus`
-  for keyboard + touch.
+- A collapsed item's flyout opens when a mouse or a pen moves over it
+  (`pointerenter`), on `focus`, and on a click or a tap (#241).
+- Hover colors show only on a device with hover. The rail's body keeps its
+  scroll to itself at the end.
 - `-webkit-tap-highlight-color: transparent` + `touch-action` defaults
   prevent double-tap zoom and flash.
 
@@ -13586,6 +17011,8 @@ right-edge, sub-pages, paired with DockLayout, dark-mode parity).
 
 Aggregated notification panel with bell trigger, unread badge, category filters, read/unread state, dismiss per item, date grouping, and deep-link navigation.
 
+It also holds **alerts**, which need a person to act, and **advice**, a suggestion with Accept and Dismiss. See [Alerts and advice](#alerts-and-advice).
+
 ## Assets
 
 | Asset | Path |
@@ -13642,6 +17069,10 @@ Aggregated notification panel with bell trigger, unread badge, category filters,
 | `onUnreadCountChange` | `(count) => void` | — | Callback when unread count changes |
 | `onMarkAllRead` | `() => void` | — | Callback when "Mark all read" is clicked |
 | `emptyMessage` | `string` | `"No notifications"` | Empty state text |
+| `shelveMinutes` | `number[]` | `[15, 60, 240]` | The lengths a person can shelve an alert for, in minutes |
+| `onAcknowledge` | `(ids) => void` | — | A person acknowledged these alerts |
+| `onShelve` | `(id, until) => void` | — | A person shelved an alert until a `Date`, or unshelved it, with `null` |
+| `onAccept` | `(n) => void` | — | A person accepted a piece of advice, which then leaves the list |
 
 ### NotificationItem
 
@@ -13656,6 +17087,10 @@ Aggregated notification panel with bell trigger, unread badge, category filters,
 | `timestamp` | `string \| Date` | ISO string or Date (required) |
 | `read` | `boolean` | Read state. Default: `false` |
 | `data` | `unknown` | Arbitrary payload |
+| `kind` | `"notification" \| "alert" \| "advice"` | The kind of message. Default: `"notification"` |
+| `severity` | `"alarm" \| "warning" \| "caution"` | An alert's severity. Required for an alert, and only for an alert |
+| `acknowledged` | `boolean` | Whether a person has acknowledged the alert. Only for an alert |
+| `shelvedUntil` | `string \| Date` | The alert is hidden until this time. Only for an alert |
 
 ### NotificationCategory
 
@@ -13680,6 +17115,39 @@ Aggregated notification panel with bell trigger, unread badge, category filters,
 | `open()` / `close()` / `toggle()` | `void` | Panel visibility |
 | `getElement()` | `HTMLElement` | Return bell button element |
 | `destroy()` | `void` | Tear down DOM and listeners |
+| `acknowledge(id)` / `acknowledgeAll()` | `void` | Acknowledge one alert, or every unacknowledged alert that is not shelved |
+| `shelve(id, minutes)` / `unshelve(id)` | `void` | Hide an alert for a number of minutes, or bring it back now |
+| `getAlertCounts()` | `{ alarm, warning, caution }` | The unacknowledged alerts of each severity that are not shelved |
+| `on(channel, handler)` | unsubscribe | `notificationClick`, `dismiss`, `markAllRead`, `acknowledge` (the ids), `shelve` (`{ id, until }`) or `accept` (the advice) |
+
+## Alerts and advice
+
+A notification informs. An **alert** needs a person to act, and **advice** is the system's or an agent's suggestion. A host that passes no `kind` sees no change.
+
+```js
+nc.addNotification({ id: "a1", kind: "alert", severity: "alarm", title: "Disk full on db-2",
+    timestamp: new Date() });
+nc.addNotification({ id: "v1", kind: "advice", title: "Scale web to 6 pods", timestamp: new Date() });
+```
+
+- **Pinned on top.** Alerts come first, most severe first, then unacknowledged before acknowledged, then newest first. Advice comes next, and then the notifications by date.
+- **Severities.** Alarm, warning and caution use the `danger`, `warning` and `info` tones, each with its own icon. The row says the severity in words too.
+- **The bell** keeps its unread badge and adds a count for each severity with unacknowledged alerts. Its name says them, such as "Notifications, 2 alarms, 1 warning".
+- **Acknowledge**, one or all. An acknowledged alert stays, quieter, with the word "Acknowledged". Acknowledge all acknowledges each unacknowledged alert in the list shown.
+- **The host removes alerts.** An alert has no dismiss button, and `Delete` does not remove it. The host calls `removeNotification` once the alert's cause has ended and a person has seen it.
+- **Shelve** hides an alert for one of the `shelveMinutes`. It leaves the list and the counts, and comes back at the end of the time, read out as it returns. The **Shelved** line lists the shelved alerts, each with its return time and an Unshelve button.
+- **No read state for alerts.** `getUnreadCount`, the unread badge and `markAllRead` count notifications and advice only.
+- **Advice** shows a sparkle icon unless it has its own `icon`, with Accept and Dismiss buttons.
+- **A host's own calls** to `acknowledge`, `shelve` and `unshelve` do not call the callbacks, since the host already knows.
+
+`createNotificationCenter`, `addNotification` and `setNotifications` throw for an unknown `kind`, for an alert with no known `severity`, for a `severity`, `acknowledged` or `shelvedUntil` on an item that is not an alert, and for a `shelvedUntil` that is not a date. `acknowledge`, `shelve` and `unshelve` throw for an id that is not an alert, and `shelve` and `shelveMinutes` throw for a length that is not a positive number.
+
+## Pointer and touch
+
+- **A press outside** the panel closes it, from `pointerdown`, so a tap on blank space closes it in Safari on iOS too (`TOUCH_EXPERIENCE.md` section 9, item 1).
+- **Targets.** Under a coarse pointer the bell, the close button, the tabs, **Mark all read** and each dismiss button are 44 px. Hover colors show only on a device with hover.
+- **The dismiss button** shows on hover or focus with a mouse. On a device with no hover it shows always, so a finger can see what it taps.
+- **The panel** fills the screen's height with `100dvh`, so its bottom stays above Safari's toolbar on iOS. The list keeps its scroll to itself at the end.
 
 ## Keyboard
 
@@ -13688,14 +17156,369 @@ Aggregated notification panel with bell trigger, unread badge, category filters,
 | `Enter` / `Space` | Toggle panel from bell |
 | `Escape` | Close panel |
 | `Arrow Down` / `Arrow Up` | Navigate notification items |
-| `Delete` | Dismiss focused notification |
+| `Delete` | Dismiss focused notification or advice. An alert is not dismissed: the host removes it |
+| `Tab` | Reach a row's buttons: Dismiss, Acknowledge, Shelve and its lengths, Unshelve, Accept |
 
 ## Accessibility
 
 - Bell: `aria-label="Notifications"`, `aria-haspopup`, `aria-expanded`
 - Panel: `role="region"`, `aria-label="Notification Center"`
 - List: `role="list"`, items `role="listitem"`
-- Live region: `aria-live="polite"` announces new notifications
+- Live region: `aria-live="polite"` announces new notifications, advice, warnings and cautions
+- An alarm is announced through an `aria-live="assertive"` region, since it needs action now
+- Bell: while there are unacknowledged alerts, its name gives the count for each severity
+- A key on a button in a row belongs to that button, so `Enter` on Dismiss dismisses (#345)
+
+
+---
+
+<a id="numberinput"></a>
+
+# NumberInput
+
+A field for one number, with a unit, the separators of a locale, limits and step buttons. The value is a number, or `null` when the field is empty.
+
+The browser's `<input type="number">` shows no unit, and it uses the separators of the browser, not of the page. Use NumberInput for quotas, timeouts, prices, sizes and alert thresholds. For a number the person drags along a scale, use Slider. For formatted text, use MaskedEntry.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/numberinput/numberinput.css">
+
+<div id="timeout"></div>
+<script src="components/numberinput/numberinput.js"></script>
+<script>
+    const timeout = createNumberInput("timeout", {
+        label: "Timeout",
+        value: 250,
+        min: 0,
+        max: 10000,
+        step: 50,
+        unit: "ms",
+        unitLabel: "milliseconds",
+        onChange: (v) => console.log("Timeout:", v),
+    });
+</script>
+```
+
+`createNumberInput(container, options)` takes the element to mount into, or its id. An element need not be in the document yet, so a component can mount a field into its own markup before it is placed, as the Ribbon's `number` control does. An id that is not in the document throws.
+
+### A price in German
+
+```js
+createNumberInput("price", { value: 1234.5, decimals: 2, unit: "€", locale: "de-DE" });
+// The field shows "1.234,50", and "1.299,99" typed reads as 1299.99.
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `value` | `number \| null` | `null` | The first value. `null` leaves the field empty. |
+| `min` | `number` | none | The lowest value a step or a typed number can reach. |
+| `max` | `number` | none | The highest value a step or a typed number can reach. |
+| `step` | `number` | `1` | The amount one step changes the value. |
+| `largeStep` | `number` | 10 steps | The amount `PageUp` and `PageDown` change the value. |
+| `decimals` | `number` | digits of `step` | Fraction digits shown, from 0 to 20. |
+| `unit` | `string` | none | Shown in the field, such as `"ms"`, `"%"` or `"GB"`. |
+| `unitPosition` | `"start" \| "end"` | `"end"` | Where the unit sits. Use `"start"` for `"$"`. |
+| `unitLabel` | `string` | `unit` | The unit a screen reader speaks, such as `"milliseconds"`. |
+| `locale` | `string` | the page's `lang`, then the browser's | A BCP 47 locale, such as `"de-DE"`. |
+| `buttons` | `"plus-minus" \| "up-down" \| "left-right" \| "none"` | `"plus-minus"` | Where the step buttons sit. |
+| `stepperOnly` | `boolean` | `false` | The text cannot be typed. Only the buttons and keys change the value. For a touch screen. |
+| `readonly` | `boolean` | `false` | Nothing changes the value. |
+| `disabled` | `boolean` | `false` | Disables the field and its buttons. |
+| `required` | `boolean` | `false` | Sets `aria-required`. The host validates. |
+| `label` | `string` | none | A label above the field. |
+| `ariaLabel` | `string` | none | The field's name for a screen reader when it has no visible label. |
+| `helpText` | `string` | none | Help text below the field. |
+| `placeholder` | `string` | none | Shown when the field is empty. |
+| `name` | `string` | none | Adds a hidden input that holds the plain number, such as `"1234.5"`, for a native form. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Bootstrap size. |
+| `labels` | `object` | English | `decrease`, `increase`, `outOfRange`, `atLeast` and `atMost`. `{min}` and `{max}` are filled in. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onChange` | `(value: number \| null) => void` | none | Fires when the value changes, by the person or by `setValue`. |
+
+`createNumberInput` throws when the container is missing, when `step` or `largeStep` is not above 0, when `min` is above `max`, when `decimals` is not a whole number from 0 to 20, or when `value` is not a finite number or `null`.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `getValue()` | `number \| null` | The value. Never `NaN`. |
+| `setValue(v)` | `void` | Sets the value as given. Throws on a value that is not a finite number or `null`. |
+| `setError(message)` | `void` | Shows the host's error below the field. `null` clears it. |
+| `enable()` | `void` | Enables the field. |
+| `disable()` | `void` | Disables the field. |
+| `focus()` | `void` | Focuses the field. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the field. A second call does nothing. |
+
+## How the value changes
+
+- **Typed text** is committed by `Enter`, by leaving the field, or by a step. `onChange` does not fire on each key press.
+- **Text that is not a number** goes back to the value when it is committed. The field always shows its value.
+- **A typed number** is rounded to `decimals`, and moved to the nearest limit when it is outside the limits. A typed unit, as in "250 ms", is ignored.
+- **A value from the host**, through `value` or `setValue`, is kept as given, even outside the limits. The field is then marked invalid and says so, such as "Enter a number from 0 to 100". Moving it in silence would change the host's data.
+- **`onChange`** fires on each change, from the person or from `setValue`. It does not fire when the value stays the same.
+- **A step** rounds to `decimals`, so steps of 0.1 give 0.3, not 0.30000000000000004. From an empty field, the first step gives 0, moved into the limits.
+
+## Keyboard
+
+| Key | Action |
+|-----|--------|
+| `ArrowUp` / `ArrowDown` | Increase or decrease by one step |
+| `PageUp` / `PageDown` | Increase or decrease by `largeStep` (10 steps by default, as in Slider) |
+| `Home` / `End` | Go to the minimum or the maximum, when it is set |
+| `Enter` | Commit the typed text. The key goes on, so a form can submit. |
+| `Escape` | Put back the value when the text has changed. Otherwise the key goes on, so a dialog can close. |
+
+The wheel does not change the value. It scrolls the page (`TOUCH_EXPERIENCE.md`). The step buttons are not in the tab order, because the keys do the same thing.
+
+## Pointer and touch
+
+- Holding a step button repeats the step after 400 ms, every 60 ms, until it is released or a limit is reached.
+- Under a coarse pointer each button and the field are 44 px. Up and down sit side by side instead of stacked.
+- `stepperOnly` asks for no on-screen keyboard (`inputmode="none"`).
+
+## Inside a form host
+
+In FormDialog or DynamicFormSwitcher, leave out `label` and `helpText`, because the host draws them, and pass `ariaLabel`. The component follows the DynamicFormSwitcher convention (ADR-134): `type: "number-input"` finds `createNumberInput` with no adapter code.
+
+## Agent catalog
+
+It is `NumberInput` in the A2UI and MCP Apps catalog, at `field` conformance. The value is two-way. Emptying the field deletes the bound value. `name` and `cssClass` are host-only.
+
+## Accessibility
+
+- The field has `role="spinbutton"`, with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`.
+- `aria-valuetext` is the shown number and the unit, such as "1,234.5 GB".
+- `inputmode` is `"decimal"`, or `"numeric"` for a whole number from 0.
+- An error has `role="alert"`. The field gets `aria-invalid` and `aria-describedby`.
+- Each step button has a name, "Decrease" or "Increase", and is disabled at its limit.
+
+## Dependencies
+
+| Dependency | Required | Notes |
+|------------|----------|-------|
+| Bootstrap 5 CSS | Yes | The input-group and buttons |
+| Bootstrap Icons | Yes | The step button icons |
+| Enterprise Theme CSS | Yes | Theme variables |
+
+
+---
+
+<a id="oncallnow"></a>
+
+# OnCallNow
+
+A small panel that says who is on call now and until when, and who is next and from when. It fits a side panel or the top of a service page.
+
+The host passes the final schedule's shifts, such as the next few days of them. Each minute the panel picks the shift that covers now and the first shift after it. When no shift covers now, it says "No one on call" as an error. OnCallSchedule's `layout: "summary"` shows this panel from its own layers and overrides.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/personchip/personchip.css">
+<link rel="stylesheet" href="components/oncallnow/oncallnow.css">
+
+<div id="oncall"></div>
+<script src="components/personchip/personchip.js"></script>
+<script src="components/oncallnow/oncallnow.js"></script>
+<script>
+    const panel = createOnCallNow("oncall", {
+        label: "Payments primary",
+        shifts: [
+            { person: { id: "u1", name: "Ana Diaz" }, start: new Date("2026-03-10T09:00Z"), end: new Date("2026-03-10T17:00Z") },
+            { person: { id: "u2", name: "Sam Lee" }, start: new Date("2026-03-10T17:00Z"), end: new Date("2026-03-11T01:00Z") },
+        ],
+    });
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `shifts` | `OnCallNowShift[]` | required | The final schedule's shifts, as `{ person, start, end }`. |
+| `label` | `string` | none | The schedule's name, shown as the heading and naming the region. Without it the region is named "On call". |
+| `timezone` | `string` | the viewer's | The IANA zone of the times. |
+| `locale` | `string` | the browser's | The locale for the times. |
+| `labels` | `OnCallNowLabels` | English | The words shown and read. |
+| `cssClass` | `string` | none | More classes for the root element. |
+
+A person is `{ id, name, email, avatarUrl }`. The panel shows the name and the avatar in a PersonChip.
+
+`createOnCallNow` throws when the container is missing, when a person has no id or name, when a date is not a valid `Date` or a shift does not end after it starts, when the zone is not known, or when PersonChip is not loaded.
+
+## What it shows
+
+| Case | Now | Next |
+|------|-----|------|
+| A shift covers now | The person, "until" the end, and the time to it | The first shift after now, "from" its start |
+| No shift covers now | "No one on call" in red with an icon, and "until" the next start | As above |
+| No shift after now | As above | Left out |
+
+The times read like "until Tue, Mar 10, 5:00 PM (in 3 hours)".
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `setShifts(shifts)` | `void` | Replaces the shifts. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the panel and stops the refresh. A second call does nothing. |
+| `setData("shifts", shifts)` | `void` | The same as `setShifts`. |
+| `on(channel, handler)` | unsubscribe | OnCallNow sends no events, so the handler is never called. It logs a warning. |
+| `getState()` / `setState(state)` | | OnCallNow keeps no view state. |
+
+## Accessibility
+
+The panel is a `region` with a description list of Now and Next. A change of the person on call is announced through a polite live region, such as "On call now: Sam Lee", and so is "No one is on call now". Nothing is announced at creation, or when only the time to go changes. No one on call has an icon and words, so color is never the only sign.
+
+## Agent catalog
+
+It is `OnCallNow` in the A2UI and MCP Apps catalog, at `surface` conformance. It accepts `shifts`, whose dates are date-times, and sends no events. `cssClass` is host-only.
+
+
+---
+
+<a id="oncallschedule"></a>
+
+# OnCallSchedule
+
+Who is on call over a day, a week or a month. A schedule has layers, each a rotation of people. A later layer takes precedence over an earlier one, and an override takes precedence over every layer. The result is the final schedule. Where no one is on call, the final schedule has a gap, shown in red.
+
+The chart has a row for each layer, a row for the overrides and a row for the final schedule, on Gantt's time axis. Each shift shows the person's PersonChip.
+
+The host passes each layer's shifts for the span shown, as its scheduler expands the rotation. The component does not expand a rotation itself. It computes the final schedule and its gaps from the layers and the overrides.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/hovercard/hovercard.css">
+<link rel="stylesheet" href="components/toast/toast.css">
+<link rel="stylesheet" href="components/personchip/personchip.css">
+<link rel="stylesheet" href="components/gantt/gantt.css">
+<link rel="stylesheet" href="components/oncallschedule/oncallschedule.css">
+
+<div id="schedule" style="height: 300px"></div>
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
+<script src="components/hovercard/hovercard.js"></script>
+<script src="components/toast/toast.js"></script>
+<script src="components/personchip/personchip.js"></script>
+<script src="components/gantt/gantt.js"></script>
+<script>
+    const schedule = createOnCallSchedule("schedule", {
+        label: "Payments",
+        // The host's layers and overrides for the week shown, from its own scheduler.
+        layers: [
+            { id: "primary", label: "Primary", shifts: [
+                { id: "p1", person: { id: "u1", name: "Ana Diaz" }, start: new Date("2026-03-09T09:00Z"), end: new Date("2026-03-12T09:00Z") },
+                { id: "p2", person: { id: "u2", name: "Sam Lee" }, start: new Date("2026-03-12T09:00Z"), end: new Date("2026-03-16T09:00Z") },
+            ] },
+        ],
+        overrides: [],
+        date: new Date("2026-03-11T12:00Z"),
+        scheduleTimezone: "Europe/London",
+        interactionMode: "edit",
+        onRangeChange: async ({ start, end }) =>
+        {
+            schedule.setLayers(await api.layers(start, end));
+            schedule.setOverrides(await api.overrides(start, end));
+        },
+        onOverrideRequest: (range) => showOverrideForm(range),
+    });
+</script>
+```
+
+The summary layout needs `personchip.js` and `oncallnow.js` in place of Gantt and its parts.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `layers` | `OnCallLayer[]` | required | The layers, earliest first, each as `{ id, label, shifts }`. |
+| `overrides` | `OnCallShift[]` | `[]` | The overrides. |
+| `label` | `string` | `"On-call schedule"` | The schedule's name for a screen reader. |
+| `layout` | `"timeline" \| "summary"` | `"timeline"` | The chart, or who is on call now and next, through OnCallNow. |
+| `view` | `"day" \| "week" \| "month"` | `"week"` | The period shown. |
+| `date` | `Date` | now | Any moment in the period shown. |
+| `timezone` | `string` | the viewer's | The viewer's IANA zone, for the axis and the times. |
+| `scheduleTimezone` | `string` | none | The schedule's own IANA zone. The hover card gives the times in it too, when it differs. |
+| `weekStart` | `number` | `1` | The first day of a week, 0 for Sunday to 6 for Saturday. |
+| `interactionMode` | `"view" \| "comment" \| "edit"` | `"view"` | Only `edit` lets a person ask for an override or a swap. `comment` is the same as `view`. |
+| `locale` | `string` | the browser's | The locale for the dates. |
+| `labels` | `OnCallScheduleLabels` | English | The words shown and read. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onOpen` | `(item) => void` | none | A bar was opened, by a double click, a double tap or `Enter`. |
+| `onOverrideRequest` | `(range) => void` | none | Asks for an override, with `{ start, end }`, or with no range. |
+| `onSwapRequest` | `(item) => void` | none | Asks for someone to cover a shift. |
+| `onRangeChange` | `(range) => void` | none | The person moved the span, with `{ view, start, end }`. |
+
+A shift and an override are `{ id, person, start, end }`. Their ids are unique across the layers and the overrides. A person is `{ id, name, email, avatarUrl }`.
+
+An item, as the events carry it, is `{ kind, id, layer, person, start, end }`. `kind` is `layer`, `override`, `final` or `gap`. A layer shift and an override keep the host's id. A piece of the final schedule is `final-1`, `final-2` and so on, and a gap `gap-1`. A gap has no person. The start and end are the item's own, even where the bar is cut at the edge of the span.
+
+`createOnCallSchedule` throws when the container is missing, when two layers share an id, when two shifts or overrides share an id, when a person has no id or name, when a date is not a valid `Date` or a shift does not end after it starts, when the layout, view or mode is not known, when a zone is not known, when `weekStart` is out of range, or when a part its layout needs is not loaded.
+
+## The final schedule
+
+At each moment, the last override that covers it decides. Without one, the last layer with a shift that covers it decides. Without that, the moment is a gap. Two pieces of one person next to each other join into one. The final schedule covers only the span shown. `getFinal()` returns it.
+
+The toolbar counts the gaps in the span, such as "2 gaps", in red with an icon.
+
+## The span
+
+The toolbar has Previous, Today and Next, the period's dates, and Day, Week and Month. A day shows by the hour, and a week or a month by the day, and the whole period fills the chart's width. Each button calls `onRangeChange`, and the host passes the shifts for the new span with `setLayers` and `setOverrides`. `setView`, `setDate` and `setState` move the span without the event.
+
+## Edit mode: the host decides
+
+| Gesture | Request |
+|---------|---------|
+| Drag across a range on any row | `onOverrideRequest` with the range, snapped to 15 minutes on a day and to the hour on a week or a month |
+| Add override | `onOverrideRequest` with the selected bar's range, or with no range when nothing is selected |
+| Select a shift, then Request swap | `onSwapRequest` with the shift |
+
+The host shows its own form and adds the override with `setOverrides`. Add override is the alternative to the drag. No shift moves, and nothing links. `onOpen` lets the host change or remove an override in its own form.
+
+## Keyboard
+
+The chart's keys are Gantt's. The toolbar buttons are native buttons.
+
+| Key | Action |
+|-----|--------|
+| `↑` / `↓` | The row above or below |
+| `←` / `→` | The bar before or after |
+| `Home` / `End` | The first or last bar of the row |
+| `Space` | Select the bar |
+| `Enter` | Open the bar |
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `setLayers(layers)` | `void` | Replaces the layers. |
+| `setOverrides(overrides)` | `void` | Replaces the overrides. |
+| `setView(view)` / `setDate(date)` | `void` | Moves the span, without the event. |
+| `getRange()` | `OnCallRange` | The span shown, as `{ view, start, end }`. |
+| `getFinal()` | `OnCallItem[]` | The final schedule and its gaps, in order. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the schedule. A second call does nothing. |
+| `setData(slot, value)` | `void` | `layers` or `overrides`. |
+| `on(channel, handler)` | unsubscribe | `open`, `overrideRequest`, `swapRequest` or `rangeChange`, with the same payloads as the callbacks. |
+| `getState()` / `setState(state)` | | The view and the date, as an ISO string. |
+
+## Accessibility
+
+The schedule is a `region` with a toolbar and Gantt's `treegrid`. Day, Week and Month have `aria-pressed`. Each bar is named by the person and its times, or "No one on call" for a gap. The period's dates are read when they change. A new count of gaps is announced, such as "1 gap" or "No gaps", but not when the span moves, since the host has not yet passed the new shifts. A gap has an icon and words, so color is never the only sign.
+
+## Agent catalog
+
+It is `OnCallSchedule` in the A2UI and MCP Apps catalog, at `surface` conformance. It emits `open`, `overrideRequest`, `swapRequest` and `rangeChange`, and accepts `layers` and `overrides`. The dates are date-times. Its state is the view and the date. The callbacks and `cssClass` are host-only.
 
 
 ---
@@ -13761,6 +17584,11 @@ var picker = createOrientationPicker({
 | `hide()` | `void` | Close the dropdown panel |
 | `destroy()` | `void` | Tear down and remove from DOM |
 | `getElement()` | `HTMLElement` | Root DOM element |
+
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px and each option 44 px high (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -13849,7 +17677,7 @@ var urlPicker = createPeoplePicker("url-picker", {
 | `multiple` | `boolean` | `true` | Multi-select or single-select mode |
 | `maxSelections` | `number` | `0` | Max selections (0 = unlimited) |
 | `selected` | `PersonData[]` | `[]` | Pre-selected people |
-| `frequentContacts` | `PersonData[]` | `[]` | Shown on focus before typing |
+| `frequentContacts` | `PersonData[]` | `[]` | Shown on focus or a click, before typing |
 | `onSearch` | `(q) => Promise<PersonData[]>` | — | Async search callback |
 | `searchUrl` | `string` | — | URL-based search (appends `?q=`) |
 | `debounceMs` | `number` | `300` | Search debounce delay |
@@ -13858,6 +17686,7 @@ var urlPicker = createPeoplePicker("url-picker", {
 | `maxChipsVisible` | `number` | `5` | Visible chips before overflow |
 | `noResultsText` | `string` | `"No results found"` | Empty state text |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Size variant |
+| `showEmail` | `boolean` | `false` | Show each person's email under the name in the dropdown, so two people with one name look different. A finger has no tooltip to read it from |
 | `cssClass` | `string` | — | Extra CSS class |
 | `disabled` | `boolean` | `false` | Disabled state |
 | `readonly` | `boolean` | `false` | Readonly state |
@@ -13902,6 +17731,11 @@ interface PersonData {
 | `focus()` | `void` | Focus the input |
 | `destroy()` | `void` | Cleanup |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each chip's remove button and the clear button are 44 px, and the input area and each person 44 px high, in every size (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard Navigation
 
 | Key | Dropdown Closed | Dropdown Open |
@@ -13909,11 +17743,13 @@ interface PersonData {
 | ArrowDown | Open + highlight first | Move down |
 | ArrowUp | — | Move up |
 | Enter | — | Select highlighted |
-| Escape | Clear input | Close dropdown |
+| Escape | Clear input | Close dropdown. The key stops here, so a dialog around the picker stays open |
 | Backspace | Remove last chip | Remove last chip |
 | Tab | Normal focus | Close + tab |
 | Home | — | Jump to first |
 | End | — | Jump to last |
+
+A click in the picker opens the dropdown when it has people to show, even when the picker already has the focus with the dropdown closed, after Escape or a click outside.
 
 ## Dropdown Positioning
 
@@ -14043,6 +17879,11 @@ interface PeriodValue {
 | `setYear(year)` | `void` | Navigate to year |
 | `destroy()` | `void` | Clean up DOM and listeners |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the toggle and the year buttons are 44 px, and the input and each period 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -14157,6 +17998,11 @@ const matrix = createPermissionMatrix({
 | `inherited` | Arrow down-right | Blue | Inherited from parent role |
 | `none` | Dashed box | Gray | No explicit state |
 
+## Pointer and touch
+
+- **Targets.** A tap anywhere in a cell changes its permission. Under a coarse pointer each row, toggle, group toggle and toolbar control is 44 px, so a finger stays off the neighboring permission (`TOUCH_EXPERIENCE.md` sections 6.6 and 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A swipe on the grid scrolls it, and then the page, so a finger on a short grid still scrolls the page (#304).
+
 ## Keyboard
 
 | Key | Action |
@@ -14248,8 +18094,8 @@ Designed for share dialogs, assignment fields, permission lists, and future Peop
 | `cssClass` | `string` | No | — | Additional CSS class |
 | `metadata` | `Record<string,string>` | No | — | data-* attributes for integration |
 | `onClick` | `(chip) => void` | No | — | Click callback |
-| `onHover` | `(chip, event) => void` | No | — | Mouseenter callback |
-| `onHoverOut` | `(chip, event) => void` | No | — | Mouseleave callback |
+| `onHover` | `(chip, event) => void` | No | — | A mouse or pen moves onto the chip. A tap does not call it. |
+| `onHoverOut` | `(chip, event) => void` | No | — | A mouse or pen moves off the chip. |
 
 ## Size Variants
 
@@ -14276,6 +18122,11 @@ Designed for share dialogs, assignment fields, permission lists, and future Peop
 - Focus-visible outline: `2px solid $blue-600`.
 - Avatar content is `aria-hidden="true"` (decorative).
 - Auto-generated tooltip shows email and role.
+
+## Pointer and touch
+
+- **Hover callbacks.** `onHover` and `onHoverOut` hear a mouse or a pen. A tap does not call them, so a host gives touch users another path to what a hover shows (`TOUCH_EXPERIENCE.md` section 8).
+- **Targets.** Under a coarse pointer a clickable chip is 44 px (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -14378,6 +18229,40 @@ A reusable inline pill element for mentions, issues, documents, tags, and other 
 </script>
 ```
 
+## Canonical markup
+
+The stylesheet lays out this markup with no script, so a static page can send its pills itself. It is the markup the factory renders, and a unit test compares the two.
+
+### A pill in text
+
+```html
+<span class="pill pill-green pill-md" role="status" aria-label="Shipped"><span class="pill-label">Shipped</span></span>
+```
+
+- **The classes** are the color preset (`pill-blue`, `-gray`, `-green`, `-red`, `-purple` or `-orange`) and the size (`pill-sm`, `-md` or `-lg`).
+- **`aria-label`** repeats the label, as the factory writes it. An icon goes before the label: `<i class="bi bi-check pill-icon" aria-hidden="true"></i>`.
+- **The color** repeats what the label says: the label is always text. The style overrides (`background`, `foreground`, `borderColor`, `borderRadius`) are inline styles, which a strict Content-Security-Policy rejects, so a static page uses the presets.
+- **A pill appears at once,** on a static page as when the factory adds it. It has no entrance animation.
+
+## Adopting a static page's pill
+
+```javascript
+var pill = createPill({
+    adopt: true,
+    container: document.getElementById("roadmap-mcp"),
+    clickable: true,
+    onClick: function(p) { openDetail("mcp"); }
+});
+```
+
+`adopt: true` takes the pill in `container`, in place of rendering one, and replaces no node:
+
+- **The label, color and size** are read from the markup. `label` is not needed.
+- **`clickable`, `dismissible`, `tooltip`, `onClick`, `onDismiss`, `onHover` and `onHoverOut`** add their behavior to the page's pill. A pill with none of them needs no script at all. A dismissed pill leaves the page.
+- **`setLabel()` and `setColor()`** change the page's pill in place.
+- **`destroy()`** removes what adopting added, and leaves the pill as the page sent it.
+- **Adopting needs** `container` to be a `.pill` or to hold one. The factory throws without one.
+
 ## API
 
 ### Global Functions
@@ -14400,7 +18285,7 @@ A reusable inline pill element for mentions, issues, documents, tags, and other 
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `label` | `string` | **required** | Display text |
+| `label` | `string` | **required** unless adopting | Display text |
 | `icon` | `string` | — | Bootstrap icon class, e.g. `"bi bi-person"` |
 | `color` | `PillColor` | `"blue"` | Preset: `blue`, `gray`, `green`, `red`, `purple`, `orange` |
 | `background` | `string` | — | CSS override (takes precedence over preset) |
@@ -14416,8 +18301,10 @@ A reusable inline pill element for mentions, issues, documents, tags, and other 
 | `metadata` | `Record<string, string>` | — | `data-*` attributes |
 | `onClick` | `(pill) => void` | — | Click/keyboard activation callback |
 | `onDismiss` | `(pill) => void` | — | Dismiss button callback |
-| `onHover` | `(pill, event) => void` | — | mouseenter callback |
-| `onHoverOut` | `(pill, event) => void` | — | mouseleave callback |
+| `onHover` | `(pill, event) => void` | — | A mouse or pen moves onto the pill. A tap does not call it. |
+| `onHoverOut` | `(pill, event) => void` | — | A mouse or pen moves off the pill. |
+| `adopt` | `boolean` | `false` | Adopts the pill in `container`. See "Adopting a static page's pill". |
+| `container` | `HTMLElement` | — | With `adopt`, the element that holds the page's pill. |
 
 ### PillStyleOverrides
 
@@ -14485,13 +18372,18 @@ className: "stie-token-pill pill pill-blue"
 
 When Pill CSS is loaded alongside STIE CSS, the Pill's custom properties layer on top.
 
+## Pointer and touch
+
+- **Hover callbacks.** `onHover` and `onHoverOut` hear a mouse or a pen. A tap does not call them, so a host gives touch users another path to what a hover shows (`TOUCH_EXPERIENCE.md` section 8).
+- **Targets.** Under a coarse pointer a clickable pill and the dismiss button are 44 px (section 7). Hover colors show only on a device with hover.
+
 ## Accessibility
 
 - `role="status"` and `aria-label` on root element
 - Dismiss button has `aria-label="Remove"`
 - Clickable pills have `tabindex="0"` and respond to Enter/Space
 - Icons use `aria-hidden="true"`
-- Entrance animation respects `prefers-reduced-motion`
+- No entrance animation. The close button's hover change respects `prefers-reduced-motion`
 
 ## DOM Structure
 
@@ -14614,6 +18506,10 @@ Designed for document headers, toolbar corners, and collaborative editing UIs si
 - Live region announces expand/collapse state changes.
 - Focus-visible: `2px solid $blue-600` outline on stack.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the avatar stack is 44 px (`TOUCH_EXPERIENCE.md` section 7). A tap on it opens the list, as a click does. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -14656,6 +18552,333 @@ pi.removePerson("new");
 ## ADR
 
 ADR-038: PresenceIndicator composes PersonChip avatarOnly mode with runtime bridge pattern.
+
+
+---
+
+<a id="pricingtable"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the PricingTable component — plan cards with a billing switch, CSS-first. -->
+
+<!-- ⚓ COMPONENT: PricingTable -->
+<!-- 📜 PURPOSE: Markup contract for plans, prices, the highlighted plan and the monthly and yearly switch. -->
+<!-- 🔗 RELATES: [[ComparisonTable]], [[SiteSection]], specs/pricingtable.prd.md -->
+
+# PricingTable
+
+Two to four plan cards on a public page, each with a name, a one-line
+description, a price, one action and a list of what it includes. A plan can
+show text such as "Contact us" in place of a figure. One plan can be
+highlighted, with a label in text. An optional switch shows the monthly or
+the yearly prices.
+
+**The CSS is the contract; the JS is a convenience.** The switch is two
+native radio buttons, and the stylesheet shows the prices of the one that is
+checked, so it works with no script. The optional script adds one thing CSS
+cannot: a polite announcement that the prices changed. It renders the same
+markup from data, or adopts a static page's markup with `adopt: true`. A unit
+test compares each markup block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/pricingtable/pricingtable.css` |
+| JS (optional) | `components/pricingtable/pricingtable.js` |
+| Types | `components/pricingtable/pricingtable.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens, the page tokens and the buttons.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put a table in a SiteSection, so its edges line up with the header, the hero and the footer. The section's header names the plans.
+
+### Plans with a billing switch
+
+```html
+<section class="pricingtable" aria-label="Plans">
+  <fieldset class="pricingtable-billing">
+    <legend>Billing period</legend>
+    <input type="radio" name="plans-billing" id="plans-monthly" value="monthly" checked>
+    <label for="plans-monthly">Monthly</label>
+    <input type="radio" name="plans-billing" id="plans-yearly" value="yearly">
+    <label for="plans-yearly">Yearly</label>
+  </fieldset>
+  <ul class="pricingtable-plans">
+    <li class="pricingtable-plan pricingtable-highlight">
+      <h3 class="pricingtable-name">Team</h3>
+      <p class="pricingtable-badge">Most popular</p>
+      <p class="pricingtable-description">For a team that plans with its agents.</p>
+      <p class="pricingtable-price pricingtable-monthly"><span class="pricingtable-amount">$12</span> <span class="pricingtable-period">per user per month</span></p>
+      <p class="pricingtable-price pricingtable-yearly"><span class="pricingtable-amount">$120</span> <span class="pricingtable-period">per user per year</span></p>
+      <p class="pricingtable-action"><a class="btn btn-primary" href="/signup/">Start</a></p>
+      <ul class="pricingtable-includes">
+        <li>Every app</li>
+        <li>A record of every change</li>
+      </ul>
+    </li>
+    <li class="pricingtable-plan">
+      <h3 class="pricingtable-name">Enterprise</h3>
+      <p class="pricingtable-description">For an organization with its own controls.</p>
+      <p class="pricingtable-price">Contact us</p>
+      <p class="pricingtable-action"><a class="btn btn-outline-secondary" href="/contact/">Talk to us</a></p>
+    </li>
+  </ul>
+  <p class="pricingtable-status" aria-live="polite"></p>
+</section>
+```
+
+- **The switch** is a `fieldset` with a `legend` and two native radio buttons, monthly first and `checked`. The keyboard and screen readers work as they do for any radio group. Give the group a `name` and ids unique on the page.
+- **Each plan with two prices** writes both: `pricingtable-monthly` and `pricingtable-yearly`. The stylesheet shows the one the switch picks, and hides the other with `display: none`, so a screen reader reads only the price that shows. A browser without `:has()` shows the monthly prices.
+- **A plan with one price,** such as "Contact us", writes it with no period class, and it shows for both.
+- **A price is text.** Write the currency and the period in words, such as "per user per month", never as symbols alone.
+- **`pricingtable-highlight`** marks the plan a page points to, with a heavier border. Its `pricingtable-badge`, such as "Most popular", names it in text. The badge follows the name in the markup, and the stylesheet lifts it above the name.
+- **The actions line up.** From 992 px up, the plans share rows, so their prices and actions sit on one line whatever the length of the descriptions. Below it, the plans stack in the same order.
+- **`pricingtable-status`** is the polite live region the optional script writes to. With no script it stays empty.
+
+### Plans with one price each
+
+```html
+<section class="pricingtable" aria-label="Plans">
+  <ul class="pricingtable-plans">
+    <li class="pricingtable-plan">
+      <h3 class="pricingtable-name">Free</h3>
+      <p class="pricingtable-price"><span class="pricingtable-amount">$0</span> <span class="pricingtable-period">for up to three people</span></p>
+      <p class="pricingtable-action"><a class="btn btn-primary" href="/signup/">Start</a></p>
+    </li>
+  </ul>
+</section>
+```
+
+- **No switch, no status.** A table with one price for each plan needs neither.
+
+## The announcement
+
+```js
+createPricingTable("plans-host", { adopt: true });
+```
+
+On a static page, `adopt: true` takes the markup already in the container and announces each switch of the billing period in the polite live region: "Prices are now shown per year." The stylesheet has already swapped the prices. Adopting needs a `.pricingtable-billing` switch and a `.pricingtable-status` in the markup.
+
+## Beside a ComparisonTable
+
+The plans show what each plan includes in brief. For the full comparison, put a ComparisonTable under them, in the same SiteSection or the next one, with one column for each plan in the same order, and `highlight` on the highlighted plan's column.
+
+## From data
+
+```js
+createPricingTable("plans-host", {
+    label: "Plans",
+    billing: true,
+    plans: [
+        { name: "Team", badge: "Most popular", highlight: true,
+          description: "For a team that plans with its agents.",
+          price: { amount: "$12", period: "per user per month" },
+          yearly: { amount: "$120", period: "per user per year" },
+          action: { text: "Start", href: "/signup/", primary: true },
+          includes: ["Every app", "A record of every change"] },
+        { name: "Enterprise", description: "For an organization with its own controls.",
+          price: { text: "Contact us" }, action: { text: "Talk to us", href: "/contact/" } },
+    ],
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required unless adopting | The region's name. |
+| `plans` | `PricingTablePlan[]` | required unless adopting | Up to four. |
+| `billing` | `boolean` | `false` | Shows the monthly and yearly switch and the status region. |
+| `level` | `2`, `3` or `4` | `3` | The heading level of each plan's name. |
+| `idPrefix` | `string` | a generated prefix | The start of the switch's ids and name. |
+| `labels` | `PricingTableLabels` | English | `{ billing?, monthly?, yearly?, nowMonthly?, nowYearly? }`. |
+| `adopt` | `boolean` | `false` | Adopts the markup in the container and announces each switch. The content options are ignored. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+A plan is `{ name, description?, price, yearly?, badge?, highlight?, action, includes? }`. A price is `{ amount, period }` or `{ text }`. An action is `{ text, href?, primary? }`. An action with no `href` is a button, as when an agent writes it, and a click on any action sends `action` with `{ plan, text }`.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `label` is missing or empty, or `plans` is not a list, unless adopting;
+- `plans` holds more than four, or more than one is highlighted;
+- a plan has no `name`, or no action with its text;
+- a price has both an amount and text, or neither, or an amount with no period;
+- `level` is not 2, 3 or 4;
+- `adopt` finds no `.pricingtable` with a switch and a status region.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<section>`. |
+| `on("action", handler)` | A click on a plan's action sends `{ plan, text }`. Returns the unsubscribe. |
+| `destroy()` | Removes the table. For adopted markup, removes only the listeners. Idempotent. |
+
+`setData` throws, since the plans are options. `getState` returns `{}`: the billing period is passing view state.
+
+## Accessibility
+
+- A list of plans, each named by its heading. The highlight is a border and a text badge, never color alone.
+- The switch is a native radio group with a legend, and the price that is hidden is not read.
+- A switch is announced politely when the script is loaded.
+- Prices are text, with their currency and period in words.
+- All text keeps WCAG 2.2 AA contrast in light and dark modes. Under a coarse pointer, the switch's labels and the actions are 44 px tall.
+- The table ships no motion. Usable at 320 px with no horizontal page scroll.
+
+
+---
+
+<a id="progressbutton"></a>
+
+# ProgressButton
+
+A button that starts a long action, such as an export, and shows its progress in itself. The person can see that the action is running, and cannot start it twice by mistake. When the action ends, the button shows a check or the failure for a few seconds, and then goes back to normal.
+
+It comes in two types:
+- **Linear**: a text button with a thin bar along its bottom edge.
+- **Circular**: an icon button inside a progress ring, with its label below.
+
+For an action that must block the page, use ProgressModal. For uploads with a file list, use FileUpload.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/progressbutton/progressbutton.css">
+
+<div id="export"></div>
+<script src="components/progressbutton/progressbutton.js"></script>
+<script>
+    createProgressButton("export", {
+        label: "Export",
+        icon: "download",
+        labels: { running: "Exporting", done: "Exported", failed: "Export failed" },
+        onRun: async ({ setProgress, signal }) =>
+        {
+            for (let page = 1; page <= 10; page++)
+            {
+                await exportPage(page, signal);
+                setProgress(page * 10);
+            }
+        },
+    });
+</script>
+```
+
+The button shows `done` when the promise resolves, and `failed` with the error's message when it rejects.
+
+### Driven by the host
+
+When the end of the action comes from elsewhere, such as a server push, drive the states from the handle. A press still puts the button in `running` at once.
+
+```js
+const deploy = createProgressButton("deploy", { label: "Deploy", onRun: () => api.startDeploy() });
+
+socket.on("deploy-progress", (p) => deploy.setProgress(p));
+socket.on("deploy-done", () => deploy.succeed());
+socket.on("deploy-failed", (reason) => deploy.fail(reason));
+```
+
+## States
+
+| State | Looks like |
+|-------|------------|
+| `idle` | A normal button with its label. |
+| `running` | The `running` label, with the bar or ring filling. With no progress yet, the bar or ring moves without end. A press does nothing. |
+| `done` | The `done` label, with a check for the icon. |
+| `failed` | The `failed` label, with a cross for the icon, and the reason below the button. A press tries again. |
+
+`done` and `failed` go back to `idle` after `resetAfter` milliseconds.
+
+Each run starts with open-ended progress. A progress value, `succeed()` or `fail()` while the button is not running is ignored, because the run may have been cancelled. The promise of an earlier run is ignored in the same way.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The action's name, such as `"Export"`. |
+| `icon` | `string` | none | A Bootstrap Icons name, such as `"download"`, or icon classes. Required for the circular type. |
+| `type` | `"linear" \| "circular"` | `"linear"` | A bar along the bottom edge, or a ring around an icon button. |
+| `variant` | `string` | `"primary"` | Bootstrap's button color, such as `"secondary"` or `"outline-primary"`. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Bootstrap size. |
+| `disabled` | `boolean` | `false` | The button cannot be pressed. |
+| `cancellable` | `boolean` | `false` | Shows a Cancel button while running. |
+| `resetAfter` | `number` | `3000` | Milliseconds before `done` or `failed` go back to `idle`. `0` keeps them until the next press. |
+| `labels` | `object` | see below | `{ running, done, failed, cancel }`. The defaults are the label, "Done", "Failed" and "Cancel". |
+| `status` | `string` | `"idle"` | The state at the start, for a button that mounts during a run. |
+| `progress` | `number \| null` | `null` | While running, a percentage from 0 to 100, or `null` for open-ended. |
+| `message` | `string` | none | The reason for a failure at the start, while failed. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onRun` | `(run) => Promise<void> \| void` | none | Fires on a press, with `{ setProgress, signal }`. Return a promise, and the button ends when it settles. |
+| `onCancel` | `() => void` | none | Fires when the person presses Cancel. |
+| `onStatusChange` | `(status) => void` | none | Fires on every change of state. |
+
+`createProgressButton` throws in these cases:
+- The container is missing.
+- `label` is empty.
+- `type` is `"circular"` with no `icon`.
+- `variant` is not a Bootstrap button color.
+- `resetAfter` is negative.
+- `status` or `progress` is not a valid value. Progress is a percentage from 0 to 100, or `null`.
+
+## Cancel
+
+With `cancellable: true`, a Cancel button shows beside the button while it runs. Cancel aborts `signal`, calls `onCancel`, and puts the button back in `idle` at once. The focus goes back to the button. The promise of the cancelled run is then ignored, so the abort is not shown as a failure.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `getStatus()` | `string` | `"idle"`, `"running"`, `"done"` or `"failed"`. |
+| `start()` | `void` | Begins a run that no press began. Does nothing while running. |
+| `setProgress(p)` | `void` | A percentage from 0 to 100, or `null`. Throws outside 0 to 100. Ignored while not running. |
+| `succeed()` | `void` | Ends the run as done. Ignored while not running. |
+| `fail(reason?)` | `void` | Ends the run as failed, with the reason below the button. Ignored while not running. |
+| `reset()` | `void` | Goes back to `idle` at once. |
+| `enable()` / `disable()` | `void` | Enables or disables the button. |
+| `focus()` | `void` | Focuses the button. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the button and stops its timer. A second call does nothing. |
+| `on("run" \| "cancel", handler)` | unsubscribe | The handler receives an empty record for each press or Cancel. |
+| `getState()` / `setState(state)` | | `{ status, progress, message }`. `setState` applies `status` first. |
+
+## Keyboard
+
+The button and Cancel are plain buttons, so `Enter` and `Space` press them, and `Tab` moves between them. While the button runs, it keeps the focus.
+
+## Agent catalog
+
+It is `ProgressButton` in the A2UI and MCP Apps catalog, at `surface` conformance. A press sends the `run` event, and the button shows `running` at once. Cancel sends the `cancel` event. The agent reports back through the state keys: it sets `progress`, and then `status` to `done`, or to `failed` with a `message`. To show a task that started without a press, it sets `status` to `running` first. A message that arrives before `failed` is kept for it, and a new run clears it. `onRun`, `onCancel`, `onStatusChange` and `cssClass` are host-only.
+
+## Accessibility
+
+- While running, the button has `aria-disabled="true"`, not `disabled`, so the focus stays on it and a screen reader can still read it.
+- The progress is a `role="progressbar"` beside the button, named by the `running` label, with `aria-valuenow` for a known percentage. A button's content is not read as separate elements, so the bar inside the linear button is hidden, and a hidden twin carries the role.
+- A polite live region announces the start, the end, and a failure with its reason.
+- A circular button takes its name from the label of its state, which also shows below it.
+- Under `prefers-reduced-motion`, the open-ended state stands still, half filled.
+- Under a coarse pointer, the button and Cancel are at least 44 px high.
+
+## Dependencies
+
+| Dependency | Required | Notes |
+|------------|----------|-------|
+| Bootstrap 5 CSS | Yes | The button |
+| Bootstrap Icons | For icons | Or an icon pack's stylesheet. The check and the cross are Bootstrap Icons. |
+| Enterprise Theme CSS | Yes | Theme variables |
 
 
 ---
@@ -14766,6 +18989,11 @@ ProgressModal is in the A2UI catalog through `createProgressModal`. It is always
 | `error` | `bi-x-circle-fill` | Red |
 | `warning` | `bi-exclamation-triangle-fill` | Yellow |
 | `progress` | Mini spinner | Primary |
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the copy-log button, the close button and the footer's buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **The log** keeps its scroll at the end.
 
 ## Dependencies
 
@@ -14939,6 +19167,15 @@ interface PromptTemplateUse {
 | `getPreviewContent(variables?)` | Get substituted preview text |
 | `createPromptTemplateManager(opts, id)` | Create, show, and return instance |
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies to the editor's text, which belongs to the operating system.
+
+- **A narrow manager stacks its panes.** Below 600 px of its own width, the list sits above the editor (#181). Above it, the panes sit side by side.
+- **The divider resizes the list**, its width side by side and its height stacked, with the mouse, a pen or one finger. The page still scrolls across the drag (`touch-action: pan-y` side by side, `pan-x` stacked). A cancel, such as a call during the drag, puts the size back.
+- **The list's size** is the custom property `--promptmanager-list-width`, from `listWidth`, or `--promptmanager-list-height` when stacked. Its least size is 200 px wide or 120 px high.
+- **Targets.** Under a coarse pointer, the header's buttons and the list's items are 44 px. The divider and a tag's remove cross keep their size with a 44 px hit area. Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -15065,6 +19302,12 @@ Non-modal right-side panel for viewing and editing entity details without naviga
 
 PropertyInspector is in the A2UI catalog (ADR-242). The agent sets `openWith`: the drawer opens with it, and opens again whenever the agent changes it, as a fresh `open()` does. Its `content`, `footer` and each tab's `content` are ids of other A2UI components. A header action sends `onAction` with `{ actionId }`, and closing the drawer sends `onClose`. The width the user drags to is kept across a rebuild. Escape closes the drawer only while focus is inside it, and the adapter gives it a clipped box as tall as `--outcrop-layout-height` (default 400px).
 
+## Pointer and touch
+
+- **The edge** takes a finger 22 px either side under a coarse pointer, and leaves a vertical swipe to the page (`touch-action: pan-y`). A canceled resize puts the width back, and `onResize` hears nothing (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer the tabs, the close button and each action are 44 px. Hover colors show only on a device with hover.
+- **Scrolling.** The tabs and the body keep their scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -15088,6 +19331,8 @@ PropertyInspector is in the A2UI catalog (ADR-242). The agent sets `openWith`: t
 The syntax colors of the apps' query language (#205). It reads text with a lexer and parser that ANTLR generated from the apps' own grammar, and says which ranges are keywords, keys, operators, values and variables. So the bar colors a query exactly as the API reads it: `in` after a key is an operator, and the `in` of `meeting in march` is plain text.
 
 It renders nothing. FacetSearch uses it to color its text with `syntax: "query"`. It never reports an error. Errors come from the API's Parse call, which FacetSearch shows (#206).
+
+**Tech debt (#203).** This component holds a copy of one app's grammar, which a library should not. A host can now color FacetSearch from its own grammar, with FacetSearch's `colorQuery` option, and then needs neither this component nor the ANTLR runtime. Once its hosts do, this component leaves the library through `lib:deprecate`.
 
 ## Quick Start
 
@@ -15148,6 +19393,169 @@ The grammar here was copied from knobbyio/apps commit `37b357a5` (16 November 20
 
 - The ANTLR 4.13.1 JavaScript runtime, from `/lib/antlr4-4.13.1.js` (BSD-3-Clause).
 - Nothing else. It does not need Bootstrap.
+
+
+---
+
+<a id="readout"></a>
+
+# Readout
+
+A compact display of one live value: its label, its unit, its source, and optionally a target and a suggested value. A value can be marked **stale**, **estimated** or **invalid**. It then looks different and says so in words, on screen and to a screen reader. A value can also be in an alert, which the host decides from its own thresholds.
+
+For many values, use ReadoutList, which lines up their columns. For a headline number with a trend, use MetricCard. For a value on a scale, use Gauge.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/readout/readout.css">
+
+<div id="cpu"></div>
+<script src="components/readout/readout.js"></script>
+<script>
+    const cpu = createReadout("cpu", { label: "CPU", value: 72.4, unit: "%", target: 80, source: "node-4" });
+
+    // Later, as readings arrive:
+    cpu.update({ value: 91.2, alert: "warning" });
+    cpu.update({ quality: "stale" });
+</script>
+```
+
+## Quality and alert
+
+| `quality` | Looks like | Word |
+|-----------|------------|------|
+| `"good"` | Normal | none |
+| `"stale"` | Dimmed, with a clock | Stale |
+| `"estimated"` | Italic, with a tilde before the value | Estimated |
+| `"invalid"` | Struck through | Invalid |
+
+| `alert` | Looks like | Word |
+|---------|------------|------|
+| `"none"` | Normal | none |
+| `"warning"` | An amber edge and a warning icon | Warning |
+| `"critical"` | A red edge and a stop icon | Critical |
+
+The host decides the alert. Readout holds no thresholds.
+
+A change into `warning` or `critical` is announced through a polite live region. A change of value is not, because a live value can change every second.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | What the value is, such as "CPU". |
+| `value` | `number \| string \| null` | `null` | A number, formatted for the locale, a string shown as given, or `null`, shown as a dash and read as "No value". |
+| `unit` | `string` | none | The unit, such as `"%"` or `"ms"`. |
+| `source` | `string` | none | Where the value comes from, such as "Sensor 4". |
+| `target` | `number \| string` | none | The value the host aims for. |
+| `suggested` | `number \| string` | none | A value the system suggests. |
+| `quality` | `string` | `"good"` | `"good"`, `"stale"`, `"estimated"` or `"invalid"`. |
+| `alert` | `string` | `"none"` | `"none"`, `"warning"` or `"critical"`. |
+| `layout` | `"vertical" \| "horizontal"` | `"vertical"` | The label above a large value, or everything in one row. |
+| `decimals` | `number` | up to 2 | Decimals for a number, from 0 to 20. |
+| `locale` | `string` | the browser's | The locale for numbers, such as `"de-DE"`. |
+| `labels` | `object` | English | The words: `target`, `suggested`, `stale`, `estimated`, `invalid`, `warning`, `critical` and `noValue`. |
+| `announceAlerts` | `boolean` | `true` | Announces a change into an alert. ReadoutList turns it off and announces for its rows. |
+| `cssClass` | `string` | none | More classes for the root element. |
+
+`createReadout` throws when the container is missing, when `label` is empty, or when `quality`, `alert`, `layout`, `decimals` or a number `value` is not valid.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(partial)` | `void` | Changes any part of the reading, without a rebuild. |
+| `getReading()` | `ReadoutReading` | The whole reading, as last set. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the readout. A second call does nothing. |
+
+## Agent catalog
+
+It is `Readout` in the A2UI and MCP Apps catalog, at `display` conformance. A changed prop builds it again, which is cheap. `cssClass` is host-only.
+
+## Accessibility
+
+- A Readout is a `role="group"` named by its label.
+- The quality and the alert are words with an icon, never color alone.
+- The tilde of an estimate and the dash of no value are hidden from a screen reader, which reads "Estimated" and "No value" instead.
+- Nothing moves, so nothing changes under `prefers-reduced-motion`.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not live values.
+
+
+---
+
+<a id="readoutlist"></a>
+
+# ReadoutList
+
+Live values stacked as rows, such as a device's sensors or a service's health. Each row is a horizontal [Readout](../readout/README.md), so it shows the same quality and alert words. The label, value, unit, target, source and status columns line up across rows.
+
+## Quick Start
+
+Each row is a Readout, so load it first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/readout/readout.css">
+<link rel="stylesheet" href="components/readoutlist/readoutlist.css">
+
+<div id="sensors"></div>
+<script src="components/readout/readout.js"></script>
+<script src="components/readoutlist/readoutlist.js"></script>
+<script>
+    const sensors = createReadoutList("sensors", {
+        label: "Sensors",
+        decimals: 1,
+        items: [
+            { id: "temp", label: "Temperature", value: 21.4, unit: "°C", target: 22, source: "Sensor 1" },
+            { id: "co2", label: "CO2", value: 612, unit: "ppm", quality: "estimated" },
+        ],
+    });
+
+    sensors.update("temp", { value: 26.5, alert: "critical" });
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The list's name for a screen reader, such as "Sensors". |
+| `items` | `ReadoutListItem[]` | required | The rows: `{ id, label }` and any part of a Readout's reading. |
+| `decimals` | `number` | up to 2 | Decimals for a number, in every row. |
+| `locale` | `string` | the browser's | The locale for numbers, in every row. |
+| `labels` | `object` | English | The words, in every row, as Readout takes them. |
+| `cssClass` | `string` | none | More classes for the root element. |
+
+`createReadoutList` throws when the container is missing, when `label` is empty, when two items share an id, or when Readout is not loaded.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(id, partial)` | `void` | Changes any part of one row's reading. Throws on an unknown id. |
+| `setItems(items)` | `void` | Replaces the rows. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the list and its rows. A second call does nothing. |
+
+## Agent catalog
+
+It is `ReadoutList` in the A2UI and MCP Apps catalog, at `display` conformance. Readout is a declared dependency, so the adapter loads it. `cssClass` is host-only.
+
+## Accessibility
+
+- The list is a `role="list"` named by its label, and each row is a `role="listitem"` that holds a Readout group.
+- One polite live region announces a row's change into an alert, as "Temperature: Critical". The rows have none of their own, so a screen reader hears each alert once.
+- The columns line up through CSS subgrid. A column that no row uses takes no space.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not live values.
 
 
 ---
@@ -15262,6 +19670,11 @@ interface ReasoningAccordionOptions {
 | `setStepStatus(stepId, status)` | Update step status |
 | `setStepContent(stepId, markdown)` | Set/replace step markdown content |
 | `getTotalDuration()` | Sum of all step durations (ms) |
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each step's header is 44 px high, and the expand-all button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** A code block keeps its sideways scroll at the end, and a vertical swipe on it still scrolls the steps.
 
 ## Keyboard
 
@@ -15425,6 +19838,11 @@ effective = !readOnly && show
 - `refresh()` — Re-render
 - `destroy()` — Clean up
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the Add button, the group headers, each row's actions, and the add panel's items, search and fields are 44 px (`TOUCH_EXPERIENCE.md` section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A swipe on the list, or on the search results, scrolls it, and then the page, so a finger on a short one still scrolls the page (#304).
+
 ## Dark Mode
 
 All text colours use `var(--theme-*)` CSS custom properties that automatically adapt to `data-bs-theme="dark"`. The confidence badge uses component-scoped tokens `--rm-confidence-color` and `--rm-confidence-bg` on `.rm-root`, with a dark mode override block for `[data-bs-theme="dark"]`.
@@ -15434,6 +19852,112 @@ All text colours use `var(--theme-*)` CSS custom properties that automatically a
 ```javascript
 window.createRelationshipManager(options)
 ```
+
+
+---
+
+<a id="responderroster"></a>
+
+# ResponderRoster
+
+An incident's roles and the people asked to respond. Each role, such as incident commander, is a ControlLock, so the person can take it, release it or ask for it. Each responder shows as a PersonChip with their answer: requested, accepted, declined or no answer, and the time since they were asked. A responder who declined or did not answer can be asked again.
+
+The host decides every change, and answers with `updateRole` and `updateResponder`. It sits beside IncidentHeader, or under it on a narrow screen.
+
+## Quick Start
+
+Each role is a ControlLock and each person a PersonChip, so load them first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/personchip/personchip.css">
+<link rel="stylesheet" href="components/controllock/controllock.css">
+<link rel="stylesheet" href="components/responderroster/responderroster.css">
+
+<div id="incident-roster"></div>
+<script src="components/personchip/personchip.js"></script>
+<script src="components/controllock/controllock.js"></script>
+<script src="components/responderroster/responderroster.js"></script>
+<script>
+    const roster = createResponderRoster("incident-roster", {
+        me: { id: user.id, name: user.name },
+        roles: [
+            { id: "ic", label: "Incident commander", holder: incident.commander, allowTakeOver: true },
+            { id: "comms", label: "Communications lead", holder: null },
+        ],
+        responders: incident.pages.map((p) => ({
+            id: p.id, person: p.person, status: p.status, requestedAt: new Date(p.requestedAt),
+        })),
+        onRoleAction: async ({ role, action }) =>
+        {
+            const result = await api.post(`/incidents/${incident.id}/roles/${role}`, { action });
+            roster.updateRole(role, { holder: result.holder, request: result.request });
+        },
+        onRequestAgain: (id) => api.post(`/incidents/${incident.id}/pages/${id}/repeat`),
+    });
+
+    socket.on("page", (p) => roster.updateResponder(p.id, { status: p.status }));
+</script>
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `me` | `ControlLockPerson` | required | The person using the page. |
+| `roles` | `IncidentRole[]` | none | `{ id, label, holder, request, allowTakeOver }`, each shown as a ControlLock. |
+| `responders` | `IncidentResponder[]` | none | `{ id, person, status, requestedAt }`. |
+| `label` | `string` | "Roles and responders" | The region's name. |
+| `locale` | `string` | the browser's | The locale for the times. |
+| `labels` | `object` | English | The words, so a host can translate them. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onRoleAction` | `({ role, action }) => void \| Promise` | none | Asks the host to act on a role. A promise keeps the role's buttons busy. |
+| `onRequestAgain` | `(id) => void` | none | Asks the host to page a responder again. |
+
+A person is `{ id, name, avatarUrl?, email?, role?, status? }`, as for ControlLock.
+
+`createResponderRoster` throws when the container is missing, when `me` or a person has no id or name, when a role has no id or label, when two roles or two responders share an id, when a status is not known, when `requestedAt` is not a valid `Date`, or when ControlLock or PersonChip is not loaded.
+
+## Responders
+
+| `status` | Shown as | Request again |
+|----------|----------|---------------|
+| `"requested"` | An hourglass and "Requested" | No |
+| `"accepted"` | A green check and "Accepted" | No |
+| `"declined"` | A red cross and "Declined" | Yes |
+| `"noAnswer"` | A phone and "No answer" | Yes |
+
+The time since the request reads "asked 4 minutes ago", in the locale's words, and refreshes once a minute.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `updateRole(id, partial)` | `void` | Applies the host's outcome for a role: `holder` or `request`. An unknown id throws. |
+| `updateResponder(id, partial)` | `void` | Changes one responder. A new answer is announced. An unknown id throws. |
+| `setResponders(responders)` | `void` | Replaces the responders, with no announcement. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the roster, its locks and chips, and stops the refresh. A second call does nothing. |
+| `on("roleAction" \| "requestAgain", handler)` | unsubscribe | The handler receives `{ role, action }` or `{ id }`. |
+| `getState()` / `setState(state)` | | ResponderRoster keeps no view state, so these are empty. |
+
+## Keyboard
+
+The buttons are native buttons, reached with `Tab` and pressed with `Enter` or `Space`. When a responder's Request again goes away, the focus moves to the responder's row.
+
+## Agent catalog
+
+It is `ResponderRoster` in the A2UI and MCP Apps catalog, at `surface` conformance, with the `roleAction` and `requestAgain` events. ControlLock and PersonChip are declared dependencies, so the adapter loads them. The callbacks and `cssClass` are host-only.
+
+## Accessibility
+
+- The roster is a `role="region"` with a list of roles and a list of responders, each named.
+- Each Request again button is named with the person, such as "Request again: Kim Park".
+- A new answer is announced, such as "Sam Lee: Accepted". A refreshed time is not.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings for a document, not the people on an incident.
 
 
 ---
@@ -15475,12 +19999,19 @@ A Microsoft Office-style tabbed toolbar for organizing commands and controls int
 **A gallery option with `preview` HTML requires DOMPurify.** The Ribbon inserts that HTML only through `DOMPurify.sanitize()`. Without DOMPurify, a ribbon with a `preview` option throws and names the option. Load it before the Ribbon:
 
 ```html
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 ```
 
 Options with an icon, a color or a label need nothing extra.
+
+**A `number` control requires NumberInput.** It is built on NumberInput, which reads the locale and keeps the value when the text is not a number. Without `window.createNumberInput`, creating a ribbon with a `number` control, or adding a tab with one, throws and names the control. Load it before the Ribbon:
+
+```html
+<link rel="stylesheet" href="components/numberinput/numberinput.css">
+<script src="components/numberinput/numberinput.js"></script>
+```
 
 ## Quick Start
 
@@ -15612,7 +20143,15 @@ Same properties as button plus:
 | Property | Type | Description |
 |----------|------|-------------|
 | `type` | `"split-button"` | Control type |
-| `menuItems` | `RibbonSplitMenuItem[]` | Dropdown menu items |
+| `menuItems` | `RibbonSplitMenuItem[]` | Dropdown menu items. A pick calls the item's `onClick(item, on)` |
+| `rememberLast` | `boolean` | The main part runs and shows the item picked last. Not with `toggle` |
+| `primary` | `string` | With `rememberLast`, the menu item on the main part at first. Default: the first |
+| `options` | `RibbonSplitOption[]` | Checkboxes after the items, each `{ id, label, checked? }` |
+| `onOptionChange` | `(optionId, checked) => void` | Hears an option flip |
+
+**Remembering the last choice.** With `rememberLast: true`, the actions are the menu items. The main part shows the label and icon of the item picked last, and a click on it runs that item, as a pick from the menu does: the item's `onClick`, the control's `onClick`, `onControlClick` and the `controlClick` event with the item's id. The menu lists every item and marks the current one. The control's own `label` and `icon` are not shown, and its `tooltip` stays the title. `getControlValue()` answers the current item's id, so `getState()` keeps it, and `setControlValue(id, itemId)` sets it without an event. At `size: "large"` or `"mini"` the main part shows each item's icon, so every item needs one, and the Ribbon throws without.
+
+**Options.** `options` adds checkboxes after a separator, such as "With comments". A pick flips one and closes the menu. `onOptionChange` hears it, and so does the `controlClick` event, with the option's id as `value` and the checked ids after the flip as `options`. Each action receives the ids of the checked options, as the second argument of an item's `onClick`, the third of the control's `onClick`, and `options` on its `controlClick` event. `getState().splitOptions` keeps the checked ids of each split button, and `setState()` puts them back without an event, including for a tab not yet shown.
 
 #### gallery
 
@@ -15665,9 +20204,14 @@ Same properties as button plus:
 | `min` | `number` | Minimum value |
 | `max` | `number` | Maximum value |
 | `step` | `number` | Step increment |
-| `suffix` | `string` | Unit suffix text |
-| `width` | `string` | CSS width |
-| `onChange` | `(value) => void` | Change callback |
+| `suffix` | `string` | Unit shown beside the number, such as `%` |
+| `width` | `string` | CSS width of the text. The unit and the step buttons sit beside it |
+| `onChange` | `(value) => void` | Hears the person's new number. Values outside `min` and `max` move to the nearest limit |
+
+The field is a NumberInput, with up and down step buttons and NumberInput's keys. Its label is the Ribbon's own, and names the field for a screen reader.
+
+- **An emptied field reports nothing,** to `onChange` or the `controlClick` event, and `getControlValue()` answers `""`. Text that is not a number puts the last value back, and reports nothing. A number control never reports 0 for no value.
+- **`setControlValue(id, n)`** changes the field without reporting a change, and `""` empties it. A value that is not a number throws.
 
 #### checkbox / toggle
 
@@ -15758,6 +20302,12 @@ ribbon.setStatusBar(null);
 var wrapper = ribbon.getStatusBarElement();
 ```
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each tab, button, split button part, gallery option, dropdown, toggle, menu trigger, menu entry and backstage item is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Menu bar submenus** open on a click or a tap at once. With a mouse or a pen, hover opens them after a short delay and closes them after the pointer leaves (#241). With a mouse or a pen, moving over another menu-bar trigger while a menu is open moves the menu to it.
+- **Scrolling.** The tab bar, the gallery popup and the backstage keep their scroll to themselves at the end. The backstage fills the screen with `100dvh`.
+
 ## Keyboard
 
 | Key | Context | Action |
@@ -15769,6 +20319,11 @@ var wrapper = ribbon.getStatusBarElement();
 | ArrowLeft/Right | Tab bar | Navigate tabs |
 | Enter/Space | Tab bar | Activate tab |
 | ArrowDown | Menu trigger | Open menu |
+| ArrowDown | Split button's arrow part | Open its menu, focused on the first item |
+| Alt+ArrowDown | Split button's main part | Open its menu |
+| ArrowDown/Up, Home/End | Split menu | Move between the enabled items, wrapping |
+| Escape | Split menu | Close, and return the focus to the arrow part |
+| Tab | Split menu | Close |
 | ArrowRight | Submenu trigger | Open submenu |
 | ArrowLeft | Submenu | Close submenu |
 | Ctrl+F1 | Anywhere | Toggle ribbon collapse |
@@ -15861,7 +20416,23 @@ The Ribbon uses `position: relative` (not fixed), making it embeddable in any la
 
 ## Component Hosting
 
-The `custom` control type embeds existing components inside ribbon groups:
+The `custom` control type embeds existing components inside ribbon groups. Give it `mount` or `element`, not both. The Ribbon throws for neither or both.
+
+**`mount(container)`** fills a container the Ribbon gives. It runs once, when the container is first in the page, so a component created by element id finds it. The container's id is the Ribbon's id and the control's id, joined by a hyphen. A control in a tab not yet shown mounts when the tab is shown. Return a function to run when the Ribbon is destroyed. A mount that throws is logged, and the other controls still work.
+
+```javascript
+{
+    type: "custom",
+    id: "font-family",
+    width: "140px",
+    mount: function(container) {
+        var fd = createFontDropdown(container.id, { value: "Arial", size: "sm" });
+        return function() { fd.destroy(); };
+    }
+}
+```
+
+**`element`** is an element, or a function that makes one. The function runs while the tab is built, before its content is in the page, so a component that looks up its container by id needs `mount`.
 
 ```javascript
 {
@@ -16062,6 +20633,7 @@ The editor has three panels:
 | `Delete` / `Backspace` | Remove selected node |
 | `F2` | Focus the first property field (rename) |
 | `ArrowUp` / `ArrowDown` | Move selection in tree |
+| `Alt + ArrowUp` / `Alt + ArrowDown` | Move the selected node one place up or down, as **Move Up** and **Move Down** do |
 
 ## Drag-and-Drop
 
@@ -16069,6 +20641,25 @@ The editor has three panels:
 - Groups can be dragged between tabs
 - Tabs can be reordered
 - Drop position: top 25% = before, middle 50% = inside, bottom 25% = after
+
+## Pointer and touch
+
+- **Every move works without a drag.** **Move Up** and **Move Down** in the toolbar, or `Alt + ArrowUp` and `Alt + ArrowDown`, move the selected node one place. Past the first or last place among its siblings, a control moves into the end of the group before or the start of the group after, and a group into the tab before or after. The selection stays on the node. The tree drags use the browser's HTML drag and drop, which a finger cannot always start.
+- **Drag the divider** between the tree and the properties to change the tree's width. A vertical swipe that starts on it still scrolls (`touch-action: pan-y`). A canceled drag puts the width back. Under a coarse pointer its target is 44 CSS pixels wide.
+- **A long press on a row** does not open the iOS callout.
+- **The hover colors** show only on a device with hover.
+- **A scroll that reaches the end** of the tree, the properties or a menu stays there and does not move the page.
+
+## States
+
+| State | What a person sees |
+|---|---|
+| Empty | A tree with no tabs. The properties panel has nothing to edit. |
+| Selected | The node's row is highlighted, and the properties panel edits it. |
+| Dragging | A line above or below a row shows where the node will go, and a highlighted row shows that it will go inside. |
+| Focused | A focus ring on the focused control. |
+
+The builder has no loading, disabled or read-only state.
 
 ## Export Formats
 
@@ -16084,6 +20675,136 @@ Standard `RibbonOptions` object — paste directly into `createRibbon()` calls.
 
 - **Ribbon** (`ribbon.js` + `ribbon.css`) — required for live preview
 - **Bootstrap Icons** — icon picker uses Bootstrap Icon classes
+
+
+---
+
+<a id="richbutton"></a>
+
+# RichButton
+
+A button with a label, a description of up to two lines, and optional icons before and after the text. Use it for an action that a short label cannot explain, such as "Import from CSV" with "Columns are matched by name". The icon sits beside the text, for a list, or above it, for a tile. A set of rich buttons can fill a grid.
+
+For a short action, use a plain button. For picking one option from several, use ChoiceCards.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/richbutton/richbutton.css">
+
+<div id="import"></div>
+<script src="components/richbutton/richbutton.js"></script>
+<script>
+    createRichButton("import", {
+        label: "Import from CSV",
+        description: "Columns are matched by name.",
+        icon: "filetype-csv",
+        trailingIcon: "chevron-right",
+        onClick: () => openImport(),
+    });
+</script>
+```
+
+### A grid of tiles
+
+```js
+for (const tile of tiles)
+{
+    createRichButton(tile.containerId, {
+        label: tile.label,
+        description: tile.description,
+        icon: tile.icon,
+        layout: "vertical",
+        fullWidth: true,
+        fullHeight: true,
+        onClick: tile.run,
+    });
+}
+```
+
+Put the containers in a CSS grid. With `fullHeight`, every tile in a row has the same height.
+
+### Disabled, with a reason
+
+A reason is shown through HelpTooltip, so load it first.
+
+```html
+<link rel="stylesheet" href="components/helptooltip/helptooltip.css">
+<script src="components/helptooltip/helptooltip.js"></script>
+```
+
+```js
+createRichButton("sync", {
+    label: "Sync with the warehouse",
+    disabled: true,
+    disabledReason: "An administrator has to connect the warehouse first.",
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The action's name, on one line. |
+| `description` | `string` | none | What the action does. Two lines on screen, cut with an ellipsis. A screen reader reads all of it. |
+| `icon` | `string` | none | An icon before the text: a Bootstrap Icons name, such as `"upload"`, or icon classes. |
+| `trailingIcon` | `string` | none | An icon after the text, such as `"chevron-right"` for an action that goes somewhere. |
+| `layout` | `"horizontal" \| "vertical"` | `"horizontal"` | The icon beside the text, or above it for a tile. |
+| `variant` | `"default" \| "primary"` | `"default"` | A bordered surface, or the same with the accent color, for the recommended action. |
+| `fullWidth` | `boolean` | `false` | Stretches the button to the width of its container. |
+| `fullHeight` | `boolean` | `false` | Stretches the button to the height of its container. |
+| `href` | `string` | none | Makes the button a link. It must be an `http`, `https` or relative address. |
+| `disabled` | `boolean` | `false` | The button cannot be pressed. It stays in the tab order. |
+| `disabledReason` | `string` | none | Why it is disabled, read by a screen reader and shown in a help tooltip. Needs HelpTooltip. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onClick` | `(event) => void` | none | Fires on a press, before a link is followed. |
+
+`createRichButton` throws in these cases:
+- The container is missing.
+- `label` is empty.
+- `layout` or `variant` is not a known value.
+- `href` is not an `http`, `https` or relative address, such as `javascript:`.
+- `disabledReason` is given and HelpTooltip is not loaded.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `setLabel(label)` | `void` | Changes the label. Throws on an empty label. |
+| `setDescription(text)` | `void` | Changes the description. An empty string removes it. |
+| `enable()` | `void` | Enables the button, and drops its reason. |
+| `disable(reason?)` | `void` | Disables the button, with an optional reason, which needs HelpTooltip. |
+| `isDisabled()` | `boolean` | Whether the button is disabled. |
+| `focus()` | `void` | Focuses the button. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the button and its tooltip. A second call does nothing. |
+| `on("press", handler)` | unsubscribe | The handler receives an empty record for each press. |
+| `getState()` / `setState(state)` | | RichButton keeps no view state, so these are empty. |
+
+## Keyboard
+
+It is a native button or link, so `Enter` presses it, and `Space` presses a button. It adds no keys of its own.
+
+## Agent catalog
+
+It is `RichButton` in the A2UI and MCP Apps catalog, at `surface` conformance with no state. A press sends the `press` event. `onClick` and `cssClass` are host-only. HelpTooltip is a declared dependency, so the adapter loads it.
+
+## Accessibility
+
+- The accessible name is the label. The accessible description is the whole description, and then the disabled reason.
+- The description is cut on screen only. A `title` holds the whole text for a pointer user.
+- A disabled button has `aria-disabled="true"`, not `disabled`, so it stays in the tab order and its reason can be read. A disabled link loses its `href`, and keeps `role="link"` and a tab stop.
+- The icons are hidden from a screen reader.
+- Under a coarse pointer, it is at least 44 px high.
+
+## Dependencies
+
+| Dependency | Required | Notes |
+|------------|----------|-------|
+| HelpTooltip | For `disabledReason` | Shows the reason |
+| Bootstrap Icons | For icons | Or an icon pack's stylesheet |
+| Enterprise Theme CSS | Yes | Theme variables |
 
 
 ---
@@ -16188,6 +20909,15 @@ type FormattingAction =
 ```
 
 Default toolbar actions: `["bold", "italic", "strikethrough", "link", "code"]`
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The text belongs to the operating system: a tap puts the caret, a long press starts its selection, and a drag selects or scrolls as the browser does.
+
+- **The selection toolbar stays in the visible area.** It shows below the selection, or above it when below would pass the top of the on-screen keyboard. It reads `visualViewport`, and moves when the keyboard opens or closes (#181).
+- **A button acts on the click.** A press keeps the selection and the focus in the text, and a press that slides off the button does nothing.
+- **Targets.** Under a coarse pointer, the toolbar's buttons are 44 px. Hover colors show only on a device with hover.
+- **Not provided.** A task checkbox keeps its size, because it sits in a line of text.
 
 ## Keyboard Shortcuts
 
@@ -16422,6 +21152,10 @@ document.getElementById("workspace").addEventListener("mousemove", function(e) {
 });
 ```
 
+## Pointer and touch
+
+The cursor line follows a mouse, a pen, or a finger while it is down on the ruler, and hides when the pointer leaves. A ruler takes no gesture of its own, so a swipe on it scrolls the page as usual. Nothing in it needs a target size or a hover style (`TOUCH_EXPERIENCE.md` section 6.2, #181).
+
 ## CSS Classes
 
 | Class | Description |
@@ -16599,6 +21333,12 @@ var sb = createSearchBox("container", {
 });
 ```
 
+## Pointer and touch
+
+- **Choosing a suggestion.** A suggestion is chosen on the click, at the release, so a press that slides off a wrong one chooses nothing, and a finger that scrolls the list chooses nothing (`TOUCH_EXPERIENCE.md` section 9, items 1 and 2). The press keeps focus in the field.
+- **Targets.** Under a coarse pointer the field, the clear button and each suggestion are 44 px, in every size (section 7).
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the suggestions stays in the list.
+
 ## Accessibility
 
 - Root element: `role="search"`
@@ -16717,7 +21457,7 @@ const result = await dialog.show();
 | `onCancel` | `() => void` | -- | Callback when user cancels |
 | `size` | `string` | `"md"` | `"sm"`, `"md"`, `"lg"` |
 | `cssClass` | `string` | -- | Additional CSS class on the dialog |
-| `closeOnBackdrop` | `boolean` | `true` | Close when clicking outside |
+| `closeOnBackdrop` | `boolean` | `true` | Close on a tap or a click outside. While the person has changed who has access, or picked people not yet added, it stays open |
 | `closeOnEscape` | `boolean` | `true` | Close on Escape key |
 | `keyBindings` | `Record<string, string>` | -- | Override default key bindings |
 | `onRemoveConfirm` | `(person: { id: string; name: string }) => Promise<boolean>` | -- | Confirmation callback before removing a person's access. Return `true` to proceed, `false` to cancel. If omitted, removal is immediate. |
@@ -16761,6 +21501,12 @@ Pass `contained: true` with a `container` element and `createShareDialog` shows 
 ### Over A2UI
 
 ShareDialog is in the A2UI catalog. It is always contained. Done sends `onShare` with `{ added, changed, removed }`, and cancelling sends `onCancel`. People searches go to the agent, as PeoplePicker's do (`onSearch` with `searchResult`). `searchUrl` and `onRemoveConfirm` are the host's.
+
+## Pointer and touch
+
+- **A tap outside** closes the dialog only when nothing is unsaved (`TOUCH_EXPERIENCE.md` section 6.1). While the person has added, changed or removed access, or picked people not yet added, the tap does nothing. **Cancel**, `Escape` and `close()` do not change. `closeOnBackdrop: false` turns the tap off.
+- **Targets.** Under a coarse pointer the close button, each access list and remove button, **Add**, **Cancel** and **Done** are 44 px. Hover colors show only on a device with hover.
+- **Scrolling and height.** The body and the access list keep their scroll at the end. The dialog's height uses `100dvh`.
 
 ## Keyboard
 
@@ -17029,6 +21775,25 @@ In floating mode, dragging the sidebar near a viewport edge (within 40px) shows 
 | StatusBar | 1040 |
 | Bootstrap modals | 1050+ |
 
+## Pointer and touch
+
+- **Drag the title bar** of a floating sidebar to move it, or onto a dock zone to dock it. The title bar takes the touch at once (`touch-action: none`).
+- **Drag a resize handle** to change the width or the height.
+- **A canceled drag changes nothing.** The browser cancels a drag when it takes the gesture for a scroll or when a call arrives. A title bar drag puts the panel back where it was and does not dock. A resize puts the size back, and `onResize` hears nothing, as it hears only a finished resize.
+- **Hover colors** show only on a device with hover. A scroll that reaches the end of the content or the tab bar stays there and does not move the page.
+- **Without a drag:** the arrow keys resize from a focused handle, and `float()`, `dock()` and `setWidth()` do it from code.
+
+## States
+
+| State | What a person sees |
+|---|---|
+| Docked | The sidebar at the left or right edge, beside the page. |
+| Floating | The sidebar over the page, with a title bar to move it by. |
+| Collapsed | A narrow strip with the sidebar's icon and title. |
+| Dragging | The dock zones show while a title bar drag is under way. |
+
+The sidebar has no loading, empty, disabled or read-only state. Its content shows its own.
+
 ## Accessibility
 
 - Root: `role="complementary"` with descriptive `aria-label`
@@ -17038,6 +21803,89 @@ In floating mode, dragging the sidebar near a viewport edge (within 40px) shows 
 - Resize handle: `role="separator"`, `aria-valuenow/min/max`, arrow keys (10px steps)
 - Collapsed strip: keyboard-accessible (Enter/Space to expand)
 - No focus trapping (persistent panel, not modal)
+
+
+---
+
+<a id="sitebackdrop"></a>
+
+# SiteBackdrop
+
+A light and a dark image, fixed behind a whole public page, faint enough that every component above it stays readable. The page writes it as markup, so it needs no inline style and works under a Content-Security-Policy with no `unsafe-inline`. It is decoration only.
+
+For a picture beside text, use MediaFrame. For a band of color, use a SiteSection band.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/sitebackdrop/sitebackdrop.css` |
+| JS | `components/sitebackdrop/sitebackdrop.js` (optional) |
+| Types | `components/sitebackdrop/sitebackdrop.d.ts` |
+
+## Requirements
+
+- The theme's `css/custom.css`.
+- No script. `sitebackdrop.js` only renders the same markup from data.
+
+## Canonical markup
+
+### A backdrop
+
+```html
+<div class="sitebackdrop" aria-hidden="true">
+  <img class="sitebackdrop-light" src="/art/backdrop-light.webp" alt="" width="2048" height="2048" decoding="async">
+  <img class="sitebackdrop-dark" src="/art/backdrop-dark.webp" alt="" width="2048" height="2048" decoding="async">
+</div>
+```
+
+- **Write it first in `<body>`,** as a direct child. It is fixed behind everything, from SiteHeader to SiteFooter.
+- **Decoration only:** `aria-hidden="true"` and `alt=""`, so assistive technology never meets it. It takes no focus and no clicks.
+- **The two images** are the light and the dark copy. The stylesheet shows the one that matches `data-bs-theme`, and ThemeToggle switches it at once. One image needs no class: leave out the `sitebackdrop-dark` image and the `sitebackdrop-light` class.
+- **It covers the window** from its center at every width, with no sideways scroll. An `img` cannot repeat, so make the image large enough for a wide window, such as 2048 pixels square.
+- **The theme keeps it faint:** the image shows at half opacity over the page's background. Make the image low in contrast as well, so text above it keeps AA contrast in both modes.
+- **It never moves:** no parallax and no animation.
+- **Forced colors and print** hide it.
+
+## The page above it
+
+- **A plain SiteSection and a plain MarketingHero** let the backdrop show through on a page that has one. On a page without one they keep the page's background, exactly as before.
+- **The bands** (SiteSection's muted and emphasis bands, CTABand, MarketingHero's band), SiteHeader and SiteFooter keep their own backgrounds above it.
+
+## From data
+
+```javascript
+createSiteBackdrop(document.body, {
+    image: { src: "/art/backdrop-light.webp", dark: "/art/backdrop-dark.webp", width: 2048, height: 2048 },
+});
+```
+
+The factory puts the same markup first in the container, usually `document.body`.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `image` | `{ src, dark?, width, height }` | required | The image, its dark copy, and its own size. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+### What the factory refuses
+
+- No `image.src`, or no `image.width` and `image.height`.
+- A second backdrop on the page. One page has one.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `destroy()` | Removes the backdrop. Idempotent. |
+| `getElement()` | The root `div`, or `null` after `destroy()`. |
+
+## Accessibility
+
+- Hidden from assistive technology, and never focusable or clickable.
+- Text above it keeps its contrast: the theme halves the image, and the image should be low in contrast.
+- Forced colors hide it, so the system's colors are never under a picture.
 
 
 ---
@@ -17218,6 +22066,28 @@ displaced deliberately.
 | `columns` | `1 \| 2 \| 3 \| 4` | derived | Derived from rendered blocks, clamped to 4. |
 | `cssClass` | `string?` | none | Extra class(es) on the root. |
 
+A link is `{ text, href?, attributes? }`. A link with no `href` renders as a `<button>`, styled as the links are. `attributes` adds `data-*` and `aria-*` attributes to the link or the button. Any other name throws, so no inline event handler can be set.
+
+### A button in the legal row
+
+A "Cookie settings" button, which a consent banner opens its settings from, is a legal link with no `href`:
+
+```js
+legal: { copyright: "© 2026 Outcrop Inc", links: [
+    { text: "Privacy", href: "/privacy/" },
+    { text: "Cookie settings", attributes: { "data-consent-open": "" } },
+] }
+```
+
+A static page writes the same markup by hand. The button takes the links' muted and visited colors, and a 44 px target under a coarse pointer:
+
+```html
+<ul class="sitefooter-legallinks">
+  <li><a href="/privacy/">Privacy</a></li>
+  <li><button type="button" data-consent-open>Cookie settings</button></li>
+</ul>
+```
+
 `headingLevel` defaults to `2` and accepts `2` through `6`. A footer that
 hardcodes `h2` can break the heading outline of a page whose main content
 stops at `h3`, so pick the level that fits the page.
@@ -17251,6 +22121,408 @@ through `npm run build:info`, so it belongs in the page template.
   the Sass. It declares no component palette, so check `[13]` does not apply.
   What no gate does is render the component and measure pixels, so a token
   used somewhere the gate does not model is still on you; see DEBT-VR-10.
+
+## Width
+
+The footer holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with SiteHeader and MarketingHero. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each link is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
+
+---
+
+<a id="siteheader"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the SiteHeader component — the top bar of a public page, CSS-first. -->
+
+<!-- ⚓ COMPONENT: SiteHeader -->
+<!-- 📜 PURPOSE: Markup contract, the menu, the sticky option and adopting a static page's markup. -->
+<!-- 🔗 RELATES: [[SiteFooter]], [[MarketingHero]], [[ThemeToggle]], specs/siteheader.prd.md -->
+
+# SiteHeader
+
+The top bar of a public page: the brand, the main links, utility links, up to
+two actions and a slot for ThemeToggle. A main link may open a short group of
+links. On a narrow screen a menu button
+collapses them.
+
+**The CSS is the contract; the JS is a convenience.** A static page links the
+stylesheet and writes the markup below. With no script, every link shows at
+every width, and the menu wraps. The script adds the menu button that
+collapses the links below 992 px. A unit test adopts the markup below and
+compares it with the factory's own, so the two cannot drift.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/siteheader/siteheader.css` |
+| JS (for the menu button) | `components/siteheader/siteheader.js` |
+| Types | `components/siteheader/siteheader.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens, the `.skip-link` and the `.btn` of the primary action.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+```html
+<header class="siteheader siteheader-sticky">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="siteheader-bar">
+    <a class="siteheader-brand" href="/"><span class="siteheader-name">Outcrop</span></a>
+    <button class="siteheader-menubutton" type="button" aria-expanded="false" aria-controls="site-menu" hidden><span class="siteheader-menuicon" aria-hidden="true"></span>Menu</button>
+    <div class="siteheader-menu" id="site-menu">
+      <nav class="siteheader-nav" aria-label="Main">
+        <ul class="siteheader-links">
+          <li><a href="/apps/">Apps</a></li>
+          <li><a href="/blog/" aria-current="page">Blog</a></li>
+        </ul>
+      </nav>
+      <nav class="siteheader-utility" aria-label="Secondary">
+        <ul class="siteheader-utilitylinks">
+          <li><a href="/support/">Support</a></li>
+          <li><a href="/privacy/">Privacy</a></li>
+        </ul>
+      </nav>
+      <div class="siteheader-actions">
+        <a class="siteheader-action" href="/contact/">Contact</a>
+        <a class="siteheader-action btn btn-primary" href="/signin/">Sign in</a>
+      </div>
+      <div class="siteheader-slot"></div>
+    </div>
+  </div>
+</header>
+```
+
+- **Leave out what you do not need.** Each of the brand, the two navigations, the actions and the slot is optional.
+- **The menu button stays in the markup, with `hidden`.** The script removes `hidden`. Without the script, the button stays hidden and every link shows.
+- **`aria-controls` names the menu's `id`.** Choose any id that is unique on the page.
+- **The skip link's `href`** names the id of the page's main content, such as `<main id="main">`.
+- **Drop `siteheader-sticky`** for a header that scrolls away with the page.
+- **The brand** may hold an `<img>` or an inline `<svg>` before the name. Give an image `alt=""` when the name is there too.
+
+## A link that opens a group
+
+A main link may open a short group of links. The group is a native `<details>`, so it opens and closes with no script. Write it in place of a link in the main links:
+
+```html
+<nav class="siteheader-nav" aria-label="Main">
+  <ul class="siteheader-links">
+    <li>
+      <details class="siteheader-group">
+        <summary>Platform</summary>
+        <ul class="siteheader-grouplinks">
+          <li><a href="/platform/">Overview</a></li>
+          <li><a href="/platform/explorer/" aria-current="page">Explorer</a></li>
+        </ul>
+      </details>
+    </li>
+    <li><a href="/docs/">Docs</a></li>
+  </ul>
+</nav>
+```
+
+- **The summary opens the group and goes nowhere.** If the group's section has a page of its own, make it the group's first link, as Overview is above.
+- **Mark the current page inside the group.** The link to it carries `aria-current="page"`, and the summary then shows the lighter bar of the section that holds it.
+- **Only the main links take a group,** and a group holds only links.
+- **At and above 992 px** the group opens as a panel below its summary. Below 992 px it opens in place, as a nested list.
+- **With the script,** `Escape` closes the open group and returns the focus to its summary. The group also closes when the focus or a click moves outside it, or when a link in it is clicked.
+
+From data, a group is `{ text, links }` in `links`:
+
+```js
+links: [
+    { text: "Platform", links: [
+        { text: "Overview", href: "/platform/" },
+        { text: "Explorer", href: "/platform/explorer/" },
+    ] },
+    { text: "Docs", href: "/docs/" },
+],
+```
+
+## Turning the menu on in a static page
+
+Load the script, then call the factory from your own external script, with `adopt: true`. It adopts the header in the container and replaces no node.
+
+```html
+<link rel="stylesheet" href="https://static.knobby.io/components/siteheader/siteheader.css">
+<script src="https://static.knobby.io/components/siteheader/siteheader.js" defer></script>
+<script src="/js/site.js" defer></script>
+```
+
+```js
+// site.js
+createSiteHeader(document.body, { adopt: true });
+```
+
+To add ThemeToggle, mount it in the slot from the same script:
+
+```js
+createThemeToggle({ container: document.querySelector(".siteheader-slot"), onChange: saveMode });
+```
+
+## From data
+
+```js
+const header = createSiteHeader("header-host", {
+    brand: { name: "knobby.io", href: "/" },
+    links: [
+        { text: "Platform", href: "/platform/", current: true },
+        { text: "Vision", href: "/vision/" },
+        { text: "Docs", href: "/docs/" },
+    ],
+    actions: [
+        { text: "Contact", href: "/contact/" },
+        { text: "Sign in", href: "https://app.knobby.io/", primary: true },
+    ],
+    sticky: true,
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `brand` | `{ name, href?, logo? }` | none | A link to the home page (`href`, default `/`) with the name, and an optional logo node, never parsed. |
+| `links` | `Array<SiteHeaderLink \| SiteHeaderGroup>` | `[]` | The main links, in a `nav` named by `labels.nav`. A `SiteHeaderGroup` opens a group of links. See [A link that opens a group](#a-link-that-opens-a-group). |
+| `utility` | `SiteHeaderLink[]` | `[]` | Utility links, such as Support, Privacy and Terms, in a `nav` named by `labels.utility`. |
+| `actions` | `SiteHeaderAction[]` | `[]` | At most two, such as Contact and Sign in. `primary: true` styles one as the primary button. A third throws. |
+| `slot` | `HTMLElement` | none | A node shown at the end of the menu, such as a ThemeToggle's element. |
+| `skipTarget` | `string` | `"main"` | The id the skip link moves to. |
+| `sticky` | `boolean` | `false` | Sticks the header to the top. See [Sticky](#sticky). |
+| `labels` | `{ skip?, nav?, utility?, menu? }` | `"Skip to content"`, `"Main"`, `"Secondary"`, `"Menu"` | Every string the header shows or speaks. |
+| `adopt` | `boolean` | `false` | Adopts the header markup in the container. The content options are then ignored. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+A `SiteHeaderLink` is `{ text, href?, current? }`. `current: true` sets `aria-current="page"`, on the link to the current page. `current: "location"` sets `aria-current="location"`, on the link to the section that holds the current page, such as Platform on `/platform/explorer/`. A link with no `href` renders as a button, whose click only reaches `linkClick` subscribers. A `SiteHeaderAction` adds `primary?`. A `SiteHeaderGroup` is `{ text, links }`, with at least one link. It takes no `href` and no `current`, and a group in `utility` or `actions`, or inside a group, throws.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `open()` / `close()` | Opens or closes the menu. |
+| `isOpen()` | True while the menu is open. |
+| `on("linkClick", handler)` | Hears a click on a link or an action, with `{ text, area }`, `area` being `"nav"`, `"utility"`, `"action"` or `"brand"`. A link in a group reports `"nav"`. A click on a group's summary reports nothing. Returns the unsubscribe. An anchor still follows its `href`. |
+| `getElement()` | The root `<header>`. |
+| `destroy()` | Removes the listeners and the height property. A rendered header leaves the page. An adopted header stays, as the server sent it, with its menu button hidden again. Idempotent. |
+
+## The menu
+
+Below 992 px, the script shows the menu button and collapses the links behind it.
+
+- **A disclosure, not a dialog.** The button carries `aria-expanded` and `aria-controls`. The menu opens below the bar, in the page's flow. Focus is not trapped.
+- **It closes** on `Escape`, which returns the focus to the button, on a click on a link or an action, and when the window widens to 992 px.
+- At and above 992 px the links are one row, which wraps before it overflows.
+
+## Sticky
+
+With `siteheader-sticky`, or `sticky: true`, the header sticks to the top of the window. The script keeps `--siteheader-height` on `<html>` at the header's height. A page with a sticky header gets `scroll-padding-top` of that height on `<html>`, so a heading reached by a link stops below the header. Without the script, the padding is 4.5 rem.
+
+## Width
+
+The bar holds its content in the theme's 1200 px page width (`--theme-page-width`), in line with MarketingHero and SiteFooter. The border and background still run the full window. Below 1239 px the content sits 19.5 px from each edge (`--theme-page-gutter`). See `specs/public-surfaces.prd.md`.
+
+## Pointer and touch
+
+Under a coarse pointer, every link, action and the menu button are at least 44 px tall (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
+## Keyboard
+
+| Key | Action |
+|-----|--------|
+| `Tab` | The skip link first, then the brand, the menu button, and each link and action in order. |
+| `Enter` / `Space` on the menu button | Opens or closes the menu. |
+| `Enter` / `Space` on a group's summary | Opens or closes the group. |
+| `Escape` in an open group | Closes the group, and returns the focus to its summary. |
+| `Escape` | Closes the open menu, and returns the focus to the menu button. |
+
+## Accessibility
+
+- The root is a `header` landmark. The main links are a `nav` named "Main", and the utility links a `nav` named "Secondary".
+- The skip link is the first focusable element, and shows on focus.
+- The current section carries `aria-current="page"`, and shows with a bar under it as well as its color.
+- On a deeper page, the section that holds it carries `aria-current="location"`, and shows a lighter bar: the same bar in the secondary text color, with the link at its normal weight. A hand-written header gets it from the attribute alone.
+- A group's summary is a native `<summary>`, so a screen reader announces it as expanded or collapsed with no ARIA from the script.
+- All colors come from the theme tokens, in light and dark modes. The open panel has a border, so it keeps its edge under forced colors.
+
+
+---
+
+<a id="sitesection"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the SiteSection component — a public page's content region, CSS-first. -->
+
+<!-- ⚓ COMPONENT: SiteSection -->
+<!-- 📜 PURPOSE: Markup contract for a section, its header, its bands, long text and a pull quote. -->
+<!-- 🔗 RELATES: [[MarketingHero]], [[SiteHeader]], [[SiteFooter]], specs/sitesection.prd.md -->
+
+# SiteSection
+
+The region of a public page that holds its text, tables and media, between
+MarketingHero and SiteFooter. It keeps its content in the page width, in line
+with the header, the hero and the footer, and keeps running text to a
+readable measure. It can open with a header and sit on a band.
+
+**The CSS is the contract; the JS is a convenience.** SiteSection needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/sitesection/sitesection.css` |
+| JS (optional) | `components/sitesection/sitesection.js` |
+| Types | `components/sitesection/sitesection.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens and the page tokens.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+### A section with a header
+
+```html
+<section class="sitesection" aria-labelledby="what-it-does">
+  <header class="sitesection-header">
+    <h2 class="sitesection-title" id="what-it-does">What it does today</h2>
+    <p class="sitesection-eyebrow">Platform</p>
+    <p class="sitesection-lede">One record of people, items and permissions, shared by every app.</p>
+  </header>
+  <p>Each app reads the same record, so a change in one shows in all of them.</p>
+</section>
+```
+
+- **The section is named by its heading,** through `aria-labelledby`. A section with no heading has no header and no `aria-labelledby`.
+- **The page chooses the heading level.** Write `h2`, `h3` or `h4`.
+- **The eyebrow follows the title** in the markup, and the stylesheet lifts it above the title. The heading stays first, so a screen reader reaches it first. The eyebrow and the lede are optional.
+- **The content follows the header,** with no wrapper: paragraphs, lists, tables, code, a MediaFrame or any section component.
+
+### A centered header on a band
+
+```html
+<section class="sitesection sitesection-muted" aria-labelledby="platform-title">
+  <header class="sitesection-header sitesection-header-centered">
+    <h2 class="sitesection-title" id="platform-title">One platform under every app</h2>
+    <p class="sitesection-eyebrow">Enterprise platform</p>
+  </header>
+</section>
+```
+
+- **`sitesection-header-centered`** centers the header, for a grid of features beneath it. The header is left-aligned by default.
+- **`sitesection-muted`** sets the section on the muted band, the sunken surface.
+- **`sitesection-emphasis`** sets it on the emphasis band, the inverse surface, for the one statement a page wants to stand out. Its text, links, buttons and focus ring take the inverse ink, so they keep WCAG 2.2 AA contrast in light and dark modes.
+- **A band's background runs the full window,** and its content stays in the page width. Under forced colors, a border marks its top and bottom.
+
+### Long text
+
+```html
+<section class="sitesection sitesection-prose" aria-labelledby="vision-title">
+  <header class="sitesection-header">
+    <h2 class="sitesection-title" id="vision-title">Our vision</h2>
+  </header>
+  <p>Work is shared by people and the agents that help them.</p>
+</section>
+```
+
+- **`sitesection-prose`** keeps every part of the section to the readable measure, for long text such as a Vision or a Legal page. The text stays aligned with the hero's left edge.
+
+### A pull quote
+
+```html
+<figure class="sitesection-pullquote">
+  <blockquote><p>Every change is in view, so nothing is lost between people and agents.</p></blockquote>
+  <figcaption>A product lead</figcaption>
+</figure>
+```
+
+- **The quote is set larger than the body,** with a bar at its left. The attribution goes in the `figcaption`.
+- **With no attribution,** write the class on the `blockquote` itself: `<blockquote class="sitesection-pullquote">`.
+
+## Width and measure
+
+- **The page width.** The content sits in the 1200 px page width (`--theme-page-width`), in line with SiteHeader, MarketingHero and SiteFooter. Below 1239 px it sits 19.5 px from each edge.
+- **The measure.** In a section with no `sitesection-prose`, running text keeps to 70 characters a line: each paragraph, list, block quote and heading with no class. A table, a figure, a code block or a component takes the full width. Markdown writes its text with no class, so a page of Markdown gets the measure as it is.
+
+## Spacing
+
+- **The space above and below** a section is `--theme-section-space`, 40 to 80 px.
+- **Sections follow one another with no spacing classes.** A section on no band that follows another section on no band, or a hero on no band, drops its top padding, so the space between them is not doubled. A band keeps its padding, because its background shows where it starts.
+- **A heading reached by a link** stops below a sticky SiteHeader. SiteHeader sets this already, through `scroll-padding-top`.
+
+## Content
+
+The stylesheet styles what Markdown writes, as direct children of the section: headings `h2` to `h4`, paragraphs, lists, block quotes, tables, inline code, code blocks and links. A table wraps a long cell, and a code block wraps a long line, so a narrow window does not scroll the page.
+
+## From data
+
+```js
+createSiteSection("platform-host", {
+    title: "One platform under every app",
+    eyebrow: "Enterprise platform",
+    centered: true,
+    band: "muted",
+    content: [grid],   // elements, appended after the header
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `title` | `string` | none | The heading. It names the section. |
+| `titleId` | `string` | a generated id | The heading's id. |
+| `level` | `2`, `3` or `4` | `2` | The heading's level. |
+| `eyebrow` | `string` | none | A small label above the heading. Needs a `title`. |
+| `lede` | `string` | none | One or two sentences below the heading. Needs a `title`. |
+| `centered` | `boolean` | `false` | Adds `sitesection-header-centered`. |
+| `band` | `"muted"` or `"emphasis"` | none | Adds `sitesection-muted` or `sitesection-emphasis`. |
+| `prose` | `boolean` | `false` | Adds `sitesection-prose`. |
+| `content` | `HTMLElement` or `HTMLElement[]` | none | Appended after the header, as nodes. Never parsed. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- an `eyebrow` or a `lede` is given with no `title`;
+- `band` is not `"muted"` or `"emphasis"`;
+- `level` is not 2, 3 or 4.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<section>`. |
+| `destroy()` | Removes the section from the page. Idempotent. |
+
+## Accessibility
+
+- The root is a `<section>`, named by its heading. The heading comes before the eyebrow in the markup.
+- All text and links keep WCAG 2.2 AA contrast on the page surface and on both bands, in light and dark modes.
+- The section ships no motion.
+- Usable at 320 px with no horizontal page scroll.
 
 
 ---
@@ -17367,6 +22639,12 @@ interface SizePreset {
 }
 ```
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px, and each size and the custom link 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -17446,6 +22724,10 @@ Animated placeholder component that mimics content layout during loading. CSS sh
 window.createSkeletonLoader
 ```
 
+## Pointer and touch
+
+- **No pointer input.** A skeleton takes no tap, hover or drag, so it has nothing to change on a touch screen.
+
 ## Accessibility
 
 - Root has `role="status"`, `aria-busy="true"`, `aria-label="Loading content"`
@@ -17453,6 +22735,140 @@ window.createSkeletonLoader
 - Consumer should set `aria-busy="false"` on parent when content loads
 
 See `specs/skeletonloader.prd.md` for the complete specification.
+
+
+---
+
+<a id="slatimer"></a>
+
+# SlaTimer
+
+One or more timers for one record, such as a support ticket or an incident. Each timer counts down to a due time, or counts up from a start. A timer with a due time has a state: within the target, warning, breached, paused or met. Each state has a color, an icon and a word, so it never depends on color alone.
+
+With business hours, the clock only moves inside the working days and hours of one time zone.
+
+The host's SLA engine decides the due times and the pauses. SlaTimer shows them, and says when a state changes, so the host can escalate.
+
+## Quick Start
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/slatimer/slatimer.css">
+
+<div id="ticket-sla"></div>
+<script src="components/slatimer/slatimer.js"></script>
+<script>
+    const sla = createSlaTimer("ticket-sla", {
+        label: "Service targets",
+        timers: [
+            { id: "first-response", label: "First response",
+              start: new Date(ticket.createdAt), due: new Date(ticket.firstResponseDue) },
+            { id: "resolution", label: "Resolution",
+              start: new Date(ticket.createdAt), due: new Date(ticket.resolutionDue), warnBefore: 60 },
+        ],
+        businessHours: { timeZone: "Europe/London", holidays: ["2026-12-25", "2026-12-28"] },
+        onStateChange: (change) => escalate(change.id, change.state),
+    });
+
+    // The first reply was sent.
+    sla.update("first-response", { stoppedAt: new Date() });
+</script>
+```
+
+## States
+
+| State | When | Shown as |
+|-------|------|----------|
+| `within` | A due time, and more than `warnBefore` left | A green clock, and no word |
+| `warning` | `warnBefore` minutes or less left | An amber triangle and "Warning" |
+| `breached` | The due time has passed | A red octagon, "Breached", and the time overdue |
+| `paused` | `pausedAt` is set, before the due time | A pause icon and "Paused". The clock holds |
+| `met` | `stoppedAt` is before the due time | A green check and "Met" |
+| `running` | No due time | A stopwatch, and no word |
+| `stopped` | No due time, and `stoppedAt` is set | A stop icon and "Stopped" |
+
+A timer stopped or paused after its due time stays `breached`.
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `timers` | `SlaTimerItem[]` | required | The timers, one per target. |
+| `label` | `string` | none | The group's name for a screen reader, such as "Service targets". |
+| `layout` | `"inline" \| "stacked"` | `"inline"` | One row, for a header, or a row for each timer with the parts lined up. |
+| `businessHours` | `SlaBusinessHours` | none | With these, every time is counted in business time. |
+| `locale` | `string` | the browser's | The locale for the times. |
+| `labels` | `object` | English | The words: `left` and `overdue` (each with `{time}`), `outsideHours`, and a word for each state. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onStateChange` | `(change) => void` | none | Called with `{ id, state, previous }` when a timer becomes warning, breached, met or stopped. |
+
+A timer is:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `id` | `string` | Required. Names the timer in `update` and in the event. |
+| `label` | `string` | Required. The target's name, such as "First response". |
+| `start` | `Date` | Required. When the clock started. |
+| `due` | `Date` | When the target is due. Without it, the timer is a plain clock. |
+| `show` | `"remaining" \| "elapsed"` | The time shown. `"remaining"` is the default with a due time, and `"elapsed"` without one. |
+| `warnBefore` | `number` | Minutes before the due time when the state becomes warning. Default a quarter of the time from start to due. |
+| `pausedAt` | `Date` | The clock stops here, until the host clears it. When the pause ends, the host moves `due` on. |
+| `stoppedAt` | `Date` | The timer ended here. |
+
+`createSlaTimer` throws when the container is missing, when a timer has no id or label, when two timers share an id, when a date is not a valid `Date`, when `due` is before `start`, when `show` is `"remaining"` without a due time, when `warnBefore` is negative, when `layout` is not known, or when the business hours are not valid.
+
+## Business hours
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `timeZone` | `string` | required | An IANA time zone, such as `"Europe/London"`. |
+| `days` | `number[]` | `[1, 2, 3, 4, 5]` | The working days, 0 for Sunday to 6 for Saturday. |
+| `start` | `string` | `"09:00"` | The opening time. |
+| `end` | `string` | `"17:00"` | The closing time. |
+| `holidays` | `string[]` | none | Dates such as `"2026-12-25"`, in the time zone, that are not worked. |
+
+Every time, the time left, the time overdue, the time passed and the default warning, counts only the working hours. A change to or from summer time is counted correctly. Outside the hours, a running timer shows "Outside hours" and does not move. That is not a change of state.
+
+The due time itself decides a breach. So a timer due at 09:00 on Monday is not breached on Friday evening, even though no business time is left.
+
+## Times
+
+A time shows its two largest units, such as "3d 4h", "2h 14m" or "14m 5s", in the locale's own units. A screen reader reads the long form, such as "2 hours, 14 minutes left". The component ticks once a second and computes each time from the current clock, so it never drifts. When the page comes back from the background, it ticks at once.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `update(id, partial)` | `void` | Changes one timer, such as `{ stoppedAt }` when the target is met. An unknown id throws. |
+| `setTimers(timers)` | `void` | Replaces the timers. Their states are the new starting point, so none is reported as a change. |
+| `getTimerState(id)` | `{ state, ms, outsideHours }` | The state, the time shown in milliseconds (negative when overdue), and whether it waits for the working hours. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Stops the tick and removes the component. A second call does nothing. |
+| `on("stateChange", handler)` | unsubscribe | The handler receives `{ id, state, previous }`. |
+| `getState()` / `setState(state)` | | SlaTimer keeps no view state, so these are empty. |
+
+## Styling hooks
+
+Each timer's element carries `data-id`, its timer's id, and `data-state`, its state, so a host can style or find one.
+
+## State changes
+
+A change into `warning`, `breached`, `met` or `stopped` calls `onStateChange`, sends the `stateChange` event, and is announced, such as "First response: Warning, 30 minutes left". The state when the timer is created, or after `setTimers`, is not a change, so reloading a page does not escalate again. An `update` that changes the state is a change.
+
+## Agent catalog
+
+It is `SlaTimer` in the A2UI and MCP Apps catalog, at `surface` conformance. A state change sends the `stateChange` event. The dates are date-times. `onStateChange` and `cssClass` are host-only.
+
+## Accessibility
+
+- The component is a `role="group"`, named by `label`.
+- Each timer is a `role="timer"`, named by its label. A timer is not live, so a tick is never read out.
+- One polite live region announces the state changes.
+- Each state other than the default has a word, and each has its own icon.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not timers.
 
 
 ---
@@ -17507,6 +22923,8 @@ A range input component with single-value and dual-thumb range modes, optional t
 </script>
 ```
 
+`createSlider(container, options)` takes the element to mount into, or its ID. An element need not be in the document yet, so a component can mount a slider into its own markup before it is placed. An ID that is not in the document throws.
+
 ## Configuration Options
 
 | Option | Type | Default | Description |
@@ -17519,10 +22937,12 @@ A range input component with single-value and dual-thumb range modes, optional t
 | `valueLow` | `number` | `25` | Low value (range mode) |
 | `valueHigh` | `number` | `75` | High value (range mode) |
 | `label` | `string` | `undefined` | Label text above the slider |
+| `labelLow` | `string` | `label` | The name a screen reader gives the low thumb in range mode |
+| `labelHigh` | `string` | `label` | The name a screen reader gives the high thumb in range mode |
 | `showValue` | `boolean` | `true` | Show value label below the slider |
 | `showTicks` | `boolean` | `false` | Show tick marks along the track |
 | `tickInterval` | `number` | Same as `step` | Interval between tick marks |
-| `formatValue` | `(v: number) => string` | `String(v)` | Custom value formatter |
+| `formatValue` | `(v: number) => string` | `String(v)` | Custom value formatter. A screen reader reads each thumb's value through it too. |
 | `disabled` | `boolean` | `false` | Disable the slider |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Slider orientation |
 | `size` | `"mini" \| "sm" \| "default" \| "lg"` | `"default"` | Size variant |
@@ -17545,6 +22965,11 @@ A range input component with single-value and dual-thumb range modes, optional t
 | `disable()` | `void` | Disable the slider |
 | `getElement()` | `HTMLElement` | Root DOM element |
 | `destroy()` | `void` | Remove from DOM and clean up |
+
+## Pointer and touch
+
+- **Scrolling past a slider.** A vertical swipe across a horizontal slider scrolls the page (`touch-action: pan-y`), and a sideways swipe across a vertical one does too (`pan-x`). When the browser takes a drag for a scroll, or a call arrives, the drag is canceled and the values from before the press come back. `onChange` hears them, and `onSlideEnd` fires (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer each thumb is 44 px, and the track is 44 px high, so a tap on it sets the value there (section 6.6). Hover colors show only on a device with hover.
 
 ## Keyboard Interactions
 
@@ -17572,9 +22997,10 @@ In vertical orientation, ArrowUp/Down are the primary directional keys.
 
 ## Accessibility
 
-- Each thumb has `role="slider"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`
+- Each thumb has `role="slider"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`. `setMin` and `setMax` keep the first two current.
+- With `formatValue`, each thumb's `aria-valuetext` is its formatted value, such as "$200", so a screen reader does not read the raw number.
 - `aria-orientation` reflects horizontal or vertical mode
-- `aria-label` is set from the `label` option
+- `aria-label` is set from the `label` option. In range mode, `labelLow` and `labelHigh` give each thumb a name of its own, such as "Lowest price" and "Highest price". Without them, both thumbs take `label`.
 - Full keyboard navigation with arrow keys, Home, End, PageUp, PageDown
 - Focus indicator uses `:focus-visible` ring
 
@@ -17760,8 +23186,8 @@ Subscribe via `engine.on(eventName, handler)`. Each returns an `Unsubscribe` fun
 
 | Event | Payload | Description |
 |-------|---------|-------------|
-| `trigger:open` | `{ triggerName, triggerDef, queryText, position }` | A trigger character was detected |
-| `trigger:query` | `{ triggerName, queryText, position }` | Query text changed (debounced) |
+| `trigger:open` | `{ triggerName, triggerDef, queryText, position, visibleArea }` | A trigger character was detected |
+| `trigger:query` | `{ triggerName, queryText, position, visibleArea }` | Query text changed (debounced) |
 | `trigger:close` | `{ triggerName, reason }` | Session ended; reason: `"resolved"`, `"cancelled"`, `"blur"`, `"escape"` |
 | `token:inserted` | `ResolvedToken` | A token was inserted into the input |
 | `token:removed` | `ResolvedToken` | A token was removed |
@@ -17770,6 +23196,15 @@ Subscribe via `engine.on(eventName, handler)`. Each returns an `Unsubscribe` fun
 | `select` | `{}` | Enter pressed during active session |
 | `dismiss` | `{}` | Escape pressed during active session |
 | `content:change` | `{ content }` | Input content changed |
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. The engine draws no popover, so the host's popover meets these rules:
+
+- **Place the popover in the visible area.** `trigger:open` and `trigger:query` carry `visibleArea`, `{ top, left, width, height }`, in the coordinates of `position`. It ends at the top of the on-screen keyboard (#181). Show the popover below the caret when it fits above `visibleArea.top + visibleArea.height`, and above the caret when it does not.
+- **Make each item 44 px high** under `@media (any-pointer: coarse)`.
+- **Triggers work with an on-screen keyboard.** The engine finds a trigger from the `input` event, not from a key, because an Android keyboard reports no reliable key.
+- **Targets.** A token keeps the size of its line of text. Hover colors show only on a device with hover.
 
 ## Token Model
 
@@ -17914,6 +23349,11 @@ var picker = createSpacingPicker({
 | `destroy()` | Remove from DOM and clean up |
 | `getElement()` | Get the root DOM element |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the trigger is 44 px, and each preset and the custom link 44 px high (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -17954,6 +23394,8 @@ Interactive SVG capability/feature map with a central spine, branching sub-nodes
 
 ```html
 <link rel="stylesheet" href="components/spinemap/spinemap.css">
+<!-- Every SpineMap reads its pointer through GestureRecognizer, and throws at creation without it. -->
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/spinemap/spinemap.js"></script>
 
 <div id="my-map" style="width:100%; height:600px;"></div>
@@ -18188,7 +23630,7 @@ const map = createSpineMap({
 |----------|-----------|-------------|
 | `onNodeClick` | `(node)` | Node clicked |
 | `onNodeDoubleClick` | `(node)` | Node double-clicked |
-| `onNodeHover` | `(node \| null)` | Mouse enter/leave |
+| `onNodeHover` | `(node \| null)` | A mouse or a pen enters or leaves a node. A finger does not call it. |
 | `onNodeAdd` | `(node, parentId)` | Node added |
 | `onNodeChange` | `(nodeId, changes)` | Node updated |
 | `onNodeRemove` | `(nodeId)` | Node removed |
@@ -18242,13 +23684,29 @@ Same as SpineHub but with `children?: SpineBranch[]` instead of `branches`.
 | Arrow keys | Pan viewport |
 | Shift + arrows | Fast pan |
 | Escape | Close popover |
-| Click node | Select + show popover |
-| Double-click | Open popover in edit mode (editable) |
-| Shift + drag | Draw connection between nodes (editable) |
-| Drag node | Reposition node (editable) |
-| Drag the background | Pan |
-| Wheel, or a trackpad scroll with two fingers | Pan. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed. |
-| `Ctrl` or `Cmd` with the wheel, or a trackpad pinch | Zoom around the pointer. A notch zooms one 15% step, and a pinch zooms in small steps. Safari's pinch events zoom the same way. |
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.2 applies. SpineMap reads the pointer on its canvas through GestureRecognizer, so every SpineMap needs `gesturerecognizer.js`, and `createSpineMap` throws without it. The thresholds are the library's (section 7). A drag captures its pointer, so a pan or a node drag that leaves the canvas keeps going, and a lift outside the canvas ends it.
+
+| Input | What it does |
+|-------|--------------|
+| Click or tap on a node | Selects it and shows its popover. |
+| Click or tap on the background | Clears the selection and closes the popover. |
+| Double-click a node | Opens its popover in edit mode, when `editable` is on. |
+| Drag a node, with the mouse or one finger | Moves it, when `editable` is on. The node stays selected. Otherwise the drag pans. After a drag, no popover opens, and `onNodeClick` and the `nodeClick` channel do not fire. Before #181 the click at the end of a drag did all three. A click with no drag does all three as before. |
+| `Shift` + drag from a node | Draws a connection to the node where the drag ends, when `editable` is on. |
+| Drag the background, with the mouse or one finger | Pans. The page does not scroll (`touch-action: none`). |
+| Two fingers | Zoom around their midpoint and pan as it moves, both at once. The page does not zoom. |
+| Wheel, or a trackpad scroll with two fingers | Pans. `Shift` with the wheel pans sideways. Before #181 the wheel zoomed. |
+| `Ctrl` or `Cmd` with the wheel, or a trackpad pinch | Zooms around the pointer. A notch zooms one 15% step, and a pinch zooms in small steps. Safari's pinch events zoom the same way. |
+| A cancel, such as a call during a drag | Puts back what the drag changed: the node, the view, or no connection. |
+
+The toolbar's zoom in, zoom out and fit buttons are the tap alternative to a pinch. Under a coarse pointer, they, the popover's buttons and the export menu's items are 44 px. The sidebar's resize handle takes a sideways drag and leaves a vertical one to the page (`touch-action: pan-y`).
+
+**Hover.** Hover styles show only on a device with hover. A mouse or a pen over a node calls `onNodeHover`, and a finger does not, because a tap opens the popover. Before #316 a tap called `onNodeHover` with the node and never with `null`.
+
+**Not provided.** Section 6.2 also lists a long press for a menu, a selection rectangle, a selection mode, connection points, resize handles, a scroll near the canvas edge during a drag, and a middle-button pan. SpineMap has none of these. A connection needs `Shift`, so a finger cannot draw one. The sidebar's tree and the popover edit the same data.
 
 ## Accessibility
 
@@ -18310,6 +23768,139 @@ Everything a consumer puts into a SpineMap is treated as untrusted: node labels,
 **The extracted text is identical to before.** Twenty-one inputs were compared against the old code, including hostile payloads, HTML entities, comments, and table and head-context markup. All twenty-one produced the same text, so the change moves where parsing happens and leaves what consumers see alone. One consequence is unchanged on purpose: the text of a `<script>` or `<style>` element is part of `textContent`, so the body of one still appears in the extracted value.
 
 **What a consumer reads back is untouched.** Stored values and descriptions are kept verbatim in the data, because a consumer reading them must get what it put in. Only the rendered view is reduced to text.
+
+
+---
+
+<a id="splitbutton"></a>
+
+# SplitButton
+
+A button in two parts. The main part runs the default action. The arrow part opens a menu of related actions, such as "Save" with "Save as" and "Save a copy". The menu can also hold checkbox options, such as "With comments", which every action receives.
+
+Toolbar and Ribbon draw split buttons inside themselves. Use SplitButton anywhere else, such as a form footer or a card. For a single action, use a plain button.
+
+## Quick Start
+
+ContextMenu draws the menu, so load it first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/contextmenu/contextmenu.css">
+<link rel="stylesheet" href="components/splitbutton/splitbutton.css">
+
+<div id="save"></div>
+<script src="components/contextmenu/contextmenu.js"></script>
+<script src="components/splitbutton/splitbutton.js"></script>
+<script>
+    createSplitButton("save", {
+        actions: [
+            { id: "save", label: "Save", icon: "save" },
+            { id: "save-as", label: "Save as" },
+            { id: "copy", label: "Save a copy" },
+        ],
+        onAction: (id) => console.log("Run", id),
+    });
+</script>
+```
+
+### Remember the last choice, with options
+
+```js
+const exporter = createSplitButton("export", {
+    actions: [
+        { id: "pdf", label: "Export as PDF", icon: "filetype-pdf" },
+        { id: "csv", label: "Export as CSV", icon: "filetype-csv" },
+    ],
+    primary: localStorage.getItem("export-format") ?? "pdf",
+    rememberLast: true,
+    options: [{ id: "comments", label: "With comments" }],
+    onAction: (id, options) => runExport(id, options.comments),
+    onPrimaryChange: (id) => localStorage.setItem("export-format", id),
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `actions` | `SplitButtonAction[]` | required | `{ id, label, icon?, disabled?, danger? }`. Ids must be unique. |
+| `primary` | `string` | the first action | The id of the action on the main part. |
+| `rememberLast` | `boolean` | `false` | An action picked from the menu runs and becomes the main part's action. The menu then lists every action and marks the current one. |
+| `options` | `SplitButtonOption[]` | none | `{ id, label, checked? }`. Checkbox items after the actions. |
+| `variant` | `string` | `"primary"` | Bootstrap's button color, such as `"secondary"` or `"outline-primary"`. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Bootstrap size. |
+| `disabled` | `boolean` | `false` | Disables both parts. |
+| `primaryDisabled` | `boolean` | `false` | Disables the main part only. |
+| `menuDisabled` | `boolean` | `false` | Disables the arrow part only. |
+| `menuLabel` | `string` | `"More actions"` | The arrow part's name for a screen reader. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onAction` | `(id, options) => void` | none | Fires for each action, from the main part or the menu, with each option's id and whether it is on. |
+| `onPrimaryChange` | `(id) => void` | none | Fires when the main part's action changes. Store the id to keep the choice across visits. |
+| `onOptionChange` | `(id, checked) => void` | none | Fires when an option is turned on or off. |
+
+An icon is a Bootstrap Icons name, such as `"save"`, or icon classes, as ContextMenu takes them.
+
+`createSplitButton` throws in these cases:
+- The container is missing.
+- ContextMenu is not loaded.
+- There is no second action and no option, so the menu would be empty.
+- Two actions, or two options, share an id.
+- `primary` names no action.
+- `variant` is not a Bootstrap button color.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `getPrimary()` | `string` | The id of the main part's action. |
+| `setPrimary(id)` | `void` | Puts an action on the main part. Throws on an unknown id. |
+| `getOptions()` | `Record<string, boolean>` | Each option's id, and whether it is on. |
+| `setOption(id, checked)` | `void` | Turns an option on or off. Throws on an unknown id. |
+| `setActionDisabled(id, disabled)` | `void` | Disables or enables one action. Throws on an unknown id. |
+| `setPrimaryDisabled(d)` / `setMenuDisabled(d)` | `void` | Disables or enables one part. |
+| `enable()` / `disable()` | `void` | Enables or disables both parts. |
+| `openMenu()` / `closeMenu()` / `isMenuOpen()` | | Opens, closes or reports the menu. |
+| `focus()` | `void` | Focuses the main part. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the button and an open menu. A second call does nothing. |
+| `on("action", handler)` | unsubscribe | The handler receives `{ id, options }` for each action. |
+| `getState()` / `setState(state)` | | `{ primary, options }`. |
+
+## Keyboard
+
+| Key | Where | Action |
+|-----|-------|--------|
+| `Enter` / `Space` | Main part | Run the main action |
+| `Enter` / `Space` / `ArrowDown` | Arrow part | Open the menu |
+| `Alt` + `ArrowDown` | Main part | Open the menu, as on a combobox |
+| `ArrowUp` / `ArrowDown`, `Enter`, `Escape` | Menu | Move, pick and close, as in every ContextMenu |
+
+When the menu closes, the focus goes back to the arrow part.
+
+## Pointer and touch
+
+- Under a coarse pointer each part is 44 px high, and the arrow part 44 px wide.
+- On a screen less than 768 px wide, the menu opens as a sheet at the bottom of the screen, as every ContextMenu does.
+
+## Agent catalog
+
+It is `SplitButton` in the A2UI and MCP Apps catalog, at `surface` conformance. Each action sends the `action` event with `{ id, options }`. `primary` and `options` are state, so a rebuilt button keeps them. `onAction`, `onPrimaryChange`, `onOptionChange` and `cssClass` are host-only. ContextMenu is a declared dependency, so the adapter loads it.
+
+## Accessibility
+
+- The two parts sit in a `role="group"`.
+- The arrow part has `aria-haspopup="menu"`, `aria-expanded` and a name.
+- The menu marks the remembered action and each option with `aria-checked`, and a disabled action with `aria-disabled`.
+
+## Dependencies
+
+| Dependency | Required | Notes |
+|------------|----------|-------|
+| ContextMenu | Yes | Draws the menu |
+| Bootstrap 5 CSS | Yes | The button group and the caret |
+| Bootstrap Icons | For icons | Or an icon pack's stylesheet |
+| Enterprise Theme CSS | Yes | Theme variables |
 
 
 ---
@@ -18439,6 +24030,28 @@ Supports pixels (`200`), percentages (`"30%"`), and fractional units (`"1fr"`).
 | Home | Collapse the left/top adjacent pane |
 | End | Collapse the right/bottom adjacent pane |
 | Enter | Toggle collapse on the smaller adjacent pane |
+
+## Pointer and touch
+
+- **Drag a divider** to resize the two panes beside it. The divider captures the pointer, so the drag goes on when the pointer leaves it. `onResize` reports the sizes when the pointer lifts.
+- **A swipe across the divider still scrolls.** A divider between side-by-side panes takes a horizontal drag, and a vertical swipe that starts on it scrolls the page (`touch-action: pan-y`). A divider between stacked panes takes a vertical drag (`pan-x`).
+- **A canceled drag changes nothing.** The browser cancels a drag when it takes the gesture for a scroll or when a call arrives. The panes go back to their sizes from before the drag, and neither `onResize` nor the persisted state hears of it.
+- **Double click or double tap a divider** to collapse or expand the pane beside it that is `collapsible`. When both are, it is the smaller pane. When neither is, nothing happens.
+- **Under a coarse pointer** the divider's target is 44 CSS pixels across. The visible line keeps its size.
+- **The hover color** shows only on a device with hover, so a tap does not leave it behind.
+- **Without a drag:** the arrow keys move a focused divider, and `setSizes`, `collapsePane` and `expandPane` do it from code.
+
+## States
+
+| State | What a person sees |
+|---|---|
+| Idle | A thin divider between the panes. |
+| Hover | The divider darkens and glows, on a device with hover. |
+| Focused | A focus ring on the divider. |
+| Dragging | The divider in the primary color until the pointer lifts or the drag is canceled. |
+| Collapsed | The pane has no size, and the divider sits at the edge. |
+
+The layout has no loading, empty, disabled or read-only state. Each pane's content shows its own.
 
 ## Accessibility
 
@@ -18622,6 +24235,12 @@ interface SprintValue {
 | `getSprints()` | `SprintInfo[]` | Get all computed sprints |
 | `destroy()` | `void` | Clean up DOM and listeners |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the toggle, the view switch and the month buttons are 44 px, and the input, each sprint and each day 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The sprint list keeps its scroll at the end.
+
 ## Keyboard
 
 ### List View
@@ -18665,6 +24284,176 @@ Example (2-week sprints, Mon Jan 5 2026):
 ## Dropdown Positioning
 
 The dropdown is portaled to `document.body` with `position: fixed` and `z-index: 2050`, ensuring it renders above FormDialog overlays (z-index 2001).
+
+
+---
+
+<a id="stackdiagram"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the StackDiagram component — a platform drawn as stacked layers in HTML, CSS-first. -->
+
+<!-- ⚓ COMPONENT: StackDiagram -->
+<!-- 📜 PURPOSE: Markup contract for layers, an emphasized layer, the rail and badges. -->
+<!-- 🔗 RELATES: [[SiteSection]], [[FeatureGrid]], specs/stackdiagram.prd.md -->
+
+# StackDiagram
+
+A platform drawn as stacked layers, in HTML and CSS: two to five layers, top
+to bottom, each a label and a row of items. One layer can be emphasized, and
+an optional rail on the right spans every layer. The text stays selectable,
+translatable and readable by a screen reader, and the picture follows the
+theme in light and dark modes.
+
+**The CSS is the contract; the JS is a convenience.** StackDiagram needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/stackdiagram/stackdiagram.css` |
+| JS (optional) | `components/stackdiagram/stackdiagram.js` |
+| Types | `components/stackdiagram/stackdiagram.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put a diagram in a SiteSection, so its edges line up with the header, the hero and the footer.
+
+### Layers with a rail
+
+```html
+<figure class="stackdiagram" aria-labelledby="stack-caption">
+  <ol class="stackdiagram-layers">
+    <li class="stackdiagram-layer">
+      <p class="stackdiagram-label">Apps</p>
+      <ul class="stackdiagram-items">
+        <li><a href="/platform/thinker/">Thinker</a></li>
+        <li><a href="/platform/checklists/">Checklists</a></li>
+        <li>MCP <span class="stackdiagram-badge">Coming soon</span></li>
+      </ul>
+    </li>
+    <li class="stackdiagram-layer stackdiagram-layer-emphasis">
+      <p class="stackdiagram-label">Enterprise platform</p>
+      <ul class="stackdiagram-items">
+        <li>Search</li>
+        <li>Legal holds</li>
+      </ul>
+    </li>
+    <li class="stackdiagram-layer">
+      <p class="stackdiagram-label">Ontology</p>
+      <ul class="stackdiagram-items">
+        <li>Types</li>
+        <li>Links</li>
+      </ul>
+    </li>
+  </ol>
+  <div class="stackdiagram-rail">
+    <p class="stackdiagram-label">Across every layer</p>
+    <ul class="stackdiagram-items">
+      <li>Access control</li>
+      <li>Audit</li>
+    </ul>
+  </div>
+  <figcaption id="stack-caption">Apps run on one enterprise platform, built on the ontology.</figcaption>
+</figure>
+```
+
+- **The layers are an ordered list,** top to bottom, and each layer's items a list, so a screen reader announces the structure. Write two to five layers.
+- **The figure is named by its caption,** through `aria-labelledby`. With no caption, name it with `aria-label`.
+- **An item is plain text or a link.** A link takes the theme's focus ring, and under a coarse pointer it is 44 px tall.
+- **`stackdiagram-badge`** follows the item's text, such as "Coming soon". It carries its meaning in its text.
+- **`stackdiagram-layer-emphasis`** marks the layer a page is about, with a heavier border and a tint. Mark one layer at most.
+- **The rail** is optional. From 768 px up it is a column on the right, as tall as all the layers. Below it, the rail sits under the layers, and the items wrap.
+- **No connectors or decoration** enter the accessibility tree: the picture is borders and fills only.
+
+### Two layers with no caption
+
+```html
+<figure class="stackdiagram" aria-label="The platform">
+  <ol class="stackdiagram-layers">
+    <li class="stackdiagram-layer">
+      <p class="stackdiagram-label">Apps</p>
+      <ul class="stackdiagram-items">
+        <li>Thinker</li>
+      </ul>
+    </li>
+    <li class="stackdiagram-layer">
+      <p class="stackdiagram-label">Ontology</p>
+      <ul class="stackdiagram-items">
+        <li>Types</li>
+      </ul>
+    </li>
+  </ol>
+</figure>
+```
+
+## Bands
+
+A diagram works on the page surface and on both SiteSection bands. On the emphasis band, the layers, the items and the rail drop their fills and take the band's ink as their borders.
+
+## From data
+
+```js
+createStackDiagram("stack-host", {
+    caption: "Apps run on one enterprise platform, built on the ontology.",
+    layers: [
+        { label: "Apps", items: [{ text: "Thinker", href: "/platform/thinker/" }, { text: "MCP", badge: "Coming soon" }] },
+        { label: "Enterprise platform", items: [{ text: "Search" }], emphasis: true },
+        { label: "Ontology", items: [{ text: "Types" }, { text: "Links" }] },
+    ],
+    rail: { label: "Across every layer", items: [{ text: "Access control" }, { text: "Audit" }] },
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `layers` | `StackDiagramLayer[]` | required | Two to five, top to bottom. |
+| `rail` | `StackDiagramLayer` | none | The column across every layer. |
+| `caption` | `string` | none | The caption. It names the diagram. |
+| `captionId` | `string` | a generated id | The caption's id. |
+| `label` | `string` | none | The diagram's name when it has no caption. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+A layer is `{ label, items, emphasis? }`, and an item is `{ text, href?, badge? }`. An item with no `href` is plain text, as when an agent writes it.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `layers` holds fewer than two or more than five;
+- more than one layer is emphasized, or the rail is;
+- there is neither a `caption` nor a `label`;
+- a layer or the rail has no `label` or no `items`.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<figure>`. |
+| `destroy()` | Removes the diagram from the page. Idempotent. |
+
+## Accessibility
+
+- The diagram is a figure named by its caption, a list of layers, each holding a list of items.
+- The emphasized layer has a heavier border, so its emphasis does not rest on color alone.
+- All text keeps WCAG 2.2 AA contrast in light and dark modes. Under forced colors, each layer, item and the rail keep their borders.
+- The diagram ships no motion. Usable at 320 px with no horizontal page scroll.
 
 
 ---
@@ -18769,14 +24558,39 @@ window.createStackLayout
 | Key | Action |
 |-----|--------|
 | Enter / Space | Toggle collapse on focused panel header |
+| Up / Down Arrow | Move a focused divider 10px in a vertical stack |
+| Left / Right Arrow | Move a focused divider 10px in a horizontal stack |
 | Tab | Move focus between panel headers and dividers |
+
+## Pointer and touch
+
+- **Drag a divider** to resize the expanded panels on each side of it. `onResize` reports the sizes on each move.
+- **A swipe across the divider still scrolls.** In a vertical stack the divider takes a vertical drag, and a horizontal swipe that starts on it scrolls (`touch-action: pan-x`). In a horizontal stack it is the other way (`pan-y`).
+- **A canceled drag changes nothing.** The browser cancels a drag when it takes the gesture for a scroll or when a call arrives. The panels go back to their sizes from before the drag, and `onResize` reports those sizes once.
+- **Double click or double tap a divider** to collapse or expand a panel beside it, as in SplitLayout. When only one of the two can collapse, it is that one. When both can, it is the smaller one, and a collapsed panel counts as the smallest. When neither can, nothing happens.
+- **Tap or click a header** to collapse or expand its panel.
+- **Under a coarse pointer** the divider's target is 44 CSS pixels across. The visible line stays 4px.
+- **The hover color** on a header or a divider shows only on a device with hover.
+- **Without a drag:** the arrow keys move a focused divider (#232), and `setSizes`, `collapsePanel` and `expandPanel` do it from code.
+
+## States
+
+| State | What a person sees |
+|---|---|
+| Idle | Panels with their headers, and 4px dividers between them. |
+| Hover | The header or the divider changes color, on a device with hover. |
+| Focused | A focus ring on the header or the divider. |
+| Dragging | The divider in the primary color until the pointer lifts or the drag is canceled. |
+| Collapsed | Only the panel's header shows. In a horizontal stack it is a 32px strip. |
+
+The layout has no loading, empty, disabled or read-only state. Each panel's content shows its own.
 
 ## Accessibility
 
 - Panels have `role="region"` with `aria-label` from the panel title
 - Panel headers have `role="button"` with `aria-expanded`
 - Headers are focusable via `tabindex="0"` (when collapsible)
-- Dividers have `role="separator"` with `aria-orientation="horizontal"`
+- Dividers have `role="separator"` with `aria-orientation`, and `aria-valuenow` gives the size of the panel before the divider as a percentage
 - Dividers are focusable via `tabindex="0"` (when resizable)
 
 ## Visual Layout
@@ -18814,6 +24628,128 @@ var stack = createStackLayout({
 ```
 
 See `specs/stackable-sidebars.req.md` for the full requirement document.
+
+
+---
+
+<a id="statband"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the StatBand component — large figures with labels on a public page, CSS-first. -->
+
+<!-- ⚓ COMPONENT: StatBand -->
+<!-- 📜 PURPOSE: Markup contract for the figures, their labels and their sources. -->
+<!-- 🔗 RELATES: [[SiteSection]], [[MetricCard]], specs/statband.prd.md -->
+
+# StatBand
+
+A row of two to four large figures on a public page, each with a short
+label, such as "40% less time in status meetings", and an optional list of
+the sources the figures come from. The figures are static: nothing counts
+up.
+
+**The CSS is the contract; the JS is a convenience.** StatBand needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+For a dashboard figure with a trend or a sparkline, use MetricCard.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/statband/statband.css` |
+| JS (optional) | `components/statband/statband.js` |
+| Types | `components/statband/statband.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens and the page tokens.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put a band in a SiteSection, so its edges line up with the header, the hero and the footer. For the band look, put it in a `sitesection-muted` or `sitesection-emphasis` section.
+
+### Figures with sources
+
+```html
+<section class="statband" aria-label="Results">
+  <dl class="statband-list">
+    <div class="statband-item">
+      <dt class="statband-label">less time in status meetings</dt>
+      <dd class="statband-value">40%<a class="statband-ref" href="#results-source-1">1</a></dd>
+    </div>
+    <div class="statband-item">
+      <dt class="statband-label">apps on one platform</dt>
+      <dd class="statband-value">12</dd>
+    </div>
+  </dl>
+  <ol class="statband-sources">
+    <li id="results-source-1">A survey of 120 teams, November 2026.</li>
+  </ol>
+</section>
+```
+
+- **The region is a `section`,** named by `aria-label`, or by a heading with `aria-labelledby`.
+- **Each figure and its label are a pair** in one `div`: the label is the `dt` and the figure the `dd`. A screen reader reads the label with its figure, so "40%" is never read alone. We chose a description list, since the label describes the figure.
+- **The label comes first in the markup,** and the stylesheet shows the figure above it, at the page's figure size, 40 to 56 px, with the label at the item size.
+- **A source mark** is a `statband-ref` link from a figure to its source in `statband-sources`. Under a coarse pointer it is 44 px.
+- **The row** has one figure to a line on a phone, two from 576 px, and all of them from 768 px.
+- **Nothing counts up.** The figures are static text.
+
+## From data
+
+```js
+createStatBand("stats-host", {
+    label: "Results",
+    idPrefix: "results",
+    items: [
+        { value: "40%", label: "less time in status meetings", source: 1 },
+        { value: "12", label: "apps on one platform" },
+    ],
+    sources: ["A survey of 120 teams, November 2026."],
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The region's name. |
+| `items` | `StatBandItem[]` | required | Up to four. `{ value, label, source? }`. An empty list draws nothing yet. |
+| `sources` | `string[]` | none | The sources, numbered from 1. |
+| `idPrefix` | `string` | a generated prefix | The start of the sources' ids. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `label` is missing or empty;
+- `items` is not a list, or holds more than four;
+- a figure has no `value` or no `label`;
+- a figure's `source` is not one of the sources.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<section>`. |
+| `destroy()` | Removes the band from the page. Idempotent. |
+
+## Accessibility
+
+- A description list of pairs, so each figure is read with its label.
+- All text keeps WCAG 2.2 AA contrast on the page surface and on both SiteSection bands, in light and dark modes.
+- The band ships no motion. Usable at 320 px with no horizontal page scroll.
 
 
 ---
@@ -18857,6 +24793,55 @@ Colour-coded pills/dots communicating process or system state with animated puls
 </script>
 ```
 
+## Canonical markup
+
+The stylesheet lays out this markup with no script, so a static page can send its badges itself. It is the markup the factory renders with `pulse: false`, and a unit test compares the two.
+
+### A badge in text
+
+```html
+<span class="statusbadge statusbadge-md statusbadge-operational statusbadge-indicator" role="status" aria-label="Status: Shipped"><span class="statusbadge-dot"></span><span class="statusbadge-label">Shipped</span></span>
+```
+
+- **Write a `span`,** so the badge can sit inside a paragraph or a heading. The factory renders a `div`, and the stylesheet styles both alike.
+- **The classes** are the size (`statusbadge-xs`, `-sm`, `-md` or `-lg`), the status (the color) and the variant (`statusbadge-indicator`, `-pill` or `-dot`).
+- **`aria-label`** is "Status: " and the label, as the factory writes it.
+- **No pulse.** The pulse is the `statusbadge-pulse` class on the dot. A static badge leaves it out, so it never moves. With `prefers-reduced-motion`, the stylesheet stops a pulse in any case.
+
+### Your own labels
+
+The label is any text, and the status chooses the color. Pick the status whose color carries the meaning:
+
+| Status class | Color | Fits a label such as |
+|---|---|---|
+| `statusbadge-operational` | Green | Shipped, Available, Live |
+| `statusbadge-in-progress` | Blue | Coming soon, In beta, Rolling out |
+| `statusbadge-degraded` | Yellow | Limited, Partial |
+| `statusbadge-maintenance` | Orange | Planned, Scheduled |
+| `statusbadge-down` | Red | Unavailable |
+| `statusbadge-failed` | Dark red | Retired, Ended |
+| `statusbadge-unknown` | Grey | Not announced |
+
+The color repeats what the label says, and never replaces it: the label is always text. The `custom` status sets its color with an inline style, which a strict Content-Security-Policy rejects, so a static page uses one of these seven.
+
+## Adopting a static page's badge
+
+```javascript
+var badge = createStatusBadge("roadmap-mcp", {
+    adopt: true,
+    clickable: true,
+    onClick: function() { openDetail("mcp"); }
+});
+```
+
+`adopt: true` takes the badge in the container, in place of rendering one, and replaces no node:
+
+- **The status, label and variant** are read from the markup. `status` is not needed.
+- **`clickable`, `onClick`, `tooltip` and `pulse: true`** add their behavior to the page's badge. A badge with none of them needs no script at all.
+- **`setStatus()`, `setLabel()` and `setPulse()`** change the page's badge in place.
+- **`destroy()`** removes what adopting added, and leaves the badge as the page sent it.
+- **Adopting needs** a `.statusbadge` inside the container with that id. The factory throws without one.
+
 ## API
 
 ### createStatusBadge(containerId, options)
@@ -18876,7 +24861,7 @@ var badge = createStatusBadge("my-container", {
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `status` | `string` | Required | One of: `"operational"`, `"degraded"`, `"down"`, `"in-progress"`, `"failed"`, `"maintenance"`, `"unknown"`, `"custom"` |
+| `status` | `string` | Required unless adopting | One of: `"operational"`, `"degraded"`, `"down"`, `"in-progress"`, `"failed"`, `"maintenance"`, `"unknown"`, `"custom"` |
 | `variant` | `string` | `"indicator"` | Visual variant: `"dot"`, `"pill"`, or `"indicator"` |
 | `label` | `string` | Auto | Override the auto-generated label text |
 | `customColor` | `string` | — | CSS colour for `status="custom"` |
@@ -18886,6 +24871,7 @@ var badge = createStatusBadge("my-container", {
 | `tooltip` | `string` | — | Tooltip text (title attribute) |
 | `size` | `string` | `"md"` | Size variant: `"xs"`, `"sm"`, `"md"`, `"lg"` |
 | `cssClass` | `string` | — | Additional CSS class(es) |
+| `adopt` | `boolean` | `false` | Adopts the badge already in the container. See "Adopting a static page's badge". |
 
 ### Instance Methods
 
@@ -18936,6 +24922,10 @@ Default variant. Displays both the coloured dot and the text label side-by-side.
 - `prefers-reduced-motion` support disables pulse animation
 - `role="status"` and `aria-label` for screen reader compatibility
 - Tooltip support via the title attribute
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer a clickable badge is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
 
 ## Accessibility
 
@@ -19052,6 +25042,10 @@ When visible, the bar sets `--statusbar-height` on `<html>`. Other components ca
 }
 ```
 
+## Pointer and touch
+
+- The status bar shows text and takes no pointer input. A host that puts a control in a region gives that control its own 44 px target under a coarse pointer (`TOUCH_EXPERIENCE.md` section 7).
+
 ## Accessibility
 
 - `role="status"` with `aria-live="polite"` for screen reader announcements.
@@ -19159,6 +25153,10 @@ Linear or non-linear step progression UI for complex multi-step processes with v
 | `completed` | Green check | Successfully completed |
 | `error` | Red exclamation | Validation failed |
 | `skipped` | Grey dashed | Skipped (optional step) |
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the footer's buttons are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -19268,6 +25266,10 @@ note.setAnchor({ kind: "entity", entityId: "table:orders" });  // follows the en
 ```
 
 The `entity` mode is the interesting one: a note anchored to `table:orders` surfaces on **any** canvas in the workspace where that entity appears, travelling with the data rather than the layout. An unrecognised anchor throws a literate error rather than being silently ignored.
+
+## Pointer and touch
+
+A note takes no gesture of its own. On DynamicCanvas, the frame's title bar drags it, with the mouse or one finger, and a cancel puts it back (see DynamicCanvas's README). The note's top strip only shows a grab cursor. Its text area is plain text, so a finger scrolls, selects and types in it as the browser does (`TOUCH_EXPERIENCE.md` section 6.2, #181).
 
 ## Dark Mode
 
@@ -19476,6 +25478,13 @@ A custom category's `char` may also be a full Font Awesome class, such as `"fa-b
 - Cross-origin stylesheets (e.g., CDN fonts without CORS headers) may not be scannable due to browser security restrictions. The picker handles this gracefully and skips inaccessible sheets.
 - Discovery runs synchronously at construction time. Stylesheets loaded after the picker is created will not be included unless the cache is cleared.
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **The grid.** Under a coarse pointer each symbol is a 44 px cell, and the grid draws as many columns as fit the width its usual columns take, eight by default. The arrow keys move by the columns drawn. A fine pointer keeps `columns` and `cellSize` as they are.
+- **Targets.** Under a coarse pointer the trigger, the category buttons and the insert button are 44 px, and the tabs, the search and the category list 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The panel and the grid keep their scroll at the end, and the category strip its sideways scroll.
+
 ## Keyboard Interactions
 
 | Key | Action |
@@ -19547,6 +25556,7 @@ A dockable, collapsible, resizable tabbed panel component for grouping related c
 - **Bootstrap CSS** — for SCSS variables (`$gray-*`, `$font-size-*`, etc.)
 - **Bootstrap Icons CSS** — for tab icons and action buttons
 - Does **not** require Bootstrap JS.
+- With `tabMenu: true` only: **ContextMenu** (`components/contextmenu/contextmenu.js`) and **GestureRecognizer** (`components/gesturerecognizer/gesturerecognizer.js`), loaded before `tabbedpanel.js`.
 
 ## Quick Start
 
@@ -19601,6 +25611,7 @@ A dockable, collapsible, resizable tabbed panel component for grouping related c
 | `onTabSelect` | `function` | — | Tab selection callback |
 | `onTabDeselect` | `function` | — | Tab deselection callback |
 | `onTabClose` | `function` | — | Tab close callback (return false to cancel) |
+| `tabMenu` | `boolean` | `false` | A menu on each tab with Close, Close others and Close to the right. Needs `contextmenu.js` and `gesturerecognizer.js`, or creation throws |
 | `onCollapse` | `function` | — | Collapse/expand callback |
 | `onResize` | `function` | — | Resize complete callback |
 | `onModeChange` | `function` | — | Mode change callback |
@@ -19718,6 +25729,32 @@ When docked, the panel sets a CSS custom property on `<html>`:
 | `--tabbedpanel-bottom-height` | Docked bottom |
 
 Properties are cleared when the panel is hidden or undocked.
+
+## Pointer and touch
+
+- **Tap or click a tab** to select it. A one-finger drag on the tab bar scrolls it.
+- **A middle click** on a closable tab closes it, through `onTabClose` as the close button does.
+- **The tab menu**, with `tabMenu: true`: a long press on a tab opens it on touch, and a secondary click with a mouse or a pen. It has **Close**, **Close others** and **Close to the right**, and each acts on closable tabs only. **Close** is off on a tab that cannot close. A browser that also sends `contextmenu` for the long press opens no second menu.
+- **Drag the title bar** of a floating panel to move it, or onto a dock zone to dock it. The title bar takes the touch at once (`touch-action: none`).
+- **Drag a resize handle** to change the size. A floating panel resized from its left edge keeps its right edge still (#233).
+- **A canceled drag changes nothing.** The browser cancels a drag when it takes the gesture for a scroll or when a call arrives. A title bar drag puts the panel back where it was and does not dock. A resize puts the size back, and `onResize` hears nothing, as it hears only a finished resize.
+- **The close button on a tab** shows on hover, on focus, and always on a device with no hover.
+- **Hover colors** show only on a device with hover. A scroll that reaches the end of the tab bar or a panel stays there.
+- **Without a drag:** the arrow keys resize from a focused handle, and `float(x, y)`, `dock()` and `setHeight()` do it from code.
+
+## States
+
+| State | What a person sees |
+|---|---|
+| Docked | The panel at its edge of the window, with its tab bar. |
+| Floating | The panel over the page, with a title bar to move it by. |
+| Collapsed | Only a strip with the panel's title. |
+| Active tab | The tab's indicator, and its panel's content. |
+| Disabled tab | The tab is dimmed, and a click does not select it. |
+| Dragging | The dock zones show while a title bar drag is under way. |
+| Empty | A tab bar with no tabs, and an empty content area. |
+
+The panel has no loading or read-only state. Each tab's content shows its own.
 
 ## Keyboard Accessibility
 
@@ -19945,6 +25982,11 @@ Combined freeform and controlled-vocabulary tag input with autocomplete, colored
 - **`hash`**: All chips get a deterministic colour based on a DJB2 hash of the tag value, mapped to a 12-colour palette.
 - **`none`**: All chips use neutral grey styling with no colour accent.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each tag's remove button is 44 px, and the field, each suggestion and the create row 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The suggestion list keeps its scroll at the end.
+
 ## Keyboard Interaction
 
 | Key | Action |
@@ -20074,6 +26116,12 @@ const switcher = createTenantSwitcher({
 | `addTenant(ws)` | Add a tenant |
 | `removeTenant(id)` | Remove a tenant |
 
+## Pointer and touch
+
+- **A press outside** the list closes it, from `pointerdown`, so a tap on blank space closes it in Safari on iOS too (`TOUCH_EXPERIENCE.md` section 9, item 1).
+- **Targets.** Under a coarse pointer the trigger, each tenant and the Create button are 44 px. Hover colors show only on a device with hover.
+- **Scrolling.** A long list keeps its scroll to itself at the end.
+
 ## Keyboard
 
 | Key | Action |
@@ -20082,6 +26130,160 @@ const switcher = createTenantSwitcher({
 | Escape | Close |
 | Arrow Up/Down | Navigate items |
 | Home / End | First/last item |
+
+
+---
+
+<a id="testimonials"></a>
+
+<!--
+SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+SPDX-FileCopyrightText: 2026 Outcrop Inc
+SPDX-License-Identifier: MIT
+-->
+
+<!-- AGENT: Documentation for the Testimonials component — customer quotes on a public page, CSS-first. -->
+
+<!-- ⚓ COMPONENT: Testimonials -->
+<!-- 📜 PURPOSE: Markup contract for a featured quote and a grid of quotes, each tied to its source. -->
+<!-- 🔗 RELATES: [[LogoCloud]], [[SiteSection]], specs/testimonials.prd.md -->
+
+# Testimonials
+
+Customer quotes on a public page: one featured quote, or a grid of two or
+three in equal tiles. Each quote is a `figure`, with the quote in a
+`blockquote` and its source in the `figcaption`: the person's name, role and
+organization, with an optional photo, logo and link. The stylesheet adds the
+quotation marks. Quotes never rotate.
+
+**The CSS is the contract; the JS is a convenience.** Testimonials needs no
+script. A static page links the stylesheet and writes the markup below. The
+factory renders the same markup from data. A unit test compares each markup
+block below with the factory's own.
+
+## Assets
+
+| Asset | Path |
+|-------|------|
+| CSS | `components/testimonials/testimonials.css` |
+| JS (optional) | `components/testimonials/testimonials.js` |
+| Types | `components/testimonials/testimonials.d.ts` |
+
+## Requirements
+
+- **Bootstrap CSS**, for the `--theme-*` tokens and the page tokens.
+- Does **not** require Bootstrap JS or Bootstrap Icons.
+- No inline script, no inline style and no inline event handler, so it works under a strict Content-Security-Policy.
+
+## Canonical markup
+
+Put quotes in a SiteSection, so their edges line up with the header, the hero and the footer.
+
+### A featured quote
+
+```html
+<section class="testimonials testimonials-featured" aria-label="What customers say">
+  <figure class="testimonials-item">
+    <blockquote class="testimonials-quote"><p>Every change is in view, so nothing is lost between people and agents.</p></blockquote>
+    <figcaption class="testimonials-source">
+      <img class="testimonials-photo" src="/people/sample.webp" alt="" loading="lazy" decoding="async">
+      <span class="testimonials-name">Sample Person</span>
+      <span class="testimonials-role">Product lead, Example Corp</span>
+    </figcaption>
+    <div class="testimonials-logo">
+      <img class="testimonials-light" src="/logos/example-light.svg" alt="" loading="lazy" decoding="async">
+      <img class="testimonials-dark" src="/logos/example-dark.svg" alt="" loading="lazy" decoding="async">
+    </div>
+    <p class="testimonials-more"><a class="testimonials-link" href="/stories/example/">Read the story</a></p>
+  </figure>
+</section>
+```
+
+- **The region is a `section`,** named by `aria-label`, or by a heading with `aria-labelledby`.
+- **Each quote is a `figure`,** so its source is tied to it. Write the quote with no quotation marks: the stylesheet adds them, so the text stays clean to copy and translate.
+- **The caption** names the person, their role and their organization.
+- **The photo and the logo are decoration,** with empty alt text, since the caption names the person and the organization. The logo's light and dark copies swap as LogoCloud's do.
+- **The link** is optional, such as "Read the story".
+- **`testimonials-featured`** holds one quote, centered, at a larger size.
+
+### A grid of quotes
+
+```html
+<section class="testimonials testimonials-grid" aria-label="What teams say">
+  <figure class="testimonials-item">
+    <blockquote class="testimonials-quote"><p>We plan with our agents now.</p></blockquote>
+    <figcaption class="testimonials-source">
+      <span class="testimonials-name">Sample Person</span>
+      <span class="testimonials-role">Engineering manager</span>
+    </figcaption>
+  </figure>
+  <figure class="testimonials-item">
+    <blockquote class="testimonials-quote"><p>Every step has a record.</p></blockquote>
+    <figcaption class="testimonials-source">
+      <span class="testimonials-name">Another Person</span>
+      <span class="testimonials-role">Operations, Sample Org</span>
+    </figcaption>
+  </figure>
+</section>
+```
+
+- **`testimonials-grid`** sets two or three quotes in equal tiles on the raised surface. Below 768 px they stack in one column.
+- **No carousel.** Quotes never rotate by themselves.
+
+## Bands
+
+Quotes work on the page surface and on both SiteSection bands. On the emphasis band, the tiles drop their fill, and their borders and the link take the band's ink.
+
+## From data
+
+```js
+createTestimonials("quotes-host", {
+    label: "What customers say",
+    layout: "featured",
+    items: [{
+        quote: "Every change is in view, so nothing is lost between people and agents.",
+        name: "Sample Person", role: "Product lead", organization: "Example Corp",
+        photo: "/people/sample.webp",
+        logo: { src: "/logos/example-light.svg", dark: "/logos/example-dark.svg" },
+        link: { text: "Read the story", href: "/stories/example/" },
+    }],
+});
+```
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The region's name. |
+| `layout` | `"grid"` or `"featured"` | `"grid"` | One featured quote, or a grid of up to three. |
+| `items` | `TestimonialsItem[]` | required | One for a featured layout, up to three for a grid. An empty grid draws nothing yet. |
+| `cssClass` | `string` | none | Extra classes on the root. |
+
+An item is `{ quote, name, role?, organization?, photo?, logo?, link? }`. `logo` is `{ src, dark? }` and `link` is `{ text, href }`. The factory writes the quote as one paragraph of plain text, and the role line as the role and the organization, joined by a comma.
+
+### What the factory refuses
+
+The factory throws, naming the problem, when:
+
+- `label` is missing or empty;
+- `items` is not a list, or an item has no `quote` or no `name`;
+- `layout` is not `"grid"` or `"featured"`;
+- a featured layout holds other than one quote, or a grid more than three.
+
+## Handle
+
+| Method | Description |
+|--------|-------------|
+| `getElement()` | The root `<section>`. |
+| `destroy()` | Removes the quotes from the page. Idempotent. |
+
+## Accessibility
+
+- Each quote is a `figure` with a `blockquote` and a `figcaption`, so the source is tied to the quote.
+- The photo and the logo have empty alt text, since the caption names the person and the organization.
+- All text keeps WCAG 2.2 AA contrast in light and dark modes.
+- Under a coarse pointer, the link is 44 px tall.
+- Quotes never move by themselves. Usable at 320 px with no horizontal page scroll.
 
 
 ---
@@ -20109,7 +26311,8 @@ and any `*.knobby.io` page — including the Keycloak login pages on
 `auth.knobby.io` — reads it through this script.
 
 Unlike the other entries in `components/`, ThemeInit is **not a UI
-component**: it renders nothing, has no factory, and takes no options. It
+component**: it renders nothing, has no factory, and takes one optional
+attribute on its script tag, `data-storage-key`. It
 lives here to reuse the component build pipeline (TypeScript → IIFE →
 minify) and is additionally published at a stable top-level URL.
 
@@ -20138,7 +26341,21 @@ No inline JavaScript is required, so the script is compatible with a strict
 `Content-Security-Policy` (e.g. Keycloak's) without a nonce or hash — only
 `script-src https://static.knobby.io` needs allowlisting.
 
+## A site's own key
+
+A site that keeps its own preference, such as outcrop.us with `outcrop-theme`, names its key on the script tag. ThemeInit then reads the cookie and the localStorage entry of that name, in place of `knobby-theme`:
+
+```html
+<script src="https://static.knobby.io/js/theme-init.js" data-storage-key="outcrop-theme"></script>
+```
+
+The key takes letters, digits, `.`, `_` and `-`, up to 64 of them. Any other key throws, and the page keeps the stylesheet's light theme. A page without the attribute reads `knobby-theme`, as before.
+
+Give [ThemeToggle](../themetoggle/README.md#a-sites-own-key) the same key as its `storageKey`, so the toggle saves each choice where ThemeInit reads it. The site needs no inline script and no cookie across domains.
+
 ## Resolution order
+
+The key below is `knobby-theme`, or the key `data-storage-key` names.
 
 1. **Cookie** `knobby-theme` (Domain `.knobby.io`) — value must be exactly
    `light`, `dark`, or `auto`; anything else is ignored (strict validation).
@@ -20180,7 +26397,7 @@ listener (test use only).
 
 ## Non-goals
 
-- **No persistence.** It never writes the cookie or localStorage.
+- **No persistence.** It never writes the cookie or localStorage. ThemeToggle's `storageKey`, or the app, writes it.
 - **No THEME_CHANGED bridge.** Shell/iframe live-sync stays in the app's
   `ThemeManager.setupSubAppTheme()`; pages that converge onto this script
   keep that wiring separately if they are embedded in the shell.
@@ -20253,6 +26470,7 @@ Place this inline script in `<head>` **before** any CSS to prevent a flash of un
 | `container` | `HTMLElement` | — | **Required.** Element to render the toggle into. |
 | `defaultTheme` | `"light" \| "dark" \| "auto"` | `"auto"` | Initial mode. "auto" reads OS preference. |
 | `onChange` | `(theme, mode) => void` | — | Fires when resolved theme changes. `theme` is `"light"` or `"dark"`; `mode` is the selected mode. |
+| `storageKey` | `string` | — | A localStorage key the toggle reads its first mode from and writes each mode to. A saved mode wins over `defaultTheme`. Without it, the toggle stores nothing. See [A site's own key](#a-sites-own-key). |
 
 ### ThemeToggleHandle
 
@@ -20262,6 +26480,35 @@ Place this inline script in `<head>` **before** any CSS to prevent a flash of un
 | `getMode()` | `"light" \| "dark" \| "auto"` | Current selected mode. |
 | `setTheme(mode)` | `void` | Programmatically change mode. |
 | `destroy()` | `void` | Remove DOM and event listeners. |
+
+## A site's own key
+
+A static site keeps the visitor's choice under one key, which ThemeInit reads before the first paint and the toggle writes. With external scripts alone, and no cookie across domains:
+
+```html
+<head>
+  <script src="https://static.knobby.io/js/theme-init.js" data-storage-key="outcrop-theme"></script>
+  <link rel="stylesheet" href="https://static.knobby.io/components/themetoggle/themetoggle.css">
+  <script src="https://static.knobby.io/components/themetoggle/themetoggle.js" defer></script>
+  <script src="/js/site.js" defer></script>
+</head>
+```
+
+```js
+// site.js
+createThemeToggle({ container: document.querySelector(".siteheader-slot"), storageKey: "outcrop-theme" });
+```
+
+- **A saved choice** shows on the first paint, and the toggle shows it pressed, whatever the system's setting.
+- **An explicit light or dark** stays after the system's setting changes and the page reloads.
+- **Auto** follows the system's setting at once, with no reload.
+- **Blocked storage**, as in a private window, leaves the page in the system's theme, and the toggle switches it for that page.
+
+The key takes letters, digits, `.`, `_` and `-`, up to 64 of them. Any other key throws.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each mode button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 
@@ -20293,6 +26540,8 @@ A horizontal event timeline component for displaying point and span events along
 - **Collapsible groups** -- expand or collapse groups to manage visual density
 - **Viewport control** -- set, pan, and query the visible date range programmatically
 - **Drag-to-pan** -- drag left/right on the body or axis, Shift+wheel for fine panning
+- **Zoom on touch and trackpad** -- a pinch, and `Ctrl` + wheel, zoom around the fingers or the pointer
+- **View buttons** -- Today, zoom out, zoom in and default zoom in the header
 - **Timezone support** -- display labels in any IANA timezone; optional built-in selector
 - **Configurable tick intervals** -- auto or explicit (5min, 10min, 15min, 30min, 1h, etc.)
 - **Now marker** -- optional vertical line indicating the current time
@@ -20312,12 +26561,16 @@ A horizontal event timeline component for displaying point and span events along
 | SCSS source | `components/timeline/timeline.scss` | Component styles |
 | Compiled CSS | `components/timeline/timeline.css` | Compiled stylesheet |
 
-**Requires:** Bootstrap CSS (for SCSS variables). Does **not** require Bootstrap JS or Bootstrap Icons.
+**Requires:**
+
+- `components/gesturerecognizer/gesturerecognizer.js`, loaded before `createTimeline` runs. Timeline reads its pan, pinch and cancel through it, and **`createTimeline` throws without it** and names the file. Before #181 part 2 of the analytics family, Timeline did not need it.
+- Bootstrap CSS (for SCSS variables), and Bootstrap Icons CSS for the view buttons and the group toggles. Does **not** require Bootstrap JS.
 
 ## Quick Start
 
 ```html
 <link rel="stylesheet" href="components/timeline/timeline.css">
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/timeline/timeline.js"></script>
 
 <div id="my-timeline"></div>
@@ -20415,6 +26668,7 @@ type TimelineCollapseState = "all-collapsed" | "all-expanded" | "mixed"; // ADR-
 | `showTimezoneSelector` | `boolean` | No | `false` | Show timezone badge/dropdown in header |
 | `tickInterval` | `number \| TickIntervalPreset \| "auto"` | No | `"auto"` | Tick interval in ms, named preset, or auto-select |
 | `pannable` | `boolean` | No | `false` | Enable drag-to-pan on body and axis |
+| `showViewControls` | `boolean` | No | `true` | Show Today, zoom out, zoom in and default zoom at the right end of the header. They need `showHeader`. |
 | `onItemClick` | `(item) => void` | No | -- | Item click callback |
 | `onItemSelect` | `(item \| null) => void` | No | -- | Selection change callback |
 | `onItemVisible` | `(items[]) => void` | No | -- | Visible items change callback |
@@ -20599,6 +26853,36 @@ var timeline = createTimeline({
 
 Drag left/right on the body or axis to scroll through time. Shift+mouse wheel also pans horizontally.
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.5 applies. Timeline reads the pointer through GestureRecognizer, on the root, so the thresholds are the library's (section 7).
+
+| Input | What it does |
+|-------|--------------|
+| One finger, or the mouse, dragged sideways | Pans the view, when `pannable` is on. With a mouse, a drag that starts on an item does not pan, so the item's click selects it. A finger pans from an item too, because items fill the view. |
+| One finger dragged up or down | Scrolls the rows, and then the page (`touch-action: pan-y`). |
+| Two fingers | Zoom around their midpoint, and pan as the midpoint moves. This works whether or not `pannable` is on, as the keys do. The page does not zoom. |
+| `Ctrl` + wheel, or a trackpad pinch | Zooms around the pointer, so the time under the pointer stays under it. Safari's `gesturestart` and `gesturechange` reach the same zoom. They do nothing while a finger is on the screen, because Safari on iOS sends them for a two-finger pinch too. Before #318 such a pinch zoomed twice. The page does not zoom. |
+| Sideways wheel, or `Shift` + wheel | Pans, when `pannable` is on. A plain vertical wheel scrolls the page. |
+| A cancel, such as a call during a drag | Puts the view back where the drag or the pinch found it (section 9, item 5). |
+| Tap or click on an item | Selects it. |
+
+**View buttons.** Today, zoom out, zoom in and default zoom sit at the right end of the time axis header, over the last tick labels. They do what `t`, `-`, `+` and `0` do, and each title names its key, as `keyBindings` sets it. Under a coarse pointer they are 44 px, and the header grows to fit them. `showViewControls: false` hides them, and a timeline without a header has none. A disabled timeline disables them. A button that had the focus keeps it after the view changes.
+
+**Hover and press.** Hover styles show only on a device with hover. A long press on an item opens no system callout.
+
+**Not provided.** Section 6.5 also lists a long press for a context menu, a double tap for an item's detail, and a drag that selects a range to zoom to. Timeline has none of these yet. Its drag pans, as before.
+
+## States
+
+| State | What shows |
+|-------|------------|
+| Ready | The items in the viewport. |
+| Empty | The axis over an empty body, or over group rows with no items. Timeline shows no message. |
+| Disabled | `disabled: true` or `setDisabled(true)`: the items, the pan, the zoom and the view buttons do nothing, and the root has `aria-disabled="true"`. |
+
+Timeline has no read-only state apart from disabled. It changes no data. A pan and a zoom change only the view.
+
 ### Callbacks for application integration
 
 ```javascript
@@ -20646,6 +26930,11 @@ Sort buttons toggle the active mode off when clicked again. Sorting only re-orde
 | Enter / Space | Select or activate focused item |
 | Escape | Clear selection |
 | Home / End | First or last item in current row |
+| `+` / `-` | Zoom in or out, when the timeline itself has the focus |
+| `0` | Reset the zoom |
+| `t` | Scroll to today |
+
+`keyBindings` changes these four keys. A key that is a symbol, such as `+`, matches with or without Shift, since on most keyboards `+` needs Shift and on a number pad it does not.
 
 ## Security
 
@@ -20730,6 +27019,12 @@ interface TimeValue {
 | `enable()` / `disable()` | `void` | Toggle state |
 | `destroy()` | `void` | Remove from DOM |
 
+## Pointer and touch
+
+- **Help.** A tap on the help button shows the format help, and a second tap hides it. A mouse hover shows it too (`TOUCH_EXPERIENCE.md` section 9, item 6, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle, the help button, the spinner arrows and values, the AM/PM switch, the Now button and the time zone toggle are 44 px, and the fields and each zone 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The zone list keeps its scroll at the end.
+
 ## Dependencies
 
 - Bootstrap 5 CSS, Bootstrap Icons, Enterprise Theme CSS
@@ -20771,6 +27066,7 @@ A searchable dropdown selector for IANA timezones with grouped regions, UTC offs
 | `disabled` | `boolean` | `false` | Disable the component |
 | `readonly` | `boolean` | `false` | Read-only mode |
 | `size` | `"mini" \| "sm" \| "default" \| "lg"` | `"default"` | Size variant |
+| `compact` | `boolean` | `false` | One button with the zone's city and offset, which opens the same dropdown. It fits beside a search bar. No format hint or help icon. See below |
 | `placeholder` | `string` | `"Select a timezone..."` | Input placeholder |
 | `onSelect` | `(tz: string) => void` | — | Selection callback |
 | `onChange` | `(tz: string) => void` | — | Change callback |
@@ -20799,6 +27095,25 @@ A searchable dropdown selector for IANA timezones with grouped regions, UTC offs
 - **Keyboard navigation** — Arrow keys, Enter to select, Escape to close
 - **Accessible** — WAI-ARIA combobox/listbox pattern
 
+## Compact form
+
+`compact: true` shows one button instead of the field, such as **🌐 Kolkata GMT+5:30**. It opens the same dropdown, with the search and the list. A click, `Enter`, `Space` and `ArrowDown` open it, and `Escape` closes it. Its accessible name says the whole zone, such as "Time zone: Asia/Kolkata, GMT+5:30". A zone the browser lists by an old name shows its current city, so Asia/Calcutta shows Kolkata, and `getValue()` still returns Asia/Calcutta.
+
+It fits **beside** a search bar, for the zone a page sends with each search (#208):
+
+```html
+<div class="d-flex flex-wrap align-items-start gap-2">
+    <div id="search" class="flex-grow-1"></div>
+    <div id="zone"></div>
+</div>
+<script>
+    var zone = createTimezonePicker("zone", { compact: true, timezone: "local" });
+    // Send zone.getValue() with each search.
+</script>
+```
+
+Beside the bar, not inside it: the bar's input, chips and clear button keep their own focus order, and on a narrow screen the button wraps below the bar.
+
 ## Zone search for other components
 
 The picker publishes its search as `window.searchTimezones(query)`, so another component finds a zone the same way. FacetSearch uses it to suggest zones in its query syntax (#206).
@@ -20809,6 +27124,12 @@ searchTimezones("kol");
 ```
 
 It returns the matching zones, each by its current IANA name, with its UTC offset now. The zones whose city starts with the query come first.
+
+## Pointer and touch
+
+- **Choosing.** A zone is chosen on the click, on the up event. A press keeps focus in the input, so a finger that scrolls the list chooses nothing (`TOUCH_EXPERIENCE.md` section 9, item 2, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle and the help button are 44 px, and the fields, the compact button and each zone 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
 
 ## Keyboard Shortcuts
 
@@ -20913,6 +27234,12 @@ A transient, non-blocking notification system with stacking, auto-dismiss, progr
 - Action button support
 - Keyboard: Escape dismisses focused toast
 - `prefers-reduced-motion` support
+
+## Pointer and touch
+
+- **Holding a toast.** A pointer on a toast pauses its timer, and a finger counts: a pressed toast stays until the finger lifts.
+- **Targets.** Under a coarse pointer the close button and the action button are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Height.** The stack sizes with `100dvh`, so it stays above the browser's toolbar on a phone.
 
 ## Accessibility
 
@@ -21365,6 +27692,26 @@ Set `overflowPriority` on each tool to control which tools collapse first:
 
 Disable overflow with `overflow: false` in toolbar options.
 
+## Pointer and touch
+
+- **Drag the grip** to move a floating toolbar, or to undock a docked one and move it. Drop it on a dock zone to dock it. The grip takes the touch at once (`touch-action: none`).
+- **A canceled drag changes nothing.** The browser cancels a drag when it takes the gesture for a scroll or when a call arrives. A floating toolbar goes back where it was. A toolbar that the drag undocked docks again where it was. Nothing is persisted.
+- **Drag the resize handle** to change the length. A canceled resize puts the length back, and `onResize` hears nothing.
+- **Hover colors and the glow** on a tool show only on a device with hover, so a tap does not leave a tool looking selected.
+- **Targets.** Under a coarse pointer each tool, the overflow button, each gallery option, the split button's arrow and the grip are 44 px (`TOUCH_EXPERIENCE.md` section 7, #242). The grip's dots stay a thin strip in the middle of its target.
+- **Without a drag:** the arrow keys resize from a focused handle, and `float()`, `dock()` and `applyLayoutState()` do it from code.
+
+## States
+
+| State | What a person sees |
+|---|---|
+| Docked | The toolbar along an edge of the window. |
+| Floating | The toolbar over the page, with a grip to move it by. |
+| Active tool | A toggle tool that is on shows the active color. |
+| Disabled tool | The tool is dimmed and does nothing. |
+| Overflow | Tools that do not fit move into the overflow menu. |
+| Dragging | The dock zones show while a grip drag is under way. |
+
 ## Keyboard Accessibility
 
 | Key | Action |
@@ -21492,6 +27839,10 @@ Each tool renders a distinct 24x36px SVG icon:
 | Highlighter | Wide flat tip, thick body with grip section |
 | Brush | Round bristles at bottom, thin wooden handle with ferrule |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each swatch is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |
@@ -21600,14 +27951,16 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `treeColumnWidth` | `number` | `250` | Initial width of tree column in pixels |
 | `treeColumnMinWidth` | `number` | `120` | Minimum width of tree column |
 | `treeColumnResizable` | `boolean` | `true` | Allow tree column resizing |
-| `selectionMode` | `"single" \| "multi" \| "none"` | `"single"` | Selection behaviour |
+| `selectionMode` | `"single" \| "multi" \| "none"` | `"single"` | Selection behavior. Under a coarse pointer `"multi"` puts a checkbox on each row. |
 | `enableDragDrop` | `boolean` | `false` | Enable drag-and-drop row reordering |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
 | `contextMenuItems` | `TreeGridContextMenuItem[]` | `[]` | Context menu item definitions |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts a row, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in tree column (pixels) |
 | `rowStriping` | `boolean` | `false` | Alternate row background colors |
 | `stickyHeader` | `boolean` | `true` | Fix header row during vertical scroll |
-| `rowHeight` | `number` | `32` | Fixed row height in pixels (required for virtual scrolling) |
+| `rowHeight` | `number` | `32`, or `44` under a coarse pointer | Fixed row height in pixels (required for virtual scrolling) |
 | `height` | `string` | `"100%"` | Component height CSS value |
 | `width` | `string` | `"100%"` | Component width CSS value |
 | `cssClass` | `string` | — | Additional CSS class on root element |
@@ -21674,9 +28027,21 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `onEditCancel` | `(node, column)` | Cell edit cancelled |
 | `onContextMenuAction` | `(actionId, node)` | Context menu action clicked |
 | `onDragValidate` | `(sources[], target, position) => boolean` | Validate drop operation |
-| `onDrop` | `(sources[], target, position)` | Rows dropped |
+| `onDrop` | `(sources[], target, position)` | Rows dropped, or moved by Move to or a key |
+| `undoMove` | `(move) => Promise<boolean>` | After a move by a drag, Move to or a key, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
+
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, each row's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A row has a More button when the host has menu items or the row may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treegrid.js`, or the grid throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Touch drag.** `touchDrag: true` lifts a row at a touch long press, and a finger that then moves drags it onto another row, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The body scrolls when the finger is within 48 px of its top or bottom. The drop uses the mouse drop's position and checks, and calls `onDrop` and the `drop` channel after `onDragValidate`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the grid throws at creation.
+- **Selecting more than one row.** A finger has no `Shift` or `Ctrl`, so under a coarse pointer `selectionMode: "multi"` puts a 44 px checkbox at the start of each row, and a select-all box in the tree column's header (`TOUCH_EXPERIENCE.md` section 6.4). A tap on a row's box adds or removes that row and keeps the others. The header box selects every visible row that may be selected, shows a mixed state when some are, and clears them all when all are. A tap on the row itself still selects that row alone. The grid reads the pointer once, when it is created. With a mouse alone, `"multi"` looks as before.
+- **Targets.** Under a coarse pointer rows and headers are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the menu items and the column picker are 44 px (section 7). Hover colors show only on a device with hover.
+- **Moving without a drag.** With `enableDragDrop` and `onDrop`, a row that may move has **Move to** in its menu, which lists the parent rows the host accepts. `Ctrl+Shift+Up` and `Down` move the focused row before or after its sibling. Both call `onDrop` and the `drop` channel as a drop does, after `onDragValidate` (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move shows a Toast with **Undo**, which hands the move back. Load `components/toast/toast.js` first, or the grid throws at creation.
+- **Drags.** A column edge declares `touch-action: pan-y`, and a finger takes the 44 px around it. A canceled resize puts the width back, and `onColumnResize` hears nothing (section 9, item 5).
 
 ## Keyboard Navigation
 
@@ -21691,6 +28056,7 @@ A highly configurable tree-grid hybrid component for displaying hierarchical dat
 | `Space` | Toggle row selection in tree column |
 | `Enter` | Activate row (tree column) / start editing (data column) |
 | `F2` | Start inline edit on focused cell |
+| `Shift+F10`, Menu key | Open the context menu for the focused row (the `openMenu` key binding) |
 | `Escape` | Cancel inline edit / close context menu |
 | `Tab` | Commit edit and move to next editable cell |
 | `Shift+Tab` | Commit edit and move to previous editable cell |
@@ -22099,12 +28465,14 @@ A highly configurable, generic tree view component for representing multi-tree s
 | `enableDragDrop` | `boolean` | `false` | Enable drag and drop |
 | `enableInlineRename` | `boolean` | `false` | Enable F2 inline rename |
 | `enableContextMenu` | `boolean` | `false` | Enable right-click context menu |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
+| `touchDrag` | `boolean` | `false` | A touch long press lifts a node, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `indentPx` | `number` | `20` | Per-level indent in pixels |
 | `height` | `string` | `"100%"` | Component height CSS value |
 | `width` | `string` | `"100%"` | Component width CSS value |
 | `cssClass` | `string` | — | Additional CSS class on root element |
 | `emptyMessage` | `string` | `"No items to display"` | Message shown when tree is empty |
-| `rowHeight` | `number` | `28` | Fixed row height in pixels (required for virtual scrolling) |
+| `rowHeight` | `number` | `28`, or `44` under a coarse pointer | Fixed row height in pixels (required for virtual scrolling) |
 | `virtualScrolling` | `"auto" \| "enabled" \| "disabled"` | `"auto"` | Virtual scrolling mode. "auto" enables above 5000 visible nodes |
 | `scrollBuffer` | `number` | `50` | Number of rows rendered above/below viewport in virtual mode |
 | `searchAsyncThreshold` | `number` | `5000` | Node count above which async/chunked search is used |
@@ -22121,7 +28489,8 @@ A highly configurable, generic tree view component for representing multi-tree s
 | `onRename` | `(node, newLabel) => Promise<boolean> \| boolean` | Inline rename handler |
 | `onStarToggle` | `(node, starred)` | Star state toggled |
 | `onDragValidate` | `(sources[], target, position) => boolean` | Validate drop |
-| `onDrop` | `(sources[], target, position)` | Nodes dropped |
+| `onDrop` | `(sources[], target, position)` | Nodes dropped, or moved by Move to or a key |
+| `undoMove` | `(move) => Promise<boolean>` | After a move by a drag, Move to or a key, a Toast offers Undo and calls this. Needs `toast.js`, and throws at creation without it. |
 | `onExternalDrop` | `(dataTransfer, target, position)` | External content dropped |
 | `onContextMenuAction` | `(actionId, node)` | Context menu action clicked |
 | `onRefreshComplete` | `()` | Programmatic refresh completed |
@@ -22190,6 +28559,16 @@ When loaded via `<script>` tag:
 
 - `window.createTreeView` — Factory function
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, a node's **More** button, `Shift+F10` or the Menu key opens it (`TOUCH_EXPERIENCE.md` rule 3 and section 8). A node has a More button when its kind has menu items, or when it may move. A coarse pointer always shows it. A mouse shows it on the row's hover, focus or selection. `Escape` gives focus back to the node.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press. Load `components/gesturerecognizer/gesturerecognizer.js` before `treeview.js`, or the tree throws at creation. The browser's own touch `contextmenu` event is then ignored, so one menu opens.
+- **Touch drag.** `touchDrag: true` lifts a node at a touch long press, and a finger that then moves drags it onto another node, as a mouse drag does (`TOUCH_EXPERIENCE.md` section 6.4). The lifted state shows at 500 ms, a label follows above the finger, and the page holds still while it is lifted. The list scrolls when the finger is within 48 px of its top or bottom. The drop uses the mouse drop's position and checks, and calls `onDrop` after `onDragValidate`, and offers Undo with `undoMove`. A cancel puts everything back. With `longPressMenu` on too, a lift that lets go without moving opens the menu. A mouse keeps the HTML drag. It uses GestureRecognizer's `createLiftDrag`, so load `components/gesturerecognizer/gesturerecognizer.js` first, or the tree throws at creation.
+- **Targets.** Under a coarse pointer rows are 44 px high, and virtual scrolling sizes rows the same way unless `rowHeight` is set. The More button, the expand control, the star, the toolbar buttons and the menu items are 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list is a scrollable collection (`touch-action: pan-x pan-y`) and keeps its scroll at the end.
+- **Moving without a drag.** With `enableDragDrop` and `onDrop`, a node that may move has **Move to** in its menu. It lists the parents that accept a drop, other than the node, the nodes below it and its current parent. `Ctrl+Shift+Up` and `Down` move the focused node before or after its sibling, in the order the tree shows. Both call `onDrop` as a drop does, after `onDragValidate` (section 6.4 and section 8).
+- **Undo.** With `undoMove`, each move by a drag, Move to or a key shows a Toast with **Undo**, which hands the move back. The host undoes its save and draws the tree again. Load `components/toast/toast.js` first, or the tree throws at creation.
+
 ## Keyboard Navigation
 
 | Key | Action |
@@ -22203,6 +28582,7 @@ When loaded via `<script>` tag:
 | `Space` | Toggle selection |
 | `Enter` | Activate node (fires onActivate) |
 | `F2` | Start inline rename (when enabled) |
+| `Shift+F10`, Menu key | Open the context menu for the focused node (the `openMenu` key binding) |
 | `*` | Expand all siblings |
 | `Ctrl+A` | Select all visible nodes (multi-select mode) |
 | `Escape` | Close context menu / cancel rename |
@@ -22404,6 +28784,117 @@ window.createTypeBadge(options)
 window.mountTypeBadge(containerId, options)
 ```
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer a clickable badge is 44 px, and a small badge is 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
+
+---
+
+<a id="uptimebar"></a>
+
+# UptimeBar
+
+A row of thin segments, one per day or hour, each colored by a service's status in that period, with the overall availability as a percentage. It shows a service's recent history at a glance, as a status page does.
+
+The status names and colors are StatusBadge's. Each status also has its own pattern, so the bar does not depend on color alone. A hover card per segment gives the date, the availability and the incidents.
+
+## Quick Start
+
+The hover card is a HoverCard, so load it first.
+
+```html
+<link rel="stylesheet" href="css/custom.css">
+<link rel="stylesheet" href="components/hovercard/hovercard.css">
+<link rel="stylesheet" href="components/uptimebar/uptimebar.css">
+
+<div id="api-uptime"></div>
+<script src="components/hovercard/hovercard.js"></script>
+<script src="components/uptimebar/uptimebar.js"></script>
+<script>
+    createUptimeBar("api-uptime", {
+        label: "API",
+        segments: days.map((d) => ({
+            start: new Date(d.date),
+            status: d.status,                 // "operational", "degraded", "down", "maintenance" or "unknown"
+            availability: d.availability,     // a percentage
+            incidents: d.incidentTitles,
+        })),
+        onSelect: (segment) => openDay(segment.start),
+    });
+</script>
+```
+
+## Statuses
+
+| `status` | Color | Pattern |
+|----------|-------|---------|
+| `"operational"` | Green | Solid |
+| `"degraded"` | Amber | Striped |
+| `"down"` | Red | Cross-hatched |
+| `"maintenance"` | Orange | Dotted |
+| `"unknown"` | None | An empty outline, for a period with no data |
+
+## Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `label` | `string` | required | The service's name, such as "API". |
+| `segments` | `UptimeSegment[]` | required | The periods, oldest first: `{ start, status, availability?, incidents? }`. `start` is a `Date`. |
+| `period` | `"day" \| "hour"` | `"day"` | A day or an hour per segment. It decides how dates are shown. |
+| `overall` | `number` | the mean | The overall availability, a percentage. Default: the mean of the segments that have one, leaving out `unknown`. |
+| `decimals` | `number` | `2` | Decimals of a percentage, from 0 to 6. |
+| `locale` | `string` | the browser's | The locale for dates and numbers. |
+| `labels` | `object` | English | The words: each status, `uptime`, `incident`, `incidents`, `today`, `daysAgo` (with `{n}`) and `availability`. |
+| `cssClass` | `string` | none | More classes for the root element. |
+| `onSelect` | `(segment) => void` | none | Fires when the person picks a segment. A joined segment covers several periods. |
+
+`createUptimeBar` throws when the container is missing, when `label` is empty, when a segment's `start` is not a valid `Date` or its `status` is not known, when an availability or `overall` is outside 0 to 100, or when HoverCard is not loaded.
+
+## A narrow bar
+
+When the bar is too narrow for each segment to be at least 3 pixels wide, it joins neighboring periods into fewer, wider segments. A joined segment takes the worst status of its periods, the mean of their availabilities, all their incidents, and a date range. The bar watches its width, so it joins and splits again as it resizes.
+
+## Handle
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `setSegments(segments, overall?)` | `void` | Replaces the periods, and the overall percentage when given. |
+| `getOverall()` | `number \| null` | The overall percentage shown, or `null` when no segment has an availability. |
+| `focus()` | `void` | Focuses the current segment. |
+| `getElement()` | `HTMLElement` | The root element. |
+| `destroy()` | `void` | Removes the bar and its hover card. A second call does nothing. |
+| `on("select", handler)` | unsubscribe | The handler receives the segment. |
+| `getState()` / `setState(state)` | | UptimeBar keeps no view state, so these are empty. |
+
+## Keyboard
+
+| Key | Action |
+|-----|--------|
+| `Tab` | Into the bar, onto the current segment. The bar is one tab stop |
+| `ArrowLeft` / `ArrowRight` | The segment before or after, with its hover card |
+| `Home` / `End` | The first or the last segment |
+| `Enter` / `Space` | Pick the segment |
+
+## Pointer and touch
+
+- A pointer over a segment opens its hover card. A tap opens it pinned, and also picks the segment.
+- Under a coarse pointer, the bar is 44 px high.
+
+## Agent catalog
+
+It is `UptimeBar` in the A2UI and MCP Apps catalog, at `surface` conformance. A pick sends the `select` event with the segment. Each segment's `start` is a date-time. HoverCard is a declared dependency, so the adapter loads it. `onSelect` and `cssClass` are host-only.
+
+## Accessibility
+
+- The bar is a `role="group"` named by the label and the overall percentage.
+- Each segment has `role="button"` and a name such as "Mar 12, 2026, Degraded, 98.00%, 1 incident".
+- Each status has its own pattern, not color alone.
+
+## Ribbon
+
+No Ribbon version. A Ribbon holds commands and settings, not history.
+
 
 ---
 
@@ -22554,6 +29045,11 @@ menu.setMenuItems([
 | `busy` | Red | User is occupied, do not disturb |
 | `away` | Yellow | User is temporarily away |
 
+## Pointer and touch
+
+- **A press outside** the menu closes it, from `pointerdown`, so a tap on blank space closes it in Safari on iOS too (`TOUCH_EXPERIENCE.md` section 9, item 1).
+- **Targets.** Under a coarse pointer the trigger and each item are 44 px. Hover colors show only on a device with hover.
+
 ## Keyboard Shortcuts
 
 ### When Trigger is Focused
@@ -22668,6 +29164,7 @@ function createVisualTableEditor(options: VisualTableEditorOptions): VisualTable
 | `data` | `VisualTableData` | — | Initial table data (empty 3x3 if omitted) |
 | `pageSize` | `number` | `0` | Rows per page (0 = auto-paginate at 500) |
 | `showToolbar` | `boolean` | `true` | Show formatting toolbar in edit mode |
+| `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `showRowNumbers` | `boolean` | `false` | Show row number gutter column |
 | `resizableColumns` | `boolean` | `true` | Allow column resize by dragging |
 | `resizableRows` | `boolean` | `false` | Allow row resize by dragging |
@@ -22887,6 +29384,14 @@ Aggregates are **unit-aware**: only computed when all numeric cells share the sa
 
 Footer aggregate rows can be configured per-table or per-column. They are non-editable and recompute automatically on cell value changes.
 
+## Pointer and touch
+
+- **Opening the context menu.** A secondary click, the toolbar's **More** button, `Shift+F10` or the Menu key opens it, in edit mode (`TOUCH_EXPERIENCE.md` rule 3 and section 8). The menu acts on the cell selection, so its More button sits in the toolbar rather than on each row.
+- **Long press.** `longPressMenu: true` opens the menu on a touch long press, and selects the pressed cell first. Load `components/gesturerecognizer/gesturerecognizer.js` before `visualtableeditor.js`, or the editor throws at creation.
+- **Targets.** Under a coarse pointer cells are 44 px high, and the row numbers and the buttons 44 px (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The table keeps its scroll at the end.
+- **Resizing.** A column edge declares `touch-action: pan-y` and a row edge `pan-x`, and a finger takes the 44 px around each. A canceled resize puts the size back, and no callback hears of it (section 9, item 5).
+
 ## Keyboard Shortcuts
 
 | Key | Action |
@@ -22896,6 +29401,7 @@ Footer aggregate rows can be configured per-table or per-column. They are non-ed
 | Ctrl+Click | Toggle cell in non-contiguous selection |
 | Tab / Shift+Tab | Next / previous cell |
 | Enter / F2 | Begin editing selected cell |
+| Shift+F10 / Menu key | Open the context menu for the selection |
 | Escape | Cancel editing / clear selection |
 | Delete / Backspace | Clear selected cell(s) |
 | Ctrl+B / I / U | Toggle bold / italic / underline |
@@ -23014,6 +29520,11 @@ Pinned canvases sort first, and sorting happens when the data is set rather than
 ## The scrubber is conditional
 
 It renders nothing until the host calls `setRevisionRange()` with a real range. A canvas with one revision has no history worth scrubbing, and an inert slider is worse than no slider.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each tab and its pin and close buttons, and the new-tab button, are 44 px (`TOUCH_EXPERIENCE.md` section 7). They were 40 px before.
+- **Hover colors** show only on a device with hover. The tab strip keeps its sideways scroll to itself at the end.
 
 ## Security
 

@@ -1,0 +1,45 @@
+name: Vendor audit
+
+# ci.yml audits the packages this origin serves, and the deprecated
+# versions it still serves from cdn/lib-retained/, on every push and pull
+# request. An advisory published in a week with no push went unseen until
+# the next one, while consumers kept loading the file. This runs the same
+# audit every Monday, so a new advisory fails a run within a week.
+#
+# GitHub emails a failed scheduled run to the person who last changed this
+# schedule. Run it by hand from the Actions tab with "Run workflow".
+on:
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vendor-audit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      # The same Node as ci.yml. See the note there.
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The audit reads dist/lib-manifest.json and the A2UI adapter's
+      # package list in dist/agentui-report.json, which the full build
+      # writes. The same build ci.yml runs, so the audited set is the
+      # deployed one.
+      - name: Build
+        run: npm run build
+
+      - name: Audit the packages this origin serves
+        run: npm run audit:vendor

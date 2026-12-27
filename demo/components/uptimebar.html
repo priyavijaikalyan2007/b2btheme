@@ -1,0 +1,161 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-UptimeBar
+  PURPOSE: Standalone demo page for the UptimeBar component (specs/uptimebar.prd.md).
+  RELATES: [[UptimeBar]], [[HoverCard]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UptimeBar - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/hovercard/hovercard.css">
+    <link rel="stylesheet" href="../../dist/components/uptimebar/uptimebar.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            UptimeBar
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="uptimebar-section">
+            <h2><i class="bi bi-bar-chart-steps"></i> UptimeBar</h2>
+            <p class="text-muted">A service's availability, one segment per day or hour. Each status has its own
+                color and pattern. Point at a segment, or tab to the bar and use the arrow keys, to see its day.
+                Click or press Enter to pick it.</p>
+
+            <h3 class="h5 mt-4">The last 90 days</h3>
+            <div class="d-flex flex-column gap-4" style="max-width: 760px">
+                <div id="uptimebar-demo-api"></div>
+                <div id="uptimebar-demo-web"></div>
+                <div id="uptimebar-demo-payments"></div>
+            </div>
+
+            <h3 class="h5 mt-4">The last 48 hours</h3>
+            <div id="uptimebar-demo-hourly" style="max-width: 760px"></div>
+
+            <h3 class="h5 mt-4">A narrow bar</h3>
+            <p class="text-muted small">At 160 pixels, 90 days do not fit, so neighboring days join. A joined
+                segment shows the worst status of its days.</p>
+            <div id="uptimebar-demo-narrow" style="width: 160px"></div>
+
+            <p class="small mt-4 mb-0">Last pick: <code id="uptimebar-log">none</code></p>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/hovercard/hovercard.js"></script>
+    <script src="../../dist/components/uptimebar/uptimebar.js"></script>
+
+    <script>
+    // UptimeBar demos. The history is made up, the same on every load, and ends today.
+    var log = document.getElementById("uptimebar-log");
+    var DAY = 86400000;
+    var HOUR = 3600000;
+
+    function logPick(name)
+    {
+        return function(segment)
+        {
+            log.textContent = name + " " + segment.start.toISOString().slice(0, 13) + " " + segment.status;
+        };
+    }
+
+    /** n periods ending now; `events` maps a period's index from the end to [status, availability, incidents]. */
+    function history(n, step, events)
+    {
+        var end = new Date();
+        end.setHours(step === DAY ? 0 : end.getHours(), 0, 0, 0);
+        var out = [];
+        for (var i = n - 1; i >= 0; i--)
+        {
+            var e = events[i];
+            out.push({
+                start: new Date(end.getTime() - i * step),
+                status: e ? e[0] : "operational",
+                availability: e ? e[1] : 100,
+                incidents: e && e[2] ? e[2] : [],
+            });
+        }
+        return out;
+    }
+
+    createUptimeBar("uptimebar-demo-api", {
+        label: "API",
+        segments: history(90, DAY, {
+            72: ["degraded", 99.1, ["Slow responses in eu-west"]],
+            41: ["down", 96.4, ["Database failover", "Elevated error rate"]],
+            40: ["degraded", 99.6, ["Recovery after failover"]],
+            12: ["maintenance", 100, []],
+        }),
+        onSelect: logPick("API"),
+    });
+
+    createUptimeBar("uptimebar-demo-web", {
+        label: "Web app",
+        segments: history(90, DAY, { 55: ["degraded", 99.8, ["Slow page loads"]] }),
+        onSelect: logPick("Web app"),
+    });
+
+    var payments = history(90, DAY, { 8: ["down", 92.0, ["Card processor outage"]] });
+    for (var i = 0; i < 20; i++) { payments[i] = { start: payments[i].start, status: "unknown" }; }
+    createUptimeBar("uptimebar-demo-payments", {
+        label: "Payments, monitored for 70 days",
+        segments: payments,
+        onSelect: logPick("Payments"),
+    });
+
+    createUptimeBar("uptimebar-demo-hourly", {
+        label: "Search",
+        period: "hour",
+        segments: history(48, HOUR, { 30: ["degraded", 97.5, ["Index rebuild"]], 29: ["degraded", 99.0, []] }),
+        onSelect: logPick("Search"),
+    });
+
+    createUptimeBar("uptimebar-demo-narrow", {
+        label: "API",
+        segments: history(90, DAY, { 41: ["down", 96.4, ["Database failover"]], 12: ["maintenance", 100, []] }),
+        onSelect: logPick("API, narrow"),
+    });
+    </script>
+</body>
+</html>

@@ -59,10 +59,17 @@
     pointer-events: auto;
     padding: 0;
     transition: transform 150ms ease, box-shadow 150ms ease;
+    // A pin is a drag handle: the drag starts at once, the page does not scroll under it, and a long press opens
+    // no callout or selection (TOUCH_EXPERIENCE.md section 9, items 7 and 15).
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 
-    &:hover {
-        transform: scale(1.15);
-        box-shadow: 0 0 8px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            transform: scale(1.15);
+            box-shadow: 0 0 8px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus {
@@ -72,6 +79,20 @@
 
     i {
         font-size: $font-size-xs;
+    }
+
+    // A finger needs a 44px target. The pin keeps its size, and its hit area grows around it
+    // (TOUCH_EXPERIENCE.md section 6.2: the visible handle can stay small).
+    @media (any-pointer: coarse) {
+        &::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: max(100%, 44px);
+            height: max(100%, 44px);
+            transform: translate(-50%, -50%);
+        }
     }
 }
 
@@ -163,14 +184,22 @@
     border-radius: $border-radius;
     padding: 0;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+            color: var(--theme-text-primary);
+        }
     }
 
     &:focus {
         outline: 0;
         box-shadow: 0 0 0 2px rgba($primary, 0.25);
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
@@ -299,16 +328,27 @@
     cursor: pointer;
     border-radius: $border-radius;
     padding: 0;
-    opacity: 0;
     transition: opacity 150ms ease;
 
-    .commentoverlay-comment:hover & {
-        opacity: 1;
+    // With a mouse, a comment's actions show when the pointer is over the comment. A device without hover always
+    // shows them, so a finger can find them (TOUCH_EXPERIENCE.md section 8).
+    @media (hover: hover) {
+        opacity: 0;
+
+        .commentoverlay-comment:hover & {
+            opacity: 1;
+        }
+
+        &:hover {
+            background-color: var(--theme-active-bg);
+            color: var(--theme-text-secondary);
+        }
     }
 
-    &:hover {
-        background-color: var(--theme-active-bg);
-        color: var(--theme-text-secondary);
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
     }
 
     &:focus {
@@ -342,13 +382,20 @@
     text-align: left;
     cursor: pointer;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus {
         outline: 0;
         background-color: var(--theme-hover-bg);
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 }
 
@@ -397,8 +444,10 @@
     cursor: pointer;
     flex-shrink: 0;
 
-    &:hover {
-        background-color: $blue-700;
+    @media (hover: hover) {
+        &:hover {
+            background-color: $blue-700;
+        }
     }
 
     &:focus {
@@ -419,8 +468,10 @@
     border-radius: $border-radius;
     cursor: pointer;
 
-    &:hover {
-        background-color: $green-100;
+    @media (hover: hover) {
+        &:hover {
+            background-color: $green-100;
+        }
     }
 
     &:focus {
@@ -432,9 +483,16 @@
         border-color: var(--theme-text-muted);
         color: var(--theme-text-muted);
 
-        &:hover {
-            background-color: var(--theme-hover-bg);
+        @media (hover: hover) {
+            &:hover {
+                background-color: var(--theme-hover-bg);
+            }
         }
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 }
 
@@ -475,8 +533,15 @@
     cursor: pointer;
     height: 36px;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 }
 
@@ -540,8 +605,10 @@
     border-radius: $border-radius;
     cursor: pointer;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus {
@@ -555,8 +622,10 @@
     border-color: var(--theme-primary);
     color: var(--theme-text-on-primary);
 
-    &:hover {
-        background-color: $blue-700;
+    @media (hover: hover) {
+        &:hover {
+            background-color: $blue-700;
+        }
     }
 }
 
@@ -586,8 +655,10 @@
     border-radius: $border-radius;
     cursor: pointer;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 
@@ -600,8 +671,15 @@
     border-radius: $border-radius;
     cursor: pointer;
 
-    &:hover {
-        background-color: $red-700;
+    @media (hover: hover) {
+        &:hover {
+            background-color: $red-700;
+        }
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 }
 

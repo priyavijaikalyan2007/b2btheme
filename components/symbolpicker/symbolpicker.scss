@@ -66,10 +66,13 @@ $sp-transition:         150ms ease;
     font-size: inherit;
     transition: border-color $sp-transition, box-shadow $sp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-text-muted);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover
+        {
+            border-color: var(--theme-text-muted);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible
@@ -133,9 +136,12 @@ $sp-transition:         150ms ease;
     cursor: pointer;
     transition: background-color $sp-transition, color $sp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background: var(--theme-border-color);
+        &:hover
+        {
+            background: var(--theme-border-color);
+        }
     }
 
     &:focus-visible
@@ -245,10 +251,13 @@ $sp-transition:         150ms ease;
     cursor: pointer;
     line-height: 1;
 
-    &:hover
+    @media (hover: hover)
     {
-        color: var(--theme-primary-text);
-        background: var(--theme-active-bg);
+        &:hover
+        {
+            color: var(--theme-primary-text);
+            background: var(--theme-active-bg);
+        }
     }
 }
 
@@ -256,6 +265,8 @@ $sp-transition:         150ms ease;
 {
     display: flex;
     overflow-x: auto;
+    // A sideways scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior-x: contain;
     gap: $sp-1;
     padding: $sp-4 $sp-6;
     flex: 1;
@@ -285,10 +296,13 @@ $sp-transition:         150ms ease;
     cursor: pointer;
     transition: background-color $sp-transition, color $sp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background: var(--theme-active-bg);
-        color: var(--theme-text-primary);
+        &:hover
+        {
+            background: var(--theme-active-bg);
+            color: var(--theme-text-primary);
+        }
     }
 
     &:focus-visible
@@ -372,11 +386,14 @@ $sp-transition:         150ms ease;
     cursor: pointer;
     transition: background-color $sp-transition, border-color $sp-transition, box-shadow 150ms ease;
 
-    &:hover
+    @media (hover: hover)
     {
-        background: var(--theme-active-bg);
-        border-color: var(--theme-border-color);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover
+        {
+            background: var(--theme-active-bg);
+            border-color: var(--theme-border-color);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible
@@ -473,11 +490,14 @@ $sp-transition:         150ms ease;
     cursor: pointer;
     transition: background-color $sp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background: $blue-700;
-        border-radius: $border-radius;
-        border-color: $blue-700;
+        &:hover
+        {
+            background: $blue-700;
+            border-radius: $border-radius;
+            border-color: $blue-700;
+        }
     }
 
     &:focus-visible
@@ -565,4 +585,43 @@ $sp-transition:         150ms ease;
     {
         transition: none;
     }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .symbolpicker-trigger,
+    .symbolpicker-categories-arrow,
+    .symbolpicker-category-tab,
+    .symbolpicker-insert-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .symbolpicker-mode-tab,
+    .symbolpicker-search,
+    .symbolpicker-category-select {
+        min-height: 44px;
+    }
+
+    // The code draws 44 px columns under a coarse pointer, and the cells fill them. Two classes outrank the size
+    // variants' own cell sizes.
+    .symbolpicker .symbolpicker-cell {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+// ============================================================================
+// CONTAINED SCROLL (TOUCH_EXPERIENCE.md section 9, item 16)
+// ============================================================================
+
+// A popup's scroll that reaches the end stays in the popup. An inline picker sits in the page, and an area whose
+// content fits would hold a drag and not scroll the page, so it keeps the browser's default (#304).
+.symbolpicker:not(.symbolpicker-inline) .symbolpicker-panel,
+.symbolpicker:not(.symbolpicker-inline) .symbolpicker-grid-wrap
+{
+    overscroll-behavior: contain;
 }

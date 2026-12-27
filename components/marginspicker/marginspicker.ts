@@ -789,6 +789,8 @@ export class MarginsPicker implements MarginsPickerAPI
 
     private onItemKeydown(e: KeyboardEvent, preset: MarginPreset): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "Enter" || e.key === " ")
         {
@@ -825,6 +827,8 @@ export class MarginsPicker implements MarginsPickerAPI
 
     private onDocumentKey(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (!this.isOpen) { return; }
         if (e.key === "Escape")
@@ -838,13 +842,13 @@ export class MarginsPicker implements MarginsPickerAPI
 
     private addGlobalListeners(): void
     {
-        document.addEventListener("mousedown", this.boundDocClick, true);
+        document.addEventListener("pointerdown", this.boundDocClick, true);
         document.addEventListener("keydown", this.boundDocKey, true);
     }
 
     private removeGlobalListeners(): void
     {
-        document.removeEventListener("mousedown", this.boundDocClick, true);
+        document.removeEventListener("pointerdown", this.boundDocClick, true);
         document.removeEventListener("keydown", this.boundDocKey, true);
     }
 }

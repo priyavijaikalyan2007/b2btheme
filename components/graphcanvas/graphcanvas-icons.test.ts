@@ -12,6 +12,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+// Every GraphCanvas reads its pointer through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 import { createGraphCanvas } from "./graphcanvas";
 import type { GraphCanvas, GraphNode } from "./graphcanvas";
 

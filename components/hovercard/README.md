@@ -55,7 +55,7 @@ HoverCard is the **informational** sibling of ContextMenu. It yields to ContextM
 | Function | Returns | Description |
 |----------|---------|-------------|
 | `createHoverCard(options?)` | `HoverCardHandle` | Create a reusable hover card instance. |
-| `attachHoverCard(anchor, getContent, options?)` | `() => void` | Wire an element's hover/focus events to a card; returns a detach function. No-ops on touch-primary devices. |
+| `attachHoverCard(anchor, getContent, options?)` | `() => void` | Wire an element's hover and keyboard focus to a card; returns a detach function. A tap opens the card only with `openOnTap`. See **Pointer and touch**. |
 
 ### HoverCardOptions
 
@@ -73,6 +73,8 @@ HoverCard is the **informational** sibling of ContextMenu. It yields to ContextM
 | `className` | `string` | — | Extra class on the root element. |
 | `onShow` | `(anchor) => void` | — | Fires when the card becomes visible. |
 | `onHide` | `() => void` | — | Fires when the card hides. |
+
+`attachHoverCard` also takes `shared` (a handle to reuse across many anchors) and `openOnTap` (`boolean`, default `false`: a tap on the anchor pins the card).
 
 ### HoverCardContent (declarative path)
 
@@ -93,7 +95,7 @@ Content can also be an `HTMLElement` (appended as-is) or a `string` (placed via 
 
 | Method | Description |
 |--------|-------------|
-| `show(anchor, content)` | Open (after `openDelay`) or update in-place. |
+| `show(anchor, content, opts?)` | Open (after `openDelay`) or update in-place. `{ pinned: true }` opens it at once and closes it on a tap or click outside the card and the anchor. |
 | `hide()` | Close (after `closeDelay`). |
 | `update(content)` | Replace content without moving the card. |
 | `reposition()` | Recompute position against current anchor. |
@@ -112,13 +114,22 @@ The card hides on any of:
 - Browser's native `contextmenu` DOM event (yields to ContextMenu, native or ours).
 - Custom `hovercard:yield` event on `document` (opt-in broadcast channel).
 - Anchor element detached from the DOM.
+- A pinned card: a tap or click outside the card and the anchor, or a second tap on an `openOnTap` anchor.
+
+### Pointer and touch
+
+- **The pointer decides, not the device** (`TOUCH_EXPERIENCE.md` section 9, item 6). A mouse or pen hover opens the card, and so does keyboard focus. A laptop with a touch screen gets the card from its mouse.
+- **A tap opens the card only when you ask.** A touch pointer does not hover, so `attachHoverCard` opens nothing on a tap by default, and a tap that focuses the anchor does not open it either. The anchor's own tap action comes first: an ActionItems row selects, a graph node opens.
+- **`openOnTap: true`** makes a tap pin the card, for an anchor with no tap action of its own, such as an information icon or a badge. The card opens at once. A second tap, a tap outside, `Escape`, a scroll or a resize closes it.
+- **Hosts that call `show()` themselves** pin the card with `show(anchor, content, { pinned: true })` from their own tap handler.
+- **Without a tap,** give touch users another way to the details, such as PropertyInspector or visible text (`TOUCH_EXPERIENCE.md` section 8). A long press belongs to ContextMenu, so it never opens the card.
 
 ### Accessibility
 
 - Root: `role="tooltip"`, `aria-live="polite"`.
 - `attachHoverCard` sets/clears `aria-describedby` on the anchor.
 - `pointer-events: none` — card never captures events or participates in the tab order.
-- Keyboard focus on an anchor surfaces the card with identical delay + content as pointer hover.
+- Keyboard focus (`:focus-visible`) on an anchor surfaces the card with identical delay + content as pointer hover.
 - `prefers-reduced-motion: reduce` disables the fade transition.
 
 ### Z-index

@@ -304,6 +304,27 @@ describe("navigate event", () =>
         expect(onNavigate).toHaveBeenCalledTimes(1);
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("navigate_EnterKey_FiresOnNavigate after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onNavigate = vi.fn();
+        createNavRail(makeOptions({ onNavigate }));
+        const item = container.querySelector(
+            ".navrail-item[data-item-id=\"overview\"]"
+        ) as HTMLElement;
+        item.focus();
+        item.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        item.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Enter", bubbles: true,
+        }));
+        expect(onNavigate).toHaveBeenCalledTimes(1);
+    });
+
     test("navigate_ClickCategoryHeader_DoesNotFire", () =>
     {
         const onNavigate = vi.fn();
@@ -484,10 +505,27 @@ describe("children and flyout", () =>
         const parent = container.querySelector(
             ".navrail-item[data-item-id=\"billing-root\"]"
         ) as HTMLElement;
-        parent.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+        parent.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
         const flyout = document.querySelector(".navrail-flyout");
         expect(flyout).not.toBeNull();
         expect(flyout!.textContent).toContain("Invoices");
+        rail.destroy();
+    });
+
+    // #241: a touch pointer enters on its tap, and the click opens the flyout, so pointerenter is for a mouse.
+    test("children_CollapsedTouchEnter_OpensNoFlyout_TapDoes", () =>
+    {
+        const rail = createNavRail(
+            { ...withChildren(), collapsed: true }
+        );
+        const parent = container.querySelector(
+            ".navrail-item[data-item-id=\"billing-root\"]"
+        ) as HTMLElement;
+        parent.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "touch" }));
+        parent.dispatchEvent(new MouseEvent("mouseenter"));
+        expect(document.querySelector(".navrail-flyout")).toBeNull();
+        parent.click();
+        expect(document.querySelector(".navrail-flyout")).not.toBeNull();
         rail.destroy();
     });
 
@@ -499,7 +537,7 @@ describe("children and flyout", () =>
         const parent = container.querySelector(
             ".navrail-item[data-item-id=\"billing-root\"]"
         ) as HTMLElement;
-        parent.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+        parent.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
         expect(document.querySelector(".navrail-flyout")).not.toBeNull();
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
         expect(document.querySelector(".navrail-flyout")).toBeNull();

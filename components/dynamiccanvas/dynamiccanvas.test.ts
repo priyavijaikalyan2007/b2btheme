@@ -10,7 +10,7 @@
  * true. A node could be pinned and never unpinned, and the icon never changed.
  */
 
-import { describe, test, expect, beforeEach, afterEach } from "vitest";
+import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 
 import { createDynamicCanvas } from "./dynamiccanvas";
 import type { DynamicCanvasOptions } from "./dynamiccanvas";
@@ -209,6 +209,29 @@ describe("DynamicCanvas — click-to-place", () =>
         canvas.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Escape disarms without placing anything after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const canvas = createDynamicCanvas("canvas-host", {});
+        canvas.apply(seed());
+
+        canvas.startPlacement({});
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+
+        expect(canvas.isPlacing()).toBe(false);
+
+        clickAt(host.querySelector(".dyncanvas-body")!, 40, 40);
+        expect(Object.keys(canvas.getDocument().nodes)).toEqual(["n1"]);
+
+        canvas.destroy();
+    });
+
     test("cancelPlacement disarms", () =>
     {
         const canvas = createDynamicCanvas("canvas-host", {});
@@ -320,6 +343,40 @@ describe("DynamicCanvas — pin toggles both ways", () =>
         pin().click();
         expect(icon().className).toBe("bi-pin");
 
+        canvas.destroy();
+    });
+});
+
+// TOUCH_EXPERIENCE.md section 9, item 5 (#181).
+describe("DynamicCanvas — a cancelled frame drag", () =>
+{
+    test("puts the frame back, fixes nothing, and stops following the pointer", () =>
+    {
+        // jsdom has no pointer capture, which the drag takes.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => false);
+        const patches: EmittedPatch[] = [];
+        const canvas = createDynamicCanvas("canvas-host", { onPatch: (p) => { patches.push(p); } });
+        canvas.apply(seed());
+        const frame = host.querySelector<HTMLElement>(".dyncanvas-frame")!;
+        const bar = host.querySelector<HTMLElement>(".dyncanvas-titlebar")!;
+        const before = { left: frame.style.left, top: frame.style.top };
+        const send = (type: string, x: number): void =>
+        {
+            bar.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: x,
+                clientY: 50 }));
+        };
+
+        send("pointerdown", 50);
+        send("pointermove", 150);
+        expect(frame.style.left).not.toBe(before.left);
+
+        send("pointercancel", 150);
+        send("pointermove", 250);
+
+        expect({ left: frame.style.left, top: frame.style.top }).toEqual(before);
+        expect(patches).toEqual([]);
         canvas.destroy();
     });
 });

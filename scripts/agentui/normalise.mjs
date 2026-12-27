@@ -76,7 +76,8 @@ export function normaliseTypiaUnit(unit)
 
     const toDefs = (ref) => (ref.startsWith(TYPIA_PREFIX) ? DEFS_PREFIX + ref.slice(TYPIA_PREFIX.length) : ref);
     const tidy = (node) =>
-        sortConstUnions(dropCoveredArms(nullAsConst(dropReadOnly(closeObjects(mapRefs(node, toDefs))))));
+        sortConstUnions(objectUnionsAsAnyOf(dropCoveredArms(nullAsConst(dropReadOnly(closeObjects(
+            mapRefs(node, toDefs)))))));
     const defs = tidy(unit.components?.schemas ?? {});
     const root = inlineRoot(tidy(unit.schema), defs);
 
@@ -148,6 +149,38 @@ function dropCoveredArms(node)
     void oneOf;
 
     return { ...rest, ...arms[0] };
+}
+
+/**
+ * Writes a oneOf with two or more object, array or $ref arms as anyOf. A
+ * TypeScript union is inclusive, and its object types are open, so two such
+ * arms can both match one value, and oneOf demands exactly one. ChartPanel's
+ * point series and time series both match a scatter series, so every agent's
+ * scatter chart failed (#370). A union with at most one such arm keeps oneOf:
+ * an object, an array, a string, a number and null cannot match one value.
+ */
+function objectUnionsAsAnyOf(node)
+{
+    if (Array.isArray(node)) { return node.map(objectUnionsAsAnyOf); }
+
+    if (node === null || typeof node !== "object") { return node; }
+
+    const out = Object.fromEntries(Object.entries(node).map(([k, v]) => [k, objectUnionsAsAnyOf(v)]));
+
+    if (!Array.isArray(out.oneOf) || out.oneOf.filter(canOverlap).length < 2) { return out; }
+
+    const { oneOf, ...rest } = out;
+
+    return { ...rest, anyOf: oneOf };
+}
+
+/**
+ * True for an arm that another arm of the same kind can overlap: an object, an array, or a $ref. A $ref counts
+ * whatever it names, unresolved: a $ref to a scalar alias makes the union anyOf too, which is never narrower.
+ */
+function canOverlap(arm)
+{
+    return arm !== null && typeof arm === "object" && (arm.type === "object" || arm.type === "array" || "$ref" in arm);
 }
 
 /**

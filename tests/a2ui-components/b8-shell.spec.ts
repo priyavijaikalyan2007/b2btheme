@@ -15,7 +15,9 @@ import { actions, errors, open, send, surface, useHarness, V } from "../a2ui/ada
 
 useHarness();
 
-const tagOf = (name: string) => `outcrop-${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()}`;
+// The adapter's tagFor rule, so a name with an acronym, such as CTABand, maps to outcrop-cta-band.
+const tagOf = (name: string) => `outcrop-${name.replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1-$2").toLowerCase()}`;
 
 /** Mounts `name` with `props` and `data`, and waits for its handle. */
 async function mount(page: Page, name: string, props: Record<string, unknown>, data: Record<string, unknown> = {}):
@@ -116,6 +118,142 @@ test.describe("B8 app-shell components under @a2ui/lit", () =>
             { groups: [{ title: "Product", links: [{ text: "Go", href: "javascript:alert(1)" }] }] }));
 
         await rejected(page, "/groups");
+    });
+
+    test("SiteHeader: a main link, a utility link and an action each send linkClick with their text and area",
+        async ({ page }) =>
+    {
+        await mount(page, "SiteHeader", { ...EV, brand: { name: "Outcrop" },
+            links: [{ text: "Apps" }, { text: "Blog", current: true }], utility: [{ text: "Support" }],
+            actions: [{ text: "Sign in", primary: true }], onLinkClick: act("link", "linkClick") });
+
+        await page.getByRole("button", { name: "Blog" }).click();
+        await page.getByRole("button", { name: "Support" }).click();
+        await page.getByRole("button", { name: "Sign in" }).click();
+
+        await sent(page, [["link", { text: "Blog", area: "nav" }], ["link", { text: "Support", area: "utility" }],
+            ["link", { text: "Sign in", area: "action" }]]);
+    });
+
+    test("SiteHeader: a link href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "SiteHeader", links: { path: "/links" } },
+            { links: [{ text: "Go", href: "javascript:alert(1)" }] }));
+
+        await rejected(page, "/links");
+    });
+
+    test("FeatureGrid: the link under the text, written as an agent writes it, sends itemClick with the title",
+        async ({ page }) =>
+    {
+        await mount(page, "FeatureGrid", { ...EV, items: [{ title: "Diagrams", text: "Draw diagrams.",
+            linkText: "Read more" }], onItemClick: act("item", "itemClick") });
+
+        await page.getByRole("button", { name: "Read more" }).click();
+
+        await sent(page, [["item", { title: "Diagrams" }]]);
+    });
+
+    test("FeatureGrid: an item href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "FeatureGrid", items: { path: "/items" } },
+            { items: [{ title: "Go", linkText: "Go", href: "javascript:alert(1)" }] }));
+
+        await rejected(page, "/items");
+    });
+
+    test("FeatureRow: a link written as an agent writes it sends action with its text", async ({ page }) =>
+    {
+        await mount(page, "FeatureRow", { ...EV, title: "Thinker", link: { text: "Explore Thinker" },
+            onAction: act("row", "action") });
+
+        await page.getByRole("button", { name: "Explore Thinker" }).click();
+
+        await sent(page, [["row", { text: "Explore Thinker" }]]);
+    });
+
+    test("FeatureRow: a button written as an agent writes it sends action with its text", async ({ page }) =>
+    {
+        await mount(page, "FeatureRow", { ...EV, title: "Checklists",
+            actions: [{ text: "Get started", primary: true }], onAction: act("row", "action") });
+
+        await page.getByRole("button", { name: "Get started" }).click();
+
+        await sent(page, [["row", { text: "Get started" }]]);
+    });
+
+    test("FeatureRow: a link href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "FeatureRow", title: "Go", link: { path: "/link" } },
+            { link: { text: "Go", href: "javascript:alert(1)" } }));
+
+        await rejected(page, "/link");
+    });
+
+    test("CTABand: each action, written as an agent writes it, sends action with its text", async ({ page }) =>
+    {
+        await mount(page, "CTABand", { ...EV, title: "Bring your enterprise",
+            actions: [{ text: "Sign in", primary: true }, { text: "Contact us" }], onAction: act("cta", "action") });
+
+        await page.getByRole("button", { name: "Sign in" }).click();
+        await page.getByRole("button", { name: "Contact us" }).click();
+
+        await sent(page, [["cta", { text: "Sign in" }], ["cta", { text: "Contact us" }]]);
+    });
+
+    test("CTABand: an action href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "CTABand", title: "Go", actions: { path: "/actions" } },
+            { actions: [{ text: "Go", href: "javascript:alert(1)" }] }));
+
+        await rejected(page, "/actions");
+    });
+
+    test("PricingTable: a plan action written as an agent writes it sends action with the plan and its text",
+        async ({ page }) =>
+    {
+        await mount(page, "PricingTable", { ...EV, label: "Plans",
+            plans: [{ name: "Team", price: { amount: "$12", period: "per user per month" },
+                action: { text: "Start", primary: true } }], onAction: act("plan", "action") });
+
+        await page.getByRole("button", { name: "Start" }).click();
+
+        await sent(page, [["plan", { plan: "Team", text: "Start" }]]);
+    });
+
+    test("PricingTable: an action href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "PricingTable", label: "Plans",
+            plans: { path: "/plans" } }, { plans: [{ name: "Team", price: { text: "Free" },
+            action: { text: "Go", href: "javascript:alert(1)" } }] }));
+
+        await rejected(page, "/plans");
+    });
+
+    test("StackDiagram: an item href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "StackDiagram", caption: "Layers",
+            layers: { path: "/layers" } }, { layers: [
+            { label: "Apps", items: [{ text: "Go", href: "javascript:alert(1)" }] },
+            { label: "Data", items: [{ text: "Types" }] }] }));
+
+        await rejected(page, "/layers");
+    });
+
+    test("LogoCloud: a logo href from the agent is rejected (the link rule)", async ({ page }) =>
+    {
+        await open(page, "lit");
+        await send(page, surface("s", { id: "root", component: "LogoCloud", title: "Trusted by",
+            logos: { path: "/logos" } }, { logos: [{ name: "Go", href: "javascript:alert(1)",
+            src: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" }] }));
+
+        await rejected(page, "/logos");
     });
 
     test("TenantSwitcher: picking a tenant sends onSwitch, and Create sends the search text", async ({ page }) =>

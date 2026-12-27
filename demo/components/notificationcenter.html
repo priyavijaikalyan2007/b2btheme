@@ -65,6 +65,21 @@
             </div>
         </div>
 
+        <div class="demo-section" id="notificationcenter-alerts-section">
+            <h2>Alerts and advice</h2>
+            <p class="text-muted">Alerts need a person to act. They are pinned on top, most severe first, and the bell
+                shows the unacknowledged count for each severity. A person acknowledges an alert, or shelves it for a
+                while. The host removes an alert once its cause has ended. Advice is a suggestion, with Accept and
+                Dismiss.</p>
+
+            <div id="demo-nc-alerts-bell" class="mb-3" style="display:inline-block;"></div>
+            <div class="mb-3">
+                <button class="btn btn-sm btn-outline-danger" id="demo-nc-raise">Raise an alarm</button>
+                <button class="btn btn-sm btn-outline-secondary" id="demo-nc-clear">Remove acknowledged alerts</button>
+                <small class="text-muted ms-2">Event: </small><code id="demo-nc-alerts-log">—</code>
+            </div>
+        </div>
+
     </main>
 
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
@@ -136,6 +151,53 @@
         {
             nc.markAllRead();
             outputEl.textContent = "All marked read";
+        });
+    })();
+
+    // ====================================================================
+    // Alerts and advice
+    // ====================================================================
+
+    (function()
+    {
+        var logEl = document.getElementById("demo-nc-alerts-log");
+        var now = Date.now();
+        var minutes = function(m) { return new Date(now - m * 60000); };
+        var log = function(text) { logEl.textContent = text; };
+
+        var alerts = createNotificationCenter({
+            container: document.getElementById("demo-nc-alerts-bell"),
+            notifications: [
+                { id: "a1", kind: "alert", severity: "alarm", title: "Disk full on db-2",
+                    message: "The data volume is at 100 percent.", timestamp: minutes(2) },
+                { id: "a2", kind: "alert", severity: "warning", title: "Queue lag over 40 seconds",
+                    message: "The orders queue is falling behind.", timestamp: minutes(6) },
+                { id: "a3", kind: "alert", severity: "caution", title: "Certificate expires in 14 days",
+                    timestamp: minutes(30) },
+                { id: "v1", kind: "advice", title: "Scale web to 6 pods",
+                    message: "Traffic is 40 percent over the usual for this hour.", timestamp: minutes(4) },
+                { id: "d1", title: "Deploy 412 finished", icon: "bi-rocket-takeoff", timestamp: minutes(20) }
+            ],
+            onAcknowledge: function(ids) { log("acknowledge " + JSON.stringify(ids)); },
+            onShelve: function(id, until) { log("shelve " + id + (until ? " until " + until.toISOString() : " ended")); },
+            onAccept: function(n) { log("accept " + n.id); },
+            onDismiss: function(id) { log("dismiss " + id); }
+        });
+
+        var raised = 0;
+        document.getElementById("demo-nc-raise").addEventListener("click", function()
+        {
+            raised++;
+            alerts.addNotification({ id: "r" + raised, kind: "alert", severity: "alarm",
+                title: "API errors over 2 percent (" + raised + ")", timestamp: new Date() });
+        });
+
+        // The host removes an alert once its cause has ended and a person has acknowledged it.
+        document.getElementById("demo-nc-clear").addEventListener("click", function()
+        {
+            alerts.getNotifications()
+                .filter(function(n) { return n.kind === "alert" && n.acknowledged; })
+                .forEach(function(n) { alerts.removeNotification(n.id); });
         });
     })();
 

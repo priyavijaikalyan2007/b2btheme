@@ -73,6 +73,10 @@ A centered placeholder component shown when a view, list, table, or container ha
 window.createEmptyState
 ```
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the action button and the secondary link are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+
 ## Accessibility
 
 - Heading uses native `<h3>`/`<h4>`/`<h5>` for document outline

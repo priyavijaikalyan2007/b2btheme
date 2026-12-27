@@ -1,0 +1,97 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: CTABandStyles
+ * 📜 PURPOSE: Styles for the strong band near the end of a public page: a
+ *    heading, one sentence and up to two actions. This file is the contract:
+ *    it works on hand-written markup with no script on the page.
+ * 🔗 RELATES: [[CTABand]], [[SiteSection]], [[SiteFooter]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+// @dependency: ../../src/scss/page
+@import '../../src/scss/variables';
+@import '../../src/scss/page';
+
+// ============================================================================
+// ROOT (C1, C2, C4)
+// ============================================================================
+// The band is a region of its own, so it holds its content in the page width
+// and runs its background the full window. Centered by default.
+
+.ctaband {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacer * 1.5;
+    padding-block: var(--theme-section-space);
+    @include page-width;
+    text-align: center;
+}
+
+// The primary band is the default. The muted band takes none of its ink.
+.ctaband:not(.ctaband-muted) {
+    @include band(primary);
+}
+
+.ctaband-muted {
+    @include band(muted);
+}
+
+.ctaband-text {
+    min-width: 0;
+    max-width: 70ch;
+}
+
+.ctaband-title {
+    margin: 0;
+    color: var(--theme-text-primary);
+    font-size: var(--theme-section-title);
+    font-weight: $font-weight-semibold;
+    line-height: 1.2;
+}
+
+.ctaband-lede {
+    margin: $spacer * 0.75 0 0;
+    color: var(--theme-text-secondary);
+    font-size: var(--theme-lede);
+    line-height: $line-height-lg;
+}
+
+.ctaband-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: $spacer * 0.5;
+}
+
+// ============================================================================
+// SPLIT (C1): the text on the left and the actions on the right, from md up
+// ============================================================================
+
+@media (min-width: map-get($grid-breakpoints, md)) {
+    .ctaband-split {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: $spacer * 3;
+        text-align: left;
+
+        > .ctaband-actions {
+            flex: none;
+            justify-content: flex-end;
+        }
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .ctaband-actions .btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+}

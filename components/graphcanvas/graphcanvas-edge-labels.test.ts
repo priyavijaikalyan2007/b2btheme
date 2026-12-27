@@ -10,6 +10,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
+// Every GraphCanvas reads its pointer through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 import { createGraphCanvas } from "./graphcanvas";
 import type
 {
@@ -269,7 +271,7 @@ describe("GraphCanvas edge labels — hover channel", () =>
             'g.gc-edge[data-edge-id="e3"]'
         );
         expect(group).not.toBeNull();
-        group!.dispatchEvent(new MouseEvent("mouseenter"));
+        group!.dispatchEvent(new PointerEvent("pointerenter", { pointerType: "mouse" }));
         expect(hoveredId).toBe("e3");
         canvas.destroy();
     });

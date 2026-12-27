@@ -102,6 +102,11 @@ Combined freeform and controlled-vocabulary tag input with autocomplete, colored
 - **`hash`**: All chips get a deterministic colour based on a DJB2 hash of the tag value, mapped to a 12-colour palette.
 - **`none`**: All chips use neutral grey styling with no colour accent.
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each tag's remove button is 44 px, and the field, each suggestion and the create row 44 px high (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The suggestion list keeps its scroll at the end.
+
 ## Keyboard Interaction
 
 | Key | Action |

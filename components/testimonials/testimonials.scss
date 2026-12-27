@@ -1,0 +1,209 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: TestimonialsStyles
+ * 📜 PURPOSE: Styles for customer quotes on a public page: one featured quote
+ *    or a grid of two or three, each tied to its source. This file is the
+ *    contract: it works on hand-written markup with no script on the page.
+ * 🔗 RELATES: [[Testimonials]], [[LogoCloud]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// GRID (Q2): equal tiles, one column below the medium breakpoint
+// ============================================================================
+
+.testimonials {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $spacer * 1.5;
+}
+
+@media (min-width: map-get($grid-breakpoints, md)) {
+    .testimonials-grid {
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
+    }
+}
+
+.testimonials-grid > .testimonials-item {
+    padding: $spacer * 1.5;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-surface-raised-bg);
+}
+
+// ============================================================================
+// ITEM (Q3, Q5)
+// ============================================================================
+// The stylesheet adds the quotation marks, so the text stays clean to copy
+// and translate.
+
+.testimonials-item {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 1.25;
+    min-width: 0;
+    margin: 0;
+}
+
+.testimonials-quote {
+    margin: 0;
+    color: var(--theme-text-primary);
+    font-size: var(--theme-item-title);
+    font-weight: $font-weight-medium;
+    line-height: 1.45;
+    quotes: "\201C" "\201D";
+
+    > p { margin: 0 0 $spacer * 0.5; }
+    > p:last-child { margin-bottom: 0; }
+    > p:first-child::before { content: open-quote; }
+    > p:last-child::after { content: close-quote; }
+}
+
+// ============================================================================
+// SOURCE (Q4)
+// ============================================================================
+
+.testimonials-source {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: $spacer * 0.75;
+}
+
+// The photo is decoration: the caption names the person.
+.testimonials-photo {
+    grid-row: span 2;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.testimonials-name,
+.testimonials-role {
+    grid-column: 2;
+}
+
+.testimonials-name {
+    color: var(--theme-text-primary);
+    font-weight: $font-weight-semibold;
+}
+
+.testimonials-role {
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+}
+
+// A source with no photo has one column.
+.testimonials-source:not(:has(> .testimonials-photo)) {
+    grid-template-columns: minmax(0, 1fr);
+
+    > .testimonials-name,
+    > .testimonials-role { grid-column: 1; }
+}
+
+// The organization's logo, with a light and a dark copy, as LogoCloud's.
+.testimonials-logo {
+    height: 1.75rem;
+
+    img {
+        width: auto;
+        max-width: 8rem;
+        height: 100%;
+        object-fit: contain;
+    }
+}
+
+.testimonials-logo .testimonials-dark,
+[data-bs-theme="dark"] .testimonials-logo .testimonials-light,
+.sitesection-emphasis .testimonials-logo .testimonials-light,
+[data-bs-theme="dark"] .sitesection-emphasis .testimonials-logo .testimonials-dark {
+    display: none;
+}
+
+[data-bs-theme="dark"] .testimonials-logo .testimonials-dark,
+.sitesection-emphasis .testimonials-logo .testimonials-dark,
+[data-bs-theme="dark"] .sitesection-emphasis .testimonials-logo .testimonials-light {
+    display: block;
+}
+
+// ============================================================================
+// LINK (Q6)
+// ============================================================================
+
+.testimonials-more {
+    margin: auto 0 0;
+}
+
+.testimonials-link {
+    font-weight: $font-weight-semibold;
+    text-decoration: none;
+
+    @media (hover: hover) {
+        &:hover { text-decoration: underline; }
+    }
+
+    // The arrow is decoration, so its alternative text is empty.
+    &::after {
+        content: "\2192" / "";
+        margin-left: 0.35em;
+    }
+}
+
+// ============================================================================
+// FEATURED (Q1): one large quote, centered, or beside a photo
+// ============================================================================
+
+.testimonials-featured {
+    > .testimonials-item {
+        align-items: center;
+        max-width: 48rem;
+        margin-inline: auto;
+        text-align: center;
+    }
+
+    .testimonials-quote {
+        font-size: calc(var(--theme-section-title) * 0.8);
+        line-height: 1.3;
+    }
+
+    .testimonials-source {
+        justify-items: start;
+        text-align: left;
+    }
+}
+
+// ============================================================================
+// ON THE EMPHASIS BAND (Q8)
+// ============================================================================
+// The band sets the text tokens to its ink, but a tile's fill and border and
+// the link's accent are page colors. So they take the band's ink.
+
+.sitesection-emphasis .testimonials {
+    &.testimonials-grid > .testimonials-item {
+        border-color: var(--theme-text-on-inverse);
+        background-color: transparent;
+    }
+
+    .testimonials-link {
+        color: var(--theme-text-on-inverse);
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .testimonials-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}

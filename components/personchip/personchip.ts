@@ -123,7 +123,9 @@ export interface PersonChipOptions
     /** Written to the root element as data-* attributes, one per key. */
     metadata?: Record<string, string>;
     onClick?: (chip: PersonChip) => void;
+    /** Called when a mouse or pen moves onto the chip. A touch pointer does not hover, so it never calls this. */
     onHover?: (chip: PersonChip, event: MouseEvent) => void;
+    /** Called when a mouse or pen moves off the chip. */
     onHoverOut?: (chip: PersonChip, event: MouseEvent) => void;
 }
 
@@ -328,8 +330,8 @@ export class PersonChip implements PersonChipHandle
     // --- Bound handlers ---
     private boundClick: ((e: Event) => void) | null = null;
     private boundKeydown: ((e: Event) => void) | null = null;
-    private boundHover: ((e: Event) => void) | null = null;
-    private boundHoverOut: ((e: Event) => void) | null = null;
+    private boundHover: ((e: PointerEvent) => void) | null = null;
+    private boundHoverOut: ((e: PointerEvent) => void) | null = null;
 
     constructor(options: PersonChipOptions)
     {
@@ -689,13 +691,13 @@ export class PersonChip implements PersonChipHandle
         if (this.opts.onHover)
         {
             this.boundHover = this.handleHover.bind(this);
-            this.rootEl.addEventListener("mouseenter", this.boundHover);
+            this.rootEl.addEventListener("pointerenter", this.boundHover);
         }
 
         if (this.opts.onHoverOut)
         {
             this.boundHoverOut = this.handleHoverOut.bind(this);
-            this.rootEl.addEventListener("mouseleave", this.boundHoverOut);
+            this.rootEl.addEventListener("pointerleave", this.boundHoverOut);
         }
     }
 
@@ -719,12 +721,12 @@ export class PersonChip implements PersonChipHandle
 
         if (this.boundHover)
         {
-            this.rootEl.removeEventListener("mouseenter", this.boundHover);
+            this.rootEl.removeEventListener("pointerenter", this.boundHover);
         }
 
         if (this.boundHoverOut)
         {
-            this.rootEl.removeEventListener("mouseleave", this.boundHoverOut);
+            this.rootEl.removeEventListener("pointerleave", this.boundHoverOut);
         }
     }
 
@@ -789,21 +791,26 @@ export class PersonChip implements PersonChipHandle
         }
     }
 
-    /** Handle mouseenter event. */
-    private handleHover(e: Event): void
+    /**
+     * Handle pointerenter. A tap sends pointerenter and pointerleave at once, and the browser's mouse events
+     * after it, so a touch pointer does not hover (TOUCH_EXPERIENCE.md section 9, item 6).
+     */
+    private handleHover(e: PointerEvent): void
     {
+        if (e.pointerType === "touch") { return; }
         if (this.opts.onHover)
         {
-            this.opts.onHover(this, e as MouseEvent);
+            this.opts.onHover(this, e);
         }
     }
 
-    /** Handle mouseleave event. */
-    private handleHoverOut(e: Event): void
+    /** Handle pointerleave. */
+    private handleHoverOut(e: PointerEvent): void
     {
+        if (e.pointerType === "touch") { return; }
         if (this.opts.onHoverOut)
         {
-            this.opts.onHoverOut(this, e as MouseEvent);
+            this.opts.onHoverOut(this, e);
         }
     }
 

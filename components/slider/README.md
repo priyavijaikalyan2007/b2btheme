@@ -48,6 +48,8 @@ A range input component with single-value and dual-thumb range modes, optional t
 </script>
 ```
 
+`createSlider(container, options)` takes the element to mount into, or its ID. An element need not be in the document yet, so a component can mount a slider into its own markup before it is placed. An ID that is not in the document throws.
+
 ## Configuration Options
 
 | Option | Type | Default | Description |
@@ -60,10 +62,12 @@ A range input component with single-value and dual-thumb range modes, optional t
 | `valueLow` | `number` | `25` | Low value (range mode) |
 | `valueHigh` | `number` | `75` | High value (range mode) |
 | `label` | `string` | `undefined` | Label text above the slider |
+| `labelLow` | `string` | `label` | The name a screen reader gives the low thumb in range mode |
+| `labelHigh` | `string` | `label` | The name a screen reader gives the high thumb in range mode |
 | `showValue` | `boolean` | `true` | Show value label below the slider |
 | `showTicks` | `boolean` | `false` | Show tick marks along the track |
 | `tickInterval` | `number` | Same as `step` | Interval between tick marks |
-| `formatValue` | `(v: number) => string` | `String(v)` | Custom value formatter |
+| `formatValue` | `(v: number) => string` | `String(v)` | Custom value formatter. A screen reader reads each thumb's value through it too. |
 | `disabled` | `boolean` | `false` | Disable the slider |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Slider orientation |
 | `size` | `"mini" \| "sm" \| "default" \| "lg"` | `"default"` | Size variant |
@@ -86,6 +90,11 @@ A range input component with single-value and dual-thumb range modes, optional t
 | `disable()` | `void` | Disable the slider |
 | `getElement()` | `HTMLElement` | Root DOM element |
 | `destroy()` | `void` | Remove from DOM and clean up |
+
+## Pointer and touch
+
+- **Scrolling past a slider.** A vertical swipe across a horizontal slider scrolls the page (`touch-action: pan-y`), and a sideways swipe across a vertical one does too (`pan-x`). When the browser takes a drag for a scroll, or a call arrives, the drag is canceled and the values from before the press come back. `onChange` hears them, and `onSlideEnd` fires (`TOUCH_EXPERIENCE.md` section 9, item 5).
+- **Targets.** Under a coarse pointer each thumb is 44 px, and the track is 44 px high, so a tap on it sets the value there (section 6.6). Hover colors show only on a device with hover.
 
 ## Keyboard Interactions
 
@@ -113,9 +122,10 @@ In vertical orientation, ArrowUp/Down are the primary directional keys.
 
 ## Accessibility
 
-- Each thumb has `role="slider"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`
+- Each thumb has `role="slider"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`. `setMin` and `setMax` keep the first two current.
+- With `formatValue`, each thumb's `aria-valuetext` is its formatted value, such as "$200", so a screen reader does not read the raw number.
 - `aria-orientation` reflects horizontal or vertical mode
-- `aria-label` is set from the `label` option
+- `aria-label` is set from the `label` option. In range mode, `labelLow` and `labelHigh` give each thumb a name of its own, such as "Lowest price" and "Highest price". Without them, both thumbs take `label`.
 - Full keyboard navigation with arrow keys, Home, End, PageUp, PageDown
 - Focus indicator uses `:focus-visible` ring
 

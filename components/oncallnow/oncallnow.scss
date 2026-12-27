@@ -1,0 +1,61 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: OnCallNowStyles
+ * 📜 PURPOSE: Styles for OnCallNow (specs/oncallschedule.prd.md C13). No one
+ *    on call has an icon and words, so color is never the only sign.
+ * 🔗 RELATES: [[OnCallNow]], [[PersonChip]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.oncallnow {
+    display: flex;
+    flex-direction: column;
+    gap: $sp-6;
+    color: var(--bs-body-color);
+}
+
+.oncallnow-title {
+    font-weight: 600;
+}
+
+.oncallnow-list {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    align-items: center;
+    column-gap: $sp-12;
+    row-gap: $sp-6;
+    margin: 0;
+}
+
+.oncallnow-term {
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+    font-weight: 400;
+}
+
+.oncallnow-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: $sp-6;
+    row-gap: $sp-2;
+    min-width: 0;
+    margin: 0;
+}
+
+.oncallnow-when {
+    color: var(--bs-secondary-color);
+    font-size: $font-size-sm;
+}
+
+.oncallnow-gap .oncallnow-icon,
+.oncallnow-nobody {
+    color: var(--bs-danger-text-emphasis);
+    font-weight: 600;
+}

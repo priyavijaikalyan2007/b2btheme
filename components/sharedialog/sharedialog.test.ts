@@ -293,6 +293,26 @@ describe("ShareDialog keyboard", () =>
         expect(result).toBeNull();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("escapeKey_ClosesDialog after a keydown with no key", async () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const dialog = createShareDialog(defaultOptions());
+        const promise = dialog.show();
+        vi.advanceTimersByTime(300);
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Escape", bubbles: true,
+        }));
+        vi.advanceTimersByTime(300);
+        const result = await promise;
+        expect(result).toBeNull();
+    });
+
     test("escapeKey_WithCloseOnEscapeFalse_DoesNotClose", () =>
     {
         const onCancel = vi.fn();
@@ -463,5 +483,40 @@ describe("createShareDialog, contained (ADR-246)", () =>
         dialog.destroy();
         expect(container.children.length).toBe(0);
         expect(onCancel).not.toHaveBeenCalled();
+    });
+});
+
+// ============================================================================
+// TOUCH: A TAP OUTSIDE CLOSES ONLY A DIALOG WITH NO UNSAVED CHANGES (#181)
+// ============================================================================
+
+describe("ShareDialog tap outside (TOUCH_EXPERIENCE.md 6.1)", () =>
+{
+    const EXISTING = [{ person: { id: "p1", name: "Alice", email: "alice@test.com" }, accessLevelId: "editor" }];
+
+    test("a clean dialog closes on a tap on the backdrop, as before", async () =>
+    {
+        const dialog = createShareDialog(defaultOptions({ existingAccess: EXISTING }));
+        const result = dialog.show();
+        vi.advanceTimersByTime(300);
+
+        getBackdrop()!.click();
+        expect(await result).toBeNull();
+    });
+
+    test("with a changed access level the dialog stays open on the tap, and Cancel still closes it", async () =>
+    {
+        const dialog = createShareDialog(defaultOptions({ existingAccess: EXISTING }));
+        const result = dialog.show();
+        vi.advanceTimersByTime(300);
+        const level = getOverlay()!.querySelector<HTMLSelectElement>(".sharedialog-access-row select")!;
+        level.value = "viewer";
+        level.dispatchEvent(new Event("change", { bubbles: true }));
+
+        getBackdrop()!.click();
+        expect(getOverlay()).not.toBeNull();
+
+        getCancelBtn()!.click();
+        expect(await result).toBeNull();
     });
 });

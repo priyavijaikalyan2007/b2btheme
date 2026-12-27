@@ -35,6 +35,15 @@
     width: 100%;
     height: 100%;
     min-height: inherit;
+    // An embedded chart never stops the page scroll. A vertical drag scrolls the page, a pinch zooms it, and a
+    // horizontal drag moves Chart.js's tooltip (TOUCH_EXPERIENCE.md sections 6.5 and 9).
+    touch-action: pan-y pinch-zoom;
+
+    // A chart that takes a choice takes the keyboard focus.
+    &:focus-visible {
+        outline: 2px solid var(--bs-focus-ring-color);
+        outline-offset: 2px;
+    }
 }
 
 .chartpanel-canvas {
@@ -44,6 +53,88 @@
     display: block;
     width: 100% !important;
     height: 100% !important;
+}
+
+// ============================================================================
+// ZOOM (TOUCH_EXPERIENCE.md sections 6.5 and 8, specs/chartpanel.md V3 to V6)
+// ============================================================================
+
+// A zoomable chart stacks its canvas over a row of zoom buttons.
+.chartpanel--zoomable {
+    display: flex;
+    flex-direction: column;
+}
+
+.chartpanel--zoomable .chartpanel-canvas-wrap {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+}
+
+// An expanded chart takes every finger: one pans it, and a pinch zooms it. chartpanel.ts writes the canvas's own
+// touch-action after chartjs-plugin-zoom writes pan-y on it, on each update (V4).
+.chartpanel--zoomable.chartpanel--expanded .chartpanel-canvas-wrap {
+    touch-action: none;
+}
+
+.chartpanel-zoombar {
+    display: flex;
+    flex: none;
+    justify-content: flex-end;
+    gap: $sp-4;
+    padding-top: $sp-4;
+}
+
+// The range slider takes the room the buttons leave, at its left.
+.chartpanel-zoom-slider {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    // Half a thumb, so a thumb at either end stays inside the bar.
+    padding: 0 $sp-8;
+}
+
+.chartpanel:not([data-state="ready"]) .chartpanel-zoombar {
+    visibility: hidden;
+}
+
+.chartpanel-zoom-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--theme-border, #{$gray-300});
+    border-radius: $border-radius;
+    background-color: var(--theme-surface-raised-bg, #{$gray-50});
+    color: var(--theme-text-secondary, #{$gray-700});
+    cursor: pointer;
+}
+
+.chartpanel-zoom-btn[aria-disabled="true"] {
+    color: var(--theme-text-muted, #{$gray-500});
+    cursor: default;
+}
+
+.chartpanel-zoom-btn:focus-visible {
+    outline: 2px solid var(--theme-focus-border, #{$blue-500});
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .chartpanel-zoom-btn:not([aria-disabled="true"]):hover {
+        background-color: var(--theme-hover-bg, #{$gray-100});
+        color: var(--theme-text-primary, #{$gray-900});
+    }
+}
+
+@media (any-pointer: coarse) {
+    .chartpanel-zoom-btn {
+        width: 44px;
+        height: 44px;
+    }
 }
 
 // Hide the canvas while non-ready states own the surface.
@@ -137,7 +228,8 @@
 // SR-ONLY FALLBACK TABLE
 // ============================================================================
 
-.chartpanel-sr-table {
+.chartpanel-sr-table,
+.chartpanel-sr-live {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -147,4 +239,80 @@
     clip: rect(0 0 0 0);
     border: 0;
     white-space: nowrap;
+}
+
+// ============================================================================
+// EXPAND (TOUCH_EXPERIENCE.md section 6.5)
+// ============================================================================
+
+// The button sits over the chart's top right corner. With a mouse it shows on hover or focus, so a desktop chart
+// keeps its look. On a device without hover it always shows.
+.chartpanel-expand {
+    position: absolute;
+    top: $sp-4;
+    right: $sp-4;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--theme-border, #{$gray-300});
+    border-radius: $border-radius;
+    background-color: var(--theme-surface-raised-bg, #{$gray-50});
+    color: var(--theme-text-secondary, #{$gray-700});
+    cursor: pointer;
+}
+
+.chartpanel-expand:focus-visible {
+    outline: 2px solid var(--theme-focus-border, #{$blue-500});
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .chartpanel:not(.chartpanel--expanded) .chartpanel-expand {
+        opacity: 0;
+    }
+
+    .chartpanel:hover .chartpanel-expand,
+    .chartpanel .chartpanel-expand:focus-visible {
+        opacity: 1;
+    }
+
+    .chartpanel-expand:hover {
+        background-color: var(--theme-hover-bg, #{$gray-100});
+        color: var(--theme-text-primary, #{$gray-900});
+    }
+}
+
+// Nothing to expand while loading, empty or in error. An expanded chart keeps its button, so it can always close.
+.chartpanel:not(.chartpanel--expanded):not([data-state="ready"]) .chartpanel-expand {
+    display: none;
+}
+
+// Over the page, at the layer of MarkdownEditor's full screen, and under the dialogs.
+.chartpanel--expanded {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    width: auto;
+    height: 100dvh;
+    padding: $sp-12;
+    padding-top: calc(#{$sp-12} + env(safe-area-inset-top));
+    padding-bottom: calc(#{$sp-12} + env(safe-area-inset-bottom));
+    border-radius: 0;
+    background-color: var(--theme-surface-bg);
+}
+
+.chartpanel--expanded .chartpanel-expand {
+    top: calc(#{$sp-12} + env(safe-area-inset-top));
+    right: $sp-12;
+}
+
+@media (any-pointer: coarse) {
+    .chartpanel-expand {
+        width: 44px;
+        height: 44px;
+    }
 }

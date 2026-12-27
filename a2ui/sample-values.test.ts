@@ -39,6 +39,16 @@ describe("sampleValue", () =>
         expect(sampleValue(schema, 1, ROOT)).toBe("vertical");
     });
 
+    // A union of objects that can overlap is anyOf (#370); one arm's value is valid under it.
+    test("anyOf uses the first arm, then the second, as oneOf does", () =>
+    {
+        const schema = { anyOf: [{ type: "object", properties: { x: { type: "number" } }, required: ["x"] },
+            { type: "object", properties: { y: { type: "string" } }, required: ["y"] }] };
+
+        expect(sampleValue(schema, 0, ROOT)).toEqual({ x: 1 });
+        expect(sampleValue(schema, 1, ROOT)).toEqual({ y: "a" });
+    });
+
     test("a one-armed oneOf varies within its arm", () =>
     {
         expect(sampleValue({ oneOf: [{ type: "string" }] }, 1, ROOT)).toBe("b");

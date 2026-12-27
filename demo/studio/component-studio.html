@@ -37,9 +37,9 @@
     <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
 
     <!-- External dependencies for content components -->
-    <link rel="stylesheet" href="../../dist/lib/vditor-3.11.2/dist/index.css">
+    <link rel="stylesheet" href="../../dist/lib/vditor-3.11.3/dist/index.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.4.0/dist/driver.css" integrity="sha384-eyrYgcjChmzD338JTHFZssgJHOqqOZbajet8yZpCw8ESroLDi28BarMEKCImNGHC" crossorigin="anonymous"/>
-    <script src="../../dist/lib/vditor-3.11.2/dist/index.min.js"></script>
+    <script src="../../dist/lib/vditor-3.11.3/dist/index.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js" integrity="sha384-H+hy9ULve6xfxRkWIh/YOtvDdpXgV2fmAGQkIDTxIgZwNoaoBal14Di2YTMR6MzR" crossorigin="anonymous"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/driver.js@1.4.0/dist/driver.js.iife.js" integrity="sha384-D/8HPEJGB9NkJIaVmIK644a6Z5B2u4UzQYXiEFJifVxAt6vwDyf5ODa1U8XxXCjD" crossorigin="anonymous"></script>
 
@@ -56,6 +56,8 @@
     <link rel="stylesheet" href="../../dist/components/auditlogviewer/auditlogviewer.css">
     <link rel="stylesheet" href="../../dist/components/authcard/authcard.css">
     <link rel="stylesheet" href="../../dist/components/bannerbar/bannerbar.css">
+    <link rel="stylesheet" href="../../dist/components/consentbanner/consentbanner.css">
+    <link rel="stylesheet" href="../../dist/components/consentprompt/consentprompt.css">
     <link rel="stylesheet" href="../../dist/components/borderlayout/borderlayout.css">
     <link rel="stylesheet" href="../../dist/components/boxlayout/boxlayout.css">
     <link rel="stylesheet" href="../../dist/components/breadcrumb/breadcrumb.css">
@@ -139,6 +141,22 @@
     <link rel="stylesheet" href="../../dist/components/sizespicker/sizespicker.css">
     <link rel="stylesheet" href="../../dist/components/skeletonloader/skeletonloader.css">
     <link rel="stylesheet" href="../../dist/components/slider/slider.css">
+    <link rel="stylesheet" href="../../dist/components/numberinput/numberinput.css">
+    <link rel="stylesheet" href="../../dist/components/splitbutton/splitbutton.css">
+    <link rel="stylesheet" href="../../dist/components/progressbutton/progressbutton.css">
+    <link rel="stylesheet" href="../../dist/components/richbutton/richbutton.css">
+    <link rel="stylesheet" href="../../dist/components/choicecards/choicecards.css">
+    <link rel="stylesheet" href="../../dist/components/readout/readout.css">
+    <link rel="stylesheet" href="../../dist/components/readoutlist/readoutlist.css">
+    <link rel="stylesheet" href="../../dist/components/uptimebar/uptimebar.css">
+    <link rel="stylesheet" href="../../dist/components/slatimer/slatimer.css">
+    <link rel="stylesheet" href="../../dist/components/controllock/controllock.css">
+    <link rel="stylesheet" href="../../dist/components/incidentheader/incidentheader.css">
+    <link rel="stylesheet" href="../../dist/components/responderroster/responderroster.css">
+    <link rel="stylesheet" href="../../dist/components/gantt/gantt.css">
+    <link rel="stylesheet" href="../../dist/components/oncallnow/oncallnow.css">
+    <link rel="stylesheet" href="../../dist/components/oncallschedule/oncallschedule.css">
+    <link rel="stylesheet" href="../../dist/components/heatmap/heatmap.css">
     <link rel="stylesheet" href="../../dist/components/spacingpicker/spacingpicker.css">
     <link rel="stylesheet" href="../../dist/components/layoutpicker/layoutpicker.css">
     <link rel="stylesheet" href="../../dist/components/spinemap/spinemap.css">
@@ -553,6 +571,9 @@
     <script src="../../dist/components/auditlogviewer/auditlogviewer.js"></script>
     <script src="../../dist/components/authcard/authcard.js"></script>
     <script src="../../dist/components/bannerbar/bannerbar.js"></script>
+    <script src="../../dist/components/consentcore/consentcore.js"></script>
+    <script src="../../dist/components/consentbanner/consentbanner.js"></script>
+    <script src="../../dist/components/consentprompt/consentprompt.js"></script>
     <script src="../../dist/components/borderlayout/borderlayout.js"></script>
     <script src="../../dist/components/boxlayout/boxlayout.js"></script>
     <script src="../../dist/components/breadcrumb/breadcrumb.js"></script>
@@ -583,9 +604,11 @@
     <script src="../../dist/components/formdialog/formdialog.js"></script>
     <script src="../../dist/components/dynamicformswitcher/dynamicformswitcher.js"></script>
     <script src="../../dist/components/gauge/gauge.js"></script>
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
     <!-- Chart.js (loaded BEFORE chartpanel.js — see ADR-130) -->
     <!-- Vendored from node_modules/chart.js by `npm run copy:js`. -->
     <script src="../../dist/vendor/chart.js/chart.umd.min.js"></script>
+    <script src="../../dist/lib/chartjs-chart-matrix-3.1.0.js"></script>
     <script src="../../dist/components/metriccard/metriccard.js"></script>
     <script src="../../dist/components/stickynote/stickynote.js"></script>
     <script src="../../dist/components/chatdock/chatdock.js"></script>
@@ -639,6 +662,22 @@
     <script src="../../dist/components/sizespicker/sizespicker.js"></script>
     <script src="../../dist/components/skeletonloader/skeletonloader.js"></script>
     <script src="../../dist/components/slider/slider.js"></script>
+    <script src="../../dist/components/numberinput/numberinput.js"></script>
+    <script src="../../dist/components/splitbutton/splitbutton.js"></script>
+    <script src="../../dist/components/progressbutton/progressbutton.js"></script>
+    <script src="../../dist/components/richbutton/richbutton.js"></script>
+    <script src="../../dist/components/choicecards/choicecards.js"></script>
+    <script src="../../dist/components/readout/readout.js"></script>
+    <script src="../../dist/components/readoutlist/readoutlist.js"></script>
+    <script src="../../dist/components/uptimebar/uptimebar.js"></script>
+    <script src="../../dist/components/slatimer/slatimer.js"></script>
+    <script src="../../dist/components/controllock/controllock.js"></script>
+    <script src="../../dist/components/incidentheader/incidentheader.js"></script>
+    <script src="../../dist/components/responderroster/responderroster.js"></script>
+    <script src="../../dist/components/gantt/gantt.js"></script>
+    <script src="../../dist/components/oncallnow/oncallnow.js"></script>
+    <script src="../../dist/components/oncallschedule/oncallschedule.js"></script>
+    <script src="../../dist/components/heatmap/heatmap.js"></script>
     <script src="../../dist/components/spacingpicker/spacingpicker.js"></script>
     <script src="../../dist/components/layoutpicker/layoutpicker.js"></script>
     <script src="../../dist/components/spinemap/spinemap.js"></script>
@@ -804,6 +843,28 @@
               category: "Input", factory: "createSlider", width: 200, height: 40,
               pattern: "id-opts",
               defaults: { min: 0, max: 100, value: 50 } },
+            { name: "numberinput", label: "NumberInput", icon: "bi-123",
+              category: "Input", factory: "createNumberInput", width: 200, height: 40,
+              pattern: "id-opts",
+              defaults: { value: 250, min: 0, max: 10000, step: 50, unit: "ms", ariaLabel: "Timeout" } },
+            { name: "splitbutton", label: "SplitButton", icon: "bi-menu-button-wide",
+              category: "Input", factory: "createSplitButton", width: 160, height: 40,
+              pattern: "id-opts",
+              defaults: { actions: [{ id: "save", label: "Save", icon: "save" }, { id: "save-as", label: "Save as" }] } },
+            { name: "progressbutton", label: "ProgressButton", icon: "bi-hourglass-split",
+              category: "Input", factory: "createProgressButton", width: 140, height: 40,
+              pattern: "id-opts",
+              defaults: { label: "Export", icon: "download", labels: { running: "Exporting", done: "Exported" } } },
+            { name: "richbutton", label: "RichButton", icon: "bi-card-text",
+              category: "Input", factory: "createRichButton", width: 280, height: 72,
+              pattern: "id-opts",
+              defaults: { label: "Import from CSV", description: "Columns are matched by name.", icon: "filetype-csv" } },
+            { name: "choicecards", label: "ChoiceCards", icon: "bi-ui-radios-grid",
+              category: "Input", factory: "createChoiceCards", width: 360, height: 220,
+              pattern: "id-opts",
+              defaults: { label: "Plan", value: ["team"], choices: [
+                  { id: "free", title: "Free", description: "For one person." },
+                  { id: "team", title: "Team", description: "For a team of up to 20.", badge: "Recommended" }] } },
             { name: "colorpicker", label: "ColorPicker", icon: "bi-palette",
               category: "Input", factory: "createColorPicker", width: 280, height: 360,
               pattern: "id-opts",
@@ -1075,6 +1136,89 @@
               category: "Feedback", factory: "createGauge", width: 200, height: 200,
               pattern: "opts-id",
               defaults: { value: 72, max: 100, shape: "ring", label: "CPU" } },
+            { name: "readout", label: "Readout", icon: "bi-speedometer",
+              category: "Feedback", factory: "createReadout", width: 160, height: 100,
+              pattern: "id-opts",
+              defaults: { label: "CPU", value: 72.4, unit: "%", target: 80, source: "node-4" } },
+            { name: "readoutlist", label: "ReadoutList", icon: "bi-list-columns",
+              category: "Feedback", factory: "createReadoutList", width: 420, height: 140,
+              pattern: "id-opts",
+              defaults: { label: "Sensors", items: [
+                  { id: "temp", label: "Temperature", value: 21.4, unit: "°C", source: "Sensor 1" },
+                  { id: "co2", label: "CO2", value: 612, unit: "ppm", quality: "estimated" }] } },
+            { name: "uptimebar", label: "UptimeBar", icon: "bi-bar-chart-steps",
+              category: "Feedback", factory: "createUptimeBar", width: 480, height: 90,
+              pattern: "id-opts",
+              defaults: { label: "API", segments: [
+                  { start: new Date("2026-03-10"), status: "operational", availability: 100 },
+                  { start: new Date("2026-03-11"), status: "degraded", availability: 98.5 },
+                  { start: new Date("2026-03-12"), status: "down", availability: 92 },
+                  { start: new Date("2026-03-13"), status: "operational", availability: 100 }] } },
+            { name: "slatimer", label: "SlaTimer", icon: "bi-stopwatch",
+              category: "Feedback", factory: "createSlaTimer", width: 420, height: 48,
+              pattern: "id-opts",
+              defaults: { timers: [
+                  { id: "first-response", label: "First response", start: new Date(Date.now() - 3600000),
+                    due: new Date(Date.now() + 840000) },
+                  { id: "resolution", label: "Resolution", start: new Date(Date.now() - 3600000),
+                    due: new Date(Date.now() + 8040000) }] } },
+            { name: "controllock", label: "ControlLock", icon: "bi-lock",
+              category: "Feedback", factory: "createControlLock", width: 320, height: 96,
+              pattern: "id-opts",
+              defaults: { label: "Incident commander", me: { id: "u1", name: "Ana Diaz" },
+                  holder: { id: "u2", name: "Sam Lee" }, reason: "Since 14:05", allowTakeOver: true } },
+            { name: "incidentheader", label: "IncidentHeader", icon: "bi-exclamation-octagon",
+              category: "Feedback", factory: "createIncidentHeader", width: 720, height: 140,
+              pattern: "id-opts",
+              defaults: { reference: "INC-1042", title: "Checkout errors", state: "investigating", severity: "sev1",
+                  priority: "p2", startedAt: new Date(Date.now() - 8220000), lastUpdateAt: new Date(Date.now() - 1440000),
+                  services: ["Checkout", "Payments"] } },
+            { name: "responderroster", label: "ResponderRoster", icon: "bi-people",
+              category: "Feedback", factory: "createResponderRoster", width: 320, height: 360,
+              pattern: "id-opts",
+              defaults: { me: { id: "u1", name: "Ana Diaz" },
+                  roles: [{ id: "ic", label: "Incident commander", holder: { id: "u3", name: "Kim Park" } }],
+                  responders: [
+                      { id: "r1", person: { id: "u2", name: "Sam Lee" }, status: "accepted",
+                        requestedAt: new Date(Date.now() - 240000) },
+                      { id: "r2", person: { id: "u4", name: "Lee Wong" }, status: "noAnswer",
+                        requestedAt: new Date(Date.now() - 1500000) }] } },
+            { name: "gantt", label: "Gantt", icon: "bi-bar-chart-steps",
+              category: "Data", factory: "createGantt", width: 900, height: 320,
+              pattern: "id-opts",
+              defaults: { rows: [{ id: "design", label: "Design" }, { id: "build", label: "Build" }],
+                  bars: [
+                      { id: "d", row: "design", start: new Date(Date.now() - 2 * 86400000),
+                        end: new Date(Date.now() + 2 * 86400000), progress: 0.5 },
+                      { id: "b", row: "build", start: new Date(Date.now() + 2 * 86400000),
+                        end: new Date(Date.now() + 9 * 86400000), tone: "info" }],
+                  links: [{ id: "l", from: "d", to: "b" }] } },
+            { name: "oncallschedule", label: "OnCallSchedule", icon: "bi-calendar-week",
+              category: "Data", factory: "createOnCallSchedule", width: 900, height: 280,
+              pattern: "id-opts",
+              defaults: { label: "Payments on call", layers: [{ id: "primary", label: "Primary", shifts: [
+                      { id: "p1", person: { id: "u1", name: "Ana Diaz" }, start: new Date(Date.now() - 3 * 86400000),
+                        end: new Date(Date.now() + 86400000) },
+                      { id: "p2", person: { id: "u2", name: "Sam Lee" }, start: new Date(Date.now() + 86400000),
+                        end: new Date(Date.now() + 2 * 86400000) }] }],
+                  overrides: [{ id: "o1", person: { id: "u3", name: "Kim Park" },
+                      start: new Date(Date.now() - 86400000), end: new Date(Date.now() - 43200000) }] } },
+            { name: "heatmap", label: "Heatmap", icon: "bi-grid-3x3",
+              category: "Data", factory: "createHeatmap", width: 640, height: 240,
+              pattern: "id-opts",
+              defaults: { label: "Pages by hour", rows: [{ id: "mon", label: "Mon" }, { id: "tue", label: "Tue" }],
+                  columns: [{ id: "h9", label: "09:00" }, { id: "h10", label: "10:00" }, { id: "h11", label: "11:00" }],
+                  cells: [{ row: "mon", column: "h9", value: 2 }, { row: "mon", column: "h10", value: 7 },
+                      { row: "tue", column: "h9", value: 4 }, { row: "tue", column: "h11", value: 9 }],
+                  unit: "pages" } },
+            { name: "oncallnow", label: "OnCallNow", icon: "bi-telephone-inbound",
+              category: "Data", factory: "createOnCallNow", width: 320, height: 120,
+              pattern: "id-opts",
+              defaults: { label: "Payments primary", shifts: [
+                  { person: { id: "u1", name: "Ana Diaz" }, start: new Date(Date.now() - 3600000),
+                    end: new Date(Date.now() + 10800000) },
+                  { person: { id: "u2", name: "Sam Lee" }, start: new Date(Date.now() + 10800000),
+                    end: new Date(Date.now() + 39600000) }] } },
             { name: "metriccard", label: "MetricCard", icon: "bi-card-text",
               category: "Feedback", factory: "createMetricCard", width: 220, height: 120,
               pattern: "opts",
@@ -1113,6 +1257,92 @@
                                    { title: "Company",
                                      links: [{ text: "About", href: "#" }] }],
                           legal: { copyright: "© 2026 Outcrop Inc" } } },
+            { name: "pricingtable", label: "PricingTable", icon: "bi-tags",
+              category: "Content", factory: "createPricingTable", width: 960, height: 420,
+              pattern: "id-opts",
+              defaults: { label: "Plans", billing: true,
+                          plans: [{ name: "Team", price: { amount: "$12", period: "per user per month" },
+                                    yearly: { amount: "$120", period: "per user per year" },
+                                    action: { text: "Start", primary: true }, includes: ["Every app"] },
+                                  { name: "Enterprise", price: { text: "Contact us" },
+                                    action: { text: "Talk to us" } }] } },
+            { name: "sitebackdrop", label: "SiteBackdrop", icon: "bi-bullseye",
+              category: "Content", factory: "createSiteBackdrop", width: 960, height: 240,
+              pattern: "id-opts",
+              defaults: { image: { src: "../media/sitebackdrop/backdrop-light.svg",
+                                   dark: "../media/sitebackdrop/backdrop-dark.svg", width: 1024, height: 1024 } } },
+            { name: "statband", label: "StatBand", icon: "bi-123",
+              category: "Content", factory: "createStatBand", width: 720, height: 160,
+              pattern: "id-opts",
+              defaults: { label: "In numbers",
+                          items: [{ value: "12", label: "apps on one platform" },
+                                  { value: "24/7", label: "agents at work" }] } },
+            { name: "testimonials", label: "Testimonials", icon: "bi-chat-quote",
+              category: "Content", factory: "createTestimonials", width: 720, height: 240,
+              pattern: "id-opts",
+              defaults: { label: "What customers say", layout: "featured",
+                          items: [{ quote: "Every change is in view.", name: "Sample Person",
+                                    role: "Product lead", organization: "Example Corp" }] } },
+            { name: "logocloud", label: "LogoCloud", icon: "bi-buildings",
+              category: "Content", factory: "createLogoCloud", width: 720, height: 160,
+              pattern: "id-opts",
+              defaults: { title: "Trusted by",
+                          logos: [{ name: "Example Corp", src: "../media/logocloud/example-light.svg",
+                                    dark: "../media/logocloud/example-dark.svg", width: 160, height: 40 }] } },
+            { name: "comparisontable", label: "ComparisonTable", icon: "bi-table",
+              category: "Content", factory: "createComparisonTable", width: 720, height: 360,
+              pattern: "id-opts",
+              defaults: { caption: "Knobby and Tool A", rowHeader: "Capability", columns: ["Knobby", "Tool A"],
+                          highlight: 0,
+                          groups: [{ label: "Planning", rows: [
+                              { label: "Boards", cells: [{ mark: "yes" }, { mark: "yes" }] },
+                              { label: "Agents", cells: [{ mark: "partly" }, { mark: "no" }] }] }] } },
+            { name: "faqlist", label: "FAQList", icon: "bi-question-circle",
+              category: "Content", factory: "createFAQList", width: 720, height: 280,
+              pattern: "id-opts",
+              defaults: { items: [{ question: "Where is my data stored?", answer: "In the region you choose." },
+                                  { question: "Can I export my data?", answer: "Yes, as JSON.", open: true }] } },
+            { name: "stackdiagram", label: "StackDiagram", icon: "bi-stack",
+              category: "Content", factory: "createStackDiagram", width: 720, height: 320,
+              pattern: "id-opts",
+              defaults: { caption: "Apps run on the ontology.",
+                          layers: [{ label: "Apps", items: [{ text: "Thinker" }, { text: "Checklists" }] },
+                                   { label: "Ontology", items: [{ text: "Types" }, { text: "Links" }] }] } },
+            { name: "ctaband", label: "CTABand", icon: "bi-megaphone-fill",
+              category: "Content", factory: "createCTABand", width: 960, height: 200,
+              pattern: "id-opts",
+              defaults: { title: "Bring your enterprise", lede: "One platform under every app.", split: true,
+                          actions: [{ text: "Sign in", primary: true }, { text: "Contact us" }] } },
+            { name: "featurerow", label: "FeatureRow", icon: "bi-layout-split",
+              category: "Content", factory: "createFeatureRow", width: 960, height: 360,
+              pattern: "id-opts",
+              defaults: { eyebrow: "Apps", title: "Thinker",
+                          text: "Capture ideas and work them into plans with your team.",
+                          points: ["Ideas, notes and plans in one place"], link: { text: "Explore Thinker" } } },
+            { name: "featuregrid", label: "FeatureGrid", icon: "bi-grid-3x2-gap",
+              category: "Content", factory: "createFeatureGrid", width: 720, height: 280,
+              pattern: "id-opts",
+              defaults: { columns: 3, tiles: true,
+                          items: [{ title: "Diagrams", text: "Draw and connect diagrams." },
+                                  { title: "Checklists", text: "Run repeatable work." },
+                                  { title: "Search", text: "Find any record." }] } },
+            { name: "sitesection", label: "SiteSection", icon: "bi-layout-text-sidebar",
+              category: "Content", factory: "createSiteSection", width: 720, height: 240,
+              pattern: "id-opts",
+              defaults: { title: "One platform under every app", eyebrow: "Enterprise platform",
+                          lede: "Every app shares one record of people, items and permissions." } },
+            { name: "mediaframe", label: "MediaFrame", icon: "bi-image",
+              category: "Content", factory: "createMediaFrame", width: 640, height: 400,
+              pattern: "id-opts",
+              defaults: { video: { poster: "../media/mediaframe/poster.svg", width: 1920, height: 1080 },
+                          caption: "A tour of the war room." } },
+            { name: "siteheader", label: "SiteHeader", icon: "bi-layout-text-window",
+              category: "Navigation", factory: "createSiteHeader", width: 960, height: 64,
+              pattern: "id-opts",
+              defaults: { brand: { name: "knobby.io" },
+                          links: [{ text: "Platform", href: "#", current: true },
+                                  { text: "Docs", href: "#" }],
+                          actions: [{ text: "Sign in", href: "#", primary: true }] } },
             { name: "skeletonloader", label: "SkeletonLoader", icon: "bi-hourglass",
               category: "Feedback", factory: "createSkeletonLoader", width: 300, height: 200,
               pattern: "opts-id",
@@ -1123,6 +1353,19 @@
               category: "Feedback", factory: "createBannerBar", width: 600, height: 48,
               pattern: "opts",
               defaults: { message: "Important announcement", title: "Notice", icon: "bi-megaphone-fill", variant: "info", contained: true, _bannerContained: true } },
+
+            { name: "consentbanner", label: "ConsentBanner", icon: "bi-cookie",
+              category: "Feedback", factory: "createConsentBanner", width: 720, height: 120,
+              pattern: "opts",
+              defaults: { categories: [{ id: "analytics", label: "Analytics", description: "Counts visits." }],
+                          policyVersion: "studio", policyHref: "#", storageKey: "studio-consent" } },
+
+            { name: "consentprompt", label: "ConsentPrompt", icon: "bi-shield-check",
+              category: "Feedback", factory: "createConsentPrompt", width: 420, height: 200,
+              pattern: "id-opts",
+              defaults: { purposeId: "ai-content", purposeVersion: "1",
+                          title: "Use my content to improve AI features",
+                          text: "We use what you write to improve our models. You can withdraw at any time." } },
 
             // ----- AI -----
             { name: "conversation", label: "Conversation", icon: "bi-chat-dots",
@@ -1631,6 +1874,194 @@
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "value": 3600,\n  "showSeconds": true\n}' +
             '</pre>';
+
+        COMPONENT_HELP["numberinput"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">NumberInput</h4>' +
+            '<p>A field for one number, with a unit, locale separators, limits and step buttons.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>value</code> — The value, or null for empty (number)</li>' +
+            '<li><code>min</code>, <code>max</code>, <code>step</code> — Limits and step (number)</li>' +
+            '<li><code>unit</code> — Shown in the field, such as "ms" (string)</li>' +
+            '<li><code>buttons</code> — "plus-minus", "up-down", "left-right" or "none"</li>' +
+            '<li><code>locale</code> — Separators, such as "de-DE" (string)</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "value": 250,\n  "min": 0,\n  "step": 50,\n  "unit": "ms"\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["splitbutton"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SplitButton</h4>' +
+            '<p>A button with a default action and a menu of related actions. Needs ContextMenu.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>actions</code> — { id, label, icon? } list; the first is the main action</li>' +
+            '<li><code>rememberLast</code> — A menu pick becomes the main action (boolean)</li>' +
+            '<li><code>options</code> — { id, label, checked? } checkboxes for every action</li>' +
+            '<li><code>variant</code> — Bootstrap color, such as "primary" (string)</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "actions": [\n    { "id": "save", "label": "Save" },\n    { "id": "save-as", "label": "Save as" }\n  ]\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["progressbutton"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ProgressButton</h4>' +
+            '<p>A button that shows the progress of the action it starts, then done or failed.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The action, such as "Export" (string)</li>' +
+            '<li><code>type</code> — "linear" bar or "circular" ring (string)</li>' +
+            '<li><code>labels</code> — { running, done, failed, cancel } words</li>' +
+            '<li><code>cancellable</code> — Shows Cancel while running (boolean)</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "label": "Export",\n  "labels": { "running": "Exporting" }\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["richbutton"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">RichButton</h4>' +
+            '<p>A button with a label and a description, for an action a short label cannot explain.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The action (string)</li>' +
+            '<li><code>description</code> — Up to two lines on screen (string)</li>' +
+            '<li><code>icon</code> / <code>trailingIcon</code> — Bootstrap Icons names</li>' +
+            '<li><code>layout</code> — "horizontal" for a list, "vertical" for a tile</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "label": "Import from CSV",\n  "description": "Columns are matched by name."\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["choicecards"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ChoiceCards</h4>' +
+            '<p>Options shown as cards, for one choice or several.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The group name (string)</li>' +
+            '<li><code>choices</code> — { id, title, description?, icon?, badge?, meta? } list</li>' +
+            '<li><code>multiple</code> — Several can be chosen (boolean)</li>' +
+            '<li><code>value</code> — The chosen ids (array)</li>' +
+            '<li><code>layout</code> — "list" or "grid"</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "label": "Plan",\n  "value": ["team"],\n  "choices": [\n    { "id": "team", "title": "Team" }\n  ]\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["readout"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">Readout</h4>' +
+            '<p>One live value with its unit, source and target, and whether it can be trusted.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code>, <code>value</code>, <code>unit</code>, <code>source</code>, <code>target</code></li>' +
+            '<li><code>quality</code> — "good", "stale", "estimated" or "invalid"</li>' +
+            '<li><code>alert</code> — "none", "warning" or "critical"</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["readoutlist"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ReadoutList</h4>' +
+            '<p>Live values as rows, with their columns lined up. Needs Readout.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The list name (string)</li>' +
+            '<li><code>items</code> — { id, label, value, unit, quality, alert } list</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["uptimebar"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">UptimeBar</h4>' +
+            '<p>A service\'s availability, one segment per day or hour. Needs HoverCard.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — The service (string)</li>' +
+            '<li><code>segments</code> — { start: Date, status, availability?, incidents? } list</li>' +
+            '<li><code>period</code> — "day" or "hour"</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["slatimer"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SlaTimer</h4>' +
+            '<p>Time left or time passed against a service target, with its state.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>timers</code> — { id, label, start: Date, due?: Date, warnBefore?, pausedAt?, stoppedAt? } list</li>' +
+            '<li><code>layout</code> — "inline" or "stacked"</li>' +
+            '<li><code>businessHours</code> — { timeZone, days?, start?, end?, holidays? }</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["controllock"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ControlLock</h4>' +
+            '<p>Who holds control of a shared thing, with take, release and request. Needs PersonChip.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — What is held (string)</li>' +
+            '<li><code>me</code>, <code>holder</code> — { id, name } people; holder null when free</li>' +
+            '<li><code>request</code> — { by } a pending request</li>' +
+            '<li><code>onAction</code> — asks the host, which calls update()</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["incidentheader"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">IncidentHeader</h4>' +
+            '<p>The top of an incident page. Needs SlaTimer, Pill and ContextMenu.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>state</code>, <code>startedAt</code> — required</li>' +
+            '<li><code>severity</code>, <code>priority</code> — values of their choices</li>' +
+            '<li><code>lastUpdateAt</code>, <code>updateEvery</code> — the update clock</li>' +
+            '<li><code>services</code>, <code>actions</code>, <code>sticky</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["responderroster"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ResponderRoster</h4>' +
+            '<p>An incident\'s roles and responders. Needs ControlLock and PersonChip.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>me</code> — the person using the page</li>' +
+            '<li><code>roles</code> — { id, label, holder } list</li>' +
+            '<li><code>responders</code> — { id, person, status, requestedAt: Date } list</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["gantt"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">Gantt</h4>' +
+            '<p>Bars on a time axis. Needs GestureRecognizer, HoverCard and Toast.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>rows</code> — { id, label, parentId } list; a row with children is a group</li>' +
+            '<li><code>bars</code> — { id, row, start: Date, end: Date, progress, tone } list</li>' +
+            '<li><code>links</code>, <code>scale</code>, <code>fit</code>, <code>interactionMode</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["oncallschedule"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">OnCallSchedule</h4>' +
+            '<p>Who is on call: layers, overrides, the final schedule and its gaps. Needs Gantt and PersonChip.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>layers</code> — { id, label, shifts } list; a later layer takes precedence</li>' +
+            '<li><code>overrides</code> — { id, person, start: Date, end: Date } list</li>' +
+            '<li><code>view</code>, <code>date</code>, <code>layout</code>, <code>interactionMode</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["heatmap"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">Heatmap</h4>' +
+            '<p>Values as colors in a grid. Needs Chart.js, chartjs-chart-matrix and HoverCard.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>form</code> — matrix or calendar</li>' +
+            '<li><code>rows</code>, <code>columns</code> — { id, label } lists, for a matrix</li>' +
+            '<li><code>cells</code> — { row, column, value } or { date, value } list</li>' +
+            '<li><code>scale</code>, <code>steps</code>, <code>tone</code>, <code>unit</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["oncallnow"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">OnCallNow</h4>' +
+            '<p>Who is on call now and next. Needs PersonChip.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>shifts</code> — { person, start: Date, end: Date } list</li>' +
+            '<li><code>label</code>, <code>timezone</code></li>' +
+            '</ul>';
 
         COMPONENT_HELP["slider"] =
             '<h4 style="margin:0 0 4px;font-size:13px;">Slider</h4>' +
@@ -2269,6 +2700,171 @@
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "organization": { "name": "Outcrop Inc" },\n  "groups": [{ "title": "Product", "links": [{ "text": "Overview", "href": "#" }] }],\n  "legal": { "copyright": "© 2026 Outcrop Inc" }\n}' +
+            '</pre>';
+
+        COMPONENT_HELP["consentbanner"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ConsentBanner</h4>' +
+            '<p>Asks for consent to cookies by category. One per page. Accept all and Reject all have equal weight.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>categories</code> — [{ id, label, description? }]</li>' +
+            '<li><code>policyVersion</code>, <code>policyHref</code> — required</li>' +
+            '<li><code>consentModeV2</code> — calls gtag consent update</li>' +
+            '<li><code>clearCookies</code> — cookie names to delete on withdrawal</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["consentprompt"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ConsentPrompt</h4>' +
+            '<p>Asks about one purpose. Allow and Do not allow have equal weight; a granted purpose shows Withdraw.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>core</code> — the page consent core, with the recorder</li>' +
+            '<li><code>purposeId</code>, <code>purposeVersion</code>, <code>title</code>, <code>text</code></li>' +
+            '<li><code>detailsHref</code> — a link to more detail</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["pricingtable"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">PricingTable</h4>' +
+            '<p>Plan cards. The monthly and yearly switch works with no script.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code>, <code>billing</code></li>' +
+            '<li><code>plans</code> — [{ name, price, yearly?, action, includes?, badge?, highlight? }]</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["sitebackdrop"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SiteBackdrop</h4>' +
+            '<p>A faint image fixed behind a whole public page. Decoration only. One per page.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>image</code> — { src, dark?, width, height }</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["statband"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">StatBand</h4>' +
+            '<p>Two to four large figures, each read with its label. Nothing counts up.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code> — the region name</li>' +
+            '<li><code>items</code> — [{ value, label, source? }]</li>' +
+            '<li><code>sources</code> — the sources, numbered from 1</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["testimonials"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">Testimonials</h4>' +
+            '<p>Customer quotes, each tied to its source. The stylesheet adds the quotation marks.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>label</code>, <code>layout</code> — "grid" or "featured"</li>' +
+            '<li><code>items</code> — [{ quote, name, role?, organization?, photo? }]</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["logocloud"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">LogoCloud</h4>' +
+            '<p>A heading over a row of organization logos. Each alt is the organization name.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>more</code></li>' +
+            '<li><code>logos</code> — [{ name, src, dark?, href? }]</li>' +
+            '<li><code>start</code>, <code>color</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["comparisontable"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">ComparisonTable</h4>' +
+            '<p>A static table that compares products. It scrolls inside its container.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>caption</code>, <code>rowHeader</code>, <code>columns</code></li>' +
+            '<li><code>groups</code> — [{ label, rows: [{ label, cells: [{ mark | text, note? }] }] }]</li>' +
+            '<li><code>highlight</code>, <code>notes</code>, <code>compact</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["faqlist"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">FAQList</h4>' +
+            '<p>Questions whose answers open in place, on details and summary.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>items</code> — [{ question, answer, open? }]</li>' +
+            '<li><code>header</code> — { title, lede? }, shown beside the list</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["stackdiagram"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">StackDiagram</h4>' +
+            '<p>A platform drawn as stacked layers. Below 768px the rail moves under the layers.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>layers</code> — two to five [{ label, items, emphasis? }]</li>' +
+            '<li><code>rail</code> — { label, items }</li>' +
+            '<li><code>caption</code> or <code>label</code> — the name</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["ctaband"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">CTABand</h4>' +
+            '<p>The strong band near the end of a public page. It restyles the buttons for its surface.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>lede</code></li>' +
+            '<li><code>actions</code> — up to two, one of them primary</li>' +
+            '<li><code>split</code>, <code>muted</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["featurerow"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">FeatureRow</h4>' +
+            '<p>A product image beside text. Below 992px the text stacks above the media.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>eyebrow</code>, <code>text</code>, <code>points</code></li>' +
+            '<li><code>link</code> or <code>actions</code> — a link, or up to two buttons</li>' +
+            '<li><code>media</code> — an element, such as a MediaFrame</li>' +
+            '<li><code>reverse</code>, <code>equal</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["featuregrid"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">FeatureGrid</h4>' +
+            '<p>A grid of short items for a public page. Below 768px it has one column.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>items</code> — [{ title, text?, icon?, href?, linkText?, badge? }]</li>' +
+            '<li><code>columns</code> — 2, 3 or 4</li>' +
+            '<li><code>tiles</code>, <code>linked</code>, <code>numbered</code></li>' +
+            '</ul>';
+
+        COMPONENT_HELP["sitesection"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SiteSection</h4>' +
+            '<p>A section of a public page, in the page width, with an optional header and band.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>title</code>, <code>eyebrow</code>, <code>lede</code> — the header</li>' +
+            '<li><code>centered</code> — centers the header</li>' +
+            '<li><code>band</code> — "muted" or "emphasis"</li>' +
+            '<li><code>prose</code> — keeps every part to the readable measure</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["mediaframe"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">MediaFrame</h4>' +
+            '<p>One screenshot or one video in a frame. A video with no source is a placeholder.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>image</code> — { src, dark?, alt, width, height, eager? }</li>' +
+            '<li><code>video</code> — { poster, width, height, src?, captions?, speech? }</li>' +
+            '<li><code>caption</code> — the text under the media</li>' +
+            '<li><code>ratio</code> — "16:9", "4:3", "3:2" or "1:1"</li>' +
+            '</ul>';
+
+        COMPONENT_HELP["siteheader"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">SiteHeader</h4>' +
+            '<p>The top bar of a public page. Below 992px a Menu button collapses the links.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>brand</code> — { name, href?, logo? }</li>' +
+            '<li><code>links</code> — main links: [{ text, href?, current? }]</li>' +
+            '<li><code>utility</code> — utility links, such as Support and Terms</li>' +
+            '<li><code>actions</code> — at most two: [{ text, href?, primary? }]</li>' +
+            '<li><code>sticky</code> — sticks to the top (boolean)</li>' +
+            '</ul>' +
+            '<strong>Example:</strong>' +
+            '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
+            '{\n  "brand": { "name": "knobby.io" },\n  "links": [{ "text": "Platform", "href": "#", "current": true }],\n  "actions": [{ "text": "Sign in", "href": "#", "primary": true }]\n}' +
             '</pre>';
 
         COMPONENT_HELP["skeletonloader"] =
@@ -3524,6 +4120,13 @@
             delete merged._renderContent;
             delete merged._bannerContained;
 
+            // ConsentPrompt takes the page's consent core, which JSON defaults cannot carry: each placement gets
+            // its own, in the browser only, under its own key.
+            if (entry.name === "consentprompt" && !merged.core && typeof window.createConsentCore === "function")
+            {
+                merged.core = window.createConsentCore({ storageKey: "studio-prompt-" + containerId });
+            }
+
             // CommentOverlay pre-seed: add sample DOM content before overlay
             if (preSeedContent && containerEl)
             {
@@ -3676,6 +4279,14 @@
                     bannerRoot.classList.add("bannerbar-contained");
                     containerEl.appendChild(bannerRoot);
                 }
+            }
+
+            // ConsentBanner: it fixes itself to the viewport; in the studio it sits in its canvas box.
+            if (entry.name === "consentbanner" && instance && containerEl
+                && typeof instance.getElement === "function" && instance.getElement())
+            {
+                instance.getElement().classList.add("consentbanner-contained");
+                containerEl.appendChild(instance.getElement());
             }
 
             // Sidebar: move from document.body into mount container + populate

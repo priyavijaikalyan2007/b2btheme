@@ -1,0 +1,218 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-ExpressionBuilder
+  PURPOSE: Standalone demo page for the ExpressionBuilder component (#207),
+           shown as a grid of rows (#237). A query with a group, a dashed
+           run that the precedence reads, a search inside and link
+           conditions as grids under their row, two items named with "the
+           same item as" and a comparison of them, with the tree it makes and
+           a sample warning placed on a row.
+  RELATES: [[ExpressionBuilder]], [[GestureRecognizer]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpressionBuilder - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+    <link rel="stylesheet" href="../../dist/components/peoplepicker/peoplepicker.css">
+    <link rel="stylesheet" href="../../dist/components/datepicker/datepicker.css">
+    <link rel="stylesheet" href="../../dist/components/expressionbuilder/expressionbuilder.css">
+</head>
+<body class="demo-shell-body">
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            ExpressionBuilder
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+    <main class="demo-main">
+        <div class="demo-section">
+            <h2>Build a query</h2>
+            <p class="text-muted">
+                Each row joins the row above with <strong>And</strong> or <strong>Or</strong>, and
+                <strong>Not</strong>. A solid bracket is a group, with its own <strong>And</strong> or
+                <strong>Or</strong> and <strong>Ungroup</strong>. A dashed bracket shows rows that the query
+                reads together, since it reads <code>and</code> before <code>or</code>, and
+                <strong>Make a group</strong> turns it solid. Check rows to group, ungroup, move or remove them
+                from the toolbar. Drag a row or a group by its handle into, out of or between groups, or use
+                <strong>Move up</strong> and <strong>Move down</strong>, or <kbd>Alt</kbd> with an arrow key.
+                <kbd>Alt</kbd>+<kbd>G</kbd> groups and <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> ungroups.
+                <strong>Signed off by</strong> has a search inside and conditions on its link, each a grid under
+                its row. A row moves into and out of the search inside, and none moves into the link's grid.
+                <strong>Created by</strong> and <strong>Reviewed by</strong> each name an item with
+                <strong>the same item as</strong>, and the last row compares the two. The API decides what a
+                query means, so this page has no Parse or Print call. It shows the tree the builder reports.
+            </p>
+            <div id="eb-demo"></div>
+            <div class="d-flex gap-2 mt-2">
+                <button type="button" id="eb-demo-warning" class="btn btn-sm btn-outline-secondary">
+                    Show a sample warning
+                </button>
+            </div>
+            <h3 class="h6 mt-3">The tree it reports</h3>
+            <pre id="eb-demo-tree" class="p-2 demo-output" style="font-size: 12px;"></pre>
+        </div>
+        <div class="demo-section">
+            <h2>People, items and dates</h2>
+            <p class="text-muted">
+                A <strong>person</strong> key picks with PeoplePicker, and offers <strong>Me</strong> before
+                you type. An <strong>item</strong> key searches by name and shows each item's path, and
+                <strong>Browse</strong> asks the page for an item, as a page would with ExplorerPicker in a
+                dialog. Each row shows names, and the tree holds ids. A <strong>date</strong> key picks a day
+                with DatePicker. Its term box offers presets such as <strong>Last 7 days</strong>, and takes
+                any term the language reads, such as <strong>-30d</strong> or <strong>last-quarter</strong>. The
+                tree holds a term as a relative date or a period.
+            </p>
+            <div id="eb-demo-people"></div>
+            <h3 class="h6 mt-3">The tree it reports</h3>
+            <pre id="eb-demo-people-tree" class="p-2 demo-output" style="font-size: 12px;"></pre>
+        </div>
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
+    <script src="../../dist/components/peoplepicker/peoplepicker.js"></script>
+    <script src="../../dist/components/datepicker/datepicker.js"></script>
+    <script src="../../dist/components/expressionbuilder/expressionbuilder.js"></script>
+
+    <script>
+    (function()
+    {
+        var out = document.getElementById("eb-demo-tree");
+        var f = function(key, value, span)
+        {
+            var node = { kind: "filter", key: key, op: "Equals", value: { text: value } };
+            if (span) { node.span = span; }
+            return node;
+        };
+        var item = function(key, name) { return { kind: "filter", key: key, op: "Equals", value: { var: name } }; };
+        // Two runs of And rows inside an Or, so two dashed brackets, and a group inside the first. The second
+        // has a search inside with link conditions, and a comparison of two items the query names.
+        var tree = { root: { kind: "or", children: [
+            { kind: "and", children: [
+                f("type", "bug"),
+                f("state", "active"),
+                { kind: "or", children: [f("assigned", "me", { start: 40, end: 51 }), f("priority", "1")] }
+            ] },
+            { kind: "and", children: [
+                f("type", "task"),
+                { kind: "nested", key: "rel.signed_off_by", link: f("provenance", "manual"),
+                    where: f("state", "active") },
+                item("rel.created_by", "doer"),
+                item("rel.reviewed_by", "reviewer"),
+                { kind: "compare", left: { var: "reviewer" }, op: "NotEquals", right: { var: "doer" } }
+            ] }
+        ] } };
+
+        var builder = createExpressionBuilder("eb-demo", {
+            facets: [
+                { key: "type", label: "Type", valueType: "enum", values: ["bug", "task", "story"] },
+                { key: "state", label: "State", valueType: "enum", values: ["active", "resolved", "closed"] },
+                { key: "assigned", label: "Assigned to", valueType: "text", values: ["me"] },
+                { key: "priority", label: "Priority", valueType: "enum", values: ["1", "2", "3"] },
+                { key: "rel.created_by", label: "Created by", valueType: "text", relationship: true },
+                { key: "rel.reviewed_by", label: "Reviewed by", valueType: "text", relationship: true },
+                { key: "rel.signed_off_by", label: "Signed off by", valueType: "text", relationship: true, link: [
+                    { key: "provenance", label: "Provenance", valueType: "enum", values: ["manual", "ai"] },
+                    { key: "at", label: "Made", valueType: "date" }
+                ] }
+            ],
+            tree: tree,
+            onChange: function(t) { out.textContent = JSON.stringify(t, null, 2); }
+        });
+        out.textContent = JSON.stringify(builder.getTree(), null, 2);
+
+        // A warning from Parse, placed by its span on the row whose text holds it.
+        document.getElementById("eb-demo-warning").addEventListener("click", function()
+        {
+            builder.setParsed({ tree: tree, warnings: [{ code: "QL_SAMPLE", title: "A sample warning",
+                detail: "This warning's place is in the condition on who it is assigned to.", start: 42, end: 50 }] });
+        });
+    })();
+    </script>
+
+    <script>
+    (function()
+    {
+        var out = document.getElementById("eb-demo-people-tree");
+        var people = [
+            { value: "u-asha", label: "Asha Rao", detail: "asha@example.com" },
+            { value: "u-asha-2", label: "Asha Rao", detail: "asha.rao@contoso.com" },
+            { value: "u-ben", label: "Ben Ito", detail: "ben@example.com" }
+        ];
+        var items = [
+            { value: "f-docs", label: "Docs", detail: "/Docs" },
+            { value: "f-plans", label: "Plans", detail: "/Docs/Plans" },
+            { value: "f-budget", label: "Budget 2027", detail: "/Docs/Plans/Budget 2027" }
+        ];
+        var search = function(list)
+        {
+            return function(q)
+            {
+                q = q.toLowerCase();
+                return Promise.resolve(list.filter(function(v)
+                {
+                    return v.label.toLowerCase().indexOf(q) >= 0 || v.detail.toLowerCase().indexOf(q) >= 0;
+                }));
+            };
+        };
+        var builder = createExpressionBuilder("eb-demo-people", {
+            facets: [
+                { key: "created_by", label: "Created by", valueType: "person",
+                    values: [{ value: "@me", label: "Me" }], loadValues: search(people) },
+                { key: "within", label: "Within", valueType: "item", loadValues: search(items),
+                    browse: function() { return Promise.resolve(items[2]); } },
+                // The presets are the terms the bar writes, labeled by the page.
+                { key: "created_at", label: "Created", valueType: "date", values: [
+                    { value: "today", label: "Today" }, { value: "-7d", label: "Last 7 days" },
+                    { value: "last-week", label: "Last week" }, { value: "this-month", label: "This month" }] }
+            ],
+            tree: { root: { kind: "and", children: [
+                { kind: "filter", key: "created_by", op: "In", values: [{ me: true }, { resource: "u-ben" }] },
+                { kind: "filter", key: "within", op: "Equals", value: { resource: "f-docs" } },
+                { kind: "filter", key: "created_at", op: "After",
+                    value: { relative: { anchor: "now", duration: "-P7D" } } },
+                { kind: "filter", key: "created_at", op: "Before", value: { date: "2026-12-24" } }
+            ] } },
+            onChange: function(t) { out.textContent = JSON.stringify(t, null, 2); }
+        });
+        // The labels a page gets from the API's Parse answer for the ids in its tree.
+        builder.learnLabels("created_by", people);
+        builder.learnLabels("within", items);
+        out.textContent = JSON.stringify(builder.getTree(), null, 2);
+    })();
+    </script>
+</body>
+</html>

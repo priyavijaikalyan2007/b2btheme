@@ -420,6 +420,13 @@ export interface VisualTableEditorOptions
     /** Show the formatting toolbar in edit mode. Default: true. */
     showToolbar?: boolean;
 
+    /**
+     * A touch long press on a cell opens the context menu, as a secondary click does (TOUCH_EXPERIENCE.md rule 3).
+     * It needs gesturerecognizer.js, and the editor throws at creation without it. Without it, the toolbar's More
+     * button, Shift+F10 and the Menu key still open the menu. Default: false.
+     */
+    longPressMenu?: boolean;
+
     /** Show row numbers in a gutter column. Default: false. */
     showRowNumbers?: boolean;
 
@@ -595,6 +602,12 @@ interface InternalState
     boundHandlers: Record<string, EventListener>;
     toolbarHandle: DisposableHandle | null;
     contextMenuHandle: DisposableHandle | null;
+    /** A key opened the open menu, so the contextmenu event the browser may send after the key is not a second one. */
+    menuFromKey: boolean;
+    /** The pointer that pressed the table last, so a touch contextmenu event can yield to the long press. */
+    lastPointerType: string;
+    /** The long press on a cell, when longPressMenu is on. */
+    cellGestures: { destroy(): void } | null;
     mergedCells: Map<string, { row: number; col: number }>;
 }
 
@@ -1263,6 +1276,8 @@ function renderTable(state: InternalState): void
     renderFooterRows(state, table);
     state.tableContainerEl.appendChild(table);
     state.tableEl = table;
+    // Clearing the container took the column handles with it, so each render draws them again (#259).
+    renderColumnResizeHandles(state);
 }
 
 /** Apply table-level attributes. */
@@ -1920,7 +1935,8 @@ function removeExistingResizeHandles(state: InternalState): void
         return;
     }
 
-    const existing = state.tableContainerEl.querySelectorAll(".vte-resize-handle");
+    // Column handles only. Row handles share the class, and went with them (#259).
+    const existing = state.tableContainerEl.querySelectorAll(".vte-resize-handle:not(.vte-resize-handle--row)");
 
     for (let i = existing.length - 1; i >= 0; i--)
     {
@@ -2385,6 +2401,13 @@ function handleNavigationKeyDown(state: InternalState, event: KeyboardEvent): vo
 {
     const ctrlOrMeta = event.ctrlKey || event.metaKey;
 
+    if ((event.key === "F10" && event.shiftKey && !ctrlOrMeta && !event.altKey) || event.key === "ContextMenu")
+    {
+        event.preventDefault();
+        openMenuFromKey(state);
+        return;
+    }
+
     if (handleCtrlShortcuts(state, event, ctrlOrMeta))
     {
         return;
@@ -2490,6 +2513,8 @@ function handleCtrlShortcuts(
     event: KeyboardEvent,
     ctrlOrMeta: boolean): boolean
 {
+    // Chrome autofill sends a keydown with no key (#283).
+    if (typeof event.key !== "string") { return false; }
     if (!ctrlOrMeta)
     {
         return false;
@@ -2831,12 +2856,26 @@ function handleResizePointerDown(
     const onUp = (e: Event) =>
     {
         const pe = e as PointerEvent;
+        handle.removeEventListener("pointercancel", onCancel);
         handleResizePointerUp(state, handle, onMove, onUp);
         handle.releasePointerCapture(pe.pointerId);
+    };
+    // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the width goes back,
+    // and no callback hears of it (TOUCH_EXPERIENCE.md section 9, item 5).
+    const onCancel = (): void =>
+    {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+        handle.removeEventListener("pointercancel", onCancel);
+        state.data.columns[colIdx].width = state.resizeStartWidth;
+        state.resizingCol = -1;
+        renderAll(state);
+        logDebug("Column resize canceled; the width is back");
     };
 
     handle.addEventListener("pointermove", onMove);
     handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
 }
 
 /** Handle pointermove during column resize. */
@@ -2854,7 +2893,34 @@ function handleResizePointerMove(state: InternalState, event: PointerEvent): voi
     const newWidth = clamp(state.resizeStartWidth + delta, minW, maxW);
 
     col.width = newWidth;
-    renderAll(state);
+    // In place: a full render would take the dragged handle out of the document and end its capture (#259).
+    applyColumnWidthInPlace(state, state.resizingCol);
+}
+
+/** Sets one column's width on its `<col>`, and moves the column handles to the new edges. */
+function applyColumnWidthInPlace(state: InternalState, colIdx: number): void
+{
+    const gutter = shouldShowRowNumbers(state) ? 1 : 0;
+    const colEl = state.tableEl?.querySelectorAll("colgroup > col")[colIdx + gutter] as HTMLElement | undefined;
+
+    if (colEl)
+    {
+        colEl.style.width = (state.data.columns[colIdx].width || DEFAULT_COL_WIDTH) + "px";
+    }
+
+    const handles = state.tableContainerEl?.querySelectorAll<HTMLElement>(
+        ".vte-resize-handle:not(.vte-resize-handle--row)") ?? [];
+
+    for (const handle of handles)
+    {
+        const i = parseInt(handle.getAttribute("data-col-index") || "-1", 10);
+
+        if (i >= 0)
+        {
+            const width = state.data.columns[i].width || DEFAULT_COL_WIDTH;
+            handle.style.left = (computeColumnLeftOffset(state, i) + width - 2) + "px";
+        }
+    }
 }
 
 /** Handle pointerup to finish column resize. */
@@ -2882,6 +2948,7 @@ function handleResizePointerUp(
     state.resizingCol = -1;
     handle.removeEventListener("pointermove", onMove);
     handle.removeEventListener("pointerup", onUp);
+    renderAll(state);
     notifyChange(state);
 }
 
@@ -2898,6 +2965,8 @@ function handleRowResizePointerDown(
     state.resizeStartY = event.clientY;
     const row = state.data.rows[rowIdx];
     state.resizeStartHeight = row.height || MIN_ROW_HEIGHT;
+    // The row's own height, which may be unset, is what a canceled drag puts back.
+    const heightBefore = row.height;
 
     const onMove = (e: Event): void =>
     {
@@ -2908,12 +2977,25 @@ function handleRowResizePointerDown(
     const onUp = (e: Event) =>
     {
         const pe = e as PointerEvent;
+        handle.removeEventListener("pointercancel", onCancel);
         handleRowResizePointerEnd(state, handle, onMove, onUp);
         handle.releasePointerCapture(pe.pointerId);
+    };
+    // A canceled drag puts the height back, and no callback hears of it (TOUCH_EXPERIENCE.md section 9, item 5).
+    const onCancel = (): void =>
+    {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+        handle.removeEventListener("pointercancel", onCancel);
+        state.data.rows[rowIdx].height = heightBefore;
+        state.resizingRow = -1;
+        renderAll(state);
+        logDebug("Row resize canceled; the height is back");
     };
 
     handle.addEventListener("pointermove", onMove);
     handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
 }
 
 /** Handle pointermove during row resize. */
@@ -2927,7 +3009,13 @@ function handleRowResizePointerMove(state: InternalState, event: PointerEvent): 
     const delta = event.clientY - state.resizeStartY;
     const newHeight = Math.max(MIN_ROW_HEIGHT, state.resizeStartHeight + delta);
     state.data.rows[state.resizingRow].height = newHeight;
-    renderAll(state);
+    // In place: a full render would take the dragged handle out of the document and end its capture (#259).
+    const tr = state.tableEl?.querySelector<HTMLElement>(`tr[data-row-index="${state.resizingRow}"]`);
+
+    if (tr)
+    {
+        tr.style.height = newHeight + "px";
+    }
 }
 
 /** Handle pointerup for row resize. */
@@ -2953,6 +3041,7 @@ function handleRowResizePointerEnd(
     state.resizingRow = -1;
     handle.removeEventListener("pointermove", onMove);
     handle.removeEventListener("pointerup", onUp);
+    renderAll(state);
     notifyChange(state);
 }
 
@@ -3151,7 +3240,26 @@ function buildToolbarItems(state: InternalState): EditorToolbarItem[]
         ...structGroup,
         { id: "sep3", icon: "", tooltip: "", type: "separator" },
         ...mergeGroup,
+        { id: "sep4", icon: "", tooltip: "", type: "separator" },
+        // The full context menu for the selection, for a finger and a mouse without a secondary click
+        // (TOUCH_EXPERIENCE.md section 8).
+        {
+            id: "more", icon: "three-dots", tooltip: "More actions", type: "button",
+            onClick: () => openMenuFromToolbar(state),
+        },
     ];
+}
+
+/** Opens the context menu under the toolbar's More button. */
+function openMenuFromToolbar(state: InternalState): void
+{
+    const btn = state.toolbarEl?.querySelector("[data-item-id='more']");
+    const r = (btn ?? state.toolbarEl)?.getBoundingClientRect();
+
+    if (r)
+    {
+        openEditorMenu(state, r.left, r.bottom, false);
+    }
 }
 
 /** Build text formatting toolbar items. */
@@ -3355,11 +3463,19 @@ function unmergeSelectionCells(state: InternalState): void
 // CONTEXT MENU INTEGRATION (via ContextMenu window global)
 // ============================================================================
 
-/** Show the context menu at a position. */
+/** Show the context menu at the pointer. */
 function showContextMenu(state: InternalState, event: MouseEvent): void
 {
     event.preventDefault();
+    openEditorMenu(state, event.clientX, event.clientY, false);
+}
 
+/**
+ * Opens the context menu for the selection at a viewport point. Every way in comes here: a secondary click, the
+ * toolbar's More button, a key and a long press.
+ */
+function openEditorMenu(state: InternalState, x: number, y: number, fromKey: boolean): void
+{
     const win = window;
     const createContextMenu = win["createContextMenu"] as Function | undefined;
 
@@ -3371,11 +3487,28 @@ function showContextMenu(state: InternalState, event: MouseEvent): void
 
     const items = buildContextMenuItems(state);
 
+    state.menuFromKey = fromKey;
     state.contextMenuHandle = createContextMenu({
         items,
-        x: event.clientX,
-        y: event.clientY,
+        x,
+        y,
+        onClose: () => { state.menuFromKey = false; },
     });
+}
+
+/** Opens the menu under the selection's first cell, from Shift+F10 or the Menu key. */
+function openMenuFromKey(state: InternalState): void
+{
+    const range = state.selections[0];
+    const cell = range
+        ? state.tableContainerEl?.querySelector(`.vte-cell[data-row="${range.startRow}"][data-col="${range.startCol}"]`)
+        : null;
+    const r = (cell ?? state.tableContainerEl)?.getBoundingClientRect();
+
+    if (r)
+    {
+        openEditorMenu(state, r.left + 8, cell ? r.bottom : r.top + 8, true);
+    }
 }
 
 /** Build context menu items. */
@@ -4147,10 +4280,16 @@ function bindEvents(state: InternalState): void
     const keyDown = (e: Event): void =>
     {
         const ke = e as KeyboardEvent;
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof ke.key !== "string") { return; }
         logTrace("keydown handler:", { key: ke.key.length > 1 ? ke.key : "(char)", ctrl: ke.ctrlKey });
         handleKeyDown(state, ke);
     };
-    const resizeDown = (e: Event) => onResizeHandlePointerDown(state, e as PointerEvent);
+    const resizeDown = (e: Event) =>
+    {
+        state.lastPointerType = (e as PointerEvent).pointerType;
+        onResizeHandlePointerDown(state, e as PointerEvent);
+    };
 
     state.tableContainerEl.addEventListener("click", tableClick);
     state.tableContainerEl.addEventListener("dblclick", tableDblClick);
@@ -4167,6 +4306,32 @@ function bindEvents(state: InternalState): void
     };
 
     setAttr(state.tableContainerEl as HTMLElement, { tabindex: "0" });
+
+    if (state.options.longPressMenu)
+    {
+        state.cellGestures = window.createGestureRecognizer!(state.tableContainerEl as HTMLElement, {
+            accept: (e: PointerEvent) =>
+                e.pointerType === "touch" && state.mode === "edit" && !!(e.target as Element).closest?.(".vte-cell"),
+            onLongPress: (g) => openMenuOnCell(state, (g.event.target as Element).closest(".vte-cell"), g.x, g.y),
+        });
+    }
+}
+
+/**
+ * A long press on a cell outside the selection selects the cell first, as a tap would, then opens the menu there.
+ * A long press sends no click, so nothing else would select it.
+ */
+function openMenuOnCell(state: InternalState, cell: Element | null, x: number, y: number): void
+{
+    const row = parseInt(cell?.getAttribute("data-row") ?? "-1", 10);
+    const col = parseInt(cell?.getAttribute("data-col") ?? "-1", 10);
+
+    if (row >= 0 && col >= 0 && !isCellSelected(state, row, col))
+    {
+        setSelectionInternal(state, { startRow: row, startCol: col, endRow: row, endCol: col });
+    }
+
+    openEditorMenu(state, x, y, false);
 }
 
 /** Unbind all event listeners. */
@@ -4183,6 +4348,8 @@ function unbindEvents(state: InternalState): void
     }
 
     state.boundHandlers = {};
+    state.cellGestures?.destroy();
+    state.cellGestures = null;
 }
 
 /** Handle click on the table. */
@@ -4284,6 +4451,15 @@ function onTableContextMenu(state: InternalState, event: MouseEvent): void
         return;
     }
 
+    // A key opened the menu, and the browser sent its contextmenu event after the key. With longPressMenu on, a touch
+    // opens the menu by the long press, and the contextmenu event some browsers also send for it is ignored, so one
+    // menu opens (TOUCH_EXPERIENCE.md section 9, item 8).
+    if (state.menuFromKey || (state.options.longPressMenu && state.lastPointerType === "touch"))
+    {
+        event.preventDefault();
+        return;
+    }
+
     const target = event.target as HTMLElement;
     const cell = target.closest(".vte-cell") as HTMLElement | null;
 
@@ -4345,6 +4521,15 @@ function onResizeHandlePointerDown(state: InternalState, event: PointerEvent): v
 /** Create a VisualTableEditor instance. */
 export function createVisualTableEditor(options: VisualTableEditorOptions): VisualTableEditor
 {
+    if (options.longPressMenu && typeof window.createGestureRecognizer !== "function")
+    {
+        // The long press comes from GestureRecognizer (TOUCH_EXPERIENCE.md section 9, item 3). An editor that asks
+        // for it without the script fails here, at creation, and not at the first long press.
+        throw new Error(`${LOG_PREFIX} longPressMenu needs GestureRecognizer. Load `
+            + "components/gesturerecognizer/gesturerecognizer.js before visualtableeditor.js, "
+            + "or leave longPressMenu off.");
+    }
+
     const container = resolveContainer(options.container);
 
     if (!container)
@@ -4418,6 +4603,7 @@ function initializeState(
         ...createDefaultResizeState(),
         boundHandlers: {},
         toolbarHandle: null, contextMenuHandle: null,
+        menuFromKey: false, lastPointerType: "", cellGestures: null,
         mergedCells: new Map(),
     };
 }

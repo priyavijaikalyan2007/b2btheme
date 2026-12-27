@@ -556,11 +556,22 @@ class HelpDrawer implements HelpDrawerHandle
             handle.releasePointerCapture(ev.pointerId);
             handle.removeEventListener("pointermove", onMove);
             handle.removeEventListener("pointerup", onUp);
+            handle.removeEventListener("pointercancel", onCancel);
             document.body.style.userSelect = "";
+        };
+
+        // The browser canceled the drag, when it took the gesture for a scroll or a call arrived: the width
+        // goes back (TOUCH_EXPERIENCE.md section 9, item 5).
+        const onCancel = (ev: PointerEvent) =>
+        {
+            onUp(ev);
+            this.applyResize(startX, startWidth, startX);
+            logDebug("Resize canceled; the width is back");
         };
 
         handle.addEventListener("pointermove", onMove);
         handle.addEventListener("pointerup", onUp);
+        handle.addEventListener("pointercancel", onCancel);
     }
 
     private applyResize(
@@ -587,6 +598,8 @@ class HelpDrawer implements HelpDrawerHandle
 
     private handleKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key === "Escape" && this.isOpen_)
         {

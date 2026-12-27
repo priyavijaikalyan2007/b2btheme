@@ -84,6 +84,12 @@ A transient, non-blocking notification system with stacking, auto-dismiss, progr
 - Keyboard: Escape dismisses focused toast
 - `prefers-reduced-motion` support
 
+## Pointer and touch
+
+- **Holding a toast.** A pointer on a toast pauses its timer, and a finger counts: a pressed toast stays until the finger lifts.
+- **Targets.** Under a coarse pointer the close button and the action button are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Height.** The stack sizes with `100dvh`, so it stays above the browser's toolbar on a phone.
+
 ## Accessibility
 
 - Container: `role="region"`, `aria-label="Notifications"`, `aria-live="polite"`

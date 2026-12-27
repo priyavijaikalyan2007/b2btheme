@@ -89,6 +89,12 @@ const combo = createEditableComboBox("my-combo", {
 | `disable()` | `void` | Disable the component |
 | `destroy()` | `void` | Remove from DOM and clean up |
 
+## Pointer and touch
+
+- **Choosing.** An option is chosen on the click, on the up event. A press keeps focus in the input, so a press that slides off an option, or a finger that scrolls the list, chooses nothing (`TOUCH_EXPERIENCE.md` section 9, item 2, and section 6.6).
+- **Targets.** Under a coarse pointer the toggle is 44 px, and the input and each option 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard Interactions
 
 | Key | Closed | Open |

@@ -266,12 +266,12 @@ at 3.4.16 with a published hash, strongly recommended).
 **Usage (script tag):**
 
 ```html
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 <script src="dist/components/markdowneditor/markdowneditor.js"></script>
 <script>
@@ -525,12 +525,12 @@ at 3.4.16 with a published hash, recommended). Does **not** require Bootstrap JS
 **Usage (script tag):**
 
 ```html
-<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.2/dist/index.css">
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<link rel="stylesheet" href="https://static.knobby.io/lib/vditor-3.11.3/dist/index.css">
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
-<script src="https://static.knobby.io/lib/dompurify-3.4.17.js"
-        integrity="sha384-P0JNneQf81HOl9VwNXK76cQ9VMD6Nfsnepxb0cCOg8+UzEdzgPHAPV4wVQrvYQSx"
+<script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
+        integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
         crossorigin="anonymous"></script>
 <script src="dist/components/conversation/conversation.js"></script>
 <script>
@@ -554,11 +554,12 @@ A horizontal event timeline for visualising point events (pins at a moment) and 
 | JS | `dist/components/timeline/timeline.js` |
 | Types | `dist/components/timeline/timeline.d.ts` |
 
-**Requires:** Bootstrap CSS, Bootstrap Icons CSS. No additional external dependencies.
+**Requires:** Bootstrap CSS, Bootstrap Icons CSS, and `dist/components/gesturerecognizer/gesturerecognizer.js`. `createTimeline` throws without GestureRecognizer.
 
 **Usage (script tag):**
 
 ```html
+<script src="dist/components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="dist/components/timeline/timeline.js"></script>
 <script>
     var tl = createTimeline({

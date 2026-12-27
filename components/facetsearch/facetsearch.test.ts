@@ -20,6 +20,7 @@ import type
 {
     FacetSearchOptions,
     FacetDefinition,
+    FacetValue,
     FacetSearchQuery,
     QueryValue,
 } from "./facetsearch";
@@ -310,6 +311,25 @@ describe("surface contract (B6)", () =>
         fs.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key in the input throws nothing, and Enter still searches", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onSearch = vi.fn();
+        const fs = createFacetSearch("test-facetsearch", makeOptions({ value: "status:open hello", onSearch }));
+        const input = fs.getElement()!.querySelector("input") as HTMLInputElement;
+
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        pressEnter(fs);
+        expect(onSearch).toHaveBeenCalledTimes(1);
+        fs.destroy();
+    });
+
     test("on(search)_WithoutOnSearch_StillEmitsTheQuery", () =>
     {
         const heard = vi.fn();
@@ -465,6 +485,39 @@ describe("values with labels: the chip shows the label, the query keeps the valu
         fs.destroy();
     });
 
+    test("a value's detail is a second line, with no hint, and a typed filter matches it", async () =>
+    {
+        const people = [{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" },
+            { value: "u2", label: "Asha Rao", detail: "asha.rao@example.com" }, { value: "u3", label: "Ben" }];
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", values: people }] });
+        const details = (): (string | null)[] => Array.from(container.querySelectorAll(".facetsearch-dropdown-item"))
+            .map((el) => el.querySelector(".facetsearch-dropdown-item-detail")?.textContent ?? null);
+
+        await typeIn(fs, "owner:");
+        // The id is not shown beside a value that has a detail. A value without one keeps its hint.
+        expect(items()).toEqual([["Asha Rao", null], ["Asha Rao", null], ["Ben", "u3"]]);
+        expect(details()).toEqual(["asha@knobby.io", "asha.rao@example.com", null]);
+        expect(container.querySelector(".facetsearch-dropdown-item")!.getAttribute("aria-label"))
+            .toBe("Asha Rao, asha@knobby.io");
+
+        await typeIn(fs, "owner:example.com");
+        expect(details()).toEqual(["asha.rao@example.com"]);
+        fs.destroy();
+    });
+
+    test("a detail from loadValues is a second line too", async () =>
+    {
+        const loadValues = vi.fn().mockResolvedValue([{ value: "u1", label: "Asha Rao", detail: "asha@knobby.io" }]);
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", loadValues }] });
+
+        await typeIn(fs, "owner:as");
+        await vi.advanceTimersByTimeAsync(300);
+        expect(container.querySelector(".facetsearch-dropdown-item-detail")?.textContent).toBe("asha@knobby.io");
+        fs.destroy();
+    });
+
     test("picking a labelled value makes a chip that shows the label, and the query reports the value", async () =>
     {
         const onSearch = vi.fn();
@@ -533,6 +586,72 @@ describe("values with labels: the chip shows the label, the query keeps the valu
         fs.setValue("status:open");
         expect(chipTexts()).toEqual(["status:open"]);
         expect(fs.getFacets()).toEqual([{ key: "status", operator: ":", value: "open", negated: false }]);
+        fs.destroy();
+    });
+
+    // #225. A newer query always wins (UI_EXPERIENCE.md section 2.8).
+    function deferredLoad(): { loadValues: (q: string) => Promise<FacetValue[]>; answer: (q: string,
+        values: FacetValue[]) => void; reject: (q: string) => void; }
+    {
+        const pending = new Map<string, { resolve: (v: FacetValue[]) => void; reject: (e: Error) => void }>();
+        return {
+            loadValues: (q) => new Promise<FacetValue[]>((resolve, reject) => { pending.set(q, { resolve, reject }); }),
+            answer: (q, values) => { pending.get(q)!.resolve(values); },
+            reject: (q) => { pending.get(q)!.reject(new Error("offline")); },
+        };
+    }
+
+    test("an older loadValues answer that arrives last does not replace the newer one", async () =>
+    {
+        const load = deferredLoad();
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", loadValues: load.loadValues }] });
+
+        await typeIn(fs, "owner:a");
+        await typeIn(fs, "owner:ab");
+        load.answer("ab", [{ value: "u2", label: "Abe" }]);
+        await vi.advanceTimersByTimeAsync(0);
+        load.answer("a", [{ value: "u1", label: "Ada" }, { value: "u3", label: "Al" }]);
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(items()).toEqual([["Abe", "u2"]]);
+        fs.destroy();
+    });
+
+    test("an older failure that arrives last does not replace the newer values", async () =>
+    {
+        const load = deferredLoad();
+        const fs = createFacetSearch("test-facetsearch",
+            { facets: [{ key: "owner", label: "Owner", valueType: "text", loadValues: load.loadValues }] });
+
+        await typeIn(fs, "owner:a");
+        await typeIn(fs, "owner:ab");
+        load.answer("ab", [{ value: "u2", label: "Abe" }]);
+        await vi.advanceTimersByTimeAsync(0);
+        load.reject("a");
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(items()).toEqual([["Abe", "u2"]]);
+        expect(container.querySelector(".facetsearch-dropdown-empty")).toBeNull();
+        fs.destroy();
+    });
+
+    test("a pending load does not start, or draw, after the person moves back to the keys", async () =>
+    {
+        const load = deferredLoad();
+        const fs = createFacetSearch("test-facetsearch", { facets: [
+            { key: "owner", label: "Owner", valueType: "text", loadValues: load.loadValues },
+            { key: "type", label: "Type", valueType: "enum", values: ["a"] }] });
+
+        const input = fs.getElement()!.querySelector("input")!;
+        input.value = "owner:a";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        // Past the 50 ms input pause and inside the 200 ms load pause: the load is scheduled, not started.
+        await vi.advanceTimersByTimeAsync(100);
+        await typeIn(fs, "ty");
+
+        expect(items()).toEqual([["Type", "type:"]]);
+        expect(container.querySelector(".facetsearch-dropdown-loading")).toBeNull();
         fs.destroy();
     });
 });
@@ -746,6 +865,22 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         fs.destroy();
     });
 
+    // Apps request of 9 December 2026: the chip showed the quoted id, though the host had taught its name.
+    test("a resource chip takes the label learnLabels gave its id, and keeps the bare id as its value", () =>
+    {
+        const text = "within:\"u1\"";
+        const fs = make({ value: text });
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "within", op: "Equals", value: { resource: "u1" },
+            span: { start: 0, end: text.length } } } });
+
+        fs.learnLabels("within", [{ value: "u1", label: "Asha" }]);
+
+        expect(chipTexts()).toEqual(["within:Asha"]);
+        expect(fs.getQuery()).toMatchObject({ facets: [{ key: "within", value: "u1", label: "Asha" }] });
+        expect(fs.getValue()).toBe("within equals \"u1\"");
+        fs.destroy();
+    });
+
     test("whatIsNotAChip_StaysInTheInput_AsTheTextItCameFrom", () =>
     {
         const text = "type:task budget (a or b) -within:x note:urgent";
@@ -845,6 +980,15 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
         [{ var: "p" }, "?p"],
         [{ param: "who" }, "$who"],
         [{ resource: "1f0c" }, "\"1f0c\""],
+        // The apps' Formats.Period, and the days TreeJson.cs reads as a period: two or more back.
+        [{ period: { unit: "week", offset: -1 } }, "last-week"],
+        [{ period: { unit: "month", offset: 0 }, zone: "Asia/Kolkata" }, "this-month@Asia/Kolkata"],
+        [{ period: { unit: "quarter", offset: 1 } }, "next-quarter"],
+        [{ period: { unit: "year", offset: -1 } }, "last-year"],
+        [{ period: { unit: "day", offset: -3 } }, "today-3d"],
+        [{ me: true }, "me"],
+        [{ ref: "me" }, "me"],
+        [{ ref: "my-team" }, "my-team"],
     ] as [QueryValue, string][])("eachValueForm_IsWrittenAsTheAppsPrinterWritesIt %#", (value, written) =>
     {
         const fs = make({ value: "x" });
@@ -853,6 +997,53 @@ describe("syntax: \"query\", the apps' query language (#204)", () =>
             span: { start: 0, end: 1 } } } });
 
         expect(fs.getValue()).toBe("amount greater-or-equal " + written);
+        fs.destroy();
+    });
+
+    test.each([
+        // today and yesterday are days, so a duration from them has no spelling. Writing the anchor alone named
+        // another day (#276).
+        [{ relative: { anchor: "today", duration: "-P3D" } }],
+        [{ relative: { anchor: "yesterday", duration: "P1D" } }],
+        // Only now counts a duration. Reading the duration alone counted it from now.
+        [{ relative: { anchor: "start-of-week", duration: "-P3D" } }],
+        [{ relative: { anchor: "now", duration: "-P1DT2H" } }],
+        // A day is a period only two or more days back. Today and yesterday are relative dates.
+        [{ period: { unit: "day", offset: 0 } }],
+        [{ period: { unit: "day", offset: -1 } }],
+        [{ period: { unit: "day", offset: 2 } }],
+        // Only last, this and next have a spelling.
+        [{ period: { unit: "week", offset: -2 } }],
+        [{ period: { unit: "fortnight", offset: 0 } } as unknown as QueryValue],
+    ] as [QueryValue][])("aDateTheBarCannotWrite_StaysText %#", (value) =>
+    {
+        const text = "amount >= x";
+        const fs = make({ value: text });
+
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "amount", op: "GreaterOrEqual", value,
+            span: { start: 0, end: text.length } } } });
+
+        expect(chipTexts()).toEqual([]);
+        expect(input().value).toBe(text);
+        fs.destroy();
+    });
+
+    test("aPeriodOrMeChip_TakesTheLabelOfItsSpelling_InAnyZone", () =>
+    {
+        const text = "created_at in last-week and within:me";
+        const fs = make({ value: text });
+
+        fs.learnLabels("created_at", [{ value: "last-week", label: "last week" }]);
+        // A { me: true } chip's value is the reserved @me, as a person key's value list holds it (Part B).
+        fs.learnLabels("within", [{ value: "@me", label: "Me" }]);
+        fs.setParsed({ text, tree: { root: { kind: "and", children: [
+            { kind: "filter", key: "created_at", op: "Equals",
+                value: { period: { unit: "week", offset: -1 }, zone: "Asia/Kolkata" }, span: { start: 0, end: 22 } },
+            { kind: "filter", key: "within", op: "Equals", value: { me: true }, span: { start: 27, end: 36 } },
+        ] } } });
+
+        expect(chipTexts()).toEqual(["created_at:last week", "within:Me"]);
+        expect(fs.getValue()).toBe("created_at equals last-week@Asia/Kolkata and within equals me");
         fs.destroy();
     });
 
@@ -1040,9 +1231,147 @@ describe("syntax: \"query\", Parse's problems and the suggestions (#206)", () =>
     {
         const item = Array.from(container.querySelectorAll(".facetsearch-dropdown-item")).find((el) =>
             el.querySelector(".facetsearch-dropdown-item-label")?.textContent === label)!;
-        item.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+        // A press, then the click at the release, as a tap or a mouse click sends them.
+        item.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+        item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         await vi.advanceTimersByTimeAsync(300);
     }
+
+    test("aHiddenKey_IsNotOffered_ButATreeFilterOnItIsAChip", async () =>
+    {
+        const fs = make({ facets: [...FACETS,
+            { key: "typed_as", label: "Typed as", valueType: "text", hidden: true }] });
+
+        await typeIn("ty");
+        expect(items().map((i) => i[0])).toEqual(["Type"]);
+
+        const text = "typed_as:x";
+        fs.setValue(text);
+        fs.setParsed({ text, tree: { root: { kind: "filter", key: "typed_as", op: "Equals", value: { text: "x" },
+            span: { start: 0, end: text.length } } } });
+        expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+            .toEqual(["typed_as:x"]);
+        fs.destroy();
+    });
+
+    describe("person and item keys (Part B)", () =>
+    {
+        const ME = { value: "@me", label: "Me" };
+        const ASHA = { value: "u1", label: "Asha Rao", detail: "asha@knobby.io" };
+        const PLANS = { value: "f9", label: "Plans", detail: "/Docs/Plans" };
+
+        function people(extra: Partial<FacetDefinition> = {}): FacetDefinition[]
+        {
+            return [{ key: "created_by", label: "Created by", valueType: "person", values: [ME, ASHA], ...extra },
+                { key: "within", label: "Within", valueType: "item", values: [], ...extra }];
+        }
+
+        test("@me is written as the bare word me, and its hint says so; a person is written as its quoted id",
+            async () =>
+            {
+                make({ facets: people() });
+
+                await typeIn("created_by:");
+                expect(items()).toEqual([["Me", "me"], ["Asha Rao", ""]]);
+                await pick("Me");
+                expect(input().value).toBe("created_by:me ");
+
+                await typeIn("created_by:as");
+                await pick("Asha Rao");
+                expect(input().value).toBe("created_by:\"u1\" ");
+            });
+
+        test.each([[{ ref: "me" }], [{ me: true }]] as [QueryValue][])(
+            "a reference chip's value is @ and its word, so the label of @me fits it %#", (value) =>
+            {
+                const text = "created_by:me";
+                const fs = make({ facets: people(), value: text });
+
+                fs.setParsed({ text, tree: { root: { kind: "filter", key: "created_by", op: "Equals", value,
+                    span: { start: 0, end: text.length } } } });
+
+                expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+                    .toEqual(["created_by:Me"]);
+                expect(fs.getQuery().facets).toEqual([expect.objectContaining({ value: "@me", label: "Me" })]);
+                expect(fs.getValue()).toBe("created_by equals me");
+                fs.destroy();
+            });
+
+        test("a later reference such as @my-team is written as its bare word, and its hint says so", async () =>
+        {
+            const TEAM = { value: "@my-team", label: "My team" };
+            const fs = make({ facets: people({ values: [ME, TEAM] }) });
+
+            await typeIn("created_by:");
+            expect(items()).toEqual([["Me", "me"], ["My team", "my-team"]]);
+            await pick("My team");
+
+            expect(input().value).toBe("created_by:my-team ");
+            fs.destroy();
+        });
+
+        test("a value that only looks like a reference is an id, and is quoted", async () =>
+        {
+            make({ facets: people({ values: [{ value: "@Me", label: "Odd id" }] }) });
+
+            await typeIn("created_by:");
+            await pick("Odd id");
+
+            expect(input().value).toBe("created_by:\"@Me\" ");
+        });
+
+        test("Browse is the last value, and the item it returns is written and keeps its label", async () =>
+        {
+            const browse = vi.fn().mockResolvedValue(PLANS);
+            const fs = make({ facets: people({ browse }) });
+
+            await typeIn("within:");
+            expect(items()).toEqual([["Browse…", ""]]);
+            await pick("Browse…");
+
+            expect(browse).toHaveBeenCalledTimes(1);
+            expect(input().value).toBe("within:\"f9\" ");
+
+            const text = input().value.trim();
+            fs.setParsed({ text, tree: { root: { kind: "filter", key: "within", op: "Equals",
+                value: { resource: "f9" }, span: { start: 0, end: text.length } } } });
+            expect(Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((c) => c.textContent))
+                .toEqual(["within:Plans"]);
+            fs.destroy();
+        });
+
+        test("a canceled Browse changes nothing, and a Browse answer after more typing is dropped", async () =>
+        {
+            let answer: (v: FacetValue | null) => void = () => undefined;
+            const browse = vi.fn(() => new Promise<FacetValue | null>((resolve) => { answer = resolve; }));
+            make({ facets: people({ browse }) });
+
+            await typeIn("within:");
+            await pick("Browse…");
+            answer(null);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(input().value).toBe("within:");
+
+            await typeIn("within:");
+            await pick("Browse…");
+            await typeIn("budget");
+            answer(PLANS);
+            await vi.advanceTimersByTimeAsync(0);
+            expect(input().value).toBe("budget");
+        });
+    });
+
+    test("aDatePreset_IsWrittenAsTheBareTerm_NotAsQuotedText", async () =>
+    {
+        make({ facets: [{ key: "created_at", label: "Created on", valueType: "date",
+            values: [{ value: "-7d", label: "Last 7 days" }, { value: "this-month", label: "This month" }] }] });
+
+        await typeIn("created_at:");
+        expect(items()).toEqual([["Last 7 days", "-7d"], ["This month", "this-month"]]);
+
+        await pick("Last 7 days");
+        expect(input().value).toBe("created_at:-7d ");
+    });
 
     test("needsTheTimezonePicker_ForItsZones_AndSaysSo", () =>
     {
@@ -1320,6 +1649,25 @@ describe("syntax: \"query\", Parse's problems and the suggestions (#206)", () =>
         fs.destroy();
     });
 
+    // TOUCH_EXPERIENCE.md section 9, item 2: a press that slides off, or a finger that scrolls, chooses nothing.
+    test("a press alone picks nothing and keeps focus in the field, and the click at the release picks", async () =>
+    {
+        make({});
+        await typeIn("type:no", "type:no".length);
+        const item = Array.from(container.querySelectorAll(".facetsearch-dropdown-item")).find((el) =>
+            el.querySelector(".facetsearch-dropdown-item-label")?.textContent === "Note")!;
+
+        const press = new MouseEvent("pointerdown", { bubbles: true, cancelable: true });
+        item.dispatchEvent(press);
+        await vi.advanceTimersByTimeAsync(300);
+        expect(press.defaultPrevented).toBe(true);
+        expect(input().value).toBe("type:no");
+
+        item.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        await vi.advanceTimersByTimeAsync(300);
+        expect(input().value).toBe("type:\"note\" ");
+    });
+
     test("zones_ComeFromThePickersSearch_ByCity_AndAPickWritesTheIanaName", async () =>
     {
         const onChange = vi.fn();
@@ -1388,6 +1736,36 @@ describe("syntax: \"query\", the syntax colors (#205)", () =>
         {
             window.colorQuery = color;
         }
+    });
+
+    test("theHostColorQuery_ColorsTheText_WithNoQueryLanguageLoaded", () =>
+    {
+        const color = window.colorQuery;
+        delete window.colorQuery;
+        try
+        {
+            const colorQuery = vi.fn((text: string) => [{ start: 0, end: text.indexOf(" "), kind: "key" as const }]);
+            const fs = make({ value: "status open", colorQuery });
+
+            expect(colored()).toEqual(["key:status"]);
+            expect(colorQuery).toHaveBeenCalledWith("status open");
+            fs.destroy();
+            expect(() => make()).toThrow(/colorQuery option/);
+        }
+        finally
+        {
+            window.colorQuery = color;
+        }
+    });
+
+    test("theHostColorQuery_WinsOverTheQueryLanguageComponent", () =>
+    {
+        // QueryLanguage reads "type" here as a key. The host reads the whole text as one keyword.
+        const fs = make({ value: "type in (note)",
+            colorQuery: (text) => [{ start: 0, end: text.length, kind: "keyword" }] });
+
+        expect(colored()).toEqual(["keyword:type in (note)"]);
+        fs.destroy();
     });
 
     test("theLayer_DrawsTheTypedText_InTheColorsTheGrammarGives", () =>

@@ -30,10 +30,12 @@ const BASELINE = /^catalog-v\d+\.json$/;
 
 /**
  * Narrowings of a published major accepted on purpose, each a security fix
- * recorded in the specs/agentui-schema.prd.md decision log. An entry passes
- * one breaking line only when the property's sole difference from the base
- * branch is `from` becoming `to`; any other change to it still fails. Once
- * the base branch has `to`, the entry matches nothing and stays as the record.
+ * recorded in the specs/agentui-schema.prd.md decision log. A pattern entry
+ * passes one breaking line only when the property's sole difference from the
+ * base branch is `from` becoming `to`. A removal entry passes one breaking
+ * line only when the `$defs` type's sole difference is that it lost the named
+ * property. Any other change still fails. Once the base branch has the
+ * narrowing, the entry matches nothing and stays as the record.
  */
 export const ACCEPTED_NARROWINGS = [
     {
@@ -43,6 +45,18 @@ export const ACCEPTED_NARROWINGS = [
         from: "^[A-Za-z0-9 _-]+$",
         to: "^(?:[A-Za-z0-9_-]+|fa-(?:solid|regular|brands) fa-[a-z0-9-]+)$",
         reason: "Any spaces let an agent add arbitrary classes to the host page (2026-11-07).",
+    },
+    {
+        file: "catalog-v1.json",
+        def: "StackDiagram__StackDiagramItem",
+        removes: "href",
+        reason: "An agent could set a link address on an item, against the link rule (#390, 2026-12-26).",
+    },
+    {
+        file: "catalog-v1.json",
+        def: "LogoCloud__LogoCloudLogo",
+        removes: "href",
+        reason: "An agent could set a link address on a logo, against the link rule (#390, 2026-12-26).",
     },
 ];
 
@@ -78,11 +92,29 @@ export function anchorProblems(base, current, narrowings = ACCEPTED_NARROWINGS)
 /** Whether a recorded narrowing covers one breaking line, exactly. */
 function acceptsNarrowing(narrowing, file, line, previous, next)
 {
+    if (narrowing.def !== undefined)
+    {
+        return narrowing.file === file && acceptsRemoval(narrowing, line, previous, next);
+    }
+
     const { component, prop, from, to } = narrowing;
     const propOf = (catalog) => catalog.components?.[component]?.allOf?.[2]?.properties?.[prop];
 
     return narrowing.file === file && line === `${component}.${prop} changed` && propOf(previous) !== undefined
         && isDeepStrictEqual(withPattern(propOf(previous), from, to), propOf(next));
+}
+
+/** Whether one breaking line is a `$defs` type losing exactly the recorded property, and nothing else. */
+function acceptsRemoval({ def, removes }, line, previous, next)
+{
+    const before = previous.$defs?.[def];
+    if (line !== `$defs.${def} changed` || before?.properties?.[removes] === undefined) { return false; }
+
+    const { [removes]: _removed, ...properties } = before.properties;
+    const required = before.required?.filter((r) => r !== removes);
+    const expected = { ...before, properties, ...(required === undefined ? {} : { required }) };
+
+    return isDeepStrictEqual(expected, next.$defs?.[def]);
 }
 
 /** A copy of a schema with every `pattern` equal to `from` set to `to`. */

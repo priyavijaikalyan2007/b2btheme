@@ -19,7 +19,8 @@ and any `*.knobby.io` page — including the Keycloak login pages on
 `auth.knobby.io` — reads it through this script.
 
 Unlike the other entries in `components/`, ThemeInit is **not a UI
-component**: it renders nothing, has no factory, and takes no options. It
+component**: it renders nothing, has no factory, and takes one optional
+attribute on its script tag, `data-storage-key`. It
 lives here to reuse the component build pipeline (TypeScript → IIFE →
 minify) and is additionally published at a stable top-level URL.
 
@@ -48,7 +49,21 @@ No inline JavaScript is required, so the script is compatible with a strict
 `Content-Security-Policy` (e.g. Keycloak's) without a nonce or hash — only
 `script-src https://static.knobby.io` needs allowlisting.
 
+## A site's own key
+
+A site that keeps its own preference, such as outcrop.us with `outcrop-theme`, names its key on the script tag. ThemeInit then reads the cookie and the localStorage entry of that name, in place of `knobby-theme`:
+
+```html
+<script src="https://static.knobby.io/js/theme-init.js" data-storage-key="outcrop-theme"></script>
+```
+
+The key takes letters, digits, `.`, `_` and `-`, up to 64 of them. Any other key throws, and the page keeps the stylesheet's light theme. A page without the attribute reads `knobby-theme`, as before.
+
+Give [ThemeToggle](../themetoggle/README.md#a-sites-own-key) the same key as its `storageKey`, so the toggle saves each choice where ThemeInit reads it. The site needs no inline script and no cookie across domains.
+
 ## Resolution order
+
+The key below is `knobby-theme`, or the key `data-storage-key` names.
 
 1. **Cookie** `knobby-theme` (Domain `.knobby.io`) — value must be exactly
    `light`, `dark`, or `auto`; anything else is ignored (strict validation).
@@ -90,7 +105,7 @@ listener (test use only).
 
 ## Non-goals
 
-- **No persistence.** It never writes the cookie or localStorage.
+- **No persistence.** It never writes the cookie or localStorage. ThemeToggle's `storageKey`, or the app, writes it.
 - **No THEME_CHANGED bridge.** Shell/iframe live-sync stays in the app's
   `ThemeManager.setupSubAppTheme()`; pages that converge onto this script
   keep that wiring separately if they are embedded in the shell.

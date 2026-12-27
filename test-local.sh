@@ -187,20 +187,7 @@ echo ""
 # serializer. This check is what makes that fail loudly next time.
 echo "[8] Agent knowledge base integrity"
 if [ -f agentknowledge/history.jsonl ]; then
-    if python3 - <<'PY'
-import json, sys
-bad = []
-for n, line in enumerate(open("agentknowledge/history.jsonl", encoding="utf-8"), 1):
-    if not line.strip():
-        continue
-    try:
-        json.loads(line)
-    except Exception as exc:
-        bad.append(f"line {n}: {exc}")
-if bad:
-    print("\n".join(f"      {b}" for b in bad), file=sys.stderr)
-    sys.exit(1)
-PY
+    if python3 scripts/check-history.py
     then pass "history.jsonl is valid JSONL"
     else fail "history.jsonl has malformed lines (see above) — append with a JSON serializer, never echo/cat"
     fi
@@ -790,6 +777,30 @@ if node scripts/check-lib-retention.mjs; then
     pass "Every deprecated /lib/ version is within its 60 days"
 else
     fail "a deprecated /lib/ version is past its retire date (see above)"
+fi
+echo ""
+
+# ── 33. The built SBOM is valid, and the manifest's hash names it (#332) ──
+# specs/sbom.prd.md section 6. Valid CycloneDX 1.6, lib-manifest.json's
+# sbom.integrity matches its bytes, and Mermaid lists its dependencies by
+# version, the apps team's own check.
+echo "[33] The SBOM is valid CycloneDX and matches the manifest (specs/sbom.prd.md)"
+if node scripts/check-sbom.mjs; then
+    pass "dist/sbom.cdx.json is valid, and lib-manifest.json's hash matches it"
+else
+    fail "dist/sbom.cdx.json is not valid, or does not match lib-manifest.json (see above)"
+fi
+echo ""
+
+# ── 34. Every served theme file opens with a license banner ──
+# The website team's request of 2026-12-26: custom.css carried Bootstrap with
+# no notice, because the Sass build had no banner step. The check reads the
+# built files, so a new build step cannot drop a banner unseen.
+echo "[34] Every served CSS and JS file opens with a license banner"
+if node scripts/check-license-banners.mjs; then
+    pass "Every served CSS and JS file under dist/ opens with a license comment"
+else
+    fail "a served file opens with no license comment, or custom.css names the wrong Bootstrap (see above)"
 fi
 echo ""
 

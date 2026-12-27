@@ -31,9 +31,11 @@
     z-index: 1;
     transition: background-color 150ms ease, transform 100ms ease;
 
-    &:hover {
-        background: darken($primary, 10%);
-        transform: scale(1.1);
+    @media (hover: hover) {
+        &:hover {
+            background: darken($primary, 10%);
+            transform: scale(1.1);
+        }
     }
 
     &:focus-visible {
@@ -106,5 +108,24 @@
     .helptooltip-popup
     {
         pointer-events: auto;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+// The icon sits small on its field's corner. A finger takes the 44 px around it, and the icon keeps its size.
+@media (any-pointer: coarse)
+{
+    .helptooltip-icon::after
+    {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 44px;
+        height: 44px;
+        transform: translate(-50%, -50%);
     }
 }

@@ -212,16 +212,24 @@ function matchesKeyCombo(
     e: KeyboardEvent, opts: GraphToolbarOptions, action: string
 ): boolean
 {
+    // Chrome autofill sends a keydown with no key (#283).
+    if (typeof e.key !== "string") { return false; }
     const combo = resolveKeyCombo(opts, action);
     if (!combo) { return false; }
-    const parts = combo.split("+");
+    // A combo that ends in "+" names the + key itself, as "Ctrl++" does (#298).
+    const parts = combo.endsWith("+")
+        ? [...combo.slice(0, -1).split("+").filter(Boolean), "+"]
+        : combo.split("+");
     const key = parts[parts.length - 1];
     const needCtrl = parts.includes("Ctrl");
     const needShift = parts.includes("Shift");
     const needAlt = parts.includes("Alt");
+    // A symbol such as + is typed with Shift on some keyboards and not on others, and the key already names the
+    // symbol, so Shift is compared only for a letter or a named key.
+    const symbol = key.length === 1 && !/[a-z]/i.test(key);
     return e.key.toLowerCase() === key.toLowerCase()
         && (e.ctrlKey || e.metaKey) === needCtrl
-        && e.shiftKey === needShift
+        && (symbol || e.shiftKey === needShift)
         && e.altKey === needAlt;
 }
 
@@ -471,6 +479,8 @@ function registerShortcuts(
 {
     ctx.handler = (e: KeyboardEvent) =>
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (ctx.destroyed) { return; }
         if (isInputFocused()) { return; }

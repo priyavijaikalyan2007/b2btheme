@@ -170,6 +170,12 @@ For "remaining" scenarios where lower is worse, use `invertThresholds: true`.
 
 Omit `size` for fluid mode — the gauge fills its parent container with `aspect-ratio: 1` (tile/ring) and scales typography via CSS container queries.
 
+## Pointer and touch
+
+A gauge takes no pointer input. It sets no `touch-action`, so on a touch screen a drag on a gauge scrolls the page, and a pinch zooms the page (`TOUCH_EXPERIENCE.md` section 6.5). Before #300, a rule of `touch-action: none` under a coarse pointer stopped the page scroll on a gauge.
+
+A gauge has no `disabled` or read-only state, because it changes no value.
+
 ## Keyboard Accessibility
 
 | Key | Action |

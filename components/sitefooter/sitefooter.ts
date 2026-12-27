@@ -87,6 +87,13 @@ export interface SiteFooterLink
      * openUrl.
      */
     href?: string;
+    /**
+     * Extra attributes on the link, or on the button of a link with no href,
+     * such as { "data-consent-open": "" } for a button that reopens a
+     * consent banner. Only data-* and aria-* names are taken, and every
+     * other name throws, so no inline event handler can be set.
+     */
+    attributes?: Record<string, string>;
 }
 
 /** One named group of navigation links. */
@@ -144,24 +151,35 @@ function createElement(tag: string, className?: string): HTMLElement
     return el;
 }
 
+/** The attribute names a link may carry: data-* and aria-*, and never an event handler. */
+const LINK_ATTRIBUTE = /^(data|aria)-[a-z0-9-]+$/;
+
 /**
  * Create an anchor with text and destination, both set safely; a link with
  * no destination is a button (B8).
  */
 function createLink(link: SiteFooterLink): HTMLElement
 {
+    const el = createElement(link.href === undefined ? "button" : "a");
     if (link.href === undefined)
     {
-        const button = createElement("button");
-        button.setAttribute("type", "button");
-        button.textContent = link.text;
-        return button;
+        el.setAttribute("type", "button");
     }
-
-    const a = createElement("a");
-    a.textContent = link.text;
-    a.setAttribute("href", link.href);
-    return a;
+    else
+    {
+        el.setAttribute("href", link.href);
+    }
+    el.textContent = link.text;
+    for (const [name, value] of Object.entries(link.attributes ?? {}))
+    {
+        if (!LINK_ATTRIBUTE.test(name))
+        {
+            throw new Error(`${LOG_PREFIX} link "${link.text}": attribute "${name}" is not taken. A link takes `
+                + "data-* and aria-* attributes only.");
+        }
+        el.setAttribute(name, value);
+    }
+    return el;
 }
 
 /** Create a paragraph holding one anchor, for a contact line. */

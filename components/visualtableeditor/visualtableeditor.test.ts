@@ -1000,6 +1000,24 @@ describe("Presets", () =>
 
 describe("Keyboard", () =>
 {
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a keydown with no key throws nothing, and ArrowDown still moves the selection", () =>
+    {
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const editor = createSampleEditor();
+        editor.setSelection({ startRow: 0, startCol: 0, endRow: 0, endCol: 0 });
+
+        container.querySelector(".vte-table-container")!.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        pressKey("ArrowDown");
+        expect(editor.getSelection()[0].startRow).toBe(1);
+        editor.destroy();
+    });
+
     test("ArrowDown moves selection down", () =>
     {
         const editor = createSampleEditor();
@@ -2063,5 +2081,166 @@ describe("presetDarkMode", () =>
         }
 
         wrapper.remove();
+    });
+});
+
+// ============================================================================
+// TOUCH: THE CONTEXT MENU WITHOUT A SECONDARY CLICK (#181)
+// ============================================================================
+
+describe("VisualTableEditor context menu without a secondary click", () =>
+{
+    // TOUCH_EXPERIENCE.md rule 3 and section 8: a long press and a secondary click open the menu, and a visible More
+    // button opens the same menu. Section 9, item 8: one menu opens for a touch. The real ContextMenu and
+    // InlineToolbar draw it.
+    beforeEach(async () =>
+    {
+        await import("../contextmenu/contextmenu");
+        await import("../inlinetoolbar/inlinetoolbar");
+    });
+
+    afterEach(() =>
+    {
+        document.querySelectorAll(".contextmenu, .contextmenu-backdrop").forEach((n) => n.remove());
+    });
+
+    const menus = (): number => document.querySelectorAll(".contextmenu").length;
+
+    test.each([{ key: "F10", shiftKey: true }, { key: "ContextMenu", shiftKey: false }])(
+        "$key opens the menu for the selection, once", ({ key, shiftKey }) =>
+        {
+            const editor = createSampleEditor();
+            clickCell(1, 0);
+            pressKey(key, { shiftKey });
+            expect(menus()).toBe(1);
+
+            // The contextmenu event a browser sends after the key does not open a second menu.
+            container.querySelector(`[data-row="1"][data-col="0"]`)!
+                .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+            expect(menus()).toBe(1);
+            editor.destroy();
+        });
+
+    test("the toolbar's More button opens the menu", () =>
+    {
+        const editor = createSampleEditor();
+        clickCell(1, 0);
+        const more = getToolbar()!.querySelector<HTMLElement>("[data-item-id='more']")!;
+        expect(more.getAttribute("aria-label") ?? more.getAttribute("title")).toMatch(/More actions/);
+        more.click();
+        expect(menus()).toBe(1);
+        editor.destroy();
+    });
+
+    test("longPressMenu without gesturerecognizer.js throws at creation", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+        try
+        {
+            expect(() => createSampleEditor({ longPressMenu: true })).toThrow(/GestureRecognizer/);
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("with longPressMenu, a long press selects the cell and opens one menu, and the touch contextmenu opens none",
+        async () =>
+        {
+            await import("../gesturerecognizer/gesturerecognizer");
+            const editor = createSampleEditor({ longPressMenu: true });
+            clickCell(1, 0);
+            const cell = container.querySelector<HTMLElement>(`[data-row="2"][data-col="1"]`)!;
+            cell.setPointerCapture = vi.fn();
+
+            cell.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, pointerType: "touch",
+                clientX: 100, clientY: 100, isPrimary: true, button: 0 }));
+            cell.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+            expect(menus()).toBe(0);
+            vi.advanceTimersByTime(600);
+            expect(menus()).toBe(1);
+            expect(editor.getSelection()[0]).toMatchObject({ startRow: 2, startCol: 1 });
+            editor.destroy();
+        });
+});
+
+// ============================================================================
+// TOUCH: A CANCELED RESIZE PUTS THE SIZE BACK (#181)
+// ============================================================================
+
+describe("VisualTableEditor resize on touch", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 5: pointercancel is an abort.
+    function fire(el: HTMLElement, type: string, x: number, y: number): void
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: "touch",
+            clientX: x, clientY: y }));
+    }
+
+    test("a canceled column resize puts the width back, and onStructureChange hears nothing", () =>
+    {
+        const onStructureChange = vi.fn();
+        const editor = createSampleEditor({ resizableColumns: true, onStructureChange });
+        const handle = container.querySelector<HTMLElement>(".vte-resize-handle[data-col-index='0']")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+
+        fire(handle, "pointerdown", 100, 10);
+        fire(handle, "pointermove", 160, 10);
+        expect(editor.getData().columns[0].width).toBe(210);
+        fire(handle, "pointercancel", 160, 10);
+        expect(editor.getData().columns[0].width).toBe(150);
+        expect(onStructureChange).not.toHaveBeenCalled();
+        editor.destroy();
+    });
+
+    test("a canceled row resize puts the height back, and onStructureChange hears nothing", () =>
+    {
+        const onStructureChange = vi.fn();
+        const editor = createSampleEditor({ resizableRows: true, onStructureChange });
+        const handle = container.querySelector<HTMLElement>(".vte-resize-handle--row")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const before = editor.getData().rows[0].height;
+
+        fire(handle, "pointerdown", 10, 100);
+        fire(handle, "pointermove", 10, 160);
+        expect(editor.getData().rows[0].height).not.toBe(before);
+        fire(handle, "pointercancel", 10, 160);
+        expect(editor.getData().rows[0].height).toBe(before);
+        expect(onStructureChange).not.toHaveBeenCalled();
+        editor.destroy();
+    });
+});
+
+describe("VisualTableEditor resize handles (#259)", () =>
+{
+    test("each move of a column resize keeps the dragged handle in the table, and the handles survive the drag", () =>
+    {
+        const editor = createSampleEditor({ resizableColumns: true });
+        const handle = container.querySelector<HTMLElement>(".vte-resize-handle[data-col-index='0']")!;
+        handle.setPointerCapture = vi.fn();
+        handle.releasePointerCapture = vi.fn();
+        const fire = (type: string, x: number): boolean => handle.dispatchEvent(new PointerEvent(type,
+            { bubbles: true, cancelable: true, pointerId: 1, pointerType: "mouse", clientX: x, clientY: 10 }));
+
+        fire("pointerdown", 100);
+        fire("pointermove", 120);
+        expect(container.contains(handle)).toBe(true);
+        fire("pointermove", 190);
+        expect(editor.getData().columns[0].width).toBe(240);
+        fire("pointerup", 190);
+        expect(container.querySelectorAll(".vte-resize-handle:not(.vte-resize-handle--row)").length).toBe(3);
+        editor.destroy();
+    });
+
+    test("with resizableRows, each row has a handle in edit mode", () =>
+    {
+        const editor = createSampleEditor({ resizableRows: true });
+        expect(container.querySelectorAll(".vte-resize-handle--row").length)
+            .toBe(container.querySelectorAll("tbody tr").length);
+        editor.destroy();
     });
 });

@@ -69,6 +69,9 @@
                 <div class="col-auto">
                     <button class="btn btn-info btn-sm" id="cd-demo-info">Info</button>
                 </div>
+                <div class="col-auto">
+                    <button class="btn btn-outline-danger btn-sm" id="cd-demo-slide">Slide to purge</button>
+                </div>
             </div>
             <pre class="mt-3 p-2 demo-output" id="cd-demo-output" style="font-size: 12px; min-height: 32px;">Click a button above to open a confirm dialog.</pre>
         </div>
@@ -116,6 +119,19 @@
                 cancelLabel: "Stay"
             }).then(function(result) {
                 output.textContent = "Warning dialog result: " + (result ? "Discarded" : "Stayed");
+            });
+        });
+
+        // Slide to confirm: drag the handle to the end, or press it twice within 3 seconds.
+        document.getElementById("cd-demo-slide").addEventListener("click", function() {
+            showConfirmDialog({
+                message: "This deletes 12 records and their history. It cannot be undone.",
+                title: "Purge records",
+                variant: "danger",
+                confirmLabel: "Purge",
+                slide: { label: "Slide to purge 12 records", icon: "trash", pressAgain: "Press again to purge" }
+            }).then(function(result) {
+                output.textContent = "Slide dialog result: " + (result ? "Purged" : "Cancelled");
             });
         });
 
