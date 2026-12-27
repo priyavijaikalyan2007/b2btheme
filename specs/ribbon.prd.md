@@ -281,3 +281,19 @@ The `custom` control type embeds existing components (pickers, switchers, menus)
 - Bootstrap 5 CSS (SCSS variables)
 - Bootstrap Icons (control icons, chevrons, check marks)
 - Optional: `window.DOMPurify` for gallery preview sanitization
+
+## 13. Custom control: mount(container) (added 2026-12-26)
+
+The owner agreed on 2026-12-23 to let a `custom` control take a `mount(container)` callback, so a component created by element id can be hosted without attaching a container to the page and taking it off again. It is part 3 of the Ribbon sweep, item 6 of the section 31 order. A hosted component is still not a Ribbon version of it (AGENTS.md).
+
+| # | Decision | Choice |
+|---|---|---|
+| RC1 | The option | `mount?: (container: HTMLElement) => void \| (() => void)`. `element` becomes optional in the type, so existing configs compile. A control gives one of the two. Neither or both throws when the Ribbon is created or a tab added. |
+| RC2 | The container | A `div.ribbon-custom-mount` where `element` would go. Its id is the Ribbon's id and the control's id joined by a hyphen, unique on the page, so a factory that takes an id finds it. `width` and `label` work as for `element`. |
+| RC3 | When it runs | Once, when the container is first in the page: after `show()` puts the Ribbon in the page, and when a tab is first shown. Switching tabs takes a tab's content out of the page and puts it back, and does not mount again. |
+| RC4 | Teardown | A function the mount returns runs when the Ribbon is destroyed. |
+| RC5 | Errors | A mount that throws is logged, as every Ribbon host callback is, and the other controls still work. |
+| RC6 | Over A2UI | The agent's schema leaves the custom type out, as before. `mount` is host-only, with `element`. |
+
+Ribbon: this is the Ribbon. The demo's FontDropdown now mounts with `mount`, in place of attaching its container to the page and removing it.
+

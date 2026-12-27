@@ -5177,3 +5177,81 @@ describe("surface contract (B8)", () =>
         ribbon.destroy();
     });
 });
+
+// ============================================================================
+// CUSTOM CONTROL: MOUNT(CONTAINER) (RIBBON SWEEP PART 3)
+// ============================================================================
+
+describe("custom control mount", () =>
+{
+    test("mount runs once, with a container in the page that its id finds", () =>
+    {
+        const seen: Array<{ connected: boolean; found: boolean }> = [];
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home", groups: [makeGroup({ controls: [{
+            type: "custom", id: "zoom", label: "Zoom",
+            mount: (c: HTMLElement) =>
+            {
+                seen.push({ connected: c.isConnected, found: document.getElementById(c.id) === c });
+                c.textContent = "hosted";
+            },
+        }] })] }), makeTab({ id: "view", label: "View" })] }), "test-ribbon");
+
+        ribbon.setActiveTab("view");
+        ribbon.setActiveTab("home");
+
+        expect(seen).toEqual([{ connected: true, found: true }]);
+        expect(container.querySelector(".ribbon-custom-mount")?.textContent).toBe("hosted");
+        ribbon.destroy();
+    });
+
+    test("A mount in a tab not yet shown runs when the tab is shown", () =>
+    {
+        const mount = vi.fn();
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home" }), makeTab({ id: "view",
+            label: "View", groups: [makeGroup({ controls: [{ type: "custom", id: "late", mount }] })] })] }),
+            "test-ribbon");
+        const before = mount.mock.calls.length;
+
+        ribbon.setActiveTab("view");
+
+        expect(before).toBe(0);
+        expect(mount).toHaveBeenCalledTimes(1);
+        ribbon.destroy();
+    });
+
+    test("What a mount returns runs when the Ribbon is destroyed", () =>
+    {
+        const cleanup = vi.fn();
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home", groups: [makeGroup({ controls: [
+            { type: "custom", id: "zoom", mount: () => cleanup }] })] })] }), "test-ribbon");
+        const early = cleanup.mock.calls.length;
+
+        ribbon.destroy();
+
+        expect(early).toBe(0);
+        expect(cleanup).toHaveBeenCalledTimes(1);
+    });
+
+    test("A mount that throws leaves the other controls working", () =>
+    {
+        const onClick = vi.fn();
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home", groups: [makeGroup({ controls: [
+            { type: "custom", id: "broken", mount: () => { throw new Error("no"); } },
+            makeButton({ id: "after", onClick })] })] })] }), "test-ribbon");
+
+        container.querySelector<HTMLButtonElement>("[data-control-id=\"after\"]")!.click();
+
+        expect(onClick).toHaveBeenCalledTimes(1);
+        ribbon.destroy();
+    });
+
+    test("A custom control needs element or mount, and not both", () =>
+    {
+        const make = (ctrl: RibbonCustom) => () => createRibbon(makeOptions({ tabs: [makeTab({ id: "home",
+            groups: [makeGroup({ controls: [ctrl] })] })] }), "test-ribbon");
+
+        expect(make({ type: "custom", id: "none" })).toThrow(/"none" needs element or mount, and not both/);
+        expect(make({ type: "custom", id: "both", element: document.createElement("div"), mount: () => undefined }))
+            .toThrow(/"both" needs element or mount/);
+    });
+});

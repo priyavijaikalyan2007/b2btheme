@@ -180,7 +180,14 @@ export interface RibbonLabel extends RibbonControlBase
 export interface RibbonCustom extends RibbonControlBase
 {
     type: "custom";
-    element: HTMLElement | (() => HTMLElement);
+    /** The element to host, or a function that makes it. Give this or mount, not both. */
+    element?: HTMLElement | (() => HTMLElement);
+    /**
+     * Mounts the hosted content into the container the Ribbon gives, once that container is in the page, so a
+     * component created by element id can be hosted. The container has an id. Return a function to run when the
+     * Ribbon is destroyed. Give this or element, not both.
+     */
+    mount?: (container: HTMLElement) => void | (() => void);
     width?: string;
 }
 
@@ -638,6 +645,23 @@ function sanitisePreview(opt: RibbonGalleryOption, html: string): string
     return dp.sanitize(html);
 }
 
+/**
+ * Refuses a custom control that gives neither element nor mount, or both. It runs when the Ribbon is created and
+ * when a tab is added, since tabs render only when first shown.
+ */
+function checkCustomControls(tabs: RibbonTab[]): void
+{
+    const customs = tabs.flatMap((t) => t.groups).flatMap((g) => g.controls)
+        .filter((c): c is RibbonCustom => c.type === "custom");
+    for (const custom of customs)
+    {
+        if ((custom.element === undefined) === (custom.mount === undefined))
+        {
+            throw new Error(`${LOG_PREFIX} The custom control "${custom.id}" needs element or mount, and not both.`);
+        }
+    }
+}
+
 // ============================================================================
 // S3: CLASS — LIFECYCLE
 // ============================================================================
@@ -679,6 +703,10 @@ export class RibbonImpl implements Ribbon
     private tabEls = new Map<string, HTMLElement>();
     private tabContentEls = new Map<string, HTMLElement>();
     private splitMenuEls = new Map<string, HTMLElement>();
+    /** Custom controls whose mount waits for their container to be in the page. */
+    private pendingMounts: Array<{ custom: RibbonCustom; container: HTMLElement }> = [];
+    /** What each mount returned to run on destroy. */
+    private mountCleanups: Array<() => void> = [];
     private galleryPopupEls = new Map<string, HTMLElement>();
     private overflowPopupEls = new Map<string, HTMLElement>();
 
@@ -719,6 +747,7 @@ export class RibbonImpl implements Ribbon
     constructor(options: RibbonOptions)
     {
         this.ribbonId = genId("ribbon");
+        checkCustomControls(options.tabs);
         this.tabs = [...options.tabs];
         this.qatItems = options.qat ? [...options.qat] : [];
 
@@ -755,6 +784,7 @@ export class RibbonImpl implements Ribbon
 
         this.buildDOM();
         this.mountTo(container);
+        this.flushMounts();
         this.attachListeners();
         this.applyColors(this.opts);
         this.visible = true;
@@ -781,6 +811,9 @@ export class RibbonImpl implements Ribbon
         if (this.destroyed) { return; }
         this.controlClickHandlers.clear();
         this.destroyed = true;
+        for (const cleanup of this.mountCleanups) { safeCallback(cleanup); }
+        this.mountCleanups = [];
+        this.pendingMounts = [];
         this.clearAutoCollapseTimer();
         this.detachListeners();
         this.destroyResizeObserver();
@@ -845,6 +878,7 @@ export class RibbonImpl implements Ribbon
     public addTab(tab: RibbonTab, index?: number): void
     {
         if (this.destroyed) { return; }
+        checkCustomControls([tab]);
         if (index !== undefined)
         {
             this.tabs.splice(index, 0, tab);
@@ -1793,6 +1827,7 @@ export class RibbonImpl implements Ribbon
         }
 
         this.panelEl.appendChild(content);
+        this.flushMounts();
 
         if (this.opts.adaptive)
         {
@@ -2558,9 +2593,9 @@ export class RibbonImpl implements Ribbon
             wrap.style.width = custom.width;
         }
 
-        const el = typeof custom.element === "function"
-            ? custom.element()
-            : custom.element;
+        const el = custom.mount
+            ? this.buildMountContainer(custom)
+            : (typeof custom.element === "function" ? custom.element() : custom.element as HTMLElement);
 
         // Small/mini: label LEFT (row layout); large: label BELOW (column)
         const labelBefore = sizeKey === "small" || sizeKey === "mini";
@@ -2582,6 +2617,35 @@ export class RibbonImpl implements Ribbon
         }
 
         return wrap;
+    }
+
+    /**
+     * The container a custom control's mount fills. Its id joins the Ribbon's and the control's, so a component
+     * created by element id can find it. The mount runs once the container is in the page.
+     */
+    private buildMountContainer(custom: RibbonCustom): HTMLElement
+    {
+        const container = createElement("div", [`${CLS}-custom-mount`]);
+        container.id = `${this.ribbonId}-${custom.id}`;
+        this.pendingMounts.push({ custom, container });
+        return container;
+    }
+
+    /** Runs each waiting mount whose container is now in the page, once. */
+    private flushMounts(): void
+    {
+        const waiting: typeof this.pendingMounts = [];
+        for (const pending of this.pendingMounts)
+        {
+            if (!pending.container.isConnected) { waiting.push(pending); continue; }
+            try
+            {
+                const cleanup = (pending.custom.mount as NonNullable<RibbonCustom["mount"]>)(pending.container);
+                if (typeof cleanup === "function") { this.mountCleanups.push(cleanup); }
+            }
+            catch (err) { logError(`mount of the custom control "${pending.custom.id}" threw:`, err); }
+        }
+        this.pendingMounts = waiting;
     }
 
     // ============================================================================

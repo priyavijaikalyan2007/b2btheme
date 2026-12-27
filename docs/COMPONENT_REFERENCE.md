@@ -20352,7 +20352,23 @@ The Ribbon uses `position: relative` (not fixed), making it embeddable in any la
 
 ## Component Hosting
 
-The `custom` control type embeds existing components inside ribbon groups:
+The `custom` control type embeds existing components inside ribbon groups. Give it `mount` or `element`, not both. The Ribbon throws for neither or both.
+
+**`mount(container)`** fills a container the Ribbon gives. It runs once, when the container is first in the page, so a component created by element id finds it. The container's id is the Ribbon's id and the control's id, joined by a hyphen. A control in a tab not yet shown mounts when the tab is shown. Return a function to run when the Ribbon is destroyed. A mount that throws is logged, and the other controls still work.
+
+```javascript
+{
+    type: "custom",
+    id: "font-family",
+    width: "140px",
+    mount: function(container) {
+        var fd = createFontDropdown(container.id, { value: "Arial", size: "sm" });
+        return function() { fd.destroy(); };
+    }
+}
+```
+
+**`element`** is an element, or a function that makes one. The function runs while the tab is built, before its content is in the page, so a component that looks up its container by id needs `mount`.
 
 ```javascript
 {

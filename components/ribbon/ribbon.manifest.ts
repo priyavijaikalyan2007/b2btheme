@@ -195,6 +195,8 @@ export const RIBBON_MANIFEST: CapabilityManifest =
             "tabs[].groups[].controls[].onInput": "Host code run on each keystroke; an agent hears the submit.",
             "tabs[].groups[].controls[].onSubmit": "Host code run on Enter; controlClick carries it.",
             "tabs[].groups[].controls[].element": "A custom control's element; the schema leaves the custom type out.",
+            "tabs[].groups[].controls[].mount": "A custom control's mount function; the schema leaves the custom type "
+                + "out.",
             "tabs[].backstageContent": "An element; the schema leaves the backstage out until step 4.",
             "tabs[].backstageSidebar": "Backstage pages carry elements; the schema leaves the backstage out.",
             "menuBar[].items[].onClick": "Host code run on the click; controlClick carries it.",
