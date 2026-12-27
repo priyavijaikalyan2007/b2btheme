@@ -168,8 +168,91 @@ html:has(.siteheader-sticky) {
     text-underline-offset: 6px;
 }
 
+// ============================================================================
+// GROUPS: a main link that opens a short group of links (H17)
+// ============================================================================
+
+// A native <details>: it opens with no script. Below the breakpoint it opens in place, as a nested list.
+.siteheader-group {
+    position: relative;
+
+    > summary {
+        display: inline-flex;
+        align-items: center;
+        gap: $spacer * 0.375;
+        color: var(--theme-text-secondary);
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        // A chevron drawn in CSS: the header needs no icon font. It points down, and up while the group is open.
+        &::after {
+            content: "";
+            width: 0.4em;
+            height: 0.4em;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: translateY(-25%) rotate(45deg);
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                color: var(--theme-text-primary);
+                text-decoration: underline;
+            }
+        }
+    }
+
+    &[open] > summary {
+        color: var(--theme-text-primary);
+
+        &::after {
+            transform: translateY(25%) rotate(-135deg);
+        }
+    }
+}
+
+// The group that holds the current page reads as the section that holds it (H15).
+.siteheader-group:has([aria-current]) > summary {
+    color: var(--theme-text-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--theme-text-secondary);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+}
+
+.siteheader-grouplinks {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 0.25;
+    margin: 0;
+    padding: $spacer * 0.25 0 0 $spacer;
+    list-style: none;
+}
+
+// At and above the breakpoint the group opens as a panel below its summary, over the page.
+@media (min-width: $siteheader-wide) {
+    .siteheader-grouplinks {
+        position: absolute;
+        top: calc(100% + #{$spacer * 0.5});
+        left: 0;
+        z-index: $siteheader-z-index;
+        width: max-content;
+        max-width: 20rem;
+        padding: $spacer * 0.5 $spacer;
+        border: 1px solid var(--theme-border-color);
+        border-radius: $border-radius;
+        background-color: var(--theme-surface-bg);
+        box-shadow: var(--theme-shadow-md);
+    }
+}
+
 .siteheader a:focus-visible,
-.siteheader button:focus-visible {
+.siteheader button:focus-visible,
+.siteheader summary:focus-visible {
     outline: 2px solid var(--theme-focus-border);
     outline-offset: 2px;
 }
@@ -260,6 +343,7 @@ html:has(.siteheader-sticky) {
     .siteheader-brand,
     .siteheader-links a,
     .siteheader-links button,
+    .siteheader-group > summary,
     .siteheader-utilitylinks a,
     .siteheader-utilitylinks button,
     .siteheader-action,

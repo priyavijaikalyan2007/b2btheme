@@ -1542,7 +1542,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/siteheader/siteheader.css`
 - JS: `components/siteheader/siteheader.js`
 - Globals: `createSiteHeader()`
-- Exports: `interface SiteHeaderLink`, `interface SiteHeaderAction`, `interface SiteHeaderLabels`, `interface SiteHeaderOptions`, `interface SiteHeaderHandle`, `class SiteHeader`, `function createSiteHeader`
+- Exports: `interface SiteHeaderLink`, `interface SiteHeaderGroup`, `interface SiteHeaderAction`, `interface SiteHeaderLabels`, `interface SiteHeaderOptions`, `interface SiteHeaderHandle`, `class SiteHeader`, `function createSiteHeader`
 
 ### sitesection
 
