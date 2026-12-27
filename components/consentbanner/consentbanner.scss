@@ -11,6 +11,7 @@
 
 // @dependency: ../../src/scss/variables
 @import '../../src/scss/variables';
+@import '../../src/scss/page';
 
 // Above BannerBar (1045) and the page, below the modals (1050 and up).
 $consentbanner-z-index: 1046;
@@ -31,16 +32,28 @@ $consentbanner-z-index: 1046;
     }
 }
 
+// Keeps a focused element above the open banner with no CSS from the site (WCAG 2.2, 2.4.11, B15): the browser
+// scrolls a newly focused element clear of it, and the page's last content can scroll clear of it too. Only while a
+// fixed banner shows, so a page with no banner open keeps its own padding. A page that pads itself opts out on <html>.
+html:not(.consentbanner-no-page-padding):has(.consentbanner:not([hidden], .consentbanner-contained)) {
+    scroll-padding-bottom: var(--consentbanner-height, 0);
+
+    body {
+        padding-bottom: var(--consentbanner-height, 0);
+    }
+}
+
 // In Component Studio the banner sits in its canvas box, not fixed to the window.
 .consentbanner.consentbanner-contained {
     position: static;
     box-shadow: none;
 }
 
+// The content sits in the page width, so its text and buttons line up with SiteHeader,
+// SiteSection and SiteFooter (B16).
 .consentbanner-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: $spacer $spacer * 1.5;
+    padding-block: $spacer;
+    @include page-width;
     // A long translated string wraps inside the banner, not past the viewport.
     overflow-wrap: anywhere;
 }
