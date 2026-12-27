@@ -42,6 +42,13 @@ A Microsoft Office-style tabbed toolbar for organizing commands and controls int
 
 Options with an icon, a color or a label need nothing extra.
 
+**A `number` control requires NumberInput.** It is built on NumberInput, which reads the locale and keeps the value when the text is not a number. Without `window.createNumberInput`, creating a ribbon with a `number` control, or adding a tab with one, throws and names the control. Load it before the Ribbon:
+
+```html
+<link rel="stylesheet" href="components/numberinput/numberinput.css">
+<script src="components/numberinput/numberinput.js"></script>
+```
+
 ## Quick Start
 
 ```html
@@ -225,9 +232,14 @@ Same properties as button plus:
 | `min` | `number` | Minimum value |
 | `max` | `number` | Maximum value |
 | `step` | `number` | Step increment |
-| `suffix` | `string` | Unit suffix text |
-| `width` | `string` | CSS width |
-| `onChange` | `(value) => void` | Change callback |
+| `suffix` | `string` | Unit shown beside the number, such as `%` |
+| `width` | `string` | CSS width of the text. The unit and the step buttons sit beside it |
+| `onChange` | `(value) => void` | Hears the person's new number. Values outside `min` and `max` move to the nearest limit |
+
+The field is a NumberInput, with up and down step buttons and NumberInput's keys. Its label is the Ribbon's own, and names the field for a screen reader.
+
+- **An emptied field reports nothing,** to `onChange` or the `controlClick` event, and `getControlValue()` answers `""`. Text that is not a number puts the last value back, and reports nothing. A number control never reports 0 for no value.
+- **`setControlValue(id, n)`** changes the field without reporting a change, and `""` empties it. A value that is not a number throws.
 
 #### checkbox / toggle
 

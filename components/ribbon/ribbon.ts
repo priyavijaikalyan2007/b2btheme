@@ -7,8 +7,10 @@
  * 📜 PURPOSE: Microsoft Office-style tabbed toolbar with adaptive groups,
  *    multi-level KeyTips, optional menu bar, Quick Access Toolbar, backstage
  *    panel, gallery controls, 13 control types, and configurable colours.
- * 🔗 RELATES: [[EnterpriseTheme]], [[Toolbar]], [[CommandPalette]], [[Sidebar]]
+ * 🔗 RELATES: [[EnterpriseTheme]], [[Toolbar]], [[CommandPalette]], [[Sidebar]], [[NumberInput]]
  */
+
+import type { NumberInputHandle, createNumberInput } from "../numberinput/numberinput";
 
 // ============================================================================
 // S1: TYPES, INTERFACES, CONSTANTS
@@ -638,10 +640,25 @@ function sanitisePreview(opt: RibbonGalleryOption, html: string): string
     return dp.sanitize(html);
 }
 
+/**
+ * Throws when a tab holds a `number` control and NumberInput is not loaded (#338). It runs when the Ribbon is
+ * created and when a tab is added, since tabs render only when first shown, so a missing part shows at once.
+ */
+function requireNumberInput(tabs: RibbonTab[]): void
+{
+    const number = tabs.flatMap((t) => t.groups).flatMap((g) => g.controls).find((c) => c.type === "number");
+    if (number && window.createNumberInput === undefined)
+    {
+        throw new Error(`${LOG_PREFIX} The number control "${number.id}" is built on NumberInput, and `
+            + "window.createNumberInput is missing. Load numberinput.js and numberinput.css before ribbon.js.");
+    }
+}
+
 // ============================================================================
 // S3: CLASS — LIFECYCLE
 // ============================================================================
 
+// @dependency: window.createNumberInput, only for a number control (#338)
 export class RibbonImpl implements Ribbon
 {
     private readonly ribbonId: string;
@@ -681,6 +698,10 @@ export class RibbonImpl implements Ribbon
     private splitMenuEls = new Map<string, HTMLElement>();
     private galleryPopupEls = new Map<string, HTMLElement>();
     private overflowPopupEls = new Map<string, HTMLElement>();
+    /** The NumberInput behind each number control, by control id (#338). */
+    private numberHandles = new Map<string, NumberInputHandle>();
+    /** Number controls whose value the Ribbon is setting, so their onChange does not report it as the person's. */
+    private settingNumbers = new Set<string>();
 
     // Adaptive collapse
     private groupStages = new Map<string, number>();
@@ -718,6 +739,7 @@ export class RibbonImpl implements Ribbon
 
     constructor(options: RibbonOptions)
     {
+        requireNumberInput(options.tabs);
         this.ribbonId = genId("ribbon");
         this.tabs = [...options.tabs];
         this.qatItems = options.qat ? [...options.qat] : [];
@@ -785,6 +807,8 @@ export class RibbonImpl implements Ribbon
         this.detachListeners();
         this.destroyResizeObserver();
         this.clearSubmenuTimers();
+        for (const handle of this.numberHandles.values()) { handle.destroy(); }
+        this.numberHandles.clear();
         this.rootEl?.remove();
         this.rootEl = null;
         this.controlEls.clear();
@@ -845,6 +869,7 @@ export class RibbonImpl implements Ribbon
     public addTab(tab: RibbonTab, index?: number): void
     {
         if (this.destroyed) { return; }
+        requireNumberInput([tab]);
         if (index !== undefined)
         {
             this.tabs.splice(index, 0, tab);
@@ -900,19 +925,22 @@ export class RibbonImpl implements Ribbon
             this.queuePendingState(id, "disabled", disabled);
             return;
         }
+        const numberHandle = this.numberHandles.get(id);
         if (disabled)
         {
             el.classList.add(`${CLS}-control-disabled`);
             setAttr(el, { "aria-disabled": "true" });
             const btn = el.querySelector("button, input, select") as HTMLElement;
-            if (btn) { (btn as HTMLButtonElement).disabled = true; }
+            if (numberHandle) { numberHandle.disable(); }
+            else if (btn) { (btn as HTMLButtonElement).disabled = true; }
         }
         else
         {
             el.classList.remove(`${CLS}-control-disabled`);
             el.removeAttribute("aria-disabled");
             const btn = el.querySelector("button, input, select") as HTMLElement;
-            if (btn) { (btn as HTMLButtonElement).disabled = false; }
+            if (numberHandle) { numberHandle.enable(); }
+            else if (btn) { (btn as HTMLButtonElement).disabled = false; }
         }
     }
 
@@ -976,11 +1004,13 @@ export class RibbonImpl implements Ribbon
                 `${LOG_PREFIX} getControlValue("${id}") found no such control. `
                 + "Check the id against the tab and group definitions.");
         }
+        const numberHandle = this.numberHandles.get(id);
+        // An empty number field answers "", as an empty text field does, never 0 (#338).
+        if (numberHandle) { return numberHandle.getValue() ?? ""; }
         const input = el.querySelector("input, select") as
             HTMLInputElement | HTMLSelectElement | null;
         if (!input) { return ""; }
         if (input.type === "checkbox") { return (input as HTMLInputElement).checked; }
-        if (input.type === "number") { return parseFloat(input.value) || 0; }
         return input.value;
     }
 
@@ -992,6 +1022,12 @@ export class RibbonImpl implements Ribbon
         if (!el)
         {
             this.queuePendingState(id, "value", value);
+            return;
+        }
+        const numberHandle = this.numberHandles.get(id);
+        if (numberHandle)
+        {
+            this.setNumberValue(id, numberHandle, value);
             return;
         }
         const input = el.querySelector("input, select") as
@@ -2427,6 +2463,11 @@ export class RibbonImpl implements Ribbon
         return wrap;
     }
 
+    /**
+     * A number control is a NumberInput (#338): it reads the locale, keeps the value when the text is not a number,
+     * and stays inside the limits. An emptied field reports nothing, never 0. Its label stays the Ribbon's own, and
+     * names the field for a screen reader.
+     */
     private buildNumberSpinner(num: RibbonNumberSpinner): HTMLElement
     {
         const wrap = createElement("div", [`${CLS}-number-wrap`]);
@@ -2435,28 +2476,49 @@ export class RibbonImpl implements Ribbon
         {
             wrap.appendChild(createElement("label", [`${CLS}-number-label`], num.label));
         }
-        const inp = document.createElement("input") as HTMLInputElement;
-        inp.type = "number";
-        inp.className = `${CLS}-number`;
-        inp.value = String(num.value ?? 0);
-        if (num.min !== undefined) { inp.min = String(num.min); }
-        if (num.max !== undefined) { inp.max = String(num.max); }
-        if (num.step !== undefined) { inp.step = String(num.step); }
-        if (num.width) { inp.style.width = num.width; }
-        if (num.disabled) { inp.disabled = true; }
-        if (num.tooltip) { inp.title = num.tooltip; }
-        inp.addEventListener("change", () =>
-        {
-            safeCallback(num.onChange, parseFloat(inp.value) || 0);
-            safeCallback(this.opts.onControlClick, num.id);
-            this.emitControlClick(num.id, parseFloat(inp.value) || 0);
+        if (num.tooltip) { wrap.title = num.tooltip; }
+        const handle = (window.createNumberInput as typeof createNumberInput)(wrap, {
+            value: num.value ?? 0,
+            min: num.min,
+            max: num.max,
+            step: num.step,
+            unit: num.suffix,
+            buttons: "up-down",
+            size: "sm",
+            disabled: num.disabled,
+            ariaLabel: num.label ?? num.tooltip ?? num.id,
+            cssClass: `${CLS}-number`,
+            onChange: (value) => { this.onNumberChange(num, value); },
         });
-        wrap.appendChild(inp);
-        if (num.suffix)
-        {
-            wrap.appendChild(createElement("span", [`${CLS}-number-suffix`], num.suffix));
-        }
+        // The width is the text's, as it always was, set through the CSSOM, which a strict Content-Security-Policy
+        // allows. The unit and step buttons sit beside it.
+        const text = handle.getElement().querySelector<HTMLElement>(".numberinput-input");
+        if (num.width && text) { text.style.width = num.width; }
+        this.numberHandles.set(num.id, handle);
         return wrap;
+    }
+
+    /** A person's change reports the new number. An emptied field reports nothing, never 0 (#338). */
+    private onNumberChange(num: RibbonNumberSpinner, value: number | null): void
+    {
+        if (this.settingNumbers.has(num.id) || value === null) { return; }
+        safeCallback(num.onChange, value);
+        safeCallback(this.opts.onControlClick, num.id);
+        this.emitControlClick(num.id, value);
+    }
+
+    /** Sets a number control's value without reporting it as the person's change. "" empties the field. */
+    private setNumberValue(id: string, handle: NumberInputHandle, value: string | number | boolean): void
+    {
+        const n = value === "" ? null : Number(value);
+        if (n !== null && !Number.isFinite(n))
+        {
+            throw new Error(`${LOG_PREFIX} setControlValue("${id}", ${JSON.stringify(value)}): a number control `
+                + "takes a number, or \"\" to empty it.");
+        }
+        this.settingNumbers.add(id);
+        try { handle.setValue(n); }
+        finally { this.settingNumbers.delete(id); }
     }
 
     private buildCheckboxControl(chk: RibbonCheckbox): HTMLElement

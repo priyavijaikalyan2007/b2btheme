@@ -96,7 +96,8 @@ const CONTROL = {
             value: { ...COLOR, description: "The colour." },
             showLabel: { type: "boolean", description: "Shows the label beside the swatch." },
         }),
-        control("number", "A number spinner; a change reports the new number.", {
+        control("number", "A number field with step buttons; a change reports the new number, moved into min and max. "
+            + "An emptied field reports nothing.", {
             value: { type: "number", description: "The number." },
             min: { type: "number", description: "Lowest value." },
             max: { type: "number", description: "Highest value." },
@@ -182,6 +183,8 @@ export const RIBBON_MANIFEST: CapabilityManifest =
         // The user's decision B8-3: with "document", the default, an agent's ribbon would take the host page's
         // Alt key, collapse combo and Escape.
         fixed: { keyScope: "ribbon" },
+        // A number control is a NumberInput (#338), and creating a ribbon with one throws without it.
+        dependencies: { components: ["numberinput"] },
         hostOnly: {
             onTabChange: "Fires as the active tab changes; that is view state, which activeTabId restores.",
             onCollapse: "Fires as the panel collapses or expands; that is view state, which collapsed restores.",
