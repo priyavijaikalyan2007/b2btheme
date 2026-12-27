@@ -827,19 +827,21 @@ function checkOptions(o: NumberInputOptions): void
 }
 
 /**
- * Creates a NumberInput in the element with the given id.
+ * Creates a NumberInput in the given element, or the element with the given id.
  *
- * @param containerId - The id of the element to render into.
+ * @param containerOrId - The element to render into, or its id. An element need not be in the document yet, so a
+ *     component such as the Ribbon can mount a field into its own markup before it is placed.
  * @param options - The value, limits, unit and buttons.
  * @returns The field's handle.
  */
-export function createNumberInput(containerId: string, options: NumberInputOptions = {}): NumberInputHandle
+export function createNumberInput(containerOrId: string | HTMLElement, options: NumberInputOptions = {}):
+    NumberInputHandle
 {
-    const container = document.getElementById(containerId);
+    const container = typeof containerOrId === "string" ? document.getElementById(containerOrId) : containerOrId;
 
     if (!container)
     {
-        throw new Error(`${LOG_PREFIX} createNumberInput: container "${containerId}" was not found. `
+        throw new Error(`${LOG_PREFIX} createNumberInput: container "${containerOrId}" was not found. `
             + "Insert the element before creating the field.");
     }
 

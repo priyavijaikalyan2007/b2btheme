@@ -12,6 +12,16 @@
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
+// The number control is built on NumberInput (#338), which sets window.createNumberInput.
+import "../numberinput/numberinput";
+
+/** Types text into a number control's field and commits it, as Enter does. */
+function typeNumber(root: ParentNode, text: string): void
+{
+    const inp = root.querySelector(".ribbon-number .numberinput-input") as HTMLInputElement;
+    inp.value = text;
+    inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+}
 import
 {
     createRibbon,
@@ -764,15 +774,13 @@ describe("control types", () =>
                 groups: [makeGroup({ controls: [num] })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
+        const inp = container.querySelector(".ribbon-number .numberinput-input") as HTMLInputElement;
         expect(inp).not.toBeNull();
-        expect(inp.type).toBe("number");
-        expect(inp.value).toBe("12");
-        expect(inp.min).toBe("1");
-        expect(inp.max).toBe("100");
-        expect(inp.step).toBe("1");
-        const suffix = container.querySelector(".ribbon-number-suffix");
-        expect(suffix?.textContent).toBe("pt");
+        expect(inp.getAttribute("role")).toBe("spinbutton");
+        expect(ribbon.getControlValue("num-1")).toBe(12);
+        expect(inp.getAttribute("aria-valuemin")).toBe("1");
+        expect(inp.getAttribute("aria-valuemax")).toBe("100");
+        expect(container.querySelector(".ribbon-number .numberinput-unit")?.textContent).toBe("pt");
         ribbon.destroy();
     });
 
@@ -791,9 +799,7 @@ describe("control types", () =>
                 groups: [makeGroup({ controls: [num] })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
-        inp.value = "20";
-        inp.dispatchEvent(new Event("change"));
+        typeNumber(container, "20");
         expect(onChange).toHaveBeenCalledWith(20);
         ribbon.destroy();
     });
@@ -3231,7 +3237,7 @@ describe("number spinner advanced", () =>
                 })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
+        const inp = container.querySelector(".ribbon-number .numberinput-input") as HTMLInputElement;
         expect(inp.style.width).toBe("80px");
         ribbon.destroy();
     });
@@ -3251,7 +3257,7 @@ describe("number spinner advanced", () =>
                 })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
+        const inp = container.querySelector(".ribbon-number .numberinput-input") as HTMLInputElement;
         expect(inp.disabled).toBe(true);
         ribbon.destroy();
     });
@@ -4431,8 +4437,7 @@ describe("number spinner tooltip", () =>
                 groups: [makeGroup({ controls: [num] })],
             })],
         }), "test-ribbon");
-        const inp = container.querySelector(".ribbon-number") as HTMLInputElement;
-        expect(inp.title).toBe("Font size");
+        expect(container.querySelector<HTMLElement>(".ribbon-number-wrap")?.title).toBe("Font size");
         ribbon.destroy();
     });
 });
@@ -5081,7 +5086,7 @@ describe("surface contract (B8)", () =>
         const payloads = heard(ribbon);
 
         change(container.querySelector(".ribbon-dropdown")!, "b");
-        change(container.querySelector(".ribbon-number")!, "14");
+        typeNumber(container, "14");
         container.querySelector<HTMLInputElement>(".ribbon-checkbox")!.click();
         container.querySelector<HTMLInputElement>(".ribbon-toggle")!.click();
         change(container.querySelector(".ribbon-color")!, "#ff0000");
@@ -5175,6 +5180,315 @@ describe("surface contract (B8)", () =>
         expect(() => ribbon.on("tabChange", vi.fn())).toThrow(/"controlClick"/);
         expect(() => ribbon.setData("tabs", [])).toThrow(/no data slots/);
         ribbon.destroy();
+    });
+});
+
+// ============================================================================
+// THE NUMBER CONTROL ON NUMBERINPUT (#338)
+// ============================================================================
+
+describe("number control on NumberInput (#338)", () =>
+{
+    function mountNumber(extra?: Partial<RibbonNumberSpinner>): { ribbon: Ribbon; onChange: ReturnType<typeof vi.fn>;
+        onControlClick: ReturnType<typeof vi.fn>; heard: unknown[] }
+    {
+        const onChange = vi.fn();
+        const onControlClick = vi.fn();
+        const num: RibbonNumberSpinner = { type: "number", id: "zoom", label: "Zoom", value: 100, min: 25, max: 400,
+            step: 25, suffix: "%", onChange, ...extra };
+        const ribbon = createRibbon(makeOptions({ onControlClick, tabs: [makeTab({ id: "home",
+            groups: [makeGroup({ controls: [num] })] })] }), "test-ribbon");
+        const heard: unknown[] = [];
+        ribbon.on("controlClick", (p) => heard.push(p));
+        return { ribbon, onChange, onControlClick, heard };
+    }
+
+    test("An emptied field reports nothing and answers an empty string, never 0", () =>
+    {
+        const { ribbon, onChange, onControlClick, heard } = mountNumber();
+
+        typeNumber(container, "");
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(onControlClick).not.toHaveBeenCalled();
+        expect(heard).toEqual([]);
+        expect(ribbon.getControlValue("zoom")).toBe("");
+        ribbon.destroy();
+    });
+
+    test("Text that is not a number keeps the value and reports nothing", () =>
+    {
+        const { ribbon, onChange, heard } = mountNumber();
+
+        typeNumber(container, "lots");
+
+        expect(onChange).not.toHaveBeenCalled();
+        expect(heard).toEqual([]);
+        expect(ribbon.getControlValue("zoom")).toBe(100);
+        ribbon.destroy();
+    });
+
+    test("A typed number outside the limits reports the nearest limit", () =>
+    {
+        const { ribbon, onChange, heard } = mountNumber();
+
+        typeNumber(container, "900");
+
+        expect(onChange).toHaveBeenCalledWith(400);
+        expect(heard).toEqual([{ controlId: "zoom", value: 400 }]);
+        ribbon.destroy();
+    });
+
+    test("setControlValue changes the field without reporting it, and an empty string empties it", () =>
+    {
+        const { ribbon, onChange, heard } = mountNumber();
+
+        ribbon.setControlValue("zoom", 150);
+        const set = ribbon.getControlValue("zoom");
+        ribbon.setControlValue("zoom", "");
+
+        expect(set).toBe(150);
+        expect(ribbon.getControlValue("zoom")).toBe("");
+        expect(onChange).not.toHaveBeenCalled();
+        expect(heard).toEqual([]);
+        ribbon.destroy();
+    });
+
+    test("setControlValue refuses a value that is not a number", () =>
+    {
+        const { ribbon } = mountNumber();
+
+        expect(() => ribbon.setControlValue("zoom", "lots")).toThrow(/takes a number/);
+        ribbon.destroy();
+    });
+
+    test("setControlDisabled disables the text and both step buttons, and enables them again", () =>
+    {
+        const { ribbon } = mountNumber();
+        const parts = (): boolean[] => Array.from(container.querySelectorAll<HTMLInputElement | HTMLButtonElement>(
+            ".ribbon-number input, .ribbon-number button")).map((el) => el.disabled);
+
+        ribbon.setControlDisabled("zoom", true);
+        const off = parts();
+        ribbon.setControlDisabled("zoom", false);
+
+        expect(off).toEqual([true, true, true]);
+        expect(parts()).toEqual([false, false, false]);
+        ribbon.destroy();
+    });
+
+    test("destroy destroys each NumberInput", () =>
+    {
+        const win = window as unknown as { createNumberInput: (...a: unknown[]) => { destroy(): void } };
+        const real = win.createNumberInput;
+        const destroyed = vi.fn();
+        win.createNumberInput = (...a: unknown[]) =>
+        {
+            const handle = real(...a);
+            const destroy = handle.destroy.bind(handle);
+            return { ...handle, destroy: () => { destroyed(); destroy(); } };
+        };
+        try
+        {
+            const { ribbon } = mountNumber();
+            ribbon.destroy();
+            expect(destroyed).toHaveBeenCalledTimes(1);
+        }
+        finally { win.createNumberInput = real; }
+    });
+
+    test("A number control without NumberInput loaded throws when the Ribbon is created or the tab added", () =>
+    {
+        const win = window as unknown as { createNumberInput?: unknown };
+        const real = win.createNumberInput;
+        const tab = makeTab({ id: "view", groups: [makeGroup({ controls: [{ type: "number", id: "zoom" }] })] });
+        delete win.createNumberInput;
+        try
+        {
+            const plain = createRibbon(makeOptions({ tabs: [makeTab({ id: "home" })] }), "test-ribbon");
+            expect(() => createRibbon(makeOptions({ tabs: [tab] }), "test-ribbon"))
+                .toThrow(/"zoom" is built on NumberInput, and window.createNumberInput is missing/);
+            expect(() => plain.addTab(tab)).toThrow(/window.createNumberInput is missing/);
+            plain.destroy();
+        }
+        finally { win.createNumberInput = real; }
+    });
+});
+
+// ============================================================================
+// SPLIT BUTTON: REMEMBER THE LAST CHOICE, AND OPTIONS (RIBBON SWEEP PART 2)
+// ============================================================================
+
+describe("split button rememberLast and options", () =>
+{
+    const exportSplit = (extra?: Partial<RibbonSplitButton>): RibbonSplitButton => ({
+        type: "split-button", id: "export", label: "Export", tooltip: "Export the document", rememberLast: true,
+        menuItems: [{ id: "pdf", label: "PDF", icon: "bi bi-filetype-pdf" },
+            { id: "docx", label: "Word", icon: "bi bi-filetype-docx" }],
+        ...extra,
+    });
+
+    function mountSplit(split: RibbonSplitButton): { ribbon: Ribbon; heard: unknown[] }
+    {
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home",
+            groups: [makeGroup({ controls: [split] })] })] }), "test-ribbon");
+        const heard: unknown[] = [];
+        ribbon.on("controlClick", (p) => heard.push(p));
+        return { ribbon, heard };
+    }
+
+    const primary = (): HTMLButtonElement => container.querySelector(".ribbon-split-primary") as HTMLButtonElement;
+    const item = (label: string): HTMLButtonElement => Array.from(container.querySelectorAll<HTMLButtonElement>(
+        ".ribbon-split-menu-item")).find((b) => b.textContent === label) as HTMLButtonElement;
+
+    test("The main part shows the first item at first, and runs it", () =>
+    {
+        const onPdf = vi.fn();
+        const split = exportSplit();
+        split.menuItems[0].onClick = onPdf;
+        const { ribbon, heard } = mountSplit(split);
+
+        const name = primary().getAttribute("aria-label");
+        primary().click();
+
+        expect(name).toBe("PDF");
+        expect(primary().title).toBe("Export the document");
+        expect(onPdf).toHaveBeenCalledWith(split.menuItems[0], []);
+        expect(heard).toEqual([{ controlId: "export", value: "pdf" }]);
+        ribbon.destroy();
+    });
+
+    test("A pick from the menu runs the item, becomes the main part, and is marked in the menu", () =>
+    {
+        const onDocx = vi.fn();
+        const split = exportSplit();
+        split.menuItems[1].onClick = onDocx;
+        const { ribbon, heard } = mountSplit(split);
+
+        item("Word").click();
+        primary().click();
+
+        expect(onDocx).toHaveBeenCalledTimes(2);
+        expect(heard).toEqual([{ controlId: "export", value: "docx" }, { controlId: "export", value: "docx" }]);
+        expect(primary().textContent).toContain("Word");
+        expect(item("Word").getAttribute("aria-checked")).toBe("true");
+        expect(item("PDF").getAttribute("aria-checked")).toBe("false");
+        ribbon.destroy();
+    });
+
+    test("primary names the first main part, and getControlValue and setControlValue keep the choice", () =>
+    {
+        const { ribbon, heard } = mountSplit(exportSplit({ primary: "docx" }));
+        const first = ribbon.getControlValue("export");
+
+        ribbon.setControlValue("export", "pdf");
+
+        expect(first).toBe("docx");
+        expect(ribbon.getControlValue("export")).toBe("pdf");
+        expect(ribbon.getState().controlValues).toEqual({ export: "pdf" });
+        expect(primary().getAttribute("aria-label")).toBe("PDF");
+        expect(heard).toEqual([]);
+        expect(() => ribbon.setControlValue("export", "odt")).toThrow(/has no menu item "odt"/);
+        ribbon.destroy();
+    });
+
+    test("A choice set for a tab not yet shown applies when the tab is shown", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home" }),
+            makeTab({ id: "file", label: "File", groups: [makeGroup({ controls: [exportSplit()] })] })] }),
+            "test-ribbon");
+
+        ribbon.setControlValue("export", "docx");
+        ribbon.setActiveTab("file");
+
+        expect(ribbon.getControlValue("export")).toBe("docx");
+        expect(primary().getAttribute("aria-label")).toBe("Word");
+        ribbon.destroy();
+    });
+
+    test("An option flips on a pick, closes the menu, is heard, and the next action receives it", () =>
+    {
+        const onPdf = vi.fn();
+        const onOptionChange = vi.fn();
+        const split = exportSplit({ onOptionChange,
+            options: [{ id: "comments", label: "With comments" }, { id: "hidden", label: "Hidden text" }] });
+        split.menuItems[0].onClick = onPdf;
+        const { ribbon, heard } = mountSplit(split);
+        const option = item("With comments");
+
+        option.click();
+        const menuShown = container.querySelector<HTMLElement>(".ribbon-split-menu")?.style.display;
+        primary().click();
+
+        expect(option.getAttribute("role")).toBe("menuitemcheckbox");
+        expect(option.getAttribute("aria-checked")).toBe("true");
+        expect(menuShown).toBe("none");
+        expect(onOptionChange).toHaveBeenCalledWith("comments", true);
+        expect(onPdf).toHaveBeenCalledWith(split.menuItems[0], ["comments"]);
+        expect(heard).toEqual([{ controlId: "export", value: "comments", options: ["comments"] },
+            { controlId: "export", value: "pdf", options: ["comments"] }]);
+        ribbon.destroy();
+    });
+
+    test("Options work on a split button without rememberLast too", () =>
+    {
+        const onClick = vi.fn();
+        const split: RibbonSplitButton = { type: "split-button", id: "paste", label: "Paste", onClick,
+            menuItems: [{ id: "plain", label: "Paste as text" }],
+            options: [{ id: "keep", label: "Keep formatting", checked: true }] };
+        const { ribbon, heard } = mountSplit(split);
+
+        primary().click();
+
+        expect(onClick).toHaveBeenCalledWith(split, false, ["keep"]);
+        expect(heard).toEqual([{ controlId: "paste", value: null, options: ["keep"] }]);
+        ribbon.destroy();
+    });
+
+    test("getState keeps the checked options, and setState puts them back without an event", () =>
+    {
+        const onOptionChange = vi.fn();
+        const { ribbon, heard } = mountSplit(exportSplit({ onOptionChange,
+            options: [{ id: "comments", label: "With comments" }, { id: "hidden", label: "Hidden text" }] }));
+        item("Hidden text").click();
+        const saved = ribbon.getState().splitOptions;
+
+        ribbon.setState({ splitOptions: { export: ["comments"] } });
+
+        expect(saved).toEqual({ export: ["hidden"] });
+        expect(ribbon.getState().splitOptions).toEqual({ export: ["comments"] });
+        expect(item("With comments").getAttribute("aria-checked")).toBe("true");
+        expect(item("Hidden text").getAttribute("aria-checked")).toBe("false");
+        expect(heard).toHaveLength(1);
+        expect(onOptionChange).toHaveBeenCalledTimes(1);
+        expect(() => ribbon.setState({ splitOptions: { export: ["odt"] } })).toThrow(/with the option "odt"/);
+        ribbon.destroy();
+    });
+
+    test("Options set for a tab not yet shown apply when the tab is shown", () =>
+    {
+        const split = exportSplit({ options: [{ id: "comments", label: "With comments" }] });
+        const ribbon = createRibbon(makeOptions({ tabs: [makeTab({ id: "home" }),
+            makeTab({ id: "file", label: "File", groups: [makeGroup({ controls: [split] })] })] }), "test-ribbon");
+
+        ribbon.setState({ splitOptions: { export: ["comments"] } });
+        const before = ribbon.getState().splitOptions;
+        ribbon.setActiveTab("file");
+
+        expect(before).toEqual({ export: ["comments"] });
+        expect(item("With comments").getAttribute("aria-checked")).toBe("true");
+        ribbon.destroy();
+    });
+
+    test("A split button refuses settings that cannot work", () =>
+    {
+        const make = (extra: Partial<RibbonSplitButton>) => () => mountSplit(exportSplit(extra));
+
+        expect(make({ toggle: true })).toThrow(/sets toggle and rememberLast/);
+        expect(make({ primary: "odt" })).toThrow(/names primary "odt"/);
+        expect(make({ rememberLast: false, primary: "pdf" })).toThrow(/sets primary, which needs rememberLast/);
+        expect(make({ size: "large", menuItems: [{ id: "txt", label: "Text" }] }))
+            .toThrow(/is large and sets rememberLast.*the item "txt" has none/);
     });
 });
 
