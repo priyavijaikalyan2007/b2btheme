@@ -60,7 +60,7 @@
             <p class="text-muted">
                 The top bar of a public page: the brand, the main links, utility links, up to two actions and a
                 slot for ThemeToggle. Narrow the window below 992px and each header collapses its links behind a
-                Menu button. Press Escape to close an open menu.
+                Menu button. Press Escape to close an open menu or an open group.
             </p>
         </div>
 
@@ -72,14 +72,23 @@
             <div id="header-actions"></div>
         </div>
 
-        <!-- 2. Utility links and ThemeToggle -->
+        <!-- 2. A link that opens a group -->
+        <div class="demo-section">
+            <h3>A link that opens a group</h3>
+            <p class="text-muted">Platform and Docs each open a short group of links. The page is Explorer, in
+                Platform's group, so Platform shows the lighter bar of the section that holds it. A group is a native
+                <code>&lt;details&gt;</code>: it opens with no script. Below 992px it opens in place.</p>
+            <div id="header-groups"></div>
+        </div>
+
+        <!-- 3. Utility links and ThemeToggle -->
         <div class="demo-section">
             <h3>Utility links and ThemeToggle</h3>
             <p class="text-muted">Five main links, three utility links and a ThemeToggle in the slot.</p>
             <div id="header-utility"></div>
         </div>
 
-        <!-- 3. Hand-written and adopted -->
+        <!-- 4. Hand-written and adopted -->
         <div class="demo-section">
             <h3>Hand-written HTML, adopted</h3>
             <p class="text-muted">
@@ -118,7 +127,7 @@
             </div>
         </div>
 
-        <!-- 4. Long content -->
+        <!-- 5. Long content -->
         <div class="demo-section">
             <h3>Long content</h3>
             <p class="text-muted">A long brand and long labels wrap inside the header, and nothing overflows at
@@ -148,7 +157,19 @@
             actions: [{ text: "Contact", href: "#" }, { text: "Sign in", href: "#", primary: true }]
         });
 
-        // 2. Utility links and a ThemeToggle in the slot
+        // 2. A link that opens a group
+        createSiteHeader("header-groups", {
+            brand: { name: "knobby.io" },
+            links: [
+                { text: "Platform", links: [{ text: "Overview", href: "#" }, { text: "Explorer", href: "#",
+                    current: true }, { text: "Diagrams", href: "#" }] },
+                { text: "Docs", links: [{ text: "Getting started", href: "#" }, { text: "Components", href: "#" }] },
+                { text: "Roadmap", href: "#" }
+            ],
+            actions: [{ text: "Sign in", href: "#", primary: true }]
+        });
+
+        // 3. Utility links and a ThemeToggle in the slot
         var slot = document.createElement("div");
         createSiteHeader("header-utility", {
             brand: { name: "Outcrop" },
@@ -159,10 +180,10 @@
         });
         createThemeToggle({ container: slot });
 
-        // 3. Adopt the hand-written header
+        // 4. Adopt the hand-written header
         createSiteHeader("header-adopted", { adopt: true });
 
-        // 4. Long content
+        // 5. Long content
         createSiteHeader("header-long", {
             brand: { name: "Outcrop Incorporated International Holdings" },
             links: [{ text: "Grundstücksverkehrsgenehmigungszuständigkeit", href: "#" },
