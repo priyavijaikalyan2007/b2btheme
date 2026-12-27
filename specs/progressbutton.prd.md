@@ -138,3 +138,7 @@ The manifest declares `surface` conformance. The `run` and `cancel` events carry
 - A queue of several runs.
 - A time estimate.
 - Changing Toolbar, Ribbon or FileUpload to use it.
+
+## 8. Ribbon
+
+Checked on 2026-12-26, in part 4 of the Ribbon sweep. No Ribbon version. A Ribbon command starts a long action, and the Ribbon's status bar is where its progress shows, as it does in a desktop editor. A host stops a second start with `setControlDisabled` while the action runs. A bar or ring inside a Ribbon button would not fit its sizes.

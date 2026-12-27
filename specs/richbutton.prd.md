@@ -102,3 +102,7 @@ The manifest declares `surface` conformance with no state keys. The `press` even
 - A selected state. That is Choice Cards.
 - A badge on the button.
 - Changing EmptyState, FormDialog or the Stepper to use it.
+
+## 8. Ribbon
+
+Checked on 2026-12-26, in part 4 of the Ribbon sweep. No Ribbon version. The Ribbon's own `button`, with an icon and a label at its large size, is its rich command, and a Ribbon row has no room for a description of up to two lines. A Ribbon button explains itself with its `tooltip` instead.

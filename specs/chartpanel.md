@@ -239,6 +239,10 @@ MASTER_COMPONENT_LIST 31.4.3 asks for charts in one group to share a crosshair a
 
 Ribbon: no change. A chart is not a Ribbon control.
 
+## Ribbon
+
+Checked on 2026-12-26, in part 4 of the Ribbon sweep, for all of section 31.4: no Ribbon version. A chart is not a Ribbon control, and each section above says its options need none. A host with a Ribbon drives a chart from its own buttons, through `setData`, `setRange` and the other handle methods.
+
 ## Tech-debt
 - Performance (2026-12-19, part 1 of #347): `tests/bench/chartpanel.bench.ts` (`npm run bench:chartpanel`) records the cost of each kind at sizes up to 100,000 points on a slowed CPU. Its first results are on #347. The known costs were the hidden table with one cell for every value, rebuilt on every `setData`, a dot and a curve for every line point, no downsampling, and the animation of the first draw. Part 2 (the Large data section) dealt with all but downsampling.
 - None tracked. Future adopters will likely surface real-world tunables (e.g. bar value labels, axis tick formatters for currencies / percentages); we'll add when an adopter asks rather than speculatively.
