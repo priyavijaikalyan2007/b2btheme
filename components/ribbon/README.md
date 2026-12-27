@@ -42,6 +42,13 @@ A Microsoft Office-style tabbed toolbar for organizing commands and controls int
 
 Options with an icon, a color or a label need nothing extra.
 
+**A `number` control requires NumberInput.** It is built on NumberInput, which reads the locale and keeps the value when the text is not a number. Without `window.createNumberInput`, creating a ribbon with a `number` control, or adding a tab with one, throws and names the control. Load it before the Ribbon:
+
+```html
+<link rel="stylesheet" href="components/numberinput/numberinput.css">
+<script src="components/numberinput/numberinput.js"></script>
+```
+
 ## Quick Start
 
 ```html
@@ -172,7 +179,15 @@ Same properties as button plus:
 | Property | Type | Description |
 |----------|------|-------------|
 | `type` | `"split-button"` | Control type |
-| `menuItems` | `RibbonSplitMenuItem[]` | Dropdown menu items |
+| `menuItems` | `RibbonSplitMenuItem[]` | Dropdown menu items. A pick calls the item's `onClick(item, on)` |
+| `rememberLast` | `boolean` | The main part runs and shows the item picked last. Not with `toggle` |
+| `primary` | `string` | With `rememberLast`, the menu item on the main part at first. Default: the first |
+| `options` | `RibbonSplitOption[]` | Checkboxes after the items, each `{ id, label, checked? }` |
+| `onOptionChange` | `(optionId, checked) => void` | Hears an option flip |
+
+**Remembering the last choice.** With `rememberLast: true`, the actions are the menu items. The main part shows the label and icon of the item picked last, and a click on it runs that item, as a pick from the menu does: the item's `onClick`, the control's `onClick`, `onControlClick` and the `controlClick` event with the item's id. The menu lists every item and marks the current one. The control's own `label` and `icon` are not shown, and its `tooltip` stays the title. `getControlValue()` answers the current item's id, so `getState()` keeps it, and `setControlValue(id, itemId)` sets it without an event. At `size: "large"` or `"mini"` the main part shows each item's icon, so every item needs one, and the Ribbon throws without.
+
+**Options.** `options` adds checkboxes after a separator, such as "With comments". A pick flips one and closes the menu. `onOptionChange` hears it, and so does the `controlClick` event, with the option's id as `value` and the checked ids after the flip as `options`. Each action receives the ids of the checked options, as the second argument of an item's `onClick`, the third of the control's `onClick`, and `options` on its `controlClick` event. `getState().splitOptions` keeps the checked ids of each split button, and `setState()` puts them back without an event, including for a tab not yet shown.
 
 #### gallery
 
@@ -225,9 +240,14 @@ Same properties as button plus:
 | `min` | `number` | Minimum value |
 | `max` | `number` | Maximum value |
 | `step` | `number` | Step increment |
-| `suffix` | `string` | Unit suffix text |
-| `width` | `string` | CSS width |
-| `onChange` | `(value) => void` | Change callback |
+| `suffix` | `string` | Unit shown beside the number, such as `%` |
+| `width` | `string` | CSS width of the text. The unit and the step buttons sit beside it |
+| `onChange` | `(value) => void` | Hears the person's new number. Values outside `min` and `max` move to the nearest limit |
+
+The field is a NumberInput, with up and down step buttons and NumberInput's keys. Its label is the Ribbon's own, and names the field for a screen reader.
+
+- **An emptied field reports nothing,** to `onChange` or the `controlClick` event, and `getControlValue()` answers `""`. Text that is not a number puts the last value back, and reports nothing. A number control never reports 0 for no value.
+- **`setControlValue(id, n)`** changes the field without reporting a change, and `""` empties it. A value that is not a number throws.
 
 #### checkbox / toggle
 
@@ -335,6 +355,11 @@ var wrapper = ribbon.getStatusBarElement();
 | ArrowLeft/Right | Tab bar | Navigate tabs |
 | Enter/Space | Tab bar | Activate tab |
 | ArrowDown | Menu trigger | Open menu |
+| ArrowDown | Split button's arrow part | Open its menu, focused on the first item |
+| Alt+ArrowDown | Split button's main part | Open its menu |
+| ArrowDown/Up, Home/End | Split menu | Move between the enabled items, wrapping |
+| Escape | Split menu | Close, and return the focus to the arrow part |
+| Tab | Split menu | Close |
 | ArrowRight | Submenu trigger | Open submenu |
 | ArrowLeft | Submenu | Close submenu |
 | Ctrl+F1 | Anywhere | Toggle ribbon collapse |
@@ -427,7 +452,23 @@ The Ribbon uses `position: relative` (not fixed), making it embeddable in any la
 
 ## Component Hosting
 
-The `custom` control type embeds existing components inside ribbon groups:
+The `custom` control type embeds existing components inside ribbon groups. Give it `mount` or `element`, not both. The Ribbon throws for neither or both.
+
+**`mount(container)`** fills a container the Ribbon gives. It runs once, when the container is first in the page, so a component created by element id finds it. The container's id is the Ribbon's id and the control's id, joined by a hyphen. A control in a tab not yet shown mounts when the tab is shown. Return a function to run when the Ribbon is destroyed. A mount that throws is logged, and the other controls still work.
+
+```javascript
+{
+    type: "custom",
+    id: "font-family",
+    width: "140px",
+    mount: function(container) {
+        var fd = createFontDropdown(container.id, { value: "Arial", size: "sm" });
+        return function() { fd.destroy(); };
+    }
+}
+```
+
+**`element`** is an element, or a function that makes one. The function runs while the tab is built, before its content is in the page, so a component that looks up its container by id needs `mount`.
 
 ```javascript
 {

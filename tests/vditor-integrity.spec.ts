@@ -15,7 +15,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 
-const TREE = "/lib/vditor-3.11.2/";
+const TREE = "/lib/vditor-3.11.3/";
 
 const MARKDOWN = [
     "# Title",
@@ -200,10 +200,11 @@ test.describe("vditor-integrity entry", () =>
         {
             const response = await route.fetch();
             const html = await response.text();
-            const entry = '<script src="../../lib/vditor-3.11.2/dist/index.min.js"></script>';
+            const entry = '<script src="../../lib/vditor-3.11.3/dist/index.min.js"></script>';
 
             expect(html).toContain(entry);
-            await route.fulfill({ response, body: html.replace(entry, '<script src="/lib/vditor-integrity-3.11.2.js"></script>') });
+            await route.fulfill({ response,
+                body: html.replace(entry, '<script src="/lib/vditor-integrity-3.11.3.js"></script>') });
         });
         await page.goto("/demo/components/markdowneditor.html");
 

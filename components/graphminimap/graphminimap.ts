@@ -107,17 +107,29 @@ const VIEWBOX_PADDING = 20;
 // INTERFACES
 // ============================================================================
 
+/** A node as the minimap reads it. A node with no x or y is not on the canvas, and the minimap leaves it out. */
+export interface MinimapNode
+{
+    id: string;
+    x?: number;
+    y?: number;
+    color?: string;
+}
+
+/** A node the minimap draws. */
+type PlacedNode = MinimapNode & { x: number; y: number };
+
 /**
  * Minimal interface that a graph canvas must implement for the minimap
- * to read node/edge data and issue pan commands.
+ * to read node/edge data and issue pan commands. GraphCanvas implements it.
  */
 export interface GraphCanvasHandle
 {
     /** Returns all nodes with their positions and optional colour. */
-    getNodes(): { id: string; x: number; y: number; color?: string }[];
+    getNodes(): MinimapNode[];
 
-    /** Returns all edges as source/target ID pairs. */
-    getEdges(): { source: string; target: string }[];
+    /** Returns all edges with the ids of the nodes they join, as GraphCanvas's edges have them. */
+    getEdges(): { sourceId: string; targetId: string }[];
 
     /** Returns the current viewport bounds and zoom level. */
     getViewport(): { x: number; y: number; zoom: number; width: number; height: number };
@@ -220,10 +232,13 @@ interface MinimapState
     collapsed: boolean;
     destroyed: boolean;
     isDragging: boolean;
+    /** The centre of the canvas's view when the drag began, for a cancel to put back. */
+    dragOrigin: { x: number; y: number } | null;
     bounds: { minX: number; minY: number; maxX: number; maxY: number };
     layoutCallback: Function;
     boundMouseMove: (e: PointerEvent) => void;
     boundMouseUp: (e: PointerEvent) => void;
+    boundPointerCancel: (e: PointerEvent) => void;
 }
 
 // ============================================================================
@@ -295,10 +310,12 @@ function initState(options: GraphMinimapOptions): MinimapState
         collapsed: options.collapsed ?? false,
         destroyed: false,
         isDragging: false,
+        dragOrigin: null,
         bounds: { minX: 0, minY: 0, maxX: 100, maxY: 100 },
         layoutCallback: () => { /* placeholder, replaced in bindEvents */ },
         boundMouseMove: () => { /* placeholder, replaced in bindEvents */ },
         boundMouseUp: () => { /* placeholder, replaced in bindEvents */ },
+        boundPointerCancel: () => { /* placeholder, replaced in bindEvents */ },
     };
 }
 
@@ -389,8 +406,10 @@ function bindEvents(state: MinimapState): void
     // Store bound handlers so they can be removed during destroy
     state.boundMouseMove = (e: PointerEvent) => handlePointerMove(state, e);
     state.boundMouseUp = (e: PointerEvent) => handlePointerUp(state, e);
+    state.boundPointerCancel = () => handlePointerCancel(state);
     state.svg.addEventListener("pointermove", state.boundMouseMove as EventListener);
     state.svg.addEventListener("pointerup", state.boundMouseUp as EventListener);
+    state.svg.addEventListener("pointercancel", state.boundPointerCancel as EventListener);
 
     // Subscribe to layout changes on the graph canvas
     state.layoutCallback = () => refresh(state);
@@ -402,6 +421,7 @@ function unbindEvents(state: MinimapState): void
 {
     state.svg.removeEventListener("pointermove", state.boundMouseMove as EventListener);
     state.svg.removeEventListener("pointerup", state.boundMouseUp as EventListener);
+    state.svg.removeEventListener("pointercancel", state.boundPointerCancel as EventListener);
     state.graphCanvas.off("layoutComplete", state.layoutCallback);
 }
 
@@ -436,8 +456,17 @@ function handlePointerDown(state: MinimapState, e: PointerEvent): void
         state.svg.setPointerCapture(e.pointerId);
     }
     state.isDragging = true;
+    state.dragOrigin = viewCentre(state);
 
     panToPointerPosition(state, e);
+}
+
+/** The graph point at the centre of the canvas's view. */
+function viewCentre(state: MinimapState): { x: number; y: number }
+{
+    const v = state.graphCanvas.getViewport();
+
+    return { x: v.x + v.width / v.zoom / 2, y: v.y + v.height / v.zoom / 2 };
 }
 
 /** Handle pointermove — drag the viewport if dragging is active. */
@@ -460,6 +489,24 @@ function handlePointerUp(state: MinimapState, e: PointerEvent): void
         state.svg.releasePointerCapture(e.pointerId);
     }
     state.isDragging = false;
+    state.dragOrigin = null;
+}
+
+/**
+ * A `pointercancel` stops the drag and pans the canvas back to where the press
+ * found it (TOUCH_EXPERIENCE.md section 9, item 5). The browser releases the
+ * capture itself.
+ */
+function handlePointerCancel(state: MinimapState): void
+{
+    const origin = state.dragOrigin;
+
+    state.isDragging = false;
+    state.dragOrigin = null;
+    if (!origin || state.destroyed) { return; }
+    logDebug("Drag cancelled; view put back");
+    state.graphCanvas.panTo(origin.x, origin.y);
+    renderViewportRect(state);
 }
 
 /** Convert pointer position on the SVG to graph coordinates and pan. */
@@ -477,6 +524,7 @@ function panToPointerPosition(state: MinimapState, e: PointerEvent): void
     const graphY = bounds.minY + (ratioY * graphHeight);
 
     state.graphCanvas.panTo(graphX, graphY);
+    renderViewportRect(state);
     logDebug("Pan to", graphX.toFixed(0), graphY.toFixed(0));
 }
 
@@ -516,7 +564,7 @@ function refresh(state: MinimapState): void
         return;
     }
 
-    const nodes = state.graphCanvas.getNodes();
+    const nodes = state.graphCanvas.getNodes().filter(isPlaced);
     const edges = state.graphCanvas.getEdges();
 
     const shouldShowEdges = computeShowEdges(state, nodes.length);
@@ -534,6 +582,12 @@ function refresh(state: MinimapState): void
     renderViewportRect(state);
 
     logDebug("Refreshed:", nodes.length, "nodes,", edges.length, "edges");
+}
+
+/** A node with a position on the canvas. */
+function isPlaced(node: MinimapNode): node is PlacedNode
+{
+    return typeof node.x === "number" && typeof node.y === "number";
 }
 
 /** Decide whether edges should be shown based on node count and options. */
@@ -557,7 +611,7 @@ function computeShowEdges(state: MinimapState, nodeCount: number): boolean
 /** Compute the bounding box of all nodes with padding. */
 function computeBounds(
     state: MinimapState,
-    nodes: { id: string; x: number; y: number; color?: string }[]
+    nodes: PlacedNode[]
 ): void
 {
     if (nodes.length === 0)
@@ -614,8 +668,8 @@ function updateViewBox(state: MinimapState): void
 /** Render all edges as thin SVG lines. */
 function renderEdges(
     state: MinimapState,
-    nodes: { id: string; x: number; y: number; color?: string }[],
-    edges: { source: string; target: string }[]
+    nodes: PlacedNode[],
+    edges: { sourceId: string; targetId: string }[]
 ): void
 {
     const nodeMap = buildNodeMap(nodes);
@@ -628,7 +682,7 @@ function renderEdges(
 
 /** Build a lookup map from node ID to node position. */
 function buildNodeMap(
-    nodes: { id: string; x: number; y: number; color?: string }[]
+    nodes: PlacedNode[]
 ): Map<string, { x: number; y: number }>
 {
     const map = new Map<string, { x: number; y: number }>();
@@ -645,11 +699,11 @@ function buildNodeMap(
 function renderSingleEdge(
     state: MinimapState,
     nodeMap: Map<string, { x: number; y: number }>,
-    edge: { source: string; target: string }
+    edge: { sourceId: string; targetId: string }
 ): void
 {
-    const sourcePos = nodeMap.get(edge.source);
-    const targetPos = nodeMap.get(edge.target);
+    const sourcePos = nodeMap.get(edge.sourceId);
+    const targetPos = nodeMap.get(edge.targetId);
 
     if (!sourcePos || !targetPos)
     {
@@ -671,7 +725,7 @@ function renderSingleEdge(
 /** Render all nodes as small filled SVG circles. */
 function renderNodes(
     state: MinimapState,
-    nodes: { id: string; x: number; y: number; color?: string }[]
+    nodes: PlacedNode[]
 ): void
 {
     for (const node of nodes)

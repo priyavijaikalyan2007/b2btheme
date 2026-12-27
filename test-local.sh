@@ -780,6 +780,30 @@ else
 fi
 echo ""
 
+# ── 33. The built SBOM is valid, and the manifest's hash names it (#332) ──
+# specs/sbom.prd.md section 6. Valid CycloneDX 1.6, lib-manifest.json's
+# sbom.integrity matches its bytes, and Mermaid lists its dependencies by
+# version, the apps team's own check.
+echo "[33] The SBOM is valid CycloneDX and matches the manifest (specs/sbom.prd.md)"
+if node scripts/check-sbom.mjs; then
+    pass "dist/sbom.cdx.json is valid, and lib-manifest.json's hash matches it"
+else
+    fail "dist/sbom.cdx.json is not valid, or does not match lib-manifest.json (see above)"
+fi
+echo ""
+
+# ── 34. Every served theme file opens with a license banner ──
+# The website team's request of 2026-12-26: custom.css carried Bootstrap with
+# no notice, because the Sass build had no banner step. The check reads the
+# built files, so a new build step cannot drop a banner unseen.
+echo "[34] Every served CSS and JS file opens with a license banner"
+if node scripts/check-license-banners.mjs; then
+    pass "Every served CSS and JS file under dist/ opens with a license comment"
+else
+    fail "a served file opens with no license comment, or custom.css names the wrong Bootstrap (see above)"
+fi
+echo ""
+
 # ── Summary ──
 echo "==============================="
 echo "  PASS: $PASS"

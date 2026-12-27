@@ -554,3 +554,84 @@ describe("MultiselectCombo surface contract", () =>
         combo.destroy();
     });
 });
+
+// ============================================================================
+// TOUCH: THE CHEVRON ACTS ON CLICK (#181, #250)
+// ============================================================================
+
+describe("MultiselectCombo chevron", () =>
+{
+    function chevron(): HTMLElement
+    {
+        return container.querySelector<HTMLElement>(".multiselectcombo-toggle")!;
+    }
+
+    function expanded(): string | null | undefined
+    {
+        return document.querySelector("[aria-expanded]")?.getAttribute("aria-expanded");
+    }
+
+    /** What a browser sends for a mouse click: the press, the release, then the click. */
+    function mouseClick(el: HTMLElement): void
+    {
+        for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"])
+        {
+            const Ctor = type.startsWith("pointer") ? PointerEvent : MouseEvent;
+            el.dispatchEvent(new Ctor(type, { bubbles: true, cancelable: true }));
+        }
+        el.click();
+    }
+
+    // #250: the chevron opened the list on mousedown, and its click, bubbling to the input area, closed it.
+    test("a click on the chevron opens the list, and a second click closes it", () =>
+    {
+        const combo = new MultiselectCombo({ items: MOCK_ITEMS });
+        combo.show("test-multiselect");
+
+        mouseClick(chevron());
+        expect(expanded()).toBe("true");
+        mouseClick(chevron());
+        expect(expanded()).toBe("false");
+        combo.destroy();
+    });
+
+    // TOUCH_EXPERIENCE.md section 9, item 2: the press keeps focus where it is, and the click on the up event acts.
+    test("a press alone does not open the list, and the press is canceled to keep focus", () =>
+    {
+        const combo = new MultiselectCombo({ items: MOCK_ITEMS });
+        combo.show("test-multiselect");
+
+        const press = new PointerEvent("pointerdown", { bubbles: true, cancelable: true });
+        chevron().dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+        expect(expanded()).toBe("false");
+        combo.destroy();
+    });
+});
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the input area, and ArrowDown still opens the list", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        // jsdom has no scrollIntoView, and the list scrolls its highlighted item into view.
+        const realScroll = HTMLElement.prototype.scrollIntoView;
+        HTMLElement.prototype.scrollIntoView = vi.fn();
+        const combo = createMultiselectCombo({ items: MOCK_ITEMS }, "test-multiselect");
+        const area = container.querySelector<HTMLElement>(".multiselectcombo-input-area")!;
+        const root = queryRoot()!;
+
+        area.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(root.getAttribute("aria-expanded")).toBe("false");
+        area.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(root.getAttribute("aria-expanded")).toBe("true");
+        combo.destroy();
+        HTMLElement.prototype.scrollIntoView = realScroll;
+    });
+});

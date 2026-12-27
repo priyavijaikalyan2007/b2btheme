@@ -63,6 +63,11 @@ export interface PeoplePickerOptions
     noResultsText?: string;
     /** Size variant. Default: "md". */
     size?: "sm" | "md" | "lg";
+    /**
+     * Show each person's email under the name in the dropdown, so two people with one name look different. A
+     * finger has no tooltip to read it from. Default: false.
+     */
+    showEmail?: boolean;
     /** Extra CSS classes on the root element. */
     cssClass?: string;
     /** Disable the picker. */
@@ -977,7 +982,13 @@ export class PeoplePicker implements PeoplePickerHandle
         }
 
         const chipEl = this.buildPersonElement(person, "md");
-        row.appendChild(chipEl);
+        if (this.options.showEmail && person.email)
+        {
+            const text = createElement("div", ["peoplepicker-row-text"]);
+            text.append(chipEl, createElement("span", ["peoplepicker-row-email"], person.email));
+            row.appendChild(text);
+        }
+        else { row.appendChild(chipEl); }
 
         const check = createElement("i", ["bi", "bi-check", "peoplepicker-row-check"]);
         row.appendChild(check);
@@ -1299,6 +1310,8 @@ export class PeoplePicker implements PeoplePickerHandle
 
     private onInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "moveDown"))
         {
@@ -1318,7 +1331,7 @@ export class PeoplePicker implements PeoplePickerHandle
         }
         else if (this.matchesKeyCombo(e, "close"))
         {
-            this.handleEscape();
+            this.handleEscape(e);
         }
         else if (this.matchesKeyCombo(e, "removeLast"))
         {
@@ -1355,10 +1368,12 @@ export class PeoplePicker implements PeoplePickerHandle
         this.selectRow(this.highlightIndex);
     }
 
-    private handleEscape(): void
+    private handleEscape(e: KeyboardEvent): void
     {
         if (this.dropdownOpen)
         {
+            // The list takes the Escape, so a dialog around the picker stays open.
+            e.stopPropagation();
             this.closeDropdown();
         }
         else
@@ -1401,7 +1416,10 @@ export class PeoplePicker implements PeoplePickerHandle
         if (this.handleChipRemoveClick(target)) { return; }
         if (this.handleSingleClearClick(target)) { return; }
 
+        // The focus opens the list, but a picker that has the focus with its list closed, after Escape or a
+        // click outside, gets no focus event. So the click opens it, as a select opens on a click.
         this.focus();
+        this.onInputFocus();
     }
 
     /** Handle click on a chip's remove button. Returns true if handled. */

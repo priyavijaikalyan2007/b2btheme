@@ -293,6 +293,26 @@ describe("ShareDialog keyboard", () =>
         expect(result).toBeNull();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("escapeKey_ClosesDialog after a keydown with no key", async () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const dialog = createShareDialog(defaultOptions());
+        const promise = dialog.show();
+        vi.advanceTimersByTime(300);
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Escape", bubbles: true,
+        }));
+        vi.advanceTimersByTime(300);
+        const result = await promise;
+        expect(result).toBeNull();
+    });
+
     test("escapeKey_WithCloseOnEscapeFalse_DoesNotClose", () =>
     {
         const onCancel = vi.fn();

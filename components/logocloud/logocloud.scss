@@ -1,0 +1,128 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: LogoCloudStyles
+ * 📜 PURPOSE: Styles for a short heading and a row of organization logos on a
+ *    public page. This file is the contract: it works on hand-written markup
+ *    with no script on the page.
+ * 🔗 RELATES: [[LogoCloud]], [[MediaFrame]], [[SiteSection]], [[PageLayout]]
+ */
+
+// @dependency: ../../src/scss/variables
+// @dependency: ../../src/scss/page
+@import '../../src/scss/variables';
+@import '../../src/scss/page';
+
+/** The common visual height of every logo (L1). */
+$logocloud-height: 2.5rem;
+
+// ============================================================================
+// ROOT AND HEADING (L1, L5)
+// ============================================================================
+
+.logocloud {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: $spacer * 1.25;
+    text-align: center;
+}
+
+.logocloud-start {
+    align-items: flex-start;
+    text-align: left;
+
+    > .logocloud-list { justify-content: flex-start; }
+}
+
+.logocloud-title {
+    margin: 0;
+    @include eyebrow;
+}
+
+.logocloud-more {
+    margin: 0;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+}
+
+// ============================================================================
+// ROW (L1, L6)
+// ============================================================================
+// The row wraps, so a narrow window holds two or three logos to a line
+// rather than shrinking them.
+
+.logocloud-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: $spacer * 1.5 $spacer * 2.5;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.logocloud-item {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: $logocloud-height;
+
+    img {
+        width: auto;
+        max-width: min(10rem, 38vw);
+        height: 100%;
+        object-fit: contain;
+    }
+
+    > a {
+        display: flex;
+        align-items: center;
+        height: 100%;
+        border-radius: $border-radius;
+    }
+}
+
+// ============================================================================
+// TONE (L2)
+// ============================================================================
+// One muted tone by default, so no brand's colors take over the page.
+// logocloud-color shows each logo as it is.
+
+.logocloud:not(.logocloud-color) .logocloud-item img {
+    filter: grayscale(1);
+    opacity: 0.8;
+}
+
+// ============================================================================
+// LIGHT AND DARK: the theme's data-bs-theme, as MediaFrame does (L3)
+// ============================================================================
+// The hidden copy is display: none, so a screen reader hears the name once,
+// and a lazy copy is not fetched until it shows. The emphasis band is the
+// inverse surface, so on it the pair swaps the other way.
+
+.logocloud-item .logocloud-dark,
+[data-bs-theme="dark"] .logocloud-item .logocloud-light,
+.sitesection-emphasis .logocloud-item .logocloud-light,
+[data-bs-theme="dark"] .sitesection-emphasis .logocloud-item .logocloud-dark {
+    display: none;
+}
+
+[data-bs-theme="dark"] .logocloud-item .logocloud-dark,
+.sitesection-emphasis .logocloud-item .logocloud-dark,
+[data-bs-theme="dark"] .sitesection-emphasis .logocloud-item .logocloud-light {
+    display: block;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .logocloud-item {
+        min-height: 44px;
+    }
+}

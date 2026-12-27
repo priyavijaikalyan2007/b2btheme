@@ -291,8 +291,8 @@
     line-height: $line-height-lg;
     white-space: pre;
     overflow-x: auto;
-    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
-    overscroll-behavior: contain;
+    // A sideways scroll that reaches the end stays here, and a vertical swipe still scrolls the page (#304).
+    overscroll-behavior-x: contain;
     resize: vertical;
 }
 

@@ -43,6 +43,35 @@ Shortcuts for interacting with the `DockLayout`, `Sidebar`, and `TabbedPanel`.
 | `Alt + D` | **Focus Address Bar** / Breadcrumb | [[Breadcrumb]] |
 | `F1` | **Help** / Documentation for current view | Global |
 
+### Site Header
+
+[[SiteHeader]]. The skip link is the first focusable element. Below 992 px the menu button is a disclosure: the focus is not trapped in the open menu.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` on the menu button | **Open or Close** the menu | [[SiteHeader]] |
+| `Escape` | **Close** the open menu, and return the focus to the menu button | [[SiteHeader]] |
+
+### Consent Banner
+
+[[ConsentBanner]]. A region, not a dialog: the focus is not trapped, and the banner does not take the focus when it shows. After a choice the focus returns to the element that opened the settings, or to `<main>`.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Escape` in the settings | **Return** to the first layer, with the focus on "Choose" | [[ConsentBanner]] |
+| `Space` on a category switch | **Turn** the category on or off | [[ConsentBanner]] |
+
+### Doc Viewer, adopt mode
+
+[[DocViewer]]. On a static page DocViewer adopted, the contents are a `nav` of links, and a branch is a `<details>`, so `Tab` reaches each link and each branch title.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowRight` on a branch title | **Open** the branch | [[DocViewer]] |
+| `ArrowLeft` | **Close** the branch, from its title or a link inside it, and move the focus to the title | [[DocViewer]] |
+| `Enter` / `Space` on a branch title | **Open or Close** the branch, natively | [[DocViewer]] |
+| `Escape` in the open contents, below 768 px | **Close** the contents, and return the focus to the toggle | [[DocViewer]] |
+
 ## 3. Data Views (Grids, Trees & Lists)
 
 Standardized navigation for `TreeGrid`, `TreeView`, and `DataGrid`.
@@ -88,6 +117,66 @@ Shortcuts for `MarkdownEditor`, `CodeEditor`, and `SmartTextInputEngine`.
 | `Alt + ↑` | **Move Up** one place, into a group above or out at a group's top | `moveUp` |
 | `Alt + ↓` | **Move Down** one place, into a group below or out at a group's bottom | `moveDown` |
 
+### Number Input
+
+[[NumberInput]] has the spinbutton role. The wheel does not change the value.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowUp` / `ArrowDown` | **Step** up or down by one step | [[NumberInput]] |
+| `PageUp` / `PageDown` | **Large Step**, 10 steps by default, as in Slider | [[NumberInput]] |
+| `Home` / `End` | **Go to the Limit**, when the minimum or maximum is set | [[NumberInput]] |
+| `Enter` | **Commit** the typed text. The key goes on to a form. | [[NumberInput]] |
+| `Escape` | **Put Back** the value when the text has changed. Otherwise the key goes on to a dialog. | [[NumberInput]] |
+
+### Split Button
+
+[[SplitButton]]. The menu is a [[ContextMenu]], so its own keys apply inside it.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` / `ArrowDown` | **Open Menu** on the arrow part | [[SplitButton]] |
+| `Alt + ArrowDown` | **Open Menu** from the main part, as on a combobox | [[SplitButton]] |
+
+### Uptime Bar
+
+[[UptimeBar]]. The bar is one tab stop.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowLeft` / `ArrowRight` | **Move** to the segment before or after, with its hover card | [[UptimeBar]] |
+| `Home` / `End` | **Move** to the first or the last segment | [[UptimeBar]] |
+| `Enter` / `Space` | **Pick** the segment | [[UptimeBar]] |
+
+### Incident Header
+
+[[IncidentHeader]]. The state, severity and priority are menu buttons.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` on a field | **Open** its menu, with the current value marked | [[IncidentHeader]] |
+| `ArrowUp` / `ArrowDown` in the menu | **Move** between the choices | [[IncidentHeader]] |
+| `Enter` in the menu | **Ask** the host for that choice | [[IncidentHeader]] |
+| `Escape` in the menu | **Close** it, and the focus goes back to the field | [[IncidentHeader]] |
+
+### Confirm Dialog slide to confirm
+
+[[ConfirmDialog]] with `slide`. A pointer drags the handle to the end; these keys are the path without a pointer.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` on the handle | **Arm**, then **Confirm** with a second press within 3 seconds | [[ConfirmDialog]] |
+
+### Choice Cards
+
+[[ChoiceCards]]. Each card holds the browser's own radio or checkbox, so these are the native keys.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowDown` / `ArrowRight` | **Choose Next** card of one choice, skipping a disabled one | [[ChoiceCards]] |
+| `ArrowUp` / `ArrowLeft` | **Choose Previous** card of one choice | [[ChoiceCards]] |
+| `Space` | **Check** or uncheck a card of several | [[ChoiceCards]] |
+
 ## 5. AI & Agent Interactions
 
 Specific to `Conversation` and agentic monitoring tools.
@@ -110,6 +199,68 @@ Specific to `Timeline`, `Gantt`, and `Kanban`.
 | `0` | **Reset Zoom** to 100% | [[Timeline]], [[Gantt]] |
 | `N` | **Create New Item** (Task/Event) | [[Kanban]], [[Backlog]] |
 | `T` | **Scroll to "Today"** | [[Timeline]], [[Gantt]] |
+
+### Gantt
+
+[[Gantt]]. The chart is one tab stop, with a roving focus over the row labels and the bars. The zoom and Today keys are in the table above.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowUp` / `ArrowDown` | **Move** to the row above or below, to the bar nearest in time | [[Gantt]] |
+| `ArrowLeft` / `ArrowRight` | **Move** between the bars of a row, and between a label and its first bar | [[Gantt]] |
+| `ArrowRight` / `ArrowLeft` on a group label | **Expand** or **collapse** the group. On a child row, `ArrowLeft` goes to its group | [[Gantt]] |
+| `Home` / `End` | **Move** to the first or the last bar of the row | [[Gantt]] |
+| `Space` | **Select** the bar | [[Gantt]] |
+| `Enter` | **Open** the bar, or expand or collapse a group | [[Gantt]] |
+| `Alt + ArrowLeft` / `Alt + ArrowRight` | **Ask** to move the bar by one snap, in edit mode | [[Gantt]] |
+| `Alt + Shift + ArrowLeft` / `Alt + Shift + ArrowRight` | **Ask** to move the bar's end by one snap, in edit mode | [[Gantt]] |
+| `L`, then `Enter` on another bar | **Ask** for a link from the first bar to the second, in edit mode. `Escape` stops | [[Gantt]] |
+
+### OnCallSchedule
+
+[[OnCallSchedule]]. The chart is a [[Gantt]] that fills its width, so the keys to move between the rows and the bars are Gantt's, above. No shift moves and nothing links, so `Alt` with the arrows and `L` do nothing, and the zoom keys are off. The toolbar is native buttons. Add override is the keyboard's way to ask for an override, in place of a drag.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Space` | **Select** the bar, for Add override and Request swap | [[OnCallSchedule]] |
+| `Enter` | **Open** the bar, so the host can show it or change an override | [[OnCallSchedule]] |
+
+### Notification Center
+
+[[NotificationCenter]]. The arrow keys move between the rows. `Tab` reaches the buttons in a row, and a key on a button belongs to that button (#345).
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `Enter` / `Space` on a row | **Open** the notification, the alert or the advice | [[NotificationCenter]] |
+| `ArrowUp` / `ArrowDown` | **Move** to the row before or after | [[NotificationCenter]] |
+| `Delete` on a row | **Dismiss** a notification or advice. An alert is not dismissed, since the host removes it | [[NotificationCenter]] |
+| `Escape` | **Close** the panel, and the focus goes back to the bell | [[NotificationCenter]] |
+
+### Heatmap
+
+[[Heatmap]]. The chart is one tab stop over its canvas. Each move draws a ring round the cell, opens its hover card and reads the cell out. The legend's bands are native buttons.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowLeft` / `ArrowRight` / `ArrowUp` / `ArrowDown` | **Move** to the next cell. A move off the grid, or to a day outside the calendar's span, stays put | [[Heatmap]] |
+| `Home` / `End` | **Move** to the first or the last cell of the row | [[Heatmap]] |
+| `Ctrl + Home` / `Ctrl + End` | **Move** to the first or the last cell of the grid | [[Heatmap]] |
+| `Enter` / `Space` | **Select** the cell | [[Heatmap]] |
+
+### ChartPanel
+
+[[ChartPanel]]. A chart with `onSelect`, `onMarker`, `selectable` or `zoomable` is one tab stop over its canvas. Each move highlights the bar, point or slice as a hover does, with its tooltip, and reads it out. The markers are a row after the last series. On a marker, its card shows and it is read out. A chart that takes no choice and does not zoom is not in the tab order. The expand button and the zoom buttons are native buttons. On a chart with a `linkGroup`, the other charts of the group show the time of the item or marker the keys are on, with a crosshair and their nearest points.
+
+| Shortcut | Action | Component |
+| :--- | :--- | :--- |
+| `ArrowLeft` / `ArrowRight` | **Move** to the item before or after in the series. A move past either end stays put. On a downsampled time axis, the items are the drawn points | [[ChartPanel]] |
+| `ArrowUp` / `ArrowDown` | **Move** to the series before or after, at the same place. `ArrowDown` past the last series moves to the markers, at the first one at or after that place. `ArrowUp` from the markers moves back to the last series | [[ChartPanel]] |
+| `ArrowLeft` / `ArrowRight` (on the markers) | **Move** to the marker before or after | [[ChartPanel]] |
+| `Home` / `End` | **Move** to the first or the last item of the series, or the first or the last marker | [[ChartPanel]] |
+| `Enter` / `Space` | **Choose** the item: `onSelect`, then the `select` event. On a marker: `onMarker`, then the `marker` event | [[ChartPanel]] |
+| `+` / `-` | **Zoom** a zoomable chart in or out, around the middle of its span. When an arrow key moves past the edge of a zoomed chart, the chart pans just enough to show the next item | [[ChartPanel]] |
+| `0` | **Show all times** on a zoomable chart | [[ChartPanel]] |
+| `Escape` | **Close** an expanded chart, wherever the focus is | [[ChartPanel]] |
 
 ---
 

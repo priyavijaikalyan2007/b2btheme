@@ -440,6 +440,30 @@ describe("surface contract", () =>
         sb.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("on(submit)_FiresOnEnter_EvenWithoutAnOnSubmitOption after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const heard = vi.fn();
+        const sb = new SearchBox({});
+        sb.show("test-searchbox");
+        const off = sb.on("submit", heard);
+        const input = queryInput()!;
+
+        input.value = "go";
+        input.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        off();
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+
+        expect(heard.mock.calls).toEqual([["go"]]);
+        sb.destroy();
+    });
+
     test("getState_SetState_RoundTripTheQuery", () =>
     {
         const sb = new SearchBox({});
@@ -462,5 +486,43 @@ describe("surface contract", () =>
         expect(() => sb.on("change", () => undefined)).toThrow("search");
         expect(() => sb.setData("suggestions", [])).toThrow("no data slots");
         sb.destroy();
+    });
+});
+
+// ============================================================================
+// TOUCH: A SUGGESTION IS CHOSEN ON THE UP EVENT (#181)
+// ============================================================================
+
+describe("choosing a suggestion", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, items 1 and 2: a press that slides off, or a finger that scrolls, chooses nothing.
+    test("a press alone chooses nothing, and keeps focus in the field", async () =>
+    {
+        const sb = new SearchBox({ suggestions: ["Apple", "Apricot"], minChars: 1 });
+        sb.show("test-searchbox");
+        typeInto("Ap");
+        await vi.runAllTimersAsync();
+        const item = container.querySelector<HTMLElement>(".searchbox-suggestion")!;
+
+        const press = new Event("pointerdown", { bubbles: true, cancelable: true });
+        item.dispatchEvent(press);
+
+        expect(press.defaultPrevented).toBe(true);
+        expect(queryInput()!.value).toBe("Ap");
+        expect(shownSuggestions()).toEqual(["Apple", "Apricot"]);
+    });
+
+    test("a click chooses the suggestion", async () =>
+    {
+        const onSearch = vi.fn();
+        const sb = new SearchBox({ suggestions: ["Apple", "Apricot"], minChars: 1, onSearch });
+        sb.show("test-searchbox");
+        typeInto("Ap");
+        await vi.runAllTimersAsync();
+
+        container.querySelectorAll<HTMLElement>(".searchbox-suggestion")[1].click();
+
+        expect(queryInput()!.value).toBe("Apricot");
+        expect(onSearch).toHaveBeenLastCalledWith("Apricot");
     });
 });

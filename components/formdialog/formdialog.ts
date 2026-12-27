@@ -84,8 +84,11 @@ export interface FormDialogOptions
     /** A sentence under the title saying what the form is for. */
     description?: string;
 
-    /** Dialog width. Default: "md". */
-    size?: "sm" | "md" | "lg" | "xl";
+    /**
+     * Dialog width. Default: "md". "wide" is for a wide editor, such as ExpressionBuilder: 70% of the viewport and
+     * never under 960 px wide, and 60% of the viewport high, with the body scrolling inside it.
+     */
+    size?: "sm" | "md" | "lg" | "xl" | "wide";
 
     /** The fields of a single-page form, in order. Ignored when steps is given. */
     fields?: FormFieldDef[];
@@ -280,7 +283,8 @@ const SIZE_MAP: Record<string, string> = {
     sm: "400px",
     md: "550px",
     lg: "750px",
-    xl: "960px"
+    xl: "960px",
+    wide: "max(960px, 70vw)"
 };
 
 const DEFAULT_KEY_BINDINGS: Record<string, string> = {
@@ -2200,6 +2204,9 @@ class FormDialogImpl implements FormDialog
 
     private onKeydown(e: KeyboardEvent): void
     {
+        // Chrome sends a keydown with no key when a person picks a browser autofill entry. It is no key the dialog
+        // handles, and reading its length threw (apps report 2026-12-10).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         // Ctrl+C — copy dialog title (Windows native dialog behaviour)
         if (e.ctrlKey && e.key === "c" && !window.getSelection()?.toString())

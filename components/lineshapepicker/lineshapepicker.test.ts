@@ -368,3 +368,45 @@ describe("destroy", () =>
         probe.restore();
     });
 });
+
+// ============================================================================
+// TOUCH: A PRESS OUTSIDE CLOSES THE POPUP FOR EVERY POINTER (#181)
+// ============================================================================
+
+describe("LineShapePicker press outside", () =>
+{
+    // TOUCH_EXPERIENCE.md section 9, item 1: Pointer Events. The popup closed on a mousedown outside, which a
+    // pointer press dispatched alone does not send, as on iOS for a tap outside.
+    test("a pointer press outside closes the popup", () =>
+    {
+        const picker = new LineShapePicker("test-lineshapepicker-container", defaultOptions());
+        const expanded = (): Element | null => document.querySelector("[aria-expanded='true']");
+
+        picker.open();
+        expect(expanded()).not.toBeNull();
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(expanded()).toBeNull();
+        picker.destroy();
+    });
+});
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the trigger, and ArrowDown still opens the list", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const picker = createLineShapePicker("test-lineshapepicker-container", defaultOptions());
+        const trigger = document.querySelector<HTMLElement>(".lineshapepicker-trigger")!;
+
+        trigger.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(trigger.getAttribute("aria-expanded")).toBe("true");
+        picker.destroy();
+    });
+});

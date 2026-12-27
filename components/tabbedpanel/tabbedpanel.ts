@@ -2151,6 +2151,8 @@ export class TabbedPanel implements TabbedPanelHandle
         e: KeyboardEvent, tabId: string
     ): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.handleTabSwitchKeys(e)) { return; }
 
@@ -2162,6 +2164,8 @@ export class TabbedPanel implements TabbedPanelHandle
      */
     private handleTabSwitchKeys(e: KeyboardEvent): boolean
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return false; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         for (let i = 1; i <= 9; i++)
         {
@@ -2949,6 +2953,8 @@ export class TabbedPanel implements TabbedPanelHandle
         e: KeyboardEvent, direction: string
     ): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         let handled = false;
 

@@ -11,6 +11,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
+// Every SpineMap reads its pointer through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 import { createSpineMap } from "./spinemap";
 import type { SpineMapData, SpinePopoverFieldType } from "./spinemap";
 

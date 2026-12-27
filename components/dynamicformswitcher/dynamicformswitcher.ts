@@ -671,6 +671,8 @@ class DynamicFormSwitcherImpl implements DynamicFormSwitcherHandle
 
     private handleSelectorKeydown(e: KeyboardEvent, ids: string[]): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const current = ids.indexOf(this.currentVariant);
         let next = -1;

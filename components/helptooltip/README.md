@@ -61,6 +61,11 @@ var tooltip = createHelpTooltip(document.getElementById("my-field"), {
 | `getElement()` | Returns icon element |
 | `destroy()` | Remove and clean up |
 
+## Pointer and touch
+
+- **A tap opens the help.** The icon opens its text on a click, so a tap reaches it (`TOUCH_EXPERIENCE.md` rule 4). The hover preview is for a mouse.
+- **Targets.** Under a coarse pointer a finger takes the 44 px around the icon, and the icon keeps its size on the field's corner (section 7). Hover colors show only on a device with hover.
+
 ## Keyboard
 
 | Key | Action |

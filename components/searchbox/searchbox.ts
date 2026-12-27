@@ -832,6 +832,8 @@ export class SearchBox implements SearchBoxHandle
      */
     private onKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "clear"))
         {
@@ -1110,12 +1112,10 @@ export class SearchBox implements SearchBoxHandle
         setAttr(item, "id", `${this.instanceId}-opt-${index}`);
         setAttr(item, "aria-selected", "false");
 
-        // <- Handles: suggestion mousedown to select before blur fires
-        item.addEventListener("mousedown", (e) =>
-        {
-            e.preventDefault();
-            this.onSuggestionClick(index);
-        });
+        // Canceling the press keeps focus in the input, and the click on the up event acts, so a press that slides
+        // off, or a finger that scrolls, chooses nothing (TOUCH_EXPERIENCE.md section 9, item 2, and section 6.6).
+        item.addEventListener("pointerdown", (e) => e.preventDefault());
+        item.addEventListener("click", () => this.onSuggestionClick(index));
 
         return item;
     }

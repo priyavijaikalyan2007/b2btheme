@@ -343,11 +343,13 @@ const LOG_PREFIX = "[Conversation]";
  * vditor's own `dist/`. Derived from the script's own origin so the mirror
  * works on any host serving this library rather than one hardcoded domain.
  *
- * Pinned to the version the vendored tree serves. A Vditor upgrade must
- * bump this, MarkdownEditor's constant and the tree in
- * `scripts/vendor-closure.mjs` together.
+ * Pinned to the version the vendored tree serves, for a page that loads
+ * vditor from somewhere other than this library's /lib/. A page that loads
+ * it from /lib/ gets that script's own tree (vditorTreeOfPage). A Vditor
+ * upgrade must bump this, the constants in MarkdownEditor and
+ * ReasoningAccordion, and the tree in `scripts/vendor-closure.mjs` together.
  */
-const VDITOR_VERSION = "3.11.2";
+const VDITOR_VERSION = "3.11.3";
 
 const VDITOR_CDN = ((): string =>
 {
@@ -367,6 +369,37 @@ const VDITOR_CDN = ((): string =>
         return `/lib/vditor-${VDITOR_VERSION}`;
     }
 })();
+
+/**
+ * MarkdownEditor's derivation, reproduced for the same reason as VDITOR_CDN.
+ * The vditor tree the page's own vditor script came from: `<origin>[/prefix]/lib/vditor-<version>` for a script at
+ * `/lib/vditor-integrity-<version>.js` or `/lib/vditor-<version>/dist/index.min.js`, or null when no script is.
+ *
+ * The page pins its vditor script by URL and hash, while this component's script changes on deploy. Taking the tree
+ * from the script keeps the engine, its chunks and vditor-integrity's hash table on one version through an upgrade's
+ * 60 days, whichever version the page is on. The last match wins, as the last one loaded defines window.Vditor.
+ */
+function vditorTreeOfPage(): string | null
+{
+    let tree: string | null = null;
+
+    for (const script of Array.from(document.querySelectorAll<HTMLScriptElement>("script[src]")))
+    {
+        const url = new URL(script.src, document.baseURI);
+        const m = /^(.*\/lib\/vditor-)(?:integrity-(\d+\.\d+\.\d+)\.js|(\d+\.\d+\.\d+)\/dist\/index(?:\.min)?\.js)$/
+            .exec(url.pathname);
+
+        if (m) { tree = `${url.origin}${m[1]}${m[2] ?? m[3]}`; }
+    }
+
+    return tree;
+}
+
+/** The `cdn` option for a new Vditor: the page's tree, or this library's own when the page loaded vditor elsewhere. */
+function vditorCdn(): string
+{
+    return vditorTreeOfPage() ?? VDITOR_CDN;
+}
 
 const _lu =(typeof window.createLogUtility === "function")
     ? window.createLogUtility().getLogger(LOG_PREFIX.slice(1, -1))
@@ -2449,9 +2482,11 @@ export class Conversation implements ConversationHandle
             // (CRITICAL) Without this, Vditor.preview() fetches lute, KaTeX
             // and its other renderers from `unpkg.com` at runtime, as script
             // tags it injects itself: executable third-party code on a page
-            // that may be showing an admin session. VDITOR_CDN points at this
+            // that may be showing an admin session. vditorCdn() points at this
             // library's own mirror of the full tree (ADR-149, B7-2).
-            cdn: VDITOR_CDN,
+            cdn: vditorCdn(),
+            // preview() defaults to zh_CN and sets the page's Vditor strings to it (#329).
+            lang: "en_US",
             mode: isDark ? "dark" : "light",
             hljs: {
                 enable: true,
@@ -2836,7 +2871,8 @@ export class Conversation implements ConversationHandle
             ["conversation-canvas", "conversation-canvas--hidden"]);
         setAttr(this.canvasEl, "role", "complementary");
         setAttr(this.canvasEl, "aria-label", "MCP App Canvas");
-        this.canvasEl.style.width = `${this.canvasWidth}px`;
+        // A custom property, so a narrow conversation can let the canvas fill its place (#181).
+        this.canvasEl.style.setProperty("--conversation-canvas-width", `${this.canvasWidth}px`);
 
         this.canvasHeaderEl = this.buildCanvasHeader();
         this.canvasEl.appendChild(this.canvasHeaderEl);
@@ -2986,14 +3022,28 @@ export class Conversation implements ConversationHandle
             {
                 this.onCanvasResizeMove(ev, startX, startWidth);
             };
-            const onUp = (ev: PointerEvent) =>
+            const endDrag = (ev: PointerEvent) =>
             {
-                this.canvasHandleEl!.releasePointerCapture(ev.pointerId);
+                if (this.canvasHandleEl!.hasPointerCapture(ev.pointerId))
+                {
+                    this.canvasHandleEl!.releasePointerCapture(ev.pointerId);
+                }
                 this.canvasHandleEl!.removeEventListener("pointermove", onMove);
                 this.canvasHandleEl!.removeEventListener("pointerup", onUp);
+                this.canvasHandleEl!.removeEventListener("pointercancel", onCancel);
+            };
+            const onUp = (ev: PointerEvent) => { endDrag(ev); };
+            // A cancel, as when a call arrives, puts the width back (TOUCH_EXPERIENCE.md section 9, item 5).
+            const onCancel = (ev: PointerEvent) =>
+            {
+                endDrag(ev);
+                this.canvasWidth = startWidth;
+                this.canvasEl?.style.setProperty("--conversation-canvas-width", `${startWidth}px`);
+                logInfo("Canvas resize cancelled, width put back");
             };
             this.canvasHandleEl!.addEventListener("pointermove", onMove);
             this.canvasHandleEl!.addEventListener("pointerup", onUp);
+            this.canvasHandleEl!.addEventListener("pointercancel", onCancel);
         });
     }
 
@@ -3016,7 +3066,7 @@ export class Conversation implements ConversationHandle
         this.canvasWidth = newW;
         if (this.canvasEl)
         {
-            this.canvasEl.style.width = `${newW}px`;
+            this.canvasEl.style.setProperty("--conversation-canvas-width", `${newW}px`);
         }
     }
 
@@ -3047,6 +3097,8 @@ export class Conversation implements ConversationHandle
      */
     private onCanvasHandleKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") { return; }
         e.preventDefault();
@@ -3063,7 +3115,7 @@ export class Conversation implements ConversationHandle
         this.canvasWidth = newW;
         if (this.canvasEl)
         {
-            this.canvasEl.style.width = `${newW}px`;
+            this.canvasEl.style.setProperty("--conversation-canvas-width", `${newW}px`);
         }
     }
 
@@ -3271,6 +3323,8 @@ export class Conversation implements ConversationHandle
      */
     private onTextareaKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "submit"))
         {

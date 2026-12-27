@@ -242,12 +242,21 @@
 .mde-mode-toggle .btn {
     font-size: $font-size-xs;
     padding: 0.125rem 0.5rem;
+
+    @media (any-pointer: coarse) {
+        min-height: 44px;
+    }
 }
 
 .mde-action-btn {
     padding: 0.125rem 0.375rem;
     font-size: $font-size-sm;
     line-height: $line-height-lg;
+
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
+    }
 }
 
 // ============================================================================
@@ -283,8 +292,14 @@
     cursor: pointer;
     transition: color 0.15s, border-color 0.15s;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
+    }
+
+    @media (any-pointer: coarse) {
+        min-height: 44px;
     }
 
     &.mde-tab-active {
@@ -443,8 +458,15 @@
     color: var(--theme-text-secondary);
     cursor: pointer;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
     }
 }
 
@@ -501,6 +523,14 @@
     }
 }
 
+// Below the selection, when the visible area has no room above it (#181). The arrow points up.
+.mde-inline-toolbar-below::after {
+    top: -6px;
+    bottom: auto;
+    border-top: none;
+    border-bottom: 6px solid var(--theme-border-color);
+}
+
 .mde-inline-btn {
     padding: 0.125rem 0.375rem;
     font-size: $font-size-sm;
@@ -510,8 +540,15 @@
     background: none;
     cursor: pointer;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+        }
     }
 }
 
@@ -525,6 +562,22 @@
     cursor: row-resize;
     flex-shrink: 0;
     position: relative;
+    // A vertical drag. A sideways swipe still scrolls (TOUCH_EXPERIENCE.md section 9, the values for touch-action).
+    touch-action: pan-x;
+    user-select: none;
+    -webkit-touch-callout: none;
+
+    // The bar stays 6px. A finger gets 44px that grow up into the body, because the wrapper clips what lies below.
+    @media (any-pointer: coarse) {
+        &::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 44px;
+        }
+    }
 
     &::after {
         content: '';
@@ -538,8 +591,10 @@
         border-radius: $border-radius-sm;
     }
 
-    &:hover {
-        background-color: var(--theme-border-color);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-border-color);
+        }
     }
 }
 
@@ -758,6 +813,25 @@
     .vditor-toolbar__item .vditor-tooltipped {
         padding: $sp-8 $sp-6;
         height: var(--toolbar-height);
+    }
+
+    @media (any-pointer: coarse) {
+        .vditor {
+            --toolbar-height: 44px;
+        }
+
+        .vditor-toolbar__item .vditor-tooltipped {
+            min-width: 44px;
+        }
+    }
+
+    // Above the on-screen keyboard while a person types (#181). The script sets top, left and width from
+    // visualViewport.
+    .vditor-toolbar.mde-toolbar-pinned {
+        position: fixed;
+        z-index: 1050;
+        margin: 0;
+        box-shadow: var(--theme-shadow-sm);
     }
 
     // ------------------------------------------------------------------

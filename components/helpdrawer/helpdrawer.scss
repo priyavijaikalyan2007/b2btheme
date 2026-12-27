@@ -21,7 +21,9 @@
     position: fixed;
     top: 0;
     right: 0;
-    height: 100vh;
+    // The dynamic height keeps the bottom above the browser's toolbar on a phone (TOUCH_EXPERIENCE.md section 9,
+    // item 17).
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     background: var(--theme-surface-bg);
@@ -87,8 +89,10 @@
     transition: color 150ms ease;
     flex-shrink: 0;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
     }
 
     &:focus-visible {
@@ -109,10 +113,17 @@
     height: 100%;
     cursor: col-resize;
     z-index: 2;
+    // A vertical swipe on the edge still scrolls the page (TOUCH_EXPERIENCE.md section 9, the touch-action table).
+    touch-action: pan-y;
 
-    &:hover,
     &:active {
         background: rgba($primary, 0.2);
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            background: rgba($primary, 0.2);
+        }
     }
 }
 
@@ -123,6 +134,8 @@
 .helpdrawer-body {
     flex: 1;
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
     padding: $sp-16;
     font-family: inherit;
     font-size: $font-size-base;
@@ -169,6 +182,9 @@
         color: var(--theme-text-primary);
         padding: $sp-12;
         overflow-x: auto;
+        // A sideways scroll that reaches the end stays here, and a vertical swipe still scrolls the body
+        // (TOUCH_EXPERIENCE.md section 9, item 16).
+        overscroll-behavior-x: contain;
         border: 1px solid var(--theme-border-color);
 
         code {
@@ -247,10 +263,11 @@
 
 @media (pointer: coarse)
 {
+    // A finger takes the edge 22 px either side of it (TOUCH_EXPERIENCE.md section 7).
     .helpdrawer-resize-handle
     {
-        width: 16px;
-        left: -8px;
+        width: 44px;
+        left: -22px;
     }
 
     .helpdrawer-back-btn,

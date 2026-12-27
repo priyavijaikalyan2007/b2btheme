@@ -31,13 +31,13 @@ Facet-aware search bar that combines free-text search with structured `key:value
 | JS    | `components/facetsearch/facetsearch.js` |
 | Types | `components/facetsearch/facetsearch.d.ts` |
 
-**Requires:** Bootstrap CSS, Bootstrap Icons CSS. With `syntax: "query"`, also these three scripts, loaded before the bar is made. Without them, the bar throws and names what is missing.
+**Requires:** Bootstrap CSS, Bootstrap Icons CSS. With `syntax: "query"`, also these scripts, loaded before the bar is made. Without them, the bar throws and names what is missing.
 
 | Script | Why |
 |--------|-----|
-| `/lib/antlr4-4.13.1.js` | The ANTLR runtime that QueryLanguage's parser runs on |
-| `components/querylanguage/querylanguage.js` | The syntax colors, from the apps' own grammar (#205) |
 | `components/timezonepicker/timezonepicker.js` | The time-zone search, so the bar and the picker find a zone the same way |
+| `/lib/antlr4-4.13.1.js` | The ANTLR runtime that QueryLanguage's parser runs on. Not needed when the host passes `colorQuery` |
+| `components/querylanguage/querylanguage.js` | The syntax colors, from the apps' grammar (#205). Not needed when the host passes `colorQuery` (#203) |
 
 ## Facet Definition (`FacetDefinition`)
 
@@ -45,15 +45,17 @@ Facet-aware search bar that combines free-text search with structured `key:value
 |----------|------|---------|-------------|
 | `key` | `string` | -- | Internal key for query syntax (e.g., `"status"`) |
 | `label` | `string` | -- | Human-readable label |
-| `valueType` | `FacetValueType` | -- | `"text"`, `"enum"`, `"date"`, `"number"`, `"boolean"` |
-| `values` | `FacetValue[]` | `undefined` | Static list of valid values (for enum type). Each is a string, or `{ value, label }` |
-| `loadValues` | `(query: string) => Promise<FacetValue[]>` | `undefined` | Async value loader. Each value is a string, or `{ value, label }` |
+| `valueType` | `FacetValueType` | -- | `"text"`, `"enum"`, `"date"`, `"number"`, `"boolean"`, `"person"`, `"item"`. See **People and items** below |
+| `values` | `FacetValue[]` | `undefined` | Static list of valid values (for enum type). Each is a string, or `{ value, label, detail? }` |
+| `loadValues` | `(query: string) => Promise<FacetValue[]>` | `undefined` | Async value loader. Each value is a string, or `{ value, label, detail? }` |
 | `icon` | `string` | `undefined` | Bootstrap Icons class |
 | `multiple` | `boolean` | `false` | Allow multiple values for the same key |
 | `defaultOperator` | `string` | `":"` | Default operator |
 | `operators` | `string[]` | `[":", "!:"]` | Allowed operators |
 | `color` | `string` | `undefined` | Chip background colour |
 | `valuePlaceholder` | `string` | `undefined` | Hint for value input |
+| `browse` | `() => Promise<FacetValue \| null>` | `undefined` | Opens your own chooser, such as ExplorerPicker in a dialog. The bar shows "Browse…" after the key's values. See **People and items** below |
+| `hidden` | `boolean` | `false` | Leave the key out of the key suggestions. A typed filter on it, or one in `setParsed`'s tree, is still a chip with its label. Use it for a key the API reads but the page does not offer |
 
 ### Values With Labels
 
@@ -76,6 +78,36 @@ createFacetSearch("search", {
 - **`getFacets()` and `getQuery().facets`** give each facet a `label` when one is known. The `value` is unchanged.
 - **A string value behaves as before:** no label and no hint.
 
+### A second line: `detail`
+
+Two people can share a name. Give each value a `detail`, such as an email or a path, and the dropdown shows it as a second line under the label:
+
+```javascript
+loadValues: (q) => api.people(q).then((ps) => ps.map((p) => ({ value: p.id, label: p.name, detail: p.email })))
+```
+
+- **The id is not shown.** A value with a `detail` has no hint beside its label.
+- **A screen reader reads both,** as "Asha Rao, asha@knobby.io".
+- **Typing matches the detail too,** for values in `values`. Your `loadValues` decides its own matches.
+- **The chip shows the label only.**
+
+### People and items
+
+A `person` or an `item` key holds ids, and shows names:
+
+```javascript
+{ key: "created_by", label: "Created by", valueType: "person",
+  values: [{ value: "@me", label: "Me" }],
+  loadValues: (q) => api.values("created_by", q) },   // each { value: id, label: name, detail: email }
+{ key: "within", label: "Within", valueType: "item",
+  loadValues: (q) => api.values("within", q),          // each { value: id, label: name, detail: path }
+  browse: () => openExplorerPickerDialog() },          // resolves with { value, label, detail } or null
+```
+
+- **A pick writes the id, quoted,** such as `created_by:"u1"`, and the chip shows the name.
+- **A value of `@` and a word is a reference on a `person` key**, such as `@me` for the person who runs the query. The word is lower case letters, digits and hyphens. A pick writes the bare word, such as `me`, which the query language reads, and the dropdown's hint shows it. A tree value `{ ref: "me" }`, or the older `{ me: true }`, becomes a chip whose value is `@me`, so the label you gave `@me` fits it. A later word, such as `@my-team`, works the same way with no release.
+- **Browse.** With `browse`, the dropdown ends with "Browse…". Choosing it calls `browse()`, and the value it resolves with is written as a pick from the list is, with its label remembered for the chip. `null` means the person canceled, and nothing changes. If the person types while your chooser is open, the newer text wins, and the answer is dropped.
+
 ## Options (`FacetSearchOptions`)
 
 | Property | Type | Default | Description |
@@ -92,6 +124,7 @@ createFacetSearch("search", {
 | `disabled` | `boolean` | `false` | Disable all interaction |
 | `cssClass` | `string` | `undefined` | Additional CSS class |
 | `syntax` | `"facet" \| "query"` | `"facet"` | The language the bar reads and writes. `"query"` is the apps' query language. See [The query language](#the-query-language) |
+| `colorQuery` | `(text) => FacetSearchColorRange[]` | `window.colorQuery` | With `syntax: "query"`, colors the typed text from the host's own grammar. See [Syntax colors](#the-query-language) |
 | `onSearch` | `(query) => void` | `undefined` | Submit callback |
 | `onChange` | `(value) => void` | `undefined` | Input change callback |
 | `onFacetAdd` | `(key, value) => void` | `undefined` | Facet added callback |
@@ -184,6 +217,10 @@ An error with no `start` shows in the line under the bar only.
 
 **A pick is written as text,** at the caret, and the host's next parse makes a chip of it. So the API decides what it is. A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean`. A value after `in` is written in brackets, such as `type in ("note")`. Each pick fires `onChange`.
 
+**Date presets.** Give a date facet its presets as labeled `values`, such as `{ value: "-7d", label: "Last 7 days" }` or `{ value: "this-month", label: "This month" }`. The dropdown offers them after `created_at:`, and a pick writes the bare term, such as `created_at:-7d`, not quoted text.
+
+**Periods and `me`.** A tree value `{ period: { unit, offset } }` is written as the apps' printer writes it: `last-week`, `this-month`, `next-quarter`, or `today-3d` for three days back. A day is a period only two or more days back, because today and yesterday are relative dates. `{ ref: "me" }` and the older `{ me: true }` are written `me`, and the chip's value is `@me` (see **People and items**). A period chip's value is its spelling without its zone, so `learnLabels("created_at", [{ value: "last-week", label: "last week" }])` labels it in any zone. A period with no spelling, such as a week two back, stays text.
+
 **What the bar writes.** `getValue()` writes the chips, joined by `and`, then the typed text:
 
 | Chips | `getValue()` |
@@ -201,7 +238,22 @@ A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean
 
 **The time zone.** A date in a query depends on the zone, so a page sends a zone with each search. Put a compact [TimezonePicker](../timezonepicker/README.md#compact-form) beside the bar, with `compact: true`, and send its `getValue()` with each Parse and each search (#208).
 
-**Syntax colors.** The typed text takes the colors of the apps' grammar, which [QueryLanguage](../querylanguage/README.md) reads it with (#205). So a word is colored as the API reads it: `in` after a key is an operator, and the `in` of `meeting in march` is plain text. The colors never say a query is wrong. That is the job of Parse's errors, above.
+**Syntax colors.** The typed text takes the colors of a grammar, so a word is colored as the API reads it: `in` after a key is an operator, and the `in` of `meeting in march` is plain text. The colors never say a query is wrong. That is the job of Parse's errors, above.
+
+The host should color with its own grammar, through the `colorQuery` option (#203). It is a function from the text to its colored ranges, which the bar calls each time the text changes:
+
+```typescript
+type FacetSearchColorKind = "keyword" | "key" | "operator" | "value" | "variable";
+interface FacetSearchColorRange { start: number; end: number; kind: FacetSearchColorKind }
+
+createFacetSearch("search", { facets, syntax: "query", colorQuery: (text) => colorWithMyGrammar(text) });
+```
+
+- `start` and `end` count UTF-16 units, as a JavaScript string does, and `end` is not in the range.
+- Plain text has no range.
+- Each kind takes the token in the table below.
+
+Without `colorQuery`, the bar uses `window.colorQuery`, which [QueryLanguage](../querylanguage/README.md) publishes from a copy of the apps' grammar (#205). That copy is tech debt: the library should not hold one app's grammar. It will leave the library once its hosts pass `colorQuery`.
 
 | Part | Token |
 |------|-------|
@@ -213,6 +265,11 @@ A value is quoted unless its facet's `valueType` is `number`, `date` or `boolean
 | An error's and a warning's marks | `--theme-query-error`, `--theme-query-warning` |
 
 Each token has a light and a dark value, and passes 4.5 to 1 on the bar and on a chip. The colored text is drawn by the layer behind the input, which also draws the marks. The input itself draws only the caret, the placeholder and the selection.
+
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer the field, each chip's remove button, the clear button and the dropdown's items are 44 px (`TOUCH_EXPERIENCE.md` section 7). A dropdown item is chosen on the click, at the release.
+- **Hover and scroll.** Hover colors show only on a device with hover. A scroll that reaches the end of the dropdown stays in it.
 
 ## Keyboard Interaction
 

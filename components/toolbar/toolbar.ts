@@ -3201,6 +3201,8 @@ export class Toolbar implements ToolbarHandle
         const handler = item.onSubmit;
         input.addEventListener("keydown", (e: KeyboardEvent) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             if (this.matchesKeyCombo(e, "inputSubmit"))
             {
@@ -3889,6 +3891,8 @@ export class Toolbar implements ToolbarHandle
      */
     private handleKeyDown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         // KeyTip activation on Alt press
         if (this.matchesKeyCombo(e, "toggleKeyTips")
@@ -4282,6 +4286,8 @@ export class Toolbar implements ToolbarHandle
      */
     private handleResizeKeyboard(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const isH = (this.currentOrientation === "horizontal");
         const delta = this.resolveResizeDelta(e, isH);

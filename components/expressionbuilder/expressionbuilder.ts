@@ -112,6 +112,12 @@ export interface QueryValue
     resource?: string;
     var?: string;
     param?: string;
+    /** A whole day, week, month, quarter or year, counted from the current one, with `zone` beside it. */
+    period?: { unit: "day" | "week" | "month" | "quarter" | "year"; offset: number };
+    /** A reference, a word the API reads when the query runs, such as "me" for the person who runs it. */
+    ref?: string;
+    /** The person who runs the query, the older form of `{ ref: "me" }`. The builder reads it and writes `ref`. */
+    me?: true;
 }
 
 /** A node of the tree. `op` is a name, such as "OnOrAfter". */
@@ -155,9 +161,14 @@ export interface ExpressionBuilderFacet
 {
     key: string;
     label: string;
-    valueType: "text" | "enum" | "date" | "number" | "boolean";
-    values?: Array<string | { value: string; label: string }>;
-    loadValues?: (query: string) => Promise<Array<string | { value: string; label: string }>>;
+    /**
+     * A `person` or an `item` value is an id, a `resource` in the tree. On a `person` key, a value such as `@me` is a
+     * reference, `{ ref: "me" }` in the tree. `@me` is the person who runs the query.
+     */
+    valueType: "text" | "enum" | "date" | "number" | "boolean" | "person" | "item";
+    /** Suggested values. `detail` shows beside the label, such as a person's email, to tell two apart. */
+    values?: Array<string | { value: string; label: string; detail?: string }>;
+    loadValues?: (query: string) => Promise<Array<string | { value: string; label: string; detail?: string }>>;
     /** The operators a filter on this key may use: words such as "on-or-after", or the bar's symbols. */
     operators?: string[];
     /**
@@ -168,6 +179,36 @@ export interface ExpressionBuilderFacet
     relationship?: boolean;
     /** The link's own fields, for `link ( … )` on this key: provenance, confidence, at, and its properties. */
     link?: ExpressionBuilderFacet[];
+    /** Not offered in a new row's key list. A row that already uses the key shows it as its key. */
+    hidden?: boolean;
+    /**
+     * Opens the host's own chooser, such as ExplorerPicker in a dialog. An `item` row shows a Browse button that
+     * calls it. Resolve with the chosen value, or null when the person cancels.
+     */
+    browse?: () => Promise<{ value: string; label: string; detail?: string } | null>;
+    /**
+     * The value cell's control in place of the type's default: the host's own control for this key. The builder
+     * calls it each time it draws the row, and destroys the control before it draws again.
+     */
+    mount?: (host: HTMLElement, context: ValueCellContext) => ValueCellControl;
+}
+
+/** What a host's own value control is given (spec section 5.4). */
+export interface ValueCellContext
+{
+    /** The row's values: one, or several when the operator is `in`. Empty for a new row. */
+    values: QueryValue[];
+    /** Whether the operator takes several values. */
+    multiple: boolean;
+    disabled: boolean;
+    /** Call with the new values when the person commits a change. The builder draws the row again. */
+    onChange(values: QueryValue[]): void;
+}
+
+/** A host's value control, as `mount` returns it. */
+export interface ValueCellControl
+{
+    destroy(): void;
 }
 
 export interface ExpressionBuilderOptions
@@ -195,6 +236,11 @@ export interface ExpressionBuilderHandle
      * whose text it is in, or above the rows.
      */
     setParsed(parsed: { tree?: QueryTree; errors?: QueryDiagnostic[]; warnings?: QueryDiagnostic[] }): void;
+    /**
+     * Labels for a key's values, such as the names the API's Parse answer gives for the ids in its tree. A row
+     * shows a person or an item by its label, never its id, when one is known.
+     */
+    learnLabels(key: string, values: Array<string | { value: string; label: string; detail?: string }>): void;
     focus(): void;
     enable(): void;
     disable(): void;
@@ -221,7 +267,28 @@ const OPS_BY_TYPE: Record<ExpressionBuilderFacet["valueType"], string[]> = {
         "exists", "missing"],
     date: ["on", "after", "before", "on-or-after", "on-or-before", "exists", "missing"],
     boolean: ["is", "is-not", "exists", "missing"],
+    person: ["equals", "not-equals", "in", "exists", "missing"],
+    item: ["equals", "not-equals", "in", "exists", "missing"],
 };
+
+/**
+ * A reference on a `person` key, such as `@me`: `@` and a word. The query language writes the bare word, and the tree
+ * writes `{ ref: word }`. The pattern is strict, so no email and no id matches it.
+ */
+const REFERENCE = /^@([a-z][a-z0-9-]*)$/;
+
+/** The word of a reference value, such as "me" for "@me", or null when the value is not a reference. */
+function referenceWord(value: string): string | null
+{
+    return REFERENCE.exec(value)?.[1] ?? null;
+}
+
+/** A tree value's reference word: its `ref`, or "me" for the older `{ me: true }`. Null when it is not a reference. */
+function treeReference(v: QueryValue): string | null
+{
+    if (v.ref !== undefined) { return referenceWord("@" + v.ref); }
+    return (v.me === true) ? "me" : null;
+}
 
 /**
  * The bar's symbols and the short forms, as words. `:` is read as `equals`: it means the key's default, which
@@ -376,6 +443,108 @@ function withoutSpans(node: QueryNode): QueryNode
     return JSON.parse(JSON.stringify(node, (k, v) => (k === "span" ? undefined : v)));
 }
 
+/** A relative date's ISO 8601 duration, as the apps' tree writes it, such as -P30D or PT6H. */
+const DURATION = /^(-?)P(T?)(\d+)([HDWMY])$/;
+
+/** The language's unit for each duration unit: hours, days, weeks, months and years. */
+const TERM_UNITS: Record<string, string> = { H: "h", D: "d", W: "w", M: "mo", Y: "y" };
+
+/** The units of a period the language writes as last-, this- or next-. A day is written today-3d. */
+const TERM_PERIODS = new Set(["week", "month", "quarter", "year"]);
+
+/**
+ * A relative date or a period as the language writes it, such as -30d, today, today-3d or last-week, without its
+ * zone, as FacetSearch writes it. Null for a form the language has no spelling for.
+ */
+function termText(v: QueryValue): string | null
+{
+    if (v.relative !== undefined)
+    {
+        const m = DURATION.exec(v.relative.duration);
+        if (!m) { return null; }
+        const zero = Number(m[3]) === 0;
+        const anchor = v.relative.anchor;
+        if (anchor === "today" || anchor === "yesterday") { return zero ? anchor : null; }
+        if (anchor !== "now") { return null; }
+        return zero ? "now" : (m[1] === "-" ? "-" : "+") + m[3] + TERM_UNITS[m[4]];
+    }
+    if (v.period !== undefined)
+    {
+        const { unit, offset } = v.period;
+        if (!Number.isInteger(offset)) { return null; }
+        if (unit === "day") { return (offset <= -2) ? "today-" + (-offset) + "d" : null; }
+        if (!TERM_PERIODS.has(unit) || offset < -1 || offset > 1) { return null; }
+        return ["last-", "this-", "next-"][offset + 1] + unit;
+    }
+    return null;
+}
+
+/**
+ * The tree value of a term, as the apps' tree writes it (Formats.Duration and TreeBuilder.cs): `termText` read
+ * backwards, so a preset such as -7d becomes the value the API makes of it. Null when the text is not a term.
+ */
+function termValue(text: string): QueryValue | null
+{
+    if (text === "now") { return { relative: { anchor: "now", duration: "PT0H" } }; }
+    if (text === "today" || text === "yesterday") { return { relative: { anchor: text, duration: "P0D" } }; }
+
+    const relative = /^([+-])([1-9]\d*)(h|d|w|mo|y)$/.exec(text);
+    if (relative)
+    {
+        const unit = Object.keys(TERM_UNITS).find((u) => TERM_UNITS[u] === relative[3])!;
+        const sign = (relative[1] === "-") ? "-" : "";
+        return { relative: { anchor: "now", duration: sign + "P" + (unit === "H" ? "T" : "") + relative[2] + unit } };
+    }
+
+    const day = /^today-([1-9]\d*)d$/.exec(text);
+    if (day && Number(day[1]) >= 2) { return { period: { unit: "day", offset: -Number(day[1]) } }; }
+
+    const period = /^(last|this|next)-(week|month|quarter|year)$/.exec(text);
+    if (period)
+    {
+        const offset = ["last", "this", "next"].indexOf(period[1]) - 1;
+        return { period: { unit: period[2] as "week" | "month" | "quarter" | "year", offset } };
+    }
+    return null;
+}
+
+/** Whether the text is a day as a date row holds it, YYYY-MM-DD. */
+function isDay(text: string): boolean
+{
+    return /^\d{4}-\d{2}-\d{2}$/.test(text);
+}
+
+/** The local midnight of a day, as DatePicker holds it. Date's own parse reads YYYY-MM-DD as UTC, a day off. */
+function dateOfDay(day: string): Date
+{
+    const [y, m, d] = day.split("-").map(Number);
+    return new Date(y, m - 1, d);
+}
+
+/** A DatePicker date as a day, YYYY-MM-DD, in local time. */
+function dayOfDate(date: Date): string
+{
+    const pad = (n: number): string => String(n).padStart(2, "0");
+    return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+}
+
+/** Whether a date row can hold the text: a day, or a term the language writes, such as `-7d` or `last-week`. */
+function isDateText(text: string): boolean
+{
+    return isDay(text) || termValue(text) !== null;
+}
+
+/** A value a facet suggests: the value, or the value with its label and detail. */
+type Answer = NonNullable<ExpressionBuilderFacet["values"]>[number];
+
+/** The values whose label, value or detail holds the query, in any case. */
+function matching(values: Answer[] = [], q: string): Answer[]
+{
+    const lower = q.toLowerCase();
+    return values.filter((v) => (typeof v === "string" ? [v] : [v.label, v.value, v.detail ?? ""])
+        .some((t) => t.toLowerCase().includes(lower)));
+}
+
 /**
  * A value as the input holds it, or null when the builder has no editor for it on this facet. A value on a
  * relationship key is an item's id, which the API's binder writes as `resource`.
@@ -383,12 +552,17 @@ function withoutSpans(node: QueryNode): QueryNode
 function valueText(v: QueryValue, facet: ExpressionBuilderFacet): string | null
 {
     const t = facet.valueType;
-    if (facet.relationship && v.resource !== undefined) { return v.resource; }
+    // A host's own control edits any form, so its row holds each value as JSON.
+    if (facet.mount) { return JSON.stringify(v); }
+    const word = (t === "person") ? treeReference(v) : null;
+    if (word !== null) { return "@" + word; }
+    if ((facet.relationship || t === "person" || t === "item") && v.resource !== undefined) { return v.resource; }
     if ((t === "text" || t === "enum") && v.text !== undefined) { return v.text; }
     if (t === "number" && v.number !== undefined) { return String(v.number); }
     if (t === "boolean" && v.boolean !== undefined) { return String(v.boolean); }
-    if (t === "date" && v.date !== undefined && v.time === undefined) { return v.date; }
-    return null;
+    if (t === "date" && v.date !== undefined) { return (v.time === undefined) ? v.date : null; }
+    // A relative date or a period is the term the language writes for it, such as -7d or last-week.
+    return (t === "date") ? termText(v) : null;
 }
 
 /** Why a node is kept as it came, or null when the builder can edit it. */
@@ -575,9 +749,9 @@ export function isComplete(row: FilterRow, facet: ExpressionBuilderFacet | undef
 
     const filled = row.values.filter((v) => v.trim() !== "");
     const fits = (v: string): boolean =>
-        (facet.relationship) ? true
+        (facet.relationship || facet.mount) ? true
             : (facet.valueType === "number") ? v.trim() !== "" && Number.isFinite(Number(v))
-                : (facet.valueType === "date") ? /^\d{4}-\d{2}-\d{2}$/.test(v)
+                : (facet.valueType === "date") ? isDateText(v)
                     : (facet.valueType === "boolean") ? v === "true" || v === "false" : true;
 
     switch (arity(row.op))
@@ -591,13 +765,21 @@ export function isComplete(row: FilterRow, facet: ExpressionBuilderFacet | undef
 /** A value from what the input holds. A date keeps the zone of the one it came from; an item's id is a resource. */
 function valueOf(text: string, original: QueryValue | undefined, facet: ExpressionBuilderFacet): QueryValue
 {
-    if (facet.relationship) { return { resource: text }; }
+    if (facet.mount) { return JSON.parse(text) as QueryValue; }
+    const word = (facet.valueType === "person") ? referenceWord(text) : null;
+    if (word !== null) { return { ref: word }; }
+    if (facet.relationship || facet.valueType === "person" || facet.valueType === "item") { return { resource: text }; }
     switch (facet.valueType)
     {
         case "number": return { number: Number(text) };
         case "boolean": return { boolean: text === "true" };
-        // A new date is read in the page's zone, which the host sends with Print.
-        case "date": return original?.zone ? { date: text, zone: original.zone } : { date: text };
+        // A new date is read in the page's zone, which the host sends with Print. A term, such as -7d, is the
+        // relative date or period the API makes of it.
+        case "date":
+        {
+            const value = termValue(text) ?? { date: text };
+            return original?.zone ? { ...value, zone: original.zone } : value;
+        }
         default: return { text };
     }
 }
@@ -1410,6 +1592,12 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
     private uses = new Map<string, number>();
     /** Counts the value lists, so each has its own id. */
     private lists = 0;
+    /** Known labels, by lower-case key, then by value: from the facets, their answers and learnLabels. */
+    private readonly labels = new Map<string, Map<string, string>>();
+    /** The components in the value cells drawn last, destroyed before each draw (spec section 5.4). */
+    private controls: ValueCellControl[] = [];
+    /** The components to create once the draw is in the document, which their factories need. */
+    private mounts: Array<() => void> = [];
 
     constructor(containerId: string, options: ExpressionBuilderOptions)
     {
@@ -1431,6 +1619,20 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
                 + "FacetSearch takes.");
         }
 
+        const all = options.facets.flatMap((f) => [f, ...(f.link ?? [])]);
+        const person = all.find((f) => f.valueType === "person" && !f.mount);
+        if (person && typeof window.createPeoplePicker !== "function")
+        {
+            throw new Error(`${LOG_PREFIX} The key "${person.key}" holds people, which a row picks with `
+                + "window.createPeoplePicker. Load components/peoplepicker/peoplepicker.js before this one.");
+        }
+        const date = all.find((f) => f.valueType === "date" && !f.mount);
+        if (date && typeof window.createDatePicker !== "function")
+        {
+            throw new Error(`${LOG_PREFIX} The key "${date.key}" holds dates, which a row picks with `
+                + "window.createDatePicker. Load components/datepicker/datepicker.js before this one.");
+        }
+
         this.opts = options;
         this.id = "expressionbuilder-" + (++instanceCounter);
         for (const f of options.facets)
@@ -1439,6 +1641,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             (f.link ?? []).forEach(facetOps);
             this.facets.set(f.key.toLowerCase(), f);
         }
+        for (const f of all) { this.remember(f.key, f.values ?? []); }
         this.root = rootOf(options.tree ?? {}, this.facets);
         this.ret = [...(options.tree?.return ?? [])];
         this.meant = JSON.stringify(meaning(treeOf(this.root, this.facets, this.ret).root));
@@ -1513,10 +1716,18 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
 
     getElement(): HTMLElement | null { return this.el; }
 
+    learnLabels(key: string, values: Array<string | { value: string; label: string; detail?: string }>): void
+    {
+        if (this.destroyed) { return; }
+        this.remember(key, values);
+        this.render();
+    }
+
     destroy(): void
     {
         if (this.destroyed) { return; }
         this.destroyed = true;
+        this.unmount();
         this.closeMenu(false);
         this.dragClear("destroy");
         this.gestures?.destroy();
@@ -1685,6 +1896,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
     {
         if (!this.body) { return; }
         this.closeMenu(false);
+        this.unmount();
         while (this.body.firstChild) { this.body.removeChild(this.body.firstChild); }
         this.lineOf.clear();
         this.rowOfLine.clear();
@@ -1718,6 +1930,10 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         grid.style.setProperty("--eb-depth", String(depth));
         grid.appendChild(this.renderLevel(this.root, { grid: this.top, path: [], at: [], depth, ends: [], runs: [] }));
         this.body.append(grid, this.renderFooter());
+        // The components find their hosts by id, so they are made once the draw is in the document.
+        const mounts = this.mounts;
+        this.mounts = [];
+        mounts.forEach((mount) => mount());
 
         for (const row of Array.from(this.checked))
         {
@@ -1850,7 +2066,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         if (!facet) { return "a new condition"; }
         if (row.op === "where") { return facet.label + " has one where"; }
         if (row.variable !== undefined) { return facet.label + " is the same item as ?" + row.variable; }
-        return [facet.label, OP_LABELS[row.op] ?? row.op, ...row.values.filter((v) => v.trim() !== "")].join(" ");
+        return [facet.label, OP_LABELS[row.op] ?? row.op,
+            ...row.values.filter((v) => v.trim() !== "").map((v) => this.valueWords(facet, v))].join(" ");
     }
 
     private checkBox(row: Row, n: number): HTMLElement
@@ -1989,7 +2206,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         row: FilterRow, grid: Grid): void
     {
         const facet = grid.scope.get(row.key.toLowerCase());
-        const keys = Array.from(grid.scope.values()).map((f): [string, string] => [f.key, f.label]);
+        const keys = Array.from(grid.scope.values()).filter((f) => !f.hidden || f.key === facet?.key)
+            .map((f): [string, string] => [f.key, f.label]);
         const key = this.select("key", [["", "Choose a key"], ...keys], row.key, "Key");
         key.addEventListener("change", () => this.act("key", this.placed(row).path, () =>
         {
@@ -2028,8 +2246,10 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         if (row.op !== "where" && row.variable === undefined)
         {
             const values = createElement("span", [`${CLS}-values`]);
-            row.values.forEach((_v, i) => values.appendChild(this.valueInput(row, facet, i)));
-            if (arity(row.op) === "many")
+            const whole = (arity(row.op) !== "none") ? this.wholeCell(row, facet) : null;
+            if (whole) { values.appendChild(whole); }
+            else { row.values.forEach((_v, i) => values.appendChild(this.valueInput(row, facet, i))); }
+            if (!whole && arity(row.op) === "many")
             {
                 const more = this.button("add-value", "Add a value", "bi-plus", "Value");
                 more.addEventListener("click", () =>
@@ -2046,9 +2266,18 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         const draft = this.draftReason(row, facet);
         if (draft)
         {
-            line.classList.add(`${CLS}-row-draft`);
-            valueCell.appendChild(createElement("span", [`${CLS}-draft`], draft));
+            this.markDraft(line, draft);
         }
+    }
+
+    /**
+     * Marks a row a draft, and says what it still needs on a line of its own under the value. Beside the value,
+     * the note made the row too wide for a dialog of 960 px.
+     */
+    private markDraft(line: HTMLElement, needs: string): void
+    {
+        line.classList.add(`${CLS}-row-draft`);
+        line.appendChild(createElement("span", [`${CLS}-draft`], needs));
     }
 
     /** What a condition still needs, or null when it is complete. */
@@ -2059,6 +2288,10 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             return nodeOf(row.where!, this.facets, this.uses) ? null : "Needs a condition inside";
         }
         if (isComplete(row, facet, this.uses)) { return null; }
+        if (facet.valueType === "date" && !facet.mount && row.values.some((v) => v.trim() !== "" && !isDateText(v)))
+        {
+            return "Needs a day or a term, such as -7d";
+        }
         return (row.variable !== undefined) ? `Needs a second use of ?${row.variable}` : "Needs a value";
     }
 
@@ -2149,8 +2382,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
 
         if (!row.left || !row.right || row.left === row.right)
         {
-            line.classList.add(`${CLS}-row-draft`);
-            valueCell.appendChild(createElement("span", [`${CLS}-draft`], "Needs two different items"));
+            this.markDraft(line, "Needs two different items");
         }
     }
 
@@ -2159,6 +2391,14 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
     {
         const role = `value-${i}`;
         const label = facet.label + (row.values.length > 1 ? " value " + (i + 1) : " value");
+        if (facet.valueType === "item")
+        {
+            return this.withRemove(this.itemCell(row, facet, i, role, label), row, i, label);
+        }
+        if (facet.valueType === "date")
+        {
+            return this.withRemove(this.dateCell(row, facet, i, role, label), row, i, label);
+        }
         let input: HTMLInputElement | HTMLSelectElement;
 
         if (facet.valueType === "boolean")
@@ -2173,13 +2413,8 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         }
         else
         {
-            input = document.createElement("input");
-            input.type = (facet.valueType === "date") ? "date" : (facet.valueType === "number") ? "number" : "text";
-            input.className = `form-control form-control-sm ${CLS}-value`;
-            input.value = row.values[i];
-            setAttr(input, "data-role", role);
-            setAttr(input, "aria-label", label);
-            input.disabled = !!this.opts.disabled;
+            input = this.textInput(role, row.values[i], label);
+            if (facet.valueType === "number") { input.type = "number"; }
         }
 
         input.addEventListener("input", () => { row.values[i] = input.value; });
@@ -2195,6 +2430,12 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         {
             wrap.appendChild(this.suggestValues(input, facet));
         }
+        return this.withRemove(wrap, row, i, label);
+    }
+
+    /** A value's Remove button, when the operator takes several values and the row has more than one. */
+    private withRemove(wrap: HTMLElement, row: FilterRow, i: number, label: string): HTMLElement
+    {
         if (arity(row.op) !== "many" || row.values.length === 1) { return wrap; }
 
         const remove = this.button(`remove-${i}`, "Remove " + label, "bi-x", "");
@@ -2206,6 +2447,397 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         });
         wrap.appendChild(remove);
         return wrap;
+    }
+
+    // ── Value cells with components (spec sections 5.4 and 5.5) ──
+
+    /** Records labels for a key's values. */
+    private remember(key: string, values: Array<string | { value: string; label: string }>): void
+    {
+        const k = key.toLowerCase();
+        const known = this.labels.get(k) ?? new Map<string, string>();
+        for (const v of values) { if (typeof v !== "string") { known.set(v.value, v.label); } }
+        this.labels.set(k, known);
+    }
+
+    /** A value as a person reads it: its known label, the word of a reference such as `@me`, or the value. */
+    private valueWords(facet: ExpressionBuilderFacet, value: string): string
+    {
+        const known = this.labels.get(facet.key.toLowerCase())?.get(value);
+        if (known !== undefined) { return known; }
+        const word = (facet.valueType === "person") ? referenceWord(value) : null;
+        if (word !== null) { return word; }
+        if (!facet.mount) { return value; }
+        const v = JSON.parse(value) as QueryValue;
+        return v.resource ?? v.text ?? treeReference(v) ?? String(v.number ?? v.boolean ?? v.date ?? value);
+    }
+
+    /** Destroys the components of the last draw. */
+    private unmount(): void
+    {
+        const controls = this.controls;
+        this.controls = [];
+        this.mounts = [];
+        controls.forEach((c) => c.destroy());
+    }
+
+    /**
+     * A change from a component, applied now and drawn after the component's own handler returns. Drawing
+     * destroys the component, which must not happen while it is still handling the event.
+     */
+    private commitLater(row: FilterRow, role: string, change: () => void): void
+    {
+        change();
+        queueMicrotask(() =>
+        {
+            if (this.destroyed || !this.gridOf.has(row)) { return; }
+            this.act("value", this.placed(row).path, () => ({ row, role }));
+        });
+    }
+
+    /** A host element with its own id, for a component's factory, which takes a container id. */
+    private host(): HTMLElement
+    {
+        const host = createElement("span", [`${CLS}-control`]);
+        setAttr(host, "id", `${this.id}-control-${++this.lists}`);
+        return host;
+    }
+
+    /** The cell for a key whose control holds all its values: a host's `mount`, or PeoplePicker for a person. */
+    private wholeCell(row: FilterRow, facet: ExpressionBuilderFacet): HTMLElement | null
+    {
+        if (facet.mount) { return this.mountCell(row, facet); }
+        return (facet.valueType === "person") ? this.personCell(row, facet) : null;
+    }
+
+    private mountCell(row: FilterRow, facet: ExpressionBuilderFacet): HTMLElement
+    {
+        const host = this.host();
+        const filled = row.values.filter((v) => v.trim() !== "");
+        this.mounts.push(() =>
+        {
+            this.controls.push(facet.mount!(host, {
+                values: filled.map((v) => JSON.parse(v) as QueryValue),
+                multiple: arity(row.op) === "many",
+                disabled: !!this.opts.disabled,
+                onChange: (values) => this.commitLater(row, "value-0", () =>
+                {
+                    row.values = values.length > 0 ? values.map((v) => JSON.stringify(v)) : [""];
+                    row.original = row.values.map(() => undefined);
+                }),
+            }));
+        });
+        return host;
+    }
+
+    /** PeoplePicker, holding the row's people: several for `in`, else one, the last picked (spec section 5.4). */
+    private personCell(row: FilterRow, facet: ExpressionBuilderFacet): HTMLElement
+    {
+        const host = this.host();
+        const person = (v: string | { value: string; label: string; detail?: string }) => (typeof v === "string")
+            ? { id: v, name: this.valueWords(facet, v) }
+            : { id: v.value, name: v.label, ...(v.detail ? { email: v.detail } : {}) };
+        const suggested = facet.values ?? [];
+        const search = (q: string): Promise<Array<string | { value: string; label: string; detail?: string }>> =>
+        {
+            if (facet.loadValues) { return facet.loadValues(q); }
+            const lower = q.toLowerCase();
+            return Promise.resolve(suggested.filter((v) => (typeof v === "string" ? [v] : [v.label, v.value,
+                v.detail ?? ""]).some((t) => t.toLowerCase().includes(lower))));
+        };
+        const before = new Map(row.values.map((v, i) => [v, row.original[i]]));
+        const many = arity(row.op) === "many";
+        const label = facet.label + (many ? " values" : " value");
+
+        this.mounts.push(() =>
+        {
+            const picker = window.createPeoplePicker!(host.id, {
+                // Chips keep the input in view, so a person can type another name, and the focus has a place to
+                // return to. PeoplePicker's single mode hides its input once someone is picked.
+                multiple: true,
+                size: "sm",
+                // Two people with one name look different by their email (request 4).
+                showEmail: true,
+                selected: row.values.filter((v) => v.trim() !== "").map(person),
+                frequentContacts: suggested.map(person),
+                minSearchChars: 1,
+                disabled: !!this.opts.disabled,
+                onSearch: (q) => search(q).then((answer) =>
+                {
+                    this.remember(facet.key, answer);
+                    return answer.map(person);
+                }),
+                onChange: (people) => this.commitLater(row, "value-0", () =>
+                {
+                    // A one-person row keeps the last pick, so a second pick replaces the first.
+                    const ids = people.map((p) => p.id).slice(many ? 0 : -1);
+                    this.remember(facet.key, people.map((p) => ({ value: p.id, label: p.name })));
+                    row.values = ids.length > 0 ? ids : [""];
+                    row.original = row.values.map((v) => before.get(v));
+                }),
+            });
+            const input = picker.getElement().querySelector<HTMLInputElement>(".peoplepicker-input");
+            if (input)
+            {
+                setAttr(input, "data-role", "value-0");
+                setAttr(input, "aria-label", label);
+            }
+            this.controls.push(picker);
+        });
+        return host;
+    }
+
+    /**
+     * A date's value: DatePicker for a day, and beside it a box for a term, such as -7d (spec section 5.4). The
+     * box offers the key's presets, such as "Last 7 days", in a list that opens on a tap, and takes any term the
+     * language writes. A row holds a day or a term, never both. Text that is neither leaves the row a draft.
+     */
+    private dateCell(row: FilterRow, facet: ExpressionBuilderFacet, i: number, role: string, label: string): HTMLElement
+    {
+        const wrap = createElement("span", [`${CLS}-value-item`, `${CLS}-date`]);
+        const host = this.host();
+        wrap.appendChild(host);
+
+        const held = row.values[i];
+        const day = isDay(held) ? held : "";
+        this.mounts.push(() =>
+        {
+            const picker = window.createDatePicker!(host.id, {
+                size: "sm",
+                // A grid row has no room for the format line and its help.
+                showFormatHint: false,
+                showFormatHelp: false,
+                disabled: !!this.opts.disabled,
+                ...(day ? { value: dateOfDay(day) } : {}),
+                onChange: (date) =>
+                {
+                    // DatePicker reports on each blur, so only a new day changes the row. Clearing it clears a day,
+                    // and leaves a term alone, since the picker never showed one.
+                    const next = date ? dayOfDate(date) : (day ? "" : held);
+                    if (next === row.values[i]) { return; }
+                    this.commitLater(row, role, () => { row.values[i] = next; });
+                },
+            });
+            // DatePicker starts on today when it has no value, so a row with no day, or with a term, clears it.
+            // Its onChange then reports no day, which leaves the row as it is.
+            if (!day) { picker.setValue(null); }
+            const input = host.querySelector<HTMLInputElement>(".datepicker-input");
+            if (input)
+            {
+                setAttr(input, "data-role", role);
+                setAttr(input, "aria-label", label);
+            }
+            this.controls.push(picker);
+        });
+
+        // The term box holds a term the row holds, or text typed that is not yet a day or a term.
+        const presetRole = `preset-${i}`;
+        const box = this.textInput(presetRole, (held !== "" && !day) ? held : "", label + " term");
+        box.placeholder = "Term, such as -7d";
+        // It writes the row only on a change or a pick. The picker shares the value, so a keystroke must not
+        // clear a day the picker still shows.
+        const commit = (text: string): void =>
+        {
+            if (text === row.values[i]) { return; }
+            row.values[i] = text;
+            this.act("value", this.placed(row).path, () => ({ row, role: presetRole }));
+        };
+        const lookup = this.lookup(box, label + " presets",
+            (q) => Promise.resolve(matching(facet.values, q)),
+            (v) =>
+            {
+                box.value = (typeof v === "string") ? v : v.value;
+                commit(box.value);
+            }, true);
+        // A pick redraws the row, so a change from the old box after it changes nothing.
+        box.addEventListener("change", () => { if (box.isConnected) { commit(box.value.trim()); } });
+        wrap.append(box, lookup.list);
+        return wrap;
+    }
+
+    /**
+     * An item's value: a search that shows the item's name, never its id, with each answer's detail, and the
+     * host's Browse when the facet has one. Only a pick sets the value. Typed text that is not picked is put back
+     * to the name of the item the row holds.
+     */
+    private itemCell(row: FilterRow, facet: ExpressionBuilderFacet, i: number, role: string, label: string): HTMLElement
+    {
+        const wrap = createElement("span", [`${CLS}-value-item`, `${CLS}-lookup`]);
+        const shown = (): string => (row.values[i].trim() === "") ? "" : this.valueWords(facet, row.values[i]);
+        const input = this.textInput(role, shown(), label);
+        const choose = (v: Answer): void =>
+        {
+            if (this.destroyed || !this.gridOf.has(row)) { return; }
+            this.remember(facet.key, [v]);
+            row.values[i] = (typeof v === "string") ? v : v.value;
+            row.original[i] = undefined;
+            this.act("value", this.placed(row).path, () => ({ row, role }));
+        };
+        const load = (q: string): Promise<Answer[]> =>
+            facet.loadValues ? facet.loadValues(q) : Promise.resolve(matching(facet.values, q));
+        const lookup = this.lookup(input, label, load, choose, false);
+        input.addEventListener("blur", () => { input.value = shown(); });
+        wrap.append(input, lookup.list);
+
+        if (facet.browse)
+        {
+            const browse = this.button(`browse-${i}`, "Browse for " + label, "bi-folder2-open", "Browse");
+            browse.addEventListener("click", () =>
+            {
+                facet.browse!().then((v) => { if (v) { lookup.close(); choose(v); } })
+                    .catch((err) => logError("Browse failed for " + facet.key + ":", err));
+            });
+            wrap.appendChild(browse);
+        }
+        return wrap;
+    }
+
+    /** A text input for a value, with the attributes each one has. */
+    private textInput(role: string, value: string, label: string): HTMLInputElement
+    {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = `form-control form-control-sm ${CLS}-value`;
+        // The builder's own suggestions are the only ones a person should see here, not saved form entries.
+        input.autocomplete = "off";
+        input.value = value;
+        input.disabled = !!this.opts.disabled;
+        setAttr(input, "data-role", role);
+        setAttr(input, "aria-label", label);
+        return input;
+    }
+
+    /**
+     * A list of answers under a text input, as a combobox: an item's search, or a date's presets. Typing asks
+     * `load`, after a pause, and a pick by click, tap or Enter calls `pick`. With `opens`, a click, a tap or
+     * ArrowDown opens the list with every answer, so a tap shows the choices as a select would. The focus alone
+     * does not open it, since a redraw puts the focus back on the input after each pick.
+     */
+    private lookup(input: HTMLInputElement, label: string, load: (q: string) => Promise<Answer[]>,
+        pick: (v: Answer) => void, opens: boolean): { list: HTMLElement; close: () => void }
+    {
+        const list = createElement("ul", [`${CLS}-lookup-list`]);
+        list.id = `${this.id}-lookup-${++this.lists}`;
+        list.hidden = true;
+        // It scrolls a long answer list, so it has a stable name (ADR-162).
+        setAttr(list, "data-dui-region", "expressionbuilder:lookup-list");
+        setAttr(list, "role", "listbox");
+        setAttr(list, "aria-label", label);
+        setAttr(input, "role", "combobox");
+        setAttr(input, "aria-autocomplete", "list");
+        setAttr(input, "aria-expanded", "false");
+        setAttr(input, "aria-controls", list.id);
+
+        let answers: Answer[] = [];
+        let active = -1;
+        let timer: number | undefined;
+        let asked = 0;
+
+        // The grid scrolls sideways, which would clip a list inside it, so the list is fixed to the window. It sits
+        // under the input, or above it when there is more room there, and follows the input as the page scrolls.
+        const place = (): void =>
+        {
+            const box = input.getBoundingClientRect();
+            const below = window.innerHeight - box.bottom;
+            const height = list.offsetHeight;
+            list.style.left = box.left + "px";
+            list.style.minWidth = box.width + "px";
+            list.style.top = ((height > below && box.top > below) ? box.top - height : box.bottom) + "px";
+        };
+        const onScroll = (): void => place();
+        const close = (): void =>
+        {
+            list.hidden = true;
+            active = -1;
+            setAttr(input, "aria-expanded", "false");
+            input.removeAttribute("aria-activedescendant");
+            window.removeEventListener("scroll", onScroll, true);
+        };
+        const choose = (v: Answer): void =>
+        {
+            close();
+            pick(v);
+        };
+        const highlight = (n: number): void =>
+        {
+            active = n;
+            Array.from(list.children).forEach((li, k) => li.classList.toggle(`${CLS}-lookup-active`, k === n));
+            if (n >= 0) { setAttr(input, "aria-activedescendant", `${list.id}-${n}`); }
+        };
+        const show = (values: Answer[]): void =>
+        {
+            answers = values;
+            while (list.firstChild) { list.removeChild(list.firstChild); }
+            values.forEach((v, k) =>
+            {
+                const li = createElement("li", [`${CLS}-lookup-option`]);
+                li.id = `${list.id}-${k}`;
+                setAttr(li, "role", "option");
+                li.appendChild(createElement("span", [`${CLS}-lookup-label`], typeof v === "string" ? v : v.label));
+                if (typeof v !== "string" && v.detail)
+                {
+                    li.appendChild(createElement("span", [`${CLS}-lookup-detail`], v.detail));
+                }
+                // The press keeps the focus in the input, and the release chooses (TOUCH_EXPERIENCE.md 9).
+                li.addEventListener("pointerdown", (e) => e.preventDefault());
+                li.addEventListener("click", () => choose(v));
+                list.appendChild(li);
+            });
+            list.hidden = values.length === 0;
+            setAttr(input, "aria-expanded", values.length > 0 ? "true" : "false");
+            highlight(-1);
+            if (list.hidden) { return; }
+            place();
+            window.addEventListener("scroll", onScroll, true);
+        };
+        const ask = (q: string): void =>
+        {
+            const n = ++asked;
+            load(q).then((values) =>
+            {
+                // An older answer that arrives last does not replace a newer one.
+                if (n === asked && input.isConnected) { show(values); }
+            }).catch((err) => logError("Failed to load values:", err));
+        };
+
+        input.addEventListener("input", () =>
+        {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => ask(input.value), 200);
+        });
+        if (opens) { input.addEventListener("click", () => ask("")); }
+        input.addEventListener("keydown", (e) =>
+        {
+            if (list.hidden)
+            {
+                if (opens && e.key === "ArrowDown")
+                {
+                    e.preventDefault();
+                    ask("");
+                }
+                return;
+            }
+            if (e.key === "ArrowDown" || e.key === "ArrowUp")
+            {
+                e.preventDefault();
+                const by = (e.key === "ArrowDown") ? 1 : -1;
+                highlight((active + by + answers.length) % answers.length);
+            }
+            else if (e.key === "Enter" && active >= 0)
+            {
+                e.preventDefault();
+                choose(answers[active]);
+            }
+            else if (e.key === "Escape")
+            {
+                // The list closes, and the dialog around the builder stays open.
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+            }
+        });
+        input.addEventListener("blur", close);
+        return { list, close };
     }
 
     /** The list a value input suggests from as a person types: a facet's `values`, or its `loadValues` answers. */
@@ -2221,7 +2853,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
             {
                 const option = document.createElement("option");
                 option.value = (typeof v === "string") ? v : v.value;
-                if (typeof v !== "string") { option.label = v.label; }
+                if (typeof v !== "string") { option.label = v.detail ? v.label + " — " + v.detail : v.label; }
                 list.appendChild(option);
             }
         };
@@ -2243,6 +2875,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         const input = document.createElement("input");
         input.type = "text";
         input.className = `form-control form-control-sm ${CLS}-value`;
+        input.autocomplete = "off";
         input.value = row.phrase;
         input.disabled = !!this.opts.disabled;
         setAttr(input, "data-role", "phrase");
@@ -2256,8 +2889,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         valueCell.appendChild(input);
         if (!row.phrase.trim())
         {
-            line.classList.add(`${CLS}-row-draft`);
-            valueCell.appendChild(createElement("span", [`${CLS}-draft`], "Needs words"));
+            this.markDraft(line, "Needs words");
         }
     }
 

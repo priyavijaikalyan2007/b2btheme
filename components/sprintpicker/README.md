@@ -126,6 +126,12 @@ interface SprintValue {
 | `getSprints()` | `SprintInfo[]` | Get all computed sprints |
 | `destroy()` | `void` | Clean up DOM and listeners |
 
+## Pointer and touch
+
+- **Closing.** A press outside closes the popup for a mouse, a pen and a finger alike (`TOUCH_EXPERIENCE.md` section 9, item 1). It listened for `mousedown`, which iOS does not send for a tap outside.
+- **Targets.** Under a coarse pointer the toggle, the view switch and the month buttons are 44 px, and the input, each sprint and each day 44 px high (section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The sprint list keeps its scroll at the end.
+
 ## Keyboard
 
 ### List View

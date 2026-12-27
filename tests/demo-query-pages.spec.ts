@@ -7,6 +7,7 @@
  * demo-pages.spec.ts proves each page loads with no error. These prove each shows what it says it shows:
  *   - QueryLanguage colors a query, and a sample changes it;
  *   - FacetSearch's query section colors its text, shows a sample error, and has the compact zone button;
+ *   - FacetSearch's demo colors with the page's own colorQuery, and its Browse entry picks a folder;
  *   - TimezonePicker's compact form shows the current city;
  *   - ExpressionBuilder draws its grid, with dashed runs, a group, a search inside and link conditions under their
  *     row, the same item as and a comparison, and places a sample warning;
@@ -41,6 +42,23 @@ test("FacetSearch's query section colors the text, shows a sample error, and has
     await section.locator("#fs-demo-query-error").click();
     await expect(section.locator(".facetsearch-message-text")).toContainText("A bracket is not closed");
     await expect(section.locator(".facetsearch-mark-error")).toHaveText("(");
+});
+
+test("FacetSearch's demo colors with the page's own grammar, and Browse picks a folder", async ({ page }) =>
+{
+    await page.goto("/demo/components/facetsearch.html");
+    const host = page.locator("#facetsearch-host-colors-section");
+
+    // The ranges below the bar come from the page's colorQuery, so the bar called it.
+    await expect(host.locator(".facetsearch-tok-keyword")).toHaveText(["and", "not"]);
+    await expect(host.locator(".facetsearch-tok-variable")).toHaveText("?me");
+    await expect(page.locator("#fs-demo-host-ranges")).toContainText("variable 26-29 \"?me\"");
+
+    const input = page.locator("#fs-demo-full input").first();
+    await input.fill("within:");
+    await page.locator("#fs-demo-full [role=option]", { hasText: "Browse…" }).click();
+    await page.locator("#fs-demo-browse-modal [data-value=f-q4]").click();
+    await expect(page.locator("#fs-demo-full")).toContainText("Q4 plans");
 });
 
 test("TimezonePicker's compact form shows the current city, and opens the dropdown", async ({ page }) =>

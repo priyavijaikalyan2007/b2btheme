@@ -361,6 +361,23 @@ describe("CommandPalette callbacks", () =>
 
 describe("CommandPalette keyboard", () =>
 {
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("aKeydownWithNoKey_ThrowsNothing_AndTheHotkeyStillOpens", () =>
+    {
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const inst = CommandPalette.getInstance();
+
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onError);
+
+        expect(errors).toEqual([]);
+        expect(inst.isOpen()).toBe(false);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
+        expect(inst.isOpen()).toBe(true);
+    });
+
     test("escapeKey_ClosesPalette", () =>
     {
         const inst = CommandPalette.getInstance();

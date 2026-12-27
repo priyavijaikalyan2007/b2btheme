@@ -3668,6 +3668,8 @@ export class DiagramEngineImpl implements EngineForTools, DiagramEngineHandle
         svg.addEventListener("gestureend", () => { this.safariPinchScale = null; });
         svg.addEventListener("keydown", (e) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             this.onKeyDown(e);
         });

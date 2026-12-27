@@ -1,0 +1,183 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-ComparisonTable
+  PURPOSE: Standalone demo page for the ComparisonTable component: a grouped
+     table with a highlighted column and all four marks, a compact table with
+     a footnote, the table on the emphasis band, and a table from the factory.
+  RELATES: [[ComparisonTable]], [[SiteSection]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComparisonTable - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/sitesection/sitesection.css">
+    <link rel="stylesheet" href="../../dist/components/comparisontable/comparisontable.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            ComparisonTable
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-table"></i> ComparisonTable</h2>
+            <p class="text-muted">
+                A static table that compares products. Each table below is hand-written markup in a SiteSection,
+                except the last. Narrow the window to see the table scroll inside its container while the page
+                stays still. Tab to the container to scroll it with the arrow keys.
+            </p>
+        </div>
+
+        <!-- 1. A grouped table -->
+        <div class="demo-section mb-3">
+            <h3>Groups, a highlighted column and every mark</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection" aria-label="A grouped table">
+                <div class="comparisontable" role="region" aria-labelledby="cmp-one" tabindex="0" data-dui-region="comparisontable:comparisontable" id="cmp-one-region">
+                    <table>
+                        <caption id="cmp-one">Knobby beside two other tools</caption>
+                        <thead>
+                            <tr><th scope="col">Capability</th><th class="comparisontable-highlight" scope="col">Knobby</th><th scope="col">Tool A</th><th scope="col">Tool B</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="comparisontable-group"><th scope="colgroup" colspan="4">Planning</th></tr>
+                            <tr><th scope="row">Boards</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-yes">Yes</span></td></tr>
+                            <tr><th scope="row">Agents that plan with you</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-partly">Partly</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td></tr>
+                            <tr><th scope="row">Plans that link to the work</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-partly">Partly</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td></tr>
+                        </tbody>
+                        <tbody>
+                            <tr class="comparisontable-group"><th scope="colgroup" colspan="4">Control</th></tr>
+                            <tr><th scope="row">An audit log of every change</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-partly">Partly</span></td><td><span class="comparisontable-mark comparisontable-yes">Yes</span></td></tr>
+                            <tr><th scope="row">Agent permissions</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-planned">Planned</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- 2. Compact, with a footnote -->
+        <div class="demo-section mb-3">
+            <h3>Marks as glyphs only, with a footnote, on the muted band</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-muted" aria-label="A compact table">
+                <div class="comparisontable-block">
+                    <div class="comparisontable" role="region" aria-labelledby="cmp-plans" tabindex="0" data-dui-region="comparisontable:comparisontable">
+                        <table>
+                            <caption id="cmp-plans">Plans</caption>
+                            <thead>
+                                <tr><th scope="col">Feature</th><th scope="col">Team</th><th scope="col">Enterprise</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr class="comparisontable-group"><th scope="colgroup" colspan="3">Support</th></tr>
+                                <tr><th scope="row">Response time</th><td>One working day<a class="comparisontable-ref" href="#cmp-plans-note-1" id="cmp-plans-ref-1">1</a></td><td>Four hours</td></tr>
+                                <tr><th scope="row">A named contact</th><td><span class="comparisontable-mark comparisontable-no comparisontable-mark-hidden"><span>No</span></span></td><td><span class="comparisontable-mark comparisontable-yes comparisontable-mark-hidden"><span>Yes</span></span></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <ol class="comparisontable-notes">
+                        <li id="cmp-plans-note-1">Monday to Friday, in your region. <a href="#cmp-plans-ref-1" aria-label="Back to the table">↩</a></li>
+                    </ol>
+                </div>
+            </section>
+        </div>
+
+        <!-- 3. On the emphasis band -->
+        <div class="demo-section mb-3">
+            <h3>On the emphasis band</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection sitesection-emphasis" aria-label="On the emphasis band">
+                <div class="comparisontable" role="region" aria-labelledby="cmp-two" tabindex="0" data-dui-region="comparisontable:comparisontable" id="cmp-two-region">
+                    <table>
+                        <caption id="cmp-two">The same table, on the emphasis band</caption>
+                        <thead>
+                            <tr><th scope="col">Capability</th><th class="comparisontable-highlight" scope="col">Knobby</th><th scope="col">Tool A</th><th scope="col">Tool B</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr class="comparisontable-group"><th scope="colgroup" colspan="4">Planning</th></tr>
+                            <tr><th scope="row">Boards</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-yes">Yes</span></td></tr>
+                            <tr><th scope="row">Agents that plan with you</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-partly">Partly</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td></tr>
+                            <tr><th scope="row">Plans that link to the work</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-partly">Partly</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td></tr>
+                        </tbody>
+                        <tbody>
+                            <tr class="comparisontable-group"><th scope="colgroup" colspan="4">Control</th></tr>
+                            <tr><th scope="row">An audit log of every change</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-yes">Yes</span></td><td><span class="comparisontable-mark comparisontable-partly">Partly</span></td><td><span class="comparisontable-mark comparisontable-yes">Yes</span></td></tr>
+                            <tr><th scope="row">Agent permissions</th><td class="comparisontable-highlight"><span class="comparisontable-mark comparisontable-planned">Planned</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td><td><span class="comparisontable-mark comparisontable-no">No</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- 4. From the factory -->
+        <div class="demo-section mb-3">
+            <h3>From the factory</h3>
+        </div>
+        <div class="border rounded overflow-hidden mb-5">
+            <section class="sitesection" aria-label="From the factory" id="cmp-factory"></section>
+        </div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/comparisontable/comparisontable.js"></script>
+
+    <script>
+    // ComparisonTable demo
+    (function() {
+        createComparisonTable("cmp-factory", {
+            caption: "Made from data",
+            rowHeader: "Capability",
+            columns: ["Knobby", "Tool A"],
+            highlight: 0,
+            groups: [{ label: "Planning", rows: [
+                { label: "Boards", cells: [{ mark: "yes" }, { mark: "yes" }] },
+                { label: "Agents that plan with you", cells: [{ mark: "partly" }, { text: "Add-on", note: 1 }] }
+            ] }],
+            notes: ["Sold on its own."]
+        });
+    })();
+    </script>
+</body>
+</html>

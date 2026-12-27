@@ -127,6 +127,13 @@ This avoids the common anti-pattern of `role="link"` on a `<div>` with manual ke
 
 `loading → ready` does not change card geometry: `min-height` reserves the space and the value cell is always present (just visibility-hidden during loading).
 
+## Pointer and touch
+
+- **Activation.** A clickable card is a native `<a>` or `<button>`, so a tap, a click, `Enter` and, for a button, `Space` activate it, on the release.
+- **Hover.** The hover color shows only on a device with hover, so a tapped card does not keep it (`TOUCH_EXPERIENCE.md` section 9, item 10).
+- **Long press.** A long press on a clickable card opens no system callout and selects no text (section 9, item 15). A card that is not clickable keeps both, so its value can be copied.
+- **Targets.** The smallest card is at least 72 px tall, so a finger needs no extra rule for the height (section 7). Its width follows its content and its host.
+
 ## Theme tokens
 
 Uses the project's `--theme-*` token layer (`src/scss/_dark-mode.scss`) with SCSS-variable fallbacks. Honours `data-bs-theme` automatically through CSS cascade — no JS theme listener required.

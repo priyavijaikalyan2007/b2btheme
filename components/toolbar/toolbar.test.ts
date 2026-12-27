@@ -738,6 +738,42 @@ describe("toolClick (ADR-245)", () =>
         tb.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("fields report their new values even without callbacks after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const heard: unknown[] = [];
+        const tb = mountWith([
+            { type: "dropdown", id: "d", options: [{ value: "a", label: "A" }, { value: "b", label: "B" }] },
+            { type: "checkbox", id: "c", label: "C" },
+            { type: "number", id: "n", value: 1 },
+            { type: "input", id: "i" },
+        ]);
+        tb.on("toolClick", (p) => heard.push(p));
+
+        const select = el(tb, "select") as HTMLSelectElement;
+        select.value = "b";
+        select.dispatchEvent(new Event("change"));
+        const box = el(tb, "input[type='checkbox']") as HTMLInputElement;
+        box.checked = true;
+        box.dispatchEvent(new Event("change"));
+        const num = el(tb, "input[type='number']") as HTMLInputElement;
+        num.value = "7";
+        num.dispatchEvent(new Event("change"));
+        const text = el(tb, "input.toolbar-input") as HTMLInputElement;
+        text.value = "find me";
+        text.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        text.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+
+        expect(heard).toEqual([{ toolId: "d", value: "b" }, { toolId: "c", value: true }, { toolId: "n", value: 7 },
+            { toolId: "i", value: "find me" }]);
+        tb.destroy();
+    });
+
     test("a split-menu pick reports the split button's id and the item's id", () =>
     {
         const heard: unknown[] = [];

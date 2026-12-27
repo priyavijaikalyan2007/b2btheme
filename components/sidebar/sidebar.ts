@@ -1895,6 +1895,8 @@ export class Sidebar implements SidebarHandle
      */
     private handleResizeKeyboard(e: KeyboardEvent, direction: string): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         let handled = false;
 

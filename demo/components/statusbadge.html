@@ -78,6 +78,14 @@
                     <div id="sb-demo-clickable"></div>
                     <pre class="mt-2 p-2 demo-output" id="sb-demo-output" style="font-size: 12px; min-height: 32px;"></pre>
                 </div>
+                <div class="col-12">
+                    <h3 class="h5">Static badges, with your own labels</h3>
+                    <p class="text-muted">Hand-written markup, with no script: the label is text, and the status picks
+                        the color. The second badge is adopted, so it is clickable.</p>
+                    <p>Diagrams <span class="statusbadge statusbadge-md statusbadge-operational statusbadge-indicator" role="status" aria-label="Status: Shipped"><span class="statusbadge-dot"></span><span class="statusbadge-label">Shipped</span></span></p>
+                    <p id="sb-demo-adopted">MCP <span class="statusbadge statusbadge-md statusbadge-in-progress statusbadge-indicator" role="status" aria-label="Status: Coming soon"><span class="statusbadge-dot"></span><span class="statusbadge-label">Coming soon</span></span></p>
+                    <pre class="mt-2 p-2 demo-output" id="sb-demo-adopted-output">Clicked: nothing yet.</pre>
+                </div>
             </div>
         </div>
 
@@ -93,6 +101,17 @@
     // ====================================================================
     // StatusBadge Demos
     // ====================================================================
+    (function() {
+        createStatusBadge("sb-demo-adopted", {
+            adopt: true,
+            clickable: true,
+            tooltip: "Show the roadmap entry",
+            onClick: function() {
+                document.getElementById("sb-demo-adopted-output").textContent = "Clicked: Coming soon.";
+            }
+        });
+    })();
+
     (function() {
         var statuses = [
             "operational", "degraded", "down", "in-progress",

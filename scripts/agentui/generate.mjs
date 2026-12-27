@@ -12,7 +12,7 @@
  * 🔗 RELATES: [[AgentUiClassifier]], [[AgentUiResolver]], [[AgentUiCatalog]],
  *    [[AgentUiMigration]], [[AgentProtocolSchema]]
  * ⚡ FLOW: [dist/capability-manifest.json] -> [runPipeline]
- *          -> [dist/schemas, dist/a2ui, dist/mcp, dist/agentui-report.json]
+ *          -> [dist/schemas, dist/a2ui, dist/mcp/renderer.meta.json, dist/agentui-report.json]
  */
 
 import fs from "node:fs";
@@ -41,7 +41,11 @@ import { emitSchemas } from "./schema.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PUBLISHED = path.join(REPO, "specs", "agentui", "published");
-const OUTPUT_ROOTS = ["schemas", "a2ui", "mcp", "agentui-report.json"];
+/**
+ * What the generator owns in dist/: whole folders it alone writes, and single files in a folder another step shares.
+ * `npm run build:mcp` writes renderer.html and view/ into dist/mcp, so the generator owns only its file there (#342).
+ */
+const OUTPUT_ROOTS = ["schemas", "a2ui", "mcp/renderer.meta.json", "agentui-report.json"];
 
 /**
  * The measured backlog, by the check [20] count that ratchets it. These are
@@ -772,7 +776,10 @@ function swapRoots(staging, distDir, fsImpl)
     }
 }
 
-/** One rename of the swap: park an old root in staging/.old, or place a new root in dist. */
+/**
+ * One rename of the swap: park an old root in staging/.old, or place a new root in dist. A root that is a file in a
+ * folder, such as mcp/renderer.meta.json, needs that folder on both sides.
+ */
 function move(state, root, step)
 {
     const { staging, distDir, fsImpl } = state;
@@ -781,11 +788,13 @@ function move(state, root, step)
 
     if (step === "park")
     {
+        fsImpl.mkdirSync(path.dirname(path.join(staging, ".old", root)), { recursive: true });
         fsImpl.renameSync(path.join(distDir, root), path.join(staging, ".old", root));
         state.parked.push(root);
         return;
     }
 
+    fsImpl.mkdirSync(path.dirname(path.join(distDir, root)), { recursive: true });
     fsImpl.renameSync(path.join(staging, root), path.join(distDir, root));
     state.placed.push(root);
 }

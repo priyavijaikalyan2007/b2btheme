@@ -300,6 +300,26 @@ describe("mountTypeBadge (ADR-243)", () =>
         handle.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("a clickable badge without onClick tells subscribers after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const heard = vi.fn();
+        const handle = mountTypeBadge("typebadge-host", { typeKey: "risk", clickable: true });
+        handle.on("click", heard);
+
+        handle.getElement().dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        handle.getElement().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+
+        expect(heard).toHaveBeenCalledWith({ typeKey: "risk" });
+        expect(handle.getElement().getAttribute("tabindex")).toBe("0");
+        handle.destroy();
+    });
+
     test("the surface contract: no state, no data slots, one channel", () =>
     {
         const handle = mountTypeBadge("typebadge-host", { typeKey: "risk" });

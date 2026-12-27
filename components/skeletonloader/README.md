@@ -63,6 +63,10 @@ Animated placeholder component that mimics content layout during loading. CSS sh
 window.createSkeletonLoader
 ```
 
+## Pointer and touch
+
+- **No pointer input.** A skeleton takes no tap, hover or drag, so it has nothing to change on a touch screen.
+
 ## Accessibility
 
 - Root has `role="status"`, `aria-busy="true"`, `aria-label="Loading content"`

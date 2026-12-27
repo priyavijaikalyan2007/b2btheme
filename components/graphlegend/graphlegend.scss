@@ -95,8 +95,16 @@
     cursor: pointer;
     transition: background-color 0.15s ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        width: 44px;
+        height: 44px;
     }
 
     &:focus-visible {
@@ -157,10 +165,16 @@
 
     &[role="button"] {
         cursor: pointer;
+
+        @media (any-pointer: coarse) {
+            min-height: 44px;
+        }
     }
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible {

@@ -122,6 +122,25 @@ const NOT_MOUNTABLE: Readonly<Record<string, string>> =
         "Element builder. createTypeBadge(options) returns an HTMLElement for "
         + "the caller to place; there is no handle and nothing to destroy.",
 
+    sitebackdrop:
+        "Decoration fixed behind a whole public page, under every component. "
+        + "It belongs to the site's page, not to a canvas, and one page has one.",
+
+    consentbanner:
+        "A page-level region fixed to the viewport, as Toast is. A site's "
+        + "consent to cookies belongs to the site, not to an agent's surface, "
+        + "and one page has one banner.",
+
+    consentprompt:
+        "Consent is the app's legal record of what a person allowed: an "
+        + "agent must not word the purpose or ask for it. It needs the page's "
+        + "consent core, which holds the host's recorder.",
+
+    consentcore:
+        "Not UI: the consent state, records and recorder rules that "
+        + "ConsentBanner and ConsentPrompt share. It renders nothing and has "
+        + "no element to mount.",
+
     themeinit:
         "Pre-paint boot script (ADR-137). Runs once before render and exposes "
         + "no factory at all.",

@@ -146,6 +146,20 @@ describe("FormDialog options and defaults", () =>
         handle.destroy();
     });
 
+    // Apps request of 9 December 2026: ExpressionBuilder's row needs about 1,150 px, and xl stops at 960.
+    test("wide is 70% of the viewport and never under 960 px", () =>
+    {
+        const handle = createFormDialog({ ...defaultOptions(), size: "wide" });
+        handle.show();
+        vi.advanceTimersByTime(300);
+
+        const dialog = handle.getElement().querySelector<HTMLElement>(".formdialog-dialog")!;
+
+        expect(dialog.classList.contains("formdialog-dialog-wide")).toBe(true);
+        expect(dialog.style.maxWidth).toBe("max(960px, 70vw)");
+        handle.destroy();
+    });
+
     test("withCustomTitle_DisplaysTitle", () =>
     {
         const handle = createFormDialog(defaultOptions({ title: "My Custom Form" }));
@@ -416,6 +430,29 @@ describe("FormDialog keyboard", () =>
         const handle = createFormDialog(defaultOptions({ onCancel }));
         handle.show();
         vi.advanceTimersByTime(300);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        vi.advanceTimersByTime(300);
+        expect(onCancel).toHaveBeenCalled();
+        handle.destroy();
+    });
+
+    // Chrome sends a keydown with no key when a person picks a browser autofill entry (apps report 2026-12-10).
+    test("aKeydownWithNoKey_ThrowsNothing_AndLeavesTheDialogOpen", () =>
+    {
+        const onCancel = vi.fn();
+        const errors: unknown[] = [];
+        const onError = (ev: ErrorEvent): void => { errors.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onError);
+        const handle = createFormDialog(defaultOptions({ onCancel }));
+        handle.show();
+        vi.advanceTimersByTime(300);
+
+        document.dispatchEvent(new Event("keydown"));
+        vi.advanceTimersByTime(300);
+
+        window.removeEventListener("error", onError);
+        expect(errors).toEqual([]);
+        expect(onCancel).not.toHaveBeenCalled();
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
         vi.advanceTimersByTime(300);
         expect(onCancel).toHaveBeenCalled();

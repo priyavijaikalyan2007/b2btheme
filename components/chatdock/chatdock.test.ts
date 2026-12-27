@@ -164,6 +164,27 @@ describe("ChatDock — submission", () =>
         expect(seen).toEqual(["typed"]);
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("Enter submits after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const seen: unknown[] = [];
+        const handle = make();
+
+        handle.on("submit", (v) => seen.push(v));
+        input().value = "typed";
+        input().dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        input().dispatchEvent(new KeyboardEvent("keydown", {
+            key: "Enter", bubbles: true,
+        }));
+
+        expect(seen).toEqual(["typed"]);
+    });
+
     test("the send button submits", () =>
     {
         const seen: unknown[] = [];

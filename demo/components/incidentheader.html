@@ -1,0 +1,216 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-IncidentHeader
+  PURPOSE: Standalone demo page for the IncidentHeader and ResponderRoster components (specs/incidentheader.prd.md).
+  RELATES: [[IncidentHeader]], [[ResponderRoster]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IncidentHeader - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/personchip/personchip.css">
+    <link rel="stylesheet" href="../../dist/components/controllock/controllock.css">
+    <link rel="stylesheet" href="../../dist/components/slatimer/slatimer.css">
+    <link rel="stylesheet" href="../../dist/components/pill/pill.css">
+    <link rel="stylesheet" href="../../dist/components/contextmenu/contextmenu.css">
+    <link rel="stylesheet" href="../../dist/components/incidentheader/incidentheader.css">
+    <link rel="stylesheet" href="../../dist/components/responderroster/responderroster.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            IncidentHeader and ResponderRoster
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section" id="incidentheader-section">
+            <h2><i class="bi bi-exclamation-octagon"></i> IncidentHeader and ResponderRoster</h2>
+            <p class="text-muted">The top of an incident's page. Change the state, severity or priority from their
+                menus, press the actions, take a role, or ask a responder again. A made-up host answers each one.
+                Scroll down and the header stays at the top, shrunk to one line.</p>
+
+            <div class="incidentheader-demo-page border rounded">
+                <div id="incidentheader-demo-header"></div>
+                <div class="incidentheader-demo-body">
+                    <div class="incidentheader-demo-log">
+                        <h3 class="h6">Log</h3>
+                        <ol id="incidentheader-demo-log" class="small text-muted"></ol>
+                    </div>
+                    <aside class="incidentheader-demo-aside">
+                        <div id="incidentheader-demo-roster"></div>
+                    </aside>
+                </div>
+            </div>
+
+            <h3 class="h5 mt-4">Read only, and narrow</h3>
+            <p class="text-muted small">A resolved incident, without menus, in 360 pixels.</p>
+            <div id="incidentheader-demo-narrow" style="max-width: 360px" class="border rounded"></div>
+
+            <p class="small mt-4 mb-0">Last request: <code id="incidentheader-log">none</code></p>
+        </div>
+
+    </main>
+
+    <style>
+        .incidentheader-demo-body { display: flex; flex-wrap: wrap; gap: 1.5rem; padding: 1rem; }
+        .incidentheader-demo-log { flex: 1 1 320px; min-width: 0; }
+        .incidentheader-demo-log li { margin-bottom: 0.75rem; }
+        .incidentheader-demo-aside { flex: 0 1 300px; }
+    </style>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/personchip/personchip.js"></script>
+    <script src="../../dist/components/controllock/controllock.js"></script>
+    <script src="../../dist/components/slatimer/slatimer.js"></script>
+    <script src="../../dist/components/pill/pill.js"></script>
+    <script src="../../dist/components/contextmenu/contextmenu.js"></script>
+    <script src="../../dist/components/incidentheader/incidentheader.js"></script>
+    <script src="../../dist/components/responderroster/responderroster.js"></script>
+
+    <script>
+    // IncidentHeader and ResponderRoster demos. A made-up host answers each request after a short wait.
+    var log = document.getElementById("incidentheader-log");
+    var MIN = 60000;
+    var WAIT_MS = 300;
+    var ANA = { id: "ana", name: "Ana Diaz", status: "online" };
+    var SAM = { id: "sam", name: "Sam Lee", status: "online" };
+    var KIM = { id: "kim", name: "Kim Park", status: "busy" };
+    var LEE = { id: "lee", name: "Lee Wong", status: "away" };
+
+    function ago(ms) { return new Date(Date.now() - ms); }
+    function later(fn) { return new Promise(function(resolve) { setTimeout(function() { fn(); resolve(); }, WAIT_MS); }); }
+
+    // A long log, so the page scrolls under the sticky header.
+    var entries = document.getElementById("incidentheader-demo-log");
+    for (var i = 0; i < 40; i++)
+    {
+        var li = document.createElement("li");
+        li.textContent = "Checked the payment gateway's error rate in eu-west, step " + (i + 1)
+            + ". Errors are steady at about 4 percent of checkouts.";
+        entries.appendChild(li);
+    }
+
+    var actions = ["acknowledge", "postUpdate", "escalate", "addResponders", "resolve"];
+    var header = createIncidentHeader("incidentheader-demo-header", {
+        reference: "INC-1042",
+        title: "Checkout errors in eu-west",
+        headingLevel: 3,
+        state: "triggered",
+        severity: "sev1",
+        priority: "p2",
+        startedAt: ago(137 * MIN),
+        lastUpdateAt: ago(24 * MIN + 40000),
+        services: ["Checkout", "Payments", "Fraud checks"],
+        actions: actions,
+        sticky: true,
+        // The demo page has its own sticky bar, so the header stops under it.
+        stickyTop: document.querySelector(".demo-header").offsetHeight,
+        onChange: function(change)
+        {
+            log.textContent = "change " + change.field + " to " + change.value;
+            later(function() { var u = {}; u[change.field] = change.value; header.update(u); });
+        },
+        onAction: function(action)
+        {
+            log.textContent = "action " + action;
+            later(function()
+            {
+                if (action === "acknowledge")
+                {
+                    actions = actions.filter(function(a) { return a !== "acknowledge"; });
+                    header.update({ state: "acknowledged", actions: actions });
+                }
+                if (action === "postUpdate") { header.update({ lastUpdateAt: new Date() }); }
+                if (action === "resolve") { header.update({ state: "resolved", resolvedAt: new Date(), actions: [] }); }
+            });
+        },
+    });
+
+    var roster = createResponderRoster("incidentheader-demo-roster", {
+        me: ANA,
+        roles: [
+            { id: "ic", label: "Incident commander", holder: KIM, allowTakeOver: true },
+            { id: "comms", label: "Communications lead", holder: null },
+        ],
+        responders: [
+            { id: "r1", person: SAM, status: "accepted", requestedAt: ago(30 * MIN) },
+            { id: "r2", person: LEE, status: "noAnswer", requestedAt: ago(25 * MIN) },
+            { id: "r3", person: { id: "jo", name: "Jo Kay" }, status: "declined", requestedAt: ago(22 * MIN) },
+            { id: "r4", person: { id: "max", name: "Max Ruiz" }, status: "requested", requestedAt: ago(3 * MIN) },
+        ],
+        onRoleAction: function(change)
+        {
+            log.textContent = "role " + change.role + " " + change.action;
+            return later(function()
+            {
+                var a = change.action;
+                if (a === "take" || a === "takeOver") { roster.updateRole(change.role, { holder: ANA, request: null }); }
+                if (a === "release") { roster.updateRole(change.role, { holder: null, request: null }); }
+                if (a === "request") { roster.updateRole(change.role, { request: { by: ANA } }); }
+                if (a === "cancel") { roster.updateRole(change.role, { request: null }); }
+            });
+        },
+        onRequestAgain: function(id)
+        {
+            log.textContent = "request again " + id;
+            later(function()
+            {
+                roster.updateResponder(id, { status: "requested", requestedAt: new Date() });
+                setTimeout(function() { roster.updateResponder(id, { status: "accepted" }); }, 2000);
+            });
+        },
+    });
+
+    createIncidentHeader("incidentheader-demo-narrow", {
+        reference: "INC-1038",
+        title: "Slow search results after the index rebuild",
+        headingLevel: 3,
+        state: "resolved",
+        severity: "sev3",
+        editable: false,
+        startedAt: ago(26 * 60 * MIN),
+        resolvedAt: ago(20 * 60 * MIN),
+        services: ["Search"],
+        actions: ["postUpdate"],
+    });
+    </script>
+</body>
+</html>

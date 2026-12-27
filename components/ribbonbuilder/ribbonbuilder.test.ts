@@ -696,6 +696,28 @@ describe("moves", () =>
         b.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("AltArrowDown_MovesTheNode_AndArrowDownAloneMovesTheSelection after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const b = open(twoGroups());
+        row("control", 0, 0, 0).click();
+        const root = container.firstElementChild as HTMLElement;
+
+        root.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true }));
+        expect(ids(b)).toEqual(["b", "a", "c"]);
+
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+        expect(ids(b)).toEqual(["b", "a", "c"]);
+        expect(row("control", 0, 0, 2).classList.contains("ribbonbuilder-tree-row--selected")).toBe(true);
+        b.destroy();
+    });
+
     test("treeResize_pointercancel_PutsTheWidthBack", () =>
     {
         HTMLElement.prototype.setPointerCapture = vi.fn();

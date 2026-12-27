@@ -82,6 +82,8 @@
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../dist/components/themetoggle/themetoggle.js"></script>
     <script src="../shared/demo-shell.js"></script>
+    <!-- The long press for the full explorer's touchDrag and longPressMenu. -->
+    <script src="../../dist/components/gesturerecognizer/gesturerecognizer.js"></script>
     <script src="../../dist/components/fileexplorer/fileexplorer.js"></script>
 
     <script>
@@ -134,12 +136,22 @@
             }
         ];
 
+        // Each item takes the icon name alone (the component adds the bi class), an action, and separatorAfter to
+        // draw a line below it.
+        function logAction(name)
+        {
+            return function(files)
+            {
+                document.getElementById("fe-demo-output").textContent =
+                    name + ": " + files.map(function(f) { return f.name; }).join(", ");
+            };
+        }
         var contextItems = [
-            { id: "open", label: "Open", icon: "bi bi-folder2-open", shortcut: "Enter" },
-            { id: "rename", label: "Rename", icon: "bi bi-pencil", shortcut: "F2" },
-            { id: "sep1", separator: true },
-            { id: "download", label: "Download", icon: "bi bi-download" },
-            { id: "delete", label: "Delete", icon: "bi bi-trash", shortcut: "Del" }
+            { id: "open", label: "Open", icon: "bi-folder2-open", shortcut: "Enter", action: logAction("Open") },
+            { id: "rename", label: "Rename", icon: "bi-pencil", shortcut: "F2", action: logAction("Rename"),
+              separatorAfter: true },
+            { id: "download", label: "Download", icon: "bi-download", action: logAction("Download") },
+            { id: "delete", label: "Delete", icon: "bi-trash", shortcut: "Del", action: logAction("Delete") }
         ];
 
         // 1. Full-featured detail view
@@ -153,6 +165,10 @@
             showStatusLine: true,
             selectable: "multi",
             contextMenuItems: contextItems,
+            // On a touch screen, a long press lifts an item, and a finger that moves drags it onto a folder. A lift
+            // that lets go without moving opens the menu.
+            touchDrag: true,
+            longPressMenu: true,
             onNavigate: function(folder) {
                 document.getElementById("fe-demo-output").textContent =
                     "Navigate: " + folder.name;
@@ -172,6 +188,11 @@
             onDelete: function(files) {
                 console.log("[Demo] Delete:", files.map(function(f) { return f.name; }));
                 return Promise.resolve(true);
+            },
+            // A drop, and the menu's Move to, land here.
+            onDrop: function(target, ids) {
+                document.getElementById("fe-demo-output").textContent =
+                    "Move " + ids.join(", ") + " to " + target.name;
             }
         });
 

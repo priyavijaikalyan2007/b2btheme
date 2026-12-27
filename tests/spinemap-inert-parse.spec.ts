@@ -45,6 +45,8 @@ test.describe("SpineMap — a field value is never parsed in the live document",
         });
 
         await page.goto(PAGE);
+        // SpineMap throws at creation without GestureRecognizer (#181).
+        await page.addScriptTag({ url: "/components/gesturerecognizer/gesturerecognizer.js" });
         await page.addScriptTag({ url: BUNDLE });
         await page.waitForFunction(
             () => typeof (window as any).createSpineMap === "function");

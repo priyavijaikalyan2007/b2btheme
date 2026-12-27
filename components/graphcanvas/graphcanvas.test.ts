@@ -11,6 +11,8 @@
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
 import { destroyProbe } from "../../tests/destroy-probe";
+// Every GraphCanvas reads its pointer through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 import { createGraphCanvas } from "./graphcanvas";
 import type
 {
@@ -378,7 +380,10 @@ describe("surface contract (B9)", () =>
         const item = Array.from(container.querySelectorAll<HTMLElement>(".gc-context-menu-item"))
             .find((b) => b.textContent === "Create edge from here")!;
         item.click();
-        node("n3").dispatchEvent(new PointerEvent("pointerup", { bubbles: true }));
+        node("n3").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 1,
+            pointerType: "mouse" }));
+        node("n3").dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0, pointerId: 1,
+            pointerType: "mouse" }));
 
         expect(heard).toEqual([["expand", "n1"], ["edge", { sourceId: "n1", targetId: "n3" }]]);
         gc.destroy();
@@ -716,13 +721,14 @@ describe("GraphCanvas wheel and trackpad pinch (#181)", () =>
         expect(offFromZoom(ended, 1.15)).toBeLessThan(1e-9);
     });
 
-    test("safarisPinch_DuringAPress_IsNotAZoom", () =>
+    test("safarisPinch_WithAFingerDown_IsNotAZoom", () =>
     {
         make();
         const start = view();
 
-        root().dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0,
-            clientX: 5, clientY: 5, pointerId: 1 }));
+        // Safari on iOS sends its gesture events for two fingers on the screen too.
+        root().querySelector(".gc-svg")!.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true,
+            button: 0, clientX: 5, clientY: 5, pointerId: 1, pointerType: "touch" }));
         safari("gesturestart", 1);
         safari("gesturechange", 2);
         safari("gestureend", 2);
@@ -756,5 +762,332 @@ describe("GraphCanvas wheel and trackpad pinch (#181)", () =>
         wheel({ deltaY: 100 });
 
         expect(view().ty).toBe(start.ty - 100);
+    });
+});
+
+// ============================================================================
+// GROUP-BY-NAMESPACE LAYOUT — NODE BOXES AND BACKGROUNDS (apps request, 23 November 2026)
+// ============================================================================
+
+/** Nine namespaces of four types each, too many for equal cells of the canvas. */
+function namespaces(count = 9, each = 4): GraphNode[]
+{
+    return Array.from({ length: count * each }, (_, i) =>
+        ({ id: `n${i}`, label: `N${i}`, type: "entity", namespace: `ns${Math.floor(i / each)}` }));
+}
+
+/** Each namespace background's x, y, width and height. */
+function backgrounds(): { x: number; y: number; w: number; h: number }[]
+{
+    return Array.from(container.querySelectorAll("rect")).filter((r) => r.getAttribute("fill-opacity") === "0.3")
+        .map((r) => ({ x: Number(r.getAttribute("x")), y: Number(r.getAttribute("y")),
+            w: Number(r.getAttribute("width")), h: Number(r.getAttribute("height")) }));
+}
+
+describe("GraphCanvas reads the pointer through GestureRecognizer (#181)", () =>
+{
+    let canvas: GraphCanvas | null = null;
+
+    beforeEach(() =>
+    {
+        // jsdom has no pointer capture, which a drag takes.
+        Element.prototype.setPointerCapture = vi.fn();
+        Element.prototype.releasePointerCapture = vi.fn();
+        Element.prototype.hasPointerCapture = vi.fn(() => false);
+    });
+
+    afterEach(() =>
+    {
+        canvas?.destroy();
+        canvas = null;
+        vi.useRealTimers();
+    });
+
+    const svg = (): SVGElement => container.querySelector<SVGElement>(".gc-svg")!;
+    const node = (id: string): SVGElement => container.querySelector<SVGElement>(`.gc-node[data-node-id="${id}"]`)!;
+    const menu = (): HTMLElement => container.querySelector<HTMLElement>(".gc-context-menu")!;
+
+    /** The node's drawn position, from the transform of its group. */
+    const at = (id: string): string => node(id).getAttribute("transform")!;
+
+    function view(): { tx: number; ty: number; scale: number }
+    {
+        const t = container.querySelector(".gc-transform")!.getAttribute("transform")!;
+        const [tx, ty, scale] = (t.match(/-?[\d.]+(e-?\d+)?/g) ?? []).map(Number);
+
+        return { tx, ty, scale };
+    }
+
+    function pointer(el: Element, type: string, id: number, x: number, y: number, pointerType = "touch"): void
+    {
+        el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: id,
+            pointerType, clientX: x, clientY: y }));
+    }
+
+    test("creation throws without gesturerecognizer.js, and names it", () =>
+    {
+        const real = window.createGestureRecognizer;
+        delete window.createGestureRecognizer;
+
+        try
+        {
+            expect(() => createGraphCanvas(makeOptions())).toThrow(new RegExp(
+                "\\[GraphCanvas\\] GraphCanvas needs GestureRecognizer.*components/gesturerecognizer/gesturerecognizer\\.js"));
+            expect(container.querySelector(".gc-root")).toBeNull();
+        }
+        finally
+        {
+            window.createGestureRecognizer = real;
+        }
+    });
+
+    test("a press inside the menu leaves it open, and a press outside it closes it (#308)", () =>
+    {
+        canvas = createGraphCanvas(makeOptions());
+        node("n1").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+        const item = menu().querySelector(".gc-context-menu-item")!;
+
+        pointer(item, "pointerdown", 1, 0, 0, "mouse");
+
+        expect(menu().style.display).toBe("block");
+
+        pointer(svg(), "pointerdown", 2, 0, 0, "mouse");
+
+        expect(menu().style.display).toBe("none");
+    });
+
+    test("a long press on a node opens its menu, and the contextmenu event a browser sends for it yields", () =>
+    {
+        vi.useFakeTimers();
+        canvas = createGraphCanvas(makeOptions());
+
+        // Away from the screen edge, where GestureRecognizer ignores a touch.
+        pointer(node("n2"), "pointerdown", 1, 300, 300);
+        vi.advanceTimersByTime(500);
+
+        expect(menu().style.display).toBe("block");
+        expect(Array.from(menu().children, (b) => b.textContent)).toEqual(["Center on node", "Highlight neighbors"]);
+
+        const e = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 500, clientY: 500 });
+        node("n2").dispatchEvent(e);
+
+        expect(e.defaultPrevented).toBe(true);
+        expect(menu().style.left).toBe("300px");
+    });
+
+    test("a cancel puts a dragged node and its pin back", () =>
+    {
+        canvas = createGraphCanvas(makeOptions());
+        const before = at("n1");
+
+        pointer(node("n1"), "pointerdown", 1, 300, 300);
+        pointer(svg(), "pointermove", 1, 350, 330);
+
+        expect(at("n1")).not.toBe(before);
+        expect(canvas.getSelectedNodes().map((n) => n.id)).toEqual(["n1"]);
+
+        pointer(svg(), "pointercancel", 1, 350, 330);
+
+        expect(at("n1")).toBe(before);
+        expect(canvas.getNodes().find((n) => n.id === "n1")!.pinned).toBeUndefined();
+    });
+
+    test("a finger that lifted outside the canvas does not hold off a later trackpad pinch", () =>
+    {
+        canvas = createGraphCanvas(makeOptions());
+        canvas.setZoomLevel(1);
+        const touchDown = (id: number): PointerEvent => new PointerEvent("pointerdown", { bubbles: true, button: 0,
+            pointerId: id, pointerType: "touch", isPrimary: true, clientX: 300, clientY: 300 });
+
+        svg().dispatchEvent(touchDown(1));
+        document.body.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 1, pointerType: "touch" }));
+        svg().dispatchEvent(touchDown(2));
+        svg().dispatchEvent(new PointerEvent("pointerup", { bubbles: true, pointerId: 2, pointerType: "touch",
+            clientX: 300, clientY: 300 }));
+        for (const [type, scale] of [["gesturestart", 1], ["gesturechange", 2]] as const)
+        {
+            const e = new Event(type, { bubbles: true, cancelable: true });
+            Object.assign(e, { scale, clientX: 100, clientY: 80 });
+            svg().dispatchEvent(e);
+        }
+
+        expect(view().scale).toBe(2);
+    });
+
+    test("ctrl with a node drag adds the node to the selection", () =>
+    {
+        canvas = createGraphCanvas(makeOptions());
+        canvas.selectNode("n2");
+
+        node("n1").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerId: 1,
+            pointerType: "mouse", clientX: 300, clientY: 300, ctrlKey: true }));
+        svg().dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 1, pointerType: "mouse",
+            clientX: 340, clientY: 300, ctrlKey: true }));
+
+        expect(canvas.getSelectedNodes().map((n) => n.id).sort()).toEqual(["n1", "n2"]);
+    });
+
+    test("two fingers zoom and pan at once, and a cancel puts the view back", () =>
+    {
+        canvas = createGraphCanvas(makeOptions());
+        canvas.setZoomLevel(1);
+        const start = view();
+
+        pointer(svg(), "pointerdown", 1, 100, 100);
+        pointer(svg(), "pointerdown", 2, 200, 100);
+        // The fingers spread to twice the distance, and their midpoint moves 30px right.
+        pointer(svg(), "pointermove", 1, 80, 100);
+        pointer(svg(), "pointermove", 2, 280, 100);
+
+        // The canvas point under the first midpoint, (150, 100), is under the new one, (180, 100).
+        const zoomed = view();
+        expect(zoomed.scale).toBeCloseTo(2, 9);
+        expect(zoomed.tx).toBeCloseTo(180 - (150 - start.tx) * 2, 9);
+        expect(zoomed.ty).toBeCloseTo(100 - (100 - start.ty) * 2, 9);
+
+        pointer(svg(), "pointercancel", 1, 80, 100);
+
+        expect(view()).toEqual(start);
+    });
+
+    test("with zoomEnabled false, two fingers pan and keep the zoom", () =>
+    {
+        canvas = createGraphCanvas(makeOptions({ zoomEnabled: false }));
+        canvas.setZoomLevel(1);
+        const start = view();
+
+        pointer(svg(), "pointerdown", 1, 100, 100);
+        pointer(svg(), "pointerdown", 2, 200, 100);
+        pointer(svg(), "pointermove", 1, 80, 110);
+        pointer(svg(), "pointermove", 2, 280, 110);
+
+        expect(view()).toEqual({ tx: start.tx + 30, ty: start.ty + 10, scale: 1 });
+    });
+});
+
+// #309. GraphMinimap reads a canvas through getNodes, getEdges, getViewport, panTo, on and off.
+describe("GraphCanvas gives GraphMinimap what it reads (#309)", () =>
+{
+    let gc: GraphCanvas;
+
+    function make(overrides?: Partial<GraphCanvasOptions>): void
+    {
+        gc = createGraphCanvas(makeOptions({ layout: "grid", ...overrides }));
+        const svg = container.querySelector(".gc-svg") as SVGSVGElement;
+        vi.spyOn(svg, "getBoundingClientRect").mockReturnValue(
+            { left: 0, top: 0, width: 400, height: 300, right: 400, bottom: 300, x: 0, y: 0, toJSON: () => ({}) });
+        gc.setZoomLevel(2);
+    }
+
+    afterEach(() =>
+    {
+        gc.destroy();
+    });
+
+    test("getNodes gives each node where it is drawn, as copies", () =>
+    {
+        make();
+        const nodes = gc.getNodes();
+        const drawn = container.querySelector(".gc-node[data-node-id=n1]")!.getAttribute("transform")!;
+        const [left, top] = (drawn.match(/-?[\d.]+/g) ?? []).map(Number);
+
+        expect(nodes.every((n) => typeof n.x === "number" && typeof n.y === "number")).toBe(true);
+        // A node is drawn from its center less half its box.
+        expect(left).toBeLessThan(nodes[0].x!);
+        expect(top).toBeLessThan(nodes[0].y!);
+        nodes[0].label = "Changed";
+        expect(gc.getNodes()[0].label).toBe("Node A");
+        expect(gc.exportJSON().nodes[0].x).toBeUndefined();
+    });
+
+    test("panTo puts a canvas point at the center, and getViewport reads the view back", () =>
+    {
+        make();
+
+        gc.panTo(110, 50);
+
+        // The view is 400 by 300 at zoom 2, so it spans 200 by 150 canvas units around (110, 50).
+        expect(gc.getViewport()).toEqual({ x: 10, y: -25, zoom: 2, width: 400, height: 300 });
+    });
+
+    test("layoutComplete fires after setData and relayout, and off stops it", () =>
+    {
+        make();
+        const heard = vi.fn();
+
+        gc.on("layoutComplete", heard);
+        gc.setData(makeNodes(), makeEdges());
+        gc.setData("edges", []);
+        gc.relayout();
+        gc.off("layoutComplete", heard);
+        gc.relayout();
+
+        expect(heard).toHaveBeenCalledTimes(3);
+        expect(() => gc.off("nodeHover", heard)).toThrow(/valid channels/);
+    });
+
+    test("onLayoutComplete still fires only at relayout, not at setData", () =>
+    {
+        const onLayoutComplete = vi.fn();
+        make({ onLayoutComplete });
+
+        gc.setData(makeNodes(), makeEdges());
+        gc.relayout();
+
+        expect(onLayoutComplete).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("GraphCanvas group-by-namespace layout keeps namespaces apart", () =>
+{
+    test("no two node boxes overlap, across namespaces too, on any seed", () =>
+    {
+        const crowded: string[] = [];
+
+        for (let seed = 1; seed <= 10; seed++)
+        {
+            const gc = createGraphCanvas(makeOptions({ nodes: namespaces(), edges: [], layout: "group-by-namespace",
+                layoutSeed: seed }));
+            crowded.push(...crowdedPairs().map((pair) => `seed ${seed}: ${pair}`));
+            gc.destroy();
+        }
+
+        expect(crowded).toEqual([]);
+    });
+
+    test("no two namespace backgrounds overlap", () =>
+    {
+        const gc = createGraphCanvas(makeOptions({ nodes: namespaces(), edges: [], layout: "group-by-namespace",
+            layoutSeed: 7 }));
+        const rects = backgrounds();
+        const overlapping = rects.flatMap((a, i) => rects.slice(i + 1).filter((b) =>
+            a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h).map(() => i));
+
+        expect(rects).toHaveLength(9);
+        expect(overlapping).toEqual([]);
+        gc.destroy();
+    });
+});
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the focused canvas, and + still zooms in", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const canvas = createGraphCanvas(makeOptions());
+        const root = container.querySelector<HTMLElement>(".gc-root")!;
+        root.focus();
+        const zoom = canvas.getZoomLevel();
+
+        root.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "+", bubbles: true }));
+        expect(canvas.getZoomLevel()).toBeGreaterThan(zoom);
+        canvas.destroy();
     });
 });

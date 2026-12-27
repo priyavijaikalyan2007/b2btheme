@@ -359,3 +359,26 @@ describe("UserMenu outside press", () =>
         menu.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the trigger, and Enter still opens the menu", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const menu = new UserMenu(makeOptions());
+        menu.show("usermenu-test-container");
+        const trigger = menu.getElement()!.querySelector<HTMLElement>("button")!;
+
+        trigger.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        expect(menu.isOpen()).toBe(false);
+        trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+        expect(menu.isOpen()).toBe(true);
+        menu.destroy();
+    });
+});

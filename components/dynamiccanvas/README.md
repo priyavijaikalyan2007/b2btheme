@@ -136,6 +136,15 @@ Spot anchors are unchanged and still do not survive reflow. Use a content anchor
 
 **A failed mount is legible.** If a component's factory throws, the frame renders a literate error naming the component and the likely cause, rather than sitting empty.
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.2 applies. The canvas is a native scroll area, so one finger or the wheel scrolls it as the browser does.
+
+- **A frame's title bar is its drag handle**, with the mouse, a pen or one finger. The page does not scroll under it (`touch-action: none`). The drag captures its pointer, so it keeps going outside the title bar.
+- **A cancel puts the frame back.** A `pointercancel`, such as a call during the drag, returns the frame to where the press found it, and no patch is written (#181).
+- **Targets.** Under a coarse pointer, the title bar's buttons and the chips of decayed nodes are 44 px. Their hover colors show only on a device with hover.
+- **Not provided.** Section 6.2 also lists a pinch to zoom and zoom buttons. DynamicCanvas has `setZoom` and no gesture or button for it. Click to place uses a click or a tap.
+
 ## Security
 
 Components are resolved **allowlist-only** through the registry (ADR-143). The global scope is never scanned for a plausibly-named factory. Every label — component names, error text — is assigned via `textContent`; no markup is assembled from a string.

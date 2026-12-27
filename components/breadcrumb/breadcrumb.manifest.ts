@@ -53,6 +53,7 @@ export const BREADCRUMB_MANIFEST: CapabilityManifest =
     protocol: {
         hostOnly: {
             "items[].data": "An arbitrary payload for host callbacks; it has no schema an agent could follow.",
+            adopt: "Adopts breadcrumb markup a static page wrote; an agent's surface has none.",
         },
         schemas: {
             // The link rule (readiness step 2 B4, ADR-229): items[].href is left out, so an agent's link is rejected.

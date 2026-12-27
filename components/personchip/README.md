@@ -72,8 +72,8 @@ Designed for share dialogs, assignment fields, permission lists, and future Peop
 | `cssClass` | `string` | No | — | Additional CSS class |
 | `metadata` | `Record<string,string>` | No | — | data-* attributes for integration |
 | `onClick` | `(chip) => void` | No | — | Click callback |
-| `onHover` | `(chip, event) => void` | No | — | Mouseenter callback |
-| `onHoverOut` | `(chip, event) => void` | No | — | Mouseleave callback |
+| `onHover` | `(chip, event) => void` | No | — | A mouse or pen moves onto the chip. A tap does not call it. |
+| `onHoverOut` | `(chip, event) => void` | No | — | A mouse or pen moves off the chip. |
 
 ## Size Variants
 
@@ -100,6 +100,11 @@ Designed for share dialogs, assignment fields, permission lists, and future Peop
 - Focus-visible outline: `2px solid $blue-600`.
 - Avatar content is `aria-hidden="true"` (decorative).
 - Auto-generated tooltip shows email and role.
+
+## Pointer and touch
+
+- **Hover callbacks.** `onHover` and `onHoverOut` hear a mouse or a pen. A tap does not call them, so a host gives touch users another path to what a hover shows (`TOUCH_EXPERIENCE.md` section 8).
+- **Targets.** Under a coarse pointer a clickable chip is 44 px (section 7). Hover colors show only on a device with hover.
 
 ## Keyboard
 

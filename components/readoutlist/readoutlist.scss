@@ -1,0 +1,55 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: ReadoutListStyles
+ * 📜 PURPOSE: Styles for ReadoutList (specs/readout.prd.md D7). The list is
+ *    a grid, and each row and its Readout take the grid's columns through
+ *    subgrid, so the parts line up across rows. Each part has its own column,
+ *    so a missing part leaves its column empty rather than shifting the rest.
+ * 🔗 RELATES: [[ReadoutList]], [[Readout]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+$readoutlist-part-gap: $sp-12;
+
+.readoutlist-rows {
+    display: grid;
+    // label, value, unit, target, suggested, source, status
+    grid-template-columns: minmax(6rem, max-content) max-content max-content max-content max-content
+        minmax(0, 1fr) max-content;
+}
+
+.readoutlist-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    border-bottom: 1px solid var(--bs-border-color-translucent);
+
+    &:last-child {
+        border-bottom: 0;
+    }
+}
+
+.readoutlist-row > .readout {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: 0;
+    padding: $sp-6 0 $sp-6 $sp-12;
+
+    > * {
+        padding-inline-end: $readoutlist-part-gap;
+    }
+
+    .readout-label { grid-column: 1; }
+    .readout-value { grid-column: 2; text-align: end; }
+    .readout-unit { grid-column: 3; }
+    .readout-target { grid-column: 4; }
+    .readout-suggested { grid-column: 5; }
+    .readout-source { grid-column: 6; overflow: hidden; text-overflow: ellipsis; }
+    .readout-status { grid-column: 7; }
+}

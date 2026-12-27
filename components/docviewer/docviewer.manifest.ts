@@ -62,12 +62,15 @@ export const DOCVIEWER_MANIFEST: CapabilityManifest =
                 + "an agent must not choose it.",
             onPageChange: "Fires as the user moves between pages; that is view state, not information for an agent.",
             onReady: "Fires when a page has rendered; a lifecycle signal, not information for an agent.",
+            adopt: "Adopts documentation markup a static page's server sent; an agent's surface has none.",
         },
         // MarkdownRenderer renders each page and throws without marked (ADR-230, #51).
         dependencies: { libraries: ["marked"], components: ["markdownrenderer"] },
     },
 
     regions: [
+        // The adopted contents, which scrolls on its own beside a long page (adopt mode).
+        "docviewer:toc",
         "docviewer:toc-list",
         "docviewer:content",
         "docviewer:outline",

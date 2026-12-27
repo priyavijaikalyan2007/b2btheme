@@ -122,9 +122,11 @@
     padding: 0;
     transition: box-shadow 150ms ease;
 
-    &:hover {
-        color: var(--theme-text-secondary);
-        box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-secondary);
+            box-shadow: 0 0 6px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -167,9 +169,11 @@
     user-select: none;
     transition: background-color 150ms ease, box-shadow 150ms ease;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible {
@@ -187,8 +191,10 @@
     flex-shrink: 0;
     transition: color 150ms;
 
-    .reasoning-step-header:hover & {
-        color: var(--theme-text-secondary);
+    @media (hover: hover) {
+        .reasoning-step-header:hover & {
+            color: var(--theme-text-secondary);
+        }
     }
 }
 
@@ -346,6 +352,9 @@
         border: 1px solid var(--theme-border-subtle);
         padding: $sp-8 $sp-12;
         overflow-x: auto;
+        // A sideways scroll that reaches the end stays here, and a vertical swipe still scrolls the steps
+        // (TOUCH_EXPERIENCE.md section 9, item 16).
+        overscroll-behavior-x: contain;
     }
 
     code {
@@ -554,5 +563,20 @@
 
     .reasoning-step-confidence-bar {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .reasoning-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .reasoning-step-header {
+        min-height: 44px;
     }
 }

@@ -90,8 +90,9 @@ export const SPINEMAP_MANIFEST: CapabilityManifest =
                 additionalProperties: false,
             },
         },
-        // Removing a node or connection asks through ConfirmDialog's showDangerConfirmDialog.
-        dependencies: { components: ["confirmdialog"] },
+        // Removing a node or connection asks through ConfirmDialog's showDangerConfirmDialog. Every SpineMap reads
+        // its pointer through GestureRecognizer (#181).
+        dependencies: { components: ["confirmdialog", "gesturerecognizer"] },
     },
 
     regions: ["spinemap:popover", "spinemap:sidebar-tree"],

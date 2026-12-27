@@ -41,6 +41,8 @@ components/chartpanel/chartpanel.css — chartpanel component CSS
 components/chartpanel/chartpanel.js  — chartpanel component JS
 components/chatdock/chatdock.css — chatdock component CSS
 components/chatdock/chatdock.js  — chatdock component JS
+components/choicecards/choicecards.css — choicecards component CSS
+components/choicecards/choicecards.js  — choicecards component JS
 components/codeeditor/codeeditor.css — codeeditor component CSS
 components/codeeditor/codeeditor.js  — codeeditor component JS
 components/colorpicker/colorpicker.css — colorpicker component CSS
@@ -51,14 +53,26 @@ components/commandpalette/commandpalette.css — commandpalette component CSS
 components/commandpalette/commandpalette.js  — commandpalette component JS
 components/commentoverlay/commentoverlay.css — commentoverlay component CSS
 components/commentoverlay/commentoverlay.js  — commentoverlay component JS
+components/comparisontable/comparisontable.css — comparisontable component CSS
+components/comparisontable/comparisontable.js  — comparisontable component JS
 components/confirmdialog/confirmdialog.css — confirmdialog component CSS
 components/confirmdialog/confirmdialog.js  — confirmdialog component JS
+components/consentbanner/consentbanner.css — consentbanner component CSS
+components/consentbanner/consentbanner.js  — consentbanner component JS
+components/consentcore/consentcore.css — consentcore component CSS
+components/consentcore/consentcore.js  — consentcore component JS
+components/consentprompt/consentprompt.css — consentprompt component CSS
+components/consentprompt/consentprompt.js  — consentprompt component JS
 components/contextmenu/contextmenu.css — contextmenu component CSS
 components/contextmenu/contextmenu.js  — contextmenu component JS
+components/controllock/controllock.css — controllock component CSS
+components/controllock/controllock.js  — controllock component JS
 components/conversation/conversation.css — conversation component CSS
 components/conversation/conversation.js  — conversation component JS
 components/cronpicker/cronpicker.css — cronpicker component CSS
 components/cronpicker/cronpicker.js  — cronpicker component JS
+components/ctaband/ctaband.css — ctaband component CSS
+components/ctaband/ctaband.js  — ctaband component JS
 components/datagrid/datagrid.css — datagrid component CSS
 components/datagrid/datagrid.js  — datagrid component JS
 components/datepicker/datepicker.css — datepicker component CSS
@@ -87,6 +101,12 @@ components/expressionbuilder/expressionbuilder.css — expressionbuilder compone
 components/expressionbuilder/expressionbuilder.js  — expressionbuilder component JS
 components/facetsearch/facetsearch.css — facetsearch component CSS
 components/facetsearch/facetsearch.js  — facetsearch component JS
+components/faqlist/faqlist.css — faqlist component CSS
+components/faqlist/faqlist.js  — faqlist component JS
+components/featuregrid/featuregrid.css — featuregrid component CSS
+components/featuregrid/featuregrid.js  — featuregrid component JS
+components/featurerow/featurerow.css — featurerow component CSS
+components/featurerow/featurerow.js  — featurerow component JS
 components/feedback/feedback.css — feedback component CSS
 components/feedback/feedback.js  — feedback component JS
 components/fileexplorer/fileexplorer.css — fileexplorer component CSS
@@ -101,6 +121,8 @@ components/fontdropdown/fontdropdown.css — fontdropdown component CSS
 components/fontdropdown/fontdropdown.js  — fontdropdown component JS
 components/formdialog/formdialog.css — formdialog component CSS
 components/formdialog/formdialog.js  — formdialog component JS
+components/gantt/gantt.css — gantt component CSS
+components/gantt/gantt.js  — gantt component JS
 components/gauge/gauge.css — gauge component CSS
 components/gauge/gauge.js  — gauge component JS
 components/gesturerecognizer/gesturerecognizer.css — gesturerecognizer component CSS
@@ -119,12 +141,16 @@ components/gridlayout/gridlayout.css — gridlayout component CSS
 components/gridlayout/gridlayout.js  — gridlayout component JS
 components/guidedtour/guidedtour.css — guidedtour component CSS
 components/guidedtour/guidedtour.js  — guidedtour component JS
+components/heatmap/heatmap.css — heatmap component CSS
+components/heatmap/heatmap.js  — heatmap component JS
 components/helpdrawer/helpdrawer.css — helpdrawer component CSS
 components/helpdrawer/helpdrawer.js  — helpdrawer component JS
 components/helptooltip/helptooltip.css — helptooltip component CSS
 components/helptooltip/helptooltip.js  — helptooltip component JS
 components/hovercard/hovercard.css — hovercard component CSS
 components/hovercard/hovercard.js  — hovercard component JS
+components/incidentheader/incidentheader.css — incidentheader component CSS
+components/incidentheader/incidentheader.js  — incidentheader component JS
 components/inlinetoolbar/inlinetoolbar.css — inlinetoolbar component CSS
 components/inlinetoolbar/inlinetoolbar.js  — inlinetoolbar component JS
 components/latexeditor/latexeditor.css — latexeditor component CSS
@@ -143,6 +169,8 @@ components/linewidthpicker/linewidthpicker.css — linewidthpicker component CSS
 components/linewidthpicker/linewidthpicker.js  — linewidthpicker component JS
 components/logconsole/logconsole.css — logconsole component CSS
 components/logconsole/logconsole.js  — logconsole component JS
+components/logocloud/logocloud.css — logocloud component CSS
+components/logocloud/logocloud.js  — logocloud component JS
 components/logutility/logutility.css — logutility component CSS
 components/logutility/logutility.js  — logutility component JS
 components/magnifier/magnifier.css — magnifier component CSS
@@ -157,6 +185,8 @@ components/marketinghero/marketinghero.css — marketinghero component CSS
 components/marketinghero/marketinghero.js  — marketinghero component JS
 components/maskedentry/maskedentry.css — maskedentry component CSS
 components/maskedentry/maskedentry.js  — maskedentry component JS
+components/mediaframe/mediaframe.css — mediaframe component CSS
+components/mediaframe/mediaframe.js  — mediaframe component JS
 components/metriccard/metriccard.css — metriccard component CSS
 components/metriccard/metriccard.js  — metriccard component JS
 components/multiselectcombo/multiselectcombo.css — multiselectcombo component CSS
@@ -165,6 +195,12 @@ components/navrail/navrail.css — navrail component CSS
 components/navrail/navrail.js  — navrail component JS
 components/notificationcenter/notificationcenter.css — notificationcenter component CSS
 components/notificationcenter/notificationcenter.js  — notificationcenter component JS
+components/numberinput/numberinput.css — numberinput component CSS
+components/numberinput/numberinput.js  — numberinput component JS
+components/oncallnow/oncallnow.css — oncallnow component CSS
+components/oncallnow/oncallnow.js  — oncallnow component JS
+components/oncallschedule/oncallschedule.css — oncallschedule component CSS
+components/oncallschedule/oncallschedule.js  — oncallschedule component JS
 components/orientationpicker/orientationpicker.css — orientationpicker component CSS
 components/orientationpicker/orientationpicker.js  — orientationpicker component JS
 components/peoplepicker/peoplepicker.css — peoplepicker component CSS
@@ -179,6 +215,10 @@ components/pill/pill.css — pill component CSS
 components/pill/pill.js  — pill component JS
 components/presenceindicator/presenceindicator.css — presenceindicator component CSS
 components/presenceindicator/presenceindicator.js  — presenceindicator component JS
+components/pricingtable/pricingtable.css — pricingtable component CSS
+components/pricingtable/pricingtable.js  — pricingtable component JS
+components/progressbutton/progressbutton.css — progressbutton component CSS
+components/progressbutton/progressbutton.js  — progressbutton component JS
 components/progressmodal/progressmodal.css — progressmodal component CSS
 components/progressmodal/progressmodal.js  — progressmodal component JS
 components/prompttemplatemanager/prompttemplatemanager.css — prompttemplatemanager component CSS
@@ -187,14 +227,22 @@ components/propertyinspector/propertyinspector.css — propertyinspector compone
 components/propertyinspector/propertyinspector.js  — propertyinspector component JS
 components/querylanguage/querylanguage.css — querylanguage component CSS
 components/querylanguage/querylanguage.js  — querylanguage component JS
+components/readout/readout.css — readout component CSS
+components/readout/readout.js  — readout component JS
+components/readoutlist/readoutlist.css — readoutlist component CSS
+components/readoutlist/readoutlist.js  — readoutlist component JS
 components/reasoningaccordion/reasoningaccordion.css — reasoningaccordion component CSS
 components/reasoningaccordion/reasoningaccordion.js  — reasoningaccordion component JS
 components/relationshipmanager/relationshipmanager.css — relationshipmanager component CSS
 components/relationshipmanager/relationshipmanager.js  — relationshipmanager component JS
+components/responderroster/responderroster.css — responderroster component CSS
+components/responderroster/responderroster.js  — responderroster component JS
 components/ribbon/ribbon.css — ribbon component CSS
 components/ribbon/ribbon.js  — ribbon component JS
 components/ribbonbuilder/ribbonbuilder.css — ribbonbuilder component CSS
 components/ribbonbuilder/ribbonbuilder.js  — ribbonbuilder component JS
+components/richbutton/richbutton.css — richbutton component CSS
+components/richbutton/richbutton.js  — richbutton component JS
 components/richtextinput/richtextinput.css — richtextinput component CSS
 components/richtextinput/richtextinput.js  — richtextinput component JS
 components/ruler/ruler.css — ruler component CSS
@@ -205,12 +253,20 @@ components/sharedialog/sharedialog.css — sharedialog component CSS
 components/sharedialog/sharedialog.js  — sharedialog component JS
 components/sidebar/sidebar.css — sidebar component CSS
 components/sidebar/sidebar.js  — sidebar component JS
+components/sitebackdrop/sitebackdrop.css — sitebackdrop component CSS
+components/sitebackdrop/sitebackdrop.js  — sitebackdrop component JS
 components/sitefooter/sitefooter.css — sitefooter component CSS
 components/sitefooter/sitefooter.js  — sitefooter component JS
+components/siteheader/siteheader.css — siteheader component CSS
+components/siteheader/siteheader.js  — siteheader component JS
+components/sitesection/sitesection.css — sitesection component CSS
+components/sitesection/sitesection.js  — sitesection component JS
 components/sizespicker/sizespicker.css — sizespicker component CSS
 components/sizespicker/sizespicker.js  — sizespicker component JS
 components/skeletonloader/skeletonloader.css — skeletonloader component CSS
 components/skeletonloader/skeletonloader.js  — skeletonloader component JS
+components/slatimer/slatimer.css — slatimer component CSS
+components/slatimer/slatimer.js  — slatimer component JS
 components/slider/slider.css — slider component CSS
 components/slider/slider.js  — slider component JS
 components/smarttextinput/smarttextinput.css — smarttextinput component CSS
@@ -219,12 +275,18 @@ components/spacingpicker/spacingpicker.css — spacingpicker component CSS
 components/spacingpicker/spacingpicker.js  — spacingpicker component JS
 components/spinemap/spinemap.css — spinemap component CSS
 components/spinemap/spinemap.js  — spinemap component JS
+components/splitbutton/splitbutton.css — splitbutton component CSS
+components/splitbutton/splitbutton.js  — splitbutton component JS
 components/splitlayout/splitlayout.css — splitlayout component CSS
 components/splitlayout/splitlayout.js  — splitlayout component JS
 components/sprintpicker/sprintpicker.css — sprintpicker component CSS
 components/sprintpicker/sprintpicker.js  — sprintpicker component JS
+components/stackdiagram/stackdiagram.css — stackdiagram component CSS
+components/stackdiagram/stackdiagram.js  — stackdiagram component JS
 components/stacklayout/stacklayout.css — stacklayout component CSS
 components/stacklayout/stacklayout.js  — stacklayout component JS
+components/statband/statband.css — statband component CSS
+components/statband/statband.js  — statband component JS
 components/statusbadge/statusbadge.css — statusbadge component CSS
 components/statusbadge/statusbadge.js  — statusbadge component JS
 components/statusbar/statusbar.css — statusbar component CSS
@@ -241,6 +303,8 @@ components/tagger/tagger.css — tagger component CSS
 components/tagger/tagger.js  — tagger component JS
 components/tenantswitcher/tenantswitcher.css — tenantswitcher component CSS
 components/tenantswitcher/tenantswitcher.js  — tenantswitcher component JS
+components/testimonials/testimonials.css — testimonials component CSS
+components/testimonials/testimonials.js  — testimonials component JS
 components/themeinit/themeinit.css — themeinit component CSS
 components/themeinit/themeinit.js  — themeinit component JS
 components/themetoggle/themetoggle.css — themetoggle component CSS
@@ -263,6 +327,8 @@ components/treeview/treeview.css — treeview component CSS
 components/treeview/treeview.js  — treeview component JS
 components/typebadge/typebadge.css — typebadge component CSS
 components/typebadge/typebadge.js  — typebadge component JS
+components/uptimebar/uptimebar.css — uptimebar component CSS
+components/uptimebar/uptimebar.js  — uptimebar component JS
 components/usermenu/usermenu.css — usermenu component CSS
 components/usermenu/usermenu.js  — usermenu component JS
 components/visualtableeditor/visualtableeditor.css — visualtableeditor component CSS
@@ -615,7 +681,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/actionitems/actionitems.css`
 - JS: `components/actionitems/actionitems.js`
 - Globals: `createActionItems()`
-- Exports: `interface ActionItemPerson`, `type ActionItemPriority`, `type ActionItemStatus`, `interface ActionItemTag`, `interface ActionItem`, `interface ActionItemHoverCardContent`, `type ActionItemHoverRenderResult`, `type ActionItemHoverCardMode`, `type SortOption`, `type ActionItemsCollapseState`, `interface ActionItemFilter`, `interface ActionItemsOptions`, `interface ActionItemsHandle`, `class ActionItems`, `function createActionItems`
+- Exports: `interface ActionItemPerson`, `type ActionItemPriority`, `type ActionItemStatus`, `interface ActionItemTag`, `interface ActionItemMove`, `interface ActionItem`, `interface ActionItemHoverCardContent`, `type ActionItemHoverRenderResult`, `type ActionItemHoverCardMode`, `type SortOption`, `type ActionItemsCollapseState`, `interface ActionItemFilter`, `interface ActionItemsOptions`, `interface ActionItemsHandle`, `class ActionItems`, `function createActionItems`
 
 ### activityfeed
 
@@ -706,7 +772,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/chartpanel/chartpanel.css`
 - JS: `components/chartpanel/chartpanel.js`
 - Globals: `createChartPanel()`
-- Exports: `type ChartPanelKind`, `type ChartPanelState`, `type ChartPanelIntent`, `interface ChartPanelSeries`, `interface ChartPanelYAxis`, `interface ChartPanelXAxis`, `interface ChartPanelOptions`, `interface ChartPanelHandle`, `class ChartPanel`, `function createChartPanel`
+- Exports: `type ChartPanelKind`, `type ChartPanelState`, `type ChartPanelIntent`, `interface ChartPanelSeries`, `interface ChartPanelPoint`, `interface ChartPanelPointSeries`, `type ChartPanelTime`, `interface ChartPanelTimePoint`, `interface ChartPanelTimeSeries`, `interface ChartPanelSelection`, `interface ChartPanelRange`, `type ChartPanelAxis`, `interface ChartPanelLine`, `interface ChartPanelBand`, `interface ChartPanelMarker`, `interface ChartPanelYAxis`, `interface ChartPanelXAxis`, `interface ChartPanelOptions`, `interface ChartPanelHandle`, `class ChartPanel`, `function createChartPanel`
 
 ### chatdock
 
@@ -714,6 +780,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/chatdock/chatdock.js`
 - Globals: `createChatDock()`
 - Exports: `interface ChatTurn`, `interface ChatDockOptions`, `interface ChatDockHandle`, `function createChatDock`
+
+### choicecards
+
+- CSS: `components/choicecards/choicecards.css`
+- JS: `components/choicecards/choicecards.js`
+- Globals: `createChoiceCards()`
+- Exports: `interface ChoiceCard`, `interface ChoiceCardsOptions`, `interface ChoiceCardsHandle`, `function createChoiceCards`
 
 ### codeeditor
 
@@ -750,12 +823,40 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createCommentOverlay()`
 - Exports: `interface MentionUser`, `interface CommentData`, `interface CommentThread`, `interface CommentPinData`, `interface CommentOverlayOptions`, `interface CommentOverlayHandle`, `class CommentOverlay`, `function createCommentOverlay`
 
+### comparisontable
+
+- CSS: `components/comparisontable/comparisontable.css`
+- JS: `components/comparisontable/comparisontable.js`
+- Globals: `createComparisonTable()`
+- Exports: `type ComparisonTableMark`, `interface ComparisonTableCell`, `interface ComparisonTableRow`, `interface ComparisonTableGroup`, `interface ComparisonTableLabels`, `interface ComparisonTableOptions`, `interface ComparisonTableHandle`, `class ComparisonTable`, `function createComparisonTable`
+
 ### confirmdialog
 
 - CSS: `components/confirmdialog/confirmdialog.css`
 - JS: `components/confirmdialog/confirmdialog.js`
 - Globals: `createConfirmDialog()`, `showConfirmDialog()`, `showDangerConfirmDialog()`
-- Exports: `interface ConfirmDialogOptions`, `type ConfirmDialogChannel`, `interface ConfirmDialogHandle`, `class ConfirmDialog`, `function showConfirmDialog`, `function createConfirmDialog`, `function showDangerConfirmDialog`
+- Exports: `interface ConfirmDialogSlide`, `interface ConfirmDialogOptions`, `type ConfirmDialogChannel`, `interface ConfirmDialogHandle`, `class ConfirmDialog`, `function showConfirmDialog`, `function createConfirmDialog`, `function showDangerConfirmDialog`
+
+### consentbanner
+
+- CSS: `components/consentbanner/consentbanner.css`
+- JS: `components/consentbanner/consentbanner.js`
+- Globals: `createConsentBanner()`
+- Exports: `interface ConsentCategory`, `interface ConsentBannerLabels`, `interface ConsentBannerOptions`, `interface ConsentBannerHandle`, `function createConsentBanner`
+
+### consentcore
+
+- CSS: `components/consentcore/consentcore.css`
+- JS: `components/consentcore/consentcore.js`
+- Globals: `createConsentCore()`
+- Exports: `const CONSENT_CORE_VERSION`, `type ConsentDecisionValue`, `type ConsentMethod`, `interface ConsentRecord`, `interface ConsentDecision`, `interface ConsentState`, `interface ConsentChoice`, `interface ConsentOutcome`, `interface ConsentChange`, `interface ConsentCoreOptions`, `interface ConsentCoreHandle`, `function createConsentCore`
+
+### consentprompt
+
+- CSS: `components/consentprompt/consentprompt.css`
+- JS: `components/consentprompt/consentprompt.js`
+- Globals: `createConsentPrompt()`
+- Exports: `interface ConsentPromptLabels`, `interface ConsentPromptOptions`, `interface ConsentPromptHandle`, `function createConsentPrompt`
 
 ### contextmenu
 
@@ -763,6 +864,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/contextmenu/contextmenu.js`
 - Globals: `attachLongPress()`, `createContextMenu()`
 - Exports: `interface ContextMenuItem`, `interface ContextMenuOptions`, `interface ContextMenu`, `function createContextMenu`, `function attachLongPress`
+
+### controllock
+
+- CSS: `components/controllock/controllock.css`
+- JS: `components/controllock/controllock.js`
+- Globals: `createControlLock()`
+- Exports: `type ControlLockStatus`, `type ControlLockAction`, `interface ControlLockPerson`, `interface ControlLockRequest`, `interface ControlLockLabels`, `interface ControlLockOptions`, `interface ControlLockUpdate`, `interface ControlLockHandle`, `function createControlLock`
 
 ### conversation
 
@@ -777,6 +885,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/cronpicker/cronpicker.js`
 - Globals: `createCronPicker()`
 - Exports: `interface CronPreset`, `interface CronPickerOptions`, `interface CronPickerHandle`, `class CronPicker`, `function createCronPicker`
+
+### ctaband
+
+- CSS: `components/ctaband/ctaband.css`
+- JS: `components/ctaband/ctaband.js`
+- Globals: `createCTABand()`
+- Exports: `interface CTABandAction`, `interface CTABandOptions`, `interface CTABandHandle`, `class CTABand`, `function createCTABand`
 
 ### datagrid
 
@@ -811,7 +926,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/docviewer/docviewer.css`
 - JS: `components/docviewer/docviewer.js`
 - Globals: `createDocViewer()`
-- Exports: `interface DocPage`, `interface DocViewerOptions`, `interface DocViewerHandle`, `function createDocViewer`
+- Exports: `interface DocPage`, `interface DocViewerLabels`, `interface DocViewerOptions`, `interface DocViewerHandle`, `function createDocViewer`
 
 ### durationpicker
 
@@ -867,14 +982,35 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/expressionbuilder/expressionbuilder.css`
 - JS: `components/expressionbuilder/expressionbuilder.js`
 - Globals: `createExpressionBuilder()`
-- Exports: `interface QueryValue`, `interface QueryNode`, `interface QueryTree`, `interface QueryDiagnostic`, `interface ExpressionBuilderFacet`, `interface ExpressionBuilderOptions`, `interface ExpressionBuilderHandle`, `function opName`, `function opWord`, `function facetOps`, `interface Span`, `type Step`, `interface GroupRow`, `interface FilterRow`, `interface TextRow`, `interface CompareRow`, `interface KeptRow`, `type Row`, `function facetMap`, `function rowOf`, `function rootOf`, `function variableUses`, `function newVariable`, `function isComplete`, `function nodeOf`, `function buildTree`, `function treeOf`, `function meaning`, `type Join`, `interface Item`, `type ItemPath`, `interface Place`, `interface Run`, `function levelOf`, `function runsOf`, `function setLevel`, `function levelAt`, `function itemAt`, `function itemPathOf`, `function levelDepth`, `function parseItemPath`, `function setJoin`, `function setGroupJoins`, `function groupItems`, `function ungroupItem`, `function insertItem`, `function removeItems`, `function refuses`, `function moveItems`, `function readOnlyWhy`, `function moveTarget`, `function rowAt`, `function parsePath`, `function moveRow`, `function wrapRow`, `function unwrapRow`, `function removeRow`, `function pathOfRow`, `function moveRowTo`, `function setOp`, `class ExpressionBuilder`, `function createExpressionBuilder`
+- Exports: `interface QueryValue`, `interface QueryNode`, `interface QueryTree`, `interface QueryDiagnostic`, `interface ExpressionBuilderFacet`, `interface ValueCellContext`, `interface ValueCellControl`, `interface ExpressionBuilderOptions`, `interface ExpressionBuilderHandle`, `function opName`, `function opWord`, `function facetOps`, `interface Span`, `type Step`, `interface GroupRow`, `interface FilterRow`, `interface TextRow`, `interface CompareRow`, `interface KeptRow`, `type Row`, `function facetMap`, `function rowOf`, `function rootOf`, `function variableUses`, `function newVariable`, `function isComplete`, `function nodeOf`, `function buildTree`, `function treeOf`, `function meaning`, `type Join`, `interface Item`, `type ItemPath`, `interface Place`, `interface Run`, `function levelOf`, `function runsOf`, `function setLevel`, `function levelAt`, `function itemAt`, `function itemPathOf`, `function levelDepth`, `function parseItemPath`, `function setJoin`, `function setGroupJoins`, `function groupItems`, `function ungroupItem`, `function insertItem`, `function removeItems`, `function refuses`, `function moveItems`, `function readOnlyWhy`, `function moveTarget`, `function rowAt`, `function parsePath`, `function moveRow`, `function wrapRow`, `function unwrapRow`, `function removeRow`, `function pathOfRow`, `function moveRowTo`, `function setOp`, `class ExpressionBuilder`, `function createExpressionBuilder`
 
 ### facetsearch
 
 - CSS: `components/facetsearch/facetsearch.css`
 - JS: `components/facetsearch/facetsearch.js`
 - Globals: `createFacetSearch()`, `parseFacetQuery()`
-- Exports: `type FacetValueType`, `type FacetSearchSize`, `type FacetValue`, `interface FacetDefinition`, `interface ParsedFacet`, `type FacetSearchSyntax`, `interface QueryValue`, `interface QueryNode`, `interface QueryTree`, `interface QueryDiagnostic`, `interface QueryParse`, `interface FacetSearchQuery`, `interface FacetSearchOptions`, `function parseFacetQuery`, `interface FacetSearchHandle`, `class FacetSearch`, `function createFacetSearch`
+- Exports: `type FacetValueType`, `type FacetSearchSize`, `type FacetValue`, `interface FacetDefinition`, `interface ParsedFacet`, `type FacetSearchSyntax`, `type FacetSearchColorKind`, `interface FacetSearchColorRange`, `interface QueryValue`, `interface QueryNode`, `interface QueryTree`, `interface QueryDiagnostic`, `interface QueryParse`, `interface FacetSearchQuery`, `interface FacetSearchOptions`, `function parseFacetQuery`, `interface FacetSearchHandle`, `class FacetSearch`, `function createFacetSearch`
+
+### faqlist
+
+- CSS: `components/faqlist/faqlist.css`
+- JS: `components/faqlist/faqlist.js`
+- Globals: `createFAQList()`
+- Exports: `interface FAQListItem`, `interface FAQListHeader`, `interface FAQListOptions`, `interface FAQListHandle`, `class FAQList`, `function createFAQList`
+
+### featuregrid
+
+- CSS: `components/featuregrid/featuregrid.css`
+- JS: `components/featuregrid/featuregrid.js`
+- Globals: `createFeatureGrid()`
+- Exports: `interface FeatureGridItem`, `interface FeatureGridOptions`, `interface FeatureGridHandle`, `class FeatureGrid`, `function createFeatureGrid`
+
+### featurerow
+
+- CSS: `components/featurerow/featurerow.css`
+- JS: `components/featurerow/featurerow.js`
+- Globals: `createFeatureRow()`
+- Exports: `interface FeatureRowLink`, `interface FeatureRowAction`, `interface FeatureRowOptions`, `interface FeatureRowHandle`, `class FeatureRow`, `function createFeatureRow`
 
 ### feedback
 
@@ -888,7 +1024,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/fileexplorer/fileexplorer.css`
 - JS: `components/fileexplorer/fileexplorer.js`
 - Globals: `createFileExplorer()`
-- Exports: `interface FileNode`, `interface FileContextMenuItem`, `interface BreadcrumbSegment`, `interface FileExplorerColumn`, `interface FileExplorerOptions`, `interface FileExplorerHandle`, `class FileExplorer`, `function createFileExplorer`
+- Exports: `interface FileNode`, `interface FileMove`, `interface FileContextMenuItem`, `interface BreadcrumbSegment`, `interface FileExplorerColumn`, `interface FileExplorerOptions`, `interface FileExplorerHandle`, `class FileExplorer`, `function createFileExplorer`
 
 ### fileupload
 
@@ -925,6 +1061,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `FormDialog()`, `createFormDialog()`
 - Exports: `type FormFieldType`, `interface FormFieldDef`, `interface FormSection`, `interface FormStep`, `interface FormDialogPanel`, `interface FormDialogOptions`, `type FormDialogChannel`, `interface FormDialogSubmit`, `interface FormDialog`, `function createFormDialog`
 
+### gantt
+
+- CSS: `components/gantt/gantt.css`
+- JS: `components/gantt/gantt.js`
+- Globals: `createGantt()`
+- Exports: `type GanttScale`, `type GanttTone`, `type GanttLinkType`, `type GanttInteractionMode`, `interface GanttRow`, `interface GanttBar`, `interface GanttLink`, `interface GanttLabels`, `interface GanttChange`, `interface GanttLinkRequest`, `interface GanttRange`, `interface GanttOptions`, `interface GanttHandle`, `function createGantt`
+
 ### gauge
 
 - CSS: `components/gauge/gauge.css`
@@ -936,8 +1079,8 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 
 - CSS: `components/gesturerecognizer/gesturerecognizer.css`
 - JS: `components/gesturerecognizer/gesturerecognizer.js`
-- Globals: `createGestureRecognizer()`
-- Exports: `const GESTURE_THRESHOLDS`, `interface PointerGesture`, `interface DragGesture`, `interface TwoFingerGesture`, `interface GestureRecognizerOptions`, `interface GestureRecognizerHandle`, `function createGestureRecognizer`
+- Globals: `createGestureRecognizer()`, `createLiftDrag()`
+- Exports: `const GESTURE_THRESHOLDS`, `interface PointerGesture`, `interface DragGesture`, `interface TwoFingerGesture`, `interface GestureRecognizerOptions`, `interface GestureRecognizerHandle`, `function createGestureRecognizer`, `interface LiftDragOptions`, `interface LiftDragHandle`, `function createLiftDrag`
 
 ### gradientpicker
 
@@ -965,7 +1108,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/graphminimap/graphminimap.css`
 - JS: `components/graphminimap/graphminimap.js`
 - Globals: `createGraphMinimap()`
-- Exports: `interface GraphCanvasHandle`, `interface GraphMinimapOptions`, `interface GraphMinimap`, `function createGraphMinimap`
+- Exports: `interface MinimapNode`, `interface GraphCanvasHandle`, `interface GraphMinimapOptions`, `interface GraphMinimap`, `function createGraphMinimap`
 
 ### graphtoolbar
 
@@ -988,6 +1131,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createGuidedTour()`
 - Exports: `interface TourStep`, `interface GuidedTourOptions`, `interface GuidedTourHandle`, `function createGuidedTour`
 
+### heatmap
+
+- CSS: `components/heatmap/heatmap.css`
+- JS: `components/heatmap/heatmap.js`
+- Globals: `createHeatmap()`
+- Exports: `type HeatmapForm`, `type HeatmapScale`, `type HeatmapTone`, `interface HeatmapAxisItem`, `interface HeatmapCell`, `interface HeatmapRange`, `interface HeatmapLabels`, `interface HeatmapOptions`, `interface HeatmapHandle`, `function createHeatmap`
+
 ### helpdrawer
 
 - CSS: `components/helpdrawer/helpdrawer.css`
@@ -1007,7 +1157,14 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/hovercard/hovercard.css`
 - JS: `components/hovercard/hovercard.js`
 - Globals: `attachHoverCard()`, `createHoverCard()`
-- Exports: `interface HoverCardContent`, `type HoverCardInput`, `type HoverCardAnchor`, `interface HoverCardOptions`, `interface HoverCardHandle`, `function renderCardContent`, `interface PositionResult`, `function resolveAnchorRect`, `function computePosition`, `function createHoverCard`, `interface AttachHoverCardOptions`, `function attachHoverCard`
+- Exports: `interface HoverCardContent`, `type HoverCardInput`, `type HoverCardAnchor`, `interface HoverCardOptions`, `interface HoverCardShowOptions`, `interface HoverCardHandle`, `function renderCardContent`, `interface PositionResult`, `function resolveAnchorRect`, `function computePosition`, `function createHoverCard`, `interface AttachHoverCardOptions`, `function attachHoverCard`
+
+### incidentheader
+
+- CSS: `components/incidentheader/incidentheader.css`
+- JS: `components/incidentheader/incidentheader.js`
+- Globals: `createIncidentHeader()`
+- Exports: `type IncidentTone`, `interface IncidentChoice`, `type IncidentField`, `type IncidentAction`, `interface IncidentHeaderLabels`, `interface IncidentChange`, `interface IncidentHeaderOptions`, `type IncidentHeaderUpdate`, `interface IncidentHeaderHandle`, `function createIncidentHeader`
 
 ### inlinetoolbar
 
@@ -1072,6 +1229,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createLogConsole()`
 - Exports: `type LogLevel`, `interface LogEntry`, `interface LogConsoleLevelColors`, `interface LogConsoleOptions`, `interface LogConsoleHandle`, `class LogConsole`, `function createLogConsole`
 
+### logocloud
+
+- CSS: `components/logocloud/logocloud.css`
+- JS: `components/logocloud/logocloud.js`
+- Globals: `createLogoCloud()`
+- Exports: `interface LogoCloudLogo`, `interface LogoCloudOptions`, `interface LogoCloudHandle`, `class LogoCloud`, `function createLogoCloud`
+
 ### logutility
 
 - CSS: `components/logutility/logutility.css`
@@ -1121,6 +1285,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createMaskedEntry()`
 - Exports: `interface MaskedEntryOptions`, `interface MaskedEntryHandle`, `class MaskedEntry`, `function createMaskedEntry`
 
+### mediaframe
+
+- CSS: `components/mediaframe/mediaframe.css`
+- JS: `components/mediaframe/mediaframe.js`
+- Globals: `createMediaFrame()`
+- Exports: `type MediaFrameRatio`, `interface MediaFrameImage`, `interface MediaFrameCaptions`, `interface MediaFrameVideo`, `interface MediaFrameLabels`, `interface MediaFrameOptions`, `interface MediaFrameHandle`, `class MediaFrame`, `function createMediaFrame`
+
 ### metriccard
 
 - CSS: `components/metriccard/metriccard.css`
@@ -1147,7 +1318,28 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/notificationcenter/notificationcenter.css`
 - JS: `components/notificationcenter/notificationcenter.js`
 - Globals: `createNotificationCenter()`
-- Exports: `interface NotificationItem`, `interface NotificationCategory`, `interface NotificationCenterOptions`, `interface NotificationCenterHandle`, `function createNotificationCenter`
+- Exports: `type NotificationKind`, `type AlertSeverity`, `type AlertCounts`, `interface NotificationItem`, `interface NotificationCategory`, `interface NotificationCenterOptions`, `interface NotificationCenterHandle`, `function createNotificationCenter`
+
+### numberinput
+
+- CSS: `components/numberinput/numberinput.css`
+- JS: `components/numberinput/numberinput.js`
+- Globals: `createNumberInput()`
+- Exports: `type NumberInputButtons`, `interface NumberInputLabels`, `interface NumberInputOptions`, `interface NumberInputHandle`, `function createNumberInput`
+
+### oncallnow
+
+- CSS: `components/oncallnow/oncallnow.css`
+- JS: `components/oncallnow/oncallnow.js`
+- Globals: `createOnCallNow()`
+- Exports: `interface OnCallPerson`, `interface OnCallNowShift`, `interface OnCallNowLabels`, `interface OnCallNowOptions`, `interface OnCallNowHandle`, `function createOnCallNow`
+
+### oncallschedule
+
+- CSS: `components/oncallschedule/oncallschedule.css`
+- JS: `components/oncallschedule/oncallschedule.js`
+- Globals: `createOnCallSchedule()`
+- Exports: `interface OnCallShift`, `interface OnCallLayer`, `type OnCallView`, `type OnCallItemKind`, `interface OnCallItem`, `interface OnCallOverrideRequest`, `interface OnCallRange`, `interface OnCallScheduleLabels`, `interface OnCallScheduleOptions`, `interface OnCallScheduleHandle`, `function createOnCallSchedule`
 
 ### orientationpicker
 
@@ -1198,6 +1390,20 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createPresenceIndicator()`
 - Exports: `type PresenceSize`, `interface PersonData`, `interface PresenceIndicatorOptions`, `interface PresenceIndicatorHandle`, `class PresenceIndicator`, `function createPresenceIndicator`
 
+### pricingtable
+
+- CSS: `components/pricingtable/pricingtable.css`
+- JS: `components/pricingtable/pricingtable.js`
+- Globals: `createPricingTable()`
+- Exports: `interface PricingTablePrice`, `interface PricingTableAction`, `interface PricingTablePlan`, `interface PricingTableLabels`, `interface PricingTableOptions`, `interface PricingTableHandle`, `class PricingTable`, `function createPricingTable`
+
+### progressbutton
+
+- CSS: `components/progressbutton/progressbutton.css`
+- JS: `components/progressbutton/progressbutton.js`
+- Globals: `createProgressButton()`
+- Exports: `type ProgressButtonStatus`, `interface ProgressButtonRun`, `type ProgressButtonVariant`, `interface ProgressButtonLabels`, `interface ProgressButtonOptions`, `interface ProgressButtonHandle`, `function createProgressButton`
+
 ### progressmodal
 
 - CSS: `components/progressmodal/progressmodal.css`
@@ -1226,6 +1432,20 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `colorQuery()`
 - Exports: `type QueryColorKind`, `interface QueryColorRange`, `function colorQuery`
 
+### readout
+
+- CSS: `components/readout/readout.css`
+- JS: `components/readout/readout.js`
+- Globals: `createReadout()`
+- Exports: `type ReadoutQuality`, `type ReadoutAlert`, `interface ReadoutLabels`, `interface ReadoutReading`, `interface ReadoutOptions`, `interface ReadoutHandle`, `function createReadout`
+
+### readoutlist
+
+- CSS: `components/readoutlist/readoutlist.css`
+- JS: `components/readoutlist/readoutlist.js`
+- Globals: `createReadoutList()`
+- Exports: `interface ReadoutListItem`, `interface ReadoutListOptions`, `interface ReadoutListHandle`, `function createReadoutList`
+
 ### reasoningaccordion
 
 - CSS: `components/reasoningaccordion/reasoningaccordion.css`
@@ -1240,12 +1460,19 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createRelationshipManager()`
 - Exports: `interface RelationshipDefinitionSummary`, `type RelationshipSortMode`, `type RelationshipCollapseState`, `interface RelationshipInstance`, `interface CreateRelationshipRequest`, `interface ResourceSearchResult`, `interface ResourceSearchRequest`, `interface RelationshipManagerOptions`, `interface RelationshipManager`, `function createRelationshipManager`
 
+### responderroster
+
+- CSS: `components/responderroster/responderroster.css`
+- JS: `components/responderroster/responderroster.js`
+- Globals: `createResponderRoster()`
+- Exports: `type ResponderStatus`, `interface IncidentRole`, `interface IncidentResponder`, `interface ResponderRosterLabels`, `interface RoleActionChange`, `interface ResponderRosterOptions`, `interface ResponderRosterHandle`, `function createResponderRoster`
+
 ### ribbon
 
 - CSS: `components/ribbon/ribbon.css`
 - JS: `components/ribbon/ribbon.js`
 - Globals: `createRibbon()`
-- Exports: `type RibbonButtonSize`, `type RibbonControlType`, `type RibbonCollapseStage`, `type RibbonGalleryLayout`, `type RibbonQATPosition`, `interface RibbonControlBase`, `interface RibbonButton`, `interface RibbonSplitMenuItem`, `interface RibbonSplitButton`, `interface RibbonGalleryOption`, `interface RibbonGallery`, `interface RibbonDropdown`, `interface RibbonInput`, `interface RibbonColorPicker`, `interface RibbonNumberSpinner`, `interface RibbonCheckbox`, `interface RibbonToggleSwitch`, `interface RibbonSeparator`, `interface RibbonRowBreak`, `interface RibbonLabel`, `interface RibbonCustom`, `type RibbonControl`, `interface RibbonGroup`, `interface RibbonBackstageItem`, `interface RibbonTab`, `interface RibbonMenuItem`, `interface RibbonMenuBarItem`, `interface RibbonQATItem`, `interface RibbonColorOptions`, `interface RibbonOptions`, `interface RibbonControlClick`, `interface Ribbon`, `interface RibbonState`, `class RibbonImpl`, `function createRibbon`
+- Exports: `type RibbonButtonSize`, `type RibbonControlType`, `type RibbonCollapseStage`, `type RibbonGalleryLayout`, `type RibbonQATPosition`, `interface RibbonControlBase`, `interface RibbonButton`, `interface RibbonSplitMenuItem`, `interface RibbonSplitOption`, `interface RibbonSplitButton`, `interface RibbonGalleryOption`, `interface RibbonGallery`, `interface RibbonDropdown`, `interface RibbonInput`, `interface RibbonColorPicker`, `interface RibbonNumberSpinner`, `interface RibbonCheckbox`, `interface RibbonToggleSwitch`, `interface RibbonSeparator`, `interface RibbonRowBreak`, `interface RibbonLabel`, `interface RibbonCustom`, `type RibbonControl`, `interface RibbonGroup`, `interface RibbonBackstageItem`, `interface RibbonTab`, `interface RibbonMenuItem`, `interface RibbonMenuBarItem`, `interface RibbonQATItem`, `interface RibbonColorOptions`, `interface RibbonOptions`, `interface RibbonControlClick`, `interface Ribbon`, `interface RibbonState`, `class RibbonImpl`, `function createRibbon`
 
 ### ribbonbuilder
 
@@ -1253,6 +1480,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/ribbonbuilder/ribbonbuilder.js`
 - Globals: `createRibbonBuilder()`
 - Exports: `type RibbonButtonSize`, `type RibbonControlType`, `interface RibbonControlBase`, `interface RibbonGroup`, `interface RibbonTab`, `interface RibbonOptions`, `interface RibbonBuilderOptions`, `interface RibbonBuilderHandle`, `function createRibbonBuilder`
+
+### richbutton
+
+- CSS: `components/richbutton/richbutton.css`
+- JS: `components/richbutton/richbutton.js`
+- Globals: `createRichButton()`
+- Exports: `interface RichButtonOptions`, `interface RichButtonHandle`, `function createRichButton`
 
 ### richtextinput
 
@@ -1289,12 +1523,33 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createDockedSidebar()`, `createFloatingSidebar()`, `createSidebar()`
 - Exports: `type SidebarDockPosition`, `type SidebarMode`, `interface SidebarOptions`, `interface SidebarState`, `interface SidebarHandle`, `class Sidebar`, `class SidebarManager`, `function createSidebar`, `function createDockedSidebar`, `function createFloatingSidebar`
 
+### sitebackdrop
+
+- CSS: `components/sitebackdrop/sitebackdrop.css`
+- JS: `components/sitebackdrop/sitebackdrop.js`
+- Globals: `createSiteBackdrop()`
+- Exports: `interface SiteBackdropImage`, `interface SiteBackdropOptions`, `interface SiteBackdropHandle`, `class SiteBackdrop`, `function createSiteBackdrop`
+
 ### sitefooter
 
 - CSS: `components/sitefooter/sitefooter.css`
 - JS: `components/sitefooter/sitefooter.js`
 - Globals: `createSiteFooter()`
 - Exports: `interface SiteFooterLink`, `interface SiteFooterGroup`, `interface SiteFooterOptions`, `interface SiteFooterHandle`, `class SiteFooter`, `function createSiteFooter`
+
+### siteheader
+
+- CSS: `components/siteheader/siteheader.css`
+- JS: `components/siteheader/siteheader.js`
+- Globals: `createSiteHeader()`
+- Exports: `interface SiteHeaderLink`, `interface SiteHeaderGroup`, `interface SiteHeaderAction`, `interface SiteHeaderLabels`, `interface SiteHeaderOptions`, `interface SiteHeaderHandle`, `class SiteHeader`, `function createSiteHeader`
+
+### sitesection
+
+- CSS: `components/sitesection/sitesection.css`
+- JS: `components/sitesection/sitesection.js`
+- Globals: `createSiteSection()`
+- Exports: `type SiteSectionBand`, `interface SiteSectionOptions`, `interface SiteSectionHandle`, `class SiteSection`, `function createSiteSection`
 
 ### sizespicker
 
@@ -1310,6 +1565,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createSkeletonLoader()`
 - Exports: `interface SkeletonLoaderOptions`, `interface SkeletonLoaderHandle`, `class SkeletonLoader`, `function createSkeletonLoader`
 
+### slatimer
+
+- CSS: `components/slatimer/slatimer.css`
+- JS: `components/slatimer/slatimer.js`
+- Globals: `createSlaTimer()`
+- Exports: `type SlaState`, `interface SlaTimerItem`, `interface SlaBusinessHours`, `interface SlaTimerLabels`, `interface SlaStateChange`, `interface SlaTimerReading`, `interface SlaTimerOptions`, `interface SlaTimerHandle`, `function createSlaTimer`
+
 ### slider
 
 - CSS: `components/slider/slider.css`
@@ -1322,7 +1584,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/smarttextinput/smarttextinput.css`
 - JS: `components/smarttextinput/smarttextinput.js`
 - Globals: `createSmartTextInput()`, `renderSmartTextTokens()`
-- Exports: `type InputAdapterType`, `type TriggerState`, `type TokenRenderType`, `type SuppressContext`, `type PopoverCloseReason`, `type StieEventName`, `type Unsubscribe`, `interface TriggerActivation`, `interface DataSourceResult`, `interface TriggerDataSource`, `interface TokenRenderer`, `interface TokenSerializer`, `interface TriggerDefinition`, `interface ResolvedToken`, `interface DeserializedToken`, `interface RenderContext`, `interface CursorPosition`, `interface CursorCoordinates`, `interface CursorContext`, `interface InputAdapter`, `interface TriggerOpenEvent`, `interface TriggerQueryEvent`, `interface TriggerCloseEvent`, `interface TriggerSession`, `interface SmartTextInputOptions`, `interface SmartTextInputEngineHandle`, `class SmartTextInputEngine`, `function createSmartTextInput`, `function renderSmartTextTokens`
+- Exports: `type InputAdapterType`, `type TriggerState`, `type TokenRenderType`, `type SuppressContext`, `type PopoverCloseReason`, `type StieEventName`, `type Unsubscribe`, `interface TriggerActivation`, `interface DataSourceResult`, `interface TriggerDataSource`, `interface TokenRenderer`, `interface TokenSerializer`, `interface TriggerDefinition`, `interface ResolvedToken`, `interface DeserializedToken`, `interface RenderContext`, `interface CursorPosition`, `interface CursorCoordinates`, `interface VisibleArea`, `interface CursorContext`, `interface InputAdapter`, `interface TriggerOpenEvent`, `interface TriggerQueryEvent`, `interface TriggerCloseEvent`, `interface TriggerSession`, `interface SmartTextInputOptions`, `interface SmartTextInputEngineHandle`, `class SmartTextInputEngine`, `function createSmartTextInput`, `function renderSmartTextTokens`
 
 ### spacingpicker
 
@@ -1338,6 +1600,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createSpineMap()`
 - Exports: `type NodeStatus`, `type LayoutMode`, `type ConnectionType`, `type SpinePopoverFieldType`, `interface SpinePopoverFieldConfig`, `interface SpineBranch`, `interface SpineHub`, `interface SpineConnection`, `interface SpineMapData`, `interface SpineFieldAdapter`, `interface SpineMapOptions`, `interface SpineMapHandle`, `class SpineMap`, `function createSpineMap`
 
+### splitbutton
+
+- CSS: `components/splitbutton/splitbutton.css`
+- JS: `components/splitbutton/splitbutton.js`
+- Globals: `createSplitButton()`
+- Exports: `interface SplitButtonAction`, `interface SplitButtonOption`, `type SplitButtonVariant`, `interface SplitButtonOptions`, `interface SplitButtonHandle`, `function createSplitButton`
+
 ### splitlayout
 
 - CSS: `components/splitlayout/splitlayout.css`
@@ -1352,12 +1621,26 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createSprintPicker()`
 - Exports: `type SprintNaming`, `type SprintViewMode`, `interface SprintInfo`, `interface SprintValue`, `interface SprintPickerOptions`, `interface SprintPickerHandle`, `class SprintPicker`, `function createSprintPicker`
 
+### stackdiagram
+
+- CSS: `components/stackdiagram/stackdiagram.css`
+- JS: `components/stackdiagram/stackdiagram.js`
+- Globals: `createStackDiagram()`
+- Exports: `interface StackDiagramItem`, `interface StackDiagramLayer`, `interface StackDiagramOptions`, `interface StackDiagramHandle`, `class StackDiagram`, `function createStackDiagram`
+
 ### stacklayout
 
 - CSS: `components/stacklayout/stacklayout.css`
 - JS: `components/stacklayout/stacklayout.js`
 - Globals: `createStackLayout()`
 - Exports: `interface StackedPanelConfig`, `interface StackLayoutOptions`, `interface StackLayout`, `function createStackLayout`
+
+### statband
+
+- CSS: `components/statband/statband.css`
+- JS: `components/statband/statband.js`
+- Globals: `createStatBand()`
+- Exports: `interface StatBandItem`, `interface StatBandOptions`, `interface StatBandHandle`, `class StatBand`, `function createStatBand`
 
 ### statusbadge
 
@@ -1415,12 +1698,19 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - Globals: `createTenantSwitcher()`
 - Exports: `interface Tenant`, `interface TenantSwitcherOptions`, `interface TenantSwitcherHandle`, `class TenantSwitcher`, `function createTenantSwitcher`
 
+### testimonials
+
+- CSS: `components/testimonials/testimonials.css`
+- JS: `components/testimonials/testimonials.js`
+- Globals: `createTestimonials()`
+- Exports: `interface TestimonialsItem`, `interface TestimonialsOptions`, `interface TestimonialsHandle`, `class Testimonials`, `function createTestimonials`
+
 ### themeinit
 
 - CSS: `components/themeinit/themeinit.css`
 - JS: `components/themeinit/themeinit.js`
 - Globals: none
-- Exports: `type ThemeInitMode`, `type ThemeInitResolved`, `interface ThemeInitEnvironment`, `function parseThemeCookie`, `function readThemeMode`, `function resolveThemeMode`, `function runThemeInit`, `function buildBrowserEnvironment`
+- Exports: `type ThemeInitMode`, `type ThemeInitResolved`, `interface ThemeInitEnvironment`, `function parseThemeCookie`, `function readThemeMode`, `function resolveThemeMode`, `function runThemeInit`, `function readStorageKey`, `function buildBrowserEnvironment`
 
 ### themetoggle
 
@@ -1476,14 +1766,14 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/treegrid/treegrid.css`
 - JS: `components/treegrid/treegrid.js`
 - Globals: `createTreeGrid()`
-- Exports: `type TreeGridSelectionMode`, `type TreeGridSortDirection`, `type DropPosition`, `type TreeGridEditorType`, `interface TreeGridColumn`, `interface TreeGridNode`, `interface TreeGridContextMenuItem`, `interface TreeGridOptions`, `interface TreeGridHandle`, `class TreeGrid`, `function createTreeGrid`
+- Exports: `type TreeGridSelectionMode`, `type TreeGridSortDirection`, `type DropPosition`, `interface TreeGridMove`, `type TreeGridEditorType`, `interface TreeGridColumn`, `interface TreeGridNode`, `interface TreeGridContextMenuItem`, `interface TreeGridOptions`, `interface TreeGridHandle`, `class TreeGrid`, `function createTreeGrid`
 
 ### treeview
 
 - CSS: `components/treeview/treeview.css`
 - JS: `components/treeview/treeview.js`
 - Globals: `createTreeView()`
-- Exports: `type TreeNodeKind`, `type TreeSortMode`, `type TreeViewCollapseState`, `type TreeSelectionMode`, `type DropPosition`, `interface TreeNodeTypeDescriptor`, `interface TreeBadge`, `interface TreeNode`, `interface TreeToolbarAction`, `interface TreeContextMenuItem`, `interface TreeViewOptions`, `interface TreeViewHandle`, `class TreeView`, `function createTreeView`
+- Exports: `type TreeNodeKind`, `type TreeSortMode`, `type TreeViewCollapseState`, `type TreeSelectionMode`, `type DropPosition`, `interface TreeMove`, `interface TreeNodeTypeDescriptor`, `interface TreeBadge`, `interface TreeNode`, `interface TreeToolbarAction`, `interface TreeContextMenuItem`, `interface TreeViewOptions`, `interface TreeViewHandle`, `class TreeView`, `function createTreeView`
 
 ### typebadge
 
@@ -1491,6 +1781,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/typebadge/typebadge.js`
 - Globals: `createTypeBadge()`, `mountTypeBadge()`
 - Exports: `type TypeBadgeSize`, `type TypeBadgeVariant`, `interface TypeBadgeOptions`, `function createTypeBadge`, `interface TypeBadgeHandle`, `function mountTypeBadge`
+
+### uptimebar
+
+- CSS: `components/uptimebar/uptimebar.css`
+- JS: `components/uptimebar/uptimebar.js`
+- Globals: `createUptimeBar()`
+- Exports: `type UptimeStatus`, `interface UptimeSegment`, `interface UptimeBarLabels`, `interface UptimeBarOptions`, `interface UptimeBarHandle`, `function createUptimeBar`
 
 ### usermenu
 

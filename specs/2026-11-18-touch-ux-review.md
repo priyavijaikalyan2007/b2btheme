@@ -293,6 +293,122 @@ The owner made these decisions on 18 November 2026, after #226 merged.
 - **The tab menu is an option.** It needs ContextMenu to draw it and GestureRecognizer for the long press. No app page loads gesturerecognizer.js, and two pages with TabbedPanel do not load contextmenu.js. So `tabMenu: true` turns the menu on, and TabbedPanel then throws at creation when either script is missing. Without the option nothing changes.
 - **TabbedPanel gets a close and a tab menu in part 1.** A middle click closes a closable tab, through `onTabClose` as a close button does today. A long press or a secondary click opens a menu with Close, Close others and Close to the right, for closable tabs only. Moving a tab waits for its own issue, because it needs an order option and a callback.
 
+### Decisions for the pickers family
+
+The owner made these decisions on 4 December 2026.
+
+- **Three pull requests.** Each says "Part N of 3 of #181".
+  1. Drags and choosing: Slider, AnglePicker, ColorPicker, GradientPicker, EditableComboBox, TimezonePicker, DurationPicker and MultiselectCombo.
+  2. Popups: the 14 pickers that close their popup on a `mousedown` on the document, and FontDropdown.
+  3. The other six: DatePicker, TimePicker, ToolColorPicker, PeoplePicker, ExplorerPicker and Tagger.
+- **GradientPicker gets a Remove button.** The stop editor shows it beside the swatch and the position, disabled at `minStops`. A secondary click on a stop no longer removes it, so the browser's own menu shows. `Delete` and `Backspace` still remove the selected stop.
+
+### Decisions for the grids, trees and lists family
+
+The owner made these decisions on 4 December 2026.
+
+- **Three pull requests.** Each says "Part N of 3 of #181".
+  1. Context menus: FileExplorer, TreeGrid, TreeView and VisualTableEditor.
+  2. Moving: DataGrid, FileExplorer, TreeGrid, TreeView, ActionItems and VisualTableEditor.
+  3. Selection and the rest: the checkbox column for DataGrid and TreeGrid, PermissionMatrix, AuditLogViewer, LogConsole and RelationshipManager.
+- **A More button and keys open the context menu.**
+  - Each row gets a More button. It is always shown under a coarse pointer, and shown on hover, focus or selection with a mouse.
+  - `Shift` + `F10` and the Menu key open the menu too.
+  - A long press is an opt-in option. It needs `gesturerecognizer.js`, and the component throws at creation without it, as TabbedPanel's `tabMenu` does.
+- **Items move without a drag, and by a touch drag.**
+  - A "Move to" command in the context menu lists the places the item may go, and calls the callback a drop calls.
+  - Keys move rows and DataGrid's columns.
+  - The drags also move to Pointer Events, so a long press lifts a row on touch.
+- **An optional undo callback.** When a host passes one, the component shows a Toast with Undo after a move, and calls it on a tap.
+
+The owner settled the details on 5 December 2026, before part 2:
+
+- **Four pull requests, not three.** Part 2 became too large for one review, so it splits. Each says "Part N of 4 of #181".
+  1. Context menus (merged as #257).
+  2. Drags that a cancel puts back, `touch-action` on each drag surface, keyboard moves, Move to, and undo.
+  3. The touch drag: `touchDrag`.
+  4. Selection and the rest.
+- **`touchDrag: true` turns on the long-press drag** where the component's drag is already on. It needs `gesturerecognizer.js` and throws at creation without it. `longPressMenu` stays its own option. When both are on they share one long press: a finger that moves after the lift drags, and one that lifts without moving opens the menu (`TOUCH_EXPERIENCE.md` section 6.4).
+- **Move to is a built-in list.** The component opens a small dialog of its own that lists the places the item may go as an indented tree, and calls the callback a drop calls. The host loads no new script.
+- **Undo is a callback and a Toast.** A host passes `undoMove(move)`, which returns a Promise of whether it undid the move. After each move, by drag, Move to or key, the component shows a Toast with Undo. On a tap it calls `undoMove`, and puts its own view back when that resolves true. It throws at creation without `toast.js` when `undoMove` is set.
+
+The owner settled one more on 8 December 2026, during part 3:
+
+- **The touch drag lives in GestureRecognizer.** `createLiftDrag(root, options)` holds the lift, the label, the held page, the scroll near an edge, the suppressed click and the cancel. TreeView, TreeGrid, FileExplorer and DataGrid's headers give their items, mark and drop.
+
+### Decisions for the analytics family
+
+The owner made these decisions on 11 December 2026.
+
+- **Two pull requests.** Each says "Part N of 2 of #181".
+  1. ChartPanel, Gauge, MetricCard and ActivityFeed.
+  2. Timeline.
+- **ChartPanel's expand button is on by default.** It opens the chart in place, fixed over the window, and the same button or `Escape` closes it. `expandable: false` hides it, and a sparkline never has it. The Fullscreen API was not used, because Safari on an iPhone does not take it for an element.
+- **Timeline's view buttons are on by default.** Today, zoom in, zoom out and the default zoom sit at the right end of the time axis header. `showViewControls: false` hides them.
+- **Timeline always reads touch through GestureRecognizer.** A pinch zooms and a two-finger drag pans. Every Timeline needs `gesturerecognizer.js`, and throws at creation without it. This breaks a page that loads Timeline without it. No app page loads Timeline.
+- **`Ctrl` + wheel and a trackpad pinch zoom a Timeline** around the pointer, as section 6.5 says. This change goes in the release notes and an apps-team note, as the wheel did for GraphCanvas and SpineMap.
+
+Two findings came out of part 1:
+
+- Gauge set `touch-action: none` under a coarse pointer, with no pointer input to need it, so a finger on a gauge could not scroll the page (#300).
+- ActivityFeed had no keyboard path to an event, an actor or a target (#301), and a failed load showed no Retry (#302).
+
+### Decisions for the canvases family
+
+The owner made these decisions on 12 December 2026.
+
+- **Two pull requests.** Each says "Part N of 2 of #181".
+  1. GraphCanvas, GraphMinimap and GraphLegend, the three the ontology visualizer loads.
+  2. SpineMap, DynamicCanvas, CommentOverlay, Magnifier, Ruler, Annotation and StickyNote.
+- **GraphCanvas is fixed here**, not left to its move into DiagramEngine under #176. The ontology visualizer uses it today.
+- **GraphCanvas and SpineMap always read touch through GestureRecognizer.** Every one needs `gesturerecognizer.js`, and throws at creation without it, as Timeline does. The ontology visualizer loads GraphCanvas without the script, so it must add it before part 1 reaches it.
+- **A long press shows Magnifier's lens.** The lens shows above the finger and follows it until the lift. Otherwise the page scrolls as usual. It needs `gesturerecognizer.js`, which the Diagrams page loads.
+
+Two findings came out of part 1:
+
+- A mouse click on a GraphCanvas menu item did nothing, because a press anywhere in the canvas hid the menu first (#308). Part 1 fixes it.
+- GraphMinimap throws when it is given a GraphCanvas, because GraphCanvas has no `layoutComplete` channel, `getViewport` or `panTo` (#309). GraphCanvas's `showMinimap` and `showLegend` options do nothing. This is not touch work, so it has its own pull request.
+
+Part 2 found these:
+
+- CommentOverlay hid each comment's actions button until a pointer was over the comment, so a finger could not see it. A device without hover now always shows it. Part 2 fixes it.
+- Annotation's hover dwell reads a finger's press and lift as an enter and a leave. A tap still opens and closes the marker as it should, because the leave comes before the click. Nothing needed a change.
+- Ruler and StickyNote take no gesture of their own. Their READMEs say how they behave under a finger.
+
+### Decisions for the writing family
+
+The owner made these decisions on 12 December 2026.
+
+- **Two pull requests.** Each says "Part N of 2 of #181".
+  1. The editors: MarkdownEditor, CodeEditor, LaTeXEditor, SmartTextInput and RichTextInput.
+  2. Chat and reading: Conversation, ChatDock, PromptTemplateManager, DocViewer and MarkdownRenderer.
+- **A toolbar at the top of an editor moves above the on-screen keyboard.** While focus is in the editor and the keyboard is open, the toolbars of MarkdownEditor (Vditor's), LaTeXEditor and CodeEditor pin to the bottom of the visible area. A spacer holds the toolbar's place, so the text does not move. They go back when the keyboard closes or focus leaves.
+- **A floating toolbar places itself in the visible area.** MarkdownEditor's inline toolbar and RichTextInput's selection toolbar read `visualViewport`, so the keyboard never covers them. They move again when the keyboard opens or closes.
+- **Vditor's toolbar buttons get the 44-pixel target** under a coarse pointer, through rules on Vditor's class names.
+- **SmartTextInput reports the visible area.** It draws no popover. The host draws it from `trigger:open`. So `trigger:open` and `trigger:query` carry a new `visibleArea`, and a host can place its popover above the keyboard. The README asks hosts for 44-pixel items under a coarse pointer.
+
+Part 1 found these:
+
+- MarkdownEditor's inline toolbar showed at the top of the editor for most selections, far from the words (#313). Part 1 fixes it.
+- MarkdownEditor's inline toolbar buttons acted on `pointerdown`, as RichTextInput's acted on `mousedown`. Both now act on the click.
+- The SmartTextInput row in section 5.9 was wrong. SmartTextInput draws no popover, so the 44-pixel items are the host's to draw. Its trigger detection already reads the `input` event, as section 6.3 asks.
+- RichTextInput's task checkbox had a `mousedown` listener that only stopped the event. Nothing listened for it, so it is gone.
+
+The owner made three more on 13 December 2026, before part 2. No apps page loads a component of part 2.
+
+- **PromptTemplateManager stacks its panes on a narrow width.** Below 600 pixels of its own width, the list sits above the editor, and the divider between them resizes the list's height. Above it, the panes stay side by side.
+- **Conversation's canvas covers the chat on a narrow width.** Below 480 pixels, an open canvas fills the conversation's place, and its close button brings the chat back.
+- **The message box is left to the browser.** A browser scrolls a focused text field into view, so Conversation and ChatDock do not move their message box. ChatDock's README asks a host that fixes it to the bottom of the window to test on an iPhone.
+
+Part 2 found these:
+
+- DocViewer's copy button showed only while a pointer was over the code, so neither a finger nor the keyboard could see it. ChatDock's branch button and Conversation's "expand to canvas" button showed only on hover too. Each now shows on a device without hover.
+- Conversation set the canvas width as an inline width, so the stylesheet's `--conversation-canvas-width` never took effect. The script now sets that property.
+- MarkdownRenderer has no pointer input. Its README says how its text behaves under a finger.
+- ActionItems still has 17 `:hover` rules outside `@media (hover: hover)`. It belongs to the grids family, and the count holds them.
+
+A follow-up after the writing family wrapped ActionItems' 17 rules, so the hover count is zero and stays zero. Its drag handle now shows on any device without hover, and a press on it opens no system callout.
+
 ---
 
 ## 7. Ratchets (step 4)
@@ -320,6 +436,7 @@ Lowering a baseline in a family's pull request records its progress, as for ever
 | Issue | Defect |
 | :--- | :--- |
 | #225 | SearchBox, FacetSearch and RelationshipManager draw an older search's answer over a newer one. |
+| #304 | `overscroll-behavior: contain` on an inline scroll area held a drag when the content fit, so a finger on a short grid, tree or list did not scroll the page. Section 9, item 16 now limits the rule to the shell, popups, menus, dialogs, drawers and sheets. |
 
 The ActionItems drag handle looked like a defect. Section 3 records why it is not one in Chromium.
 

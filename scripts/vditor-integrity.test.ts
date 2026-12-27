@@ -70,9 +70,9 @@ describe("hashTable", () =>
 
 describe("patchEntry", () =>
 {
-    test("applies each patch to vditor 3.11.2's entry", () =>
+    test("applies each patch to vditor 3.11.3's entry", () =>
     {
-        const patched = patchEntry(ENTRY, { "dist/js/a.js": "sha384-$&x" }, "3.11.2");
+        const patched = patchEntry(ENTRY, { "dist/js/a.js": "sha384-$&x" }, "3.11.3");
 
         expect(patched.split("i.integrity=__vditorIntegrity(e)").length).toBe(2);
         expect(patched.split("n.integrity=__vditorIntegrity(e)").length).toBe(2);
@@ -87,7 +87,7 @@ describe("patchEntry", () =>
         const [prelude, script] = PATCHES;
         const changed = ENTRY.replace(prelude.find, "").replace(script.find, script.find + script.find);
 
-        expect(() => patchEntry(changed, {}, "3.11.2")).toThrow(
+        expect(() => patchEntry(changed, {}, "3.11.3")).toThrow(
             /prelude: found 0 times, not once\n {2}script loader: found 2 times, not once/);
     });
 });

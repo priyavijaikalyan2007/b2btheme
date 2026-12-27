@@ -65,14 +65,22 @@
     cursor: pointer;
     line-height: 1;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+            color: var(--theme-text-primary);
+        }
     }
 
     &:focus-visible {
         outline: 2px solid $blue-600;
         outline-offset: -1px;
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
@@ -85,6 +93,12 @@
     font-size: $font-size-sm;
     color: var(--theme-text-secondary);
     cursor: pointer;
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
+    }
 }
 
 .spinemap-export-wrap {
@@ -115,9 +129,17 @@
     cursor: pointer;
     white-space: nowrap;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+            color: var(--theme-text-primary);
+        }
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
@@ -152,6 +174,11 @@
     display: block;
     width: 100%;
     height: 100%;
+    // The canvas takes every touch: one finger pans or moves a node, and two zoom and pan
+    // (TOUCH_EXPERIENCE.md section 9, items 7 and 15).
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
 // ============================================================================
@@ -161,8 +188,10 @@
 .spinemap-hub {
     cursor: pointer;
 
-    &:hover .spinemap-hub-ring {
-        stroke: $gray-600;
+    @media (hover: hover) {
+        &:hover .spinemap-hub-ring {
+            stroke: $gray-600;
+        }
     }
 
     &:focus-visible {
@@ -183,9 +212,11 @@
 .spinemap-leaf {
     cursor: pointer;
 
-    &:hover .spinemap-leaf-rect {
-        stroke: $gray-500;
-        fill: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover .spinemap-leaf-rect {
+            stroke: $gray-500;
+            fill: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible {
@@ -221,8 +252,10 @@
     cursor: pointer;
     transition: stroke-width 0.15s ease;
 
-    &:hover {
-        stroke-width: 3.5;
+    @media (hover: hover) {
+        &:hover {
+            stroke-width: 3.5;
+        }
     }
 }
 
@@ -265,8 +298,16 @@
     padding: 0;
     line-height: 1;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
@@ -297,8 +338,10 @@
     text-decoration: none;
     word-break: break-all;
 
-    &:hover {
-        text-decoration: underline;
+    @media (hover: hover) {
+        &:hover {
+            text-decoration: underline;
+        }
     }
 }
 
@@ -341,8 +384,16 @@
     color: var(--theme-text-secondary);
     cursor: pointer;
 
-    &:hover {
-        background-color: var(--theme-active-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-active-bg);
+        }
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
     }
 }
 
@@ -351,8 +402,10 @@
     border-color: var(--theme-primary);
     color: var(--theme-text-on-primary);
 
-    &:hover {
-        background-color: darken($primary, 8%);
+    @media (hover: hover) {
+        &:hover {
+            background-color: darken($primary, 8%);
+        }
     }
 }
 
@@ -360,9 +413,11 @@
     color: var(--theme-danger-text);
     border-color: $red-600;
 
-    &:hover {
-        background-color: $red-600;
-        color: var(--theme-text-on-primary);
+    @media (hover: hover) {
+        &:hover {
+            background-color: $red-600;
+            color: var(--theme-text-on-primary);
+        }
     }
 }
 
@@ -487,8 +542,16 @@
     z-index: 5;
     background-color: transparent;
     transition: background-color 0.15s ease;
+    // A divider between side-by-side panes: the page scrolls vertically, and the handle takes a sideways drag
+    // (TOUCH_EXPERIENCE.md section 9, the touch-action table).
+    touch-action: pan-y;
 
-    &:hover,
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-primary);
+        }
+    }
+
     &:active {
         background-color: var(--theme-primary);
     }
@@ -548,8 +611,10 @@
     color: var(--theme-text-secondary);
     cursor: pointer;
 
-    &:hover {
-        background-color: var(--theme-hover-bg);
+    @media (hover: hover) {
+        &:hover {
+            background-color: var(--theme-hover-bg);
+        }
     }
 }
 

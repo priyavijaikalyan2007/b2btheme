@@ -404,6 +404,24 @@ describe("keyboard navigation", () =>
         expect(document.activeElement).toBe(items[1]);
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("ArrowDown moves focus to next item after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        currentMenu = createContextMenu(baseOptions());
+
+        // First item is focused on open
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        pressKey("ArrowDown");
+        const items = getMenuItems();
+
+        expect(document.activeElement).toBe(items[1]);
+    });
+
     test("ArrowUp moves focus to previous item", () =>
     {
         currentMenu = createContextMenu(baseOptions());

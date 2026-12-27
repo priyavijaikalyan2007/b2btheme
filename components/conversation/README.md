@@ -43,8 +43,8 @@ A programmable turn-by-turn conversation UI component for AI agent interactions 
 <link rel="stylesheet" href="icons/bootstrap-icons.css">
 <link rel="stylesheet" href="components/conversation/conversation.css">
 
-<script src="https://static.knobby.io/lib/vditor-3.11.2/dist/index.min.js"
-        integrity="sha384-tXVIgdtmAFOvXla1JO9GrFxWNKAiPeHwfsSmAeVtGHn7XgpNRYTRuYgAvu3Mon5z"
+<script src="https://static.knobby.io/lib/vditor-3.11.3/dist/index.min.js"
+        integrity="sha384-U3uDjFUho9lrnd+wrLXACkBco76jHQMUhA7EHToKb+1UUi/oC5DYDX07uT/P5ecn"
         crossorigin="anonymous"></script>
 <script src="https://static.knobby.io/lib/dompurify-3.5.1.js"
         integrity="sha384-0wW2WsM7JTc/TTsxe+kNSzU+dvZH64ADzDeTAofsegjyZ0zHFqR13c2PNlRYidAV"
@@ -544,13 +544,23 @@ Example MCP app HTML that communicates with the host:
 </html>
 ```
 
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 6.3 applies. Messages and the message box are text, so a long press selects text and the operating system owns the caret and the selection.
+
+- **The send button** sends on a phone, which has no `Ctrl` + `Enter`.
+- **The message box is left to the browser**, which scrolls a focused text field into view when the on-screen keyboard opens.
+- **Message actions show on a device without hover.** On a device with hover they show while a pointer is over the message or focus is in it. The "expand to canvas" button works the same way (#181).
+- **The canvas** sits beside the chat, and its handle resizes it with the mouse, a pen or one finger. A vertical swipe on the handle still scrolls (`touch-action: pan-y`), and a cancel puts the width back. Below 480 px of width, an open canvas covers the chat instead, and its close button brings the chat back. The canvas width is the custom property `--conversation-canvas-width`.
+- **Targets.** Under a coarse pointer, the header, action, send, canvas close and expand buttons are 44 px. The handle keeps its size with a 44 px hit area. Hover colors show only on a device with hover.
+
 ## Security
 
 The Conversation component applies defence-in-depth to prevent cross-site scripting (XSS):
 
 - **User messages** are rendered using `textContent` only. HTML in user input is never interpreted.
 - **Assistant messages** are rendered through `Vditor.preview()` with `sanitize: true`, which strips dangerous markup before rendering Markdown.
-- **Vditor's lazily loaded renderers** (lute, highlight.js, KaTeX and the rest) come from this library's own mirror, `/lib/vditor-3.11.2` on the origin that served `conversation.js`, never from `unpkg.com` (ADR-149), so no third-party script reaches the page through the preview.
+- **Vditor's lazily loaded renderers** (lute, highlight.js, KaTeX and the rest) come from this library's own mirror: the tree of the page's vditor script, such as `/lib/vditor-3.11.3` for `/lib/vditor-integrity-3.11.3.js`, on that script's origin, or `/lib/vditor-3.11.3` on the origin that served `conversation.js` when the page loads vditor elsewhere, never from `unpkg.com` (ADR-149), so no third-party script reaches the page through the preview.
 - **HTML copy export** passes through `DOMPurify.sanitize()` before being written to the clipboard. If DOMPurify is not loaded, a console warning is emitted.
 - **System messages** and **error messages** use `textContent` for all user-visible strings.
 - **MCP App iframes** are sandboxed with `sandbox="allow-scripts allow-forms"` — no `allow-same-origin`, preventing access to the host page's DOM, cookies, or storage. A CSP meta tag is injected restricting `default-src` to `'none'`, `script-src` and `style-src` to `'unsafe-inline'`, and `connect-src` to explicitly listed domains only. PostMessage validation uses `event.source === iframe.contentWindow` (not origin, since sandboxed iframe origin is `"null"`). Each frame gets a unique ID for routing.

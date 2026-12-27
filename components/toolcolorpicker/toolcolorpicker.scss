@@ -75,10 +75,13 @@ $tcp-transition:        150ms ease;
     outline: none;
     transition: transform $tcp-transition, border-color $tcp-transition, box-shadow $tcp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        transform: scale(1.12);
-        box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        &:hover
+        {
+            transform: scale(1.12);
+            box-shadow: 0 0 4px var(--theme-glow-color-hover, rgba(37, 99, 235, 0.18));
+        }
     }
 
     &:focus-visible
@@ -125,5 +128,16 @@ $tcp-transition:        150ms ease;
     .toolcolorpicker-swatch
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .toolcolorpicker-swatch {
+        min-width: 44px;
+        min-height: 44px;
     }
 }

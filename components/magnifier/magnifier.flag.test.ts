@@ -26,6 +26,8 @@
  */
 
 import { describe, test, expect, beforeAll, beforeEach, afterEach, vi } from "vitest";
+// Every Magnifier reads a long press through GestureRecognizer, and throws at creation without it (#181).
+import "../gesturerecognizer/gesturerecognizer";
 import type { MagnifierInstance } from "./magnifier";
 
 type FlagWindow = Window & {
@@ -63,10 +65,11 @@ function tagged(calls: unknown[][], tag: string): unknown[][]
     return calls.filter(args => args.some(a => a === tag));
 }
 
-/** Drives one real mousemove over the magnifier target. */
+/** Drives one real mouse pointermove over the magnifier target. */
 function moveTheMouse(): void
 {
-    targetEl.dispatchEvent(new MouseEvent("mousemove", { clientX: 42, clientY: 7, bubbles: true }));
+    targetEl.dispatchEvent(new PointerEvent("pointermove", { clientX: 42, clientY: 7, bubbles: true,
+        pointerType: "mouse" }));
 }
 
 beforeEach(() =>
@@ -115,7 +118,7 @@ describe("trace, set after the module was imported", () =>
 
         const after = tagged(consoleDebugDuring(moveTheMouse), "[TRACE]");
         expect(after.length).toBeGreaterThan(0);
-        expect(after[0]).toContain("mousemove handler:");
+        expect(after[0]).toContain("pointermove handler:");
     });
 
     test("the round trip: on, then off, then on again", () =>

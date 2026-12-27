@@ -336,6 +336,8 @@ function onTriggerKeydown(
     state: { value: "portrait" | "landscape"; isOpen: boolean; panelEl: HTMLElement | null }
 ): void
 {
+    // Chrome autofill sends a keydown with no key (#283).
+    if (typeof e.key !== "string") { return; }
     logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
     if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ")
     {
@@ -584,10 +586,12 @@ function addDocumentCloseListener(
             closePanel(root, state);
         }
     };
-    document.addEventListener("mousedown", handler, true);
+    document.addEventListener("pointerdown", handler, true);
 
     const keyHandler = (e: KeyboardEvent) =>
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (state.destroyed) { return; }
         if (!state.isOpen) { return; }
@@ -609,7 +613,7 @@ function removeDocumentListeners(root: HTMLElement): void
 {
     const click = (root as unknown as Record<string, unknown>)["_opDocClick"];
     const key = (root as unknown as Record<string, unknown>)["_opDocKey"];
-    if (click) { document.removeEventListener("mousedown", click as EventListener, true); }
+    if (click) { document.removeEventListener("pointerdown", click as EventListener, true); }
     if (key) { document.removeEventListener("keydown", key as EventListener, true); }
 }
 

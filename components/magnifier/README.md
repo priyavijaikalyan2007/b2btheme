@@ -15,13 +15,14 @@ A cursor-following magnifying glass overlay that clones and scales the content o
 ## Requirements
 
 - **Bootstrap CSS** -- for SCSS variables (`$gray-*`, `$shadow-md`)
+- **GestureRecognizer** -- `components/gesturerecognizer/gesturerecognizer.js`. A long press shows the lens for a finger, and every Magnifier needs the script. `createMagnifier` throws without it (#181).
 - Does **not** require Bootstrap JS or Bootstrap Icons.
-- No external dependencies.
 
 ## Quick Start
 
 ```html
 <link rel="stylesheet" href="components/magnifier/magnifier.css">
+<script src="components/gesturerecognizer/gesturerecognizer.js"></script>
 <script src="components/magnifier/magnifier.js"></script>
 
 <div id="magnify-target" style="width: 600px; height: 400px; overflow: auto;">
@@ -54,7 +55,7 @@ A cursor-following magnifying glass overlay that clones and scales the content o
 | `offset` | `{ x: number; y: number }` | `{ x: 20, y: 20 }` | Pixel offset from cursor to lens position. |
 | `showCrosshair` | `boolean` | `true` | Display crosshair lines at the centre of the lens. |
 | `disabled` | `boolean` | `false` | Start with magnification disabled. |
-| `onMove` | `(x: number, y: number) => void` | -- | Callback fired on each mouse move with cursor coordinates. |
+| `onMove` | `(x: number, y: number) => void` | -- | Callback fired on each mouse move with cursor coordinates, and as a finger moves the lens. |
 
 ## API
 
@@ -77,10 +78,20 @@ The `containerId` parameter serves as the logical owner identifier. The lens ele
 
 ## How It Works
 
-1. On `mouseenter` over the target, the component clones the target element's DOM subtree into the lens.
+1. When a mouse or a pen enters the target, the component clones the target element's DOM subtree into the lens.
 2. The clone is scaled by the `zoom` factor using CSS `transform: scale()`.
-3. On each `mousemove`, the lens repositions near the cursor (offset by `offset.x` and `offset.y`), and the clone is translated so that the area directly under the cursor appears centred in the lens.
-4. On `mouseleave`, the lens hides and the clone is removed.
+3. As the pointer moves, the lens repositions near the cursor (offset by `offset.x` and `offset.y`), and the clone is translated so that the area directly under the cursor appears centered in the lens.
+4. When the pointer leaves, the lens hides and the clone is removed.
+
+## Pointer and touch
+
+`TOUCH_EXPERIENCE.md` section 3, rule 4 applies: a finger cannot hover, so it needs another way in.
+
+- **A mouse or a pen** shows the lens on hover, as above. A tap shows no lens, though the browser sends a mouse enter for it.
+- **A long press with one finger** shows the lens, centered above the finger so the finger does not hide it. `offset` does not apply. The finger then moves the lens until the lift, and the page holds still. The lift or a cancel hides it, and the lift sends the target no click, so it selects nothing under the finger.
+- **Any other touch** is left to the page, so a swipe on the target scrolls as usual. The target keeps its own `touch-action`.
+- **A long press opens no system menu** on the target while the magnifier is enabled.
+- **On text,** the browser may start a selection under a long press. Point the magnifier at a canvas or an image, as the Diagrams app does, rather than at `document.body`.
 
 ## Global Exports
 

@@ -374,6 +374,28 @@ describe("SplitLayout surface", () =>
         layout.destroy();
     });
 
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("resize_ReachesTheChannelAfterOnResize after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const order: string[] = [];
+        const layout = createSplitLayout(makeOptions({ onResize: () => order.push("callback") }), container.id);
+        const heard: unknown[] = [];
+        layout.on("resize", (p) => { order.push("channel"); heard.push(p); });
+
+        container.querySelector<HTMLElement>(".splitlayout-divider")!
+            .dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        press("ArrowRight");
+
+        expect(order).toEqual(["callback", "channel"]);
+        expect(Object.keys(heard[0] as object).sort()).toEqual(["left", "right"]);
+        layout.destroy();
+    });
+
     test("collapse_ReachesTheChannelAfterOnCollapse_WithThePaneAndItsState", () =>
     {
         const onCollapse = vi.fn();

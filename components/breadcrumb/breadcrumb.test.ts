@@ -10,6 +10,8 @@
  */
 
 import { describe, test, expect, beforeEach, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { destroyProbe } from "../../tests/destroy-probe";
 import
 {
@@ -645,3 +647,136 @@ describe("surface contract (B4)", () =>
         handle.destroy();
     });
 });
+
+// #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+describe("a keydown with no key", () =>
+{
+    test("throws nothing on the page, and Escape still closes the actions dropdown", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const handle = createBreadcrumb(makeOptions({ actions: [{ id: "rename", label: "Rename" }] }));
+        (handle.getElement().querySelector(".breadcrumb-nav-actions-caret") as HTMLElement).click();
+        expect(document.body.querySelector(".breadcrumb-nav-dropdown")).not.toBeNull();
+
+        document.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+
+        expect(keyless).toEqual([]);
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        expect(document.body.querySelector(".breadcrumb-nav-dropdown")).toBeNull();
+        handle.destroy();
+    });
+});
+
+// ============================================================================
+// CANONICAL MARKUP AND ADOPT MODE
+// ============================================================================
+
+/** The README's markup block under a heading. */
+function readmeBlock(heading: string): string
+{
+    const readme = readFileSync(join(process.cwd(), "components", "breadcrumb", "README.md"), "utf8");
+    const block = new RegExp(`### ${heading}\\s+\`\`\`html\\n([\\s\\S]*?)\`\`\``).exec(readme);
+    if (!block) { throw new Error(`The README has no markup block under "${heading}".`); }
+    return block[1];
+}
+
+/** The element tree as tags, sorted attributes and trimmed text. The factory's id is left out: a page has none. */
+function shape(el: Element): unknown
+{
+    const attrs = Array.from(el.attributes).filter(a => a.name !== "id").map(a => [a.name, a.value]).sort();
+    const kids = Array.from(el.childNodes)
+        .filter(n => n.nodeType === Node.ELEMENT_NODE || (n.textContent ?? "").trim() !== "")
+        .map(n => n.nodeType === Node.ELEMENT_NODE ? shape(n as Element) : (n.textContent ?? "").trim());
+    return [el.tagName.toLowerCase(), attrs, kids];
+}
+
+/** The README's path, written into the container as a static page would. */
+function writePage(): HTMLElement
+{
+    container.innerHTML = readmeBlock("A path");
+    return container.querySelector("nav") as HTMLElement;
+}
+
+const PATH: BreadcrumbItem[] = [
+    { label: "Home", href: "/" }, { label: "Platform", href: "/platform/" }, { label: "Explorer" },
+];
+
+describe("Breadcrumb canonical markup", () =>
+{
+    test("Readme_APath_EqualsTheFactoryMarkup", () =>
+    {
+        const parsed = document.createElement("div");
+        parsed.innerHTML = readmeBlock("A path");
+        const handle = createBreadcrumb({ container, items: PATH });
+
+        expect(shape(handle.getElement())).toEqual(shape(parsed.firstElementChild as Element));
+        handle.destroy();
+    });
+});
+
+describe("Breadcrumb adopt mode", () =>
+{
+    test("Adopt_ThePagesMarkup_ReplacesNoNodeAndReadsThePath", () =>
+    {
+        const nav = writePage();
+        const links = Array.from(nav.querySelectorAll("a"));
+        const handle = createBreadcrumb({ container, adopt: true, items: [{ label: "Ignored" }] });
+
+        expect(handle.getElement()).toBe(nav);
+        expect(container.querySelectorAll("nav").length).toBe(1);
+        expect(Array.from(nav.querySelectorAll("a"))).toEqual(links);
+        expect(handle.getItems()).toEqual(PATH);
+        handle.destroy();
+    });
+
+    test("Adopt_ClickOnASegment_SendsItemClickAndCallsBack", () =>
+    {
+        writePage();
+        const onItemClick = vi.fn();
+        const handle = createBreadcrumb({ container, adopt: true, onItemClick });
+        const heard: unknown[] = [];
+        handle.on("itemClick", (p) => { heard.push(p); });
+        const link = container.querySelectorAll("a")[1] as HTMLAnchorElement;
+        link.addEventListener("click", (e) => { e.preventDefault(); });
+
+        link.click();
+
+        expect(onItemClick).toHaveBeenCalledWith(PATH[1], 1);
+        expect(heard).toEqual([{ item: PATH[1], index: 1 }]);
+        handle.destroy();
+    });
+
+    test("Adopt_WithActions_AddsTheCaretAndDestroyTakesItAway", () =>
+    {
+        const nav = writePage();
+        const before = nav.outerHTML;
+        const handle = createBreadcrumb({ container, adopt: true, actions: [{ id: "copy", label: "Copy link" }] });
+        const caret = nav.querySelector("li.active .breadcrumb-nav-actions-caret");
+
+        handle.destroy();
+
+        expect(caret).not.toBeNull();
+        expect(container.querySelector("nav")).toBe(nav);
+        expect(nav.outerHTML).toBe(before);
+    });
+
+    test("Adopt_PathSetters_Throw", () =>
+    {
+        writePage();
+        const handle = createBreadcrumb({ container, adopt: true });
+
+        expect(() => handle.setItems(PATH)).toThrow(/adopted breadcrumb shows the path the page sent/);
+        expect(() => handle.addItem({ label: "x" })).toThrow(/addItem/);
+        expect(() => handle.removeItem(0)).toThrow(/removeItem/);
+        handle.destroy();
+    });
+
+    test("Adopt_NoBreadcrumbInTheContainer_Throws", () =>
+    {
+        expect(() => createBreadcrumb({ container, adopt: true })).toThrow(/holds no breadcrumb to adopt/);
+    });
+});
+

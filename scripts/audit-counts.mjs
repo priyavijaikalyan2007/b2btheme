@@ -305,6 +305,55 @@ export function disabledWithoutAria(text)
 }
 
 /**
+ * #283. A KEYDOWN WITH NO KEY. Chrome sends a `keydown` that is a plain
+ * `Event` when a person picks a browser autofill entry, so its `key` is
+ * `undefined`. A handler that reads `e.key.length`, or calls a method on
+ * `e.key`, throws there, and nothing after that line runs: Escape, Tab,
+ * Enter and the component's own keys. FormDialog's trace line did this
+ * (#281), and 84 other component files had the same line.
+ *
+ * THE RULE. A function that reads a property of an event's key returns
+ * first when `typeof e.key !== "string"`, since such an event is no key it
+ * handles. This counts the reads with no such guard between them and the
+ * line that declares the event. Comparing the key, as `e.key === "Enter"`,
+ * cannot throw, so it needs no guard and is not counted.
+ *
+ * HOW IT FINDS THEM. From each read of `X.key.<name>` or `X.key[`, it
+ * walks back to the nearest line that guards X or declares X as an event:
+ * `X: KeyboardEvent`, `X = … as KeyboardEvent`, or `"keydown", (X) =>`.
+ * A read whose X is never declared as an event, such as a facet's `key`,
+ * is not an event read and is skipped.
+ *
+ * WHAT IT CANNOT SEE. An event parameter with no type and no event name on
+ * its line, and a key read through a local copy, as `const k = e.key`.
+ */
+export function keyReadsWithoutGuard(text)
+{
+    const lines = text.split("\n");
+    const read = /\b([A-Za-z_$][\w$]*)\.key(?:\.[A-Za-z]|\[)/g;
+    let violations = 0;
+
+    for (let i = 0; i < lines.length; i += 1)
+    {
+        for (const m of lines[i].matchAll(read))
+        {
+            const x = m[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const guard = new RegExp(`typeof ${x}\\.key !== "string"`);
+            const declared = new RegExp(`\\b${x}\\??\\s*:\\s*KeyboardEvent\\b`
+                + `|\\b${x}\\s*=.*\\bas KeyboardEvent\\b`
+                + `|"key(?:down|up)",\\s*\\(?${x}\\)?\\s*=>`);
+            for (let j = i; j >= 0; j -= 1)
+            {
+                if (guard.test(lines[j])) { break; }
+                if (declared.test(lines[j])) { violations += 1; break; }
+            }
+        }
+    }
+
+    return violations;
+}
+
+/**
  * Occurrences, not lines. `grep -c` counts lines and silently overrides
  * `-o`, which is how the 203-line figure became an occurrence count.
  */
@@ -693,6 +742,9 @@ export const BASELINES = {
     // `aria-disabled`. The ceiling is ZERO: a styling hook is not a
     // state, and the audit that found this was measuring colour.
     disabledWithoutAria: 0,
+    // #283 (2026-12-11). A read of an event's key that throws on Chrome's autofill keydown,
+    // which has no key. 148 on main in 87 files, and the ceiling is ZERO.
+    keyReadsWithoutGuard: 0,
     componentsMissingMarker: 0,
     diagramengineSrcMissingMarker: 0,
     scssMissingMarker: 0,
@@ -749,7 +801,39 @@ export const BASELINES = {
     // and a finger's pressed outline and lifted state (TOUCH_EXPERIENCE.md section 10).
     // #183 (2026-11-17): 32135 -> 32309, the wheel pans and `Ctrl` + wheel zooms, Safari's
     // trackpad pinch, and the opt-in `zoomControls` buttons (TOUCH_EXPERIENCE.md sections 5 and 8).
-    diagramengineLines: 32309,
+    // #283 (2026-12-11): 32309 -> 32313, two keydown handlers return first on a keydown with no key.
+    // NumberInput (2026-12-16): 32313 -> 32332, its Layout Studio stencil and its embed entry, which
+    // AGENTS.md asks of every new component.
+    // SplitButton (2026-12-16): 32332 -> 32347, its stencil and its embed entry, for the same reason.
+    // ProgressButton (2026-12-16): 32347 -> 32364, its stencil and its embed entry, for the same reason.
+    // RichButton (2026-12-16): 32364 -> 32380, its stencil and its embed entry, for the same reason.
+    // ChoiceCards (2026-12-16): 32380 -> 32402, its stencil and its embed entry, for the same reason.
+    // Readout and ReadoutList (2026-12-16): 32402 -> 32438, two stencils and two embed entries, for the same reason.
+    // UptimeBar (2026-12-16): 32438 -> 32460, its stencil and its embed entry, for the same reason.
+    // SlaTimer (2026-12-17): 32460 -> 32485, its stencil and its embed entry, for the same reason.
+    // ControlLock (2026-12-17): 32485 -> 32504, its stencil and its embed entry, for the same reason.
+    // IncidentHeader and ResponderRoster (2026-12-17): 32504 -> 32555, their two stencils and embed entries.
+    // Gantt (2026-12-17): 32555 -> 32586, its stencil and its embed entry, for the same reason.
+    // OnCallSchedule and OnCallNow (2026-12-18): 32586 -> 32642, their stencils and embed entries, for the
+    // same reason.
+    // Heatmap (2026-12-18): 32642 -> 32668, its stencil and its embed entry, for the same reason.
+    // SiteHeader (2026-12-22): 32668 -> 32686, its stencil, for the same reason.
+    // MediaFrame (2026-12-22): 32686 -> 32700, its stencil, for the same reason.
+    // ConsentBanner (2026-12-22): 32700 -> 32713, its stencil, for the same reason.
+    // ConsentPrompt (2026-12-22): 32713 -> 32727, its stencil, for the same reason.
+    // SiteSection (2026-12-24): 32727 -> 32742, its stencil, for the same reason.
+    // FeatureGrid (2026-12-24): 32742 -> 32759, its stencil, for the same reason.
+    // FeatureRow (2026-12-24): 32759 -> 32773, its stencil, for the same reason.
+    // CTABand (2026-12-24): 32773 -> 32785, its stencil, for the same reason.
+    // StackDiagram (2026-12-24): 32785 -> 32806, its stencil, for the same reason.
+    // FAQList (2026-12-24): 32806 -> 32826, its stencil, for the same reason.
+    // ComparisonTable (2026-12-24): 32826 -> 32848, its stencil, for the same reason.
+    // LogoCloud (2026-12-24): 32848 -> 32861, its stencil, for the same reason.
+    // Testimonials (2026-12-24): 32861 -> 32873, its stencil, for the same reason.
+    // StatBand (2026-12-24): 32873 -> 32888, its stencil, for the same reason.
+    // PricingTable (2026-12-25): 32888 -> 32906, its stencil, for the same reason.
+    // SiteBackdrop (2026-12-27): 32906 -> 32921, its stencil, for the same reason.
+    diagramengineLines: 32921,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,
@@ -769,13 +853,53 @@ export const BASELINES = {
     // the shell) lowered hover rules 350 -> 317. Dialogs and forms lowered
     // three: hover rules 317 -> 301, drags without pointercancel 19 -> 17, and
     // drags without touch-action 21 -> 19 (FormDialog's divider and
-    // PropertyInspector's edge).
-    touchHoverRules: 301,
-    touchMousedownOnly: 21,
-    touchDragNoCancel: 17,
-    touchContextmenuOnly: 7,
-    touchHtmlDrag: 6,
-    touchDragNoTouchAction: 19,
+    // PropertyInspector's edge). Status, help and feedback lowered three:
+    // hover rules 301 -> 281, and HelpDrawer's edge took drags without
+    // pointercancel 17 -> 16 and drags without touch-action 19 -> 18. Part 1
+    // of 3 of the pickers lowered five: hover rules 281 -> 247, mousedown-only
+    // components 21 -> 17, drags without pointercancel 16 -> 12 (Slider,
+    // AnglePicker, ColorPicker, GradientPicker), contextmenu without a long
+    // press 7 -> 6 (GradientPicker's secondary-click delete went), and drags
+    // without touch-action 18 -> 16 (ColorPicker, GradientPicker). Part 2
+    // lowered two: hover rules 247 -> 200, and mousedown-only components
+    // 17 -> 2 (the 15 popups that closed on a mousedown on the document).
+    // Part 3 lowered hover rules 200 -> 166. Part 1 of 3 of the grids lowered
+    // three: hover rules 166 -> 136, contextmenu without a long press 6 -> 2,
+    // and drags without pointercancel 12 -> 9. The last moved by this measure's
+    // rule that a GestureRecognizer user handles pointercancel: FileExplorer,
+    // TreeGrid and VisualTableEditor now take a long press from it.
+    // VisualTableEditor's resize drag still has no pointercancel, and part 2
+    // of the grids handles the drags of all three. Part 2 of 4 of the grids
+    // lowered three: drags without pointercancel 9 -> 7 (ActionItems and
+    // DataGrid; the resize drags of TreeGrid, VisualTableEditor and
+    // FileExplorer's divider handle it now too), HTML drag sources 6 -> 5
+    // (ActionItems' handle lost draggable), and drags without touch-action
+    // 16 -> 11. Part 4 of 4 lowered hover rules 136 -> 110 (DataGrid,
+    // PermissionMatrix, AuditLogViewer, LogConsole and RelationshipManager).
+    // The search family lowered two: hover rules 110 -> 105, and mousedown-only
+    // components 2 -> 1 (SearchBox chose a suggestion on mousedown). Analytics
+    // part 1 of 2 lowered hover rules 105 -> 99 (MetricCard and ActivityFeed).
+    // Part 2 of 2 lowered three with Timeline: hover rules 99 -> 93, drags
+    // without pointercancel 7 -> 6, and drags without touch-action 11 -> 10.
+    // Canvases part 1 of 2 lowered four with GraphCanvas, GraphMinimap and
+    // GraphLegend: hover rules 93 -> 86, drags without pointercancel 6 -> 4,
+    // contextmenu without a long press 2 -> 1, and drags without touch-action
+    // 10 -> 8. Part 2 of 2 lowered three with SpineMap, DynamicCanvas,
+    // CommentOverlay, Magnifier and Annotation: hover rules 86 -> 57, drags
+    // without pointercancel 4 -> 3, and drags without touch-action 8 -> 6.
+    // The writing family part 1 of 2 lowered four with the editors: hover
+    // rules 57 -> 42, mousedown without pointerdown 1 -> 0, drags without
+    // pointercancel 3 -> 2, and drags without touch-action 6 -> 5. Part 2 of
+    // 2 lowered three with Conversation, ChatDock, PromptTemplateManager and
+    // DocViewer: hover rules 42 -> 17, drags without pointercancel 2 -> 0,
+    // and drags without touch-action 5 -> 3. ActionItems, missed in the
+    // grids family, lowered hover rules 17 -> 0. Zero, and it stays zero.
+    touchHoverRules: 0,
+    touchMousedownOnly: 0,
+    touchDragNoCancel: 0,
+    touchContextmenuOnly: 1,
+    touchHtmlDrag: 5,
+    touchDragNoTouchAction: 3,
     // #234. A shared mixin writes its :hover rule into every component that
     // includes it, where the per-component count cannot see it. hover-glow did,
     // in six components. Zero, and it stays zero.
@@ -1786,6 +1910,7 @@ function measure()
         scssImportantComponents: 0,
         scssImportantUncommented: 0,
         disabledWithoutAria: 0,
+        keyReadsWithoutGuard: 0,
         componentsMissingMarker: 0,
         diagramengineSrcMissingMarker: 0,
         scssMissingMarker: 0,
@@ -1840,6 +1965,7 @@ function measure()
         counts.anyAnnotations += (text.match(/:\s*any\b/g) ?? []).length;
         counts.anyCasts += countAnyCasts(text);
         counts.disabledWithoutAria += disabledWithoutAria(text);
+        counts.keyReadsWithoutGuard += keyReadsWithoutGuard(text);
 
         for (const [n, line] of text.split("\n").entries())
         {

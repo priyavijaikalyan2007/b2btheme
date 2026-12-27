@@ -55,8 +55,16 @@
     line-height: 1;
     transition: color 150ms ease;
 
-    &:hover {
-        color: var(--theme-text-primary);
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-text-primary);
+        }
+    }
+
+    // A finger needs a 44px target (TOUCH_EXPERIENCE.md section 7).
+    @media (any-pointer: coarse) {
+        min-width: 44px;
+        min-height: 44px;
     }
 
     &:focus-visible {
@@ -69,9 +77,11 @@
 // SVG CANVAS
 // ============================================================================
 
+// A finger on the minimap moves the canvas's view, not the page.
 .graphminimap-svg {
     display: block;
     cursor: crosshair;
+    touch-action: none;
 }
 
 // ============================================================================

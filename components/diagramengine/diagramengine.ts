@@ -10490,6 +10490,327 @@ function renderSlider(ctx: ShapeRenderContext): SVGElement
     return g;
 }
 
+// --- NumberInput ------------------------------------------------------------
+
+function renderNumberInput(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const btn = Math.min(b.height, 34);
+    const midY = b.y + b.height / 2;
+
+    uiRect(g, b.x, b.y, b.width, b.height, C_BG, C_BORDER, 3);
+    uiButton(g, b.x, b.y, btn, b.height, "\u2212");
+    uiButton(g, b.x + b.width - btn, b.y, btn, b.height, "+");
+    uiText(g, b.x + b.width - btn - 28, midY + 4, "250", { size: 11, anchor: "end" });
+    uiText(g, b.x + b.width - btn - 8, midY + 4, "ms", { size: 10, fill: C_TEXT_SEC, anchor: "end" });
+    return g;
+}
+
+// --- SplitButton ------------------------------------------------------------
+
+function renderSplitButton(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const arrow = Math.min(b.height, 30);
+
+    uiButton(g, b.x, b.y, b.width - arrow, b.height, "Save", { fill: C_PRIMARY, textFill: C_BG });
+    uiButton(g, b.x + b.width - arrow, b.y, arrow, b.height, "\u25BE", { fill: C_PRIMARY, textFill: C_BG });
+    return g;
+}
+
+// --- IncidentHeader and ResponderRoster -------------------------------------
+
+function renderIncidentHeader(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const fields: Array<[string, string]> = [["Investigating", C_WARNING], ["SEV1", C_DANGER], ["P2", C_WARNING]];
+    let x = b.x + 12;
+
+    uiText(g, b.x + 12, b.y + 22, "INC-1042", { size: 9, fill: C_TEXT_SEC });
+    uiText(g, b.x + 66, b.y + 22, "Checkout errors in eu-west", { size: 13, weight: 600 });
+
+    for (const [label, color] of fields)
+    {
+        const w = label.length * 6.5 + 14;
+        uiRect(g, x, b.y + 34, w, 20, C_BG, color, 1);
+        uiText(g, x + 7, b.y + 48, label, { size: 9, weight: 600, fill: C_TEXT });
+        x += w + 6;
+    }
+    uiText(g, x + 8, b.y + 48, "Elapsed 2h 17m", { size: 9, fill: C_TEXT_SEC });
+    uiRect(g, b.x + 12, b.y + 66, 80, 22, C_PRIMARY, C_PRIMARY, 4);
+    uiText(g, b.x + 52, b.y + 81, "Post update", { size: 9, fill: "#ffffff", anchor: "middle" });
+    return g;
+}
+
+function renderResponderRoster(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const rows: Array<[string, string, string]> = [
+        ["Sam Lee", "Accepted", C_SUCCESS], ["Lee Wong", "No answer", C_WARNING], ["Jo Kay", "Declined", C_DANGER],
+    ];
+
+    uiText(g, b.x + 8, b.y + 20, "Incident commander", { size: 10, weight: 600 });
+    uiText(g, b.x + 8, b.y + 36, "Kim Park", { size: 9, fill: C_TEXT_SEC });
+
+    rows.forEach(([name, status, color], i) =>
+    {
+        const y = b.y + 62 + i * 24;
+        uiCircle(g, b.x + 16, y - 4, 7, C_ACTIVE_BG, C_PRIMARY, 1);
+        uiText(g, b.x + 28, y, name, { size: 9 });
+        uiText(g, b.x + 100, y, status, { size: 9, weight: 600, fill: color });
+    });
+    return g;
+}
+
+// --- Gantt ------------------------------------------------------------------
+
+function renderGantt(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const lane = b.x + 110;
+    const day = (b.width - 120) / 14;
+    const rows: Array<[string, number, number, string]> = [
+        ["Discovery", 0, 4, C_SUCCESS], ["Design", 3, 5, C_PRIMARY], ["Build", 6, 7, C_WARNING],
+    ];
+
+    uiRect(g, b.x, b.y, b.width, 24, C_HEADER_BG, C_BORDER, 0);
+    uiText(g, b.x + 8, b.y + 16, "Name", { size: 9, weight: 600 });
+    for (let i = 0; i < 14; i += 2)
+    {
+        uiText(g, lane + i * day + 2, b.y + 16, String(i + 2), { size: 8, fill: C_TEXT_SEC });
+    }
+
+    rows.forEach(([name, start, length, color], i) =>
+    {
+        const y = b.y + 32 + i * 30;
+        uiText(g, b.x + 8, y + 14, name, { size: 9 });
+        uiRect(g, lane + start * day, y + 4, length * day, 16, C_ACTIVE_BG, color, 3);
+    });
+    uiLine(g, lane + 5.5 * day, b.y + 24, lane + 5.5 * day, b.y + b.height, C_DANGER, 1.5);
+    return g;
+}
+
+// --- OnCallSchedule ---------------------------------------------------------
+
+function renderOnCallSchedule(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const lane = b.x + 110;
+    const day = (b.width - 120) / 7;
+    const rows: Array<[string, Array<[number, number, string]>]> = [
+        ["Primary", [[0, 3, C_PRIMARY], [3, 2, C_PRIMARY]]],
+        ["Weekend", [[5, 1.5, C_PRIMARY]]],
+        ["Overrides", [[1, 0.5, C_SUCCESS]]],
+        ["Final schedule", [[0, 1, C_SUCCESS], [1, 0.5, C_SUCCESS], [1.5, 5, C_SUCCESS], [6.5, 0.5, C_DANGER]]],
+    ];
+
+    uiText(g, b.x + 8, b.y + 16, "Mar 9 to Mar 15, 2026", { size: 10, weight: 600 });
+    uiText(g, b.x + b.width - 96, b.y + 16, "1 gap", { size: 9, weight: 600, fill: C_DANGER });
+
+    rows.forEach(([name, bars], i) =>
+    {
+        const y = b.y + 32 + i * 30;
+        uiText(g, b.x + 8, y + 14, name, { size: 9 });
+        for (const [start, length, color] of bars)
+        {
+            uiRect(g, lane + start * day, y + 4, length * day - 2, 16, C_ACTIVE_BG, color, 3);
+        }
+    });
+    return g;
+}
+
+// --- OnCallNow --------------------------------------------------------------
+
+function renderOnCallNow(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiText(g, b.x + 8, b.y + 18, "Payments primary", { size: 10, weight: 600 });
+    const rows = [["On call now", "Ana Diaz", "until 5:00 PM"], ["Next", "Sam Lee", "from 5:00 PM"]];
+
+    rows.forEach(([term, name, when], i) =>
+    {
+        const y = b.y + 46 + i * 28;
+        uiText(g, b.x + 8, y, term, { size: 9, fill: C_TEXT_SEC });
+        uiCircle(g, b.x + 92, y - 4, 7, C_ACTIVE_BG, C_PRIMARY, 1);
+        uiText(g, b.x + 104, y, name, { size: 9 });
+        uiText(g, b.x + 170, y, when, { size: 9, fill: C_TEXT_SEC });
+    });
+    return g;
+}
+
+// --- Heatmap ----------------------------------------------------------------
+
+function renderHeatmap(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const columns = 12;
+    const rows = 5;
+    const cell = Math.min((b.width - 50) / columns, (b.height - 40) / rows) - 2;
+    const shades = ["#e7f1ff", "#b6d4fe", "#6ea8fe", "#3d8bfd", C_PRIMARY];
+
+    for (let y = 0; y < rows; y++)
+    {
+        uiText(g, b.x + 6, b.y + 12 + y * (cell + 2) + cell / 2, ["Mon", "Tue", "Wed", "Thu", "Fri"][y],
+            { size: 8, fill: C_TEXT_SEC });
+        for (let x = 0; x < columns; x++)
+        {
+            const shade = shades[(x * 3 + y * 7) % shades.length];
+            uiRect(g, b.x + 40 + x * (cell + 2), b.y + 8 + y * (cell + 2), cell, cell, shade, shade, 2);
+        }
+    }
+    return g;
+}
+
+// --- ControlLock ------------------------------------------------------------
+
+function renderControlLock(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiRect(g, b.x + 8, b.y + 13, 10, 8, C_TEXT_SEC, C_TEXT_SEC, 1);
+    uiText(g, b.x + 24, b.y + 20, "Incident commander", { size: 11, weight: 600 });
+    uiCircle(g, b.x + 152, b.y + 16, 8, C_ACTIVE_BG, C_PRIMARY, 1);
+    uiText(g, b.x + 166, b.y + 20, "Sam Lee", { size: 10 });
+    uiText(g, b.x + 8, b.y + 40, "Since 14:05", { size: 9, fill: C_TEXT_SEC });
+    uiRect(g, b.x + 8, b.y + 52, 64, 24, C_PRIMARY, C_PRIMARY, 4);
+    uiText(g, b.x + 40, b.y + 68, "Request", { size: 10, fill: "#ffffff", anchor: "middle" });
+    return g;
+}
+
+// --- SlaTimer ---------------------------------------------------------------
+
+function renderSlaTimer(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const y = b.y + b.height / 2 + 4;
+    const timers: Array<[string, string, string]> = [
+        ["First response", "14m left", C_WARNING],
+        ["Resolution", "2h 14m left", C_SUCCESS],
+    ];
+    let x = b.x + 8;
+
+    for (const [label, time, color] of timers)
+    {
+        uiCircle(g, x + 5, y - 4, 5, "none", color, 2);
+        uiText(g, x + 15, y, label, { size: 9, fill: C_TEXT_SEC });
+        uiText(g, x + 15 + label.length * 5, y, time, { size: 11, weight: 600 });
+        x += 24 + label.length * 5 + time.length * 6.5;
+    }
+    return g;
+}
+
+// --- UptimeBar --------------------------------------------------------------
+
+function renderUptimeBar(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const count = 30;
+    const w = (b.width - 16 - (count - 1) * 2) / count;
+
+    uiText(g, b.x + 8, b.y + 16, "API", { size: 11, weight: 600 });
+    uiText(g, b.x + b.width - 8, b.y + 16, "99.95% uptime", { size: 9, fill: C_TEXT_SEC, anchor: "end" });
+
+    for (let i = 0; i < count; i++)
+    {
+        const fill = i === 18 ? C_DANGER : i === 9 ? C_WARNING : C_SUCCESS;
+        uiRect(g, b.x + 8 + i * (w + 2), b.y + 26, w, 28, fill, fill, 1);
+    }
+    return g;
+}
+
+// --- Readout and ReadoutList ------------------------------------------------
+
+function renderReadout(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiText(g, b.x + 8, b.y + 18, "CPU", { size: 10, fill: C_TEXT_SEC });
+    uiText(g, b.x + 8, b.y + 48, "72.4", { size: 24, weight: 600 });
+    uiText(g, b.x + 70, b.y + 48, "%", { size: 11, fill: C_TEXT_SEC });
+    uiText(g, b.x + 8, b.y + 68, "Target 80 %", { size: 9, fill: C_TEXT_SEC });
+    return g;
+}
+
+function renderReadoutList(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const rows = [["Temperature", "21.4", "\u00B0C"], ["Humidity", "47.2", "%"], ["CO2", "~612", "ppm"]];
+
+    rows.forEach(([label, value, unit], i) =>
+    {
+        const y = b.y + 22 + i * 28;
+
+        uiText(g, b.x + 8, y, label, { size: 10, fill: C_TEXT_SEC });
+        uiText(g, b.x + 150, y, value, { size: 11, weight: 600, anchor: "end" });
+        uiText(g, b.x + 158, y, unit, { size: 10, fill: C_TEXT_SEC });
+        if (i < rows.length - 1) { uiDivider(g, b.x, y + 10, b.width); }
+    });
+    return g;
+}
+
+// --- ChoiceCards ------------------------------------------------------------
+
+function renderChoiceCards(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+    const w = (b.width - 8) / 2;
+
+    ["Free", "Team"].forEach((title, i) =>
+    {
+        const x = b.x + i * (w + 8);
+
+        uiRect(g, x, b.y, w, b.height, C_BG, i === 1 ? C_PRIMARY : C_BORDER, 6);
+        uiCircle(g, x + 14, b.y + 16, 5, i === 1 ? C_PRIMARY : C_BG, i === 1 ? C_PRIMARY : C_BORDER);
+        uiText(g, x + 26, b.y + 20, title, { size: 11, weight: 600 });
+        uiText(g, x + 26, b.y + 36, i === 1 ? "For a team" : "For one person", { size: 9, fill: C_TEXT_SEC });
+    });
+    return g;
+}
+
+// --- RichButton -------------------------------------------------------------
+
+function renderRichButton(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiRect(g, b.x, b.y, b.width, b.height, C_BG, C_BORDER, 6);
+    uiIcon(g, b.x + 12, b.y + b.height / 2 + 6, "\u21E7", { size: 18 });
+    uiText(g, b.x + 40, b.y + b.height / 2 - 4, "Import from CSV", { size: 11, weight: 600 });
+    uiText(g, b.x + 40, b.y + b.height / 2 + 12, "Columns are matched by name.", { size: 9, fill: C_TEXT_SEC });
+    return g;
+}
+
+// --- ProgressButton ---------------------------------------------------------
+
+function renderProgressButton(ctx: ShapeRenderContext): SVGElement
+{
+    const g = svgCreate("g");
+    const b = ctx.bounds;
+
+    uiButton(g, b.x, b.y, b.width, b.height, "Exporting", { fill: C_PRIMARY, textFill: C_BG });
+    g.appendChild(svgCreate("rect", {
+        x: String(b.x), y: String(b.y + b.height - 3),
+        width: String(b.width * 0.6), height: "3", fill: C_BG
+    }));
+    return g;
+}
+
 // --- ColorPicker ------------------------------------------------------------
 
 function renderColorSwatches(g: SVGElement, x: number, y: number, w: number): void
@@ -11541,6 +11862,22 @@ const TIER_A_SHAPES: TierAEntry[] = [
     ["editablecombobox",  "Editable Combo Box", "\u25BE", 200, 34,  renderEditableComboBox],
     ["datepicker",        "Date Picker",        "\u2636", 250, 40,  renderDatePicker],
     ["slider",            "Slider",             "\u2500", 200, 40,  renderSlider],
+    ["numberinput",       "Number Input",       "\u00B1", 200, 38,  renderNumberInput],
+    ["splitbutton",       "Split Button",       "\u25BE", 160, 38,  renderSplitButton],
+    ["progressbutton",    "Progress Button",    "\u231B", 140, 38,  renderProgressButton],
+    ["richbutton",        "Rich Button",        "\u25A4", 280, 72,  renderRichButton],
+    ["choicecards",       "Choice Cards",       "\u25C9", 360, 110, renderChoiceCards],
+    ["readout",           "Readout",            "\u2116", 160, 90,  renderReadout],
+    ["readoutlist",       "Readout List",       "\u2261", 420, 160, renderReadoutList],
+    ["uptimebar",         "Uptime Bar",         "\u2759", 480, 80,  renderUptimeBar],
+    ["slatimer",          "SLA Timer",          "\u23F1", 420, 48,  renderSlaTimer],
+    ["controllock",       "Control Lock",       "\u26BF", 320, 96,  renderControlLock],
+    ["incidentheader",    "Incident Header",    "\u2757", 720, 140, renderIncidentHeader],
+    ["responderroster",   "Responder Roster",   "\u263A", 320, 360, renderResponderRoster],
+    ["gantt",             "Gantt",              "\u2630", 900, 320, renderGantt],
+    ["oncallschedule",    "On-Call Schedule",   "\u2630", 900, 280, renderOnCallSchedule],
+    ["oncallnow",         "On Call Now",        "\u260E", 320, 120, renderOnCallNow],
+    ["heatmap",           "Heatmap",            "\u25A6", 640, 240, renderHeatmap],
     ["colorpicker",       "Color Picker",       "\u25C9", 280, 320, renderColorPicker],
     // Content
     ["codeeditor",        "Code Editor",        "\u2329", 400, 300, renderCodeEditor],
@@ -12180,6 +12517,243 @@ function getTierBContent(name: string):
                 uiText(g, x + 16, y + h * 0.91, "© 2026 Outcrop Inc", {
                     size: 8, fill: C_TEXT_SEC
                 });
+            };
+
+        case "pricingtable":
+            // Three plan cards, the middle one highlighted, each with a name, a price and a button.
+            return (g, x, y, w, h) =>
+            {
+                const cw = (w - 64) / 3;
+                const names = ["Free", "Team", "Enterprise"];
+                const prices = ["$0", "$12", "Contact us"];
+                for (let col = 0; col < 3; col++)
+                {
+                    const cx = x + 16 + col * (cw + 16);
+                    uiRect(g, cx, y + 16, cw, h - 32, C_HEADER_BG, col === 1 ? C_PRIMARY : C_BORDER, 6);
+                    uiText(g, cx + 12, y + 44, names[col], { size: 11, weight: 600, fill: C_TEXT });
+                    uiText(g, cx + 12, y + 76, prices[col], { size: 16, weight: 600, fill: C_TEXT });
+                    uiButton(g, cx + 12, y + h - 60, cw - 24, 24, "Choose", { fill: C_PRIMARY, textFill: C_BG });
+                }
+            };
+
+        case "statband":
+            // Three large figures in a row, each above its label.
+            return (g, x, y, w, h) =>
+            {
+                const cw = (w - 32) / 3;
+                const figures = ["40%", "12", "3x"];
+                const labels = ["less time in meetings", "apps on one platform", "faster audits"];
+                for (let col = 0; col < 3; col++)
+                {
+                    uiText(g, x + 16 + col * cw, y + h / 2, figures[col], { size: 24, weight: 600, fill: C_TEXT });
+                    uiText(g, x + 16 + col * cw, y + h / 2 + 20, labels[col], { size: 9, fill: C_TEXT_SEC });
+                }
+            };
+
+        case "sitebackdrop":
+            // A faint field of knobs and dials behind a page, with a page's text over it.
+            return (g, x, y, w, _h) =>
+            {
+                for (let row = 0; row < 3; row++)
+                {
+                    for (let col = 0; col < 6; col++)
+                    {
+                        uiRect(g, x + 24 + col * (w - 48) / 6, y + 20 + row * 48, 28, 28, C_BG, C_BORDER, 14);
+                    }
+                }
+                uiText(g, x + 24, y + 96, "Page content above the backdrop", { size: 12, weight: 600, fill: C_TEXT });
+            };
+
+        case "testimonials":
+            // A large centered quote, with a photo, a name and a role under it.
+            return (g, x, y, w, h) =>
+            {
+                uiText(g, x + w / 2 - 150, y + h / 2 - 16, "\u201CEvery change is in view.\u201D", { size: 16,
+                    weight: 500, fill: C_TEXT });
+                uiRect(g, x + w / 2 - 70, y + h / 2 + 8, 24, 24, C_HEADER_BG, C_BORDER, 12);
+                uiText(g, x + w / 2 - 38, y + h / 2 + 18, "Sample Person", { size: 9, weight: 600, fill: C_TEXT });
+                uiText(g, x + w / 2 - 38, y + h / 2 + 30, "Product lead", { size: 8, fill: C_TEXT_SEC });
+            };
+
+        case "logocloud":
+            // An eyebrow heading over a row of four muted logos.
+            return (g, x, y, w, h) =>
+            {
+                uiText(g, x + w / 2 - 30, y + 24, "TRUSTED BY", { size: 8, weight: 600, fill: C_TEXT_SEC });
+                const lw = (w - 80) / 4;
+                for (let col = 0; col < 4; col++)
+                {
+                    uiRect(g, x + 16 + col * (lw + 16), y + h / 2 - 4, lw, 24, C_HEADER_BG, C_BORDER, 4);
+                }
+            };
+
+        case "comparisontable":
+            // A table: a header row, a group row, and rows of marks, with the second column highlighted.
+            return (g, x, y, w, h) =>
+            {
+                const cw = (w - 32) / 3;
+                const rh = (h - 16) / 5;
+                for (let row = 0; row < 5; row++)
+                {
+                    const ry = y + 8 + row * rh;
+                    uiRect(g, x + 16, ry, w - 32, rh, row < 2 ? C_HEADER_BG : C_BG, C_BORDER, 0);
+                    if (row === 0 || row > 1)
+                    {
+                        uiText(g, x + 24, ry + rh / 2 + 3, row === 0 ? "Capability" : "Boards",
+                            { size: 9, fill: C_TEXT });
+                        uiText(g, x + 24 + cw, ry + rh / 2 + 3, row === 0 ? "Knobby" : "\u2713 Yes", { size: 9,
+                            fill: C_TEXT });
+                    }
+                }
+                uiRect(g, x + 16 + cw, y + 8, cw, h - 16, C_BG, C_PRIMARY, 0);
+            };
+
+        case "faqlist":
+            // Questions with dividers and a chevron each, the second one open with its answer.
+            return (g, x, y, w, _h) =>
+            {
+                const qs = ["Where is my data stored?", "Can I export my data?", "Is my data encrypted?"];
+                let ry = y + 8;
+                for (let row = 0; row < 3; row++)
+                {
+                    uiText(g, x + 16, ry + 22, qs[row], { size: 11, weight: 600, fill: C_TEXT });
+                    uiText(g, x + w - 28, ry + 22, row === 1 ? "\u02C4" : "\u02C5", { size: 11, fill: C_TEXT });
+                    ry += row === 1 ? 64 : 36;
+                    if (row === 1)
+                    {
+                        uiText(g, x + 16, ry - 18, "Yes, at any time, as JSON.", { size: 9, fill: C_TEXT_SEC });
+                    }
+                    uiRect(g, x + 8, ry, w - 16, 1, C_BORDER, C_BORDER, 0);
+                }
+            };
+
+        case "stackdiagram":
+            // Three stacked layers, each a label and a row of chips, with a rail on the right.
+            return (g, x, y, w, h) =>
+            {
+                const lw = w - 160;
+                const lh = (h - 48) / 3;
+                for (let row = 0; row < 3; row++)
+                {
+                    const ly = y + 16 + row * (lh + 8);
+                    uiRect(g, x + 16, ly, lw - 16, lh, C_HEADER_BG, row === 1 ? C_PRIMARY : C_BORDER, 6);
+                    uiText(g, x + 28, ly + lh / 2 + 3, ["APPS", "PLATFORM", "ONTOLOGY"][row], { size: 8, weight: 600,
+                        fill: C_TEXT });
+                    for (let chip = 0; chip < 3; chip++)
+                    {
+                        uiRect(g, x + 120 + chip * 84, ly + lh / 2 - 10, 76, 20, C_BG, C_BORDER, 4);
+                    }
+                }
+                uiRect(g, x + lw + 8, y + 16, 136, h - 32, C_BG, C_BORDER, 6);
+            };
+
+        case "ctaband":
+            // A strong band: a heading and a sentence on the left, two buttons on the right.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_PRIMARY, C_PRIMARY, 0);
+                uiText(g, x + 24, y + h / 2 - 4, "Bring your enterprise", { size: 15, weight: 600, fill: C_BG });
+                uiText(g, x + 24, y + h / 2 + 16, "One platform under every app.", { size: 9, fill: C_BG });
+                uiButton(g, x + w - 196, y + h / 2 - 12, 80, 24, "Sign in", { fill: C_BG, textFill: C_PRIMARY });
+                uiButton(g, x + w - 108, y + h / 2 - 12, 88, 24, "Contact us", { fill: C_PRIMARY, textFill: C_BG });
+            };
+
+        case "featurerow":
+            // Text on the left, with a heading, two lines and a link, and a framed screenshot on the right.
+            return (g, x, y, w, h) =>
+            {
+                const tw = (w - 48) * 5 / 12;
+                uiText(g, x + 16, y + 40, "APPS", { size: 8, weight: 600, fill: C_TEXT_SEC });
+                uiText(g, x + 16, y + 66, "Thinker", { size: 15, weight: 600, fill: C_TEXT });
+                uiText(g, x + 16, y + 90, "Capture ideas and work them", { size: 9, fill: C_TEXT_SEC });
+                uiText(g, x + 16, y + 104, "into plans with your team.", { size: 9, fill: C_TEXT_SEC });
+                uiText(g, x + 16, y + 132, "Explore Thinker \u2192", { size: 9, weight: 600, fill: C_PRIMARY });
+                uiRect(g, x + tw + 32, y + 16, w - tw - 48, h - 32, C_HEADER_BG, C_BORDER, 6);
+            };
+
+        case "featuregrid":
+            // Three items in a row, each with an icon tile, a title and two lines of text.
+            return (g, x, y, w, h) =>
+            {
+                const cw = (w - 64) / 3;
+                for (let col = 0; col < 3; col++)
+                {
+                    const cx = x + 16 + col * (cw + 16);
+                    uiRect(g, cx, y + 16, cw, h - 32, C_HEADER_BG, C_BORDER, 6);
+                    uiRect(g, cx + 12, y + 28, 24, 24, C_BG, C_BORDER, 4);
+                    uiText(g, cx + 12, y + 74, ["Diagrams", "Checklists", "Search"][col], { size: 11, weight: 600,
+                        fill: C_TEXT });
+                    uiText(g, cx + 12, y + 92, "A sentence or two.", { size: 9, fill: C_TEXT_SEC });
+                }
+            };
+
+        case "sitesection":
+            // A page region: an eyebrow, a heading and a lede, then two lines of text at a readable measure.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_BG, C_BORDER, 0);
+                uiText(g, x + 24, y + 28, "PLATFORM", { size: 8, weight: 600, fill: C_TEXT_SEC });
+                uiText(g, x + 24, y + 54, "What it does today", { size: 16, weight: 600, fill: C_TEXT });
+                uiText(g, x + 24, y + 80, "One record of people, items and permissions.",
+                    { size: 10, fill: C_TEXT_SEC });
+                uiText(g, x + 24, y + h - 48, "Each app reads the same record, so a change in one",
+                    { size: 9, fill: C_TEXT });
+                uiText(g, x + 24, y + h - 32, "shows in all of them.", { size: 9, fill: C_TEXT });
+            };
+
+        case "consentprompt":
+            // A titled box: the purpose, its text, and Allow and Do not allow of equal weight.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_HEADER_BG, C_BORDER, 6);
+                uiText(g, x + 16, y + 28, "Use my content to improve AI features", { size: 11, weight: 600,
+                    fill: C_TEXT });
+                uiText(g, x + 16, y + 52, "We use what you write to improve our models.",
+                    { size: 9, fill: C_TEXT_SEC });
+                uiButton(g, x + 16, y + h - 40, 90, 24, "Allow", { fill: C_PRIMARY, textFill: C_BG });
+                uiButton(g, x + 114, y + h - 40, 90, 24, "Do not allow", { fill: C_PRIMARY, textFill: C_BG });
+            };
+
+        case "consentbanner":
+            // A bar at the bottom: the text with its policy link, and Accept all and Reject all of equal weight.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_HEADER_BG, C_BORDER, 0);
+                uiText(g, x + 16, y + h / 2 + 3, "We use cookies to understand how this site is used.",
+                    { size: 9, fill: C_TEXT_SEC });
+                uiButton(g, x + w - 236, y + h / 2 - 11, 70, 22, "Accept all", { fill: C_PRIMARY, textFill: C_BG });
+                uiButton(g, x + w - 160, y + h / 2 - 11, 70, 22, "Reject all", { fill: C_PRIMARY, textFill: C_BG });
+                uiButton(g, x + w - 84, y + h / 2 - 11, 64, 22, "Choose");
+            };
+
+        case "mediaframe":
+            // A framed screenshot: a bordered frame with a dim board inside, and a caption below.
+            return (g, x, y, w, h) =>
+            {
+                const fh = h - 28;
+                uiRect(g, x + 8, y + 8, w - 16, fh - 8, C_HEADER_BG, C_BORDER, 6);
+                for (let col = 0; col < 3; col++)
+                {
+                    uiRect(g, x + 24 + col * ((w - 48) / 3), y + 24, (w - 48) / 3 - 12, fh - 40, C_BG, C_BORDER, 4);
+                }
+                uiText(g, x + 8, y + h - 8, "The board shows each piece of work.", { size: 9, fill: C_TEXT_SEC });
+            };
+
+        case "siteheader":
+            // A brand, a row of links with the current one underlined, and a primary action at the end.
+            return (g, x, y, w, h) =>
+            {
+                const mid = y + h / 2 + 3;
+                uiText(g, x + 16, mid, "knobby.io", { size: 11, weight: 600, fill: C_TEXT });
+                const links = ["Platform", "Vision", "Docs", "Roadmap"];
+                links.forEach((label, i) =>
+                {
+                    const lx = x + w * 0.28 + i * 62;
+                    uiText(g, lx, mid, label, { size: 9, fill: i === 0 ? C_TEXT : C_TEXT_SEC });
+                    if (i === 0) { uiDivider(g, lx, mid + 6, 40); }
+                });
+                uiButton(g, x + w - 76, y + h / 2 - 11, 60, 22, "Sign in", { fill: C_PRIMARY, textFill: C_BG });
+                uiDivider(g, x, y + h - 1, w);
             };
 
         default:
@@ -12841,6 +13415,22 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["emptystate",        "Empty State",            "\u2300", 300, 200],
     ["marketinghero",     "Marketing Hero",         "\u25a4", 600, 260],
     ["sitefooter",        "Site Footer",            "\u2584", 600, 220],
+    ["siteheader",        "Site Header",            "\u2580", 960, 64],
+    ["mediaframe",        "Media Frame",            "\u25A3", 640, 400],
+    ["consentbanner",     "Consent Banner",         "\u2611", 720, 72],
+    ["consentprompt",     "Consent Prompt",         "\u2713", 420, 160],
+    ["sitesection",       "Site Section",           "\u2630", 720, 240],
+    ["featuregrid",       "Feature Grid",           "\u25A6", 720, 200],
+    ["featurerow",        "Feature Row",            "\u25E7", 720, 240],
+    ["ctaband",           "CTA Band",               "\u25AC", 960, 160],
+    ["stackdiagram",      "Stack Diagram",          "\u2261", 720, 280],
+    ["faqlist",           "FAQ List",               "?", 720, 180],
+    ["comparisontable",   "Comparison Table",       "\u25A6", 720, 240],
+    ["logocloud",         "Logo Cloud",             "\u25CC", 720, 120],
+    ["testimonials",      "Testimonials",           "\u201C", 720, 200],
+    ["statband",          "Stat Band",              "#", 720, 140],
+    ["pricingtable",      "Pricing Table",          "$", 960, 320],
+    ["sitebackdrop",      "Site Backdrop",          "\u25CE", 960, 180],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],
     ["marginspicker",     "Margins Picker",         "\u25A3", 200, 40],
@@ -18484,6 +19074,8 @@ export class RenderEngine
 
         const keydown = (e: KeyboardEvent): void =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             // This runs inside an inline text editor, so the key name is
             // withheld for any single character. See FRONTEND_LOGGING.md
             // section 4.5.
@@ -25676,6 +26268,19 @@ const DATA_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["datagrid",          entry("createDataGrid",          "Data Grid",          "bi-table",         "data", 400, 250)],
     ["treegrid",          entry("createTreeGrid",          "Tree Grid",          "bi-diagram-3",     "data", 350, 300)],
     ["treeview",          entry("createTreeView",          "Tree View",          "bi-list-nested",   "data", 280, 350)],
+    ["readout",           entry("createReadout",           "Readout",         "bi-speedometer",     "data", 160, 90)],
+    ["readoutlist",       entry("createReadoutList",       "Readout List",    "bi-list-columns",    "data", 420, 160)],
+    ["uptimebar",         entry("createUptimeBar",         "Uptime Bar",      "bi-bar-chart-steps", "data", 480, 80)],
+    ["slatimer",          entry("createSlaTimer",          "SLA Timer",       "bi-stopwatch",       "data", 420, 48)],
+    ["controllock",       entry("createControlLock",       "Control Lock",    "bi-lock",            "data", 320, 96)],
+    ["incidentheader",    entry("createIncidentHeader",    "Incident Header", "bi-exclamation-octagon", "data",
+        720, 140)],
+    ["responderroster",   entry("createResponderRoster",   "Responder Roster", "bi-people",         "data", 320, 360)],
+    ["gantt",             entry("createGantt",             "Gantt",           "bi-bar-chart-steps", "data", 900, 320)],
+    ["oncallschedule",    entry("createOnCallSchedule",    "On-Call Schedule", "bi-calendar-week",  "data", 900, 280)],
+    ["oncallnow",         entry("createOnCallNow",         "On Call Now",     "bi-telephone-inbound", "data",
+        320, 120)],
+    ["heatmap",           entry("createHeatmap",           "Heatmap",         "bi-grid-3x3",       "data", 640, 240)],
     ["propertyinspector", entry("createPropertyInspector", "Property Inspector", "bi-card-list",     "data", 300, 400)],
     ["spinemap",          entry("createSpineMap",          "Spine Map",          "bi-bezier2",       "data", 500, 350)],
     ["graphcanvas",       entry("createGraphCanvas",       "Graph Canvas",       "bi-share",         "data", 500, 400)],
@@ -25705,6 +26310,11 @@ const INPUT_ENTRIES: readonly [string, EmbeddableComponentEntry][] = [
     ["fontdropdown",      entry("createFontDropdown",      "Font Dropdown",      "bi-fonts",             "input", 200, 34)],
     ["symbolpicker",      entry("createSymbolPicker",      "Symbol Picker",      "bi-emoji-smile",       "input", 320, 300)],
     ["slider",            entry("createSlider",            "Slider",             "bi-sliders",           "input", 200, 40)],
+    ["numberinput",       entry("createNumberInput",       "Number Input",       "bi-123", "input", 200, 38)],
+    ["splitbutton",       entry("createSplitButton",       "Split Button",    "bi-menu-button-wide", "input", 160, 38)],
+    ["progressbutton",    entry("createProgressButton",    "Progress Button", "bi-hourglass-split", "input", 140, 38)],
+    ["richbutton",        entry("createRichButton",        "Rich Button",     "bi-card-text",       "input", 280, 72)],
+    ["choicecards",       entry("createChoiceCards",       "Choice Cards",    "bi-ui-radios-grid",  "input", 360, 220)],
     ["fileupload",        entry("createFileUpload",        "File Upload",        "bi-cloud-upload",      "input", 300, 200)],
     ["tagger",            entry("createTagger",            "Tagger",             "bi-tags",              "input", 250, 34)],
     ["richtextinput",     entry("createRichTextInput",     "Rich Text Input",    "bi-text-paragraph",    "input", 300, 100)],
@@ -29576,6 +30186,8 @@ export class DiagramEngineImpl implements EngineForTools, DiagramEngineHandle
         svg.addEventListener("gestureend", () => { this.safariPinchScale = null; });
         svg.addEventListener("keydown", (e) =>
         {
+            // Chrome autofill sends a keydown with no key (#283).
+            if (typeof e.key !== "string") { return; }
             logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
             this.onKeyDown(e);
         });

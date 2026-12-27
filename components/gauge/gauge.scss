@@ -294,8 +294,5 @@ $gauge-bar-height:          8px;
 // 10. TOUCH SUPPORT
 // ============================================================================
 
-@media (pointer: coarse) {
-    .gauge {
-        touch-action: none;
-    }
-}
+// No touch-action. A gauge takes no pointer input, so the browser scrolls and zooms the page across it. A rule of
+// `none` here stopped a finger on a gauge from scrolling the page (#300, TOUCH_EXPERIENCE.md section 6.5).

@@ -2,7 +2,7 @@
 
 # Component Index
 
-129 implemented components. Use this file for quick lookup; see each component's README for full API details.
+162 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -42,6 +42,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | editablecombobox | A combined text input and dropdown list component built on Bootstrap 5. | `createEditableComboBox()` | [README](components/editablecombobox/README.md) |
 | maskedentry | A specialised input field that masks sensitive non-password data — API keys, tokens, SSNs, connection strings, and si... | `createMaskedEntry()` | [README](components/maskedentry/README.md) |
 | multiselectcombo | A multi-select combo box that allows users to choose multiple items from a filterable dropdown list. | `createMultiselectCombo()` | [README](components/multiselectcombo/README.md) |
+| numberinput | A field for one number, with a unit, the separators of a locale, limits and step buttons. | `createNumberInput()` | [README](components/numberinput/README.md) |
 | searchbox | A debounced search input with search icon, clear button, loading spinner, and optional suggestions dropdown. | `createSearchBox()` | [README](components/searchbox/README.md) |
 
 ## Content & Editing
@@ -134,6 +135,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | boxlayout | A single-axis flex layout container that arranges children sequentially along one axis (horizontal or vertical) with ... | `createBoxLayout()` | [README](components/boxlayout/README.md) |
 | cardlayout | An indexed-stack layout container that stacks all children in the same space but displays only one at a time. | `createCardLayout()` | [README](components/cardlayout/README.md) |
 | docklayout | A CSS Grid-based layout coordinator that arranges Toolbar, Sidebar, TabbedPanel, StatusBar, and content into a 5-zone... | `createDockLayout()` | [README](components/docklayout/README.md) |
+| featuregrid | A grid of short items on a public page, in two, three or four columns. | `createFeatureGrid()` | [README](components/featuregrid/README.md) |
 | flexgridlayout | An advanced CSS Grid layout container with mixed track sizes and cell spanning. | `createFlexGridLayout()` | [README](components/flexgridlayout/README.md) |
 | flowlayout | A wrapping flex layout container that arranges children sequentially and wraps to the next line when the boundary is ... | `createFlowLayout()` | [README](components/flowlayout/README.md) |
 | gridlayout | A uniform CSS Grid layout container where all cells are the same size, arranged via `grid-template-columns: repeat(N,... | `createGridLayout()` | [README](components/gridlayout/README.md) |
@@ -166,52 +168,83 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | breadcrumb | Hierarchical path display with clickable segments, optional terminal dropdown actions, and overflow truncation for de... | `createBreadcrumb()` | [README](components/breadcrumb/README.md) |
 | chartpanel | Theme-aware Chart.js wrapper for bar, line, area, and sparkline charts. | `createChartPanel()` | [README](components/chartpanel/README.md) |
 | chatdock | The conversation surface for a dynamic UI. | `createChatDock()` | [README](components/chatdock/README.md) |
+| choicecards | A set of options shown as cards, where the person picks one, or several when allowed. | `createChoiceCards()` | [README](components/choicecards/README.md) |
+| comparisontable | A static table that compares products row by row: capabilities in rows,. | `createComparisonTable()` | [README](components/comparisontable/README.md) |
+| consentbanner | Asks a visitor whether a public site may use cookies by category, such as "Analytics". | `createConsentBanner()` | [README](components/consentbanner/README.md) |
+| consentcore | The consent state that ConsentBanner and ConsentPrompt share. | `createConsentCore()` | [README](components/consentcore/README.md) |
+| consentprompt | Asks about one stated purpose, such as "Use my content to improve AI features". | `createConsentPrompt()` | [README](components/consentprompt/README.md) |
 | contextmenu | A theme-aware, accessible context menu component with icons, keyboard shortcuts, separators, sub-menus, checked/radio... | `createContextMenu()` | [README](components/contextmenu/README.md) |
+| controllock | A small control that shows who holds control of one shared thing, and lets the person take it, release it or ask for it. | `createControlLock()` | [README](components/controllock/README.md) |
+| ctaband | The strong band near the end of a public page, just before SiteFooter: a. | `createCTABand()` | [README](components/ctaband/README.md) |
 | diagramengine | Universal vector canvas engine for diagramming, graph visualization, technical drawing, poster creation, and embedded... | `createDiagramEngine()` | [README](components/diagramengine/README.md) |
 | docviewer | Full-page three-column documentation layout. | `createDocViewer()` | [README](components/docviewer/README.md) |
 | dynamiccanvas | The rendered surface of the Dynamic UI layer. | `createDynamicCanvas()` | [README](components/dynamiccanvas/README.md) |
 | dynamicformswitcher | A reusable container that holds **N pre-defined forms ("variants")** and shows exactly **one at a time**. | `createDynamicFormSwitcher()` | [README](components/dynamicformswitcher/README.md) |
 | expressionbuilder | A visual editor for a query in the apps' query language, for people who would rather not type one (#207). | `createExpressionBuilder()` | [README](components/expressionbuilder/README.md) |
+| faqlist | A list of questions whose answers open in place, built on `details` and. | `createFAQList()` | [README](components/faqlist/README.md) |
+| featurerow | A product image beside text on a public page. | `createFeatureRow()` | [README](components/featurerow/README.md) |
 | feedback | A rating (thumbs or stars), an optional comment and problem reports for anything a page shows: an AI result, a docume... | `createFeedback()`, `showFeedbackDialog()` | [README](components/feedback/README.md) |
 | fontdropdown | A dropdown where each font name renders in its own typeface, similar to the font picker in Google Docs. | `createFontDropdown()` | [README](components/fontdropdown/README.md) |
 | formdialog | A modal dialog optimized for form-based workflows (create, edit, invite, assign). | `createFormDialog()` | [README](components/formdialog/README.md) |
-| gesturerecognizer | The shared gesture recognizer that `TOUCH_EXPERIENCE.md` requires (section 9, item 3, and section 13, item 1). | `createGestureRecognizer()` | [README](components/gesturerecognizer/README.md) |
+| gantt | Bars on a horizontal time axis. | `createGantt()` | [README](components/gantt/README.md) |
+| gesturerecognizer | The shared gesture recognizer that `TOUCH_EXPERIENCE.md` requires (section 9, item 3, and section 13, item 1). | `createGestureRecognizer()`, `createLiftDrag()` | [README](components/gesturerecognizer/README.md) |
 | graphcanvas | Interactive SVG graph visualization with multiple layout algorithms, zoom/pan, selection, edge creation, keyboard sho... | `createGraphCanvas()` | [README](components/graphcanvas/README.md) |
 | graphlegend | Collapsible legend panel showing color/icon/shape key for graph node types and edge types. | `createGraphLegend()` | [README](components/graphlegend/README.md) |
 | graphminimap | A small, always-visible overview widget that shows a miniaturised view of the entire graph canvas. | `createGraphMinimap()` | [README](components/graphminimap/README.md) |
 | guidedtour | Product walkthrough component wrapping Driver.js. | `createGuidedTour()` | [README](components/guidedtour/README.md) |
+| heatmap | Values as colors in a grid, with a legend of the colors. | `createHeatmap()` | [README](components/heatmap/README.md) |
 | helpdrawer | Right-side sliding panel for in-context documentation display. | `createHelpDrawer()` | [README](components/helpdrawer/README.md) |
 | helptooltip | A small `?` icon that attaches to any element for in-context help. | `createHelpTooltip()` | [README](components/helptooltip/README.md) |
 | hovercard | Informational floating card that surfaces dense detail on pointer hover or keyboard focus. | `createHoverCard()` | [README](components/hovercard/README.md) |
+| incidentheader | The top of an incident's page. | `createIncidentHeader()` | [README](components/incidentheader/README.md) |
 | inlinetoolbar | A compact inline toolbar that renders INSIDE a container element as a flex row. | `createInlineToolbar()` | [README](components/inlinetoolbar/README.md) |
 | latexeditor | A LaTeX equation editor component. | `createLatexEditor()` | [README](components/latexeditor/README.md) |
+| logocloud | A short heading, such as "Trusted by" or "Works with", over a row of. | `createLogoCloud()` | [README](components/logocloud/README.md) |
 | logutility | A non-visual, centralised logging utility that replaces per-component `logInfo`/`logWarn`/`logError`/`logDebug` helpe... | `createLogUtility()` | [README](components/logutility/README.md) |
 | magnifier | A cursor-following magnifying glass overlay that clones and scales the content of a target element within a circular ... | `createMagnifier()` | [README](components/magnifier/README.md) |
 | markdownrenderer | Shared markdown-to-HTML rendering utility for the Enterprise Theme. | `createMarkdownRenderer()` | [README](components/markdownrenderer/README.md) |
 | marketinghero | The introduction area for a public page: an optional eyebrow, a heading, a. | `createMarketingHero()` | [README](components/marketinghero/README.md) |
+| mediaframe | One product screenshot or one product video in a frame the theme styles, with. | `createMediaFrame()` | [README](components/mediaframe/README.md) |
 | metriccard | Single-value KPI card for dashboard "KPI strips". | `createMetricCard()` | [README](components/metriccard/README.md) |
 | navrail | App-level **primary navigation** component. | `createNavRail()` | [README](components/navrail/README.md) |
 | notificationcenter | Aggregated notification panel with bell trigger, unread badge, category filters, read/unread state, dismiss per item,... | `createNotificationCenter()` | [README](components/notificationcenter/README.md) |
+| oncallnow | A small panel that says who is on call now and until when, and who is next and from when. | `createOnCallNow()` | [README](components/oncallnow/README.md) |
+| oncallschedule | Who is on call over a day, a week or a month. | `createOnCallSchedule()` | [README](components/oncallschedule/README.md) |
 | personchip | A compact inline element displaying a person's identity: circular avatar (image or deterministic initials), name, opt... | `createPersonChip()` | [README](components/personchip/README.md) |
 | pill | A reusable inline pill element for mentions, issues, documents, tags, and other entity references. | `createPill()` | [README](components/pill/README.md) |
 | presenceindicator | A compact overlapping avatar stack showing who is actively viewing or editing a shared resource. | `createPresenceIndicator()` | [README](components/presenceindicator/README.md) |
+| pricingtable | Two to four plan cards on a public page, each with a name, a one-line. | `createPricingTable()` | [README](components/pricingtable/README.md) |
+| progressbutton | A button that starts a long action, such as an export, and shows its progress in itself. | `createProgressButton()` | [README](components/progressbutton/README.md) |
 | propertyinspector | Non-modal right-side panel for viewing and editing entity details without navigating away from the parent list. | `createPropertyInspector()` | [README](components/propertyinspector/README.md) |
 | querylanguage | The syntax colors of the apps' query language (#205). | — | [README](components/querylanguage/README.md) |
+| readout | A compact display of one live value: its label, its unit, its source, and optionally a target and a suggested value. | `createReadout()` | [README](components/readout/README.md) |
+| readoutlist | Live values stacked as rows, such as a device's sensors or a service's health. | `createReadoutList()` | [README](components/readoutlist/README.md) |
 | relationshipmanager | Component for creating, viewing, and managing typed relationships between entities. | `createRelationshipManager()` | [README](components/relationshipmanager/README.md) |
+| responderroster | An incident's roles and the people asked to respond. | `createResponderRoster()` | [README](components/responderroster/README.md) |
 | ribbon | A Microsoft Office-style tabbed toolbar for organizing commands and controls into logical groups. | `createRibbon()` | [README](components/ribbon/README.md) |
 | ribbonbuilder | Visual WYSIWYG editor for composing Ribbon toolbar layouts via drag-and-drop. | `createRibbonBuilder()` | [README](components/ribbonbuilder/README.md) |
+| richbutton | A button with a label, a description of up to two lines, and optional icons before and after the text. | `createRichButton()` | [README](components/richbutton/README.md) |
 | richtextinput | A lightweight `contenteditable`-based rich text input that composes STIE and Pill for per-row editing contexts — todo... | `createRichTextInput()` | [README](components/richtextinput/README.md) |
 | ruler | A canvas-based calibrated ruler with cursor tracking, multiple unit systems, and DPI-aware rendering. | `createRuler()` | [README](components/ruler/README.md) |
 | sharedialog | A modal dialog for sharing resources with configurable access levels. | `createShareDialog()`, `showShareDialog()` | [README](components/sharedialog/README.md) |
+| sitebackdrop | A light and a dark image, fixed behind a whole public page, faint enough that every component above it stays readable. | `createSiteBackdrop()` | [README](components/sitebackdrop/README.md) |
 | sitefooter | The footer for a public page: organization details, grouped navigation,. | `createSiteFooter()` | [README](components/sitefooter/README.md) |
+| siteheader | The top bar of a public page: the brand, the main links, utility links, up to. | `createSiteHeader()` | [README](components/siteheader/README.md) |
+| sitesection | The region of a public page that holds its text, tables and media, between. | `createSiteSection()` | [README](components/sitesection/README.md) |
+| slatimer | One or more timers for one record, such as a support ticket or an incident. | `createSlaTimer()` | [README](components/slatimer/README.md) |
 | slider | A range input component with single-value and dual-thumb range modes, optional tick marks, value labels, keyboard nav... | `createSlider()` | [README](components/slider/README.md) |
 | smarttextinput | A behavioral middleware engine (non-UI) that attaches to text inputs and provides trigger-based inline references suc... | `createSmartTextInput()` | [README](components/smarttextinput/README.md) |
 | spinemap | Interactive SVG capability/feature map with a central spine, branching sub-nodes, four layout algorithms, zoom/pan, s... | `createSpineMap()` | [README](components/spinemap/README.md) |
+| splitbutton | A button in two parts. | `createSplitButton()` | [README](components/splitbutton/README.md) |
+| stackdiagram | A platform drawn as stacked layers, in HTML and CSS: two to five layers, top. | `createStackDiagram()` | [README](components/stackdiagram/README.md) |
+| statband | A row of two to four large figures on a public page, each with a short. | `createStatBand()` | [README](components/statband/README.md) |
 | stepper | Linear or non-linear step progression UI for complex multi-step processes with validation gates, save-as-draft, step ... | `createStepper()` | [README](components/stepper/README.md) |
 | stickynote | A pinnable note for the dynamic canvas — the knowledge worker's margin scribble. | `createStickyNote()` | [README](components/stickynote/README.md) |
+| testimonials | Customer quotes on a public page: one featured quote, or a grid of two or. | `createTestimonials()` | [README](components/testimonials/README.md) |
 | themeinit | A tiny (~1.2 KB minified), dependency-free script that sets `data-bs-theme`. | — | [README](components/themeinit/README.md) |
 | themetoggle | Compact three-state theme switcher — **Light**, **Auto** (OS preference), and **Dark**. | `createThemeToggle()` | [README](components/themetoggle/README.md) |
 | typebadge | Small inline chip/badge that visually identifies an ontology type via icon, color, and label. | `createTypeBadge()` | [README](components/typebadge/README.md) |
+| uptimebar | A row of thin segments, one per day or hour, each colored by a service's status in that period, with the overall avai... | `createUptimeBar()` | [README](components/uptimebar/README.md) |
 | visualtableeditor | A compact, embeddable table component for editing and viewing styled tabular data. | `createVisualTableEditor()` | [README](components/visualtableeditor/README.md) |
 | workspaceshell | Chrome for the **workspace tier** of a dynamic UI: canvas tabs with pinning, a new-canvas control, a content region f... | `createWorkspaceShell()` | [README](components/workspaceshell/README.md) |
 

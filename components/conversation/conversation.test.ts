@@ -535,6 +535,33 @@ describe("Conversation keyboard", () =>
         expect(onSendMessage).toHaveBeenCalled();
         conv.destroy();
     });
+
+    // #283. Chrome sends a keydown with no key when a person picks a browser autofill entry.
+    test("ctrlEnterKey_SendsMessage after a keydown with no key", () =>
+    {
+        const keyless: unknown[] = [];
+        const onKeylessError = (ev: ErrorEvent): void => { keyless.push(ev.error); ev.preventDefault(); };
+        window.addEventListener("error", onKeylessError);
+        const onSendMessage = vi.fn();
+        const conv = createConversation(
+            defaultOptions({ onSendMessage }),
+            container
+        );
+        const textarea = getTextarea()!;
+        textarea.value = "Test message";
+        // Dispatch input first to update send button state
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+        vi.advanceTimersByTime(100);
+        textarea.dispatchEvent(new Event("keydown", { bubbles: true }));
+        window.removeEventListener("error", onKeylessError);
+        expect(keyless).toEqual([]);
+        // Default submit key is Ctrl+Enter
+        textarea.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true }));
+        vi.advanceTimersByTime(300);
+        // Ctrl+Enter should submit message
+        expect(onSendMessage).toHaveBeenCalled();
+        conv.destroy();
+    });
 });
 
 // ============================================================================
@@ -659,6 +686,54 @@ describe("vditorCdn", () =>
         expect(cdn).not.toContain("unpkg.com");
         expect(cdn).not.toContain("jsdelivr");
 
+        conv.destroy();
+    });
+
+    test("assistantPreview_FollowsThePagesVditorScript_SoItsChunksMatchItsHashes", () =>
+    {
+        let captured: Record<string, unknown> | null = null;
+        const tag = document.createElement("script");
+        tag.src = "https://static.example.test/lib/vditor-integrity-3.11.2.js";
+        document.head.appendChild(tag);
+        (window as unknown as Record<string, unknown>)["Vditor"] = {
+            preview: (target: HTMLElement, md: string, opts: Record<string, unknown>) =>
+            {
+                captured = opts;
+                target.textContent = md;
+            },
+        };
+
+        try
+        {
+            const conv = createConversation(defaultOptions(), container);
+            conv.addAssistantMessage("Hello");
+            expect((captured as unknown as Record<string, unknown>).cdn)
+                .toBe("https://static.example.test/lib/vditor-3.11.2");
+            conv.destroy();
+        }
+        finally
+        {
+            tag.remove();
+        }
+    });
+
+    test("assistantPreview_AsksForEnglish", () =>
+    {
+        // #329: preview() defaults to zh_CN, fetches that language pack and makes the page's Vditor strings Chinese.
+        let captured: Record<string, unknown> | null = null;
+
+        (window as unknown as Record<string, unknown>)["Vditor"] = {
+            preview: (target: HTMLElement, md: string, opts: Record<string, unknown>) =>
+            {
+                captured = opts;
+                target.textContent = md;
+            },
+        };
+
+        const conv = createConversation(defaultOptions(), container);
+        conv.addAssistantMessage("Hello");
+
+        expect((captured as unknown as Record<string, unknown>).lang).toBe("en_US");
         conv.destroy();
     });
 });
@@ -1118,5 +1193,34 @@ describe("Conversation MCP app standard style variables (#19 M4)", () =>
         rule.remove();
         ["--theme-border-color", "--theme-surface-raised-bg", "--theme-text-secondary"]
             .forEach((t) => root.style.removeProperty(t));
+    });
+});
+
+// ============================================================================
+// #181. The canvas handle under a finger (TOUCH_EXPERIENCE.md section 9, item 5)
+// ============================================================================
+
+describe("the Conversation canvas handle (#181)", () =>
+{
+    test("a cancelled resize puts the canvas width from before the drag back", () =>
+    {
+        const conv = createConversation(defaultOptions({ showCanvas: true, canvasWidth: 500 }), container);
+        const canvas = container.querySelector<HTMLElement>(".conversation-canvas")!;
+        const handle = container.querySelector<HTMLElement>(".conversation-canvas-handle")!;
+        handle.setPointerCapture = vi.fn();
+        handle.hasPointerCapture = vi.fn(() => true);
+        handle.releasePointerCapture = vi.fn();
+        expect(canvas.style.getPropertyValue("--conversation-canvas-width")).toBe("500px");
+
+        // jsdom gives the wrapper no width, so any drag stops at the least width.
+        handle.dispatchEvent(new PointerEvent("pointerdown", { button: 0, clientX: 600, pointerId: 1 }));
+        handle.dispatchEvent(new PointerEvent("pointermove", { clientX: 700, pointerId: 1 }));
+        expect(canvas.style.getPropertyValue("--conversation-canvas-width")).not.toBe("500px");
+
+        handle.dispatchEvent(new PointerEvent("pointercancel", { pointerId: 1 }));
+        handle.dispatchEvent(new PointerEvent("pointermove", { clientX: 900, pointerId: 1 }));
+
+        expect(canvas.style.getPropertyValue("--conversation-canvas-width")).toBe("500px");
+        conv.destroy();
     });
 });

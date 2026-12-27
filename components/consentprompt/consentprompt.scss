@@ -1,0 +1,95 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: ConsentPromptStyles
+ * 📜 PURPOSE: A consent prompt for one purpose, inline in a page or inside a
+ *    dialog the host owns, with choices of equal weight.
+ * 🔗 RELATES: [[ConsentPrompt]], [[ConsentCore]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.consentprompt {
+    display: flex;
+    flex-direction: column;
+    gap: $spacer * 0.5;
+    padding: $spacer;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background-color: var(--theme-surface-raised-bg);
+    color: var(--theme-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.consentprompt-title {
+    margin: 0;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+}
+
+.consentprompt-text {
+    margin: 0;
+    color: var(--theme-text-secondary);
+    line-height: $line-height-lg;
+}
+
+.consentprompt-details {
+    align-self: flex-start;
+    color: var(--theme-primary);
+}
+
+.consentprompt-state {
+    margin: 0;
+    color: var(--theme-text-muted);
+    font-size: $font-size-sm;
+
+    &:empty {
+        display: none;
+    }
+}
+
+// "Allow", "Do not allow" and "Withdraw" share one style and one width (P2).
+.consentprompt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacer * 0.5;
+    min-height: 2rem;
+
+    .btn {
+        min-width: 9rem;
+    }
+}
+
+.consentprompt-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $spacer * 0.5;
+    color: var(--theme-danger-text);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.consentprompt a:focus-visible,
+.consentprompt button:focus-visible {
+    outline: 2px solid var(--theme-focus-border);
+    outline-offset: 2px;
+}
+
+@media (any-pointer: coarse) {
+    .consentprompt .btn,
+    .consentprompt-details {
+        min-height: 44px;
+    }
+
+    .consentprompt-details {
+        display: inline-flex;
+        align-items: center;
+    }
+}

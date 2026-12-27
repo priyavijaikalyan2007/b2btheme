@@ -114,7 +114,11 @@ function leanComponent(name, entry)
     };
 }
 
-/** A top-level prop: the binding and function-call arms dropped, common refs made local. */
+/**
+ * A top-level prop: the binding and function-call arms dropped, common refs made local. A value that is itself an
+ * anyOf, such as a union of objects (#370), stays one arm of the prop's anyOf, since the notation's anyOf lists the
+ * value's arms.
+ */
 function leanProp(schema)
 {
     const literal = schema.anyOf?.filter((arm) => arm.$ref !== BINDING_REF && arm.$ref !== FUNCTION_CALL_REF);
@@ -122,7 +126,8 @@ function leanProp(schema)
     const { anyOf, description, ...rest } = schema;
     void anyOf;
     const lean = !bindable ? schema
-        : literal.length === 1 ? { ...(description ? { description } : {}), ...rest, ...literal[0] }
+        : literal.length === 1 && !Array.isArray(literal[0].anyOf)
+            ? { ...(description ? { description } : {}), ...rest, ...literal[0] }
             : { ...(description ? { description } : {}), ...rest, anyOf: literal };
 
     return collapseConsts(mapRefs(lean, localCommonRef));

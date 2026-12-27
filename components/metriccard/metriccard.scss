@@ -187,10 +187,15 @@ a.metriccard {
 
 .metriccard-clickable {
     transition: background-color 120ms ease-out;
+    // A long press on a card opens no system callout, and selects no text (TOUCH_EXPERIENCE.md section 9, item 15).
+    -webkit-touch-callout: none;
+    user-select: none;
 }
 
-.metriccard-clickable:hover {
-    background-color: var(--theme-hover-bg, #{$gray-100});
+@media (hover: hover) {
+    .metriccard-clickable:hover {
+        background-color: var(--theme-hover-bg, #{$gray-100});
+    }
 }
 
 .metriccard-clickable:focus-visible {

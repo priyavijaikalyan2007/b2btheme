@@ -60,11 +60,14 @@ $mp-transition:         150ms ease;
     user-select: none;
     transition: border-color $mp-transition, box-shadow $mp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        border-color: var(--theme-border-color);
-        background-color: var(--theme-hover-bg);
-        border-radius: $border-radius;
+        &:hover
+        {
+            border-color: var(--theme-border-color);
+            background-color: var(--theme-hover-bg);
+            border-radius: $border-radius;
+        }
     }
 
     &:focus-visible
@@ -116,6 +119,8 @@ $mp-transition:         150ms ease;
 {
     max-height: $mp-panel-max-height;
     overflow-y: auto;
+    // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
+    overscroll-behavior: contain;
 }
 
 // ============================================================================
@@ -131,9 +136,12 @@ $mp-transition:         150ms ease;
     cursor: pointer;
     transition: background-color $mp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible
@@ -218,9 +226,12 @@ $mp-transition:         150ms ease;
     cursor: pointer;
     transition: background-color $mp-transition;
 
-    &:hover
+    @media (hover: hover)
     {
-        background-color: var(--theme-hover-bg);
+        &:hover
+        {
+            background-color: var(--theme-hover-bg);
+        }
     }
 
     &:focus-visible
@@ -240,5 +251,21 @@ $mp-transition:         150ms ease;
     .marginspicker *
     {
         transition: none;
+    }
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .marginspicker-trigger {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .marginspicker-item,
+    .marginspicker-custom {
+        min-height: 44px;
     }
 }

@@ -63,7 +63,7 @@ var urlPicker = createPeoplePicker("url-picker", {
 | `multiple` | `boolean` | `true` | Multi-select or single-select mode |
 | `maxSelections` | `number` | `0` | Max selections (0 = unlimited) |
 | `selected` | `PersonData[]` | `[]` | Pre-selected people |
-| `frequentContacts` | `PersonData[]` | `[]` | Shown on focus before typing |
+| `frequentContacts` | `PersonData[]` | `[]` | Shown on focus or a click, before typing |
 | `onSearch` | `(q) => Promise<PersonData[]>` | — | Async search callback |
 | `searchUrl` | `string` | — | URL-based search (appends `?q=`) |
 | `debounceMs` | `number` | `300` | Search debounce delay |
@@ -72,6 +72,7 @@ var urlPicker = createPeoplePicker("url-picker", {
 | `maxChipsVisible` | `number` | `5` | Visible chips before overflow |
 | `noResultsText` | `string` | `"No results found"` | Empty state text |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Size variant |
+| `showEmail` | `boolean` | `false` | Show each person's email under the name in the dropdown, so two people with one name look different. A finger has no tooltip to read it from |
 | `cssClass` | `string` | — | Extra CSS class |
 | `disabled` | `boolean` | `false` | Disabled state |
 | `readonly` | `boolean` | `false` | Readonly state |
@@ -116,6 +117,11 @@ interface PersonData {
 | `focus()` | `void` | Focus the input |
 | `destroy()` | `void` | Cleanup |
 
+## Pointer and touch
+
+- **Targets.** Under a coarse pointer each chip's remove button and the clear button are 44 px, and the input area and each person 44 px high, in every size (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Scrolling.** The list keeps its scroll at the end.
+
 ## Keyboard Navigation
 
 | Key | Dropdown Closed | Dropdown Open |
@@ -123,11 +129,13 @@ interface PersonData {
 | ArrowDown | Open + highlight first | Move down |
 | ArrowUp | — | Move up |
 | Enter | — | Select highlighted |
-| Escape | Clear input | Close dropdown |
+| Escape | Clear input | Close dropdown. The key stops here, so a dialog around the picker stays open |
 | Backspace | Remove last chip | Remove last chip |
 | Tab | Normal focus | Close + tab |
 | Home | — | Jump to first |
 | End | — | Jump to last |
+
+A click in the picker opens the dropdown when it has people to show, even when the picker already has the focus with the dropdown closed, after Escape or a click outside.
 
 ## Dropdown Positioning
 

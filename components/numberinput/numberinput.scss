@@ -1,0 +1,126 @@
+/**
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-FileCopyrightText: 2026 Outcrop Inc
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: NumberInputStyles
+ * 📜 PURPOSE: Styles for NumberInput (specs/numberinput.prd.md). The field is
+ *    a Bootstrap input-group, so most of its look comes from the theme.
+ * 🔗 RELATES: [[NumberInput]], [[EnterpriseTheme]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+.numberinput {
+    display: flex;
+    flex-direction: column;
+}
+
+.numberinput-label {
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+    margin-bottom: 0.25rem;
+}
+
+// Numbers line up when their digits have one width.
+.numberinput-input {
+    background-color: var(--theme-input-bg);
+    color: var(--theme-input-color);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+
+    &::placeholder {
+        color: var(--theme-input-placeholder);
+    }
+
+    &:disabled {
+        color: var(--theme-text-muted);
+        opacity: 0.65;
+    }
+}
+
+// The unit reads as part of the value, so it is quieter than the number.
+.numberinput-unit {
+    color: var(--theme-text-secondary);
+}
+
+.numberinput-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+}
+
+// Up and down, stacked at the end. Each takes half the field's height.
+.numberinput-spin {
+    display: flex;
+    flex-direction: column;
+
+    .numberinput-btn {
+        flex: 1 1 0;
+        min-width: 1.75rem;
+        padding-block: 0;
+        font-size: 0.625rem;
+        line-height: 1;
+    }
+
+    .numberinput-increase {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+        border-top-left-radius: 0;
+    }
+
+    .numberinput-decrease {
+        margin-top: -1px;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+}
+
+.numberinput-help {
+    color: var(--theme-text-secondary);
+}
+
+.numberinput-error {
+    color: var(--theme-danger-text);
+    font-size: $font-size-sm;
+    margin-top: 0.25rem;
+}
+
+// ============================================================================
+// TOUCH: a finger needs a 44 px target (TOUCH_EXPERIENCE.md section 7)
+// ============================================================================
+
+@media (any-pointer: coarse) {
+    .numberinput-btn {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .numberinput-input {
+        min-height: 44px;
+    }
+
+    // Two stacked halves would each be 22 px, so up and down sit side by side (N11).
+    .numberinput-spin {
+        flex-direction: row;
+
+        .numberinput-btn {
+            min-width: 44px;
+            font-size: 1rem;
+        }
+
+        .numberinput-increase {
+            border-radius: 0;
+        }
+
+        .numberinput-decrease {
+            margin-top: 0;
+            margin-left: -1px;
+            border-radius: 0 var(--bs-border-radius) var(--bs-border-radius) 0;
+        }
+    }
+}

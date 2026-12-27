@@ -1257,12 +1257,16 @@ export class TimePicker implements TimePickerHandle
             e.stopPropagation();
             this.toggleHelpTooltip();
         });
-        helpBtn.addEventListener("pointerenter", () =>
+        // A tap is not a hover (TOUCH_EXPERIENCE.md section 9, item 6). A tap sends pointerleave before its click,
+        // so hiding the help there made the click show it again, and a second tap could not hide it (#253).
+        helpBtn.addEventListener("pointerenter", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.showHelpTooltip();
         });
-        helpBtn.addEventListener("pointerleave", () =>
+        helpBtn.addEventListener("pointerleave", (e) =>
         {
+            if (e.pointerType === "touch") { return; }
             this.hideHelpTooltip();
         });
     }
@@ -2395,6 +2399,8 @@ export class TimePicker implements TimePickerHandle
 
     private onInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.options.disabled)
         {
@@ -2420,6 +2426,8 @@ export class TimePicker implements TimePickerHandle
 
     private onDropdownKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         const spinnerEl = this.spinnerEls[this.focusedSpinnerIndex];
         const type = spinnerEl?.getAttribute("data-type") ?? "hours";
@@ -2597,6 +2605,8 @@ export class TimePicker implements TimePickerHandle
 
     private onTzInputKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "tzInputOpen"))
         {
@@ -2632,6 +2642,8 @@ export class TimePicker implements TimePickerHandle
 
     private onTzSearchKeydown(e: KeyboardEvent): void
     {
+        // Chrome autofill sends a keydown with no key (#283).
+        if (typeof e.key !== "string") { return; }
         logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
         if (this.matchesKeyCombo(e, "tzSearchDown"))
         {

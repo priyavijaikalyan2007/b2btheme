@@ -9,10 +9,14 @@
  *    a build applies, and the notices every build publishes (#147).
  */
 
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
 import { describe, expect, test } from "vitest";
 
 import {
-    addDays, cell, currentProblems, recordCurrent, daysUntil, dueSoon, headerRules, noticeData, noticeMarkdown, overdue,
+    addDays, cell, currentProblems, recordCurrent, daysUntil, dueSoon, headerRules, missingReplacements, noticeData,
+    noticeMarkdown, overdue,
     retainedPath, retainedProblems, sriOf, summaryLines,
 } from "./lib-retention.mjs";
 
@@ -298,5 +302,40 @@ describe("noticeMarkdown and summaryLines", () =>
         expect(lines[0]).toBe("[lib] 1 current, 2 deprecated, 1 retired in the last 90 days");
         expect(lines).toContain("[lib] WARNING: font-awesome 6.5.1 retires in 9 days (after 2027-01-19)");
         expect(lines.some((l: string) => l.includes("WARNING: signalr"))).toBe(false);
+    });
+});
+
+describe("the committed retained files", () =>
+{
+    // #263: .gitignore's `dist` and `*.png` rules left out vditor 3.11.2's retained tree, so the deploy would have had
+    // no copy to serve. Every file a deprecated entry names must be one git commits.
+    test("no file a deprecated entry keeps is ignored by git", () =>
+    {
+        const record = JSON.parse(readFileSync("cdn/lib-versions.json", "utf8"));
+        const paths = record.deprecated.flatMap((entry: { files: Record<string, string> }) =>
+            Object.keys(entry.files).map((served) => retainedPath(served)));
+        const ignored = spawnSync("git", ["check-ignore", "--no-index", "--stdin"],
+            { input: paths.join("\n"), encoding: "utf8" });
+
+        expect(paths.length).toBeGreaterThan(0);
+        expect(ignored.stdout.split("\n").filter(Boolean)).toEqual([]);
+    });
+});
+
+describe("missingReplacements", () =>
+{
+    // The vditor 3.11.2 entries named no replacement, because the record step ran apart from lib:deprecate.
+    test("a deprecated version of a served asset with no replacement is named with the served URL", () =>
+    {
+        const r = record();
+        r.deprecated[0].replacement = null;
+
+        expect(missingReplacements(r, { signalr: "/lib/signalr-10.0.11.js" })).toEqual([
+            { entry: r.deprecated[0], url: "/lib/signalr-10.0.11.js" }]);
+    });
+
+    test("an asset no longer served keeps no replacement, and a named one is left alone", () =>
+    {
+        expect(missingReplacements(record(), { signalr: "/lib/signalr-10.0.11.js" })).toEqual([]);
     });
 });
