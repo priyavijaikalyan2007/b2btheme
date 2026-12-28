@@ -167,6 +167,7 @@
 .logconsole-message
 {
     flex: 1 1 0;
+    // stylelint-disable-next-line plugin/use-baseline -- Deprecated, but in all four browsers (#347)
     word-break: break-word;
     min-width: 0;
 }

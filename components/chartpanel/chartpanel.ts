@@ -1392,6 +1392,7 @@ function valueLabelsPlugin(opts: HeldOptions): Record<string, unknown>
             const across = opts.kind === "bar" && opts.horizontal === true;
             ctx.save();
             ctx.fillStyle = readThemeColours().text;
+            // eslint-disable-next-line baseline-js/use-baseline -- In all four browsers for years (#347)
             ctx.font = `12px ${resolveCssVar("--bs-body-font-family", "sans-serif")}`;
             ctx.textAlign = across ? "left" : "center";
             ctx.textBaseline = across ? "middle" : "bottom";
@@ -1426,6 +1427,7 @@ function centerLabelPlugin(opts: HeldOptions): Record<string, unknown>
             const ctx = chart.ctx;
             ctx.save();
             ctx.fillStyle = readThemeColours().text;
+            // eslint-disable-next-line baseline-js/use-baseline -- In all four browsers for years (#347)
             ctx.font = `600 16px ${resolveCssVar("--bs-body-font-family", "sans-serif")}`;
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";

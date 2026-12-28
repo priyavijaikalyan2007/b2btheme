@@ -646,6 +646,7 @@ export class MaskedEntry implements MaskedEntryHandle
 
         try
         {
+            // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
             document.execCommand("copy");
             this.showCopyFeedback();
             logDebug("Value copied (fallback)");

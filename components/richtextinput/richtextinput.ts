@@ -960,13 +960,16 @@ export class RichTextInput implements RichTextInputHandle
         switch (action)
         {
             case "bold":
+                // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
                 document.execCommand("bold", false);
                 this.normalizeBoldTags();
                 break;
             case "italic":
+                // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
                 document.execCommand("italic", false);
                 break;
             case "strikethrough":
+                // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
                 document.execCommand("strikeThrough", false);
                 break;
             case "link":
@@ -976,9 +979,11 @@ export class RichTextInput implements RichTextInputHandle
                 this.handleFormatCode();
                 break;
             case "orderedList":
+                // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
                 document.execCommand("insertOrderedList", false);
                 break;
             case "unorderedList":
+                // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
                 document.execCommand("insertUnorderedList", false);
                 break;
             case "taskList":
@@ -1020,6 +1025,7 @@ export class RichTextInput implements RichTextInputHandle
         const existingLink = this.findParentTag(sel.anchorNode, "A");
         if (existingLink)
         {
+            // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
             document.execCommand("unlink", false);
             return;
         }
@@ -1030,6 +1036,7 @@ export class RichTextInput implements RichTextInputHandle
         // Validate protocol
         if (!this.isValidLinkUrl(url)) { return; }
 
+        // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
         document.execCommand("createLink", false, url);
     }
 
@@ -1174,6 +1181,7 @@ export class RichTextInput implements RichTextInputHandle
     {
         try
         {
+            // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
             return document.queryCommandState(command);
         }
         catch
@@ -1628,6 +1636,7 @@ export class RichTextInput implements RichTextInputHandle
     /** Insert plain text at the current cursor position. */
     private insertTextAtCursor(text: string): void
     {
+        // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
         document.execCommand("insertText", false, text);
     }
 

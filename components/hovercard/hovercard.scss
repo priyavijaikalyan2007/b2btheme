@@ -231,6 +231,7 @@
     font-size: $font-size-xs;
     color: var(--theme-text-primary);
     white-space: pre-wrap;
+    // stylelint-disable-next-line plugin/use-baseline -- Deprecated, but in all four browsers (#347)
     word-break: break-word;
 }
 

@@ -636,6 +636,7 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
+    // stylelint-disable-next-line plugin/use-baseline -- Deprecated, but in all four browsers (#347)
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
 }

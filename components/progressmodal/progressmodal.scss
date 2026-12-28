@@ -262,6 +262,7 @@
 
 .progressmodal-log-message {
     color: var(--theme-text-primary);
+    // stylelint-disable-next-line plugin/use-baseline -- Deprecated, but in all four browsers (#347)
     word-break: break-word;
 }
 

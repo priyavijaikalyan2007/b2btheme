@@ -2133,6 +2133,7 @@ ${bodyHTML}
         if (iframeDoc)
         {
             iframeDoc.open();
+            // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
             iframeDoc.write(fullHTML);
             iframeDoc.close();
 

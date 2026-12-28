@@ -321,6 +321,7 @@ export class Ruler implements RulerHandle
                 + "Insert the element before showing it.");
         }
 
+        // eslint-disable-next-line baseline-js/use-baseline -- In all four browsers for years (#347)
         this.dpr = window.devicePixelRatio || 1;
         this.dpi = this.measureDpi();
         this.buildDom(container);
@@ -665,6 +666,7 @@ export class Ruler implements RulerHandle
     ): void
     {
         ctx.fillStyle = resolveThemeColor("--theme-text-secondary", COLOR_TICK_FALLBACK);
+        // eslint-disable-next-line baseline-js/use-baseline -- In all four browsers for years (#347)
         ctx.font = `${LABEL_FONT_SIZE}px sans-serif`;
 
         if (this.isHorizontal())
