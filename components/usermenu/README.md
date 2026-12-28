@@ -143,6 +143,10 @@ menu.setMenuItems([
 | `busy` | Red | User is occupied, do not disturb |
 | `away` | Yellow | User is temporarily away |
 
+## Where the dropdown opens
+
+The dropdown opens below the avatar, with their right edges lined up. Near the bottom of the window it opens above the avatar, and it always stays inside the window. It is fixed in place and set from the avatar's position, so a parent that clips or scrolls cannot hide it. The Ribbon's status area is one such parent (#412). While the dropdown is open, a scroll or a resize moves it with the avatar. Inside a parent with a transform, such as a DiagramEngine canvas, it still lines up under the avatar.
+
 ## Pointer and touch
 
 - **A press outside** the menu closes it, from `pointerdown`, so a tap on blank space closes it in Safari on iOS too (`TOUCH_EXPERIENCE.md` section 9, item 1).
