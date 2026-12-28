@@ -146,6 +146,12 @@ const INITIALS_COLORS: string[] = [
 
 const CLS = "usermenu";
 
+/** The space between the avatar and the dropdown, in pixels. */
+const DROPDOWN_GAP = 4;
+
+/** The least space between the dropdown and the edge of the window, in pixels. */
+const WINDOW_MARGIN = 4;
+
 // ============================================================================
 // DOM HELPERS
 // ============================================================================
@@ -251,6 +257,7 @@ export class UserMenu implements UserMenuHandle
     private boundOnDocumentClick = this.onDocumentClick.bind(this);
     private boundOnTriggerKeydown = this.onTriggerKeydown.bind(this);
     private boundOnDropdownKeydown = this.onDropdownKeydown.bind(this);
+    private boundPlaceDropdown = this.placeDropdown.bind(this);
 
     // ========================================================================
     // CONSTRUCTOR
@@ -349,10 +356,14 @@ export class UserMenu implements UserMenuHandle
             this.dropdownEl.style.display = "";
         }
 
+        // Placed before the focus moves into it, so the browser has nothing to scroll into view (#412).
+        this.placeDropdown();
         setAttr(this.triggerEl!, "aria-expanded", "true");
         this.focusItem(0);
 
         document.addEventListener("pointerdown", this.boundOnDocumentClick, true);
+        window.addEventListener("scroll", this.boundPlaceDropdown, { capture: true, passive: true });
+        window.addEventListener("resize", this.boundPlaceDropdown);
         logDebug("Dropdown opened");
     }
 
@@ -376,7 +387,41 @@ export class UserMenu implements UserMenuHandle
 
         this.clearItemHighlights();
         document.removeEventListener("pointerdown", this.boundOnDocumentClick, true);
+        window.removeEventListener("scroll", this.boundPlaceDropdown, { capture: true });
+        window.removeEventListener("resize", this.boundPlaceDropdown);
         logDebug("Dropdown closed");
+    }
+
+    /**
+     * Places the open dropdown below the avatar, with their right edges lined up, from the avatar's rectangle.
+     * The dropdown is fixed, so a parent that clips or scrolls, such as the Ribbon's status area, cannot hide it
+     * (#412). It opens above the avatar when the window has no room below, and it stays inside the window. A
+     * scroll anywhere, or a resize, places it again while it is open.
+     *
+     * A fixed element's offsets count from the window, unless a parent with a transform holds it, such as a
+     * DiagramEngine canvas that holds the menu as an embed. There they count from that parent, at its scale. So
+     * the dropdown is first measured at offset zero, which gives where its offsets count from and at what scale,
+     * and each offset is turned from window pixels into the dropdown's own.
+     */
+    private placeDropdown(): void
+    {
+        if (!this.opened || !this.dropdownEl || !this.triggerEl) { return; }
+
+        const drop = this.dropdownEl;
+        drop.style.top = "0px";
+        drop.style.left = "0px";
+        const origin = drop.getBoundingClientRect();
+        const scale = origin.width / drop.offsetWidth;
+
+        const trigger = this.triggerEl.getBoundingClientRect();
+        const below = trigger.bottom + DROPDOWN_GAP;
+        const above = trigger.top - DROPDOWN_GAP - origin.height;
+        const top = (below + origin.height > window.innerHeight && above >= 0) ? above : below;
+        const rightmost = window.innerWidth - origin.width - WINDOW_MARGIN;
+        const left = Math.max(WINDOW_MARGIN, Math.min(trigger.right - origin.width, rightmost));
+
+        drop.style.top = `${Math.round((top - origin.top) / scale)}px`;
+        drop.style.left = `${Math.round((left - origin.left) / scale)}px`;
     }
 
     /** Whether the dropdown is currently open. */

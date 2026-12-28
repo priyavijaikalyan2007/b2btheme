@@ -147,6 +147,58 @@ describe("UserMenu dropdown", () =>
         expect(menu.isOpen()).toBe(false);
         menu.destroy();
     });
+
+    test("Open_PlacesTheDropdownBelowTheAvatarRightAligned", () =>
+    {
+        const menu = new UserMenu(makeOptions());
+        menu.show("usermenu-test-container");
+        const trigger = container.querySelector(".usermenu-trigger") as HTMLElement;
+        const dropdown = container.querySelector(".usermenu-dropdown") as HTMLElement;
+        vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(
+            { top: 10, bottom: 42, left: 600, right: 640, width: 40, height: 32, x: 600, y: 10 } as DOMRect);
+        vi.spyOn(dropdown, "offsetWidth", "get").mockReturnValue(220);
+        vi.spyOn(dropdown, "getBoundingClientRect").mockReturnValue(
+            { top: 0, bottom: 200, left: 0, right: 220, width: 220, height: 200, x: 0, y: 0 } as DOMRect);
+
+        menu.open();
+
+        expect({ top: dropdown.style.top, left: dropdown.style.left }).toEqual({ top: "46px", left: "420px" });
+        menu.destroy();
+    });
+
+    test("Open_InAParentWithATransform_PlacesTheDropdownInThatParentsPixels", () =>
+    {
+        const menu = new UserMenu(makeOptions());
+        menu.show("usermenu-test-container");
+        const trigger = container.querySelector(".usermenu-trigger") as HTMLElement;
+        const dropdown = container.querySelector(".usermenu-dropdown") as HTMLElement;
+        vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(
+            { top: 130, bottom: 178, left: 690, right: 750, width: 60, height: 48, x: 690, y: 130 } as DOMRect);
+        vi.spyOn(dropdown, "offsetWidth", "get").mockReturnValue(220);
+        // A canvas translated by (300, 120) and scaled 1.5 draws offset zero there, at 330 by 300 window pixels.
+        vi.spyOn(dropdown, "getBoundingClientRect").mockReturnValue(
+            { top: 120, bottom: 420, left: 300, right: 630, width: 330, height: 300, x: 300, y: 120 } as DOMRect);
+
+        menu.open();
+
+        expect({ top: dropdown.style.top, left: dropdown.style.left }).toEqual({ top: "41px", left: "80px" });
+        menu.destroy();
+    });
+
+    test("Close_StopsPlacingTheDropdownOnScrollAndResize", () =>
+    {
+        const menu = new UserMenu(makeOptions());
+        menu.show("usermenu-test-container");
+        const removed = vi.spyOn(window, "removeEventListener");
+        menu.open();
+
+        menu.close();
+
+        const types = removed.mock.calls.map((call) => call[0]);
+        expect(types).toEqual(expect.arrayContaining(["scroll", "resize"]));
+        removed.mockRestore();
+        menu.destroy();
+    });
 });
 
 // ============================================================================

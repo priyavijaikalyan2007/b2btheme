@@ -176,14 +176,13 @@
 // DROPDOWN
 // ============================================================================
 
+// Fixed to the window, and placed by the script from the avatar's rectangle, so a parent
+// that clips or scrolls cannot hide it (#412).
 .usermenu-dropdown
 {
-    position: absolute;
-    top: 100%;
-    right: 0;
+    position: fixed;
     z-index: 1050;
     min-width: 220px;
-    margin-top: $sp-4;
     background-color: var(--theme-surface-bg);
     border: 1px solid var(--theme-border-color);
     border-radius: $border-radius-lg;
