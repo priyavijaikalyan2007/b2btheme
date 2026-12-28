@@ -1,0 +1,5 @@
+// A fixture for scripts/check-browser-floor.mjs (#347). anchor-name is above the
+// browser floor, so the check must report it. Nothing builds or serves this file.
+.too-new {
+    anchor-name: --too-new;
+}

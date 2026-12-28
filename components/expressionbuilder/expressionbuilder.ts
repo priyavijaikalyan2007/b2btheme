@@ -3362,6 +3362,7 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         const parts = this.binding(action).split("+");
         const key = parts[parts.length - 1];
         // Alt changes the letter a key sends on macOS, so a letter is read by the key's place.
+        // eslint-disable-next-line baseline-js/use-baseline -- In all four browsers for years (#347)
         const hit = /^[a-z]$/i.test(key) ? e.code === "Key" + key.toUpperCase() : e.key === key;
         return hit && e.altKey === parts.includes("Alt") && e.ctrlKey === parts.includes("Ctrl")
             && e.shiftKey === parts.includes("Shift") && e.metaKey === parts.includes("Meta");

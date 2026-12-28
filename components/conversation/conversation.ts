@@ -658,6 +658,7 @@ function fallbackCopy(text: string, btn: HTMLElement): void
 
     try
     {
+        // eslint-disable-next-line baseline-js/use-baseline -- Deprecated, but in all four browsers (#347)
         document.execCommand("copy");
         showCopyFeedback(btn);
         logDebug("Content copied (fallback)");

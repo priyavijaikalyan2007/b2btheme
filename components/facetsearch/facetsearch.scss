@@ -184,6 +184,7 @@
         color: transparent;
         caret-color: var(--theme-text-primary);
 
+        // stylelint-disable-next-line plugin/use-baseline -- In all four browsers for years (#347)
         &::selection {
             color: transparent;
             background-color: rgba(var(--theme-primary-rgb), 0.25);

@@ -804,6 +804,18 @@ else
 fi
 echo ""
 
+# ── 35. Styles and scripts stay within the browser floor (#347) ──
+# The floor is Baseline Widely available. Stylelint reads the Sass sources and
+# ESLint reads the TypeScript with its types, so a finding names the line to
+# change. The check also fails when a fixture above the floor goes unreported.
+echo "[35] Styles and scripts use only features within the browser floor (#347)"
+if node scripts/check-browser-floor.mjs; then
+    pass "Every style and script feature is Baseline Widely available, or marked with its reason"
+else
+    fail "a style or script uses a feature above the browser floor, or the check missed a fixture (see above)"
+fi
+echo ""
+
 # ── Summary ──
 echo "==============================="
 echo "  PASS: $PASS"

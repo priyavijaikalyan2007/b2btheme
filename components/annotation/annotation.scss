@@ -167,6 +167,7 @@
     color: var(--theme-text-primary);
     font-size: $font-size-sm;
     line-height: $line-height-base;
+    // stylelint-disable-next-line plugin/use-baseline -- Deprecated, but in all four browsers (#347)
     word-break: break-word;
 }
 

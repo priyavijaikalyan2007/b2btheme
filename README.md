@@ -326,10 +326,28 @@ See [docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md) for the complete token refere
 
 ## Browser Support
 
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
+The components support Chrome, Edge, Firefox and Safari back to
+[Baseline Widely available](https://web.dev/baseline): a component uses a CSS or
+JavaScript feature only after it has been in all four browsers for 30 months.
+In December 2026, that means browsers from about mid-2024.
+
+The browsers run on these operating systems:
+
+- Windows 11, and Windows 10 while it has enterprise updates (ESU to October 2028, and the LTSC releases)
+- the supported macOS releases: 15, 26 and 27
+- the supported Linux releases, including LTS releases
+
+Brave, Opera, Vivaldi and Arc are built on Chromium and follow Chrome.
+
+`npm run check:browser-floor` checks the Sass and TypeScript sources against the floor, and
+`npm run test:structure` runs it. The floor moves when Dependabot updates the Stylelint and ESLint
+Baseline plugins, which carry the Baseline data.
+
+A feature outside the floor stays only in two cases. Either a browser without it shows its own
+default and nothing breaks, such as `accent-color`. Or all four browsers support it and Baseline
+does not list it, such as the deprecated `document.execCommand`. The first kind is listed in
+`stylelint.config.mjs`. The second kind is marked at each use with a comment that gives the
+reason. The decision is in [#347](https://github.com/priyavijaikalyan2007/b2btheme/issues/347).
 
 ## License
 
