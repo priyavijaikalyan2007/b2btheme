@@ -115,6 +115,12 @@ const DEFAULT_MIN_CHARS = 2;
 /** Delay in ms before closing suggestions on blur */
 const BLUR_CLOSE_DELAY = 150;
 
+/** The space between the field and the suggestions, in pixels. */
+const SUGGESTIONS_GAP = 2;
+
+/** The least space between the suggestions and the edge of the window, in pixels. */
+const WINDOW_MARGIN = 4;
+
 /** SearchBox instance counter for unique ID generation */
 let instanceCounter = 0;
 
@@ -285,6 +291,8 @@ export class SearchBox implements SearchBoxHandle
     private boundOnKeydown: ((e: KeyboardEvent) => void) | null = null;
     private boundOnBlur: ((e: FocusEvent) => void) | null = null;
     private boundOnDocumentClick: ((e: MouseEvent) => void) | null = null;
+    // The list follows the field while it is open (#414).
+    private boundPlaceSuggestions = this.placeSuggestions.bind(this);
 
     constructor(options: SearchBoxOptions)
     {
@@ -1133,11 +1141,45 @@ export class SearchBox implements SearchBoxHandle
 
         this.suggestionsEl.style.display = "";
         this.suggestionsVisible = true;
+        this.placeSuggestions();
+        window.addEventListener("scroll", this.boundPlaceSuggestions, { capture: true, passive: true });
+        window.addEventListener("resize", this.boundPlaceSuggestions);
 
         if (this.inputEl)
         {
             setAttr(this.inputEl, "aria-expanded", "true");
         }
+    }
+
+    /**
+     * Puts the open list under the field with a fixed position, so a parent
+     * that clips, such as the Ribbon's status area, cannot hide it (#414).
+     *
+     * A fixed element's offsets count from the window, unless a parent with a transform holds it, such as a
+     * DiagramEngine canvas that holds the field as an embed. There they count from that parent, at its scale. So
+     * the list is first measured at offset zero, which gives where its offsets count from and at what scale, and
+     * each offset is turned from window pixels into the list's own.
+     */
+    private placeSuggestions(): void
+    {
+        if (!this.suggestionsVisible || !this.suggestionsEl || !this.rootEl) { return; }
+
+        const list = this.suggestionsEl;
+        list.style.width = `${this.rootEl.offsetWidth}px`;
+        list.style.top = "0px";
+        list.style.left = "0px";
+        const origin = list.getBoundingClientRect();
+        const scale = origin.width / list.offsetWidth;
+
+        const field = this.rootEl.getBoundingClientRect();
+        const below = field.bottom + SUGGESTIONS_GAP;
+        const above = field.top - SUGGESTIONS_GAP - origin.height;
+        const top = (below + origin.height > window.innerHeight && above >= 0) ? above : below;
+        const rightmost = window.innerWidth - origin.width - WINDOW_MARGIN;
+        const left = Math.max(WINDOW_MARGIN, Math.min(field.left, rightmost));
+
+        list.style.top = `${Math.round((top - origin.top) / scale)}px`;
+        list.style.left = `${Math.round((left - origin.left) / scale)}px`;
     }
 
     /**
@@ -1157,6 +1199,8 @@ export class SearchBox implements SearchBoxHandle
         this.suggestionsEl.style.display = "none";
         this.suggestionsVisible = false;
         this.highlightedIndex = -1;
+        window.removeEventListener("scroll", this.boundPlaceSuggestions, { capture: true });
+        window.removeEventListener("resize", this.boundPlaceSuggestions);
 
         if (this.inputEl)
         {
