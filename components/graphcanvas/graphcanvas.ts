@@ -1852,11 +1852,14 @@ class GraphCanvasImpl implements GraphCanvas
         this.zoomToRect(bbox.x, bbox.y, bbox.w, bbox.h);
     }
 
-    /** Center on a node and zoom in to 1.5x magnification. */
+    /**
+     * Center on a node and zoom in to 1.5x magnification. It zooms first, because setZoomLevel keeps the pan, so
+     * centering at the old zoom moves the node off center (#431).
+     */
     public zoomToNode(nodeId: string): void
     {
-        this.centerOnNode(nodeId);
         this.setZoomLevel(1.5);
+        this.centerOnNode(nodeId);
     }
 
     /** Return the current zoom scale factor. */
