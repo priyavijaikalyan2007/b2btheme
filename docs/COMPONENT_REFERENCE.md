@@ -20459,7 +20459,7 @@ The `icon` property on controls accepts any space-separated CSS class string. Th
 - **Font Awesome (Solid):** `"fa-solid fa-home"`, `"fa-solid fa-pen"`
 - **Font Awesome (Regular):** `"fa-regular fa-heart"`
 - **Font Awesome (Brands):** `"fa-brands fa-github"`
-- **CDN icon packs, including colour icons:** `"fluent-ui-table-24-color"`, `"fluent-ui-cut-16-regular"`. Load the pack's stylesheet, such as `/icons/fluent-ui/fluent-ui-color.css`; see [Icon packs](../../docs/ICON_PACKS.md#in-components-ribbon-symbolpicker-toolbar). Use `24-` classes on large buttons and `16-` classes on small and mini ones.
+- **CDN icon packs, including colour icons:** `"fluent-ui-table-24-color"`, `"fluent-ui-cut-16-regular"`. Load the pack's stylesheet, such as `/icons/fluent-ui/fluent-ui-color.css`; see [Icon packs](../../docs/ICON_PACKS.md#in-components-ribbon-symbolpicker-toolbar). The Ribbon draws large-button icons at 32 px and every other icon at 16 px. Use `16-` classes on small and mini buttons. On large buttons use `32-` classes where the icon has one, as 143 of Fluent UI's colour icons do. Fluent UI's regular and filled icons stop at 24 px, so use their `24-` classes there. They are SVG, so they scale up to 32 px and stay sharp.
 
 Ensure the corresponding icon library CSS is loaded in the page. Colour icons keep their palette in both themes; a disabled control shows its icon in grey.
 

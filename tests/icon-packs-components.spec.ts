@@ -21,17 +21,17 @@ test.describe("icon packs in components", () =>
     {
         await page.goto("/demo/components/ribbon.html");
         const root = page.locator("#ribbon-demo-colour");
-        const table = root.locator("i.fluent-ui-table-24-color");
+        const table = root.locator("i.fluent-ui-table-32-color");
         await expect(table).toBeVisible();
         const tableStyle = await table.evaluate((el) =>
         {
             const s = getComputedStyle(el);
             return { image: s.backgroundImage, width: s.width, height: s.height };
         });
-        expect(tableStyle.image).toContain("fluent-ui/data-charts/table-24-color.svg");
-        expect(tableStyle.width).toBe("24px");
-        expect(tableStyle.height).toBe("24px");
-        const link = await root.locator("i.fluent-ui-link-24-color").evaluate((el) => getComputedStyle(el).filter);
+        expect(tableStyle.image).toContain("fluent-ui/data-charts/table-32-color.svg");
+        expect(tableStyle.width).toBe("32px");
+        expect(tableStyle.height).toBe("32px");
+        const link = await root.locator("i.fluent-ui-link-32-color").evaluate((el) => getComputedStyle(el).filter);
         expect(link).toBe("grayscale(1)");
         expect(await table.evaluate((el) => getComputedStyle(el).filter)).toBe("none");
         await root.getByRole("tab", { name: "Home" }).click();

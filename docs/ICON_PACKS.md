@@ -132,7 +132,7 @@ the icon's file name with the pack in front:
 | `/icons/fluent-emoji/fluent-emoji.css` | every emoji in the default tone | 158 KB |
 | `/icons/fluent-emoji/fluent-emoji-tones.css` | the five other skin tones | 206 KB |
 
-- **Sizing:** an icon is a `1em` square, so it takes the size of the text around it. The Ribbon draws large-button icons at 24 px and small and mini ones at 15 px, so use the `24-` and `16-` classes there.
+- **Sizing:** an icon is a `1em` square, so it takes the size of the text around it. The Ribbon draws large-button icons at 32 px and every other icon at 16 px. Use the `16-` classes on small and mini buttons. On large buttons use a `32-` class where the icon has one, as 143 of Fluent UI's colour icons do. Fluent UI's regular and filled icons stop at 24 px, so use their `24-` classes there. They are SVG, so they scale up to 32 px and stay sharp.
 - **Colour and theme:** colour icons keep their palette in light and dark themes. Monochrome icons are masks over `currentColor`, so they follow the text colour as Bootstrap Icons do.
 - **What `icon` takes:**
   - **Ribbon:** one class or a class string (`"bi bi-scissors"`).
