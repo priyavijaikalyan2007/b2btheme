@@ -6,7 +6,7 @@
  * ⚓ COMPONENT: FluentUiAdapter
  * 📜 PURPOSE: Turns the @fluentui/svg-icons release plus the upstream
  *    metadata.json files into fluent-ui pack icons: keeps regular and filled
- *    at 16 and 24 px and colour at every size, names and categorises each.
+ *    at 16, 24 and 32 px and colour at every size, names and categorises each.
  *    specs/icon-packs.plan.md, Task 2.
  * 🔗 RELATES: [[IconPackLib]], [[IconPackRepack]]
  * ⚡ FLOW: [icons/*.svg + assets/<Name>/metadata.json] -> [collect] -> [Icon[]]
@@ -17,7 +17,8 @@ import path from "node:path";
 import { slugify, categorize, iconFileName } from "./lib.mjs";
 
 const NPM_NAME = /^([a-z0-9_]+?)_(\d+)_(regular|filled|color|light)\.svg$/;
-const MONO_SIZES = new Set([16, 24]);
+// 32 px is the Ribbon's large-button size.
+const MONO_SIZES = new Set([16, 24, 32]);
 
 /**
  * @param {string} file An entry of the package's icons/ directory.

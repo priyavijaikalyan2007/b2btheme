@@ -24,7 +24,7 @@ and `/icons/fonts/*` is unchanged.
 
 | Pack | Contents | Icons | SVGs | Licence | Upstream |
 |---|---|---|---|---|---|
-| `fluent-ui` | Microsoft Fluent UI System Icons: regular and filled at 16 and 24 px, and every colour icon at every size it comes in | 2,718 | 9,345 | MIT | [GitHub](https://github.com/microsoft/fluentui-system-icons), [npm](https://www.npmjs.com/package/@fluentui/svg-icons), [design guidance](https://fluent2.microsoft.design/iconography) |
+| `fluent-ui` | Microsoft Fluent UI System Icons: regular and filled at 16, 24 and 32 px, and every colour icon at every size it comes in | 2,741 | 11,079 | MIT | [GitHub](https://github.com/microsoft/fluentui-system-icons), [npm](https://www.npmjs.com/package/@fluentui/svg-icons), [design guidance](https://fluent2.microsoft.design/iconography) |
 | `fluent-emoji` | Microsoft Fluent Emoji: the Color style at 32 px, with all six skin tones for every emoji that has them | 1,587 | 3,134 | MIT | [GitHub](https://github.com/microsoft/fluentui-emoji) |
 | `aws` | AWS Architecture Icons: services (64 px), resources (48 px) and category icons | 897 | 898 | AWS terms, diagrams only | [aws.amazon.com/architecture/icons](https://aws.amazon.com/architecture/icons/) |
 | `azure` | Microsoft Azure architecture icons | 676 | 676 | Microsoft terms, diagrams only | [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/icons/) |
@@ -73,7 +73,7 @@ https://static.outcrop.us/icons/<pack>/<category>/<name>-<size>-<variant>.svg
   "license": "MIT",
   "source": "@fluentui/svg-icons@1.1.345 (git 73ec879377b1)",
   "variants": ["regular", "filled", "color"],
-  "fileCount": 9345,
+  "fileCount": 11079,
   "icons": [
     {
       "id": "data-charts/table",
@@ -129,10 +129,11 @@ the icon's file name with the pack in front:
 | `/icons/fluent-ui/fluent-ui-color.css` | every colour icon, at every size it comes in | 82 KB, 7 KB compressed |
 | `/icons/fluent-ui/fluent-ui-16-regular.css`, `-16-filled.css` | 16 px monochrome | about 250 KB each |
 | `/icons/fluent-ui/fluent-ui-24-regular.css`, `-24-filled.css` | 24 px monochrome | about 365 KB each |
+| `/icons/fluent-ui/fluent-ui-32-regular.css`, `-32-filled.css` | 32 px monochrome, for the 862 regular and 872 filled icons Fluent UI draws at 32 px | about 124 KB each, 9 KB compressed |
 | `/icons/fluent-emoji/fluent-emoji.css` | every emoji in the default tone | 158 KB |
 | `/icons/fluent-emoji/fluent-emoji-tones.css` | the five other skin tones | 206 KB |
 
-- **Sizing:** an icon is a `1em` square, so it takes the size of the text around it. The Ribbon draws large-button icons at 32 px and every other icon at 16 px. Use the `16-` classes on small and mini buttons. On large buttons use a `32-` class where the icon has one, as 143 of Fluent UI's colour icons do. Fluent UI's regular and filled icons stop at 24 px, so use their `24-` classes there. They are SVG, so they scale up to 32 px and stay sharp.
+- **Sizing:** an icon is a `1em` square, so it takes the size of the text around it. The Ribbon draws large-button icons at 32 px and every other icon at 16 px. Use the `16-` classes on small and mini buttons. On large buttons use a `32-` class where the icon has one, as 862 of Fluent UI's regular icons, 872 of its filled icons and 143 of its colour icons do. Where an icon has no `32-` class, use its `24-` class. It is SVG, so it scales up to 32 px and stays sharp.
 - **Colour and theme:** colour icons keep their palette in light and dark themes. Monochrome icons are masks over `currentColor`, so they follow the text colour as Bootstrap Icons do.
 - **What `icon` takes:**
   - **Ribbon:** one class or a class string (`"bi bi-scissors"`).
@@ -217,7 +218,7 @@ the icon's file name with the pack in front:
 
 - **Renamed** to `<name>-<size>-<variant>.svg` and **regrouped** into category folders.
 - **Subsets:**
-  - Fluent UI leaves out sizes other than 16 and 24 for regular and filled, the `light` style, the npm package's `RTL/`, `LTR/` and per-language folders, and 7 files whose artwork is off its size's grid. Each exclusion is listed with its reason in `scripts/icons/fluent-ui.categories.json`.
+  - Fluent UI leaves out sizes other than 16, 24 and 32 for regular and filled, the `light` style, the npm package's `RTL/`, `LTR/` and per-language folders, and 7 files whose artwork is off its size's grid. Each exclusion is listed with its reason in `scripts/icons/fluent-ui.categories.json`.
   - Fluent Emoji keeps only the Color style (no 3D, Flat or High Contrast), and leaves out 11 files whose artboard is 32×33 or 33×32 rather than 32×32. Eight emoji (black heart, bomb, elephant, eye in speech bubble, growing heart, hamster, pig nose, rhinoceros) are therefore missing, and three toned emoji lack one tone each. Each exclusion is listed with its reason in `scripts/icons/fluent-emoji.categories.json`.
   - The cloud packs are complete copies of the earlier set.
 - **Nothing else.** Every SVG is byte-for-byte identical to its source.
@@ -237,7 +238,7 @@ For maintainers of this repository:
 1. Move the pin in `scripts/icons/sources.json`.
 2. Run `npm run icons:repack -- <pack>`.
 3. Review the diff of `icon-packs/<pack>/`.
-4. Run `npm test`. Check `[30]` re-validates every file and the file budget: at most 15,000 files in `icon-packs/`, and fewer than 19,500 in `dist/` against Cloudflare's 20,000-file limit.
+4. Run `npm test`. Check `[30]` re-validates every file and the file budget: at most 16,500 files in `icon-packs/`, and fewer than 19,500 in `dist/` against Cloudflare's 20,000-file limit.
 
 The cloud adapter (`scripts/icons/cloud.mjs`) is one-shot migration tooling for
 the old `cloud-icons/` layout. To re-run it, `git worktree add <tmp> 29cae6a1`

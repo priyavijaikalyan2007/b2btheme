@@ -61,9 +61,13 @@ function runsFor(file: string, patterns: string[]): boolean
     return included;
 }
 
+// Every tracked path is over 1 MB, the default buffer, since the 32 px Fluent UI icons (#436).
+const LIST_BUFFER = 16 * 1024 * 1024;
+
 function tracked(...globs: string[]): string[]
 {
-    return execFileSync("git", ["ls-files", ...globs], { encoding: "utf8" }).split("\n").filter(Boolean);
+    return execFileSync("git", ["ls-files", ...globs], { encoding: "utf8", maxBuffer: LIST_BUFFER })
+        .split("\n").filter(Boolean);
 }
 
 /**
