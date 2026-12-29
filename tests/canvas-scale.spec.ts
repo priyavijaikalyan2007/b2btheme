@@ -365,7 +365,7 @@ async function measureGraphCanvas(page: Page, n: number): Promise<Result>
         await page.evaluate((id) =>
         {
             const gc = (window as unknown as { __gc: { centerOnNode(id: string): void; setZoomLevel(z: number): void } }).__gc;
-            // Zoom first: zoomToNode centers at the old zoom and then scales about the origin.
+            // Zoom 1, then center, so each measure starts from the same view.
             gc.setZoomLevel(1);
             gc.centerOnNode(id);
         }, `n${middleNode(n)}`);

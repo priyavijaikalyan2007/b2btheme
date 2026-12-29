@@ -231,6 +231,28 @@ describe("GraphCanvas zoom", () =>
         canvas.destroy();
     });
 
+    // #431. zoomToNode panned at the old zoom and then zoomed about the canvas origin.
+    test("ZoomToNode_FromAnotherZoom_PutsTheNodeAtTheCenter", () =>
+    {
+        const canvas = createGraphCanvas(makeOptions({ layout: "grid" }));
+        const svg = container.querySelector(".gc-svg") as SVGSVGElement;
+        vi.spyOn(svg, "getBoundingClientRect").mockReturnValue(
+            { left: 0, top: 0, width: 400, height: 300, right: 400, bottom: 300, x: 0, y: 0, toJSON: () => ({}) });
+        const node = canvas.getNodes()[1];
+        canvas.setZoomLevel(0.5);
+
+        canvas.zoomToNode(node.id);
+
+        const view = canvas.getViewport();
+        const round = (v: number): number => Math.round(v * 1000) / 1000;
+        const center = {
+            x: round(view.x + view.width / 2 / view.zoom),
+            y: round(view.y + view.height / 2 / view.zoom) };
+        expect({ zoom: view.zoom, offOrigin: node.x !== 0 || node.y !== 0, center })
+            .toEqual({ zoom: 1.5, offOrigin: true, center: { x: round(node.x!), y: round(node.y!) } });
+        canvas.destroy();
+    });
+
     // #434. Each zoomed about the canvas origin, so what a person looked at moved away.
     test("ZoomInZoomOutKeysAndSetZoomLevel_KeepTheMiddleOfTheView", () =>
     {
