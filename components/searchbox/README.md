@@ -154,6 +154,10 @@ var sb = createSearchBox("container", {
 });
 ```
 
+## Where the suggestions open
+
+The suggestions open below the field, at the field's width. Near the bottom of the window they open above the field, and they always stay inside the window. The list is fixed in place and set from the field's position, so a parent that clips or scrolls cannot hide it. The Ribbon's status area is one such parent (#414). While the list is open, a scroll or a resize moves it with the field. Inside a parent with a transform, such as a DiagramEngine canvas, it still lines up under the field.
+
 ## Pointer and touch
 
 - **Choosing a suggestion.** A suggestion is chosen on the click, at the release, so a press that slides off a wrong one chooses nothing, and a finger that scrolls the list chooses nothing (`TOUCH_EXPERIENCE.md` section 9, items 1 and 2). The press keeps focus in the field.

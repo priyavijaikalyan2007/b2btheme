@@ -121,14 +121,11 @@
 // SUGGESTIONS DROPDOWN
 // ============================================================================
 
-// Dropdown panel positioned below the input wrapper
+// The list below the field. It is fixed, and placeSuggestions puts it under the field, so a parent that clips
+// cannot hide it (#414).
 .searchbox-suggestions {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
+    position: fixed;
     z-index: 1050;
-    margin-top: $sp-2;
     background-color: var(--theme-surface-bg);
     border: 1px solid var(--theme-border-color);
     border-radius: $border-radius-lg;

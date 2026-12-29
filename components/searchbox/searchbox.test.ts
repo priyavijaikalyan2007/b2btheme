@@ -244,6 +244,74 @@ describe("suggestions", () =>
 });
 
 // ============================================================================
+// SUGGESTIONS PLACEMENT — the list shows inside a parent that clips (#414)
+// ============================================================================
+
+/** A SearchBox whose field and list report the given rectangles, as a browser would lay them out. */
+function placedSearchBox(field: Partial<DOMRect>, listAtZero: Partial<DOMRect>): SearchBox
+{
+    const sb = new SearchBox({ suggestions: ["Apple", "Apricot"], debounceMs: 0 });
+    sb.show("test-searchbox");
+    const root = queryRoot()!;
+    const list = querySuggestions()!;
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue(field as DOMRect);
+    vi.spyOn(root, "offsetWidth", "get").mockReturnValue(220);
+    vi.spyOn(list, "offsetWidth", "get").mockReturnValue(220);
+    vi.spyOn(list, "getBoundingClientRect").mockReturnValue(listAtZero as DOMRect);
+    return sb;
+}
+
+describe("suggestions placement", () =>
+{
+    test("Open_PlacesTheListBelowTheFieldAtItsWidth", () =>
+    {
+        const sb = placedSearchBox(
+            { top: 10, bottom: 42, left: 600, right: 820, width: 220, height: 32 },
+            { top: 0, bottom: 200, left: 0, right: 220, width: 220, height: 200 });
+
+        typeInto("ap");
+        vi.runAllTimers();
+
+        const list = querySuggestions()!;
+        expect({ top: list.style.top, left: list.style.left, width: list.style.width })
+            .toEqual({ top: "44px", left: "600px", width: "220px" });
+        sb.destroy();
+    });
+
+    test("Open_InAParentWithATransform_PlacesTheListInThatParentsPixels", () =>
+    {
+        // A canvas translated by (300, 120) and scaled 1.5 draws offset zero there, at 330 by 300 window pixels.
+        const sb = placedSearchBox(
+            { top: 130, bottom: 178, left: 690, right: 1020, width: 330, height: 48 },
+            { top: 120, bottom: 420, left: 300, right: 630, width: 330, height: 300 });
+
+        typeInto("ap");
+        vi.runAllTimers();
+
+        const list = querySuggestions()!;
+        expect({ top: list.style.top, left: list.style.left }).toEqual({ top: "40px", left: "260px" });
+        sb.destroy();
+    });
+
+    test("Close_StopsPlacingTheListOnScrollAndResize", () =>
+    {
+        const sb = placedSearchBox(
+            { top: 10, bottom: 42, left: 600, right: 820, width: 220, height: 32 },
+            { top: 0, bottom: 200, left: 0, right: 220, width: 220, height: 200 });
+        typeInto("ap");
+        vi.runAllTimers();
+        const removed = vi.spyOn(window, "removeEventListener");
+
+        queryInput()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+
+        const types = removed.mock.calls.map((call) => call[0]);
+        expect(types).toEqual(expect.arrayContaining(["scroll", "resize"]));
+        removed.mockRestore();
+        sb.destroy();
+    });
+});
+
+// ============================================================================
 // ASYNC SUGGESTIONS — a newer query always wins (#225)
 // ============================================================================
 
