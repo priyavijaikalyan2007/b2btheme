@@ -1862,13 +1862,21 @@ class GraphCanvasImpl implements GraphCanvas
     /** Return the current zoom scale factor. */
     public getZoomLevel(): number { return this.viewport.scale; }
 
-    /** Set the zoom scale factor, clamped to min/max bounds. */
+    /** Set the zoom scale factor, clamped to min/max bounds, about the middle of the view (#434). */
     public setZoomLevel(level: number): void
     {
-        this.viewport.scale = Math.max(
+        if (!this.svg) { return; }
+        const scale = Math.max(
             this.minZoom,
             Math.min(this.maxZoom, level)
         );
+        const rect = this.svg.getBoundingClientRect();
+        const mx = rect.width / 2;
+        const my = rect.height / 2;
+        const ratio = scale / this.viewport.scale;
+        this.viewport.tx = mx - (mx - this.viewport.tx) * ratio;
+        this.viewport.ty = my - (my - this.viewport.ty) * ratio;
+        this.viewport.scale = scale;
         this.applyTransform();
     }
 

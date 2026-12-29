@@ -11978,6 +11978,7 @@ Two `pinned` nodes stay where you put them, even when their boxes overlap. A fre
 ### Viewport
 - `zoomIn()` / `zoomOut()` / `zoomToFit()` / `zoomToNode(id)`
 - `getZoomLevel()` / `setZoomLevel(level)` / `centerOnNode(id)`
+- `zoomIn()`, `zoomOut()`, `setZoomLevel(level)` and the `+` and `-` keys zoom about the middle of the view, so what is there stays there. Before #434 they zoomed about the view's top left.
 - `getViewport()`: the canvas point at the view's top left (`x`, `y`), the `zoom`, and the view's `width` and `height` in px
 - `panTo(x, y)`: puts a canvas point at the center of the view, keeping the zoom
 

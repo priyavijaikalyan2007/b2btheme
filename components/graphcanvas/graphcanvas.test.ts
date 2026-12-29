@@ -230,6 +230,38 @@ describe("GraphCanvas zoom", () =>
         expect(canvas.getZoomLevel()).toBeCloseTo(2.0, 1);
         canvas.destroy();
     });
+
+    // #434. Each zoomed about the canvas origin, so what a person looked at moved away.
+    test("ZoomInZoomOutKeysAndSetZoomLevel_KeepTheMiddleOfTheView", () =>
+    {
+        const canvas = createGraphCanvas(makeOptions());
+        const svg = container.querySelector(".gc-svg") as SVGSVGElement;
+        vi.spyOn(svg, "getBoundingClientRect").mockReturnValue(
+            { left: 0, top: 0, width: 400, height: 300, right: 400, bottom: 300, x: 0, y: 0, toJSON: () => ({}) });
+        const root = container.querySelector(".gc-root") as HTMLElement;
+        const round = (v: number): number => Math.round(v * 1000) / 1000;
+        const middle = (): { x: number; y: number } =>
+        {
+            const view = canvas.getViewport();
+            return { x: round(view.x + view.width / 2 / view.zoom), y: round(view.y + view.height / 2 / view.zoom) };
+        };
+        canvas.panTo(110, 50);
+        const seen: Array<{ x: number; y: number }> = [];
+
+        canvas.zoomIn();
+        seen.push(middle());
+        canvas.zoomOut();
+        seen.push(middle());
+        canvas.setZoomLevel(3);
+        seen.push(middle());
+        root.focus();
+        root.dispatchEvent(new KeyboardEvent("keydown", { key: "-", bubbles: true }));
+        seen.push(middle());
+
+        expect({ zoom: canvas.getZoomLevel() < 3, seen })
+            .toEqual({ zoom: true, seen: Array(4).fill({ x: 110, y: 50 }) });
+        canvas.destroy();
+    });
 });
 
 // ============================================================================
