@@ -14,12 +14,21 @@ name: CodeQL
 # and the retained versions are vendor-audit.yml's job, by package and
 # version.
 #
-# Only that one path is skipped. Everything written here stays scanned.
+# Only that one path is skipped from the scan. Everything written here
+# stays scanned.
+#
+# A change that touches only agentknowledge/ does not start a scan at all.
+# The folder holds the history, the decisions and the concepts as JSON
+# lines and YAML, which CodeQL does not read, and docs.yml still checks
+# that they parse. A change with code in it still starts a scan as before.
 on:
   push:
     branches: [main]
+    paths-ignore: &knowledge
+      - "agentknowledge/**"
   pull_request:
     branches: [main]
+    paths-ignore: *knowledge
   schedule:
     - cron: "27 4 * * 1"
 
