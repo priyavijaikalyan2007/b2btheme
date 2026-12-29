@@ -611,10 +611,14 @@ const DEFAULT_QAT_POSITION: RibbonQATPosition = "above";
 const DEBOUNCE_RESIZE_MS = 150;
 
 /**
- * What the header gives up, in order, while the tabs do not fit their row (specs/ribbon-header.prd.md, section 5).
- * Each is a class on the row, and the stylesheet does the rest.
+ * What the header gives up while the tabs do not fit their row (specs/ribbon-header.prd.md, section 5): these two
+ * first, then tabs into More, then HEADER_FOLDS_AFTER. Each is a class on the row, and the stylesheet does the rest.
  */
-const HEADER_FOLDS = ["tenant", "search", "document", "app-name"] as const;
+const HEADER_FOLDS_BEFORE = ["tenant", "search"] as const;
+const HEADER_FOLDS_AFTER = ["document", "app-name"] as const;
+
+/** The class of a tab folded into More. */
+const TAB_FOLDED = "ribbon-tab-folded";
 const SUBMENU_DELAY_MS = 300;
 
 const Z_RIBBON_DROPDOWN = 1060;
@@ -905,8 +909,11 @@ export class RibbonImpl implements Ribbon
     private headerStartEl: HTMLElement | null = null;
     private headerSearchEl: HTMLElement | null = null;
     private tabListEl: HTMLElement | null = null;
-    private headerObserver: ResizeObserver | null = null;
-    private headerFolds = 0;
+    private rowObserver: ResizeObserver | null = null;
+    private rowFolds = "";
+    /** More, and its menu of the tabs that do not fit (specs/ribbon-header.prd.md, section 5). */
+    private moreBtnEl: HTMLElement | null = null;
+    private moreMenuEl: HTMLElement | null = null;
 
     // Maps for O(1) lookups
     private controlEls = new Map<string, HTMLElement>();
@@ -1025,7 +1032,7 @@ export class RibbonImpl implements Ribbon
             // Run immediately to prevent flash of overflowed layout
             requestAnimationFrame(() => this.runAdaptiveCollapse());
         }
-        if (this.header) { this.initHeaderObserver(); }
+        this.initRowObserver();
 
         logInfo("shown", this.ribbonId);
     }
@@ -1048,8 +1055,8 @@ export class RibbonImpl implements Ribbon
         this.clearAutoCollapseTimer();
         this.detachListeners();
         this.destroyResizeObserver();
-        this.headerObserver?.disconnect();
-        this.headerObserver = null;
+        this.rowObserver?.disconnect();
+        this.rowObserver = null;
         this.clearSubmenuTimers();
         for (const handle of this.numberHandles.values()) { handle.destroy(); }
         this.numberHandles.clear();
@@ -1092,6 +1099,8 @@ export class RibbonImpl implements Ribbon
         const prev = this.activeTabId;
         this.activeTabId = tabId;
         this.updateTabBar();
+        // The active tab never folds, so a tab picked from More comes back into the row.
+        this.fitRow();
         this.swapTabContent(tabId);
 
         if (this.collapsed && !this.tempExpanded)
@@ -1146,6 +1155,7 @@ export class RibbonImpl implements Ribbon
         if (this.destroyed) { return; }
         const el = this.tabEls.get(tabId);
         if (el) { el.style.display = ""; }
+        this.fitRow();
     }
 
     public hideContextualTab(tabId: string): void
@@ -1159,6 +1169,7 @@ export class RibbonImpl implements Ribbon
             this.updateTabBar();
             this.swapTabContent(this.activeTabId);
         }
+        this.fitRow();
     }
 
     // ============================================================================
@@ -2003,6 +2014,9 @@ export class RibbonImpl implements Ribbon
         }
         bar.appendChild(tabList);
         this.tabListEl = tabList;
+        this.closeMoreMenu(false);
+        this.moreBtnEl = this.buildMoreButton();
+        bar.appendChild(this.moreBtnEl);
         if (this.headerSearchEl) { bar.appendChild(this.headerSearchEl); }
 
         if (this.statusBarContent)
@@ -2131,8 +2145,8 @@ export class RibbonImpl implements Ribbon
         this.buildHeader();
         if (oldSearch && this.headerSearchEl) { oldSearch.replaceWith(this.headerSearchEl); }
         else if (oldSearch) { oldSearch.remove(); }
-        else if (this.headerSearchEl) { this.tabListEl?.after(this.headerSearchEl); }
-        this.fitHeader();
+        else if (this.headerSearchEl) { this.moreBtnEl?.after(this.headerSearchEl); }
+        this.fitRow();
     }
 
     // ── Header (specs/ribbon-header.prd.md) ──
@@ -2296,43 +2310,170 @@ export class RibbonImpl implements Ribbon
         return btn;
     }
 
-    /** Watches the row's width, so the header gives up parts as it narrows and takes them back as it widens. */
-    private initHeaderObserver(): void
+    /** Watches the row's width, so it gives up parts as it narrows and takes them back as it widens. */
+    private initRowObserver(): void
     {
         if (!this.tabBarEl) { return; }
-        this.headerObserver = new ResizeObserver(debounce(() => this.fitHeader(), DEBOUNCE_RESIZE_MS));
-        this.headerObserver.observe(this.tabBarEl);
-        requestAnimationFrame(() => this.fitHeader());
+        this.rowObserver = new ResizeObserver(debounce(() => this.fitRow(), DEBOUNCE_RESIZE_MS));
+        this.rowObserver.observe(this.tabBarEl);
+        requestAnimationFrame(() => this.fitRow());
     }
 
     /**
-     * Takes the header's folds in order while the tabs do not fit their tablist, after undoing them all, so a row
-     * that widened takes its parts back (specs/ribbon-header.prd.md, section 5).
+     * Makes the tabs fit their row (specs/ribbon-header.prd.md, section 5). After undoing every fold, it takes them in
+     * order while the tabs do not fit: the header's customer and search's text, then the last tab into More, one at a
+     * time, then the document's width and the app's name. The active tab and visible contextual tabs never fold. A
+     * Ribbon with no header only folds tabs. A fit queued before destroy() does nothing after it.
      */
-    private fitHeader(): void
+    private fitRow(): void
     {
+        if (this.destroyed) { return; }
         const row = this.tabBarEl;
         const list = this.tabListEl;
-        if (!this.header || !row || !list) { return; }
+        const more = this.moreBtnEl;
+        if (!row || !list || !more) { return; }
 
-        for (const fold of HEADER_FOLDS) { row.classList.remove(`${CLS}-fold-${fold}`); }
-        let folds = 0;
-        while (folds < HEADER_FOLDS.length && list.scrollWidth - list.clientWidth > 1)
+        for (const fold of [...HEADER_FOLDS_BEFORE, ...HEADER_FOLDS_AFTER])
         {
-            row.classList.add(`${CLS}-fold-${HEADER_FOLDS[folds]}`);
-            folds += 1;
+            row.classList.remove(`${CLS}-fold-${fold}`);
         }
-        if (folds !== this.headerFolds)
+        for (const el of this.tabEls.values()) { el.classList.remove(TAB_FOLDED); }
+        more.hidden = true;
+        const overflows = (): boolean => list.scrollWidth - list.clientWidth > 1;
+        const taken: string[] = [];
+        const take = (folds: readonly string[]): void =>
         {
-            logTrace("header folds:", { folds, width: row.clientWidth });
-            this.headerFolds = folds;
+            for (const fold of folds)
+            {
+                if (!overflows()) { return; }
+                row.classList.add(`${CLS}-fold-${fold}`);
+                taken.push(fold);
+            }
+        };
+
+        if (this.header) { take(HEADER_FOLDS_BEFORE); }
+        const foldable = this.tabs.filter((t) => t.id !== this.activeTabId && !t.contextual)
+            .map((t) => this.tabEls.get(t.id) as HTMLElement)
+            .filter((el) => el.style.display !== "none")
+            .reverse();
+        let tabs = 0;
+        while (tabs < foldable.length && overflows())
+        {
+            foldable[tabs].classList.add(TAB_FOLDED);
+            more.hidden = false;
+            tabs += 1;
+        }
+        if (this.header) { take(HEADER_FOLDS_AFTER); }
+
+        const summary = `${taken.join(",")}|${tabs}`;
+        if (summary !== this.rowFolds)
+        {
+            logTrace("row folds:", { header: taken, tabs, width: row.clientWidth });
+            this.rowFolds = summary;
+        }
+    }
+
+    // ── More (specs/ribbon-header.prd.md, section 5) ──
+
+    /** More: a menu button after the tabs, shown while some tabs are folded. It sits outside the tablist (#415). */
+    private buildMoreButton(): HTMLElement
+    {
+        const btn = createElement("button", [`${CLS}-tab-more`]);
+        setAttr(btn, { "type": "button", "aria-haspopup": "menu", "aria-expanded": "false" });
+        btn.appendChild(createElement("span", [], "More"));
+        const chevron = createElement("i", [`${CLS}-tab-more-chevron`]);
+        addIconClasses(chevron, "bi bi-chevron-down");
+        setAttr(chevron, { "aria-hidden": "true" });
+        btn.appendChild(chevron);
+        btn.hidden = true;
+        btn.addEventListener("click", () =>
+        {
+            if (this.moreMenuEl) { this.closeMoreMenu(false); }
+            else { this.openMoreMenu("first"); }
+        });
+        btn.addEventListener("keydown", (e: KeyboardEvent) =>
+        {
+            if (typeof e.key !== "string") { return; }
+            logTrace("more keydown:", { key: e.key.length > 1 ? e.key : "(char)" });
+            if (e.key === "ArrowDown") { e.preventDefault(); this.openMoreMenu("first"); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); this.openMoreMenu("last"); }
+        });
+        return btn;
+    }
+
+    /** Opens the menu of the folded tabs under More, focused on its first or last item. */
+    private openMoreMenu(focus: "first" | "last"): void
+    {
+        const btn = this.moreBtnEl;
+        if (!btn || btn.hidden) { return; }
+        this.closeMoreMenu(false);
+
+        const menu = createElement("div", [`${CLS}-menu-dropdown`, `${CLS}-tab-more-menu`]);
+        setAttr(menu, { "role": "menu", "aria-label": "More tabs" });
+        for (const tab of this.tabs)
+        {
+            if (!this.tabEls.get(tab.id)?.classList.contains(TAB_FOLDED)) { continue; }
+            const item = createElement("button", [`${CLS}-menu-entry`]);
+            setAttr(item, { "type": "button", "role": "menuitem", "data-tab-id": tab.id });
+            item.appendChild(createElement("span", [`${CLS}-menu-entry-label`], tab.label));
+            item.addEventListener("click", () => this.pickFoldedTab(tab));
+            menu.appendChild(item);
+        }
+        menu.addEventListener("keydown", (e: KeyboardEvent) => this.handleMoreMenuKey(e, menu));
+        btn.after(menu);
+        this.positionMenuDropdown(btn, menu);
+        btn.setAttribute("aria-expanded", "true");
+        this.moreMenuEl = menu;
+        const items = this.menuEntries(menu);
+        items[focus === "first" ? 0 : items.length - 1]?.focus();
+    }
+
+    /** Closes the menu of the folded tabs, and returns the focus to More when asked. */
+    private closeMoreMenu(refocus: boolean): void
+    {
+        if (!this.moreMenuEl) { return; }
+        this.moreMenuEl.remove();
+        this.moreMenuEl = null;
+        this.moreBtnEl?.setAttribute("aria-expanded", "false");
+        if (refocus) { this.moreBtnEl?.focus(); }
+    }
+
+    /** Shows a tab picked from More. It is active now, so it comes back into the row, and the focus goes to it. */
+    private pickFoldedTab(tab: RibbonTab): void
+    {
+        this.closeMoreMenu(false);
+        this.handleTabClick(tab);
+        this.tabEls.get(tab.id)?.focus();
+    }
+
+    /** The keys in the menu of the folded tabs: the arrows, Home and End move, Escape closes, Tab closes. */
+    private handleMoreMenuKey(e: KeyboardEvent, menu: HTMLElement): void
+    {
+        if (typeof e.key !== "string") { return; }
+        logTrace("more menu keydown:", { key: e.key.length > 1 ? e.key : "(char)" });
+        const items = this.menuEntries(menu);
+        const at = items.indexOf(document.activeElement as HTMLElement);
+        const go = (i: number): void => { e.preventDefault(); items[(i + items.length) % items.length]?.focus(); };
+        switch (e.key)
+        {
+            case "ArrowDown": go(at + 1); break;
+            case "ArrowUp": go(at < 0 ? -1 : at - 1); break;
+            case "Home": go(0); break;
+            case "End": go(-1); break;
+            case "Escape":
+                e.preventDefault();
+                e.stopPropagation();
+                this.closeMoreMenu(true);
+                break;
+            case "Tab": this.closeMoreMenu(false); break;
+            default: break;
         }
     }
 
     private rebuildTabBar(): void
     {
         if (this.tabBarEl) { this.populateTabBar(this.tabBarEl); }
-        this.fitHeader();
+        this.fitRow();
     }
 
     private updateTabBar(): void
@@ -3797,7 +3938,7 @@ export class RibbonImpl implements Ribbon
         for (const [, el] of this.tabEls)
         {
             const tip = el.dataset.keyTip;
-            if (tip && el.style.display !== "none")
+            if (tip && el.style.display !== "none" && !el.classList.contains(TAB_FOLDED))
             {
                 this.addKeyTipBadge(tip, el, rootRect);
             }
@@ -4156,7 +4297,7 @@ export class RibbonImpl implements Ribbon
     private handleTabBarKeyDown(e: KeyboardEvent): void
     {
         const tabs = Array.from(this.tabEls.values()).filter(
-            el => el.style.display !== "none"
+            el => el.style.display !== "none" && !el.classList.contains(TAB_FOLDED)
         );
         const focused = document.activeElement as HTMLElement;
         const idx = tabs.indexOf(focused);
@@ -4198,6 +4339,10 @@ export class RibbonImpl implements Ribbon
         if (this.openMenuId && !inMenus)
         {
             this.closeAllMenus();
+        }
+        if (this.moreMenuEl && !this.moreMenuEl.contains(target) && !this.moreBtnEl?.contains(target))
+        {
+            this.closeMoreMenu(false);
         }
 
         // Close popups if clicking outside

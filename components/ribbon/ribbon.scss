@@ -357,6 +357,50 @@ a.ribbon-menu-entry
     }
 }
 
+// A tab folded into More (specs/ribbon-header.prd.md, section 5).
+.ribbon-tab-folded
+{
+    display: none;
+}
+
+// More: after the tabs, outside the tablist, while some tabs are folded.
+.ribbon-tab-more
+{
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-4;
+    flex-shrink: 0;
+    padding: 0 $sp-12;
+    border: none;
+    border-radius: $ribbon-ctrl-border-radius;
+    background: transparent;
+    color: var(--ribbon-tab-color);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    cursor: pointer;
+    white-space: nowrap;
+
+    &[hidden]
+    {
+        display: none;
+    }
+
+    &[aria-expanded="true"]
+    {
+        background-color: var(--ribbon-control-hover-bg);
+    }
+
+    @media (hover: hover)
+    {
+        &:hover { color: var(--ribbon-tab-active-color); }
+    }
+}
+
+.ribbon-tab-more-chevron
+{
+    font-size: 10px;
+}
+
 .ribbon-tab-active
 {
     color: var(--ribbon-tab-active-color);
@@ -1917,7 +1961,8 @@ button[class*="ribbon-"]:disabled i
 .ribbon-gallery-more:focus-visible,
 .ribbon-group-overflow-btn:focus-visible,
 .ribbon-header-document-name:focus-visible,
-.ribbon-header-search:focus-visible
+.ribbon-header-search:focus-visible,
+.ribbon-tab-more:focus-visible
 {
     outline: 2px solid $blue-500;
     outline-offset: -1px;
@@ -1962,7 +2007,8 @@ button[class*="ribbon-"]:disabled i
     .ribbon-group-overflow-btn,
     .ribbon-backstage-item,
     .ribbon-backstage-back,
-    .ribbon-header-search
+    .ribbon-header-search,
+    .ribbon-tab-more
     {
         min-width: 44px;
         min-height: 44px;

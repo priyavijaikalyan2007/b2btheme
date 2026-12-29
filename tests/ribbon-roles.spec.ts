@@ -6,8 +6,8 @@
 /**
  * ⚓ TESTS: Ribbon tab row and menu bar roles (#415, #419)
  *
- * The tab row's tablist holds only the tabs, and it scrolls on its own, so
- * the status area and the collapse button stay in view in a narrow window.
+ * The tab row's tablist holds only the tabs, so the status area and the
+ * collapse button stay in view in a narrow window.
  * The menu bar owns menuitems and takes the WAI-ARIA menubar keys.
  */
 
@@ -54,7 +54,7 @@ test.describe("Ribbon tab row and menu bar roles", () =>
         expect(roles).toEqual(Array(8).fill("tab"));
     });
 
-    test("in a narrow window the tabs scroll and the status area and collapse button stay", async ({ page }) =>
+    test("in a narrow window the status area and the collapse button stay in view", async ({ page }) =>
     {
         await page.setViewportSize({ width: 480, height: 400 });
         await page.goto(PAGE);
@@ -67,11 +67,9 @@ test.describe("Ribbon tab row and menu bar roles", () =>
                 const r = (document.querySelector(sel) as Element).getBoundingClientRect();
                 return r.left >= row.left && r.right <= row.right + 0.5;
             };
-            const list = document.querySelector("[role=tablist]") as HTMLElement;
-            return { status: inView("#status"), collapse: inView(".ribbon-collapse-btn"),
-                tabsScroll: list.scrollWidth > list.clientWidth };
+            return { status: inView("#status"), collapse: inView(".ribbon-collapse-btn") };
         });
-        expect(layout).toEqual({ status: true, collapse: true, tabsScroll: true });
+        expect(layout).toEqual({ status: true, collapse: true });
     });
 
     test("the menu bar takes the menubar keys", async ({ page }) =>
