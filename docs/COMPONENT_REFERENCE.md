@@ -29025,7 +29025,7 @@ menu.setMenuItems([
 | `menuItems` | `UserMenuItem[]` | Required | Array of menu items |
 | `onItemClick` | `(itemId: string) => void` | - | Callback when any item is clicked |
 | `onSignOut` | `() => void` | - | Convenience callback for the "sign-out" item ID |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Size variant |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | Size variant. `"xs"` makes a 30 px trigger, which fits the Ribbon's 32 px row. `"sm"` is 36 px. |
 | `cssClass` | `string` | - | Additional CSS class(es) on root |
 | `keyBindings` | `Partial<Record<string, string>>` | - | Override default key combos |
 

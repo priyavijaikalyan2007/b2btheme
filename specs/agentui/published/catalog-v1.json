@@ -33328,7 +33328,7 @@
               ]
             },
             "size": {
-              "description": "Trigger size. Default: \"md\".",
+              "description": "Trigger size. \"xs\" is a 30 px trigger that fits the Ribbon's 32 px row. Default: \"md\".",
               "anyOf": [
                 {
                   "oneOf": [
@@ -33340,6 +33340,9 @@
                     },
                     {
                       "const": "sm"
+                    },
+                    {
+                      "const": "xs"
                     }
                   ]
                 },

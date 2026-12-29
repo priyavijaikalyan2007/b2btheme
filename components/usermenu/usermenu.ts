@@ -60,8 +60,8 @@ export interface UserMenuOptions
     onItemClick?: (itemId: string) => void;
     /** Fires when the user clicks the item whose id is "sign-out", before onItemClick. */
     onSignOut?: () => void;
-    /** Trigger size. Default: "md". */
-    size?: "sm" | "md" | "lg";
+    /** Trigger size. "xs" is a 30 px trigger that fits the Ribbon's 32 px row. Default: "md". */
+    size?: "xs" | "sm" | "md" | "lg";
     /** Additional CSS class(es) on the root. */
     cssClass?: string;
     /** Override default key combos. Keys are action names, values are combo strings. */
