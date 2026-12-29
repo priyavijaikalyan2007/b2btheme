@@ -301,6 +301,17 @@ $ribbon-ctrl-border-radius: $border-radius;
     background-color: var(--ribbon-tab-bar-bg);
     border-bottom: 1px solid var(--ribbon-group-border-color);
     gap: 0;
+    overflow: hidden;
+}
+
+// The tabs, in their own tablist (#415). It shrinks and scrolls when the tabs do not fit, so the status area and
+// the collapse button keep their place in the row.
+.ribbon-tabbar-tabs
+{
+    display: flex;
+    align-items: stretch;
+    flex: 0 1 auto;
+    min-width: 0;
     overflow-x: auto;
     // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
     overscroll-behavior: contain;
