@@ -263,6 +263,8 @@ export interface RibbonMenuItem
     disabled?: boolean;
     type?: "item" | "separator" | "header";
     children?: RibbonMenuItem[];
+    /** Makes the item a link, so a person can open it in a new tab, such as a site link. */
+    href?: string;
     onClick?: () => void;
 }
 
@@ -272,6 +274,58 @@ export interface RibbonMenuBarItem
     label: string;
     keyTip?: string;
     items: RibbonMenuItem[];
+}
+
+/** The app's name and logo in the header, and the menu that opens from them (specs/ribbon-header.prd.md). */
+export interface RibbonHeaderApp
+{
+    /** The app's name, such as "Diagrams". */
+    name: string;
+    /** URL of the app's logo, drawn 20 px square before the name. */
+    logo?: string;
+    /** The menu that opens from the name: the app's menus first, then the site links. */
+    menu?: RibbonMenuItem[];
+    /** The key tip that opens the menu. */
+    keyTip?: string;
+}
+
+/** The open document's name in the header. */
+export interface RibbonHeaderDocument
+{
+    /** Reported as the controlId when the name is changed. */
+    id: string;
+    name: string;
+    /** Lets a person rename the document in the row. Default: false. */
+    editable?: boolean;
+}
+
+/** The header's search button. It opens the host's search, and holds no text of its own. */
+export interface RibbonHeaderSearch
+{
+    /** Reported as the controlId when the button is pressed. */
+    id: string;
+    /** Text in the button. Default: "Search". */
+    label?: string;
+    /** The shortcut shown in the button, such as "Ctrl K" or "⌘K". The host's search owns the key itself. */
+    shortcutLabel?: string;
+}
+
+/**
+ * The tab row as the page header (specs/ribbon-header.prd.md): the app switcher, the app's name and menu, the
+ * document's name and the customer's name before the tabs, and a search button after them.
+ */
+export interface RibbonHeader
+{
+    /** The app switcher, drawn first in the row. The host creates it, usually with createAppLauncher. */
+    appSwitcher?: HTMLElement | (() => HTMLElement);
+    /** The app's name and logo, and the menu that opens from them. */
+    app: RibbonHeaderApp;
+    /** The open document's name, after the app's name. */
+    document?: RibbonHeaderDocument;
+    /** The customer's name, after the document's name. */
+    tenantName?: string;
+    /** A search button between the tabs and the status area. */
+    search?: RibbonHeaderSearch;
 }
 
 export interface RibbonQATItem
@@ -393,6 +447,8 @@ export interface RibbonOptions extends RibbonColorOptions
 
     /** Right-aligned status area in the tab bar (user info, entity name, etc.). */
     statusBar?: HTMLElement | (() => HTMLElement);
+    /** Makes the tab row the page header, with the app, the document, the customer and search in it. */
+    header?: RibbonHeader;
 
     /** Auto-collapse delay in ms after temp-expanding. 0 = disabled (default). Min 5000. */
     autoCollapseDelay?: number;
@@ -454,6 +510,8 @@ export interface Ribbon
     closeBackstage(): void;
 
     setStatusBar(element: HTMLElement | (() => HTMLElement) | null): void;
+    /** Changes the header's data fields. A field left out keeps its value. Throws when the Ribbon has no header. */
+    setHeader(changes: Partial<RibbonHeader>): void;
     getStatusBarElement(): HTMLElement | null;
 
     setAutoCollapseDelay(ms: number): void;
@@ -551,6 +609,12 @@ let instanceCounter = 0;
 const DEFAULT_PANEL_HEIGHT = 96;
 const DEFAULT_QAT_POSITION: RibbonQATPosition = "above";
 const DEBOUNCE_RESIZE_MS = 150;
+
+/**
+ * What the header gives up, in order, while the tabs do not fit their row (specs/ribbon-header.prd.md, section 5).
+ * Each is a class on the row, and the stylesheet does the rest.
+ */
+const HEADER_FOLDS = ["tenant", "search", "document", "app-name"] as const;
 const SUBMENU_DELAY_MS = 300;
 
 const Z_RIBBON_DROPDOWN = 1060;
@@ -735,6 +799,67 @@ function checkCustomControls(tabs: RibbonTab[]): void
     }
 }
 
+/**
+ * True for an http, https or relative address; false for javascript:, data: and the rest. A relative address is
+ * read against a fixed https base, so it passes on any page, a file:// one included, and only its own scheme counts.
+ */
+function isSafeHref(href: string): boolean
+{
+    try
+    {
+        const url = new URL(href, "https://relative.invalid/");
+        return url.protocol === "http:" || url.protocol === "https:";
+    }
+    catch
+    {
+        return false;
+    }
+}
+
+/** Refuses a menu item, at any depth, whose href is not an http, https or relative address. */
+function checkMenuLinks(items: RibbonMenuItem[], where: string): void
+{
+    for (const item of items)
+    {
+        if (item.href !== undefined && !isSafeHref(item.href))
+        {
+            throw new Error(`${LOG_PREFIX} ${where}: the menu item "${item.id}" has href "${item.href}", which is not `
+                + "an http, https or relative address.");
+        }
+        if (item.children) { checkMenuLinks(item.children, where); }
+    }
+}
+
+/**
+ * Refuses a header that leaves out what it needs (ERR-2): the app's name, and the ids that the document's name and
+ * the search button report. It runs when the Ribbon is created and on setHeader.
+ */
+function checkHeader(header: Partial<RibbonHeader> | undefined, where: string): void
+{
+    if (header === undefined) { return; }
+    if (header.app !== undefined && !header.app.name)
+    {
+        throw new Error(`${LOG_PREFIX} ${where}: header.app needs a name.`);
+    }
+    if (header.document !== undefined && (!header.document.id || header.document.name === undefined))
+    {
+        throw new Error(`${LOG_PREFIX} ${where}: header.document needs an id and a name.`);
+    }
+    if (header.search !== undefined && !header.search.id)
+    {
+        throw new Error(`${LOG_PREFIX} ${where}: header.search needs an id.`);
+    }
+    if (header.app?.menu) { checkMenuLinks(header.app.menu, where); }
+}
+
+/** One menu of a menu bar: what it was built from, its trigger and its drop-down. */
+interface MenuBarEntry
+{
+    def: RibbonMenuBarItem;
+    trigger: HTMLElement;
+    dropdown: HTMLElement;
+}
+
 // ============================================================================
 // S3: CLASS — LIFECYCLE
 // ============================================================================
@@ -763,13 +888,25 @@ export class RibbonImpl implements Ribbon
     private qatEl: HTMLElement | null = null;
     private menuBarEl: HTMLElement | null = null;
     /** Each menu of the menu bar, in order, for the menu bar's keys (#419). */
-    private menuBarItems: { def: RibbonMenuBarItem; trigger: HTMLElement; dropdown: HTMLElement }[] = [];
+    private menuBarItems: MenuBarEntry[] = [];
+    /** The header's app menu, a menu bar of one menu (specs/ribbon-header.prd.md, section 4.3). */
+    private appMenuItems: MenuBarEntry[] = [];
     private tabBarEl: HTMLElement | null = null;
     private panelEl: HTMLElement | null = null;
     private backstageEl: HTMLElement | null = null;
     private keyTipLayerEl: HTMLElement | null = null;
     private statusBarEl: HTMLElement | null = null;
     private statusBarContent: HTMLElement | (() => HTMLElement) | null = null;
+
+    // Header (specs/ribbon-header.prd.md)
+    private header: RibbonHeader | null = null;
+    /** The app switcher, resolved once, so a launcher in it survives a rebuilt row. */
+    private headerSwitcherEl: HTMLElement | null = null;
+    private headerStartEl: HTMLElement | null = null;
+    private headerSearchEl: HTMLElement | null = null;
+    private tabListEl: HTMLElement | null = null;
+    private headerObserver: ResizeObserver | null = null;
+    private headerFolds = 0;
 
     // Maps for O(1) lookups
     private controlEls = new Map<string, HTMLElement>();
@@ -834,6 +971,12 @@ export class RibbonImpl implements Ribbon
         this.ribbonId = genId("ribbon");
         checkSplitButtons(options.tabs);
         checkCustomControls(options.tabs);
+        if (options.header !== undefined && options.header.app === undefined)
+        {
+            throw new Error(`${LOG_PREFIX} createRibbon: header needs app, with the app's name.`);
+        }
+        checkHeader(options.header, "createRibbon");
+        for (const menu of options.menuBar ?? []) { checkMenuLinks(menu.items, "createRibbon"); }
         this.tabs = [...options.tabs];
         this.qatItems = options.qat ? [...options.qat] : [];
 
@@ -849,6 +992,7 @@ export class RibbonImpl implements Ribbon
         };
 
         this.statusBarContent = options.statusBar ?? null;
+        this.header = options.header ? { ...options.header } : null;
 
         this.activeTabId = options.activeTabId
             || this.firstVisibleTabId() || "";
@@ -881,6 +1025,7 @@ export class RibbonImpl implements Ribbon
             // Run immediately to prevent flash of overflowed layout
             requestAnimationFrame(() => this.runAdaptiveCollapse());
         }
+        if (this.header) { this.initHeaderObserver(); }
 
         logInfo("shown", this.ribbonId);
     }
@@ -903,6 +1048,8 @@ export class RibbonImpl implements Ribbon
         this.clearAutoCollapseTimer();
         this.detachListeners();
         this.destroyResizeObserver();
+        this.headerObserver?.disconnect();
+        this.headerObserver = null;
         this.clearSubmenuTimers();
         for (const handle of this.numberHandles.values()) { handle.destroy(); }
         this.numberHandles.clear();
@@ -1299,6 +1446,7 @@ export class RibbonImpl implements Ribbon
         this.appendQAT(root, "above");
         this.appendMenuBar(root);
 
+        if (this.header) { this.buildHeader(); }
         this.tabBarEl = this.buildTabBar();
         root.appendChild(this.tabBarEl);
 
@@ -1440,7 +1588,7 @@ export class RibbonImpl implements Ribbon
 
         for (const menuItem of this.opts.menuBar!)
         {
-            const item = this.buildMenuBarItem(menuItem);
+            const item = this.buildMenuBarItem(menuItem, this.menuBarItems);
             bar.appendChild(item);
         }
 
@@ -1449,7 +1597,7 @@ export class RibbonImpl implements Ribbon
         return bar;
     }
 
-    private buildMenuBarItem(menuDef: RibbonMenuBarItem): HTMLElement
+    private buildMenuBarItem(menuDef: RibbonMenuBarItem, bar: MenuBarEntry[]): HTMLElement
     {
         const wrapper = createElement("div", [`${CLS}-menu-item`]);
         // The wrapper is only layout, so a menubar owns its menuitems directly (#419).
@@ -1460,11 +1608,11 @@ export class RibbonImpl implements Ribbon
         const dropdown = this.buildMenuDropdown(menuDef.items);
         dropdown.style.display = "none";
         this.menuDropdownEls.set(menuDef.id, dropdown);
-        const index = this.menuBarItems.length;
-        this.menuBarItems.push({ def: menuDef, trigger, dropdown });
+        const index = bar.length;
+        bar.push({ def: menuDef, trigger, dropdown });
         this.attachMenuBarTriggers(menuDef, trigger, dropdown);
-        trigger.addEventListener("keydown", (e: KeyboardEvent) => this.handleMenuTriggerKey(e, index));
-        dropdown.addEventListener("keydown", (e: KeyboardEvent) => this.handleMenuKey(e, index, dropdown));
+        trigger.addEventListener("keydown", (e: KeyboardEvent) => this.handleMenuTriggerKey(e, bar, index));
+        dropdown.addEventListener("keydown", (e: KeyboardEvent) => this.handleMenuKey(e, bar, index, dropdown));
         wrapper.appendChild(trigger);
         wrapper.appendChild(dropdown);
         return wrapper;
@@ -1531,6 +1679,13 @@ export class RibbonImpl implements Ribbon
 
     private buildMenuEntryButton(item: RibbonMenuItem): HTMLElement
     {
+        // A link a person can open in a new tab, unless it is disabled, which a link cannot be.
+        if (item.href !== undefined && !item.disabled)
+        {
+            const link = createElement("a", [`${CLS}-menu-entry`]);
+            setAttr(link, { "href": item.href, "role": "menuitem" });
+            return link;
+        }
         const entry = createElement("button", [`${CLS}-menu-entry`]);
         setAttr(entry, { "type": "button", "role": "menuitem" });
         if (item.disabled)
@@ -1677,10 +1832,9 @@ export class RibbonImpl implements Ribbon
             const subs = dd.querySelectorAll(`.${CLS}-menu-submenu`);
             subs.forEach(s => (s as HTMLElement).style.display = "none");
         }
-        if (this.menuBarEl)
+        for (const m of [...this.menuBarItems, ...this.appMenuItems])
         {
-            const triggers = this.menuBarEl.querySelectorAll(`.${CLS}-menu-trigger`);
-            triggers.forEach(t => t.setAttribute("aria-expanded", "false"));
+            m.trigger.setAttribute("aria-expanded", "false");
         }
     }
 
@@ -1699,25 +1853,25 @@ export class RibbonImpl implements Ribbon
     private menuEntries(menu: HTMLElement): HTMLElement[]
     {
         return Array.from(menu.children).filter((el): el is HTMLElement =>
-            el.matches(`button.${CLS}-menu-entry:not([disabled])`));
+            el.matches(`.${CLS}-menu-entry:not([disabled])`));
     }
 
     /** Focuses the menu bar's trigger at the index, wrapping, and makes it the one Tab stop (#419). */
-    private focusMenuTrigger(index: number): HTMLElement
+    private focusMenuTrigger(bar: MenuBarEntry[], index: number): HTMLElement
     {
-        const count = this.menuBarItems.length;
-        const target = this.menuBarItems[(index + count) % count].trigger;
-        for (const m of this.menuBarItems) { m.trigger.tabIndex = m.trigger === target ? 0 : -1; }
+        const count = bar.length;
+        const target = bar[(index + count) % count].trigger;
+        for (const m of bar) { m.trigger.tabIndex = m.trigger === target ? 0 : -1; }
         target.focus();
         return target;
     }
 
     /** Opens the menu at the index, wrapping, and focuses its first or last item (#419). */
-    private openMenuAt(index: number, focus: "first" | "last"): void
+    private openMenuAt(bar: MenuBarEntry[], index: number, focus: "first" | "last"): void
     {
-        const count = this.menuBarItems.length;
-        const m = this.menuBarItems[(index + count) % count];
-        this.focusMenuTrigger(index);
+        const count = bar.length;
+        const m = bar[(index + count) % count];
+        this.focusMenuTrigger(bar, index);
         this.closeAllMenus();
         this.openMenu(m.def.id, m.trigger, m.dropdown);
         const items = this.menuEntries(m.dropdown);
@@ -1729,29 +1883,29 @@ export class RibbonImpl implements Ribbon
      * the next menu when one is open. Home and End go to the first and last. ArrowDown, Enter and Space open the
      * menu at its first item, and ArrowUp at its last.
      */
-    private handleMenuTriggerKey(e: KeyboardEvent, index: number): void
+    private handleMenuTriggerKey(e: KeyboardEvent, bar: MenuBarEntry[], index: number): void
     {
         if (typeof e.key !== "string") { return; }
         logTrace("menu bar keydown:", { key: e.key.length > 1 ? e.key : "(char)", index });
         const move = (to: number): void =>
         {
             e.preventDefault();
-            if (this.openMenuId) { this.openMenuAt(to, "first"); }
-            else { this.focusMenuTrigger(to); }
+            if (this.openMenuId) { this.openMenuAt(bar, to, "first"); }
+            else { this.focusMenuTrigger(bar, to); }
         };
         switch (e.key)
         {
             case "ArrowRight": move(index + 1); break;
             case "ArrowLeft": move(index - 1); break;
-            case "Home": e.preventDefault(); this.focusMenuTrigger(0); break;
-            case "End": e.preventDefault(); this.focusMenuTrigger(-1); break;
+            case "Home": e.preventDefault(); this.focusMenuTrigger(bar, 0); break;
+            case "End": e.preventDefault(); this.focusMenuTrigger(bar, -1); break;
             case "ArrowDown":
             case "Enter":
             case " ":
                 e.preventDefault();
-                this.openMenuAt(index, "first");
+                this.openMenuAt(bar, index, "first");
                 break;
-            case "ArrowUp": e.preventDefault(); this.openMenuAt(index, "last"); break;
+            case "ArrowUp": e.preventDefault(); this.openMenuAt(bar, index, "last"); break;
             default: break;
         }
     }
@@ -1762,7 +1916,7 @@ export class RibbonImpl implements Ribbon
      * the next menu. ArrowLeft and Escape close a submenu and return to its item. In a top menu, ArrowLeft opens the
      * previous menu, Escape closes the menu and returns to its trigger, and Tab closes it.
      */
-    private handleMenuKey(e: KeyboardEvent, index: number, dropdown: HTMLElement): void
+    private handleMenuKey(e: KeyboardEvent, bar: MenuBarEntry[], index: number, dropdown: HTMLElement): void
     {
         if (typeof e.key !== "string") { return; }
         logTrace("menu keydown:", { key: e.key.length > 1 ? e.key : "(char)", index });
@@ -1784,17 +1938,18 @@ export class RibbonImpl implements Ribbon
             case "End": go(-1); break;
             case "ArrowRight":
                 e.preventDefault();
-                this.openSubmenuOrNext(active, index);
+                this.openSubmenuOrNext(active, bar, index);
                 break;
             case "ArrowLeft":
                 e.preventDefault();
-                if (menu === dropdown) { this.openMenuAt(index - 1, "first"); }
-                else { closeSubmenu(); }
+                if (menu !== dropdown) { closeSubmenu(); }
+                // A menu bar of one menu, such as the header's app menu, has no previous menu.
+                else if (bar.length > 1) { this.openMenuAt(bar, index - 1, "first"); }
                 break;
             case "Escape":
                 e.preventDefault();
                 e.stopPropagation();
-                if (menu === dropdown) { this.closeAllMenus(); this.focusMenuTrigger(index); }
+                if (menu === dropdown) { this.closeAllMenus(); this.focusMenuTrigger(bar, index); }
                 else { closeSubmenu(); }
                 break;
             case "Tab": this.closeAllMenus(); break;
@@ -1803,12 +1958,12 @@ export class RibbonImpl implements Ribbon
     }
 
     /** ArrowRight in a menu: opens the focused item's submenu at its first item, or else the next menu (#419). */
-    private openSubmenuOrNext(active: HTMLElement, index: number): void
+    private openSubmenuOrNext(active: HTMLElement, bar: MenuBarEntry[], index: number): void
     {
         const sub = active.querySelector(`:scope > .${CLS}-menu-submenu`) as HTMLElement | null;
         if (!sub)
         {
-            this.openMenuAt(index + 1, "first");
+            if (bar.length > 1) { this.openMenuAt(bar, index + 1, "first"); }
             return;
         }
         sub.style.display = "flex";
@@ -1834,6 +1989,8 @@ export class RibbonImpl implements Ribbon
         this.tabEls.clear();
         this.statusBarEl = null;
 
+        if (this.headerStartEl) { bar.appendChild(this.headerStartEl); }
+
         const tabList = createElement("div", [`${CLS}-tabbar-tabs`]);
         setAttr(tabList, { "role": "tablist" });
         // Canvas anchors name this scrolling region rather than counting it (ADR-162).
@@ -1845,6 +2002,8 @@ export class RibbonImpl implements Ribbon
             tabList.appendChild(btn);
         }
         bar.appendChild(tabList);
+        this.tabListEl = tabList;
+        if (this.headerSearchEl) { bar.appendChild(this.headerSearchEl); }
 
         if (this.statusBarContent)
         {
@@ -1956,9 +2115,224 @@ export class RibbonImpl implements Ribbon
         return this.statusBarEl;
     }
 
+    public setHeader(changes: Partial<RibbonHeader>): void
+    {
+        if (this.destroyed) { return; }
+        if (!this.header)
+        {
+            throw new Error(`${LOG_PREFIX} setHeader: this Ribbon has no header. Pass header to createRibbon.`);
+        }
+        checkHeader(changes, "setHeader");
+        this.header = { ...this.header, ...changes };
+        logInfo("header changed:", Object.keys(changes));
+        if (!this.tabBarEl) { return; }
+
+        const oldSearch = this.headerSearchEl;
+        this.buildHeader();
+        if (oldSearch && this.headerSearchEl) { oldSearch.replaceWith(this.headerSearchEl); }
+        else if (oldSearch) { oldSearch.remove(); }
+        else if (this.headerSearchEl) { this.tabListEl?.after(this.headerSearchEl); }
+        this.fitHeader();
+    }
+
+    // ── Header (specs/ribbon-header.prd.md) ──
+
+    /**
+     * Builds the header's parts from this.header: the start of the row (the switcher, the app, the document and the
+     * customer) in place, so it keeps its spot in the row, and the search button anew.
+     */
+    private buildHeader(): void
+    {
+        const header = this.header as RibbonHeader;
+        if (header.appSwitcher && !this.headerSwitcherEl)
+        {
+            const switcher = header.appSwitcher;
+            this.headerSwitcherEl = typeof switcher === "function" ? switcher() : switcher;
+        }
+
+        const start = this.headerStartEl ?? createElement("div", [`${CLS}-header-start`]);
+        clearChildren(start);
+        if (this.headerSwitcherEl) { start.appendChild(this.headerSwitcherEl); }
+        start.appendChild(this.buildHeaderApp(header.app));
+        if (header.document) { start.appendChild(this.buildHeaderDocument(header.document)); }
+        if (header.tenantName)
+        {
+            start.appendChild(createElement("span", [`${CLS}-header-tenant`], header.tenantName));
+        }
+        this.headerStartEl = start;
+        this.headerSearchEl = header.search ? this.buildHeaderSearch(header.search) : null;
+        logInfo("header built:", { menu: !!header.app.menu, document: !!header.document,
+            tenant: !!header.tenantName, search: !!header.search, switcher: !!this.headerSwitcherEl });
+    }
+
+    /** The app's logo and name: a menu bar of one menu when the app has a menu, and plain text when not. */
+    private buildHeaderApp(app: RibbonHeaderApp): HTMLElement
+    {
+        const fill = (target: HTMLElement): void =>
+        {
+            if (app.logo)
+            {
+                const logo = document.createElement("img");
+                logo.className = `${CLS}-header-app-logo`;
+                logo.src = app.logo;
+                logo.alt = "";
+                target.appendChild(logo);
+            }
+            target.appendChild(createElement("span", [`${CLS}-header-app-name`], app.name));
+        };
+
+        this.appMenuItems = [];
+        if (!app.menu)
+        {
+            const plain = createElement("span", [`${CLS}-header-app`]);
+            fill(plain);
+            return plain;
+        }
+
+        const bar = createElement("div", [`${CLS}-header-app`]);
+        setAttr(bar, { "role": "menubar", "aria-label": app.name });
+        const def: RibbonMenuBarItem = { id: `${this.ribbonId}-app-menu`, label: app.name, keyTip: app.keyTip,
+            items: app.menu };
+        bar.appendChild(this.buildMenuBarItem(def, this.appMenuItems));
+        const trigger = this.appMenuItems[0].trigger;
+        clearChildren(trigger);
+        fill(trigger);
+        const chevron = createElement("i", [`${CLS}-header-app-chevron`]);
+        addIconClasses(chevron, "bi bi-chevron-down");
+        setAttr(chevron, { "aria-hidden": "true" });
+        trigger.appendChild(chevron);
+        return bar;
+    }
+
+    /** The document's name after a slash: a button that renames it when editable, and plain text when not. */
+    private buildHeaderDocument(doc: RibbonHeaderDocument): HTMLElement
+    {
+        const wrap = createElement("span", [`${CLS}-header-document`]);
+        const slash = createElement("span", [`${CLS}-header-document-slash`], "/");
+        setAttr(slash, { "aria-hidden": "true" });
+        wrap.appendChild(slash);
+
+        const name = createElement(doc.editable ? "button" : "span", [`${CLS}-header-document-name`], doc.name);
+        setAttr(name, { "title": doc.name });
+        if (doc.editable)
+        {
+            // The visible name stays in the accessible name (WCAG 2.5.3).
+            setAttr(name, { "type": "button", "aria-label": `Rename ${doc.name}` });
+            name.addEventListener("click", () => this.startRename(name));
+        }
+        wrap.appendChild(name);
+        return wrap;
+    }
+
+    /**
+     * Turns the document's name into a text field. Enter or leaving the field commits, and the row reports the new
+     * name. Escape puts the old name back. A name that is empty or only spaces is refused, and the old one comes back.
+     */
+    private startRename(name: HTMLElement): void
+    {
+        const doc = (this.header as RibbonHeader).document as RibbonHeaderDocument;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = `${CLS}-header-document-input`;
+        input.value = doc.name;
+        setAttr(input, { "aria-label": "Document name" });
+        let finished = false;
+
+        const finish = (commit: boolean, refocus: boolean): void =>
+        {
+            if (finished) { return; }
+            finished = true;
+            const next = input.value.trim();
+            input.replaceWith(name);
+            if (refocus) { name.focus(); }
+            if (!commit || next === "" || next === doc.name) { return; }
+            (this.header as RibbonHeader).document = { ...doc, name: next };
+            name.textContent = next;
+            setAttr(name, { "title": next, "aria-label": `Rename ${next}` });
+            logInfo("document renamed:", { id: doc.id });
+            this.emitControlClick(doc.id, next);
+        };
+
+        input.addEventListener("keydown", (e: KeyboardEvent) =>
+        {
+            if (typeof e.key !== "string") { return; }
+            logTrace("rename keydown:", { key: e.key.length > 1 ? e.key : "(char)" });
+            if (e.key === "Enter")
+            {
+                e.preventDefault();
+                finish(true, true);
+            }
+            else if (e.key === "Escape")
+            {
+                e.preventDefault();
+                e.stopPropagation();
+                finish(false, true);
+            }
+        });
+        input.addEventListener("blur", () => finish(true, false));
+        name.replaceWith(input);
+        input.focus();
+        input.select();
+    }
+
+    /** The search button: it looks like a field, and pressing it reports its id, so the host opens its search. */
+    private buildHeaderSearch(search: RibbonHeaderSearch): HTMLElement
+    {
+        const label = search.label ?? "Search";
+        const btn = createElement("button", [`${CLS}-header-search`]);
+        setAttr(btn, { "type": "button", "aria-label": label, "title": label });
+        const icon = createElement("i", [`${CLS}-header-search-icon`]);
+        addIconClasses(icon, "bi bi-search");
+        setAttr(icon, { "aria-hidden": "true" });
+        btn.appendChild(icon);
+        btn.appendChild(createElement("span", [`${CLS}-header-search-label`], label));
+        if (search.shortcutLabel)
+        {
+            const kbd = createElement("kbd", [`${CLS}-header-search-shortcut`], search.shortcutLabel);
+            setAttr(kbd, { "aria-hidden": "true" });
+            btn.appendChild(kbd);
+        }
+        btn.addEventListener("click", () => this.emitControlClick(search.id, null));
+        return btn;
+    }
+
+    /** Watches the row's width, so the header gives up parts as it narrows and takes them back as it widens. */
+    private initHeaderObserver(): void
+    {
+        if (!this.tabBarEl) { return; }
+        this.headerObserver = new ResizeObserver(debounce(() => this.fitHeader(), DEBOUNCE_RESIZE_MS));
+        this.headerObserver.observe(this.tabBarEl);
+        requestAnimationFrame(() => this.fitHeader());
+    }
+
+    /**
+     * Takes the header's folds in order while the tabs do not fit their tablist, after undoing them all, so a row
+     * that widened takes its parts back (specs/ribbon-header.prd.md, section 5).
+     */
+    private fitHeader(): void
+    {
+        const row = this.tabBarEl;
+        const list = this.tabListEl;
+        if (!this.header || !row || !list) { return; }
+
+        for (const fold of HEADER_FOLDS) { row.classList.remove(`${CLS}-fold-${fold}`); }
+        let folds = 0;
+        while (folds < HEADER_FOLDS.length && list.scrollWidth - list.clientWidth > 1)
+        {
+            row.classList.add(`${CLS}-fold-${HEADER_FOLDS[folds]}`);
+            folds += 1;
+        }
+        if (folds !== this.headerFolds)
+        {
+            logTrace("header folds:", { folds, width: row.clientWidth });
+            this.headerFolds = folds;
+        }
+    }
+
     private rebuildTabBar(): void
     {
         if (this.tabBarEl) { this.populateTabBar(this.tabBarEl); }
+        this.fitHeader();
     }
 
     private updateTabBar(): void
@@ -3430,6 +3804,7 @@ export class RibbonImpl implements Ribbon
         }
         this.scanKeyTipsInContainer(this.qatEl, rootRect);
         this.scanKeyTipsInContainer(this.menuBarEl, rootRect);
+        this.scanKeyTipsInContainer(this.headerStartEl, rootRect);
         this.rootEl.classList.add(`${CLS}-keytips-active`);
     }
 
@@ -3518,7 +3893,8 @@ export class RibbonImpl implements Ribbon
             }
         }
         return this.matchKeyTipInContainer(this.qatEl, upper)
-            || this.matchKeyTipInContainer(this.menuBarEl, upper);
+            || this.matchKeyTipInContainer(this.menuBarEl, upper)
+            || this.matchKeyTipInContainer(this.headerStartEl, upper);
     }
 
     private matchGroupKeyTip(upper: string): boolean
@@ -3816,8 +4192,10 @@ export class RibbonImpl implements Ribbon
         if (!this.rootEl) { return; }
         const target = e.target as HTMLElement;
 
-        // Close menus if clicking outside menubar
-        if (this.openMenuId && this.menuBarEl && !this.menuBarEl.contains(target))
+        // Close menus if clicking outside the menu bar and the header's app menu
+        const inMenus = !!this.menuBarEl?.contains(target)
+            || this.appMenuItems.some((m) => m.trigger.contains(target) || m.dropdown.contains(target));
+        if (this.openMenuId && !inMenus)
         {
             this.closeAllMenus();
         }

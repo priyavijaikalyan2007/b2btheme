@@ -5845,3 +5845,251 @@ describe("split menu keys (#401)", () =>
         ribbon.destroy();
     });
 });
+
+// ============================================================================
+// HEADER (specs/ribbon-header.prd.md)
+// ============================================================================
+
+/** A Ribbon with a full header: a switcher, an app menu with a submenu and a site link, a document and search. */
+function headerRibbon(overrides?: Partial<RibbonOptions>): { ribbon: Ribbon; switcher: HTMLElement; heard: unknown[] }
+{
+    const switcher = document.createElement("div");
+    switcher.id = "switcher";
+    const ribbon = createRibbon(makeOptions({
+        statusBar: document.createElement("span"),
+        header: {
+            appSwitcher: switcher,
+            app: { name: "Diagrams", logo: "logo.svg", menu: [
+                { id: "file", label: "File", children: [{ id: "new", label: "New" }] },
+                { id: "save", label: "Save" },
+                { id: "sep", label: "", type: "separator" },
+                { id: "docs", label: "Documentation", href: "/docs/" }] },
+            document: { id: "doc-name", name: "Network plan", editable: true },
+            tenantName: "Acme Corp",
+            search: { id: "search", shortcutLabel: "Ctrl K" },
+        },
+        ...overrides,
+    }), "test-ribbon");
+    const heard: unknown[] = [];
+    ribbon.on("controlClick", (p) => heard.push(p));
+    return { ribbon, switcher, heard };
+}
+
+function rowKinds(): string[]
+{
+    const row = container.querySelector(".ribbon-tabbar") as HTMLElement;
+    return Array.from(row.children).map((el) => el.className.split(" ")[0]);
+}
+
+function docName(): HTMLElement
+{
+    return container.querySelector(".ribbon-header-document-name") as HTMLElement;
+}
+
+function renameTo(text: string, key: string): void
+{
+    docName().click();
+    const input = container.querySelector(".ribbon-header-document-input") as HTMLInputElement;
+    input.value = text;
+    input.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+}
+
+describe("header", () =>
+{
+    test("Header_Absent_DrawsTheRowAsBefore", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ statusBar: document.createElement("span") }), "test-ribbon");
+        expect(rowKinds()).toEqual(["ribbon-tabbar-tabs", "ribbon-tabbar-status", "ribbon-collapse-btn"]);
+        ribbon.destroy();
+    });
+
+    test("Header_WithoutApp_Throws", () =>
+    {
+        expect(() => createRibbon(makeOptions({ header: {} as never }), "test-ribbon")).toThrow(/header needs app/);
+    });
+
+    test("Header_WithoutAppName_Throws", () =>
+    {
+        expect(() => createRibbon(makeOptions({ header: { app: { name: "" } } }), "test-ribbon"))
+            .toThrow(/header.app needs a name/);
+    });
+
+    test("Header_DrawsThePartsInOrder", () =>
+    {
+        const { ribbon, switcher } = headerRibbon();
+        const start = container.querySelector(".ribbon-header-start") as HTMLElement;
+        const parts = Array.from(start.children).map((el) => el.id || el.className.split(" ")[0]);
+        expect({ row: rowKinds(), parts, switcherIsFirst: start.firstElementChild === switcher }).toEqual({
+            row: ["ribbon-header-start", "ribbon-tabbar-tabs", "ribbon-header-search", "ribbon-tabbar-status",
+                "ribbon-collapse-btn"],
+            parts: ["switcher", "ribbon-header-app", "ribbon-header-document", "ribbon-header-tenant"],
+            switcherIsFirst: true,
+        });
+        ribbon.destroy();
+    });
+
+    test("AppMenu_IsAMenuBarOfOneMenuNamedForTheApp", () =>
+    {
+        const { ribbon } = headerRibbon();
+        const bar = container.querySelector(".ribbon-header-app") as HTMLElement;
+        const trigger = bar.querySelector(".ribbon-menu-trigger") as HTMLElement;
+        expect([bar.getAttribute("role"), trigger.getAttribute("role"), trigger.textContent?.trim()])
+            .toEqual(["menubar", "menuitem", "Diagrams"]);
+        ribbon.destroy();
+    });
+
+    test("AppMenu_WithoutAMenu_IsPlainText", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ header: { app: { name: "Diagrams" } } }), "test-ribbon");
+        const app = container.querySelector(".ribbon-header-app") as HTMLElement;
+        expect([app.tagName, app.getAttribute("role"), app.querySelector("button")]).toEqual(["SPAN", null, null]);
+        ribbon.destroy();
+    });
+
+    test("AppMenu_PressOnTheTrigger_OpensTheMenu", () =>
+    {
+        const { ribbon } = headerRibbon();
+        const trigger = container.querySelector(".ribbon-header-app .ribbon-menu-trigger") as HTMLElement;
+        trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        trigger.click();
+        expect(trigger.getAttribute("aria-expanded")).toBe("true");
+        ribbon.destroy();
+    });
+
+    test("AppMenu_PressOutside_ClosesTheMenu", () =>
+    {
+        const { ribbon } = headerRibbon();
+        const trigger = container.querySelector(".ribbon-header-app .ribbon-menu-trigger") as HTMLElement;
+        trigger.click();
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        ribbon.destroy();
+    });
+
+    test("AppMenu_ItemClick_ReportsTheItemId", () =>
+    {
+        const { ribbon, heard } = headerRibbon();
+        (container.querySelector(".ribbon-header-app .ribbon-menu-trigger") as HTMLElement).click();
+        const save = Array.from(container.querySelectorAll<HTMLElement>(".ribbon-menu-entry"))
+            .find((el) => el.textContent === "Save") as HTMLElement;
+        save.click();
+        expect(heard).toEqual([{ controlId: "save", value: null }]);
+        ribbon.destroy();
+    });
+
+    test("AppMenu_ItemWithHref_DrawsALink", () =>
+    {
+        const { ribbon } = headerRibbon();
+        const link = Array.from(container.querySelectorAll<HTMLElement>(".ribbon-menu-entry"))
+            .find((el) => el.textContent === "Documentation") as HTMLElement;
+        expect([link.tagName, link.getAttribute("href"), link.getAttribute("role")])
+            .toEqual(["A", "/docs/", "menuitem"]);
+        ribbon.destroy();
+    });
+
+    test("MenuItem_WithAScriptHref_Throws", () =>
+    {
+        expect(() => createRibbon(makeOptions({ header: { app: { name: "Diagrams", menu: [
+            { id: "x", label: "X", children: [{ id: "bad", label: "Bad", href: "javascript:alert(1)" }] }] } } }),
+        "test-ribbon")).toThrow(/"bad" has href/);
+    });
+
+    test("MenuItem_WithARelativeHref_IsALinkOnAnyPage", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ header: { app: { name: "Diagrams", menu: [
+            { id: "home", label: "Home", href: "/" }, { id: "up", label: "Up", href: "../index.html" }] } } }),
+        "test-ribbon");
+        const hrefs = Array.from(container.querySelectorAll("a.ribbon-menu-entry")).map((a) => a.getAttribute("href"));
+        expect(hrefs).toEqual(["/", "../index.html"]);
+        ribbon.destroy();
+    });
+
+    test("AppMenu_ArrowRightOnAPlainItem_StaysInTheMenu", () =>
+    {
+        const { ribbon } = headerRibbon();
+        const trigger = container.querySelector(".ribbon-header-app .ribbon-menu-trigger") as HTMLElement;
+        trigger.focus();
+        press("ArrowDown");
+        press("ArrowDown");
+        press("ArrowRight");
+        expect([focusedLabel(), trigger.getAttribute("aria-expanded")]).toEqual(["Save", "true"]);
+        ribbon.destroy();
+    });
+
+    test("Search_Press_ReportsTheSearchId", () =>
+    {
+        const { ribbon, heard } = headerRibbon();
+        const search = container.querySelector(".ribbon-header-search") as HTMLElement;
+        search.click();
+        expect([heard, search.getAttribute("aria-label"), search.textContent]).toEqual(
+            [[{ controlId: "search", value: null }], "Search", "SearchCtrl K"]);
+        ribbon.destroy();
+    });
+
+    test("DocumentName_Enter_ReportsTheNewName", () =>
+    {
+        const { ribbon, heard } = headerRibbon();
+        renameTo("  Network plan 2 ", "Enter");
+        expect([heard, docName().textContent, docName().getAttribute("aria-label"), document.activeElement])
+            .toEqual([[{ controlId: "doc-name", value: "Network plan 2" }], "Network plan 2",
+                "Rename Network plan 2", docName()]);
+        ribbon.destroy();
+    });
+
+    test("DocumentName_Escape_KeepsTheOldName", () =>
+    {
+        const { ribbon, heard } = headerRibbon();
+        renameTo("Something else", "Escape");
+        expect([heard, docName().textContent]).toEqual([[], "Network plan"]);
+        ribbon.destroy();
+    });
+
+    test("DocumentName_Empty_IsRefused", () =>
+    {
+        const { ribbon, heard } = headerRibbon();
+        renameTo("   ", "Enter");
+        expect([heard, docName().textContent]).toEqual([[], "Network plan"]);
+        ribbon.destroy();
+    });
+
+    test("DocumentName_NotEditable_IsText", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ header: { app: { name: "Diagrams" },
+            document: { id: "d", name: "Plan" } } }), "test-ribbon");
+        expect(docName().tagName).toBe("SPAN");
+        ribbon.destroy();
+    });
+
+    test("SetHeader_ChangesOnlyTheGivenFields", () =>
+    {
+        const { ribbon, switcher } = headerRibbon();
+        ribbon.setHeader({ tenantName: "Globex" });
+        const tenant = container.querySelector(".ribbon-header-tenant")?.textContent;
+        expect([tenant, docName().textContent, (container.querySelector(".ribbon-header-start") as HTMLElement)
+            .firstElementChild === switcher]).toEqual(["Globex", "Network plan", true]);
+        ribbon.destroy();
+    });
+
+    test("SetHeader_WithoutSearch_RemovesTheButton", () =>
+    {
+        const { ribbon } = headerRibbon();
+        ribbon.setHeader({ search: undefined });
+        expect(container.querySelector(".ribbon-header-search")).toBeNull();
+        ribbon.destroy();
+    });
+
+    test("SetHeader_WithoutAHeader_Throws", () =>
+    {
+        const ribbon = createRibbon(makeOptions(), "test-ribbon");
+        expect(() => ribbon.setHeader({ tenantName: "Acme" })).toThrow(/has no header/);
+        ribbon.destroy();
+    });
+
+    test("AppSwitcher_StaysInTheRowWhenTheRowIsRebuilt", () =>
+    {
+        const { ribbon, switcher } = headerRibbon();
+        ribbon.addTab(makeTab({ id: "view", label: "View" }));
+        expect(switcher.parentElement?.className).toBe("ribbon-header-start");
+        ribbon.destroy();
+    });
+});
