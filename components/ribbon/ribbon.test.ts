@@ -204,7 +204,8 @@ describe("accessibility", () =>
         const row = container.querySelector(".ribbon-tabbar") as HTMLElement;
         const kinds = Array.from(row.children).map((el) => el.className.split(" ")[0]);
         expect({ role: row.getAttribute("role"), kinds })
-            .toEqual({ role: null, kinds: ["ribbon-tabbar-tabs", "ribbon-tabbar-status", "ribbon-collapse-btn"] });
+            .toEqual({ role: null,
+                kinds: ["ribbon-tabbar-tabs", "ribbon-tab-more", "ribbon-tabbar-status", "ribbon-collapse-btn"] });
         ribbon.destroy();
     });
 
@@ -5899,7 +5900,8 @@ describe("header", () =>
     test("Header_Absent_DrawsTheRowAsBefore", () =>
     {
         const ribbon = createRibbon(makeOptions({ statusBar: document.createElement("span") }), "test-ribbon");
-        expect(rowKinds()).toEqual(["ribbon-tabbar-tabs", "ribbon-tabbar-status", "ribbon-collapse-btn"]);
+        expect(rowKinds())
+            .toEqual(["ribbon-tabbar-tabs", "ribbon-tab-more", "ribbon-tabbar-status", "ribbon-collapse-btn"]);
         ribbon.destroy();
     });
 
@@ -5920,8 +5922,8 @@ describe("header", () =>
         const start = container.querySelector(".ribbon-header-start") as HTMLElement;
         const parts = Array.from(start.children).map((el) => el.id || el.className.split(" ")[0]);
         expect({ row: rowKinds(), parts, switcherIsFirst: start.firstElementChild === switcher }).toEqual({
-            row: ["ribbon-header-start", "ribbon-tabbar-tabs", "ribbon-header-search", "ribbon-tabbar-status",
-                "ribbon-collapse-btn"],
+            row: ["ribbon-header-start", "ribbon-tabbar-tabs", "ribbon-tab-more", "ribbon-header-search",
+                "ribbon-tabbar-status", "ribbon-collapse-btn"],
             parts: ["switcher", "ribbon-header-app", "ribbon-header-document", "ribbon-header-tenant"],
             switcherIsFirst: true,
         });
@@ -6091,5 +6093,160 @@ describe("header", () =>
         ribbon.addTab(makeTab({ id: "view", label: "View" }));
         expect(switcher.parentElement?.className).toBe("ribbon-header-start");
         ribbon.destroy();
+    });
+});
+
+// ============================================================================
+// MORE (specs/ribbon-header.prd.md, section 5)
+// ============================================================================
+
+/** Gives the tablist a layout jsdom lacks: each visible tab is `perTab` px wide, in `room` px. */
+function stubTabRow(perTab: number, room: number): void
+{
+    const list = container.querySelector(".ribbon-tabbar-tabs") as HTMLElement;
+    const visible = (): number => Array.from(list.children).filter((t) =>
+        !t.classList.contains("ribbon-tab-folded") && (t as HTMLElement).style.display !== "none").length;
+    Object.defineProperty(list, "scrollWidth", { configurable: true, get: () => visible() * perTab });
+    Object.defineProperty(list, "clientWidth", { configurable: true, get: () => room });
+}
+
+function fiveTabs(active = "a"): Ribbon
+{
+    return createRibbon(makeOptions({
+        tabs: ["a", "b", "c", "d", "e"].map((id) => makeTab({ id, label: id.toUpperCase() })),
+        activeTabId: active,
+    }), "test-ribbon");
+}
+
+function shownTabs(): string[]
+{
+    return Array.from(container.querySelectorAll<HTMLElement>(".ribbon-tab"))
+        .filter((t) => !t.classList.contains("ribbon-tab-folded")).map((t) => t.textContent as string);
+}
+
+function moreBtn(): HTMLElement
+{
+    return container.querySelector(".ribbon-tab-more") as HTMLElement;
+}
+
+describe("More", () =>
+{
+    test("More_TabsThatFit_StaysHidden", () =>
+    {
+        const ribbon = fiveTabs();
+        stubTabRow(100, 600);
+        ribbon.setActiveTab("a");
+        expect([shownTabs().length, moreBtn().hidden]).toEqual([5, true]);
+        ribbon.destroy();
+    });
+
+    test("More_FoldsTheLastTabsUntilTheRestFit", () =>
+    {
+        const ribbon = fiveTabs();
+        stubTabRow(100, 250);
+        ribbon.setActiveTab("a");
+        expect([shownTabs(), moreBtn().hidden]).toEqual([["A", "B"], false]);
+        ribbon.destroy();
+    });
+
+    test("More_NeverFoldsTheActiveTab", () =>
+    {
+        const ribbon = fiveTabs("e");
+        stubTabRow(100, 250);
+        ribbon.setActiveTab("e");
+        expect(shownTabs()).toEqual(["A", "E"]);
+        ribbon.destroy();
+    });
+
+    test("More_PickingAFoldedTab_ShowsItAndFoldsAnotherInItsPlace", () =>
+    {
+        const ribbon = fiveTabs();
+        stubTabRow(100, 250);
+        ribbon.setActiveTab("a");
+        moreBtn().click();
+        const items = Array.from(container.querySelectorAll<HTMLElement>(".ribbon-tab-more-menu .ribbon-menu-entry"));
+        const listed = items.map((i) => i.textContent);
+        (items.find((i) => i.textContent === "D") as HTMLElement).click();
+        expect({ listed, active: ribbon.getActiveTab(), shown: shownTabs(),
+            focused: document.activeElement?.textContent, menu: container.querySelector(".ribbon-tab-more-menu") })
+            .toEqual({ listed: ["C", "D", "E"], active: "d", shown: ["A", "D"], focused: "D", menu: null });
+        ribbon.destroy();
+    });
+
+    test("More_ArrowDown_OpensTheMenuAtItsFirstTab_AndEscapeReturnsToMore", () =>
+    {
+        const ribbon = fiveTabs();
+        stubTabRow(100, 250);
+        ribbon.setActiveTab("a");
+        moreBtn().focus();
+        press("ArrowDown");
+        const first = focusedLabel();
+        press("ArrowDown");
+        const second = focusedLabel();
+        press("Escape");
+        expect([first, second, document.activeElement, moreBtn().getAttribute("aria-expanded")])
+            .toEqual(["C", "D", moreBtn(), "false"]);
+        ribbon.destroy();
+    });
+
+    test("More_ArrowKeysOnTheTabs_SkipFoldedTabs", () =>
+    {
+        const ribbon = fiveTabs();
+        stubTabRow(100, 250);
+        ribbon.setActiveTab("a");
+        (container.querySelector(".ribbon-tab") as HTMLElement).focus();
+        press("ArrowRight");
+        const next = document.activeElement?.textContent;
+        press("ArrowRight");
+        expect([next, document.activeElement?.textContent]).toEqual(["B", "A"]);
+        ribbon.destroy();
+    });
+
+    test("More_InAHeader_ComesAfterTheCustomerAndSearchAndBeforeTheDocument", () =>
+    {
+        const { ribbon } = headerRibbon({
+            tabs: ["a", "b", "c", "d", "e"].map((id) => makeTab({ id, label: id.toUpperCase() })),
+            activeTabId: "a",
+        });
+        stubTabRow(100, 250);
+        ribbon.setActiveTab("a");
+        const row = container.querySelector(".ribbon-tabbar") as HTMLElement;
+        const folds = Array.from(row.classList).filter((c) => c.startsWith("ribbon-fold-"));
+        expect([folds, shownTabs()]).toEqual([["ribbon-fold-tenant", "ribbon-fold-search"], ["A", "B"]]);
+        ribbon.destroy();
+    });
+
+    test("More_FoldedTabs_DoNotChangeTheSavedState", () =>
+    {
+        const ribbon = createRibbon(makeOptions({
+            tabs: [makeTab({ id: "a", label: "A" }), makeTab({ id: "b", label: "B" }),
+                makeTab({ id: "ctx", label: "Ctx", contextual: true })],
+            activeTabId: "a",
+        }), "test-ribbon");
+        ribbon.showContextualTab("ctx");
+        stubTabRow(100, 150);
+        ribbon.setActiveTab("a");
+        expect([shownTabs(), ribbon.getState().contextualTabs]).toEqual([["A", "Ctx"], { ctx: true }]);
+        ribbon.destroy();
+    });
+
+    test("More_AFitQueuedBeforeDestroy_DoesNothingAfterIt", () =>
+    {
+        const frames: FrameRequestCallback[] = [];
+        const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((frame) =>
+        {
+            frames.push(frame);
+            return frames.length;
+        });
+        const ribbon = fiveTabs();
+        ribbon.destroy();
+        raf.mockRestore();
+        const thrown: string[] = [];
+        for (const frame of frames)
+        {
+            try { frame(0); }
+            catch (error) { thrown.push(String(error)); }
+        }
+        expect({ queued: frames.length > 0, thrown }).toEqual({ queued: true, thrown: [] });
     });
 });

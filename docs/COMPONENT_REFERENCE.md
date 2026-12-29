@@ -20389,6 +20389,11 @@ ribbon.on("controlClick", function (click) {
 | Escape | Split menu | Close, and return the focus to the arrow part |
 | Tab | Split menu | Close |
 | ArrowLeft, Escape | Menu bar submenu | Close the submenu, and return the focus to its item |
+| ArrowDown, Enter, Space | More | Open the menu of the folded tabs, focused on the first |
+| ArrowUp | More | Open the menu of the folded tabs, focused on the last |
+| ArrowDown/Up, Home/End | More's menu | Move between the folded tabs, wrapping |
+| Enter | More's menu | Show that tab, and move the focus to it |
+| Escape | More's menu | Close, and return the focus to More |
 | Enter, click | Header document name | Rename: the name becomes a field |
 | Enter | Document name field | Commit the new name |
 | Escape | Document name field | Put the old name back |
@@ -20468,6 +20473,12 @@ Groups progressively collapse as the ribbon narrows:
 
 Groups with lower `collapsePriority` collapse first. A `ResizeObserver` triggers recalculation (debounced 150ms).
 
+## Tabs That Do Not Fit
+
+When the tabs do not fit their row, the last tabs fold into **More**, one at a time, until the rest fit. **More** sits after the tabs and opens a menu of the folded tabs. Picking one shows that tab: it is active now, so it comes back into the row and the last tab still in the row folds in its place. The active tab and visible contextual tabs never fold. As the row widens, the tabs come back. With a `header`, the customer's name and search's text go first, then tabs fold, then the document's width and the app's name (see [Header](#header)). This applies to every Ribbon. Before, the tabs scrolled out of sight.
+
+A folded tab keeps its key tip: pressing its letter after Alt shows it, although no badge shows for it while it is folded. Folding does not change `getState()`. If even one tab and **More** do not fit, the tablist scrolls.
+
 ## Layout Integration
 
 The Ribbon uses `position: relative` (not fixed), making it embeddable in any layout container:
@@ -20546,6 +20557,7 @@ div.ribbon
 │   │   └── span.ribbon-header-tenant
 │   ├── div.ribbon-tabbar-tabs [role="tablist"]   ← scrolls when the tabs do not fit
 │   │   └── button.ribbon-tab [role="tab"]
+│   ├── button.ribbon-tab-more            ← shown while tabs are folded
 │   ├── button.ribbon-header-search       ← with header.search
 │   ├── div.ribbon-tabbar-status          ← optional right-aligned status slot
 │   │   └── [consumer HTMLElement]

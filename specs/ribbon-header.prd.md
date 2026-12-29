@@ -198,7 +198,7 @@ Tab moves through the row in the order of section 4.1: the switcher, the app's m
 
 - The tabs keep their keys. Left and Right move between tabs, and Enter or Space shows one. `handleTabBarKeyDown` already does nothing when focus is not on a tab, so the header's parts keep their own keys.
 - The app's menu and **More** open with Enter, Space or Down. Up and Down move in the menu, Right opens a submenu, Left closes it, and Escape closes the menu and returns focus to its button. These are the menu bar's keys since #419. (This spec first said the menu bar had them already. It did not.)
-- Alt shows key tips. The app's menu shows `app.keyTip` when it is given. Folded tabs show their key tips inside **More** when it is open.
+- Alt shows key tips. The app's menu shows `app.keyTip` when it is given. A folded tab keeps its key tip: pressing its letter shows the tab, although no badge shows for it while it is folded. (This spec first said the badges show inside **More**. The build kept the letters and left the badges out.)
 - The new keydown handlers start with `if (typeof e.key !== "string") { return; }` and call `logTrace`.
 - The Ribbon adds no landmark, because a Ribbon can also sit inside a panel. A host that uses it as the page header puts it in a `<header>` element.
 

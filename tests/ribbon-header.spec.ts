@@ -63,11 +63,16 @@ function shown(page: Page, selector: string): Promise<boolean>
     }, selector);
 }
 
-/** The folds the row has taken, by name. */
+/** The folds the row has taken, by name, and "more" when tabs have folded into More. */
 function folds(page: Page): Promise<string[]>
 {
-    return page.evaluate(() => Array.from((document.querySelector(".ribbon-tabbar") as Element).classList)
-        .filter((c) => c.startsWith("ribbon-fold-")).map((c) => c.replace("ribbon-fold-", "")));
+    return page.evaluate(() =>
+    {
+        const taken = Array.from((document.querySelector(".ribbon-tabbar") as Element).classList)
+            .filter((c) => c.startsWith("ribbon-fold-")).map((c) => c.replace("ribbon-fold-", ""));
+        const more = (document.querySelector(".ribbon-tab-more") as HTMLElement).offsetWidth > 0;
+        return more ? [...taken, "more"] : taken;
+    });
 }
 
 test.describe("Ribbon header", () =>
@@ -118,13 +123,14 @@ test.describe("Ribbon header", () =>
     test("as the row narrows the header folds in order, and unfolds as it widens", async ({ page }) =>
     {
         const seen: string[][] = [];
-        for (const width of [1440, 820, 600, 1440])
+        for (const width of [1440, 820, 600, 420, 1440])
         {
             await page.setViewportSize({ width, height: 500 });
             await page.waitForTimeout(400);
             seen.push(await folds(page));
         }
-        expect(seen).toEqual([[], ["tenant", "search"], ["tenant", "search", "document", "app-name"], []]);
+        expect(seen).toEqual([[], ["tenant", "search"], ["tenant", "search", "more"],
+            ["tenant", "search", "document", "app-name", "more"], []]);
     });
 
     test("Tab moves through the row in order", async ({ page }) =>
