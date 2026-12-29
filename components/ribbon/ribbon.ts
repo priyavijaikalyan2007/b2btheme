@@ -2482,7 +2482,7 @@ export class RibbonImpl implements Ribbon
             }
             if (item.icon)
             {
-                const icon = createElement("i", []);
+                const icon = createElement("i", [`${CLS}-split-menu-icon`]);
                 addIconClasses(icon, item.icon);
                 btn.appendChild(icon);
             }
