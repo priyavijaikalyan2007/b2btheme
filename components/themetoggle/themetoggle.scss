@@ -86,6 +86,14 @@
 // ============================================================================
 
 @media (any-pointer: coarse) {
+    // The border is drawn inside the toggle, so 44 px buttons make a 44 px toggle, which fits the Ribbon's tab
+    // row on a touch screen (#429).
+    .themetoggle {
+        border: none;
+        outline: 1px solid var(--theme-border-color);
+        outline-offset: -1px;
+    }
+
     .themetoggle-btn {
         min-width: 44px;
         min-height: 44px;

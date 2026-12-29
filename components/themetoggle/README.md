@@ -99,7 +99,7 @@ The key takes letters, digits, `.`, `_` and `-`, up to 64 of them. Any other key
 
 ## Pointer and touch
 
-- **Targets.** Under a coarse pointer each mode button is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
+- **Targets.** Under a coarse pointer each mode button is 44 px (`TOUCH_EXPERIENCE.md` section 7), and the toggle draws its border inside itself, so it is 44 px tall and fits the Ribbon's tab row (#429). With a mouse it is 26 px. Hover colors show only on a device with hover.
 
 ## Keyboard
 
