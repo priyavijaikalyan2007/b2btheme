@@ -23,7 +23,7 @@ import { describe, expect, test } from "vitest";
 
 interface Workflow
 {
-    on: Record<string, { paths: string[] }>;
+    on: Record<string, { paths: string[]; "paths-ignore": string[] }>;
 }
 
 function triggers(file: string): Workflow["on"]
@@ -33,6 +33,7 @@ function triggers(file: string): Workflow["on"]
 
 const CI = triggers(".github/workflows/ci.yml");
 const DOCS = triggers(".github/workflows/docs.yml");
+const CODEQL = triggers(".github/workflows/codeql.yml");
 
 /** The scripts that docs.yml runs, read from its `run:` lines. */
 const DOCS_STEPS = [...readFileSync(".github/workflows/docs.yml", "utf8").matchAll(/run: .*?(scripts\/[\w./-]+)/g)]
@@ -156,4 +157,24 @@ describe("ci.yml paths", () =>
 
         expect(unchecked).toEqual([]);
     });
+});
+
+describe("the CodeQL scan", () =>
+{
+    /** GitHub skips a workflow by paths-ignore only when every changed file matches one of the patterns. */
+    const skipsScan = (file: string, event: "push" | "pull_request"): boolean =>
+        CODEQL[event]["paths-ignore"].some((p) => globToRegExp(p).test(file));
+
+    test.each(["agentknowledge/history.jsonl", "agentknowledge/decisions.yaml", "agentknowledge/concepts.yaml"])(
+        "%s alone starts no scan, and docs.yml still checks it", (file) =>
+        {
+            expect([skipsScan(file, "push"), skipsScan(file, "pull_request"), runsFor(file, DOCS.push.paths)])
+                .toEqual([true, true, true]);
+        });
+
+    test.each(["components/ribbon/ribbon.ts", "scripts/check-history.py", "specs/ribbon-header.prd.md"])(
+        "%s starts a scan", (file) =>
+        {
+            expect([skipsScan(file, "push"), skipsScan(file, "pull_request")]).toEqual([false, false]);
+        });
 });
