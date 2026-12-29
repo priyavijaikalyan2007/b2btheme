@@ -1,0 +1,68 @@
+{
+    "about": "Each recipe files its icon in the category the fluent-ui pack uses for its base or its nearest icon. Each recipe draws a Fluent UI base with a Fluent UI badge in its bottom-right corner, cut from the base by a gap, as Fluent UI's own badged icons are. A recipe lists only the sizes where Fluent UI draws its base. Ribbon commands that Fluent UI cannot build are drawn in the assets repository instead.",
+    "recipes": [
+        {
+            "name": "boundary-lock",
+            "category": "security",
+            "base": "select_object",
+            "badge": "lock_closed",
+            "variants": ["regular", "filled"],
+            "description": "Locks the boundary of an area, so its contents stay inside it.",
+            "keywords": ["boundary", "lock", "area", "frame", "region"]
+        },
+        {
+            "name": "diagram-check",
+            "category": "text-editing",
+            "base": "diagram",
+            "badge": "checkmark_circle",
+            "variants": ["regular", "filled"],
+            "description": "Checks a diagram.",
+            "keywords": ["diagram", "check", "validate", "verify"]
+        },
+        {
+            "name": "image-recolour",
+            "category": "media",
+            "base": "image",
+            "badge": "drop",
+            "variants": ["regular", "filled"],
+            "description": "Recolours an image.",
+            "keywords": ["image", "recolour", "recolor", "tint", "colour", "color"]
+        },
+        {
+            "name": "image-greyscale",
+            "category": "media",
+            "base": "image",
+            "badge": "circle_half_fill",
+            "variants": ["regular", "filled"],
+            "description": "Turns an image to greyscale.",
+            "keywords": ["image", "greyscale", "grayscale", "monochrome", "desaturate"]
+        },
+        {
+            "name": "image-add",
+            "category": "media",
+            "base": "image",
+            "badge": "add_circle",
+            "variants": ["color"],
+            "description": "Adds an image. Fluent UI draws image-add in regular and filled but not in colour.",
+            "keywords": ["image", "add", "insert", "picture"]
+        },
+        {
+            "name": "link-add",
+            "category": "text-editing",
+            "base": "link",
+            "badge": "add_circle",
+            "variants": ["color"],
+            "description": "Adds a link. Fluent UI draws link-add in regular and filled but not in colour.",
+            "keywords": ["link", "add", "insert", "hyperlink"]
+        },
+        {
+            "name": "paste",
+            "category": "text-editing",
+            "base": "clipboard",
+            "badge": "document",
+            "variants": ["color"],
+            "description": "Pastes from the clipboard. Fluent UI draws clipboard-paste in regular and filled but not in colour.",
+            "keywords": ["paste", "clipboard", "insert"]
+        }
+    ]
+}

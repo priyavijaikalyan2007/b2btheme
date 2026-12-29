@@ -22,6 +22,7 @@ import { writePack } from "./write-pack.mjs";
 import * as fluentUi from "./fluent-ui.mjs";
 import * as fluentEmoji from "./fluent-emoji.mjs";
 import * as cloud from "./cloud.mjs";
+import * as outcrop from "./outcrop.mjs";
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const SOURCES = JSON.parse(fs.readFileSync(path.join(HERE, "sources.json"), "utf8"));
@@ -43,6 +44,14 @@ const ADAPTERS = {
         const git = sparseCheckout(source.git, path.join(dir, "git"));
         const icons = fluentUi.collect(path.join(pkg, "icons"), path.join(git, "assets"),
             readJson("fluent-ui.categories.json"));
+        return { icons, licenseSrc: path.join(git, "LICENSE") };
+    },
+    outcrop: (source) =>
+    {
+        const dir = workDir("outcrop");
+        const pkg = fetchNpmTarball(source.svg, path.join(dir, "npm"));
+        const git = sparseCheckout(source.git, path.join(dir, "git"));
+        const icons = outcrop.collect(path.join(pkg, "icons"), readJson("outcrop.recipes.json"), path.join(dir, "out"));
         return { icons, licenseSrc: path.join(git, "LICENSE") };
     },
     "fluent-emoji": (source) =>

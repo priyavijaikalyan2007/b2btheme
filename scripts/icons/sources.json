@@ -84,5 +84,31 @@
     "variants": ["color"],
     "square": false,
     "subset": "the curated set first published in cloud-icons/ (2026-02-09)"
+  },
+  "outcrop": {
+    "title": "Outcrop icons",
+    "license": "MIT",
+    "licenseFile": "LICENSE",
+    "copyright": "Copyright (c) 2020 Microsoft Corporation (Fluent UI System Icons); compositions copyright (c) 2026 Outcrop Inc",
+    "homepage": "https://github.com/microsoft/fluentui-system-icons",
+    "svg": {
+      "npm": "@fluentui/svg-icons",
+      "version": "1.1.345",
+      "integrity": "sha512-Mz5e5BFKtvRN5Yiwrs5JqZRKgd8Rt8S3YiCAuwOWudmm7NA14Y8Ijr8QzMrE6gtNdoUP6/om7ue0lBQJLL57Mw=="
+    },
+    "git": {
+      "repo": "https://github.com/microsoft/fluentui-system-icons.git",
+      "commit": "73ec879377b1f412f33aca4a128aa967e6c238f0",
+      "paths": ["/LICENSE"]
+    },
+    "variants": ["regular", "filled", "color"],
+    "square": true,
+    "subset": "Ribbon commands that Fluent UI has no icon for but can show as a Fluent UI base with a Fluent UI badge, at 16, 24 and 32 px where Fluent UI draws the base (scripts/icons/outcrop.recipes.json)",
+    "changes": "each icon is a Fluent UI base with a Fluent UI badge in its bottom-right corner, cut from the base by a gap, as Fluent UI's own badged icons are. The paths of both are copied unchanged.",
+    "trademark": "Microsoft and Fluent are trademarks of Microsoft Corporation.",
+    "css": [
+      { "file": "outcrop-color.css", "match": "-color$", "mask": false },
+      { "file": "outcrop-mono.css", "match": "-(regular|filled)$", "mask": true }
+    ]
   }
 }

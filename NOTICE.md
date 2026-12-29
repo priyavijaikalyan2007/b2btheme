@@ -21,6 +21,24 @@ trademark rights, and inclusion implies no endorsement.
 
 ---
 
+## Outcrop icons
+
+The `icon-packs/outcrop` pack, served at `/icons/outcrop/`, is built from
+Microsoft's Fluent UI System Icons (npm `@fluentui/svg-icons` 1.1.345). Each
+icon places a Fluent UI badge on a Fluent UI base and cuts a gap around it
+(`scripts/icons/outcrop.recipes.json`). The paths of both are copied
+unchanged.
+
+    MIT License
+
+    Copyright (c) 2020 Microsoft Corporation
+
+The full licence text ships beside the icons as `LICENSE`. Microsoft and
+Fluent are trademarks of Microsoft Corporation; the MIT licence grants no
+trademark rights, and inclusion implies no endorsement.
+
+---
+
 ## Fluent Emoji
 
 The `icon-packs/fluent-emoji` pack, served at `/icons/fluent-emoji/`, contains

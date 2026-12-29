@@ -48,9 +48,9 @@ Redistributed by static.outcrop.us under ${source.license}. See ${licenceFile} i
 - Subset: ${source.subset}
 - Files: ${manifest.fileCount} SVGs in ${categoryCount} categories (see manifest.json)
 
-Changes: files were renamed to \`<name>-<size>-<variant>.svg\` and grouped into
+Changes: ${source.changes ?? `files were renamed to \`<name>-<size>-<variant>.svg\` and grouped into
 category folders. The SVG files are otherwise byte-for-byte identical to the
-source. Docs: ${DOCS_URL}
+source.`} Docs: ${DOCS_URL}
 `;
 }
 

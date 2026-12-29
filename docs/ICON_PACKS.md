@@ -29,6 +29,7 @@ and `/icons/fonts/*` is unchanged.
 | `aws` | AWS Architecture Icons: services (64 px), resources (48 px) and category icons | 897 | 898 | AWS terms, diagrams only | [aws.amazon.com/architecture/icons](https://aws.amazon.com/architecture/icons/) |
 | `azure` | Microsoft Azure architecture icons | 676 | 676 | Microsoft terms, diagrams only | [learn.microsoft.com](https://learn.microsoft.com/en-us/azure/architecture/icons/) |
 | `gcp` | Google Cloud product icons | 216 | 216 | Google brand permissions, diagrams only | [cloud.google.com/icons](https://cloud.google.com/icons) |
+| `outcrop` | Ribbon commands that Fluent UI has no icon for, each a Fluent UI base with a Fluent UI badge: regular, filled and colour at 16, 24 and 32 px where Fluent UI draws the base | 7 | 26 | MIT | `scripts/icons/outcrop.recipes.json` in this repository |
 
 Every pack folder also serves:
 - `manifest.json`: every icon with its files, keywords and category;
@@ -54,12 +55,14 @@ https://static.outcrop.us/icons/<pack>/<category>/<name>-<size>-<variant>.svg
 | `aws` | `service`, `resource`, `category` | `/icons/aws/compute/aws-fargate-64-service.svg` |
 | `azure` | `color` | `/icons/azure/monitor/application-insights-18-color.svg` |
 | `gcp` | `color` | `/icons/gcp/databases/cloud-sql-24-color.svg` |
+| `outcrop` | `regular`, `filled`, `color` | `/icons/outcrop/media/image-recolour-24-regular.svg` |
 
 **Categories:**
 - **Fluent UI:** derived from each icon's name. The first word that names a topic decides, so `document-edit` goes in `documents-files` and `calendar-clock` in `calendar-time`. The topics are `ai`, `arrows`, `calendar-time`, `commerce`, `communication`, `data-charts`, `devices`, `documents-files`, `layout-shapes`, `maps-places`, `media`, `objects`, `people`, `security`, `settings-tools`, `status-alerts`, `text-editing`, `weather-nature` and `general`.
 - **Fluent Emoji:** the emoji's Unicode group: `smileys-emotion`, `people-body`, `animals-nature`, `food-drink`, `travel-places`, `activities`, `objects`, `symbols` and `flags`. Names are the Unicode CLDR short names, so 😀 is `grinning-face` and 🥇 is `1st-place-medal`.
 - **AWS and Azure:** the providers' own categories.
 - **GCP:** rule-based, because the source has no categories.
+- **Outcrop:** the category the `fluent-ui` pack uses for the icon's base or its nearest icon, so `image-recolour` is in `media` beside `image-edit`.
 - **Icons in more than one category:** when a provider files an icon in several categories, it appears in each of them, and its manifest entry lists the others in `alsoIn`.
 
 ## Manifest
@@ -130,6 +133,8 @@ the icon's file name with the pack in front:
 | `/icons/fluent-ui/fluent-ui-16-regular.css`, `-16-filled.css` | 16 px monochrome | about 250 KB each |
 | `/icons/fluent-ui/fluent-ui-24-regular.css`, `-24-filled.css` | 24 px monochrome | about 365 KB each |
 | `/icons/fluent-ui/fluent-ui-32-regular.css`, `-32-filled.css` | 32 px monochrome, for the 862 regular and 872 filled icons Fluent UI draws at 32 px | about 124 KB each, 9 KB compressed |
+| `/icons/outcrop/outcrop-mono.css` | every outcrop regular and filled icon | 3 KB |
+| `/icons/outcrop/outcrop-color.css` | every outcrop colour icon | 1 KB |
 | `/icons/fluent-emoji/fluent-emoji.css` | every emoji in the default tone | 158 KB |
 | `/icons/fluent-emoji/fluent-emoji-tones.css` | the five other skin tones | 206 KB |
 
@@ -137,7 +142,7 @@ the icon's file name with the pack in front:
 - **Colour and theme:** colour icons keep their palette in light and dark themes. Monochrome icons are masks over `currentColor`, so they follow the text colour as Bootstrap Icons do.
 - **What `icon` takes:**
   - **Ribbon:** one class or a class string (`"bi bi-scissors"`).
-  - **InlineToolbar and ContextMenu:** the same, and a bare Bootstrap Icons name (`"folder-plus"`) as before. A value with a space, or one that starts with `bi-` or a pack prefix (`fluent-ui-`, `fluent-emoji-`, `aws-`, `azure-`, `gcp-`), is used as given; anything else gets `bi bi-` in front. A checked ContextMenu item still shows its checkmark.
+  - **InlineToolbar and ContextMenu:** the same, and a bare Bootstrap Icons name (`"folder-plus"`) as before. A value with a space, or one that starts with `bi-` or a pack prefix (`fluent-ui-`, `fluent-emoji-`, `aws-`, `azure-`, `gcp-`), is used as given; anything else gets `bi bi-` in front. A checked ContextMenu item still shows its checkmark. That list does not have `outcrop-` yet. Nor do the lists in ChoiceCards, Feedback, GraphCanvas, ProgressButton, RichButton, SplitButton and TypeBadge, so those components do not show `outcrop` icons yet. The Ribbon, Toolbar and SymbolPicker do.
   - **GraphCanvas** (a node's `icon`): the same rule as InlineToolbar, except a value starting with `bi-` stays a Bootstrap Icons name, as before. The class is drawn in the node's SVG: font icons (Bootstrap Icons, Font Awesome in its two-class form, `"fa-solid fa-user"`) as text in their own font, monochrome pack icons in the secondary text colour, colour ones as they are. `exportPNG()` draws no node icons. See the component README.
   - **TypeBadge and GraphLegend** (a node type's `icon`): the same rule as GraphCanvas, so one stored value shows on the graph, in the type list and in the legend. The badge's `sm`, `md` and `lg` sizes size every icon family; use the `16-` Fluent classes.
   - **ExplorerPicker** (a resource's icon, from a node, an ontology type or `iconResolver`): one class or a class string, used as given (`"bi-file-earmark-code"`, `"fluent-ui-document-16-regular"`, `"fa-solid fa-file"`). It adds no `bi` prefix, so a bare Bootstrap name does not work there.
@@ -208,10 +213,12 @@ the icon's file name with the pack in front:
 | `aws` | Amazon Web Services, AWS and all related names and logos are trademarks of Amazon.com, Inc. or its affiliates | [AWS trademark guidelines](https://aws.amazon.com/trademark-guidelines/) | Use only to depict AWS services in architecture and infrastructure diagrams |
 | `azure` | Microsoft, Azure and all related names and logos are trademarks of Microsoft Corporation | [Microsoft terms of use](https://learn.microsoft.com/en-us/legal/termsofuse) | Use only to depict Azure services in architecture and infrastructure diagrams |
 | `gcp` | Google, Google Cloud and all related names and logos are trademarks of Google LLC | [Google brand permissions](https://about.google/brand-resource-center/) | Use only to depict Google Cloud services in architecture and infrastructure diagrams |
+| `outcrop` | Copyright (c) 2020 Microsoft Corporation for the Fluent UI paths; the compositions copyright (c) 2026 Outcrop Inc | [MIT](https://opensource.org/license/mit), full text at `/icons/outcrop/LICENSE` | Include the copyright lines and MIT permission notice in your app's third-party notices |
 
 **Exact sources:**
 - `fluent-ui`: npm `@fluentui/svg-icons@1.1.345`, verified against its published integrity hash. Metadata and LICENSE come from [microsoft/fluentui-system-icons](https://github.com/microsoft/fluentui-system-icons) at commit `73ec879377b1f412f33aca4a128aa967e6c238f0`, the commit that release was built from.
 - `fluent-emoji`: [microsoft/fluentui-emoji](https://github.com/microsoft/fluentui-emoji) at commit `1ffb34c752ecf5d402f04cfb4b392c77f57c54bc`.
+- `outcrop`: built by `npm run icons:repack -- outcrop` from the same `@fluentui/svg-icons@1.1.345` release and LICENSE as `fluent-ui`.
 - `aws`, `azure` and `gcp`: the curated set first published in this repository's `cloud-icons/` folder (commit `29cae6a1`, 2026-02-09), which was downloaded from each provider's icon page above.
 
 ## What was changed
@@ -221,7 +228,8 @@ the icon's file name with the pack in front:
   - Fluent UI leaves out sizes other than 16, 24 and 32 for regular and filled, the `light` style, the npm package's `RTL/`, `LTR/` and per-language folders, and 7 files whose artwork is off its size's grid. Each exclusion is listed with its reason in `scripts/icons/fluent-ui.categories.json`.
   - Fluent Emoji keeps only the Color style (no 3D, Flat or High Contrast), and leaves out 11 files whose artboard is 32×33 or 33×32 rather than 32×32. Eight emoji (black heart, bomb, elephant, eye in speech bubble, growing heart, hamster, pig nose, rhinoceros) are therefore missing, and three toned emoji lack one tone each. Each exclusion is listed with its reason in `scripts/icons/fluent-emoji.categories.json`.
   - The cloud packs are complete copies of the earlier set.
-- **Nothing else.** Every SVG is byte-for-byte identical to its source.
+- **Outcrop is drawn from parts.** Each of its icons is a Fluent UI base with a Fluent UI badge in the bottom-right corner, where Fluent UI's own badged icons, such as `folder-add`, put theirs. The badge is the 16 px filled drawing (colour for a colour icon), scaled to a circle of radius 4.5 at 16 px, 5.5 at 24 px and 7.5 at 32 px. A mask cuts a gap of 1 px (1.5 px at 32) around it from the base. The paths of both are copied unchanged. An icon has a size only where Fluent UI draws its base.
+- **Nothing else.** Every other SVG is byte-for-byte identical to its source.
 
 ## Trademarks
 
