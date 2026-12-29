@@ -135,7 +135,9 @@ Parts 1 to 4 sit in a new `.ribbon-header-start`. Parts 7 and later sit at the r
 
 ### 4.2 Height
 
-The row stays 32 px tall. Every part must be 30 px tall or less, so that a focus ring fits. Measured in the mocks: AppLauncher at size `"sm"` is 30 px, and PresenceIndicator at size `"sm"` is 28 px. UserMenu at size `"sm"` is 36 px, which is why section 6 adds `"xs"`.
+The row stays 32 px tall. Every part must be 30 px tall or less, so that a focus ring fits. Measured in the mocks: AppLauncher at size `"sm"` is 30 px, and PresenceIndicator at size `"sm"` is 28 px. UserMenu at size `"sm"` is 36 px, which is why section 6 adds `"xs"`. ThemeToggle is 26 px, and goes in the status area before the user menu.
+
+On a touch screen every part is a 44 px target, so the row is 46 px tall, as the quick access toolbar and the menu bar are. The row first stayed 32 px and cut the parts off (#429). ThemeToggle draws its border inside itself there, so it is 44 px tall.
 
 ### 4.3 The app's menu
 
@@ -265,6 +267,9 @@ var ribbon = createRibbon({
 
 createAppLauncher({ apps: apps, activeAppId: "diagrams", showTriggerLabel: false, size: "sm" }, "app-switcher");
 status.appendChild(createPresenceIndicator(null, { people: people, size: "sm" }).getElement());
+var theme = document.createElement("div");
+status.appendChild(theme);
+createThemeToggle({ container: theme, storageKey: "app-theme" });
 var user = document.createElement("div");
 user.id = "user-menu";
 status.appendChild(user);

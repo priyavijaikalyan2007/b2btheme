@@ -24,6 +24,8 @@ $ribbon-z-dropdown:         1060;
 $ribbon-z-backstage:        1070;
 $ribbon-panel-height:       96px;
 $ribbon-tab-h:              32px;
+// A Ribbon row under a coarse pointer: 44 px targets with the 1 px to spare the 32 px tab row has (#429).
+$ribbon-row-h-touch:        46px;
 $ribbon-qat-h:              26px;
 $ribbon-menubar-h:          28px;
 $ribbon-btn-large-w:        60px;
@@ -1995,6 +1997,8 @@ button[class*="ribbon-"]:disabled i
     .ribbon-btn,
     .ribbon-qat-btn,
     .ribbon-collapse-btn,
+    .ribbon-header-app,
+    .ribbon-header-document-name,
     .ribbon-menu-trigger,
     .ribbon-menu-entry,
     .ribbon-split-primary,
@@ -2012,5 +2016,14 @@ button[class*="ribbon-"]:disabled i
     {
         min-width: 44px;
         min-height: 44px;
+    }
+
+    // Each row grows to hold its 44 px targets. Otherwise the tab row cuts them off, and the quick access toolbar's
+    // and the menu bar's spill onto the next row, which takes their taps (#429).
+    .ribbon-qat,
+    .ribbon-menubar,
+    .ribbon-tabbar
+    {
+        height: $ribbon-row-h-touch;
     }
 }
