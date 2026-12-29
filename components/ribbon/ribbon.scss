@@ -196,6 +196,13 @@ $ribbon-ctrl-border-radius: $border-radius;
     z-index: $ribbon-z-dropdown;
 }
 
+// A menu item with an href is a link, and looks like the other items.
+a.ribbon-menu-entry
+{
+    font-weight: $font-weight-normal;
+    text-decoration: none;
+}
+
 .ribbon-menu-entry
 {
     display: flex;
@@ -361,6 +368,186 @@ $ribbon-ctrl-border-radius: $border-radius;
 {
     border-top: 3px solid var(--ribbon-contextual-accent);
     padding-top: 0;
+}
+
+// ── Header (specs/ribbon-header.prd.md) ──
+// The parts before the tabs: the app switcher, the app's name and menu, the document's name and the customer's name.
+.ribbon-header-start
+{
+    display: flex;
+    align-items: center;
+    gap: $sp-6;
+    flex-shrink: 0;
+    padding-right: $sp-8;
+}
+
+.ribbon-header-app
+{
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-6;
+    height: 28px;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: var(--ribbon-tab-active-color);
+    white-space: nowrap;
+
+    .ribbon-menu-trigger
+    {
+        gap: $sp-6;
+        padding: 0 $sp-8;
+        font-weight: inherit;
+        color: inherit;
+    }
+}
+
+.ribbon-header-app-logo
+{
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.ribbon-header-app-chevron
+{
+    font-size: 10px;
+}
+
+.ribbon-header-document
+{
+    display: inline-flex;
+    align-items: center;
+    gap: $sp-4;
+    min-width: 0;
+    font-size: $font-size-sm;
+}
+
+.ribbon-header-document-slash
+{
+    color: var(--theme-text-muted);
+}
+
+.ribbon-header-document-name
+{
+    max-width: 240px;
+    padding: $sp-2 $sp-4;
+    border: none;
+    border-radius: $ribbon-ctrl-border-radius;
+    background: transparent;
+    color: var(--ribbon-tab-active-color);
+    font-size: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+button.ribbon-header-document-name
+{
+    cursor: text;
+
+    @media (hover: hover)
+    {
+        &:hover { background-color: var(--ribbon-control-hover-bg); }
+    }
+}
+
+.ribbon-header-document-input
+{
+    width: 200px;
+    height: 26px;
+    padding: 0 $sp-4;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $ribbon-ctrl-border-radius;
+    background-color: var(--theme-surface-bg);
+    color: var(--theme-text-primary);
+    font-size: inherit;
+}
+
+.ribbon-header-tenant
+{
+    padding: 1px $sp-8;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-pill;
+    color: var(--theme-text-secondary);
+    font-size: $font-size-xs;
+    white-space: nowrap;
+}
+
+// The search button looks like a field. It and the parts after it pack to the right end of the row.
+.ribbon-header-search
+{
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: $sp-6;
+    width: 200px;
+    height: 28px;
+    margin-left: auto;
+    padding: 0 $sp-8;
+    flex-shrink: 0;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $ribbon-ctrl-border-radius;
+    background-color: var(--theme-surface-bg);
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+    cursor: pointer;
+
+    @media (hover: hover)
+    {
+        &:hover { border-color: var(--theme-text-muted); }
+    }
+
+    & ~ .ribbon-tabbar-status,
+    & ~ .ribbon-collapse-btn
+    {
+        margin-left: 0;
+    }
+}
+
+.ribbon-header-search-icon
+{
+    font-size: $ribbon-icon-small;
+}
+
+.ribbon-header-search-shortcut
+{
+    margin-left: auto;
+    padding: 0 $sp-4;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-sm;
+    background: transparent;
+    color: var(--theme-text-secondary);
+    font-family: inherit;
+    font-size: $font-size-xs;
+}
+
+// What the header gives up, in order, while the tabs do not fit (HEADER_FOLDS in ribbon.ts).
+.ribbon-fold-tenant .ribbon-header-tenant
+{
+    display: none;
+}
+
+.ribbon-fold-search .ribbon-header-search
+{
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+
+    .ribbon-header-search-label,
+    .ribbon-header-search-shortcut
+    {
+        display: none;
+    }
+}
+
+.ribbon-fold-document .ribbon-header-document-name
+{
+    max-width: 96px;
+}
+
+.ribbon-fold-app-name .ribbon-header-app-name
+{
+    display: none;
 }
 
 .ribbon-tabbar-status
@@ -1728,7 +1915,9 @@ button[class*="ribbon-"]:disabled i
 .ribbon-collapse-btn:focus-visible,
 .ribbon-gallery-option:focus-visible,
 .ribbon-gallery-more:focus-visible,
-.ribbon-group-overflow-btn:focus-visible
+.ribbon-group-overflow-btn:focus-visible,
+.ribbon-header-document-name:focus-visible,
+.ribbon-header-search:focus-visible
 {
     outline: 2px solid $blue-500;
     outline-offset: -1px;
@@ -1772,7 +1961,8 @@ button[class*="ribbon-"]:disabled i
     .ribbon-toggle,
     .ribbon-group-overflow-btn,
     .ribbon-backstage-item,
-    .ribbon-backstage-back
+    .ribbon-backstage-back,
+    .ribbon-header-search
     {
         min-width: 44px;
         min-height: 44px;

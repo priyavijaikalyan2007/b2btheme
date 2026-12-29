@@ -41,6 +41,8 @@
     <link rel="stylesheet" href="../../dist/components/pill/pill.css">
     <link rel="stylesheet" href="../../dist/components/statusbadge/statusbadge.css">
     <link rel="stylesheet" href="../../dist/components/fontdropdown/fontdropdown.css">
+    <link rel="stylesheet" href="../../dist/components/applauncher/applauncher.css">
+    <link rel="stylesheet" href="../../dist/components/usermenu/usermenu.css">
     <link rel="stylesheet" href="../shared/demo-shell.css">
 </head>
 <body class="demo-shell-body">
@@ -71,6 +73,10 @@
             <p class="text-muted small mb-2">The same <code>icon</code> option, given icon-pack classes such as <code>fluent-ui-table-32-color</code>. Large buttons use a <code>32-</code> class where the icon has one, and Camera, which has none, uses <code>24-</code>. Colour icons keep their palette; monochrome ones (Cut, Copy, Bold) follow the text colour; the disabled Link button turns grey.</p>
             <div id="ribbon-demo-colour" style="border: 1px solid var(--bs-border-color); margin-bottom: 16px;"></div>
 
+            <h6>The Tab Row as the Page Header</h6>
+            <p class="text-muted small mb-2">The <code>header</code> option puts the app switcher (AppLauncher), the app's name with its menu, the document's name and the customer's name before the tabs, and a search button after them. The status area holds presence and the user menu. Narrow the window to see the header give up the customer's name, then search's text, then the document's width, then the app's name.</p>
+            <div id="ribbon-demo-header" style="border: 1px solid var(--bs-border-color); margin-bottom: 16px;"></div>
+
             <h6>Contextual Tab & Backstage</h6>
             <div class="mb-2">
                 <button class="btn btn-outline-primary btn-sm" id="ribbon-demo-show-ctx">Show "Table Design" Tab</button>
@@ -98,8 +104,80 @@
     <!-- The number control is built on NumberInput. -->
     <script src="../../dist/components/numberinput/numberinput.js"></script>
     <script src="../../dist/components/ribbon/ribbon.js"></script>
+    <script src="../../dist/components/applauncher/applauncher.js"></script>
+    <script src="../../dist/components/usermenu/usermenu.js"></script>
 
     <script>
+
+    // ── Header Ribbon Demo (specs/ribbon-header.prd.md) ──
+    (function()
+    {
+        var outputEl = document.getElementById("ribbon-demo-output");
+        function log(msg) { if (outputEl) { outputEl.textContent = msg; } }
+        function btn(id, label, icon, size)
+        {
+            return { type: "button", id: id, label: label, icon: icon, size: size };
+        }
+        var switcher = document.createElement("div");
+        switcher.id = "ribbon-demo-header-switcher";
+        var statusArea = document.createElement("div");
+        statusArea.style.display = "flex";
+        statusArea.style.alignItems = "center";
+        statusArea.style.gap = "8px";
+        var user = document.createElement("div");
+        user.id = "ribbon-demo-header-user";
+
+        var ribbon = createRibbon({
+            tabs: ["Home", "Insert", "Draw", "Design", "View", "Share"].map(function(label)
+            {
+                var id = "hdr-" + label.toLowerCase();
+                return { id: id, label: label, groups: [{ id: id + "-clip", label: "Clipboard", controls: [
+                    btn(id + "-paste", "Paste", "bi bi-clipboard", "large"),
+                    btn(id + "-cut", "Cut", "bi bi-scissors", "small"),
+                    btn(id + "-copy", "Copy", "bi bi-files", "small")] }] };
+            }),
+            activeTabId: "hdr-home",
+            statusBar: statusArea,
+            header: {
+                appSwitcher: switcher,
+                app: { name: "Diagrams", keyTip: "F", menu: [
+                    { id: "hdr-file", label: "File", icon: "bi bi-file-earmark", children: [
+                        { id: "hdr-new", label: "New", shortcut: "Ctrl+N" },
+                        { id: "hdr-open", label: "Open", shortcut: "Ctrl+O" },
+                        { id: "hdr-save", label: "Save", shortcut: "Ctrl+S" }] },
+                    { id: "hdr-edit", label: "Edit", icon: "bi bi-pencil", children: [
+                        { id: "hdr-undo", label: "Undo", shortcut: "Ctrl+Z" },
+                        { id: "hdr-redo", label: "Redo", shortcut: "Ctrl+Y" }] },
+                    { id: "hdr-view", label: "View", icon: "bi bi-eye", children: [
+                        { id: "hdr-grid", label: "Grid" }, { id: "hdr-rulers", label: "Rulers" }] },
+                    { id: "hdr-sep", label: "", type: "separator" },
+                    { id: "hdr-site", label: "Site", type: "header" },
+                    { id: "hdr-home-link", label: "Component index", icon: "bi bi-house", href: "../index.html" },
+                    { id: "hdr-docs", label: "Documentation", icon: "bi bi-book", href: "../../docs/" }] },
+                document: { id: "hdr-doc", name: "Network plan", editable: true },
+                tenantName: "Acme Corp",
+                search: { id: "hdr-search", shortcutLabel: "Ctrl K" }
+            }
+        }, "ribbon-demo-header");
+        ribbon.on("controlClick", function(click)
+        {
+            log("Header: " + click.controlId + (click.value === null ? "" : " = " + click.value));
+        });
+
+        createAppLauncher({ apps: [
+            { id: "diagrams", name: "Diagrams", icon: "bi bi-diagram-3" },
+            { id: "checklists", name: "Checklists", icon: "bi bi-check2-square" },
+            { id: "thinker", name: "Thinker", icon: "bi bi-lightbulb" }],
+            activeAppId: "diagrams", showTriggerLabel: false, size: "sm", showRecent: false,
+            showFavorites: false }, "ribbon-demo-header-switcher");
+        statusArea.appendChild(createPresenceIndicator(null, { people: [
+            { id: "p1", name: "Jane Doe", status: "online" }, { id: "p2", name: "Alex Rivera", status: "busy" }],
+            size: "sm", expandable: false }).getElement());
+        statusArea.appendChild(user);
+        createUserMenu("ribbon-demo-header-user", { userName: "Jane Doe", size: "xs", menuItems: [
+            { id: "profile", label: "Profile", icon: "bi-person" }, { id: "settings", label: "Settings", icon: "bi-gear" },
+            { id: "sign-out", label: "Sign out", icon: "bi-box-arrow-right" }] });
+    })();
 
     // ── Colour icon Ribbon Demo (icon packs, docs/ICON_PACKS.md) ──
     (function()
