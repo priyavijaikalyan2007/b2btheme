@@ -143,6 +143,10 @@ beforeAll(async () =>
         customElements.define(d.tagName, catalog.components.get(d.name).element);
     }
 
+    // Each component's first test used to load its conformance glue, and under the full parallel run Vite's first
+    // transform of it could pass that test's 5 s budget (#417). Loaded here, it is charged to this hook's budget.
+    await Promise.all(Object.values(GLUE).map((load) => load()));
+
     vi.spyOn(console, "log").mockImplementation(() => undefined);
     vi.spyOn(console, "debug").mockImplementation(() => undefined);
 }, 60_000);
