@@ -96,6 +96,20 @@ const CLASS_PREFIX_ALIASES = {
     visualtableeditor: "vte",
 };
 
+/**
+ * Regions whose element changed class after their name was published. The
+ * name is PERSISTED in host documents once an anchor records one, so it stays
+ * when the element that scrolls moves to a new class, and the key is the name
+ * the class would give. Each entry says why, and a kept name that matches no
+ * region fails the check, as an unused exclusion does.
+ */
+const KEPT_NAMES = {
+    "ribbon:tabbar-tabs": { name: "ribbon:tabbar", why: "The tabs moved out of "
+        + "`.ribbon-tabbar` into their own `.ribbon-tabbar-tabs` so that the "
+        + "tablist holds only tabs (#415). That element now scrolls the tabs, "
+        + "as `.ribbon-tabbar` did, and saved anchors name `ribbon:tabbar`." },
+};
+
 /** Overflow values that make an element scroll its own content. */
 const SCROLLS = /overflow(-x|-y)?\s*:\s*(auto|scroll)/;
 
@@ -243,6 +257,7 @@ function manifestRegions(dir)
 
 const problems = [];
 const unusedExclusions = new Set(Object.keys(UNNAMEABLE));
+const unusedKeptNames = new Set(Object.keys(KEPT_NAMES));
 let regionCount = 0;
 let namedCount = 0;
 
@@ -280,7 +295,9 @@ for (const dir of readdirSync(COMPONENTS).sort())
             .find((p) => p && cls.startsWith(p));
         const stripped = strip ? cls.slice(strip.length) : cls;
         const key = `${dir}:${cls}`;
-        const qualified = `${dir}:${stripped}`;
+        const derived = `${dir}:${stripped}`;
+        unusedKeptNames.delete(derived);
+        const qualified = KEPT_NAMES[derived]?.name ?? derived;
 
         if (UNNAMEABLE[key] || UNNAMEABLE[qualified])
         {
@@ -342,6 +359,20 @@ if (regionCount === 0)
 for (const left of unusedExclusions)
 {
     problems.push(`the exclusion for "${left}" matches no region any more — `
+        + "delete it, or the list stops describing the code");
+}
+
+for (const [derived, kept] of Object.entries(KEPT_NAMES))
+{
+    if (kept.why.length < 40)
+    {
+        problems.push(`the kept name for "${derived}" has a reason too short to be one`);
+    }
+}
+
+for (const left of unusedKeptNames)
+{
+    problems.push(`the kept name for "${left}" matches no region any more — `
         + "delete it, or the list stops describing the code");
 }
 

@@ -20318,14 +20318,22 @@ var wrapper = ribbon.getStatusBarElement();
 | Escape | Backstage | Close backstage |
 | ArrowLeft/Right | Tab bar | Navigate tabs |
 | Enter/Space | Tab bar | Activate tab |
-| ArrowDown | Menu trigger | Open menu |
+| Tab | Menu bar | The menu bar is one Tab stop, on the trigger used last (#419) |
+| ArrowLeft/Right | Menu bar trigger | Move to the previous or next trigger, wrapping. With a menu open, open that trigger's menu |
+| Home/End | Menu bar trigger | Move to the first or last trigger |
+| ArrowDown, Enter, Space | Menu bar trigger | Open its menu, focused on the first item |
+| ArrowUp | Menu bar trigger | Open its menu, focused on the last item |
+| ArrowDown/Up, Home/End | Menu bar menu or submenu | Move between the enabled items, wrapping |
+| ArrowRight | Menu bar menu | On an item with a submenu, open it at its first item. On another item, open the next menu |
+| ArrowLeft | Menu bar menu | Open the previous menu |
+| Escape | Menu bar menu | Close, and return the focus to its trigger |
+| Tab | Menu bar menu | Close |
 | ArrowDown | Split button's arrow part | Open its menu, focused on the first item |
 | Alt+ArrowDown | Split button's main part | Open its menu |
 | ArrowDown/Up, Home/End | Split menu | Move between the enabled items, wrapping |
 | Escape | Split menu | Close, and return the focus to the arrow part |
 | Tab | Split menu | Close |
-| ArrowRight | Submenu trigger | Open submenu |
-| ArrowLeft | Submenu | Close submenu |
+| ArrowLeft, Escape | Menu bar submenu | Close the submenu, and return the focus to its item |
 | Ctrl+F1 | Anywhere | Toggle ribbon collapse |
 
 ## Colour Configuration
@@ -20469,11 +20477,12 @@ Ensure the corresponding icon library CSS is loaded in the page. Colour icons ke
 div.ribbon
 ├── div.ribbon-qat [role="toolbar"]
 ├── div.ribbon-menubar [role="menubar"]
-│   └── div.ribbon-menu-item
-│       ├── button.ribbon-menu-trigger
+│   └── div.ribbon-menu-item [role="none"]
+│       ├── button.ribbon-menu-trigger [role="menuitem"]
 │       └── div.ribbon-menu-dropdown [role="menu"]
-├── div.ribbon-tabbar [role="tablist"]
-│   ├── button.ribbon-tab [role="tab"]
+├── div.ribbon-tabbar                     ← the row
+│   ├── div.ribbon-tabbar-tabs [role="tablist"]   ← scrolls when the tabs do not fit
+│   │   └── button.ribbon-tab [role="tab"]
 │   ├── div.ribbon-tabbar-status          ← optional right-aligned status slot
 │   │   └── [consumer HTMLElement]
 │   └── button.ribbon-collapse-btn
@@ -20538,11 +20547,11 @@ When `setControlActive` is called on a `toggle: true` button, the Ribbon syncs t
 
 ## Accessibility
 
-- Tab bar: `role="tablist"`, tabs: `role="tab"`, `aria-selected`
+- Tab row: the tabs sit in `div.ribbon-tabbar-tabs`, which has `role="tablist"` and holds only the tabs. The status area and the collapse button sit beside it in the row (#415). Tabs: `role="tab"`, `aria-selected`
 - Panel: `role="tabpanel"`, `aria-labelledby`
 - Groups: `role="group"`, `aria-label`
 - Buttons: `aria-pressed` (toggles), `aria-disabled`
-- Menu bar: `role="menubar"` → `role="menu"` → `role="menuitem"`
+- Menu bar: `role="menubar"` owns its triggers, which are `role="menuitem"` with `aria-haspopup="menu"` (their wrappers are `role="none"`). Each opens a `role="menu"` of `role="menuitem"` items (#419)
 - QAT: `role="toolbar"`, `aria-label="Quick Access"`
 - Backstage: `role="dialog"`, `aria-modal="true"`
 - KeyTip badges: `aria-hidden="true"`
