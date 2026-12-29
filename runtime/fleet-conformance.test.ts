@@ -22,7 +22,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { describe, test, expect } from "vitest";
+import { beforeAll, describe, test, expect } from "vitest";
 
 import {
     blockingFailures,
@@ -636,6 +636,22 @@ describe("fleet gate — conformance", () =>
         // loader silently matching nothing, which would leave
         // data-changes-render running on no component at all.
         expect(withFixtures.length).toBeGreaterThanOrEqual(13);
+    }, FLEET_LOAD_TIMEOUT_MS);
+
+    // Each test below loads its component's manifest and module, and its dependencies' modules. In the full
+    // parallel run, Vite's first transform of them could pass the test's 5 s budget (#424). Loaded here first, in
+    // order, the cost is charged to this hook's budget, and the tests measure only conformance.
+    beforeAll(async () =>
+    {
+        for (const name of migrated)
+        {
+            const manifest = await loadManifest(name);
+            for (const dep of manifest?.protocol?.dependencies?.components ?? [])
+            {
+                await COMPONENT_LOADERS[entryPath(dep)]();
+            }
+            await COMPONENT_LOADERS[entryPath(name)]();
+        }
     }, FLEET_LOAD_TIMEOUT_MS);
 
     test.runIf(migrated.length > 0).each(migrated)(

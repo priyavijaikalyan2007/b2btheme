@@ -125,6 +125,7 @@ Creates a Ribbon instance. If `container` is provided (as a string ID or `HTMLEl
 | `onQATCustomize` | `(items) => void` | — | QAT customize callback |
 | `onControlClick` | `(controlId) => void` | — | Any control click callback |
 | `statusBar` | `HTMLElement \| () => HTMLElement` | — | Right-aligned status area in the tab bar (user info, entity name, version badge, etc.) |
+| `header` | `RibbonHeader` | — | Makes the tab row the page header. See [Header](#header). |
 | `autoCollapseDelay` | `number` | `0` | Auto-collapse delay in ms after temp-expanding (0 = disabled, min 5000) |
 | `cssClass` | `string` | — | Additional CSS class on root |
 | `keyBindings` | `Record<string, string>` | — | Custom key bindings |
@@ -295,6 +296,7 @@ The field is a NumberInput, with up and down step buttons and NumberInput's keys
 | `openBackstage()` | Open backstage panel |
 | `closeBackstage()` | Close backstage panel |
 | `setStatusBar(element)` | Set, replace, or remove (`null`) the status bar at runtime |
+| `setHeader(changes)` | Change the header's fields. A field left out keeps its value, and a field set to `undefined` is removed. Throws when the Ribbon has no header. |
 | `getStatusBarElement()` | Get the `.ribbon-tabbar-status` wrapper element (or `null`) |
 | `setAutoCollapseDelay(ms)` | Set auto-collapse delay in ms (0 to disable) |
 | `getAutoCollapseDelay()` | Get current auto-collapse delay |
@@ -338,6 +340,59 @@ ribbon.setStatusBar(null);
 var wrapper = ribbon.getStatusBarElement();
 ```
 
+## Header
+
+The `header` option makes the tab row the page header, so a page needs no top bar of its own above the Ribbon. The row holds, from left to right: the app switcher, the app's logo and name, the document's name, the customer's name, the tabs, a search button, the status area and the collapse button. The design is `specs/ribbon-header.prd.md`.
+
+```javascript
+var switcher = document.createElement("div");
+switcher.id = "app-switcher";
+var status = document.createElement("div");
+
+var ribbon = createRibbon({
+    tabs: [ /* ... */ ],
+    statusBar: status,          // presence, then the user menu at size "xs"
+    header: {
+        appSwitcher: switcher,  // the host creates the switcher in it
+        app: { name: "Diagrams", logo: "diagrams-logo.svg", keyTip: "F", menu: [
+            { id: "file", label: "File", children: [ /* ... */ ] },
+            { id: "edit", label: "Edit", children: [ /* ... */ ] },
+            { id: "sep", label: "", type: "separator" },
+            { id: "site", label: "Knobby", type: "header" },
+            { id: "docs", label: "Documentation", href: "/docs/" }
+        ] },
+        document: { id: "doc-name", name: "Network plan", editable: true },
+        tenantName: "Acme Corp",
+        search: { id: "search", shortcutLabel: "Ctrl K" }
+    }
+}, "container");
+
+createAppLauncher({ apps: apps, showTriggerLabel: false, size: "sm" }, "app-switcher");
+ribbon.on("controlClick", function (click) {
+    if (click.controlId === "search") { palette.open(); }      // the host opens its own search
+    if (click.controlId === "doc-name") { saveName(click.value); }
+});
+```
+
+| Field | What it does |
+|-------|--------------|
+| `appSwitcher` | An element, or a function that returns one, drawn first. The Ribbon reads it once, so a launcher in it survives a rebuilt row. |
+| `app.name` | Required. The app's name. With `app.menu` it is a menu button with a down arrow, and without it plain text. |
+| `app.logo` | URL of an image drawn 20 px square before the name. |
+| `app.menu` | `RibbonMenuItem[]`: the app's menus first (items with `children` open submenus), then the site links. It works as the menu bar does, with the same keys. |
+| `app.keyTip` | The key tip that opens the menu. |
+| `document` | `{ id, name, editable }`. With `editable`, a click or Enter on the name turns it into a field. Enter or leaving the field commits, and the `controlClick` event carries `{ controlId: id, value: newName }`. Escape puts the old name back. A name that is empty or only spaces is refused. When the host cannot save the name, it calls `setHeader` with the old one. |
+| `tenantName` | The customer's name, in smaller, quieter text. |
+| `search` | `{ id, label, shortcutLabel }`. A button that looks like a field. Pressing it sends `controlClick` with its id and `null`. It holds no text, and the host's search, such as CommandPalette, owns the shortcut key. |
+
+**Menu links.** A `RibbonMenuItem` with `href` is drawn as a link with the role `menuitem`, so a person can open a site link in a new tab. This works in the menu bar too. An `href` must be an http, https or relative address. Anything else, such as `javascript:`, throws.
+
+**Height.** The row is 32 px, and every part in it must be 30 px tall or less. AppLauncher at `size: "sm"` is 30 px, PresenceIndicator at `"sm"` is 28 px, and UserMenu at `"xs"` is 30 px.
+
+**Narrow windows.** While the tabs do not fit their row, the header gives up parts in this order, and takes them back in reverse as the row widens: the customer's name, then the search button's text and shortcut (it becomes a 28 px icon), then the document's name past 96 px, then the app's name (the logo and the arrow stay). The Ribbon watches its own row, not the window, so it also works in a narrow panel. Each step is a class on the row, such as `ribbon-fold-tenant`.
+
+**Landmark.** The Ribbon adds no landmark, because a Ribbon can also sit inside a panel. A page that uses it as its header puts it in a `<header>` element.
+
 ## Pointer and touch
 
 - **Targets.** Under a coarse pointer each tab, button, split button part, gallery option, dropdown, toggle, menu trigger, menu entry and backstage item is 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
@@ -370,6 +425,9 @@ var wrapper = ribbon.getStatusBarElement();
 | Escape | Split menu | Close, and return the focus to the arrow part |
 | Tab | Split menu | Close |
 | ArrowLeft, Escape | Menu bar submenu | Close the submenu, and return the focus to its item |
+| Enter, click | Header document name | Rename: the name becomes a field |
+| Enter | Document name field | Commit the new name |
+| Escape | Document name field | Put the old name back |
 | Ctrl+F1 | Anywhere | Toggle ribbon collapse |
 
 ## Colour Configuration
@@ -517,8 +575,14 @@ div.ribbon
 │       ├── button.ribbon-menu-trigger [role="menuitem"]
 │       └── div.ribbon-menu-dropdown [role="menu"]
 ├── div.ribbon-tabbar                     ← the row
+│   ├── div.ribbon-header-start           ← with header: switcher, app, document, customer
+│   │   ├── [host switcher element]
+│   │   ├── div.ribbon-header-app [role="menubar"]   ← a span without app.menu
+│   │   ├── span.ribbon-header-document
+│   │   └── span.ribbon-header-tenant
 │   ├── div.ribbon-tabbar-tabs [role="tablist"]   ← scrolls when the tabs do not fit
 │   │   └── button.ribbon-tab [role="tab"]
+│   ├── button.ribbon-header-search       ← with header.search
 │   ├── div.ribbon-tabbar-status          ← optional right-aligned status slot
 │   │   └── [consumer HTMLElement]
 │   └── button.ribbon-collapse-btn
