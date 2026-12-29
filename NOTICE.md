@@ -7,8 +7,8 @@ This project includes third-party materials subject to their respective terms.
 The `icon-packs/fluent-ui` pack, served at `/icons/fluent-ui/`, contains a
 subset of Microsoft's Fluent UI System Icons from
 <https://github.com/microsoft/fluentui-system-icons> (npm
-`@fluentui/svg-icons` 1.1.345): regular and filled at 16 and 24 px and every
-colour icon. The files have been renamed and grouped into category folders;
+`@fluentui/svg-icons` 1.1.345): regular and filled at 16, 24 and 32 px and
+every colour icon. The files have been renamed and grouped into category folders;
 the SVG files are otherwise byte-for-byte identical.
 
     MIT License

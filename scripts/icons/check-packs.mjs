@@ -22,7 +22,8 @@ import { fileURLToPath } from "node:url";
 import { buildPackCss, parseIconFileName, validateSvg } from "./lib.mjs";
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const BUDGET = { packs: 15000, distFail: 19500, distWarn: 18000 };
+// The owner raised the packs budget from 15,000 on 29 December 2026, to add Fluent UI's 32 px mono icons.
+export const BUDGET = { packs: 16500, distFail: 19500, distWarn: 18000 };
 const GENERAL_CAP = 0.05;
 
 /** @returns {number} regular files under dir, recursively; 0 when it does not exist. */

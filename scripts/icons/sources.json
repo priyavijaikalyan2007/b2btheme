@@ -17,14 +17,16 @@
     },
     "variants": ["regular", "filled", "color"],
     "square": true,
-    "subset": "regular and filled at 16 and 24 px; color at every size. Not included: the package's RTL/, LTR/ and per-language folders, and 7 files whose artwork is off its size's grid (scripts/icons/fluent-ui.categories.json)",
+    "subset": "regular and filled at 16, 24 and 32 px; color at every size. Not included: the package's RTL/, LTR/ and per-language folders, and 7 files whose artwork is off its size's grid (scripts/icons/fluent-ui.categories.json)",
     "trademark": "Microsoft and Fluent are trademarks of Microsoft Corporation.",
     "css": [
       { "file": "fluent-ui-color.css", "match": "-color$", "mask": false },
       { "file": "fluent-ui-16-regular.css", "match": "^16-regular$", "mask": true },
       { "file": "fluent-ui-16-filled.css", "match": "^16-filled$", "mask": true },
       { "file": "fluent-ui-24-regular.css", "match": "^24-regular$", "mask": true },
-      { "file": "fluent-ui-24-filled.css", "match": "^24-filled$", "mask": true }
+      { "file": "fluent-ui-24-filled.css", "match": "^24-filled$", "mask": true },
+      { "file": "fluent-ui-32-regular.css", "match": "^32-regular$", "mask": true },
+      { "file": "fluent-ui-32-filled.css", "match": "^32-filled$", "mask": true }
     ]
   },
   "fluent-emoji": {

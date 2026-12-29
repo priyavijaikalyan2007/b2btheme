@@ -37,7 +37,8 @@ describe("parseNpmName", () =>
 describe("keep", () =>
 {
     test.each([
-        [16, "regular", true], [24, "filled", true], [20, "regular", false], [32, "filled", false],
+        [16, "regular", true], [24, "filled", true], [20, "regular", false], [32, "filled", true],
+        [32, "regular", true], [28, "filled", false],
         [48, "color", true], [32, "light", false], [12, "color", true],
     ])("%i %s -> %s", (size, style, out) =>
     {
