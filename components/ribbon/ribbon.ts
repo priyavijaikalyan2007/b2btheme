@@ -762,6 +762,8 @@ export class RibbonImpl implements Ribbon
     private rootEl: HTMLElement | null = null;
     private qatEl: HTMLElement | null = null;
     private menuBarEl: HTMLElement | null = null;
+    /** Each menu of the menu bar, in order, for the menu bar's keys (#419). */
+    private menuBarItems: { def: RibbonMenuBarItem; trigger: HTMLElement; dropdown: HTMLElement }[] = [];
     private tabBarEl: HTMLElement | null = null;
     private panelEl: HTMLElement | null = null;
     private backstageEl: HTMLElement | null = null;
@@ -1434,6 +1436,7 @@ export class RibbonImpl implements Ribbon
     {
         const bar = createElement("div", [`${CLS}-menubar`]);
         setAttr(bar, { "role": "menubar" });
+        this.menuBarItems = [];
 
         for (const menuItem of this.opts.menuBar!)
         {
@@ -1441,19 +1444,27 @@ export class RibbonImpl implements Ribbon
             bar.appendChild(item);
         }
 
+        // The menu bar is one Tab stop. The arrows move between its menus (#419).
+        this.menuBarItems.forEach((m, i) => { m.trigger.tabIndex = i === 0 ? 0 : -1; });
         return bar;
     }
 
     private buildMenuBarItem(menuDef: RibbonMenuBarItem): HTMLElement
     {
         const wrapper = createElement("div", [`${CLS}-menu-item`]);
+        // The wrapper is only layout, so a menubar owns its menuitems directly (#419).
+        setAttr(wrapper, { "role": "none" });
         const trigger = createElement("button", [`${CLS}-menu-trigger`], menuDef.label);
-        setAttr(trigger, { "type": "button", "aria-haspopup": "true", "aria-expanded": "false" });
+        setAttr(trigger, { "type": "button", "role": "menuitem", "aria-haspopup": "menu", "aria-expanded": "false" });
         if (menuDef.keyTip) { trigger.dataset.keyTip = menuDef.keyTip; }
         const dropdown = this.buildMenuDropdown(menuDef.items);
         dropdown.style.display = "none";
         this.menuDropdownEls.set(menuDef.id, dropdown);
+        const index = this.menuBarItems.length;
+        this.menuBarItems.push({ def: menuDef, trigger, dropdown });
         this.attachMenuBarTriggers(menuDef, trigger, dropdown);
+        trigger.addEventListener("keydown", (e: KeyboardEvent) => this.handleMenuTriggerKey(e, index));
+        dropdown.addEventListener("keydown", (e: KeyboardEvent) => this.handleMenuKey(e, index, dropdown));
         wrapper.appendChild(trigger);
         wrapper.appendChild(dropdown);
         return wrapper;
@@ -1574,18 +1585,6 @@ export class RibbonImpl implements Ribbon
         {
             if (e.pointerType !== "touch") { this.scheduleSubmenu(item.id, sub, false); }
         });
-        entry.addEventListener("keydown", (e: KeyboardEvent) =>
-        {
-            // Chrome autofill sends a keydown with no key (#283).
-            if (typeof e.key !== "string") { return; }
-            logTrace("keydown handler:", { key: e.key.length > 1 ? e.key : "(char)", ctrl: e.ctrlKey });
-            if (e.key === "ArrowRight")
-            {
-                e.preventDefault();
-                sub.style.display = "flex";
-                this.focusFirstMenuItem(sub);
-            }
-        });
         entry.appendChild(sub);
     }
 
@@ -1696,12 +1695,124 @@ export class RibbonImpl implements Ribbon
         dropdown.style.zIndex = String(Z_RIBBON_DROPDOWN);
     }
 
-    private focusFirstMenuItem(menu: HTMLElement): void
+    /** The enabled items of one menu, in order, leaving out the items of its submenus. */
+    private menuEntries(menu: HTMLElement): HTMLElement[]
     {
-        const first = menu.querySelector(
-            `button.${CLS}-menu-entry:not([disabled])`
-        ) as HTMLElement | null;
-        if (first) { first.focus(); }
+        return Array.from(menu.children).filter((el): el is HTMLElement =>
+            el.matches(`button.${CLS}-menu-entry:not([disabled])`));
+    }
+
+    /** Focuses the menu bar's trigger at the index, wrapping, and makes it the one Tab stop (#419). */
+    private focusMenuTrigger(index: number): HTMLElement
+    {
+        const count = this.menuBarItems.length;
+        const target = this.menuBarItems[(index + count) % count].trigger;
+        for (const m of this.menuBarItems) { m.trigger.tabIndex = m.trigger === target ? 0 : -1; }
+        target.focus();
+        return target;
+    }
+
+    /** Opens the menu at the index, wrapping, and focuses its first or last item (#419). */
+    private openMenuAt(index: number, focus: "first" | "last"): void
+    {
+        const count = this.menuBarItems.length;
+        const m = this.menuBarItems[(index + count) % count];
+        this.focusMenuTrigger(index);
+        this.closeAllMenus();
+        this.openMenu(m.def.id, m.trigger, m.dropdown);
+        const items = this.menuEntries(m.dropdown);
+        items[focus === "first" ? 0 : items.length - 1]?.focus();
+    }
+
+    /**
+     * The menu bar's keys on a trigger (#419): ArrowLeft and ArrowRight move between the triggers and wrap, and open
+     * the next menu when one is open. Home and End go to the first and last. ArrowDown, Enter and Space open the
+     * menu at its first item, and ArrowUp at its last.
+     */
+    private handleMenuTriggerKey(e: KeyboardEvent, index: number): void
+    {
+        if (typeof e.key !== "string") { return; }
+        logTrace("menu bar keydown:", { key: e.key.length > 1 ? e.key : "(char)", index });
+        const move = (to: number): void =>
+        {
+            e.preventDefault();
+            if (this.openMenuId) { this.openMenuAt(to, "first"); }
+            else { this.focusMenuTrigger(to); }
+        };
+        switch (e.key)
+        {
+            case "ArrowRight": move(index + 1); break;
+            case "ArrowLeft": move(index - 1); break;
+            case "Home": e.preventDefault(); this.focusMenuTrigger(0); break;
+            case "End": e.preventDefault(); this.focusMenuTrigger(-1); break;
+            case "ArrowDown":
+            case "Enter":
+            case " ":
+                e.preventDefault();
+                this.openMenuAt(index, "first");
+                break;
+            case "ArrowUp": e.preventDefault(); this.openMenuAt(index, "last"); break;
+            default: break;
+        }
+    }
+
+    /**
+     * The keys in an open menu of the menu bar and in its submenus (#419). ArrowDown and ArrowUp move between the
+     * enabled items and wrap, and Home and End go to the first and last. ArrowRight opens an item's submenu, or else
+     * the next menu. ArrowLeft and Escape close a submenu and return to its item. In a top menu, ArrowLeft opens the
+     * previous menu, Escape closes the menu and returns to its trigger, and Tab closes it.
+     */
+    private handleMenuKey(e: KeyboardEvent, index: number, dropdown: HTMLElement): void
+    {
+        if (typeof e.key !== "string") { return; }
+        logTrace("menu keydown:", { key: e.key.length > 1 ? e.key : "(char)", index });
+        const active = document.activeElement as HTMLElement;
+        const menu = active.closest("[role=\"menu\"]") as HTMLElement;
+        const items = this.menuEntries(menu);
+        const at = items.indexOf(active);
+        const go = (i: number): void => { e.preventDefault(); items[(i + items.length) % items.length]?.focus(); };
+        const closeSubmenu = (): void =>
+        {
+            menu.style.display = "none";
+            (menu.parentElement as HTMLElement).focus();
+        };
+        switch (e.key)
+        {
+            case "ArrowDown": go(at + 1); break;
+            case "ArrowUp": go(at < 0 ? -1 : at - 1); break;
+            case "Home": go(0); break;
+            case "End": go(-1); break;
+            case "ArrowRight":
+                e.preventDefault();
+                this.openSubmenuOrNext(active, index);
+                break;
+            case "ArrowLeft":
+                e.preventDefault();
+                if (menu === dropdown) { this.openMenuAt(index - 1, "first"); }
+                else { closeSubmenu(); }
+                break;
+            case "Escape":
+                e.preventDefault();
+                e.stopPropagation();
+                if (menu === dropdown) { this.closeAllMenus(); this.focusMenuTrigger(index); }
+                else { closeSubmenu(); }
+                break;
+            case "Tab": this.closeAllMenus(); break;
+            default: break;
+        }
+    }
+
+    /** ArrowRight in a menu: opens the focused item's submenu at its first item, or else the next menu (#419). */
+    private openSubmenuOrNext(active: HTMLElement, index: number): void
+    {
+        const sub = active.querySelector(`:scope > .${CLS}-menu-submenu`) as HTMLElement | null;
+        if (!sub)
+        {
+            this.openMenuAt(index + 1, "first");
+            return;
+        }
+        sub.style.display = "flex";
+        this.menuEntries(sub)[0]?.focus();
     }
 
     // ── Tab bar ──
@@ -1709,25 +1820,31 @@ export class RibbonImpl implements Ribbon
     private buildTabBar(): HTMLElement
     {
         const bar = createElement("div", [`${CLS}-tabbar`]);
-        // Canvas anchors name this region rather than counting it (ADR-162).
-        bar.setAttribute("data-dui-region", "ribbon:tabbar");
-        setAttr(bar, { "role": "tablist" });
         this.populateTabBar(bar);
         return bar;
     }
 
+    /**
+     * Fills the tab row. The tabs sit in their own tablist, which scrolls when they do not fit, and the status area
+     * and the collapse button sit beside it in the row, because a tablist holds only tabs (#415).
+     */
     private populateTabBar(bar: HTMLElement): void
     {
         clearChildren(bar);
         this.tabEls.clear();
         this.statusBarEl = null;
 
+        const tabList = createElement("div", [`${CLS}-tabbar-tabs`]);
+        setAttr(tabList, { "role": "tablist" });
+        // Canvas anchors name this scrolling region rather than counting it (ADR-162).
+        tabList.setAttribute("data-dui-region", "ribbon:tabbar");
         for (const tab of this.tabs)
         {
             const btn = this.buildTabButton(tab);
             this.tabEls.set(tab.id, btn);
-            bar.appendChild(btn);
+            tabList.appendChild(btn);
         }
+        bar.appendChild(tabList);
 
         if (this.statusBarContent)
         {
@@ -2365,7 +2482,7 @@ export class RibbonImpl implements Ribbon
             }
             if (item.icon)
             {
-                const icon = createElement("i", []);
+                const icon = createElement("i", [`${CLS}-split-menu-icon`]);
                 addIconClasses(icon, item.icon);
                 btn.appendChild(icon);
             }

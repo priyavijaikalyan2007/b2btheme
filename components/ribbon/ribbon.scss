@@ -29,6 +29,10 @@ $ribbon-menubar-h:          28px;
 $ribbon-btn-large-w:        60px;
 $ribbon-btn-small-h:        24px;
 $ribbon-btn-mini-size:      26px;
+// Icons are drawn for these sizes: 32 px on a large button, 16 px on every other (owner, 28 Dec 2026).
+$ribbon-icon-large:         $icon-size-xl;
+$ribbon-icon-small:         $icon-size-sm;
+$ribbon-split-arrow-h:      14px;
 $ribbon-stack-gap:          $sp-1;
 $ribbon-group-label-h:      16px;
 $ribbon-keytip-size:        16px;
@@ -127,7 +131,7 @@ $ribbon-ctrl-border-radius: $border-radius;
         cursor: default;
     }
 
-    i { font-size: $font-size-xs; }
+    i { font-size: $ribbon-icon-small; }
 }
 
 // ============================================================================
@@ -226,9 +230,9 @@ $ribbon-ctrl-border-radius: $border-radius;
 
 .ribbon-menu-entry-icon
 {
-    width: $icon-size-sm;
+    width: $ribbon-icon-small;
     text-align: center;
-    font-size: $font-size-base;
+    font-size: $ribbon-icon-small;
     flex-shrink: 0;
 }
 
@@ -297,6 +301,17 @@ $ribbon-ctrl-border-radius: $border-radius;
     background-color: var(--ribbon-tab-bar-bg);
     border-bottom: 1px solid var(--ribbon-group-border-color);
     gap: 0;
+    overflow: hidden;
+}
+
+// The tabs, in their own tablist (#415). It shrinks and scrolls when the tabs do not fit, so the status area and
+// the collapse button keep their place in the row.
+.ribbon-tabbar-tabs
+{
+    display: flex;
+    align-items: stretch;
+    flex: 0 1 auto;
+    min-width: 0;
     overflow-x: auto;
     // A scroll that reaches the end stays here (TOUCH_EXPERIENCE.md section 9, item 16).
     overscroll-behavior: contain;
@@ -572,14 +587,14 @@ $ribbon-ctrl-border-radius: $border-radius;
     justify-content: flex-start;
     min-width: $ribbon-btn-large-w;
     height: 100%;
-    padding: $sp-6 $sp-8 $sp-2;
+    padding: $sp-2 $sp-8;
     text-align: center;
 
     .ribbon-btn-icon
     {
-        font-size: $font-size-3xl;
+        font-size: $ribbon-icon-large;
         line-height: 1;
-        margin-bottom: $sp-4;
+        margin-bottom: $sp-2;
     }
 
     .ribbon-btn-label
@@ -598,7 +613,7 @@ $ribbon-ctrl-border-radius: $border-radius;
 
     .ribbon-btn-icon
     {
-        font-size: $font-size-base;
+        font-size: $ribbon-icon-small;
     }
 
     .ribbon-btn-label
@@ -616,7 +631,7 @@ $ribbon-ctrl-border-radius: $border-radius;
 
     .ribbon-btn-icon
     {
-        font-size: $font-size-base;
+        font-size: $ribbon-icon-small;
     }
 
     .ribbon-btn-label
@@ -694,16 +709,16 @@ button[class*="ribbon-"]:disabled i
         align-items: center;
         width: 100%;
         flex: 1;
-        padding: $sp-6 $sp-8 0;
+        padding: $sp-2 $sp-8 0;
 
-        .ribbon-btn-icon { font-size: $font-size-3xl; line-height: 1; margin-bottom: $sp-4; }
-        .ribbon-btn-label { font-size: $font-size-xs; }
+        .ribbon-btn-icon { font-size: $ribbon-icon-large; line-height: 1; margin-bottom: $sp-2; }
+        .ribbon-btn-label { font-size: $font-size-xs; line-height: 1.2; }
     }
 
     .ribbon-split-arrow
     {
         width: 100%;
-        height: 18px;
+        height: $ribbon-split-arrow-h;
         padding: 0;
         font-size: 8px;
         border-top: 1px solid var(--ribbon-group-border-color);
@@ -816,6 +831,11 @@ button[class*="ribbon-"]:disabled i
         opacity: 0.45;
         cursor: default;
     }
+}
+
+.ribbon-split-menu-icon
+{
+    font-size: $ribbon-icon-small;
 }
 
 // The current item of a rememberLast split button, and the checked options. The mark
@@ -1262,7 +1282,7 @@ button[class*="ribbon-"]:disabled i
     color: var(--ribbon-control-color);
     white-space: nowrap;
 
-    i { font-size: $font-size-base; }
+    i { font-size: $ribbon-icon-small; }
 }
 
 // ============================================================================
@@ -1338,7 +1358,7 @@ button[class*="ribbon-"]:disabled i
         padding: $sp-2 $sp-8;
         text-align: left;
 
-        .ribbon-btn-icon { font-size: $font-size-base; margin-bottom: 0; }
+        .ribbon-btn-icon { font-size: $ribbon-icon-small; margin-bottom: 0; }
         .ribbon-btn-label { font-size: $font-size-sm; }
     }
 
@@ -1367,7 +1387,7 @@ button[class*="ribbon-"]:disabled i
 // Medium collapse — split-primary icon/label overrides (kept at 3 levels max)
 .ribbon-group-medium .ribbon-split-large .ribbon-split-primary
 {
-    .ribbon-btn-icon { font-size: $font-size-base; margin-bottom: 0; }
+    .ribbon-btn-icon { font-size: $ribbon-icon-small; margin-bottom: 0; }
     .ribbon-btn-label { font-size: $font-size-sm; }
 }
 
@@ -1383,7 +1403,7 @@ button[class*="ribbon-"]:disabled i
         padding: $sp-2 $sp-8;
         text-align: left;
 
-        .ribbon-btn-icon { font-size: $font-size-base; margin-bottom: 0; }
+        .ribbon-btn-icon { font-size: $ribbon-icon-small; margin-bottom: 0; }
         .ribbon-btn-label { font-size: $font-size-sm; }
     }
 
@@ -1411,7 +1431,7 @@ button[class*="ribbon-"]:disabled i
 // Small collapse — split-primary icon/label overrides (kept at 3 levels max)
 .ribbon-group-small .ribbon-split-large .ribbon-split-primary
 {
-    .ribbon-btn-icon { font-size: $font-size-base; margin-bottom: 0; }
+    .ribbon-btn-icon { font-size: $ribbon-icon-small; margin-bottom: 0; }
     .ribbon-btn-label { font-size: $font-size-sm; }
 }
 
@@ -1428,7 +1448,7 @@ button[class*="ribbon-"]:disabled i
         padding: $sp-2;
         justify-content: center;
 
-        .ribbon-btn-icon { font-size: $font-size-base; margin-bottom: 0; }
+        .ribbon-btn-icon { font-size: $ribbon-icon-small; margin-bottom: 0; }
         .ribbon-btn-label { display: none; }
     }
 
@@ -1479,7 +1499,7 @@ button[class*="ribbon-"]:disabled i
 .ribbon-group-mini .ribbon-split-large .ribbon-split-primary,
 .ribbon-group-mini .ribbon-split-small .ribbon-split-primary
 {
-    .ribbon-btn-icon { font-size: $font-size-base; margin-bottom: 0; }
+    .ribbon-btn-icon { font-size: $ribbon-icon-small; margin-bottom: 0; }
     .ribbon-btn-label { display: none; }
 }
 
@@ -1629,7 +1649,7 @@ button[class*="ribbon-"]:disabled i
         }
     }
 
-    i { font-size: $font-size-lg; }
+    i { font-size: $ribbon-icon-small; }
 }
 
 .ribbon-backstage-layout
@@ -1675,7 +1695,7 @@ button[class*="ribbon-"]:disabled i
         }
     }
 
-    i { font-size: $font-size-lg; width: $icon-size-md; text-align: center; }
+    i { font-size: $ribbon-icon-small; width: $icon-size-md; text-align: center; }
 }
 
 .ribbon-backstage-item-active
