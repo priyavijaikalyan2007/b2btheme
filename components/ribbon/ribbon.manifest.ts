@@ -141,6 +141,8 @@ const MENU_FIELDS = {
     disabled: { type: "boolean", description: "Shown dimmed; it cannot be used." },
     type: { description: "An item, a separator line or a header. Default: \"item\".",
         oneOf: [{ const: "item" }, { const: "separator" }, { const: "header" }] },
+    href: { type: "string", description: "Makes the item a link a person can open in a new tab. An http, https or "
+        + "relative address; anything else is refused." },
 };
 
 /**
@@ -216,6 +218,8 @@ export const RIBBON_MANIFEST: CapabilityManifest =
             "tabs[].backstageContent": "An element; the schema leaves the backstage out until step 4.",
             "tabs[].backstageSidebar": "Backstage pages carry elements; the schema leaves the backstage out.",
             "menuBar[].items[].onClick": "Host code run on the click; controlClick carries it.",
+            header: "Host-only for now: adding its schema took the lean catalog past its 60% bound, as SiteHeader's "
+                + "link groups did (specs/ribbon-header.prd.md, section 3.1).",
             "qat[].onClick": "Host code run on the click; controlClick carries it.",
         },
         schemas: {

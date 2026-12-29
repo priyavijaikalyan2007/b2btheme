@@ -23095,6 +23095,10 @@
                                 }
                               ]
                             },
+                            "href": {
+                              "type": "string",
+                              "description": "Makes the item a link a person can open in a new tab. An http, https or relative address; anything else is refused."
+                            },
                             "children": {
                               "type": "array",
                               "description": "A submenu of plain entries.",
@@ -23134,6 +23138,10 @@
                                         "const": "header"
                                       }
                                     ]
+                                  },
+                                  "href": {
+                                    "type": "string",
+                                    "description": "Makes the item a link a person can open in a new tab. An http, https or relative address; anything else is refused."
                                   }
                                 },
                                 "required": [

@@ -90,7 +90,7 @@ export interface RibbonHeaderSearch
 
 The Ribbon draws the app's name, its menu, the document's name, the customer's name and the search button itself, so these are data. The app switcher and the status area are drawn by other components (AppLauncher, PresenceIndicator, UserMenu), so the host passes an element, as `statusBar` works today. The Ribbon's script then needs no other component's script.
 
-The A2UI schema follows from this. Fields that take an element or a function stay out of the schema, as `statusBar` does today. The data fields (`app`, `document`, `tenantName`, `search`) enter it. They are optional and new, so the catalog does not break, but the change must commit the new baseline with `npm run build:agentui -- --write-baseline`.
+The A2UI schema follows from this. Fields that take an element or a function stay out of the schema, as `statusBar` does today. The plan was for the data fields (`app`, `document`, `tenantName`, `search`) to enter it. In the build, their schema took the lean catalog about 1.2 KB past its bound of 60% of the full catalog (`scripts/agentui/agent-catalog.test.ts`), as SiteHeader's link groups did on 27 December 2026. So `header` is host-only for now, and an agent's Ribbon has no header until that bound is looked at again. Only the menu items' `href` enters the schema, which widens v1 in place.
 
 ### 3.2 The handle
 
@@ -233,7 +233,7 @@ Browser tests, in a new `tests/ribbon-header.spec.ts`. Each must fail on main fi
 - More shows a folded tab
 - Tab moves through the row in the order of section 8
 
-The A2UI baseline is written again in the same change (section 3.1).
+The A2UI baseline is written again in the same change, for `href` (section 3.1).
 
 ## 11. What the host does
 
