@@ -72,6 +72,13 @@
     flex-shrink: 0;
 }
 
+// Fits the Ribbon's 32 px row: 24 px, 2 px padding and the 1 px border make a 30 px trigger.
+.usermenu-avatar-xs
+{
+    width: 24px;
+    height: 24px;
+}
+
 .usermenu-avatar-sm
 {
     width: $control-height-sm;
@@ -322,11 +329,13 @@
 // SIZE VARIANTS
 // ============================================================================
 
+.usermenu-xs .usermenu-trigger-name,
 .usermenu-sm .usermenu-trigger-name
 {
     display: none;
 }
 
+.usermenu-xs .usermenu-trigger,
 .usermenu-sm .usermenu-trigger
 {
     padding: $sp-2 $sp-4;

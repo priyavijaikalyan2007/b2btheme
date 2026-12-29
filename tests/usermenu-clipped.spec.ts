@@ -19,7 +19,7 @@ import { test, expect, type Page } from "@playwright/test";
 const PAGE = "/__usermenu_clipped.html";
 
 /** Serves a page with a Ribbon whose status area holds a UserMenu, above a page tall enough to scroll. */
-async function serve(page: Page): Promise<void>
+async function serve(page: Page, size = "sm"): Promise<void>
 {
     const body = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,7 +32,7 @@ var slot = document.createElement("div");
 slot.id = "um";
 createRibbon({ tabs: [{ id: "home", label: "Home", groups: [] }], activeTabId: "home",
     statusBar: function() { return slot; } }, "host");
-window.menu = createUserMenu("um", { userName: "Jane Doe", userRole: "Acme Corp", size: "sm",
+window.menu = createUserMenu("um", { userName: "Jane Doe", userRole: "Acme Corp", size: "${size}",
     menuItems: [{ id: "profile", label: "Profile" }, { id: "settings", label: "Settings" },
         { id: "sign-out", label: "Sign out" }] });
 </script></body></html>`;
@@ -119,6 +119,26 @@ test.describe("UserMenu in the Ribbon status area", () =>
         expect(after.shownAtCentre).toBe(true);
         expect(after.triggerTop).toBe(before.triggerTop - 10);
         expect(after.dropTop - after.triggerBottom).toBe(before.dropTop - before.triggerBottom);
+    });
+});
+
+test.describe("UserMenu at size xs in the Ribbon row", () =>
+{
+    test("the trigger is 30 px tall and sits inside the 32 px row", async ({ page }) =>
+    {
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await serve(page, "xs");
+        await page.goto(PAGE);
+
+        const box = await page.evaluate(() =>
+        {
+            const trigger = (document.querySelector(".usermenu-trigger") as Element).getBoundingClientRect();
+            const row = (document.querySelector(".ribbon-tabbar-status") as Element).getBoundingClientRect();
+            const avatar = (document.querySelector(".usermenu-avatar") as Element).getBoundingClientRect();
+            return { height: Math.round(trigger.height), avatar: Math.round(avatar.width),
+                inside: trigger.top >= row.top && trigger.bottom <= row.bottom };
+        });
+        expect(box).toEqual({ height: 30, avatar: 24, inside: true });
     });
 });
 

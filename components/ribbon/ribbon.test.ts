@@ -189,6 +189,33 @@ describe("accessibility", () =>
         ribbon.destroy();
     });
 
+    test("Tablist_HoldsOnlyTabs", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ statusBar: document.createElement("span") }), "test-ribbon");
+        const tablist = container.querySelector("[role='tablist']") as HTMLElement;
+        const roles = Array.from(tablist.children).map((el) => el.getAttribute("role"));
+        expect(roles).toEqual(["tab", "tab"]);
+        ribbon.destroy();
+    });
+
+    test("Tablist_SitsInTheRowBesideTheStatusAreaAndTheCollapseButton", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ statusBar: document.createElement("span") }), "test-ribbon");
+        const row = container.querySelector(".ribbon-tabbar") as HTMLElement;
+        const kinds = Array.from(row.children).map((el) => el.className.split(" ")[0]);
+        expect({ role: row.getAttribute("role"), kinds })
+            .toEqual({ role: null, kinds: ["ribbon-tabbar-tabs", "ribbon-tabbar-status", "ribbon-collapse-btn"] });
+        ribbon.destroy();
+    });
+
+    test("Tablist_CarriesTheTabbarRegion", () =>
+    {
+        const ribbon = createRibbon(makeOptions(), "test-ribbon");
+        const region = container.querySelector("[data-dui-region='ribbon:tabbar']");
+        expect(region?.getAttribute("role")).toBe("tablist");
+        ribbon.destroy();
+    });
+
     test("activeTabHasAriaSelected", () =>
     {
         const ribbon = createRibbon(makeOptions(), "test-ribbon");
@@ -2124,6 +2151,148 @@ describe("menu bar", () =>
 // ============================================================================
 // KEYTIPS
 // ============================================================================
+
+// ============================================================================
+// MENU BAR ROLES AND KEYS (#419)
+// ============================================================================
+
+/** A Ribbon with File (New, Recent with a submenu, a disabled Close, Exit) and Edit (Copy, Paste) menus. */
+function menuBarRibbon(): Ribbon
+{
+    return createRibbon(makeOptions({
+        menuBar: [
+            { id: "file", label: "File", items: [
+                { id: "new", label: "New" },
+                { id: "recent", label: "Recent", children: [{ id: "one", label: "One" }, { id: "two", label: "Two" }] },
+                { id: "close", label: "Close", disabled: true },
+                { id: "exit", label: "Exit" }] },
+            { id: "edit", label: "Edit", items: [{ id: "copy", label: "Copy" }, { id: "paste", label: "Paste" }] },
+        ],
+    }), "test-ribbon");
+}
+
+function trigger(label: string): HTMLElement
+{
+    return Array.from(container.querySelectorAll<HTMLElement>(".ribbon-menu-trigger"))
+        .find((t) => t.textContent === label) as HTMLElement;
+}
+
+function press(key: string): void
+{
+    (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+}
+
+function focusedLabel(): string
+{
+    const el = document.activeElement as HTMLElement;
+    return (el.querySelector(".ribbon-menu-entry-label")?.textContent ?? el.textContent) as string;
+}
+
+describe("menu bar roles and keys", () =>
+{
+    test("MenuBar_OwnsMenuItemsDirectly", () =>
+    {
+        const ribbon = menuBarRibbon();
+        const bar = container.querySelector(".ribbon-menubar") as HTMLElement;
+        const owned = Array.from(bar.children)
+            .map((w) => [w.getAttribute("role"), w.firstElementChild?.getAttribute("role")]);
+        expect(owned).toEqual([["none", "menuitem"], ["none", "menuitem"]]);
+        ribbon.destroy();
+    });
+
+    test("MenuBar_IsOneTabStop", () =>
+    {
+        const ribbon = menuBarRibbon();
+        expect([trigger("File").tabIndex, trigger("Edit").tabIndex]).toEqual([0, -1]);
+        ribbon.destroy();
+    });
+
+    test("Trigger_ArrowRight_MovesToTheNextTriggerAndWraps", () =>
+    {
+        const ribbon = menuBarRibbon();
+        trigger("File").focus();
+        press("ArrowRight");
+        const afterOne = document.activeElement?.textContent;
+        press("ArrowRight");
+        expect([afterOne, document.activeElement?.textContent, trigger("File").tabIndex]).toEqual(["Edit", "File", 0]);
+        ribbon.destroy();
+    });
+
+    test("Trigger_ArrowDown_OpensTheMenuAtItsFirstItem", () =>
+    {
+        const ribbon = menuBarRibbon();
+        trigger("File").focus();
+        press("ArrowDown");
+        expect([trigger("File").getAttribute("aria-expanded"), focusedLabel()]).toEqual(["true", "New"]);
+        ribbon.destroy();
+    });
+
+    test("Trigger_ArrowUp_OpensTheMenuAtItsLastItem", () =>
+    {
+        const ribbon = menuBarRibbon();
+        trigger("File").focus();
+        press("ArrowUp");
+        expect(focusedLabel()).toBe("Exit");
+        ribbon.destroy();
+    });
+
+    test("Menu_ArrowDown_SkipsDisabledItemsAndWraps", () =>
+    {
+        const ribbon = menuBarRibbon();
+        trigger("File").focus();
+        press("Enter");
+        const seen = [focusedLabel()];
+        for (const key of ["ArrowDown", "ArrowDown", "ArrowDown"]) { press(key); seen.push(focusedLabel()); }
+        expect(seen).toEqual(["New", "Recent", "Exit", "New"]);
+        ribbon.destroy();
+    });
+
+    test("Menu_ArrowRight_OnASubmenuItem_OpensItAtItsFirstItem", () =>
+    {
+        const ribbon = menuBarRibbon();
+        trigger("File").focus();
+        press("ArrowDown");
+        press("ArrowDown");
+        press("ArrowRight");
+        expect(focusedLabel()).toBe("One");
+        ribbon.destroy();
+    });
+
+    test("Submenu_ArrowLeft_ClosesItAndReturnsToItsItem", () =>
+    {
+        const ribbon = menuBarRibbon();
+        trigger("File").focus();
+        press("ArrowDown");
+        press("ArrowDown");
+        press("ArrowRight");
+        press("ArrowLeft");
+        const sub = container.querySelector(".ribbon-menu-submenu") as HTMLElement;
+        expect([focusedLabel(), sub.style.display]).toEqual(["Recent", "none"]);
+        ribbon.destroy();
+    });
+
+    test("Menu_ArrowRight_OnAPlainItem_OpensTheNextMenu", () =>
+    {
+        const ribbon = menuBarRibbon();
+        trigger("File").focus();
+        press("ArrowDown");
+        press("ArrowRight");
+        expect([trigger("Edit").getAttribute("aria-expanded"), focusedLabel()]).toEqual(["true", "Copy"]);
+        ribbon.destroy();
+    });
+
+    test("Menu_Escape_ClosesTheMenuAndReturnsToItsTrigger", () =>
+    {
+        const ribbon = menuBarRibbon();
+        trigger("Edit").focus();
+        press("ArrowDown");
+        const inMenu = focusedLabel();
+        press("Escape");
+        expect([inMenu, trigger("Edit").getAttribute("aria-expanded"), document.activeElement])
+            .toEqual(["Copy", "false", trigger("Edit")]);
+        ribbon.destroy();
+    });
+});
 
 describe("keyTip attributes", () =>
 {

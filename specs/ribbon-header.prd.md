@@ -197,7 +197,7 @@ The apps do not select `.ribbon-tabbar` or its children (checked on 28 December 
 Tab moves through the row in the order of section 4.1: the switcher, the app's menu button, the document's name, the tabs, **More**, search, the status area's controls and the collapse button. Then it moves into the panel.
 
 - The tabs keep their keys. Left and Right move between tabs, and Enter or Space shows one. `handleTabBarKeyDown` already does nothing when focus is not on a tab, so the header's parts keep their own keys.
-- The app's menu and **More** open with Enter, Space or Down. Up and Down move in the menu, Right opens a submenu, Left closes it, and Escape closes the menu and returns focus to its button. These are the menu bar's keys today.
+- The app's menu and **More** open with Enter, Space or Down. Up and Down move in the menu, Right opens a submenu, Left closes it, and Escape closes the menu and returns focus to its button. These are the menu bar's keys since #419. (This spec first said the menu bar had them already. It did not.)
 - Alt shows key tips. The app's menu shows `app.keyTip` when it is given. Folded tabs show their key tips inside **More** when it is open.
 - The new keydown handlers start with `if (typeof e.key !== "string") { return; }` and call `logTrace`.
 - The Ribbon adds no landmark, because a Ribbon can also sit inside a panel. A host that uses it as the page header puts it in a `<header>` element.
