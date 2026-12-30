@@ -62,7 +62,7 @@ document.getElementById("container").appendChild(badge);
 
 `icon` takes a Bootstrap Icons name, as before, or a full class string. A
 value with a space, or one that starts with an icon-pack prefix
-(`fluent-ui-`, `fluent-emoji-`, `aws-`, `azure-`, `gcp-`), is used as given.
+(`fluent-ui-`, `fluent-emoji-`, `aws-`, `azure-`, `gcp-`, `outcrop-`), is used as given.
 Anything else gets `bi bi-` in front. GraphCanvas uses the same rule, so one
 stored value works on a graph node and its badge.
 

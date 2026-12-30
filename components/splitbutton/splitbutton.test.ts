@@ -148,6 +148,13 @@ describe("markup", () =>
         expect(main().querySelector(".bi-save")).not.toBeNull();
     });
 
+    test("an outcrop icon class is used as given", () =>
+    {
+        mount({ actions: [{ id: "paste", label: "Paste", icon: "outcrop-paste-16-color" }, ...SAVE] });
+
+        expect(main().querySelector("i")?.className).toBe("outcrop-paste-16-color splitbutton-icon");
+    });
+
     test("the arrow part is named and says it has a menu", () =>
     {
         mount({ menuLabel: "Other ways to save" });

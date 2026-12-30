@@ -672,7 +672,7 @@ type NodeIconDrawing =
     | { kind: "mask"; url: string };
 
 /** Class prefixes of the CDN icon packs (docs/ICON_PACKS.md). */
-const ICON_PACK_PREFIXES = ["fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-"];
+const ICON_PACK_PREFIXES = ["fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-", "outcrop-"];
 
 /** The font Bootstrap Icons names are drawn in. */
 const BI_FONT = { fontFamily: "bootstrap-icons", fontWeight: "normal" };

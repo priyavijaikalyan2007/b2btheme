@@ -108,6 +108,15 @@ describe("GraphCanvas node icons", () =>
         expect([image.getAttribute("width"), image.getAttribute("height")]).toEqual(["14", "14"]);
     });
 
+    test("outcropColourClass_DrawsItsImage", () =>
+    {
+        css.set("outcrop-image-add-16-color", { background: "url(\"https://cdn.test/outcrop/image-add-16-color.svg\")" });
+        const image = node(render([{ id: "a", label: "A", type: "t", icon: "outcrop-image-add-16-color" }]), "a")
+            .querySelector("image.gc-node-icon");
+
+        expect(image?.getAttribute("href")).toBe("https://cdn.test/outcrop/image-add-16-color.svg");
+    });
+
     test("monochromePackClass_DrawsAnAlphaMaskOverTheTextColour_OneMaskPerImage", () =>
     {
         css.set("fluent-ui-person-16-regular", { mask: "url(\"https://cdn.test/fluent-ui/person-16-regular.svg\")" });

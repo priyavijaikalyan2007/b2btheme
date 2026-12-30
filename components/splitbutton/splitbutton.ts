@@ -87,7 +87,7 @@ const VARIANTS = [
 const MENU_GAP = 2;
 
 /** Class prefixes taken as given, as ContextMenu takes them (docs/ICON_PACKS.md). */
-const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-"];
+const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-", "outcrop-"];
 
 /** Menu item ids are prefixed, so an action and an option may share an id. */
 const ACTION_ITEM = "action:";

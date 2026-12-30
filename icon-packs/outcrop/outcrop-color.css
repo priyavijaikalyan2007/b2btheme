@@ -1,0 +1,10 @@
+/* Outcrop icons: outcrop-color.css. MIT, Copyright (c) 2020 Microsoft Corporation (Fluent UI System Icons); compositions copyright (c) 2026 Outcrop Inc. See LICENSE and ATTRIBUTION.md beside this file. */
+[class^="outcrop-"],[class*=" outcrop-"]{display:inline-block;width:1em;height:1em;vertical-align:-.125em;background-repeat:no-repeat;background-position:center;background-size:contain}
+.outcrop-image-add-16-color{background-image:url("media/image-add-16-color.svg")}
+.outcrop-image-add-24-color{background-image:url("media/image-add-24-color.svg")}
+.outcrop-image-add-32-color{background-image:url("media/image-add-32-color.svg")}
+.outcrop-link-add-24-color{background-image:url("text-editing/link-add-24-color.svg")}
+.outcrop-link-add-32-color{background-image:url("text-editing/link-add-32-color.svg")}
+.outcrop-paste-16-color{background-image:url("text-editing/paste-16-color.svg")}
+.outcrop-paste-24-color{background-image:url("text-editing/paste-24-color.svg")}
+.outcrop-paste-32-color{background-image:url("text-editing/paste-32-color.svg")}

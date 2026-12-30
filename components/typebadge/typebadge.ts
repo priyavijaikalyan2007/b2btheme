@@ -226,7 +226,7 @@ function hexToRgba(hex: string, alpha: number): string
 }
 
 /** Icon-pack class prefixes (docs/ICON_PACKS.md); GraphCanvas uses the same list. */
-const ICON_PACK_PREFIXES = ["fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-"];
+const ICON_PACK_PREFIXES = ["fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-", "outcrop-"];
 
 /**
  * The classes for `icon`. A class string (it has a space, or starts with an

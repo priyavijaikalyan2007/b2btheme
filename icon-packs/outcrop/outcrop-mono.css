@@ -1,0 +1,20 @@
+/* Outcrop icons: outcrop-mono.css. MIT, Copyright (c) 2020 Microsoft Corporation (Fluent UI System Icons); compositions copyright (c) 2026 Outcrop Inc. See LICENSE and ATTRIBUTION.md beside this file. */
+[class^="outcrop-"],[class*=" outcrop-"]{display:inline-block;width:1em;height:1em;vertical-align:-.125em;background-repeat:no-repeat;background-position:center;background-size:contain}
+.outcrop-boundary-lock-16-filled{background-color:currentColor;mask:url("security/boundary-lock-16-filled.svg") center/contain no-repeat}
+.outcrop-boundary-lock-16-regular{background-color:currentColor;mask:url("security/boundary-lock-16-regular.svg") center/contain no-repeat}
+.outcrop-boundary-lock-24-filled{background-color:currentColor;mask:url("security/boundary-lock-24-filled.svg") center/contain no-repeat}
+.outcrop-boundary-lock-24-regular{background-color:currentColor;mask:url("security/boundary-lock-24-regular.svg") center/contain no-repeat}
+.outcrop-diagram-check-24-filled{background-color:currentColor;mask:url("text-editing/diagram-check-24-filled.svg") center/contain no-repeat}
+.outcrop-diagram-check-24-regular{background-color:currentColor;mask:url("text-editing/diagram-check-24-regular.svg") center/contain no-repeat}
+.outcrop-image-greyscale-16-filled{background-color:currentColor;mask:url("media/image-greyscale-16-filled.svg") center/contain no-repeat}
+.outcrop-image-greyscale-16-regular{background-color:currentColor;mask:url("media/image-greyscale-16-regular.svg") center/contain no-repeat}
+.outcrop-image-greyscale-24-filled{background-color:currentColor;mask:url("media/image-greyscale-24-filled.svg") center/contain no-repeat}
+.outcrop-image-greyscale-24-regular{background-color:currentColor;mask:url("media/image-greyscale-24-regular.svg") center/contain no-repeat}
+.outcrop-image-greyscale-32-filled{background-color:currentColor;mask:url("media/image-greyscale-32-filled.svg") center/contain no-repeat}
+.outcrop-image-greyscale-32-regular{background-color:currentColor;mask:url("media/image-greyscale-32-regular.svg") center/contain no-repeat}
+.outcrop-image-recolour-16-filled{background-color:currentColor;mask:url("media/image-recolour-16-filled.svg") center/contain no-repeat}
+.outcrop-image-recolour-16-regular{background-color:currentColor;mask:url("media/image-recolour-16-regular.svg") center/contain no-repeat}
+.outcrop-image-recolour-24-filled{background-color:currentColor;mask:url("media/image-recolour-24-filled.svg") center/contain no-repeat}
+.outcrop-image-recolour-24-regular{background-color:currentColor;mask:url("media/image-recolour-24-regular.svg") center/contain no-repeat}
+.outcrop-image-recolour-32-filled{background-color:currentColor;mask:url("media/image-recolour-32-filled.svg") center/contain no-repeat}
+.outcrop-image-recolour-32-regular{background-color:currentColor;mask:url("media/image-recolour-32-regular.svg") center/contain no-repeat}

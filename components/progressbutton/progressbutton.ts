@@ -87,7 +87,7 @@ const STATUSES = ["idle", "running", "done", "failed"] as const;
 const DEFAULT_RESET_AFTER = 3000;
 
 /** Class prefixes taken as given, as ContextMenu takes them (docs/ICON_PACKS.md). */
-const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-"];
+const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-", "outcrop-"];
 
 const DONE_ICON = "check-lg";
 const FAILED_ICON = "x-lg";

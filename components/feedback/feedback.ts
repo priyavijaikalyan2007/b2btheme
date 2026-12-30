@@ -69,7 +69,7 @@ void [logInfo, logWarn, logError, logDebug, logTrace];
 const COPIED_MS = 2000;
 
 /** Classes whose value is used as given, as GraphCanvas and TypeBadge use them (docs/ICON_PACKS.md). */
-const ICON_PACK_PREFIXES = ["fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-"];
+const ICON_PACK_PREFIXES = ["fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-", "outcrop-"];
 
 // ============================================================================
 // INTERFACES

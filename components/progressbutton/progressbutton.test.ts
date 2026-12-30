@@ -432,6 +432,13 @@ describe("resetAfter", () =>
 
 describe("icons", () =>
 {
+    test("an outcrop icon class is used as given", () =>
+    {
+        mount({ icon: "outcrop-image-add-16-color" });
+
+        expect(button().querySelector("i")?.className).toBe("outcrop-image-add-16-color progressbutton-icon");
+    });
+
     test("the icon becomes a check when done and a cross when failed, then comes back", () =>
     {
         const h = mount({ icon: "download", resetAfter: 0 });

@@ -124,6 +124,13 @@ describe("TypeBadge icon", () =>
             .toBe("fluent-ui-document-16-color typebadge-icon typebadge-icon-lg");
     });
 
+    test("OutcropPackClass_UsedAsGiven", () =>
+    {
+        const el = createTypeBadge(makeOptions({ icon: "outcrop-image-add-16-color" }));
+        expect(el.querySelector(".typebadge-icon")?.className)
+            .toBe("outcrop-image-add-16-color typebadge-icon typebadge-icon-sm");
+    });
+
     test("WithoutIcon_NoIconElement", () =>
     {
         const el = createTypeBadge(makeOptions());

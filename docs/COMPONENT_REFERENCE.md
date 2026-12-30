@@ -11891,7 +11891,7 @@ A node's `icon` takes any of:
 - a single character, such as an emoji;
 - a full icon class string: Font Awesome (`"fa-solid fa-user"`), an icon-pack class (`"fluent-ui-person-16-regular"`, see [docs/ICON_PACKS.md](../../docs/ICON_PACKS.md)) or `"bi bi-person"`.
 
-A value with a space, or one that starts with a pack prefix (`fluent-ui-`, `fluent-emoji-`, `aws-`, `azure-`, `gcp-`), is a class string. The page must load the stylesheet that defines it. GraphCanvas reads the class from the page and draws it as the stylesheet does:
+A value with a space, or one that starts with a pack prefix (`fluent-ui-`, `fluent-emoji-`, `aws-`, `azure-`, `gcp-`, `outcrop-`), is a class string. The page must load the stylesheet that defines it. GraphCanvas reads the class from the page and draws it as the stylesheet does:
 
 - **Font icons** (Bootstrap Icons, Font Awesome) are drawn as text in the icon's own font and weight.
 - **Monochrome pack icons** are drawn in the secondary text colour.
@@ -20538,7 +20538,7 @@ The `icon` property on controls accepts any space-separated CSS class string. Th
 - **Font Awesome (Solid):** `"fa-solid fa-home"`, `"fa-solid fa-pen"`
 - **Font Awesome (Regular):** `"fa-regular fa-heart"`
 - **Font Awesome (Brands):** `"fa-brands fa-github"`
-- **CDN icon packs, including colour icons:** `"fluent-ui-table-24-color"`, `"fluent-ui-cut-16-regular"`. Load the pack's stylesheet, such as `/icons/fluent-ui/fluent-ui-color.css`; see [Icon packs](../../docs/ICON_PACKS.md#in-components-ribbon-symbolpicker-toolbar). The Ribbon draws large-button icons at 32 px and every other icon at 16 px. Use `16-` classes on small and mini buttons. On large buttons use `32-` classes where the icon has one, as 862 of Fluent UI's regular icons, 872 of its filled icons and 143 of its colour icons do. Where an icon has no `32-` class, use its `24-` class. It is SVG, so it scales up to 32 px and stays sharp.
+- **CDN icon packs, including colour icons:** `"fluent-ui-table-24-color"`, `"fluent-ui-cut-16-regular"`. Load the pack's stylesheet, such as `/icons/fluent-ui/fluent-ui-color.css`; see [Icon packs](../../docs/ICON_PACKS.md#in-components-ribbon-symbolpicker-toolbar). The Ribbon draws large-button icons at 32 px and every other icon at 16 px. Use `16-` classes on small and mini buttons. On large buttons use `32-` classes where the icon has one, as 862 of Fluent UI's regular icons, 872 of its filled icons and 143 of its colour icons do. Where an icon has no `32-` class, use its `24-` class. It is SVG, so it scales up to 32 px and stays sharp. Where Fluent UI has no icon for a command, the `outcrop` pack may have one built from Fluent UI parts, such as `"outcrop-image-recolour-16-regular"`; load `/icons/outcrop/outcrop-mono.css` or `-color.css`.
 
 Ensure the corresponding icon library CSS is loaded in the page. Colour icons keep their palette in both themes; a disabled control shows its icon in grey.
 
@@ -28846,7 +28846,7 @@ document.getElementById("container").appendChild(badge);
 
 `icon` takes a Bootstrap Icons name, as before, or a full class string. A
 value with a space, or one that starts with an icon-pack prefix
-(`fluent-ui-`, `fluent-emoji-`, `aws-`, `azure-`, `gcp-`), is used as given.
+(`fluent-ui-`, `fluent-emoji-`, `aws-`, `azure-`, `gcp-`, `outcrop-`), is used as given.
 Anything else gets `bi bi-` in front. GraphCanvas uses the same rule, so one
 stored value works on a graph node and its badge.
 

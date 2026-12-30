@@ -79,7 +79,7 @@ const LAYOUTS = ["horizontal", "vertical"] as const;
 const VARIANTS = ["default", "primary"] as const;
 
 /** Class prefixes taken as given, as ContextMenu takes them (docs/ICON_PACKS.md). */
-const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-"];
+const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-", "outcrop-"];
 
 /** Gives each instance's description and reason elements their own ids. */
 let instanceCount = 0;

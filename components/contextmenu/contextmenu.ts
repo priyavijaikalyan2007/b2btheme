@@ -181,7 +181,7 @@ function createElement(tag: string, className?: string): HTMLElement
 }
 
 /** Class prefixes taken as given: Bootstrap Icons and the CDN icon packs (docs/ICON_PACKS.md). */
-const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-"];
+const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-", "outcrop-"];
 
 /**
  * The classes for an item's `icon`. A class string (it has a space, or a

@@ -145,6 +145,13 @@ describe("content", () =>
         expect(card("free").querySelector(".bi-person")!.getAttribute("aria-hidden")).toBe("true");
     });
 
+    test("an outcrop icon class is used as given", () =>
+    {
+        mount({ choices: [{ id: "free", title: "Free", icon: "outcrop-image-add-16-color" }] });
+
+        expect(card("free").querySelector(".outcrop-image-add-16-color")?.classList.contains("bi")).toBe(false);
+    });
+
     test("hideLabel keeps the legend for a screen reader only", () =>
     {
         const h = mount({ hideLabel: true });

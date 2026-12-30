@@ -1,0 +1,158 @@
+{
+  "pack": "outcrop",
+  "title": "Outcrop icons",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2020 Microsoft Corporation (Fluent UI System Icons); compositions copyright (c) 2026 Outcrop Inc",
+  "homepage": "https://github.com/microsoft/fluentui-system-icons",
+  "source": "@fluentui/svg-icons@1.1.345 (git 73ec879377b1)",
+  "subset": "Ribbon commands that Fluent UI has no icon for but can show as a Fluent UI base with a Fluent UI badge, at 16, 24 and 32 px where Fluent UI draws the base (scripts/icons/outcrop.recipes.json)",
+  "variants": [
+    "regular",
+    "filled",
+    "color"
+  ],
+  "fileCount": 26,
+  "icons": [
+    {
+      "id": "media/image-add",
+      "name": "image-add",
+      "category": "media",
+      "keywords": [
+        "image",
+        "add",
+        "insert",
+        "picture"
+      ],
+      "description": "Adds an image. Fluent UI draws image-add in regular and filled but not in colour.",
+      "base": "image",
+      "badge": "add_circle",
+      "files": {
+        "16-color": "media/image-add-16-color.svg",
+        "24-color": "media/image-add-24-color.svg",
+        "32-color": "media/image-add-32-color.svg"
+      }
+    },
+    {
+      "id": "media/image-greyscale",
+      "name": "image-greyscale",
+      "category": "media",
+      "keywords": [
+        "image",
+        "greyscale",
+        "grayscale",
+        "monochrome",
+        "desaturate"
+      ],
+      "description": "Turns an image to greyscale.",
+      "base": "image",
+      "badge": "circle_half_fill",
+      "files": {
+        "16-regular": "media/image-greyscale-16-regular.svg",
+        "24-regular": "media/image-greyscale-24-regular.svg",
+        "32-regular": "media/image-greyscale-32-regular.svg",
+        "16-filled": "media/image-greyscale-16-filled.svg",
+        "24-filled": "media/image-greyscale-24-filled.svg",
+        "32-filled": "media/image-greyscale-32-filled.svg"
+      }
+    },
+    {
+      "id": "media/image-recolour",
+      "name": "image-recolour",
+      "category": "media",
+      "keywords": [
+        "image",
+        "recolour",
+        "recolor",
+        "tint",
+        "colour",
+        "color"
+      ],
+      "description": "Recolours an image.",
+      "base": "image",
+      "badge": "drop",
+      "files": {
+        "16-regular": "media/image-recolour-16-regular.svg",
+        "24-regular": "media/image-recolour-24-regular.svg",
+        "32-regular": "media/image-recolour-32-regular.svg",
+        "16-filled": "media/image-recolour-16-filled.svg",
+        "24-filled": "media/image-recolour-24-filled.svg",
+        "32-filled": "media/image-recolour-32-filled.svg"
+      }
+    },
+    {
+      "id": "security/boundary-lock",
+      "name": "boundary-lock",
+      "category": "security",
+      "keywords": [
+        "boundary",
+        "lock",
+        "area",
+        "frame",
+        "region"
+      ],
+      "description": "Locks the boundary of an area, so its contents stay inside it.",
+      "base": "select_object",
+      "badge": "lock_closed",
+      "files": {
+        "16-regular": "security/boundary-lock-16-regular.svg",
+        "24-regular": "security/boundary-lock-24-regular.svg",
+        "16-filled": "security/boundary-lock-16-filled.svg",
+        "24-filled": "security/boundary-lock-24-filled.svg"
+      }
+    },
+    {
+      "id": "text-editing/diagram-check",
+      "name": "diagram-check",
+      "category": "text-editing",
+      "keywords": [
+        "diagram",
+        "check",
+        "validate",
+        "verify"
+      ],
+      "description": "Checks a diagram.",
+      "base": "diagram",
+      "badge": "checkmark_circle",
+      "files": {
+        "24-regular": "text-editing/diagram-check-24-regular.svg",
+        "24-filled": "text-editing/diagram-check-24-filled.svg"
+      }
+    },
+    {
+      "id": "text-editing/link-add",
+      "name": "link-add",
+      "category": "text-editing",
+      "keywords": [
+        "link",
+        "add",
+        "insert",
+        "hyperlink"
+      ],
+      "description": "Adds a link. Fluent UI draws link-add in regular and filled but not in colour.",
+      "base": "link",
+      "badge": "add_circle",
+      "files": {
+        "24-color": "text-editing/link-add-24-color.svg",
+        "32-color": "text-editing/link-add-32-color.svg"
+      }
+    },
+    {
+      "id": "text-editing/paste",
+      "name": "paste",
+      "category": "text-editing",
+      "keywords": [
+        "paste",
+        "clipboard",
+        "insert"
+      ],
+      "description": "Pastes from the clipboard. Fluent UI draws clipboard-paste in regular and filled but not in colour.",
+      "base": "clipboard",
+      "badge": "document",
+      "files": {
+        "16-color": "text-editing/paste-16-color.svg",
+        "24-color": "text-editing/paste-24-color.svg",
+        "32-color": "text-editing/paste-32-color.svg"
+      }
+    }
+  ]
+}
