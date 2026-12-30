@@ -131,6 +131,7 @@ describe("item rendering", () =>
         ["bi-funnel", "bi-funnel"],
         ["fluent-ui-folder-add-16-regular", "fluent-ui-folder-add-16-regular"],
         ["  fluent-ui-filter-16-regular   my-icon ", "fluent-ui-filter-16-regular my-icon"],
+        ["outcrop-image-recolour-16-regular", "outcrop-image-recolour-16-regular"],
     ])("icon %j renders with the classes %j", (icon, className) =>
     {
         createInlineToolbar({ container, items: [{ id: "a", icon, tooltip: "A" }] });

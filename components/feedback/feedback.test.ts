@@ -53,6 +53,16 @@ function make(overrides: Partial<FeedbackOptions> = {}): FeedbackHandle
 const q = <T extends HTMLElement = HTMLButtonElement>(sel: string) => container.querySelector<T>(sel)!;
 const qa = (sel: string) => [...container.querySelectorAll<HTMLButtonElement>(sel)];
 
+describe("icons", () =>
+{
+    test("an outcrop icon class is used as given", () =>
+    {
+        make({ icons: { comment: "outcrop-image-add-16-color" } });
+
+        expect(q(".feedback-comment").firstElementChild?.className).toBe("outcrop-image-add-16-color feedback-icon");
+    });
+});
+
 beforeEach(() =>
 {
     container = document.createElement("div");

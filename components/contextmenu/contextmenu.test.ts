@@ -213,6 +213,7 @@ describe("item rendering", () =>
         ["file-earmark-plus", "bi bi-file-earmark-plus"],
         ["bi bi-file-earmark-plus", "bi bi-file-earmark-plus"],
         ["fluent-ui-folder-add-16-regular", "fluent-ui-folder-add-16-regular"],
+        ["outcrop-image-add-16-color", "outcrop-image-add-16-color"],
     ])("icon %j renders with the classes %j", (icon, className) =>
     {
         currentMenu = createContextMenu(baseOptions({ items: [{ id: "new", label: "New", icon }] }));

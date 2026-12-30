@@ -156,6 +156,13 @@ describe("content", () =>
         expect(control().querySelector(".richbutton-icon")!.className).toBe("fluent-ui-cloud-arrow-up richbutton-icon");
     });
 
+    test("an outcrop icon class is used as given", () =>
+    {
+        mount({ icon: "outcrop-image-add-16-color" });
+
+        expect(control().querySelector(".richbutton-icon")!.className).toBe("outcrop-image-add-16-color richbutton-icon");
+    });
+
     test("vertical, primary, full width and full height set their classes", () =>
     {
         const h = mount({ layout: "vertical", variant: "primary", fullWidth: true, fullHeight: true, cssClass: "x y" });

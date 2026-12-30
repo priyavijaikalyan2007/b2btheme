@@ -82,7 +82,7 @@ const LAYOUTS = ["list", "grid"] as const;
 const DEFAULT_MIN_CARD_WIDTH = 200;
 
 /** Class prefixes taken as given, as ContextMenu takes them (docs/ICON_PACKS.md). */
-const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-"];
+const ICON_CLASS_PREFIXES = ["bi-", "fluent-ui-", "fluent-emoji-", "aws-", "azure-", "gcp-", "outcrop-"];
 
 /** The browser's message for a required checkbox group with nothing chosen. */
 const REQUIRED_MESSAGE = "Choose at least one option.";
