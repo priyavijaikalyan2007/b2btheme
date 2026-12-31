@@ -90,4 +90,41 @@ test.describe("Ribbon tabs folding into More", () =>
         expect({ share: after.shown.includes("Share"), scrolls: after.scrolls })
             .toEqual({ share: true, scrolls: false });
     });
+
+    test("tabs fold when the status area grows after the first fit, and come back as it shrinks", async ({ page }) =>
+    {
+        // #455. The host adds to the status area after the first fit, and the row keeps its width.
+        await page.waitForTimeout(400);
+        const before = await row(page);
+        await page.evaluate(() =>
+        {
+            const wide = document.createElement("span");
+            wide.id = "wide";
+            wide.style.cssText = "display: inline-block; width: 900px";
+            (document.querySelector(".ribbon-tabbar-status") as Element).appendChild(wide);
+        });
+        await page.waitForTimeout(400);
+        const grown = await row(page);
+        await page.evaluate(() => (document.getElementById("wide") as Element).remove());
+        await page.waitForTimeout(400);
+        const shrunk = await row(page);
+
+        expect({ before: before.more, grown: [grown.more, grown.scrolls], shrunk: [shrunk.more, shrunk.shown.length] })
+            .toEqual({ before: false, grown: [true, false], shrunk: [false, 8] });
+    });
+
+    test("tabs fold when setStatusBar puts in wider content", async ({ page }) =>
+    {
+        await page.waitForTimeout(400);
+        await page.evaluate(() =>
+        {
+            const wide = document.createElement("span");
+            wide.style.cssText = "display: inline-block; width: 900px";
+            (window as unknown as { ribbon: { setStatusBar(el: HTMLElement): void } }).ribbon.setStatusBar(wide);
+        });
+        await page.waitForTimeout(400);
+        const after = await row(page);
+
+        expect({ more: after.more, scrolls: after.scrolls }).toEqual({ more: true, scrolls: false });
+    });
 });

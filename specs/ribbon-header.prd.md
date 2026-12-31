@@ -164,6 +164,8 @@ A host that wants a real field in the row can put a SearchBox in the status area
 
 The Ribbon already watches its own width with a ResizeObserver, for `adaptive`. The row uses the same observer, not the window's width, because a Ribbon can sit in a narrow panel of a wide window.
 
+The observer also watches the header's start and the status area (#455). The host's parts in them, such as a PresenceIndicator or an app switcher, change width after the row is fitted while the row keeps its width, and the tabs then have less or more room. When `setStatusBar()` or a change to the tabs puts in a new status area, the observer watches the new one.
+
 While the row's content is wider than the row, the Ribbon takes the next step. When the row widens, it undoes the steps in reverse order.
 
 1. Hide the customer's name. UserMenu shows the organization too.

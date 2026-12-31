@@ -2037,6 +2037,7 @@ export class RibbonImpl implements Ribbon
         {
             bar.appendChild(this.buildCollapseButton());
         }
+        this.watchRow();
     }
 
     private buildTabButton(tab: RibbonTab): HTMLElement
@@ -2129,6 +2130,7 @@ export class RibbonImpl implements Ribbon
                 this.tabBarEl.appendChild(wrapper);
             }
         }
+        this.watchRow();
         logInfo("statusBar updated");
     }
 
@@ -2319,8 +2321,23 @@ export class RibbonImpl implements Ribbon
     {
         if (!this.tabBarEl) { return; }
         this.rowObserver = new ResizeObserver(debounce(() => this.fitRow(), DEBOUNCE_RESIZE_MS));
-        this.rowObserver.observe(this.tabBarEl);
+        this.watchRow();
         requestAnimationFrame(() => this.fitRow());
+    }
+
+    /**
+     * Points the row's observer at the row, the header's start and the status area. The host's parts in those two
+     * change width on their own while the row keeps its width, and the tabs then have less or more room (#455).
+     */
+    private watchRow(): void
+    {
+        const observer = this.rowObserver;
+        if (!observer || !this.tabBarEl) { return; }
+        observer.disconnect();
+        for (const el of [this.tabBarEl, this.headerStartEl, this.statusBarEl])
+        {
+            if (el) { observer.observe(el); }
+        }
     }
 
     /**
