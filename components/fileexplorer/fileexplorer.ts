@@ -28,6 +28,7 @@ export interface FileNode
     id: string;
     name: string;
     type: "file" | "folder";
+    /** The icon's whole class, of any family the theme serves, or a single bi- class (#458). */
     icon?: string;
     size?: number;
     modified?: Date;
@@ -88,7 +89,7 @@ export interface FileExplorerColumn
     width?: string;
     /** Whether clicking the header sorts by this column. Default: true. */
     sortable?: boolean;
-    /** Custom cell renderer. */
+    /** Custom cell renderer. It applies to the Name column too (#458). */
     render?: (node: FileNode) => string | HTMLElement;
 }
 
@@ -340,6 +341,18 @@ function getFileIcon(node: FileNode): string
     if (node.type === "folder") { return "bi-folder-fill"; }
     const ext = getExtension(node.name);
     return ICON_MAP[ext] || "bi-file-earmark";
+}
+
+/**
+ * The classes of an item's icon. FileNode.icon is a whole class of any family the theme serves, such as
+ * "bi bi-building" or "fluent-ui-folder-16-color" (#458). A single bi- class, as pages passed before, gets bi
+ * beside it.
+ */
+function fileIconClasses(node: FileNode): string[]
+{
+    const icon = getFileIcon(node).trim();
+    const parts = icon.split(/\s+/);
+    return parts.length === 1 && icon.startsWith("bi-") ? ["bi", icon] : parts;
 }
 
 /** Extract lowercase extension from filename. */
@@ -1907,9 +1920,7 @@ export class FileExplorer implements FileExplorerHandle
             card.classList.add("fileexplorer-grid-item-selected");
         }
 
-        const iconClass = getFileIcon(node);
-        const icon = createElement("i",
-            ["bi", iconClass, "fileexplorer-grid-icon"]);
+        const icon = createElement("i", [...fileIconClasses(node), "fileexplorer-grid-icon"]);
         if (node.type === "folder")
         {
             icon.classList.add("fileexplorer-icon-folder");
@@ -1985,9 +1996,7 @@ export class FileExplorer implements FileExplorerHandle
             row.classList.add("fileexplorer-list-row-selected");
         }
 
-        const iconClass = getFileIcon(node);
-        const icon = createElement("i",
-            ["bi", iconClass, "fileexplorer-icon"]);
+        const icon = createElement("i", [...fileIconClasses(node), "fileexplorer-icon"]);
         if (node.type === "folder")
         {
             icon.classList.add("fileexplorer-icon-folder");
@@ -2145,15 +2154,14 @@ export class FileExplorer implements FileExplorerHandle
         col: FileExplorerColumn, node: FileNode): HTMLElement
     {
         const cls = this.getColumnCellClass(col.id);
-        // Name column has special rendering
-        if (col.id === "name")
-        {
-            return this.buildNameCell(node);
-        }
-        // Custom render function
+        // A render function wins, on the Name column too (#458)
         if (col.render)
         {
             return this.buildCustomCell(col, node);
+        }
+        if (col.id === "name")
+        {
+            return this.buildNameCell(node);
         }
         // Built-in renderers for known columns
         const text = this.getBuiltInCellText(col.id, node);
@@ -2173,9 +2181,7 @@ export class FileExplorer implements FileExplorerHandle
         const nameCell = createElement("div",
             ["fileexplorer-detail-cell",
              "fileexplorer-detail-cell-name"]);
-        const iconClass = getFileIcon(node);
-        const icon = createElement("i",
-            ["bi", iconClass, "fileexplorer-icon"]);
+        const icon = createElement("i", [...fileIconClasses(node), "fileexplorer-icon"]);
         if (node.type === "folder")
         {
             icon.classList.add("fileexplorer-icon-folder");
