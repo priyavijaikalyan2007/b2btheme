@@ -152,6 +152,12 @@ MIN_ADJACENCY = 1.07
 # WCAG AA for body text. Not negotiable, not a preference.
 MIN_TEXT = 4.5
 
+# Bootstrap's subtle pairs (#449). `.alert-<family>` and `.list-group-item-<family>` set
+# `--bs-<family>-text-emphasis` text on a `--bs-<family>-bg-subtle` fill. These are Bootstrap's tokens, not the
+# theme's, so the sweep above never saw them, and the theme's slate grays moved `dark` under the floor in light
+# mode without any check failing: Bootstrap fills it with $gray-400, which the theme had made #94a3b8.
+SUBTLE_FAMILIES = ["primary", "secondary", "success", "info", "warning", "danger", "light", "dark"]
+
 
 def parse_block(css, selector, probe):
     """Return the custom properties from the `selector` block that declares
@@ -389,6 +395,40 @@ def check_group_fills(label, tokens, surfaces, texts, problems, notes):
                      f"pairs): {GROUP_TEXT} on {gworst[1]} {gworst[0]:.2f}")
 
 
+def opaque(value):
+    """Parse an opaque color, hex or rgb(). Returns None for anything else, and for a translucent one, which
+    would need a backdrop to measure."""
+    rgb = to_rgb(value)
+    if rgb is not None:
+        return rgb
+
+    parsed = to_rgba(value)
+    return parsed[0] if parsed is not None and parsed[1] == 1.0 else None
+
+
+def check_subtle_pairs(label, tokens, problems, notes):
+    """Each family's emphasis text on its subtle fill, in one theme."""
+    worst = (99.0, "")
+    for family in SUBTLE_FAMILIES:
+        text_token, fill_token = f"--bs-{family}-text-emphasis", f"--bs-{family}-bg-subtle"
+        text, fill = opaque(tokens.get(text_token, "")), opaque(tokens.get(fill_token, ""))
+        if text is None or fill is None:
+            problems.append(
+                f"{label}: {text_token} or {fill_token} is missing or not an opaque color, so the "
+                f"{family} subtle pair is unchecked. That is a false pass, not a skip.")
+            continue
+
+        r = ratio(text, fill)
+        if r < worst[0]:
+            worst = (r, family)
+        if r < MIN_TEXT:
+            problems.append(
+                f"{label}: {text_token} on {fill_token} is {r:.2f}, below the {MIN_TEXT} AA floor. "
+                f".alert-{family} and .list-group-item-{family} use this pair.")
+
+    notes.append(f"    {label:5} worst subtle pair: {worst[1]} {worst[0]:.2f}")
+
+
 def main():
     try:
         css = open(CSS, encoding="utf-8").read()
@@ -403,6 +443,11 @@ def main():
     check_theme("dark",
                 parse_block(css, "[data-bs-theme=dark]", "--theme-surface-raised-bg"),
                 problems, notes)
+
+    check_subtle_pairs("light", parse_block(css, "[data-bs-theme=light]", "--bs-dark-bg-subtle"),
+                       problems, notes)
+    check_subtle_pairs("dark", parse_block(css, "[data-bs-theme=dark]", "--bs-dark-bg-subtle"),
+                       problems, notes)
 
     if not notes:
         print("  FAIL: could not read any theme tokens from the stylesheet")
