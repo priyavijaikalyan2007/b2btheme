@@ -408,6 +408,7 @@ $warning=$yellow-500 (#f59e0b)
 $danger=$red-600 (#dc2626)
 $light=$gray-100 (#f1f5f9)
 $dark=$gray-900 (#0f172a)
+$dark-bg-subtle=$gray-300 (#cbd5e1)
 $body-bg=$surface-ground (#e3ebf5)
 $body-color=$gray-900 (#0f172a)
 $pink-700=#c2255c
