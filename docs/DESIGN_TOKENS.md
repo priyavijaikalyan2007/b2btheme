@@ -79,6 +79,7 @@ These are the SCSS variables that control every aspect of the enterprise theme.
 | `$danger` | `$red-600 (#dc2626)` |  |
 | `$light` | `$gray-100 (#f1f5f9)` |  |
 | `$dark` | `$gray-900 (#0f172a)` |  |
+| `$dark-bg-subtle` | `$gray-300 (#cbd5e1)` | scripts/check-contrast.py checks every family's subtle pair. |
 | `$body-bg` | `$surface-ground (#e3ebf5)` | invisible on any Bootstrap-driven page. |
 | `$body-color` | `$gray-900 (#0f172a)` |  |
 | `$pink-700` | `#c2255c` | alone — only one of the two was wrong. |

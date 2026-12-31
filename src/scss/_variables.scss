@@ -141,6 +141,14 @@ $danger:        $red-600 !default;
 $light:         $gray-100 !default;
 $dark:          $gray-900 !default;
 
+// #449. Bootstrap fills the light theme's dark subtle background with
+// $gray-400, which is #ced4da in Bootstrap's grays and #94a3b8 in this
+// theme's slate grays. Its emphasis text, $gray-700, measured 4.04 on that,
+// under the 4.5 floor, in `.alert-dark` and `.list-group-item-dark`. $gray-300
+// is the slate nearest Bootstrap's value, and the pair measures 6.97 on it.
+// scripts/check-contrast.py checks every family's subtle pair.
+$dark-bg-subtle: $gray-300 !default;
+
 // Body
 // ADR-147: was $gray-50. While it stayed there, Bootstrap painted the page the
 // OLD ground colour while every component used the new one — the refresh was
