@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **FacetSearch's dropdown stays closed after a fast Enter** (#448). Each keystroke schedules a refresh of the suggestions 50 ms later, and closing the dropdown did not cancel it. So a person who pasted a query and pressed Enter at once, a browser autofill, or a test that typed and pressed Enter saw the dropdown close and then open again by itself. Closing the dropdown now cancels the refresh.
 - **Component Studio's help for EmptyState names `heading`** (#446). It listed a `title` option, which EmptyState does not have, and its example left out the required `heading`, so pasting it threw.
 - **The CI paths test no longer fails with ENOBUFS** (#436). It listed every tracked file through `execFileSync`, whose default 1 MB buffer the list passed once the 32 px Fluent UI icons were added. Its buffer is now 16 MB.
 - **GraphCanvas zooms about the middle of the view** (#434). `zoomIn()`, `zoomOut()`, the `+` and `-` keys and `setZoomLevel(level)` changed the zoom and left the pan as it was, so they zoomed about the view's top left, and what a person was looking at moved away: right and down on a zoom in, and up and left on a zoom out. `setZoomLevel` now keeps the canvas point at the middle of the view where it is. The wheel and a pinch still zoom about the pointer, and `panTo`, `zoomToFit` and `zoomToNode` still set the pan themselves. The signatures are unchanged.
