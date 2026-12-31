@@ -9417,7 +9417,7 @@
                       },
                       "icon": {
                         "type": "string",
-                        "description": "Bootstrap Icons class; derived from the name or type when omitted."
+                        "description": "The icon's whole class, of any family the theme serves. Without it, the name or type picks one."
                       },
                       "size": {
                         "type": "number",
@@ -9484,7 +9484,7 @@
                             },
                             "icon": {
                               "type": "string",
-                              "description": "Bootstrap Icons class; derived from the name or type when omitted."
+                              "description": "The icon's whole class, of any family the theme serves. Without it, the name or type picks one."
                             },
                             "size": {
                               "type": "number",
@@ -9551,7 +9551,7 @@
                                   },
                                   "icon": {
                                     "type": "string",
-                                    "description": "Bootstrap Icons class; derived from the name or type when omitted."
+                                    "description": "The icon's whole class, of any family the theme serves. Without it, the name or type picks one."
                                   },
                                   "size": {
                                     "type": "number",
@@ -9618,7 +9618,7 @@
                                         },
                                         "icon": {
                                           "type": "string",
-                                          "description": "Bootstrap Icons class; derived from the name or type when omitted."
+                                          "description": "The icon's whole class, of any family the theme serves. Without it, the name or type picks one."
                                         },
                                         "size": {
                                           "type": "number",
@@ -9735,7 +9735,7 @@
                       },
                       "icon": {
                         "type": "string",
-                        "description": "Bootstrap Icons class; derived from the name or type when omitted."
+                        "description": "The icon's whole class, of any family the theme serves. Without it, the name or type picks one."
                       },
                       "size": {
                         "type": "number",
@@ -39182,7 +39182,8 @@
           ]
         },
         "icon": {
-          "type": "string"
+          "type": "string",
+          "description": "The icon's whole class, of any family the theme serves, or a single bi- class (#458)."
         },
         "size": {
           "type": "number"

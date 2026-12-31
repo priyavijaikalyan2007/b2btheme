@@ -71,7 +71,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `id` | `string` | Unique identifier |
 | `name` | `string` | Display name |
 | `type` | `"file" \| "folder"` | Node type |
-| `icon` | `string` | Bootstrap Icons class override |
+| `icon` | `string` | The icon's whole class, of any family the theme serves, such as `bi bi-building` or `fluent-ui-folder-16-color`. A single `bi-` class such as `bi-folder` also works. Derived from the name or type when omitted |
 | `iconColor` | `string` | Icon color (CSS color value) |
 | `size` | `number` | File size in bytes |
 | `modified` | `Date` | Last modified date |
@@ -99,7 +99,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `label` | `string` | Column header label |
 | `width` | `string` | Fixed width (CSS value). Omit for flex. |
 | `sortable` | `boolean` | Whether clicking sorts. Default: `true` |
-| `render` | `(node: FileNode) => string \| HTMLElement` | Custom cell renderer |
+| `render` | `(node: FileNode) => string \| HTMLElement` | Custom cell renderer. It applies to the Name column too. Inline rename looks for an element with the class `fileexplorer-name` in the row, so a Name `render` that should keep inline rename puts the name in one |
 
 ## Options (`FileExplorerOptions`)
 

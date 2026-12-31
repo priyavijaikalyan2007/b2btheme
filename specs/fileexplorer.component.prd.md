@@ -144,7 +144,7 @@ interface FileExplorerColumn
     /** Whether clicking the header sorts by this column. Default: true. */
     sortable?: boolean;
 
-    /** Custom cell renderer. Receives the FileNode and returns text or HTMLElement. */
+    /** Custom cell renderer. Receives the FileNode and returns text or HTMLElement. It applies to the Name column too (#458). */
     render?: (node: FileNode) => string | HTMLElement;
 }
 ```
