@@ -37,7 +37,7 @@ export const EMPTYSTATE_MANIFEST: CapabilityManifest =
     // What an agent's model reads to choose this component (ADR-222).
     agent: {
         useWhen: "Fill an empty view with an icon, a heading, a short explanation and up to two buttons, such as "
-            + "Create project.",
+            + "Create project. The animation option shows a small animated scene in place of the icon.",
         avoidWhen: "For a loading placeholder use SkeletonLoader; for a single call to action without the empty "
             + "message use Button.",
     },

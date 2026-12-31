@@ -458,7 +458,7 @@
   related: ["ColorPicker", "EnterpriseTheme"]
 
 - name: "EmptyState"
-  definition: "Centered placeholder for empty views with icon/illustration, heading, description, CTA button, and secondary link. Three size variants (sm/md/lg) and compact mode. Uses emptystate- CSS prefix."
+  definition: "Centered placeholder for empty views with icon/illustration, heading, description, CTA button, and secondary link. Three size variants (sm/md/lg) and compact mode. The animation option shows one of six CSS-animated SVG scenes (inbox, search, folder, done, disconnected, error) that rest on their drawing and show only it under reduced motion. Uses emptystate- CSS prefix."
   anchor_file: "components/emptystate/emptystate.ts"
   related: ["EnterpriseTheme", "EmptyStateStyles", "BootstrapIcons"]
 

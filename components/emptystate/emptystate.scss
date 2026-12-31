@@ -86,6 +86,188 @@
     margin-bottom: 1rem;
 }
 
+// ============================================================================
+// ANIMATED SCENES (specs/emptystate.prd.md section 4.6)
+//
+// Each SVG is drawn at its rest frame. Every keyframe set ends on that frame,
+// and fill-mode both holds it, so a scene stops on its drawing after it plays.
+// Under reduced motion there is no animation, and the drawing is what shows.
+// ============================================================================
+
+.emptystate-animation {
+    --emptystate-scene: 5rem;
+
+    margin-bottom: 1rem;
+    color: var(--theme-text-muted);
+    line-height: 0;
+
+    svg {
+        width: var(--emptystate-scene);
+        height: var(--emptystate-scene);
+        overflow: visible;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    [class^="emptystate-anim-"] {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+}
+
+.emptystate-sm .emptystate-animation { --emptystate-scene: 3.5rem; }
+.emptystate-lg .emptystate-animation { --emptystate-scene: 7rem; }
+.emptystate-compact .emptystate-animation { --emptystate-scene: 3.5rem; }
+.emptystate-compact.emptystate-lg .emptystate-animation { --emptystate-scene: 5rem; }
+
+// Inbox: a letter drops into the tray and is gone, and the tray gives a little.
+.emptystate-animation-inbox {
+    .emptystate-anim-letter {
+        stroke: var(--theme-primary);
+        opacity: 0;
+        transform: translateY(16px);
+        animation: emptystate-inbox-letter 2400ms ease-in-out 3 both;
+    }
+
+    .emptystate-anim-tray {
+        animation: emptystate-inbox-tray 2400ms ease-in-out 3 both;
+    }
+}
+
+@keyframes emptystate-inbox-letter {
+    0% { opacity: 0; transform: translateY(-8px); }
+    20% { opacity: 1; }
+    60% { opacity: 1; transform: translateY(10px); }
+    80%, 100% { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes emptystate-inbox-tray {
+    0%, 62%, 100% { transform: none; }
+    72% { transform: translateY(1.5px); }
+}
+
+// Search: the magnifier sweeps left and right, and comes back to the center.
+.emptystate-animation-search {
+    .emptystate-anim-lens {
+        animation: emptystate-search-lens 2400ms ease-in-out 3 both;
+    }
+
+    .emptystate-anim-glint {
+        stroke: var(--theme-primary);
+    }
+}
+
+@keyframes emptystate-search-lens {
+    0%, 100% { transform: none; }
+    25% { transform: translate(-7px, 2px) rotate(-8deg); }
+    65% { transform: translate(7px, -2px) rotate(8deg); }
+}
+
+// Folder: the front closes and opens again, showing the empty inside.
+.emptystate-animation-folder .emptystate-anim-front {
+    transform-origin: 50% 100%;
+    animation: emptystate-folder-front 2400ms ease-in-out 3 both;
+}
+
+@keyframes emptystate-folder-front {
+    0%, 100% { transform: none; }
+    30%, 45% { transform: skewX(17deg) scaleY(1.3); }
+}
+
+// Done: the circle draws, then the check.
+.emptystate-animation-done {
+    color: var(--theme-success);
+
+    .emptystate-anim-ring,
+    .emptystate-anim-check {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: 0;
+    }
+
+    .emptystate-anim-ring {
+        transform: rotate(-90deg);
+        animation: emptystate-done-ring 1200ms ease-in-out 1 both;
+    }
+
+    .emptystate-anim-check {
+        animation: emptystate-done-check 1200ms ease-in-out 1 both;
+    }
+}
+
+// The opacity hides the round cap's dot while the stroke is not drawn yet.
+@keyframes emptystate-done-ring {
+    0% { opacity: 0; stroke-dashoffset: 1; }
+    4% { opacity: 1; }
+    55%, 100% { opacity: 1; stroke-dashoffset: 0; }
+}
+
+@keyframes emptystate-done-check {
+    0%, 50% { opacity: 0; stroke-dashoffset: 1; }
+    54% { opacity: 1; }
+    100% { opacity: 1; stroke-dashoffset: 0; }
+}
+
+// Disconnected: the plug reaches for the socket, they part, and the spark shows.
+.emptystate-animation-disconnected {
+    .emptystate-anim-plug {
+        animation: emptystate-disconnected-plug 2000ms ease-in-out 3 both;
+    }
+
+    .emptystate-anim-socket {
+        animation: emptystate-disconnected-socket 2000ms ease-in-out 3 both;
+    }
+
+    .emptystate-anim-spark {
+        stroke: var(--theme-danger);
+        animation: emptystate-disconnected-spark 2000ms ease-in-out 3 both;
+    }
+}
+
+@keyframes emptystate-disconnected-plug {
+    0%, 70%, 100% { transform: none; }
+    35%, 50% { transform: translateX(5px); }
+}
+
+@keyframes emptystate-disconnected-socket {
+    0%, 70%, 100% { transform: none; }
+    35%, 50% { transform: translateX(-5px); }
+}
+
+@keyframes emptystate-disconnected-spark {
+    0%, 100% { opacity: 1; }
+    12%, 66% { opacity: 0; }
+    72% { opacity: 1; }
+    78% { opacity: 0.3; }
+    84% { opacity: 1; }
+}
+
+// Error: the warning triangle shakes, then holds still.
+.emptystate-animation-error {
+    color: var(--theme-danger);
+
+    .emptystate-anim-sign {
+        animation: emptystate-error-sign 1600ms ease-in-out 2 both;
+    }
+}
+
+@keyframes emptystate-error-sign {
+    0%, 40%, 100% { transform: none; }
+    8% { transform: translateX(-3px); }
+    16% { transform: translateX(3px); }
+    24% { transform: translateX(-2px); }
+    32% { transform: translateX(2px); }
+}
+
+// The scenes are decoration, so under reduced motion only the rest frame shows.
+@media (prefers-reduced-motion: reduce) {
+    .emptystate-animation [class^="emptystate-anim-"] {
+        animation: none;
+    }
+}
+
 // Heading
 .emptystate-heading {
     color: var(--theme-text-primary);

@@ -972,7 +972,7 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - CSS: `components/emptystate/emptystate.css`
 - JS: `components/emptystate/emptystate.js`
 - Globals: `createEmptyState()`
-- Exports: `interface EmptyStateOptions`, `interface EmptyStateHandle`, `class EmptyState`, `function createEmptyState`
+- Exports: `type EmptyStateAnimation`, `interface EmptyStateOptions`, `interface EmptyStateHandle`, `class EmptyState`, `function createEmptyState`
 
 ### errordialog
 

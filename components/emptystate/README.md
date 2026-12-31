@@ -2,7 +2,7 @@
 
 # EmptyState
 
-A centered placeholder component shown when a view, list, table, or container has no data. Presents a large icon (or custom illustration), heading, optional description, primary CTA button, and secondary link. Supports three size variants and compact mode.
+A centered placeholder component shown when a view, list, table, or container has no data. Presents a large icon (or custom illustration, or an animated scene), heading, optional description, primary CTA button, and secondary link. Supports three size variants and compact mode.
 
 ## Assets
 
@@ -49,6 +49,7 @@ A centered placeholder component shown when a view, list, table, or container ha
 | `secondaryLabel` | `string` | — | Secondary link text |
 | `onSecondary` | `function` | — | Secondary link handler |
 | `illustration` | `HTMLElement` | — | Custom element replacing icon |
+| `animation` | `"inbox" \| "search" \| "folder" \| "done" \| "disconnected" \| "error"` | — | An animated scene replacing icon. See [Animation](#animation) |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Size variant |
 | `compact` | `boolean` | `false` | Reduced padding for panels |
 | `cssClass` | `string` | — | Additional CSS class(es) |
@@ -63,7 +64,7 @@ A centered placeholder component shown when a view, list, table, or container ha
 | `getElement()` | `HTMLElement` | Root DOM element |
 | `setHeading(text)` | `void` | Update heading text |
 | `setDescription(text)` | `void` | Update description text |
-| `setIcon(iconClass)` | `void` | Replace icon class |
+| `setIcon(iconClass)` | `void` | Replace icon class. Throws on an animated EmptyState |
 | `showAction(label, callback)` | `void` | Show/update CTA button |
 | `hideAction()` | `void` | Hide CTA button |
 
@@ -73,6 +74,32 @@ A centered placeholder component shown when a view, list, table, or container ha
 window.createEmptyState
 ```
 
+## Animation
+
+`animation` shows a small scene in place of the icon. Each scene plays a set number of times, then rests on its drawing. Without `animation`, nothing changes.
+
+```js
+createEmptyState("results", {
+    animation: "search",
+    heading: "No results",
+    description: "Try a different search term."
+});
+```
+
+| Scene | For | Plays | Rests on |
+|---|---|---|---|
+| `inbox` | Nothing has arrived | 3 times | The empty tray |
+| `search` | No results | 3 times | The magnifier |
+| `folder` | An empty folder or project | 3 times | The open, empty folder |
+| `done` | All caught up | Once | The circle and the check |
+| `disconnected` | No connection | 3 times | Plug and socket apart, with a spark |
+| `error` | Could not load | Twice | The warning triangle |
+
+- The lines draw in `--theme-text-muted`, or `--theme-success` for `done` and `--theme-danger` for `error`. `iconColor` sets them.
+- `animation` replaces `icon` when both are set. With `illustration` it throws, because both are the picture. An unknown name throws.
+- `hide()` then `show()` plays the scene again.
+- The scene is 3.5rem for `sm`, 5rem for `md` and 7rem for `lg`, one step smaller with `compact`.
+
 ## Pointer and touch
 
 - **Targets.** Under a coarse pointer the action button and the secondary link are 44 px (`TOUCH_EXPERIENCE.md` section 7). Hover colors show only on a device with hover.
@@ -80,7 +107,8 @@ window.createEmptyState
 ## Accessibility
 
 - Heading uses native `<h3>`/`<h4>`/`<h5>` for document outline
-- Icon/illustration has `aria-hidden="true"` (decorative)
+- Icon/illustration/animation has `aria-hidden="true"` (decorative)
+- Under `prefers-reduced-motion: reduce`, an animation shows only its rest frame
 - CTA button references description via `aria-describedby`
 - Secondary link is a native `<button>` element
 
