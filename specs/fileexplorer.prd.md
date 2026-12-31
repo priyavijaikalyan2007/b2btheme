@@ -177,7 +177,8 @@ interface FileNode
     /** Node type: file or folder. */
     type: "file" | "folder";
 
-    /** Bootstrap Icons class override (e.g., "bi-file-earmark-pdf"). Auto-mapped if omitted. */
+    /** The icon's whole class, of any family the theme serves (e.g., "bi bi-building", "fluent-ui-folder-16-color", #458).
+     * A single bi- class such as "bi-file-earmark-pdf" also works. Auto-mapped if omitted. */
     icon?: string;
 
     /** File size in bytes. Displayed in list and detail views. Not applicable to folders. */

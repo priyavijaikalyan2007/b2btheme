@@ -1460,3 +1460,64 @@ describe("FileExplorer touchDrag", () =>
         fe.destroy();
     });
 });
+
+// ============================================================================
+// ICONS OF ANY FAMILY AND A NAME COLUMN RENDER (#458)
+// ============================================================================
+
+describe("FileExplorer icons and the Name column render", () =>
+{
+    /** The classes of the item icon of x1 in each view, apart from the classes FileExplorer adds for layout. */
+    function iconClassesByView(icon: string): Record<string, string>
+    {
+        const fe = mountExplorer({ showTreePane: false, viewMode: "grid" });
+        fe.setItems([{ id: "x1", name: "Engineering", type: "folder", icon }]);
+        const seen: Record<string, string> = {};
+        for (const mode of ["grid", "list", "detail"] as const)
+        {
+            fe.setViewMode(mode);
+            const el = fe.getElement()!.querySelector("[data-id=\"x1\"] .fileexplorer-grid-icon, "
+                + "[data-id=\"x1\"] .fileexplorer-icon") as Element;
+            seen[mode] = [...el.classList].filter((c) => !c.startsWith("fileexplorer-")).join(" ");
+        }
+        fe.destroy();
+        return seen;
+    }
+
+    test("a whole Bootstrap class with a space draws in every view", () =>
+    {
+        expect(iconClassesByView("bi bi-building"))
+            .toEqual({ grid: "bi bi-building", list: "bi bi-building", detail: "bi bi-building" });
+    });
+
+    test("a Fluent UI class draws in every view with no bi class beside it", () =>
+    {
+        expect(iconClassesByView("fluent-ui-folder-16-color")).toEqual({ grid: "fluent-ui-folder-16-color",
+            list: "fluent-ui-folder-16-color", detail: "fluent-ui-folder-16-color" });
+    });
+
+    test("a single bi class, as pages pass now, still gets bi beside it", () =>
+    {
+        expect(iconClassesByView("bi-trash"))
+            .toEqual({ grid: "bi bi-trash", list: "bi bi-trash", detail: "bi bi-trash" });
+    });
+
+    test("a Name column with render shows what render returns", () =>
+    {
+        const chip = (n: FileNode): HTMLElement =>
+        {
+            const el = document.createElement("span");
+            el.className = "chip";
+            el.textContent = n.name;
+            return el;
+        };
+        const fe = mountExplorer({ showTreePane: false, viewMode: "detail",
+            columns: [{ id: "name", label: "Name", render: chip }, { id: "size", label: "Size" }] });
+        fe.setItems([{ id: "x1", name: "Engineering", type: "folder" }]);
+        const cell = fe.getElement()!.querySelector("[data-id=\"x1\"] .fileexplorer-detail-cell-name") as Element;
+
+        expect([cell.querySelector(".chip")?.textContent, cell.querySelector(".fileexplorer-icon")])
+            .toEqual(["Engineering", null]);
+        fe.destroy();
+    });
+});
