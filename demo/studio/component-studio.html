@@ -3016,14 +3016,20 @@
 
         COMPONENT_HELP["timeline"] =
             '<h4 style="margin:0 0 4px;font-size:13px;">Timeline</h4>' +
-            '<p>A vertical timeline of dated events with titles and descriptions.</p>' +
+            '<p>A horizontal timeline of point and span events along a time axis that pans and zooms.</p>' +
             '<strong>Options:</strong>' +
             '<ul style="margin:4px 0;padding-left:16px;">' +
-            '<li><code>events</code> — Array of {id, title, date, description?} event objects</li>' +
+            '<li><code>start</code>, <code>end</code> — the dates the axis shows first</li>' +
+            '<li><code>items</code> — Array of {id, type, start, end?, label} items, where type is point or span ' +
+            'and a span has an end</li>' +
+            '<li><code>groups</code> — optional rows, each {id, label}, that items join through their group</li>' +
             '</ul>' +
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
-            '{\n  "events": [\n    {"id":"e1","title":"Launch","date":"2026-01-01"},\n    {"id":"e2","title":"Update","date":"2026-06-15"}\n  ]\n}' +
+            '{\n  "start": "2026-01-01T00:00:00Z",\n  "end": "2026-06-01T00:00:00Z",\n  "items": [\n' +
+            '    {"id":"e1","type":"point","label":"Start","start":"2026-01-01T00:00:00Z"},\n' +
+            '    {"id":"e2","type":"span","label":"Phase 1","start":"2026-02-01T00:00:00Z",' +
+            '"end":"2026-04-01T00:00:00Z"}\n  ]\n}' +
             '</pre>';
 
         COMPONENT_HELP["commentoverlay"] =
