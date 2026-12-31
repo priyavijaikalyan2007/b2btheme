@@ -1,0 +1,151 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: BusySpinnerStyles
+ * 📜 PURPOSE: Styles for a spinner inline in the flow, as an overlay on one
+ *    region, or in a modal dialog over the page. The ring spins, or pulses
+ *    slowly when the reader asks for reduced motion.
+ * 🔗 RELATES: [[BusySpinner]], [[ProgressModal]], [[SkeletonLoader]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// RING
+// ============================================================================
+
+.busyspinner {
+    --busyspinner-ring: 1.5rem;
+    --busyspinner-stroke: 3px;
+
+    color: var(--theme-text-primary);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.busyspinner-sm {
+    --busyspinner-ring: 1rem;
+    --busyspinner-stroke: 2px;
+}
+
+.busyspinner-lg {
+    --busyspinner-ring: 2.5rem;
+    --busyspinner-stroke: 4px;
+}
+
+.busyspinner-ring {
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--busyspinner-ring);
+    height: var(--busyspinner-ring);
+    border: var(--busyspinner-stroke) solid var(--theme-border-color);
+    border-top-color: var(--theme-primary);
+    border-radius: 50%;
+    animation: busyspinner-spin 800ms linear infinite;
+}
+
+@keyframes busyspinner-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// Some motion stays, because it is what says the page is working.
+@keyframes busyspinner-pulse {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .busyspinner-ring {
+        border-color: var(--theme-primary);
+        animation: busyspinner-pulse 1600ms ease-in-out infinite;
+    }
+}
+
+.busyspinner-label {
+    color: var(--theme-text-secondary);
+}
+
+// ============================================================================
+// INLINE
+// ============================================================================
+
+.busyspinner-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacer * 0.5;
+    vertical-align: middle;
+
+    &.busyspinner-sm {
+        font-size: $font-size-sm;
+    }
+}
+
+// ============================================================================
+// REGION
+// ============================================================================
+
+.busyspinner-host {
+    position: relative;
+}
+
+.busyspinner-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: $spacer * 0.75;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--theme-surface-bg) 90%, transparent);
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// ============================================================================
+// MODAL
+// ============================================================================
+
+.busyspinner-dialog {
+    min-width: 14rem;
+    max-width: min(24rem, calc(100vw - 2rem));
+    padding: $spacer * 1.5 $spacer * 2;
+    border: 1px solid var(--theme-border-color);
+    border-radius: $border-radius-lg;
+    background: var(--theme-surface-raised-bg);
+    box-shadow: var(--theme-shadow-lg);
+    text-align: center;
+
+    &[open] {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: $spacer * 0.75;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--theme-focus-border);
+        outline-offset: 2px;
+    }
+
+    // ::backdrop does not read the page's custom properties in every browser of the floor, so it is a plain tint.
+    &::backdrop {
+        background: rgba(0, 0, 0, 0.4);
+    }
+
+    .busyspinner-label {
+        color: var(--theme-text-primary);
+    }
+}

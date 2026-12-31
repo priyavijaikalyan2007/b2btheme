@@ -128,6 +128,14 @@ This document defines the complete set of reusable UI components for a Bootstrap
 
 **Use Cases**: Design-time Ribbon layout authoring, admin-configurable toolbar customization, agent-assisted UI generation from exported Markdown specs, rapid prototyping of Office-style command surfaces.
 
+## 2.8✅Busy Spinner
+
+**Description**: A spinner that asks people to wait a moment, in three modes: inline in the flow with a label; an overlay on one region, whose content it makes inert and marks aria-busy; and a modal over the page on the native dialog, with an optional Cancel that sends cancel. A delay keeps short waits from showing anything, and a minimum duration keeps a shown spinner readable. track(promise) shows it until the promise settles. Under reduced motion the ring pulses in place of spinning. Specified in specs/busyspinner.prd.md.
+
+**References**: Bootstrap spinners, Fluent UI Spinner, Carbon Loading and InlineLoading.
+
+**Use Cases:** Saving a form, reloading a grid, importing a file while the page waits.
+
 # 3\. Data Entry & Display
 
 ## 3.1✅Editable Combo Box
@@ -3874,6 +3882,7 @@ A light and a dark image fixed behind a whole public page, under every component
 | 2.5 | Form Dialog | Progress | DONE |
 | 2.6 | Ribbon | Dialogs & Overlays | DONE |
 | 2.7 | Ribbon Builder | Dialogs & Overlays | DONE |
+| 2.8 | Busy Spinner | Progress | DONE |
 | 3.1 | Editable Combo Box | Data Entry | DONE |
 | 3.2 | Multiselect Combo Box | Data Entry | DONE |
 | 3.3 | Non-Password Masked Entry & View | Data Entry | DONE |

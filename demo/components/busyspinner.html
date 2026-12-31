@@ -1,0 +1,184 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-BusySpinner
+  PURPOSE: Standalone demo page for the BusySpinner component: an inline
+     spinner on a Save, an overlay on a table while it reloads, with and
+     without Cancel, and a modal over the page with Cancel. The waits are
+     timers.
+  RELATES: [[BusySpinner]], [[ProgressModal]], [[SkeletonLoader]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BusySpinner - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/busyspinner/busyspinner.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            BusySpinner
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-arrow-repeat"></i> BusySpinner</h2>
+            <p class="text-muted">
+                A spinner that asks people to wait a moment: inline, over one region, or over the page. Each wait
+                here is a timer. A wait under 150 ms shows nothing, and a shown spinner stays up at least 400 ms.
+            </p>
+        </div>
+
+        <!-- 1. Inline -->
+        <div class="demo-section mb-3">
+            <h3>Inline</h3>
+            <p class="text-muted">Save waits two seconds through <code>track()</code>. The spinner blocks nothing.</p>
+        </div>
+        <div class="d-flex align-items-center gap-3 mb-5">
+            <button type="button" class="btn btn-primary" id="bs-save">Save</button>
+            <span id="bs-inline"></span>
+            <span id="bs-inline-sm"></span>
+        </div>
+
+        <!-- 2. Region -->
+        <div class="demo-section mb-3">
+            <h3>Over one region</h3>
+            <p class="text-muted">Reload covers the table for three seconds. Its links cannot be reached while it
+                loads, and the rest of the page stays usable. The second table offers Cancel.</p>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-primary" id="bs-reload">Reload</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="bs-reload-cancel">Reload with Cancel</button>
+            </div>
+        </div>
+        <div class="row g-3 mb-2">
+            <div class="col-md-6">
+                <div class="border rounded p-3" id="bs-region">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Order</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td><a href="#" id="bs-region-link">A-1001</a></td><td>Shipped</td></tr>
+                            <tr><td><a href="#">A-1002</a></td><td>Packing</td></tr>
+                            <tr><td><a href="#">A-1003</a></td><td>New</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="border rounded p-3" id="bs-region-c">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Invoice</th><th>Amount</th></tr></thead>
+                        <tbody>
+                            <tr><td>I-2001</td><td>$120.00</td></tr>
+                            <tr><td>I-2002</td><td>$48.50</td></tr>
+                            <tr><td>I-2003</td><td>$310.00</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <p class="text-muted mt-2 mb-5" id="bs-region-out">Cancelled: never.</p>
+
+        <!-- 3. Modal -->
+        <div class="demo-section mb-3">
+            <h3>Over the page</h3>
+            <p class="text-muted">Import opens a modal for five seconds. Cancel, or Escape, sends <code>cancel</code>,
+                and the page hides the spinner.</p>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-primary" id="bs-import">Import</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="bs-wait">Wait, with no Cancel</button>
+            </div>
+        </div>
+        <div id="bs-modal"></div>
+        <div id="bs-modal-plain"></div>
+        <p class="text-muted mt-2 mb-5" id="bs-modal-out">Cancelled: never.</p>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/busyspinner/busyspinner.js"></script>
+
+    <script>
+    // BusySpinner demo
+    (function() {
+        function wait(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+        var inline = createBusySpinner("bs-inline", { label: "Saving" });
+        createBusySpinner("bs-inline-sm", { size: "sm", hideLabel: true, busy: true, label: "Syncing" });
+        document.getElementById("bs-save").addEventListener("click", function() {
+            inline.track(wait(2000));
+        });
+
+        var region = createBusySpinner("bs-region", { mode: "region", label: "Loading orders" });
+        document.getElementById("bs-reload").addEventListener("click", function() {
+            region.track(wait(3000));
+        });
+
+        var timer = 0;
+        var regionC = createBusySpinner("bs-region-c", { mode: "region", label: "Loading invoices",
+            cancelLabel: "Cancel", onCancel: function() {
+                clearTimeout(timer);
+                regionC.hide();
+                document.getElementById("bs-region-out").textContent = "Cancelled: the invoices.";
+            } });
+        document.getElementById("bs-reload-cancel").addEventListener("click", function() {
+            regionC.show();
+            timer = setTimeout(function() { regionC.hide(); }, 3000);
+        });
+
+        var importTimer = 0;
+        var modal = createBusySpinner("bs-modal", { mode: "modal", label: "Importing 120 orders",
+            cancelLabel: "Cancel", onCancel: function() {
+                clearTimeout(importTimer);
+                modal.hide();
+                document.getElementById("bs-modal-out").textContent = "Cancelled: the import.";
+            } });
+        document.getElementById("bs-import").addEventListener("click", function() {
+            modal.show();
+            importTimer = setTimeout(function() { modal.hide(); }, 5000);
+        });
+
+        var plain = createBusySpinner("bs-modal-plain", { mode: "modal", label: "Please wait" });
+        document.getElementById("bs-wait").addEventListener("click", function() {
+            plain.track(wait(2000));
+        });
+    })();
+    </script>
+</body>
+</html>

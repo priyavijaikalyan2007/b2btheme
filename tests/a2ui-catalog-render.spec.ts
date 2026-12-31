@@ -55,6 +55,9 @@ const OVERRIDES: Record<string, Record<string, unknown>> = {
     // A price holds an amount or text, never both, and samples fill both.
     PricingTable: { plans: [{ name: "Team", price: { amount: "$12", period: "per user per month" },
         action: { text: "Start" } }] },
+    // Samples fill every prop, and cancelLabel and hideLabel each refuse a mode the other allows. So the spinner is
+    // inline and busy, with neither.
+    BusySpinner: { mode: "inline", busy: true, cancelLabel: undefined, hideLabel: undefined },
     // An entry's image src is an image URL, which a generic string sample is not: "a" would 404 and log a
     // console error. So the entry is held, without an image.
     VerticalTimeline: { entries: [{ id: "a", label: "01", title: "Sample", state: "current" }] },

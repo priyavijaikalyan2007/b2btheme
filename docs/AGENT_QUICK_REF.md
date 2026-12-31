@@ -35,6 +35,8 @@ components/boxlayout/boxlayout.css — boxlayout component CSS
 components/boxlayout/boxlayout.js  — boxlayout component JS
 components/breadcrumb/breadcrumb.css — breadcrumb component CSS
 components/breadcrumb/breadcrumb.js  — breadcrumb component JS
+components/busyspinner/busyspinner.css — busyspinner component CSS
+components/busyspinner/busyspinner.js  — busyspinner component JS
 components/cardlayout/cardlayout.css — cardlayout component CSS
 components/cardlayout/cardlayout.js  — cardlayout component JS
 components/chartpanel/chartpanel.css — chartpanel component CSS
@@ -761,6 +763,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/breadcrumb/breadcrumb.js`
 - Globals: `createBreadcrumb()`
 - Exports: `interface BreadcrumbItem`, `interface BreadcrumbAction`, `interface BreadcrumbOptions`, `interface BreadcrumbHandle`, `function createBreadcrumb`
+
+### busyspinner
+
+- CSS: `components/busyspinner/busyspinner.css`
+- JS: `components/busyspinner/busyspinner.js`
+- Globals: `createBusySpinner()`
+- Exports: `type BusySpinnerMode`, `type BusySpinnerSize`, `interface BusySpinnerOptions`, `interface BusySpinnerHandle`, `class BusySpinner`, `function createBusySpinner`
 
 ### cardlayout
 

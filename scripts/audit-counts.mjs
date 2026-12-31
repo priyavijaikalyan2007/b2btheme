@@ -834,7 +834,8 @@ export const BASELINES = {
     // PricingTable (2026-12-25): 32888 -> 32906, its stencil, for the same reason.
     // SiteBackdrop (2026-12-27): 32906 -> 32921, its stencil, for the same reason.
     // VerticalTimeline (2026-12-31): 32921 -> 32938, its stencil, for the same reason.
-    diagramengineLines: 32938,
+    // BusySpinner (2026-12-31): 32938 -> 32949, its stencil, for the same reason.
+    diagramengineLines: 32949,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,

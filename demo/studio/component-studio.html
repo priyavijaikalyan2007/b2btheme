@@ -1343,6 +1343,10 @@
                           links: [{ text: "Platform", href: "#", current: true },
                                   { text: "Docs", href: "#" }],
                           actions: [{ text: "Sign in", href: "#", primary: true }] } },
+            { name: "busyspinner", label: "BusySpinner", icon: "bi-arrow-repeat",
+              category: "Feedback", factory: "createBusySpinner", width: 240, height: 120,
+              pattern: "id-opts",
+              defaults: { busy: true, label: "Loading" } },
             { name: "skeletonloader", label: "SkeletonLoader", icon: "bi-hourglass",
               category: "Feedback", factory: "createSkeletonLoader", width: 300, height: 200,
               pattern: "opts-id",
@@ -3003,6 +3007,16 @@
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "activities": [{"id":"a1","user":"Alice","action":"created","target":"doc","timestamp":"2026-03-20T10:00:00Z"}]\n}' +
             '</pre>';
+
+        COMPONENT_HELP["busyspinner"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">BusySpinner</h4>' +
+            '<p>A spinner that asks people to wait: inline, over one region, or over the page.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>mode</code> — inline, region or modal; <code>label</code>; <code>busy</code></li>' +
+            '<li><code>delay</code>, <code>minDuration</code> — milliseconds, so short waits do not flicker</li>' +
+            '<li><code>cancelLabel</code> — a Cancel button in region and modal, which sends cancel</li>' +
+            '</ul>';
 
         COMPONENT_HELP["verticaltimeline"] =
             '<h4 style="margin:0 0 4px;font-size:13px;">VerticalTimeline</h4>' +

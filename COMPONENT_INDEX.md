@@ -2,7 +2,7 @@
 
 # Component Index
 
-163 implemented components. Use this file for quick lookup; see each component's README for full API details.
+164 implemented components. Use this file for quick lookup; see each component's README for full API details.
 
 Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REFERENCE.md)
 
@@ -166,6 +166,7 @@ Full reference (all READMEs in one file): [COMPONENT_REFERENCE.md](COMPONENT_REF
 | applauncher | Grid-based application launcher with three view modes: dropdown (waffle icon trigger), modal (centered overlay), and ... | `createAppLauncher()` | [README](components/applauncher/README.md) |
 | authcard | The canonical login-card pattern: brand header, error alert, identity-provider. | `createAuthCard()` | [README](components/authcard/README.md) |
 | breadcrumb | Hierarchical path display with clickable segments, optional terminal dropdown actions, and overflow truncation for de... | `createBreadcrumb()` | [README](components/breadcrumb/README.md) |
+| busyspinner | A spinner that asks people to wait a moment. | `createBusySpinner()` | [README](components/busyspinner/README.md) |
 | chartpanel | Theme-aware Chart.js wrapper for bar, line, area, and sparkline charts. | `createChartPanel()` | [README](components/chartpanel/README.md) |
 | chatdock | The conversation surface for a dynamic UI. | `createChatDock()` | [README](components/chatdock/README.md) |
 | choicecards | A set of options shown as cards, where the person picks one, or several when allowed. | `createChoiceCards()` | [README](components/choicecards/README.md) |

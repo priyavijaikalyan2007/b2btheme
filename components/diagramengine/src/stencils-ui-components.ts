@@ -2631,6 +2631,16 @@ function getTierBContent(name: string):
                 }
             };
 
+        case "busyspinner":
+            // A ring with a quarter in the primary color above its label, on a faint overlay.
+            return (g, x, y, w, h) =>
+            {
+                uiRect(g, x, y, w, h, C_HEADER_BG, C_BORDER, 4);
+                uiCircle(g, x + w / 2, y + h / 2 - 10, 12, "none", C_BORDER, 3);
+                uiLine(g, x + w / 2, y + h / 2 - 22, x + w / 2 + 12, y + h / 2 - 10, C_PRIMARY, 3);
+                uiText(g, x + w / 2, y + h / 2 + 22, "Loading", { size: 10, anchor: "middle", fill: C_TEXT_SEC });
+            };
+
         case "verticaltimeline":
             // A vertical line with three markers, each with a title bar and a shorter text bar to its right.
             return (g, x, y, w, h) =>
@@ -3542,6 +3552,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["statband",          "Stat Band",              "#", 720, 140],
     ["pricingtable",      "Pricing Table",          "$", 960, 320],
     ["verticaltimeline",  "Vertical Timeline",      "\u2507", 480, 320],
+    ["busyspinner",       "Busy Spinner",           "\u27F3", 240, 120],
     ["sitebackdrop",      "Site Backdrop",          "\u25CE", 960, 180],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],

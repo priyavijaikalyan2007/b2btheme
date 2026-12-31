@@ -203,6 +203,7 @@ import type { createStatBand } from "./statband/statband";
 import type { createSiteBackdrop } from "./sitebackdrop/sitebackdrop";
 import type { createPricingTable } from "./pricingtable/pricingtable";
 import type { createVerticalTimeline } from "./verticaltimeline/verticaltimeline";
+import type { createBusySpinner } from "./busyspinner/busyspinner";
 import type { createConsentCore } from "./consentcore/consentcore";
 import type { createConsentBanner } from "./consentbanner/consentbanner";
 import type { createConsentPrompt } from "./consentprompt/consentprompt";
@@ -805,6 +806,8 @@ declare global
         createPricingTable?: typeof createPricingTable;
         /** Published by the VerticalTimeline component. */
         createVerticalTimeline?: typeof createVerticalTimeline;
+        /** Published by the BusySpinner component. */
+        createBusySpinner?: typeof createBusySpinner;
         /** Published by the ConsentCore module. */
         createConsentCore?: typeof createConsentCore;
         /** Published by the ConsentBanner component. */
