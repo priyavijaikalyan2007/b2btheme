@@ -1825,3 +1825,43 @@ describe("syntax: \"query\", the syntax colors (#205)", () =>
         fs.destroy();
     });
 });
+
+// ============================================================================
+// A FAST ENTER (#448)
+// ============================================================================
+
+describe("a fast Enter", () =>
+{
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    test("Enter within 50 ms of typing leaves the dropdown closed after the refresh time", async () =>
+    {
+        const fs = createFacetSearch("test-facetsearch", makeOptions());
+        const input = fs.getElement()!.querySelector("input")!;
+        input.focus();
+        input.value = "status:open";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+        await vi.advanceTimersByTimeAsync(300);
+        const chips = Array.from(container.querySelectorAll(".facetsearch-chip-text")).map((el) => el.textContent);
+
+        expect([chips.length, input.getAttribute("aria-expanded")]).toEqual([1, "false"]);
+    });
+
+    test("typing after a fast Enter opens the dropdown again", async () =>
+    {
+        const fs = createFacetSearch("test-facetsearch", makeOptions());
+        const input = fs.getElement()!.querySelector("input")!;
+        input.focus();
+        input.value = "status:open";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+        await vi.advanceTimersByTimeAsync(300);
+        input.value = "pri";
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        await vi.advanceTimersByTimeAsync(300);
+
+        expect(input.getAttribute("aria-expanded")).toBe("true");
+    });
+});
