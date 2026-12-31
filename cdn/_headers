@@ -117,7 +117,9 @@
 # a repack changes content in place, so never immutable. CORS is open so apps
 # can fetch() manifests and inline SVGs; the CSP stops an SVG opened directly
 # in a tab from running anything. One rule per pack keeps the patterns
-# disjoint from /icons/fonts/*.
+# disjoint from /icons/fonts/*. A new pack needs its rule here, or a page that
+# links its stylesheet with crossorigin draws none of its icons (#444);
+# scripts/cdn-headers.test.ts fails for a folder in icon-packs/ without one.
 /icons/fluent-ui/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
   Access-Control-Allow-Origin: *
@@ -143,6 +145,12 @@
   Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
 
 /icons/gcp/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:
+
+/icons/outcrop/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
   Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
