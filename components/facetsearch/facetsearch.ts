@@ -2198,6 +2198,12 @@ export class FacetSearch implements FacetSearchHandle
         this.highlightIdx = -1;
         this.suggestions = [];
         this.suggestionRequest += 1;
+        // #448. A refresh that typing scheduled before the close would open the dropdown again.
+        if (this.parseTimer !== null)
+        {
+            clearTimeout(this.parseTimer);
+            this.parseTimer = null;
+        }
         if (this.input)
         {
             setAttr(this.input, "aria-expanded", "false");
