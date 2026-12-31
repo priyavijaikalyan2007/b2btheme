@@ -55,6 +55,26 @@ describe("cdn/_headers", () =>
         expect(rules.get("/icons/bootstrap-icons.css")?.has("cache-control")).toBe(false);
     });
 
+    test("every icon pack has its own rule with CORS, the packs cache and the SVG CSP (#444)", () =>
+    {
+        const packs = fs.readdirSync("icon-packs", { withFileTypes: true }).filter((e) => e.isDirectory())
+            .map((e) => e.name).sort();
+        const expected = new Map([
+            ["cache-control", "public, max-age=86400, stale-while-revalidate=604800"],
+            ["access-control-allow-origin", "*"],
+            ["x-content-type-options", "nosniff"],
+            ["content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:"],
+        ]);
+        const missing = packs.filter((pack) =>
+        {
+            const rule = rules.get(`/icons/${pack}/*`);
+            return rule === undefined || [...expected].some(([name, value]) => rule.get(name) !== value);
+        });
+
+        expect(packs.length).toBeGreaterThan(5);
+        expect(missing).toEqual([]);
+    });
+
     test("license texts send CORS and plain text, and are not immutable", () =>
     {
         const licenses = rules.get("/licenses/*");

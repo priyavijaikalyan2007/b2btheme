@@ -101,6 +101,28 @@ else
 fi
 echo ""
 
+# ── 7b. Icon pack CORS ──
+# #444. Each pack's files need Access-Control-Allow-Origin: *. docs/ICON_PACKS.md
+# links a pack's stylesheet with crossorigin, so SymbolPicker can read its
+# rules, and apps fetch() its manifest. Without the header the browser refuses
+# both, and no icon in the pack draws. The outcrop pack shipped without its
+# rule. The rule covers /icons/<pack>/*, so one file per pack proves it: the
+# manifest, which every pack has. The packs come from the folders of
+# icon-packs/, so a new pack is checked too.
+echo "[7b] Icon pack CORS header (#444)"
+for PACK_DIR in icon-packs/*/; do
+    PACK=$(basename "$PACK_DIR")
+    PACK_URL="$CDN_BASE/icons/$PACK/manifest.json"
+    ACAO=$(curl -L -s -o /dev/null -D - --max-time "$TIMEOUT" -H "Origin: https://example.com" "$PACK_URL" \
+           2>/dev/null | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}' | tail -1)
+    if [ "$ACAO" = "*" ]; then
+        pass "$PACK sends Access-Control-Allow-Origin: * ($PACK_URL)"
+    else
+        fail "$PACK sends Access-Control-Allow-Origin '${ACAO:-none}', expected '*' ($PACK_URL)"
+    fi
+done
+echo ""
+
 # ── Published type surface ──
 #
 # STD-1: scripts/bundle-diagramengine.sh used to delete every export
