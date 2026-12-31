@@ -668,5 +668,6 @@ When `setControlActive` is called on a `toggle: true` button, the Ribbon syncs t
 - QAT: `role="toolbar"`, `aria-label="Quick Access"`
 - Backstage: `role="dialog"`, `aria-modal="true"`
 - KeyTip badges: `aria-hidden="true"`
+- Icons: every icon the Ribbon draws has `aria-hidden="true"`. An icon font draws its glyph as content, so without it the glyph joined the name of a control named by its label, such as a menu entry (#450)
 - Focus visible outlines on all interactive elements
 - `prefers-reduced-motion: reduce` disables all transitions

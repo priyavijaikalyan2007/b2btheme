@@ -6250,3 +6250,58 @@ describe("More", () =>
         expect({ queued: frames.length > 0, thrown }).toEqual({ queued: true, thrown: [] });
     });
 });
+
+// ============================================================================
+// DECORATIVE ICONS (#450)
+// ============================================================================
+
+describe("decorative icons", () =>
+{
+    /** A Ribbon with an icon in each place the Ribbon draws one beside a label or in a labelled button. */
+    function iconRibbon(): Ribbon
+    {
+        const ribbon = createRibbon(makeOptions({
+            tabs: [
+                makeTab({ id: "home", label: "Home", groups: [makeGroup({ controls: [
+                    makeButton({ id: "paste", label: "Paste", icon: "bi bi-clipboard" }),
+                    { type: "split-button", id: "save", label: "Save", icon: "bi bi-save",
+                        menuItems: [{ id: "save-as", label: "Save as", icon: "bi bi-files" }] },
+                    { type: "gallery", id: "styles", label: "Styles",
+                        options: [{ id: "s1", label: "Plain", icon: "bi bi-fonts" }] },
+                    { type: "label", id: "status", text: "Ready", icon: "bi bi-check" },
+                ] })] }),
+                { id: "file", label: "File", groups: [], backstage: true,
+                    backstageSidebar: [{ id: "info", label: "Info", icon: "bi bi-info-circle" }] },
+            ],
+            qat: [{ id: "undo", icon: "bi bi-arrow-counterclockwise", tooltip: "Undo" }],
+            menuBar: [{ id: "edit", label: "Edit", items: [
+                { id: "copy", label: "Copy", icon: "bi bi-copy" },
+                { id: "more", label: "More", children: [{ id: "one", label: "One" }] }] }],
+            statusBar: document.createElement("span"),
+            header: { app: { name: "Diagrams", menu: [{ id: "home", label: "Home", icon: "bi bi-house" }] } },
+        }), "test-ribbon");
+        ribbon.openBackstage();
+        return ribbon;
+    }
+
+    test("every icon the Ribbon draws is hidden from assistive technology", () =>
+    {
+        const ribbon = iconRibbon();
+        const icons = Array.from(document.querySelectorAll("i"));
+        const shown = icons.filter((i) => i.getAttribute("aria-hidden") !== "true").map((i) => i.className);
+
+        expect([icons.length >= 10, shown]).toEqual([true, []]);
+        ribbon.destroy();
+    });
+
+    test("the icons of a menu entry, a split menu item and a backstage item are among them", () =>
+    {
+        const ribbon = iconRibbon();
+        const hidden = Array.from(document.querySelectorAll(".ribbon-menu-entry-icon, .ribbon-menu-submenu-arrow, "
+            + ".ribbon-split-menu-icon, .ribbon-backstage-item i")).map((i) => i.getAttribute("aria-hidden"));
+
+        // Copy and Home in the menus, the More submenu arrow, Save as, and Info.
+        expect(hidden).toEqual(["true", "true", "true", "true", "true"]);
+        ribbon.destroy();
+    });
+});

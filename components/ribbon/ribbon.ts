@@ -683,6 +683,18 @@ function addIconClasses(el: HTMLElement, iconStr: string): void
     for (const p of parts) { if (p) { el.classList.add(p); } }
 }
 
+/**
+ * A decorative icon. Every Ribbon icon sits beside a label or in a labelled button, and an icon font draws its
+ * glyph as content, which would join the accessible name, so the icon is hidden from assistive technology (#450).
+ */
+function createIcon(iconStr: string, classes: string[] = []): HTMLElement
+{
+    const el = createElement("i", classes);
+    addIconClasses(el, iconStr);
+    el.setAttribute("aria-hidden", "true");
+    return el;
+}
+
 // `clamp` LEFT ON 2026-10-21 (UNUSED-1): a one-line helper with no
 // caller in this module.
 
@@ -1569,8 +1581,7 @@ export class RibbonImpl implements Ribbon
                 "title": item.tooltip,
             });
             if (item.disabled) { (btn as HTMLButtonElement).disabled = true; }
-            const icon = createElement("i", []);
-            addIconClasses(icon, item.icon);
+            const icon = createIcon(item.icon);
             btn.appendChild(icon);
             btn.addEventListener("click", () =>
             {
@@ -1713,8 +1724,7 @@ export class RibbonImpl implements Ribbon
     {
         if (item.icon)
         {
-            const icon = createElement("i", [`${CLS}-menu-entry-icon`]);
-            addIconClasses(icon, item.icon);
+            const icon = createIcon(item.icon, [`${CLS}-menu-entry-icon`]);
             entry.appendChild(icon);
         }
         entry.appendChild(createElement("span", [`${CLS}-menu-entry-label`], item.label));
@@ -1728,8 +1738,7 @@ export class RibbonImpl implements Ribbon
         entry: HTMLElement, item: RibbonMenuItem
     ): void
     {
-        const arrow = createElement("i", [`${CLS}-menu-submenu-arrow`]);
-        addIconClasses(arrow, "bi bi-chevron-right");
+        const arrow = createIcon("bi bi-chevron-right", [`${CLS}-menu-submenu-arrow`]);
         entry.appendChild(arrow);
 
         const sub = this.buildMenuDropdown(item.children!);
@@ -2059,8 +2068,7 @@ export class RibbonImpl implements Ribbon
         const btn = createElement("button", [`${CLS}-collapse-btn`]);
         const label = this.collapsed ? "Expand ribbon" : "Collapse ribbon";
         setAttr(btn, { "type": "button", "aria-label": label, "title": label });
-        const icon = createElement("i", []);
-        addIconClasses(icon, this.collapsed ? "bi bi-chevron-down" : "bi bi-chevron-up");
+        const icon = createIcon(this.collapsed ? "bi bi-chevron-down" : "bi bi-chevron-up");
         btn.appendChild(icon);
         btn.addEventListener("click", () => this.toggleCollapse());
         btn.dataset.collapseBtn = "true";
@@ -2211,9 +2219,7 @@ export class RibbonImpl implements Ribbon
         const trigger = this.appMenuItems[0].trigger;
         clearChildren(trigger);
         fill(trigger);
-        const chevron = createElement("i", [`${CLS}-header-app-chevron`]);
-        addIconClasses(chevron, "bi bi-chevron-down");
-        setAttr(chevron, { "aria-hidden": "true" });
+        const chevron = createIcon("bi bi-chevron-down", [`${CLS}-header-app-chevron`]);
         trigger.appendChild(chevron);
         return bar;
     }
@@ -2295,9 +2301,7 @@ export class RibbonImpl implements Ribbon
         const label = search.label ?? "Search";
         const btn = createElement("button", [`${CLS}-header-search`]);
         setAttr(btn, { "type": "button", "aria-label": label, "title": label });
-        const icon = createElement("i", [`${CLS}-header-search-icon`]);
-        addIconClasses(icon, "bi bi-search");
-        setAttr(icon, { "aria-hidden": "true" });
+        const icon = createIcon("bi bi-search", [`${CLS}-header-search-icon`]);
         btn.appendChild(icon);
         btn.appendChild(createElement("span", [`${CLS}-header-search-label`], label));
         if (search.shortcutLabel)
@@ -2381,9 +2385,7 @@ export class RibbonImpl implements Ribbon
         const btn = createElement("button", [`${CLS}-tab-more`]);
         setAttr(btn, { "type": "button", "aria-haspopup": "menu", "aria-expanded": "false" });
         btn.appendChild(createElement("span", [], "More"));
-        const chevron = createElement("i", [`${CLS}-tab-more-chevron`]);
-        addIconClasses(chevron, "bi bi-chevron-down");
-        setAttr(chevron, { "aria-hidden": "true" });
+        const chevron = createIcon("bi bi-chevron-down", [`${CLS}-tab-more-chevron`]);
         btn.appendChild(chevron);
         btn.hidden = true;
         btn.addEventListener("click", () =>
@@ -2760,8 +2762,7 @@ export class RibbonImpl implements Ribbon
     {
         if (ctrl.icon)
         {
-            const icon = createElement("i", [`${CLS}-btn-icon`]);
-            addIconClasses(icon, ctrl.icon);
+            const icon = createIcon(ctrl.icon, [`${CLS}-btn-icon`]);
             el.appendChild(icon);
         }
         if (ctrl.label && size !== "mini")
@@ -2959,8 +2960,7 @@ export class RibbonImpl implements Ribbon
             "aria-label": `${split.tooltip || split.label || ""} options`,
         });
         if (split.disabled) { (arrow as HTMLButtonElement).disabled = true; }
-        const chevron = createElement("i", []);
-        addIconClasses(chevron, "bi bi-chevron-down");
+        const chevron = createIcon("bi bi-chevron-down");
         arrow.appendChild(chevron);
         return arrow;
     }
@@ -2997,8 +2997,7 @@ export class RibbonImpl implements Ribbon
             }
             if (item.icon)
             {
-                const icon = createElement("i", [`${CLS}-split-menu-icon`]);
-                addIconClasses(icon, item.icon);
+                const icon = createIcon(item.icon, [`${CLS}-split-menu-icon`]);
                 btn.appendChild(icon);
             }
             btn.appendChild(createElement("span", [], item.label));
@@ -3015,10 +3014,7 @@ export class RibbonImpl implements Ribbon
     /** The check mark of a marked menu item, shown by the stylesheet when the item is aria-checked. */
     private buildSplitCheck(): HTMLElement
     {
-        const mark = createElement("i", [`${CLS}-split-menu-check`]);
-        setAttr(mark, { "aria-hidden": "true" });
-        addIconClasses(mark, "bi bi-check-lg");
-        return mark;
+        return createIcon("bi bi-check-lg", [`${CLS}-split-menu-check`]);
     }
 
     /** The options, after a separator: checkboxes a pick flips, closing the menu, as a menu checkbox does. */
@@ -3171,8 +3167,7 @@ export class RibbonImpl implements Ribbon
     {
         const moreBtn = createElement("button", [`${CLS}-gallery-more`]);
         setAttr(moreBtn, { "type": "button", "aria-label": "More options" });
-        const chevron = createElement("i", []);
-        addIconClasses(chevron, "bi bi-chevron-down");
+        const chevron = createIcon("bi bi-chevron-down");
         moreBtn.appendChild(chevron);
 
         const popup = this.buildGalleryPopup(gallery);
@@ -3228,8 +3223,7 @@ export class RibbonImpl implements Ribbon
         }
         else if (opt.icon)
         {
-            const icon = createElement("i", []);
-            addIconClasses(icon, opt.icon);
+            const icon = createIcon(opt.icon);
             btn.appendChild(icon);
         }
         else if (opt.preview)
@@ -3551,8 +3545,7 @@ export class RibbonImpl implements Ribbon
 
         if (label.icon)
         {
-            const icon = createElement("i", []);
-            addIconClasses(icon, label.icon);
+            const icon = createIcon(label.icon);
             el.appendChild(icon);
         }
         if (label.text || label.label)
@@ -3825,8 +3818,7 @@ export class RibbonImpl implements Ribbon
         });
         const label = groupEl.getAttribute("aria-label") || "";
         overflowBtn.textContent = label;
-        const chevron = createElement("i", []);
-        addIconClasses(chevron, "bi bi-chevron-down");
+        const chevron = createIcon("bi bi-chevron-down");
         overflowBtn.appendChild(chevron);
 
         // Build popup container (portaled to rootEl)
@@ -4087,8 +4079,7 @@ export class RibbonImpl implements Ribbon
     {
         const btn = createElement("button", [`${CLS}-backstage-back`]);
         setAttr(btn, { "type": "button", "aria-label": "Close backstage" });
-        const icon = createElement("i", []);
-        addIconClasses(icon, "bi bi-arrow-left");
+        const icon = createIcon("bi bi-arrow-left");
         btn.appendChild(icon);
         btn.appendChild(createElement("span", [], tab.label));
         btn.addEventListener("click", () => this.closeBackstage());
@@ -4143,8 +4134,7 @@ export class RibbonImpl implements Ribbon
         setAttr(btn, { "type": "button" });
         if (item.icon)
         {
-            const icon = createElement("i", []);
-            addIconClasses(icon, item.icon);
+            const icon = createIcon(item.icon);
             btn.appendChild(icon);
         }
         btn.appendChild(createElement("span", [], item.label));
