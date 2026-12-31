@@ -102,7 +102,7 @@ The marker's color comes from the entry's `tone` when it has one, and from its `
 `progress` takes one of three values.
 
 - `none` (default): the line is one plain color, apart from the filled parts that the states draw.
-- `status`: the line is filled from the top to the `current` entry's marker. With no `current` entry it is filled to the last `done` entry, and with neither it is not filled.
+- `status`: the line is filled from the top to the `current` entry's marker. With no `current` entry, only the lines below `done` entries are filled, as in `none`.
 - `scroll`: the line is filled from the top to the reading line, and entries fade in as they come into view.
 
 ### 6.1 Scroll mode

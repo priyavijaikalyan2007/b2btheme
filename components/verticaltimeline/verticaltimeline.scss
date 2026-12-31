@@ -1,0 +1,451 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+ * SPDX-License-Identifier: MIT
+ */
+/*
+ * ⚓ COMPONENT: VerticalTimelineStyles
+ * 📜 PURPOSE: Styles for an ordered list of entries along a vertical line, in
+ *    the gutter, single and center layouts. Each entry but the last draws the
+ *    segment of line down to the next marker. A segment fills with
+ *    scaleY(var(--vtl-seg)): done and reached entries set it to 1 here, and
+ *    scroll mode sets it from script.
+ * 🔗 RELATES: [[VerticalTimeline]], [[Timeline]], [[Stepper]]
+ */
+
+// @dependency: ../../src/scss/variables
+@import '../../src/scss/variables';
+
+// ============================================================================
+// SIZES
+// ============================================================================
+
+.vtl {
+    // A dot, and the box that holds a number or an icon.
+    --vtl-marker: 1rem;
+    --vtl-line: 2px;
+    --vtl-gap: 2rem;
+    --vtl-gutter: 8rem;
+    --vtl-col-gap: 1rem;
+    // Puts the marker's center on the first line of text.
+    --vtl-marker-top: 0.2rem;
+    --vtl-title-size: 1rem;
+
+    container-type: inline-size;
+    color: var(--theme-text-primary);
+
+    &.vtl-marker-number,
+    &.vtl-marker-icon {
+        --vtl-marker: 1.75rem;
+        --vtl-marker-top: -0.2rem;
+    }
+}
+
+.vtl-sm {
+    --vtl-marker: 0.75rem;
+    --vtl-text-size: #{$font-size-sm};
+    --vtl-gap: 1.5rem;
+    --vtl-gutter: 6.5rem;
+    --vtl-col-gap: 0.75rem;
+    --vtl-title-size: #{$font-size-sm};
+
+    &.vtl-marker-number,
+    &.vtl-marker-icon {
+        --vtl-marker: 1.5rem;
+        --vtl-marker-top: -0.25rem;
+    }
+}
+
+.vtl-lg {
+    --vtl-marker: 1.25rem;
+    --vtl-gap: 2.5rem;
+    --vtl-gutter: 9.5rem;
+    --vtl-col-gap: 1.25rem;
+    --vtl-marker-top: 0.25rem;
+    --vtl-title-size: 1.25rem;
+
+    &.vtl-marker-number,
+    &.vtl-marker-icon {
+        --vtl-marker: 2.25rem;
+        --vtl-marker-top: -0.3rem;
+    }
+}
+
+.vtl-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+// ============================================================================
+// LAYOUTS
+// ============================================================================
+// --vtl-rail-x is the line's center, from the left of the list. It is set on
+// the list, not the root, so the container query below can change it.
+
+.vtl-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.vtl-entry {
+    position: relative;
+    display: grid;
+    column-gap: var(--vtl-col-gap);
+    align-items: start;
+    padding-bottom: var(--vtl-gap);
+
+    &:last-child {
+        padding-bottom: 0;
+    }
+}
+
+.vtl-label { grid-area: label; }
+.vtl-marker { grid-area: marker; }
+.vtl-content { grid-area: content; }
+.vtl-media { grid-area: media; }
+
+@mixin vtl-single {
+    --vtl-rail-x: calc(var(--vtl-marker) / 2);
+
+    .vtl-entry {
+        grid-template-columns: var(--vtl-marker) minmax(0, 1fr);
+        grid-template-rows: none;
+        grid-template-areas:
+            "marker label"
+            "marker content"
+            "marker media";
+        text-align: start;
+    }
+
+    .vtl-label {
+        margin-bottom: $spacer * 0.125;
+    }
+
+    .vtl-media {
+        margin-top: $spacer * 0.75;
+    }
+}
+
+.vtl-gutter .vtl-list {
+    --vtl-rail-x: calc(var(--vtl-gutter) + var(--vtl-col-gap) + var(--vtl-marker) / 2);
+
+    .vtl-entry {
+        grid-template-columns: var(--vtl-gutter) var(--vtl-marker) minmax(0, 1fr);
+        grid-template-areas:
+            "label marker content"
+            ".     marker media";
+    }
+
+    .vtl-label {
+        padding-top: 0.1rem;
+        text-align: end;
+    }
+
+    .vtl-media {
+        margin-top: $spacer * 0.75;
+    }
+}
+
+.vtl-single .vtl-list {
+    @include vtl-single;
+}
+
+.vtl-center .vtl-list {
+    --vtl-rail-x: 50%;
+
+    .vtl-entry {
+        grid-template-columns: minmax(0, 1fr) var(--vtl-marker) minmax(0, 1fr);
+        // A tall image on the other side stretches the content row, not the label's.
+        grid-template-rows: auto 1fr;
+        grid-template-areas:
+            "media marker label"
+            "media marker content";
+    }
+
+    .vtl-side-left {
+        grid-template-areas:
+            "label   marker media"
+            "content marker media";
+        text-align: end;
+
+        .vtl-tags {
+            justify-content: flex-end;
+        }
+
+        .vtl-items {
+            padding-left: 0;
+            list-style-position: inside;
+        }
+    }
+
+    .vtl-label {
+        margin-bottom: $spacer * 0.125;
+    }
+}
+
+// Every layout folds to single when the timeline itself is narrow.
+@container (max-width: 575.98px) {
+    .vtl-gutter .vtl-list,
+    .vtl-center .vtl-list {
+        @include vtl-single;
+
+        .vtl-side-left {
+            .vtl-tags {
+                justify-content: flex-start;
+            }
+
+            .vtl-items {
+                padding-left: 1.25rem;
+                list-style-position: outside;
+            }
+        }
+
+        .vtl-label {
+            padding-top: 0;
+        }
+    }
+}
+
+// ============================================================================
+// LINE
+// ============================================================================
+
+.vtl-segment {
+    position: absolute;
+    top: calc(var(--vtl-marker-top) + var(--vtl-marker) / 2);
+    bottom: calc(-1 * (var(--vtl-marker-top) + var(--vtl-marker) / 2));
+    left: calc(var(--vtl-rail-x) - var(--vtl-line) / 2);
+    width: var(--vtl-line);
+    background: var(--theme-border-color);
+    pointer-events: none;
+}
+
+.vtl-segment-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--theme-primary);
+    transform: scaleY(var(--vtl-seg, 0));
+    transform-origin: top;
+    transition: transform 300ms ease;
+}
+
+.vtl-state-done,
+.vtl-reached {
+    > .vtl-segment {
+        --vtl-seg: 1;
+    }
+}
+
+.vtl-progress-scroll .vtl-segment-fill {
+    transition: transform 120ms linear;
+}
+
+// ============================================================================
+// MARKERS
+// ============================================================================
+
+.vtl-marker {
+    --vtl-tone: var(--theme-primary);
+
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--vtl-marker);
+    height: var(--vtl-marker);
+    margin-top: var(--vtl-marker-top);
+    border: 2px solid var(--vtl-tone);
+    border-radius: 50%;
+    background: var(--vtl-tone);
+    color: var(--theme-text-on-primary);
+    font-size: calc(var(--vtl-marker) * 0.45);
+    font-weight: $font-weight-semibold;
+    line-height: 1;
+    transition: box-shadow 200ms ease;
+
+    > i {
+        font-size: calc(var(--vtl-marker) * 0.55);
+        line-height: 1;
+    }
+}
+
+.vtl-tone-success > .vtl-marker { --vtl-tone: var(--theme-success-text); }
+.vtl-tone-warning > .vtl-marker { --vtl-tone: var(--theme-warning-text); }
+.vtl-tone-danger > .vtl-marker { --vtl-tone: var(--theme-danger-text); }
+.vtl-tone-info > .vtl-marker { --vtl-tone: var(--theme-info-text); }
+
+.vtl-state-upcoming > .vtl-marker {
+    border-color: var(--theme-border-color);
+    background: var(--theme-surface-bg);
+    color: var(--theme-text-muted);
+}
+
+.vtl-state-upcoming.vtl-tone-success > .vtl-marker,
+.vtl-state-upcoming.vtl-tone-warning > .vtl-marker,
+.vtl-state-upcoming.vtl-tone-danger > .vtl-marker,
+.vtl-state-upcoming.vtl-tone-info > .vtl-marker {
+    border-color: var(--vtl-tone);
+    color: var(--vtl-tone);
+}
+
+.vtl-state-current > .vtl-marker,
+.vtl-entry-active > .vtl-marker {
+    box-shadow: 0 0 0 calc(var(--vtl-marker) / 4) color-mix(in srgb, var(--vtl-tone) 25%, transparent);
+}
+
+// A check on a done dot, drawn with two borders so no icon font is needed.
+.vtl-state-done > .vtl-marker:empty::after {
+    content: "";
+    width: 28%;
+    height: 50%;
+    margin-top: -12%;
+    border: solid var(--theme-text-on-primary);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+// ============================================================================
+// CONTENT
+// ============================================================================
+
+.vtl-label {
+    color: var(--theme-text-secondary);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+}
+
+.vtl-content {
+    min-width: 0;
+
+    > p,
+    > ul {
+        margin: 0;
+    }
+}
+
+.vtl-eyebrow {
+    color: var(--theme-primary-text);
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+}
+
+.vtl-title {
+    color: var(--theme-text-primary);
+    font-size: var(--vtl-title-size);
+    font-weight: $font-weight-semibold;
+    line-height: 1.4;
+}
+
+h2.vtl-title,
+h3.vtl-title,
+h4.vtl-title,
+h5.vtl-title,
+h6.vtl-title {
+    margin: 0;
+}
+
+.vtl-content > .vtl-body {
+    margin-top: $spacer * 0.25;
+    color: var(--theme-text-secondary);
+    font-size: var(--vtl-text-size, inherit);
+}
+
+.vtl-content > .vtl-items {
+    margin-top: $spacer * 0.5;
+    padding-left: 1.25rem;
+    // The list sits inside the entry's list item, which would make it a nested list with hollow bullets.
+    list-style: disc;
+    color: var(--theme-text-secondary);
+    font-size: var(--vtl-text-size, inherit);
+}
+
+.vtl-content > .vtl-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacer * 0.25;
+    margin-top: $spacer * 0.5;
+    padding: 0;
+    list-style: none;
+
+    > li {
+        padding: 0 $spacer * 0.5;
+        border: 1px solid var(--theme-border-color);
+        border-radius: $border-radius-pill;
+        color: var(--theme-text-secondary);
+        font-size: $font-size-sm;
+    }
+}
+
+.vtl-media img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: $border-radius-lg;
+}
+
+// ============================================================================
+// INTERACTION
+// ============================================================================
+// The title's button stretches over the entry, so the whole entry is one
+// target. Links and controls in the host's content sit above it.
+
+.vtl-hit {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: $border-radius;
+    }
+
+    @media (hover: hover) {
+        &:hover {
+            color: var(--theme-primary-text);
+        }
+    }
+
+    &:focus-visible {
+        outline: none;
+
+        &::after {
+            outline: 2px solid var(--theme-focus-border);
+            outline-offset: 4px;
+        }
+    }
+}
+
+// .vtl-hit carries a tabindex too, so it is left out by name: positioning it would shrink its overlay to itself.
+.vtl-interactive .vtl-content :is(a, button, input, select, textarea, [tabindex]):not(.vtl-hit) {
+    position: relative;
+    z-index: 2;
+}
+
+// ============================================================================
+// MOTION
+// ============================================================================
+
+.vtl-progress-scroll .vtl-entry > :not(.vtl-segment) {
+    transition: opacity 400ms ease, transform 400ms ease;
+}
+
+.vtl-pending > :not(.vtl-segment) {
+    opacity: 0;
+    transform: translateY(1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vtl-segment-fill,
+    .vtl-marker,
+    .vtl-progress-scroll .vtl-segment-fill,
+    .vtl-progress-scroll .vtl-entry > :not(.vtl-segment) {
+        transition: none;
+    }
+}

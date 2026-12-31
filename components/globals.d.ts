@@ -202,6 +202,7 @@ import type { createTestimonials } from "./testimonials/testimonials";
 import type { createStatBand } from "./statband/statband";
 import type { createSiteBackdrop } from "./sitebackdrop/sitebackdrop";
 import type { createPricingTable } from "./pricingtable/pricingtable";
+import type { createVerticalTimeline } from "./verticaltimeline/verticaltimeline";
 import type { createConsentCore } from "./consentcore/consentcore";
 import type { createConsentBanner } from "./consentbanner/consentbanner";
 import type { createConsentPrompt } from "./consentprompt/consentprompt";
@@ -802,6 +803,8 @@ declare global
         createSiteBackdrop?: typeof createSiteBackdrop;
         /** Published by the PricingTable component. */
         createPricingTable?: typeof createPricingTable;
+        /** Published by the VerticalTimeline component. */
+        createVerticalTimeline?: typeof createVerticalTimeline;
         /** Published by the ConsentCore module. */
         createConsentCore?: typeof createConsentCore;
         /** Published by the ConsentBanner component. */

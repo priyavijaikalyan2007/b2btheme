@@ -4,7 +4,7 @@
 
 Compact status summary of the master component list. For full specs and descriptions, see [MASTER_COMPONENT_LIST.md](MASTER_COMPONENT_LIST.md).
 
-**161 implemented** of 336 component entries.
+**162 implemented** of 337 component entries.
 
 ## By Section
 
@@ -20,7 +20,7 @@ Compact status summary of the master component list. For full specs and descript
 | 8 | Containers | 3 | 3 | ✅Tabbed Panel (Top or Bottom Dock), ✅Sidebar (Left or Right Dock), ✅NavRail (App-level Primary Navigation) |
 | 9 | AI/ML Components | 3 | 10 | ✅Conversation Container with MCP UI, ⬜Inference Trace Panel, ✅Reasoning Accordion (Chain of Thought), ⬜Human-in-the-Loop (HITL) Queue, ⬜Model Performance Monitor, +5 more |
 | 10 | Metrics & Visualization | 8 | 9 | ✅Gauge (Time / Value), ✅KPI / Metric Card, ✅Chart Panel (Chart.js wrapper), ⬜Dashboard Grid, ✅SpineMap (Capability Map), +4 more |
-| 11 | Events & Activity | 2 | 3 | ✅Event Timeline, ✅Activity Feed, ⬜Changelog / Release Notes Display |
+| 11 | Events & Activity | 3 | 4 | ✅Event Timeline, ✅Activity Feed, ⬜Changelog / Release Notes Display, ✅Vertical Timeline |
 | 12 | User Experience & Onboarding | 10 | 11 | ✅Walkthrough (Guided Tour), ✅Command Palette (AI-Enhanced), ⬜Contextual Onboarding Hotspots, ✅Empty State, ✅Skeleton Loader, +6 more |
 | 13 | Filtering, Search & Tagging | 5 | 7 | ⬜Facet Filter Sidebar, ✅Facet-Aware Search Bar, ✅Freeform & Taxonomy Tagger, ⬜Saved Views / Saved Filters, ✅Search Box, +2 more |
 | 14 | File & Content Management | 3 | 4 | ✅File Upload / Download Manager, ⬜Screenshot & Video Capture, ✅File Explorer / Asset Browser, ✅ExplorerPicker (Resource Selection) |
@@ -63,7 +63,7 @@ Compact status summary of the master component list. For full specs and descript
 
 **10. Metrics & Visualization:** 10.1 Gauge (Time / Value) | 10.2 KPI / Metric Card | 10.2.1 Chart Panel (Chart.js wrapper) | 10.4 SpineMap (Capability Map) | 10.5 GraphCanvas (SVG Graph Visualization) | 10.6 GraphCanvasMx (maxGraph Graph Visualization) | 10.7 Graph Legend | 10.8 Graph Minimap
 
-**11. Events & Activity:** 11.1 Event Timeline | 11.2 Activity Feed
+**11. Events & Activity:** 11.1 Event Timeline | 11.2 Activity Feed | 11.4 Vertical Timeline
 
 **12. User Experience & Onboarding:** 12.1 Walkthrough (Guided Tour) | 12.2 Command Palette (AI-Enhanced) | 12.4 Empty State | 12.5 Skeleton Loader | 12.6 DocViewer (Documentation Layout) | 12.7 HelpDrawer (Contextual Help Panel) | 12.8 HelpTooltip (Contextual Help Icon) | 12.9 HoverCard (Informational Hover Preview) | 12.10 Context Menu | 12.11 Gesture Recognizer (Touch, Mouse and Pen)
 

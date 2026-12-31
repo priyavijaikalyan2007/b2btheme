@@ -99,6 +99,17 @@ test.describe("B6 data views under @a2ui/lit", () =>
         await sent(page, [["event", expect.objectContaining({ id: "e1", action: "commented" })]]);
     });
 
+    test("VerticalTimeline: clicking an interactive entry sends onEntryClick with its id and title",
+        async ({ page }) =>
+    {
+        await mount(page, "VerticalTimeline", { ...EV, interactive: true, onEntryClick: act("entry", "entryClick"),
+            entries: [{ id: "plan", label: "01", title: "Plan" }, { id: "ship", label: "02", title: "Ship" }] });
+
+        await page.getByRole("button", { name: "Ship" }).click();
+
+        await sent(page, [["entry", { id: "ship", title: "Ship" }]]);
+    });
+
     test("AuditLogViewer: clicking a row sends onRowClick with the entry", async ({ page }) =>
     {
         await mount(page, "AuditLogViewer", { ...EV, onRowClick: act("row", "rowClick"), entries: [{ id: "a1",

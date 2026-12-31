@@ -1400,6 +1400,13 @@
                           start: "2026-01-01T00:00:00Z", end: "2026-06-01T00:00:00Z",
                           items: [{id:"e1",label:"Start",start:"2026-01-01T00:00:00Z",type:"point"},
                           {id:"e2",label:"Phase 1",start:"2026-02-01T00:00:00Z",end:"2026-04-01T00:00:00Z",type:"span"}] } },
+            { name: "verticaltimeline", label: "VerticalTimeline", icon: "bi-list-nested",
+              category: "Social", factory: "createVerticalTimeline", width: 480, height: 400,
+              pattern: "id-opts",
+              defaults: { marker: "number", progress: "status",
+                          entries: [{ id: "a", label: "01", title: "Discover", state: "done" },
+                                    { id: "b", label: "02", title: "Design", state: "current" },
+                                    { id: "c", label: "03", title: "Deliver", state: "upcoming" }] } },
             { name: "commentoverlay", label: "CommentOverlay", icon: "bi-chat-square-text",
               category: "Social", factory: "createCommentOverlay", width: 400, height: 300,
               pattern: "id-opts",
@@ -2996,6 +3003,16 @@
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
             '{\n  "activities": [{"id":"a1","user":"Alice","action":"created","target":"doc","timestamp":"2026-03-20T10:00:00Z"}]\n}' +
             '</pre>';
+
+        COMPONENT_HELP["verticaltimeline"] =
+            '<h4 style="margin:0 0 4px;font-size:13px;">VerticalTimeline</h4>' +
+            '<p>Entries along a vertical line, for processes, histories, roadmaps and page stories.</p>' +
+            '<strong>Options:</strong>' +
+            '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>entries</code> — [{ id, title, label?, eyebrow?, body?, items?, image?, tags?, icon?, state?, tone? }]</li>' +
+            '<li><code>layout</code> — gutter, single or center; <code>marker</code> — dot, number or icon</li>' +
+            '<li><code>progress</code> — none, status or scroll; <code>interactive</code></li>' +
+            '</ul>';
 
         COMPONENT_HELP["timeline"] =
             '<h4 style="margin:0 0 4px;font-size:13px;">Timeline</h4>' +

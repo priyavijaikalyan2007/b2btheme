@@ -1,0 +1,186 @@
+<!--
+  SPDX-FileCopyrightText: 2026 Priya Vijai Kalyan <priyavijai.kalyan2007@proton.me>
+  SPDX-FileCopyrightText: 2026 Outcrop Inc
+  SPDX-License-Identifier: MIT
+-->
+<!--
+  COMPONENT: DemoPage-VerticalTimeline
+  PURPOSE: Standalone demo page for the VerticalTimeline component: a dated
+     history in the gutter layout, a numbered process that moves with Next,
+     a roadmap of icons that can be clicked, and a story whose line fills as
+     the page scrolls. The company and its dates are made up.
+  RELATES: [[VerticalTimeline]], [[Timeline]], [[Stepper]], [[DemoShell]]
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerticalTimeline - Enterprise Theme Demo</title>
+
+    <!-- FOUC prevention -->
+    <script>
+    (function()
+    {
+        var mode = sessionStorage.getItem("theme-mode") || "auto";
+        var dark = mode === "dark" ||
+                   (mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) { document.documentElement.setAttribute("data-bs-theme", "dark"); }
+    })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../../dist/css/custom.css">
+    <link rel="stylesheet" href="../../dist/icons/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../dist/icons/fluent-ui/fluent-ui-16-regular.css">
+    <link rel="stylesheet" href="../../dist/components/themetoggle/themetoggle.css">
+    <link rel="stylesheet" href="../../dist/components/verticaltimeline/verticaltimeline.css">
+    <link rel="stylesheet" href="../shared/demo-shell.css">
+</head>
+<body class="demo-shell-body">
+
+    <header class="demo-header">
+        <h1 class="demo-header-title">
+            <a href="../index.html"><i class="bi bi-arrow-left"></i></a>
+            VerticalTimeline
+        </h1>
+        <div class="demo-header-actions">
+            <a href="../index.html" class="demo-back-link">
+                <i class="bi bi-grid-3x3-gap"></i> All Components
+            </a>
+            <div id="demo-theme-toggle"></div>
+        </div>
+    </header>
+
+    <main class="demo-main">
+
+        <div class="demo-section">
+            <h2><i class="bi bi-list-nested"></i> VerticalTimeline</h2>
+            <p class="text-muted">
+                An ordered list of entries along a vertical line, for processes, histories, roadmaps and page
+                stories. The company and its dates are made up.
+            </p>
+        </div>
+
+        <!-- 1. History -->
+        <div class="demo-section mb-3">
+            <h3>A history, with dates in a gutter</h3>
+            <p class="text-muted">Layout <code>gutter</code>, with dates as labels and an eyebrow above each title.</p>
+        </div>
+        <div class="border rounded p-4 mb-5" id="vt-history"></div>
+
+        <!-- 2. Process -->
+        <div class="demo-section mb-3">
+            <h3>A process that moves</h3>
+            <p class="text-muted">Layout <code>center</code>, numbered markers, text labels and
+                <code>progress: "status"</code>. Next and Reset call <code>setCurrent</code>.</p>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-primary" id="vt-process-next">Next</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="vt-process-reset">Reset</button>
+            </div>
+        </div>
+        <div class="border rounded p-4 mb-5" id="vt-process"></div>
+
+        <!-- 3. Roadmap -->
+        <div class="demo-section mb-3">
+            <h3>A roadmap you can click</h3>
+            <p class="text-muted">Layout <code>single</code>, icon markers, tones and <code>interactive</code>. Tab
+                to the roadmap, move with the arrow keys and press Enter.</p>
+        </div>
+        <div class="border rounded p-4 mb-2" id="vt-roadmap" style="max-width: 28rem;"></div>
+        <p class="text-muted mt-2 mb-5" id="vt-roadmap-out">Clicked: nothing yet.</p>
+
+        <!-- 4. Story -->
+        <div class="demo-section mb-3">
+            <h3>A story that fills as you scroll</h3>
+            <p class="text-muted"><code>progress: "scroll"</code>: the line fills to the middle of the window, and
+                entries fade in. With reduced motion asked for, they show at once.</p>
+            <p class="text-muted" id="vt-story-out">Active: none yet.</p>
+        </div>
+        <div class="mb-5" id="vt-story"></div>
+
+    </main>
+
+    <script src="../../dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../dist/components/themetoggle/themetoggle.js"></script>
+    <script src="../shared/demo-shell.js"></script>
+    <script src="../../dist/components/verticaltimeline/verticaltimeline.js"></script>
+
+    <script>
+    // VerticalTimeline demo
+    (function() {
+        createVerticalTimeline("vt-history", {
+            ariaLabel: "Company history",
+            dateFormat: { year: "numeric", month: "short" },
+            entries: [
+                { id: "founded", label: new Date(2020, 4, 1), eyebrow: "The origin",
+                    title: "Founded in a spare room", body: "Two people and a whiteboard, planning projects with agents." },
+                { id: "customers", label: new Date(2021, 4, 1), eyebrow: "The milestone",
+                    title: "Reached 5,000 customers", body: "Teams in 30 countries plan their work with us." },
+                { id: "apps", label: new Date(2022, 4, 1), eyebrow: "The suite",
+                    title: "Launched Diagrams and Checklists", tags: ["Diagrams", "Checklists"] },
+                { id: "region", label: new Date(2023, 4, 1), eyebrow: "The reach",
+                    title: "Opened a second region", body: "Data can now stay in the region a customer chooses." },
+            ],
+        });
+
+        var steps = [
+            { id: "discover", label: "01", title: "Discover", body: "Interview the people who do the work." },
+            { id: "define", label: "02", title: "Define", body: "Agree on the problem and how to measure it." },
+            { id: "design", label: "03", title: "Design", body: "Sketch, test and narrow the options." },
+            { id: "deliver", label: "04", title: "Deliver", body: "Ship in small steps and watch the measure." },
+        ];
+        var process = createVerticalTimeline("vt-process", {
+            layout: "center", marker: "number", progress: "status", ariaLabel: "Design process", entries: steps,
+        });
+        var at = -1;
+        document.getElementById("vt-process-next").addEventListener("click", function() {
+            at = Math.min(at + 1, steps.length - 1);
+            process.setCurrent(steps[at].id);
+        });
+        document.getElementById("vt-process-reset").addEventListener("click", function() {
+            at = -1;
+            process.setCurrent(null);
+        });
+
+        createVerticalTimeline("vt-roadmap", {
+            layout: "single", marker: "icon", size: "sm", interactive: true, ariaLabel: "Roadmap",
+            entries: [
+                { id: "q1", label: "Q1", title: "Offline drafts", icon: "fluent-ui-checkmark-circle-16-regular",
+                    state: "done", tone: "success" },
+                { id: "q2", label: "Q2", title: "Shared templates", icon: "fluent-ui-rocket-16-regular",
+                    state: "current" },
+                { id: "q3", label: "Q3", title: "Audit holds", icon: "fluent-ui-calendar-16-regular",
+                    state: "upcoming", tone: "warning", body: "Waiting on the legal review." },
+                { id: "q4", label: "Q4", title: "A second region", icon: "fluent-ui-flag-16-regular",
+                    state: "upcoming" },
+            ],
+            onEntryClick: function(entry) {
+                document.getElementById("vt-roadmap-out").textContent = "Clicked: " + entry.title;
+            },
+        });
+
+        var story = [];
+        var names = ["Plan", "Draw", "Check", "Share", "Review", "Decide", "Build", "Learn"];
+        names.forEach(function(name, i) {
+            story.push({
+                id: name.toLowerCase(), label: "0" + (i + 1), title: name,
+                body: "Each step of the story fades in as it reaches the window, and the line follows you down.",
+                items: ["One point about " + name.toLowerCase(), "Another point"],
+                image: { src: "../media/mediaframe/" + (i % 2 ? "board-light.svg" : "poster.svg"), alt: "" },
+            });
+        });
+        createVerticalTimeline("vt-story", {
+            layout: "center", size: "lg", progress: "scroll", headingLevel: 4, ariaLabel: "How a plan comes together",
+            entries: story,
+            onActiveChange: function(entry) {
+                document.getElementById("vt-story-out").textContent = "Active: " + (entry ? entry.title : "none");
+            },
+        });
+    })();
+    </script>
+</body>
+</html>

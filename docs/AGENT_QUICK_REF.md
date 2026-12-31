@@ -331,6 +331,8 @@ components/uptimebar/uptimebar.css — uptimebar component CSS
 components/uptimebar/uptimebar.js  — uptimebar component JS
 components/usermenu/usermenu.css — usermenu component CSS
 components/usermenu/usermenu.js  — usermenu component JS
+components/verticaltimeline/verticaltimeline.css — verticaltimeline component CSS
+components/verticaltimeline/verticaltimeline.js  — verticaltimeline component JS
 components/visualtableeditor/visualtableeditor.css — visualtableeditor component CSS
 components/visualtableeditor/visualtableeditor.js  — visualtableeditor component JS
 components/workspaceshell/workspaceshell.css — workspaceshell component CSS
@@ -1795,6 +1797,13 @@ $ontology-category-slots=(structural: 1, lifecycle: 2, dependency: 3, custom: 4,
 - JS: `components/usermenu/usermenu.js`
 - Globals: `createUserMenu()`
 - Exports: `interface UserMenuItem`, `interface UserMenuOptions`, `interface UserMenuHandle`, `class UserMenu`, `function createUserMenu`
+
+### verticaltimeline
+
+- CSS: `components/verticaltimeline/verticaltimeline.css`
+- JS: `components/verticaltimeline/verticaltimeline.js`
+- Globals: `createVerticalTimeline()`
+- Exports: `type VerticalTimelineState`, `type VerticalTimelineTone`, `type VerticalTimelineLayout`, `type VerticalTimelineMarker`, `type VerticalTimelineProgress`, `type VerticalTimelineSize`, `interface VerticalTimelineEntry`, `interface VerticalTimelineOptions`, `interface VerticalTimelineHandle`, `class VerticalTimeline`, `function createVerticalTimeline`
 
 ### visualtableeditor
 

@@ -2631,6 +2631,22 @@ function getTierBContent(name: string):
                 }
             };
 
+        case "verticaltimeline":
+            // A vertical line with three markers, each with a title bar and a shorter text bar to its right.
+            return (g, x, y, w, h) =>
+            {
+                const lx = x + 24;
+                const step = (h - 48) / 2;
+                uiLine(g, lx, y + 24, lx, y + 24 + step * 2, C_BORDER, 2);
+                for (let row = 0; row < 3; row++)
+                {
+                    const cy = y + 24 + row * step;
+                    uiCircle(g, lx, cy, 6, row < 2 ? C_PRIMARY : C_BG, C_PRIMARY, 2);
+                    uiRect(g, lx + 20, cy - 6, Math.min(160, w - 64), 8, C_TEXT, C_TEXT, 2);
+                    uiRect(g, lx + 20, cy + 8, Math.min(240, w - 64), 6, C_BORDER, C_BORDER, 2);
+                }
+            };
+
         case "statband":
             // Three large figures in a row, each above its label.
             return (g, x, y, w, h) =>
@@ -3525,6 +3541,7 @@ const TIER_B_SHAPES: UiGenericTuple[] = [
     ["testimonials",      "Testimonials",           "\u201C", 720, 200],
     ["statband",          "Stat Band",              "#", 720, 140],
     ["pricingtable",      "Pricing Table",          "$", 960, 320],
+    ["verticaltimeline",  "Vertical Timeline",      "\u2507", 480, 320],
     ["sitebackdrop",      "Site Backdrop",          "\u25CE", 960, 180],
     ["orientationpicker", "Orientation Picker",     "\u21C5", 200, 40],
     ["sizespicker",       "Sizes Picker",           "\u2B1C", 200, 40],

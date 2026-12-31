@@ -817,6 +817,14 @@ Each view is a rendering strategy over the same underlying tree.
 
 **Use Cases:** Product release notes, API changelog, feature announcements, internal deployment logs.
 
+## 11.4✅Vertical Timeline
+
+**Description**: An ordered list of entries along a vertical line, for processes, dated histories, roadmaps and page stories. Three layouts (labels in a gutter, a single column, or alternating sides of a centered line), dot, number or icon markers, done, current and upcoming states, and a line that fills by state or as the reader scrolls, with entries fading in. Narrow timelines fold to one column. Specified in specs/verticaltimeline.prd.md.
+
+**References**: Cruip vertical timelines, the Webflow process timeline scrolling animation.
+
+**Use Cases:** A design or onboarding process, a company history, a product roadmap, a long page that tells a story step by step.
+
 # 12\. User Experience & Onboarding
 
 ## 12.1✅Walkthrough (Guided Tour)
@@ -3927,6 +3935,7 @@ A light and a dark image fixed behind a whole public page, under every component
 | 11.1 | Event Timeline | Events | DONE |
 | 11.2 | Activity Feed | Events | DONE |
 | 11.3 | Changelog / Release Notes Display | Events | NEW |
+| 11.4 | Vertical Timeline | Events | DONE |
 | 12.1 | Walkthrough (Guided Tour) | UX | DONE |
 | 12.2 | Command Palette (AI-Enhanced) | UX | DONE |
 | 12.3 | Contextual Onboarding Hotspots | UX | NEW |

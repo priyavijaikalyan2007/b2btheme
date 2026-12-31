@@ -833,7 +833,8 @@ export const BASELINES = {
     // StatBand (2026-12-24): 32873 -> 32888, its stencil, for the same reason.
     // PricingTable (2026-12-25): 32888 -> 32906, its stencil, for the same reason.
     // SiteBackdrop (2026-12-27): 32906 -> 32921, its stencil, for the same reason.
-    diagramengineLines: 32921,
+    // VerticalTimeline (2026-12-31): 32921 -> 32938, its stencil, for the same reason.
+    diagramengineLines: 32938,
     untracedHotShims: 0,
     deadTraceShims: 0,
     hotWithoutTraceShim: 0,
