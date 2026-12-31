@@ -387,7 +387,7 @@ ribbon.on("controlClick", function (click) {
 
 **Menu links.** A `RibbonMenuItem` with `href` is drawn as a link with the role `menuitem`, so a person can open a site link in a new tab. This works in the menu bar too. An `href` must be an http, https or relative address. Anything else, such as `javascript:`, throws.
 
-**Height.** The row is 32 px, and every part in it must be 30 px tall or less. AppLauncher at `size: "sm"` is 30 px, PresenceIndicator at `"sm"` is 28 px, ThemeToggle is 26 px, and UserMenu at `"xs"` is 30 px. ThemeToggle goes in the status area, before the user menu. On a touch screen the row is 46 px, and these parts are 44 px (see [Pointer and touch](#pointer-and-touch)).
+**Height.** With a header, the row is 36 px, with 8 px at each end, and every part in it must be 30 px tall or less, so each has 2.5 px above and below it (#460). A Ribbon with no header keeps its 32 px row. AppLauncher at `size: "sm"` is 30 px, PresenceIndicator at `"sm"` is 28 px, ThemeToggle is 26 px, and UserMenu at `"xs"` is 30 px. ThemeToggle goes in the status area, before the user menu. On a touch screen the row is 46 px, and these parts are 44 px (see [Pointer and touch](#pointer-and-touch)).
 
 **Narrow windows.** While the tabs do not fit their row, the header gives up parts in this order, and takes them back in reverse as the row widens: the customer's name, then the search button's text and shortcut (it becomes a 28 px icon), then the document's name past 96 px, then the app's name (the logo and the arrow stay). The Ribbon watches its own row, not the window, so it also works in a narrow panel. Each step is a class on the row, such as `ribbon-fold-tenant`.
 
@@ -396,7 +396,7 @@ ribbon.on("controlClick", function (click) {
 ## Pointer and touch
 
 - **Targets.** Under a coarse pointer each tab, button, split button part, gallery option, dropdown, toggle, menu trigger, menu entry and backstage item is 44 px (`TOUCH_EXPERIENCE.md` section 7), and so are the header's app, document and search buttons. Hover colors show only on a device with hover.
-- **Rows.** Under a coarse pointer the quick access toolbar, the menu bar and the tab row are each 46 px tall, so their 44 px targets fit inside them (#429). With a mouse they stay 26, 28 and 32 px.
+- **Rows.** Under a coarse pointer the quick access toolbar, the menu bar and the tab row are each 46 px tall, so their 44 px targets fit inside them (#429). With a mouse they stay 26, 28 and 32 px, or 36 px for a tab row with a header.
 - **Menu bar submenus** open on a click or a tap at once. With a mouse or a pen, hover opens them after a short delay and closes them after the pointer leaves (#241). With a mouse or a pen, moving over another menu-bar trigger while a menu is open moves the menu to it.
 - **Scrolling.** The tab bar, the gallery popup and the backstage keep their scroll to themselves at the end. The backstage fills the screen with `100dvh`.
 

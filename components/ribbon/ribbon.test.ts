@@ -6288,7 +6288,7 @@ describe("row observer", () =>
             header: { app: { name: "Diagrams" } } }), "test-ribbon");
         const classes = [...rowWatch()].map((el) => el.className).sort();
 
-        expect(classes).toEqual(["ribbon-header-start", "ribbon-tabbar", "ribbon-tabbar-status"]);
+        expect(classes).toEqual(["ribbon-header-start", "ribbon-tabbar ribbon-tabbar-header", "ribbon-tabbar-status"]);
         ribbon.destroy();
     });
 
@@ -6359,5 +6359,24 @@ describe("decorative icons", () =>
         // Copy and Home in the menus, the More submenu arrow, Save as, and Info.
         expect(hidden).toEqual(["true", "true", "true", "true", "true"]);
         ribbon.destroy();
+    });
+});
+
+// ============================================================================
+// HEADER ROW — a 36 px row with a header, 32 px without (#460)
+// ============================================================================
+
+describe("header row", () =>
+{
+    test("the tab row has the header class only when the Ribbon has a header", () =>
+    {
+        const withHeader = createRibbon(makeOptions({ header: { app: { name: "Diagrams" } } }), "test-ribbon");
+        const marked = container.querySelector(".ribbon-tabbar")?.classList.contains("ribbon-tabbar-header");
+        withHeader.destroy();
+        const plain = createRibbon(makeOptions(), "test-ribbon");
+        const unmarked = container.querySelector(".ribbon-tabbar")?.classList.contains("ribbon-tabbar-header");
+        plain.destroy();
+
+        expect([marked, unmarked]).toEqual([true, false]);
     });
 });

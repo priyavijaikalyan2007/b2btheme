@@ -10,7 +10,7 @@
 
 An app page today has two bars above its work area. The apps' own top bar is 60 px tall and holds the logo, the site links, the app switcher, the theme toggle and the avatar. The Ribbon's tab row is 32 px tall, and the Ribbon's panel is 96 px tall. Together they take 188 px.
 
-This change lets the Ribbon's tab row serve as the page header. The row holds the app switcher, the app's name as a menu, the document's name, the customer's name, the tabs, a search button and the status area. The apps can then drop their top bar, and the two bars take 128 px, which is 60 px less.
+This change lets the Ribbon's tab row serve as the page header. The row holds the app switcher, the app's name as a menu, the document's name, the customer's name, the tabs, a search button and the status area. The apps can then drop their top bar, and the two bars take 132 px, which is 56 px less, with the 36 px row of section 4.2.
 
 A Ribbon without the new `header` option draws as it does today, except for the fix to #415 (section 7), which changes only the row's inner markup.
 
@@ -135,7 +135,7 @@ Parts 1 to 4 sit in a new `.ribbon-header-start`. Parts 7 and later sit at the r
 
 ### 4.2 Height
 
-The row stays 32 px tall. Every part must be 30 px tall or less, so that a focus ring fits. Measured in the mocks: AppLauncher at size `"sm"` is 30 px, and PresenceIndicator at size `"sm"` is 28 px. UserMenu at size `"sm"` is 36 px, which is why section 6 adds `"xs"`. ThemeToggle is 26 px, and goes in the status area before the user menu.
+With a header, the row is 36 px tall, with 8 px at each end, as its parts are spaced. Every part must be 30 px tall or less, so that a focus ring fits and each part has 2.5 px above and below it. The row was 32 px with 4 px ends at first, and its 30 px parts touched its edges. The owner asked for a few more pixels and approved the apps' preview of 36 px on 31 December 2026 (#460). A Ribbon with no header keeps its 32 px row and 4 px ends. The work area is 4 px shorter than with a 32 px row. Measured in the mocks: AppLauncher at size `"sm"` is 30 px, and PresenceIndicator at size `"sm"` is 28 px. UserMenu at size `"sm"` is 36 px, which is why section 6 adds `"xs"`. ThemeToggle is 26 px, and goes in the status area before the user menu.
 
 On a touch screen every part is a 44 px target, so the row is 46 px tall, as the quick access toolbar and the menu bar are. The row first stayed 32 px and cut the parts off (#429). ThemeToggle draws its border inside itself there, so it is 44 px tall.
 
@@ -229,7 +229,8 @@ Unit tests, in `ribbon.test.ts` and `usermenu.test.ts`:
 
 Browser tests, in a new `tests/ribbon-header.spec.ts`. Each must fail on main first.
 
-- the parts sit in one 32 px row, and each part is 30 px tall or less
+- the parts sit in one 36 px row with 8 px at each end, each part is 30 px tall or less, and a Ribbon with no header keeps its 32 px row
+- the app's menu, the document's name and the search button sit at the middle of the row, within 0.5 px
 - the app menu opens over the panel and a submenu opens beside it
 - the app switcher and the user menu open over the panel from the row
 - as the row narrows, the steps of section 5 happen in order, and they undo in reverse as it widens

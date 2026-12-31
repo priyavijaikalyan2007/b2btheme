@@ -84,11 +84,13 @@ test.describe("Ribbon header", () =>
         await page.goto(PAGE);
     });
 
-    test("the header parts sit in one 32 px row, each 30 px tall or less", async ({ page }) =>
+    test("the header parts sit in one 36 px row with 8 px at each end, each 30 px tall or less", async ({ page }) =>
     {
         const sizes = await page.evaluate(() =>
         {
-            const row = (document.querySelector(".ribbon-tabbar") as Element).getBoundingClientRect();
+            const bar = document.querySelector(".ribbon-tabbar") as Element;
+            const row = bar.getBoundingClientRect();
+            const style = getComputedStyle(bar);
             const parts = [".applauncher-trigger", ".ribbon-header-app .ribbon-menu-trigger",
                 ".ribbon-header-document-name", ".ribbon-header-tenant", ".ribbon-header-search"];
             const fits = parts.filter((sel) =>
@@ -96,9 +98,37 @@ test.describe("Ribbon header", () =>
                 const r = (document.querySelector(sel) as Element).getBoundingClientRect();
                 return r.height <= 30 && r.top >= row.top && r.bottom <= row.bottom;
             });
-            return { row: Math.round(row.height), fits: fits.length };
+            return { row: Math.round(row.height), ends: [style.paddingLeft, style.paddingRight], fits: fits.length };
         });
-        expect(sizes).toEqual({ row: 32, fits: 5 });
+        expect(sizes).toEqual({ row: 36, ends: ["8px", "8px"], fits: 5 });
+    });
+
+    test("the app menu, the document name and the search button sit at the middle of the row", async ({ page }) =>
+    {
+        // A logo makes the trigger sit on a line of text taller than itself, as in the apps (#460).
+        await page.evaluate(() => (window as unknown as { ribbon: { setHeader(c: object): void } }).ribbon.setHeader(
+            { app: { name: "Diagrams", logo: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E",
+                menu: [{ id: "save", label: "Save" }] } }));
+        const off = await page.evaluate(() =>
+        {
+            // The middle of the row's content box, above its 1 px bottom border.
+            const bar = document.querySelector(".ribbon-tabbar") as Element;
+            const row = bar.getBoundingClientRect();
+            const middle = row.top + (row.height - 1) / 2;
+            const parts = [".ribbon-header-app .ribbon-menu-trigger", ".ribbon-header-document-name",
+                ".ribbon-header-search"];
+            const trigger = document.querySelector(parts[0]) as Element;
+            return {
+                off: parts.filter((sel) =>
+                {
+                    const r = (document.querySelector(sel) as Element).getBoundingClientRect();
+                    return Math.abs(r.top + r.height / 2 - middle) > 0.5;
+                }),
+                // As tall as the search button, so their hover backgrounds match.
+                trigger: Math.round(trigger.getBoundingClientRect().height),
+            };
+        });
+        expect(off).toEqual({ off: [], trigger: 28 });
     });
 
     test("the app menu opens over the panel and its submenu opens beside it", async ({ page }) =>
