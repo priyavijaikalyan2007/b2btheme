@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **A Ribbon icon no longer joins its control's accessible name** (#450). An icon font draws its glyph as content, and the Ribbon's icons had no `aria-hidden`, so a control named by its label took the glyph too: a menu entry `{ label: "Home", icon: "bi bi-house" }` was named with a private-use character before "Home". A screen reader read the glyph, and a test that found the item by its exact name found nothing. Menu bar and app menu entries and their submenu arrows, split-button menu items, buttons with no tooltip, the group overflow button and backstage items all had it. Every icon the Ribbon draws now has `aria-hidden="true"`.
 - **FacetSearch's dropdown stays closed after a fast Enter** (#448). Each keystroke schedules a refresh of the suggestions 50 ms later, and closing the dropdown did not cancel it. So a person who pasted a query and pressed Enter at once, a browser autofill, or a test that typed and pressed Enter saw the dropdown close and then open again by itself. Closing the dropdown now cancels the refresh.
 - **Component Studio's help for EmptyState names `heading`** (#446). It listed a `title` option, which EmptyState does not have, and its example left out the required `heading`, so pasting it threw.
 - **The CI paths test no longer fails with ENOBUFS** (#436). It listed every tracked file through `execFileSync`, whose default 1 MB buffer the list passed once the 32 px Fluent UI icons were added. Its buffer is now 16 MB.
