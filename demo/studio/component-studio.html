@@ -2666,13 +2666,15 @@
             '<p>A placeholder shown when a list or view has no content.</p>' +
             '<strong>Options:</strong>' +
             '<ul style="margin:4px 0;padding-left:16px;">' +
+            '<li><code>heading</code> — Heading text, required (string)</li>' +
             '<li><code>icon</code> — Bootstrap icon class (string)</li>' +
-            '<li><code>title</code> — Heading text (string)</li>' +
             '<li><code>description</code> — Descriptive text (string)</li>' +
+            '<li><code>animation</code> — An animated scene in place of the icon: inbox, search, folder, ' +
+            'done, disconnected or error (string)</li>' +
             '</ul>' +
             '<strong>Example:</strong>' +
             '<pre style="background:var(--bs-tertiary-bg);padding:6px;font-size:11px;margin:4px 0;overflow-x:auto;">' +
-            '{\n  "icon": "bi-inbox",\n  "title": "No items",\n  "description": "Nothing to display."\n}' +
+            '{\n  "animation": "search",\n  "heading": "No results",\n  "description": "Try a different search."\n}' +
             '</pre>';
 
         COMPONENT_HELP["marketinghero"] =

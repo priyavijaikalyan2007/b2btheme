@@ -75,6 +75,7 @@ interface EmptyStateOptions
     secondaryLabel?: string;     // Secondary link text
     onSecondary?: () => void;    // Secondary link handler
     illustration?: HTMLElement;  // Custom illustration (replaces icon)
+    animation?: EmptyStateAnimation; // Animated scene (replaces icon). Section 4.6
     size?: "sm" | "md" | "lg";  // Default: "md"
     compact?: boolean;           // Reduced padding for panels. Default: false
     cssClass?: string;           // Additional CSS class(es) on root
@@ -128,6 +129,41 @@ When `illustration` is provided, the icon `<i>` element is not created. The cust
 ### 4.5 Compact Mode
 When `compact: true`, vertical padding is halved and icon size reduced by one step. Intended for cards, sidebar panels, or tabbed panel content areas.
 
+### 4.6 Animation
+
+**Asked by:** the owner, 31 December 2026: "Animated Empty State". **Design chosen by the owner:** extend EmptyState, 31 December 2026.
+
+The `animation` option shows a small animated scene in place of the icon. It is additive: without `animation`, the component renders exactly as before.
+
+```typescript
+type EmptyStateAnimation = "inbox" | "search" | "folder" | "done" | "disconnected" | "error";
+animation?: EmptyStateAnimation;   // A scene in place of the icon
+```
+
+| Scene | For | What moves | Plays | Rest frame |
+|---|---|---|---|---|
+| `inbox` | Nothing has arrived | A letter drops into the tray and is gone | 3 times | The empty tray |
+| `search` | No results | The magnifier sweeps left and right | 3 times | The magnifier, centered |
+| `folder` | An empty folder or project | The folder's front opens | 3 times | The open, empty folder |
+| `done` | All caught up | The circle draws, then the check | Once | The circle and the check |
+| `disconnected` | No connection | The plug reaches for the socket, a spark, and they part | 3 times | Plug and socket apart, with the spark |
+| `error` | Could not load | The warning triangle shakes | Twice | The still triangle |
+
+**Rules:**
+
+1. **The rest frame is the drawing.** Each scene's SVG, with no animation, is its rest frame. The keyframes move away from it and end on it, with `animation-fill-mode: both`, so a scene stops on its rest frame after it plays.
+2. **Reduced motion shows only the rest frame.** Under `prefers-reduced-motion: reduce`, the scenes have `animation: none`. The scenes are decoration, so no motion has to stay. This differs from BusySpinner, whose motion is what says the page is working.
+3. **`animation` replaces `icon`.** When both are set, the scene shows and the icon is not created. `icon` stays valid alongside it, so an option set that varies one prop at a time never throws.
+4. **`animation` with `illustration` throws.** Both are pictures for the same place, and the owner of the page must choose one.
+5. **An unknown name throws.** The message lists the six names.
+6. **`setIcon()` throws on an animated EmptyState.** There is no icon to change. With an `illustration`, `setIcon()` does nothing, as before. That stays, so no existing page breaks.
+7. **Colors come from theme tokens.** Lines use `currentColor`, which is `--theme-text-muted`, or `--theme-success` for `done` and `--theme-danger` for `error`. `iconColor` sets it, as it does for the icon. Accents use `--theme-primary` (the letter, the lens) and `--theme-danger` (the spark).
+8. **Showing again plays again.** `hide()` then `show()` puts the scene back in the page, and the browser restarts its CSS animations.
+
+**Markup:** `div.emptystate-animation.emptystate-animation-<name>[aria-hidden="true"]` holds one `svg` with `viewBox="0 0 64 64"`. Each moving part has a class `emptystate-anim-<part>`. The SVG is built with `createElementNS` from a data table, with no `innerHTML`.
+
+**Size:** the scene is 3.5rem for `sm`, 5rem for `md` and 7rem for `lg`. `compact` takes it one step down.
+
 ---
 
 ## 5. Styling
@@ -140,6 +176,7 @@ When `compact: true`, vertical padding is halved and icon size reduced by one st
 | `.emptystate-compact` | Reduced padding for panel embedding |
 | `.emptystate-icon` | Icon `<i>` element |
 | `.emptystate-illustration` | Wrapper for custom illustration |
+| `.emptystate-animation` / `-<name>` | Wrapper for an animated scene (section 4.6) |
 | `.emptystate-heading` | Heading element (`h3`/`h4`/`h5`) |
 | `.emptystate-description` | Description paragraph |
 | `.emptystate-action` | Primary CTA `<button>` |
@@ -171,7 +208,8 @@ No custom key handlers needed -- relies on native `<button>` behaviour.
 
 ## 7. Accessibility
 - **Heading**: native `<h3>`/`<h4>`/`<h5>` element, maintains document outline.
-- **Icon / Illustration**: `aria-hidden="true"` (decorative).
+- **Icon / Illustration / Animation**: `aria-hidden="true"` (decorative).
+- **Motion**: an animation plays a few times and stops. Under `prefers-reduced-motion: reduce` it shows only its rest frame.
 - **Description**: auto-generated `id`; CTA button references it via `aria-describedby`.
 - **CTA button**: native `<button>` element.
 - **Secondary link**: native `<button>` styled as link.

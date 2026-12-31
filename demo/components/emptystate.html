@@ -79,6 +79,23 @@
             </div>
         </div>
 
+        <div class="demo-section" id="emptystate-animation-section">
+            <h2><i class="bi bi-play-circle"></i> Animated</h2>
+            <p class="text-muted">The <code>animation</code> option shows a scene in place of the icon. Each plays a few times and stops on its drawing. With reduced motion, only the drawing shows.</p>
+            <button type="button" class="btn btn-outline-secondary btn-sm mb-3" id="emptystate-replay">
+                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Play again
+            </button>
+
+            <div class="row g-4">
+                <div class="col-sm-6 col-lg-4"><div id="es-anim-inbox" style="border: 1px dashed var(--theme-border-color);"></div></div>
+                <div class="col-sm-6 col-lg-4"><div id="es-anim-search" style="border: 1px dashed var(--theme-border-color);"></div></div>
+                <div class="col-sm-6 col-lg-4"><div id="es-anim-folder" style="border: 1px dashed var(--theme-border-color);"></div></div>
+                <div class="col-sm-6 col-lg-4"><div id="es-anim-done" style="border: 1px dashed var(--theme-border-color);"></div></div>
+                <div class="col-sm-6 col-lg-4"><div id="es-anim-disconnected" style="border: 1px dashed var(--theme-border-color);"></div></div>
+                <div class="col-sm-6 col-lg-4"><div id="es-anim-error" style="border: 1px dashed var(--theme-border-color);"></div></div>
+            </div>
+        </div>
+
     </main>
 
     <script src="../../dist/js/bootstrap.bundle.min.js"></script>
@@ -125,6 +142,27 @@
             actionVariant: "danger",
             onAction: function() { console.log("[Demo] Retry clicked"); },
             size: "lg"
+        });
+    })();
+
+    // Animated scenes
+    (function() {
+        var scenes = [
+            { animation: "inbox", heading: "Your inbox is empty", description: "New messages will show here." },
+            { animation: "search", heading: "No results", description: "Try a different search term." },
+            { animation: "folder", heading: "This folder is empty", description: "Add files to see them here." },
+            { animation: "done", heading: "All caught up", description: "There is nothing left to review." },
+            { animation: "disconnected", heading: "You are offline", description: "Check your connection." },
+            { animation: "error", heading: "Could not load", description: "Something went wrong. Try again.",
+              actionLabel: "Retry", actionVariant: "outline-secondary" }
+        ];
+        var states = scenes.map(function(scene) {
+            return { id: "es-anim-" + scene.animation, state: createEmptyState("es-anim-" + scene.animation, scene) };
+        });
+
+        // Putting a scene back in the page restarts its animations.
+        document.getElementById("emptystate-replay").addEventListener("click", function() {
+            states.forEach(function(s) { s.state.hide(); s.state.show(s.id); });
         });
     })();
 

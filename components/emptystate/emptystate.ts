@@ -66,9 +66,14 @@ const DEFAULT_ICON = "bi-inbox";
 /** Instance counter for unique IDs. */
 let instanceCounter = 0;
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
 // ============================================================================
 // INTERFACES
 // ============================================================================
+
+/** The animated scenes. specs/emptystate.prd.md section 4.6. */
+export type EmptyStateAnimation = "inbox" | "search" | "folder" | "done" | "disconnected" | "error";
 
 /** Configuration options for the EmptyState component. */
 export interface EmptyStateOptions
@@ -95,12 +100,134 @@ export interface EmptyStateOptions
     onSecondary?: () => void;
     /** Custom illustration element (replaces icon). */
     illustration?: HTMLElement;
+    /** An animated scene in place of the icon. It plays a few times, then rests. Not with illustration. */
+    animation?: EmptyStateAnimation;
     /** Size variant. Default: "md". */
     size?: "sm" | "md" | "lg";
     /** Reduced padding for panels. Default: false. */
     compact?: boolean;
     /** Additional CSS class(es) on root. */
     cssClass?: string;
+}
+
+// ============================================================================
+// ANIMATED SCENES
+// ============================================================================
+
+/** One SVG element of a scene. A `part` is a moving piece, styled as `emptystate-anim-<part>`. */
+interface ScenePart
+{
+    tag: "g" | "path" | "rect" | "circle";
+    part?: string;
+    attrs?: Record<string, string>;
+    children?: ScenePart[];
+}
+
+/**
+ * Each scene drawn on a 64 by 64 grid, at its rest frame. The keyframes in
+ * emptystate.scss move the parts away from this drawing and end on it, so
+ * with no animation (reduced motion) the drawing is what shows.
+ */
+const SCENES: Record<EmptyStateAnimation, ScenePart[]> =
+{
+    inbox: [
+        { tag: "g", part: "letter", children: [
+            { tag: "rect", attrs: { x: "24", y: "6", width: "16", height: "11", rx: "1.5" } },
+            { tag: "path", attrs: { d: "M24.5 7 L32 12.5 L39.5 7" } },
+        ] },
+        { tag: "g", part: "tray", children: [
+            { tag: "path", attrs: { d: "M10 36 L18 18 H46 L54 36 V48 a3 3 0 0 1 -3 3 H13 a3 3 0 0 1 -3 -3 Z" } },
+            { tag: "path", attrs: { d: "M10 36 H23 l3 5 h12 l3 -5 H54" } },
+        ] },
+    ],
+    search: [
+        { tag: "g", part: "lens", children: [
+            { tag: "circle", attrs: { cx: "28", cy: "28", r: "13" } },
+            { tag: "path", attrs: { d: "M37.5 37.5 L50 50" } },
+            { tag: "path", part: "glint", attrs: { d: "M21 25 a8 8 0 0 1 5 -5" } },
+        ] },
+    ],
+    folder: [
+        { tag: "path", attrs: { d: "M8 49 V17 a3 3 0 0 1 3 -3 H25 l5 5 H51 a3 3 0 0 1 3 3 V27" } },
+        { tag: "path", part: "front", attrs: { d: "M8 50 L15 27 H58 L51 50 Z" } },
+    ],
+    done: [
+        { tag: "circle", part: "ring", attrs: { cx: "32", cy: "32", r: "22", pathLength: "1" } },
+        { tag: "path", part: "check", attrs: { d: "M21 33 L29 41 L44 24", pathLength: "1" } },
+    ],
+    disconnected: [
+        { tag: "g", part: "plug", children: [
+            { tag: "path", attrs: { d: "M2 32 H8" } },
+            { tag: "rect", attrs: { x: "8", y: "22", width: "14", height: "20", rx: "3" } },
+            { tag: "path", attrs: { d: "M22 27 H28 M22 37 H28" } },
+        ] },
+        { tag: "path", part: "spark", attrs: { d: "M37 22 L32 32 H38 L33 42" } },
+        { tag: "g", part: "socket", children: [
+            { tag: "rect", attrs: { x: "42", y: "20", width: "14", height: "24", rx: "3" } },
+            { tag: "path", attrs: { d: "M42 27 H46 M42 37 H46 M56 32 H62" } },
+        ] },
+    ],
+    error: [
+        { tag: "g", part: "sign", children: [
+            { tag: "path", attrs: { d: "M32 10 L56 52 H8 Z" } },
+            { tag: "path", attrs: { d: "M32 25 V38" } },
+            { tag: "circle", attrs: { cx: "32", cy: "45", r: "1.75", fill: "currentColor", stroke: "none" } },
+        ] },
+    ],
+};
+
+/** The scene names, in the order the spec lists them. */
+const ANIMATIONS = Object.keys(SCENES) as EmptyStateAnimation[];
+
+/** Throw for a scene the component cannot draw, or a scene beside an illustration (section 4.6). */
+function checkAnimation(options: EmptyStateOptions): void
+{
+    const name = options.animation;
+    if (name === undefined) { return; }
+
+    if (!ANIMATIONS.includes(name))
+    {
+        throw new Error(
+            `${LOG_PREFIX} options.animation "${name}" is not a scene. `
+            + `The scenes are ${ANIMATIONS.join(", ")}.`);
+    }
+
+    if (options.illustration)
+    {
+        throw new Error(
+            `${LOG_PREFIX} options.animation and options.illustration both draw the picture. Pass one of them.`);
+    }
+}
+
+/** Append each part, and its children, as SVG elements. */
+function appendParts(parent: Element, parts: readonly ScenePart[]): void
+{
+    for (const p of parts)
+    {
+        const el = document.createElementNS(SVG_NS, p.tag);
+        if (p.part) { el.setAttribute("class", `emptystate-anim-${p.part}`); }
+        for (const [key, value] of Object.entries(p.attrs ?? {}))
+        {
+            el.setAttribute(key, value);
+        }
+        if (p.children) { appendParts(el, p.children); }
+        parent.appendChild(el);
+    }
+}
+
+/** The scene's wrapper and SVG. `color` is iconColor, which the lines draw in. */
+function buildScene(name: EmptyStateAnimation, color: string | undefined): HTMLElement
+{
+    const wrap = createElement("div", `emptystate-animation emptystate-animation-${name}`);
+    setAttr(wrap, { "aria-hidden": "true" });
+    if (color) { wrap.style.color = color; }
+
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 64 64");
+    appendParts(svg, SCENES[name]);
+    wrap.appendChild(svg);
+
+    return wrap;
 }
 
 // ============================================================================
@@ -199,6 +326,8 @@ export class EmptyState implements EmptyStateHandle
 
     constructor(options: EmptyStateOptions)
     {
+        checkAnimation(options);
+
         if (!options.heading)
         {
             logError("heading is required");
@@ -286,9 +415,15 @@ export class EmptyState implements EmptyStateHandle
         }
     }
 
-    /** Replace the icon class. */
+    /** Replace the icon class. Throws on an animated EmptyState, which has no icon. */
     setIcon(iconClass: string): void
     {
+        if (this.options.animation !== undefined)
+        {
+            throw new Error(
+                `${LOG_PREFIX} setIcon("${iconClass}"): this EmptyState shows the "${this.options.animation}" `
+                + "animation, so it has no icon to change.");
+        }
         if (this.iconEl)
         {
             this.iconEl.className = `bi ${iconClass} emptystate-icon`;
@@ -396,7 +531,7 @@ export class EmptyState implements EmptyStateHandle
         return parts.join(" ");
     }
 
-    /** Append icon or illustration to root. */
+    /** Append the icon, the illustration or the animated scene to root. */
     private appendIcon(root: HTMLElement): void
     {
         if (this.options.illustration)
@@ -405,6 +540,13 @@ export class EmptyState implements EmptyStateHandle
             setAttr(wrap, { "aria-hidden": "true" });
             wrap.appendChild(this.options.illustration);
             root.appendChild(wrap);
+            return;
+        }
+
+        if (this.options.animation !== undefined)
+        {
+            root.appendChild(buildScene(this.options.animation, this.options.iconColor));
+            logDebug("Animation", this.options.animation, this.instanceId);
             return;
         }
 

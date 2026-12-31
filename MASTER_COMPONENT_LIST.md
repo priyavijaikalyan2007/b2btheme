@@ -867,6 +867,8 @@ Each view is a rendering strategy over the same underlying tree.
 
 **Use Cases:** First-run experience, empty search results, zero-data dashboards, invitation to action.
 
+**Animated:** the `animation` option shows one of six small animated scenes in place of the icon (`inbox`, `search`, `folder`, `done`, `disconnected`, `error`). Each plays a set number of times and rests on its drawing, and shows only the drawing under reduced motion. Added 31 December 2026 (`specs/emptystate.prd.md` section 4.6).
+
 ## 12.5✅Skeleton Loader
 
 **Description**: Animated placeholder mimicking the layout of content being loaded, using grey shapes with a shimmer pulse animation. Matches the exact structure of the target UI. 
