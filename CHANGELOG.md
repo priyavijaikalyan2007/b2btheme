@@ -13,6 +13,7 @@ and the git log. For the complete machine-readable history, see `agentknowledge/
 ## [Unreleased]
 
 ### Fixed
+- **The Ribbon fits its tabs again when the status area or the header's start changes width** (#455). It fitted them only when the row's own width changed. A host that added to the status area after the page drew, as Diagrams does with the PresenceIndicator's people and the diagram's metadata, left the tabs less room than they were fitted for, so the last tab in the row was cut off beside More until the window changed size. `setStatusBar()` did not fit them again either. The Ribbon now also watches the header's start and the status area.
 - **FacetSearch's dropdown stays closed after a fast Enter** (#448). Each keystroke schedules a refresh of the suggestions 50 ms later, and closing the dropdown did not cancel it. So a person who pasted a query and pressed Enter at once, a browser autofill, or a test that typed and pressed Enter saw the dropdown close and then open again by itself. Closing the dropdown now cancels the refresh.
 - **Component Studio's help for EmptyState names `heading`** (#446). It listed a `title` option, which EmptyState does not have, and its example left out the required `heading`, so pasting it threw.
 - **The CI paths test no longer fails with ENOBUFS** (#436). It listed every tracked file through `execFileSync`, whose default 1 MB buffer the list passed once the 32 px Fluent UI icons were added. Its buffer is now 16 MB.

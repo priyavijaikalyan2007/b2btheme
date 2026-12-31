@@ -133,6 +133,29 @@ test.describe("Ribbon header", () =>
             ["tenant", "search", "document", "app-name", "more"], []]);
     });
 
+    test("the header folds when its start grows after the first fit", async ({ page }) =>
+    {
+        // #455. A host part in the header's start, here the app switcher, can change width after the first fit.
+        await page.waitForTimeout(400);
+        const before = await folds(page);
+        await page.evaluate(() =>
+        {
+            const wide = document.createElement("span");
+            wide.style.cssText = "display: inline-block; width: 700px";
+            (document.getElementById("switcher") as Element).appendChild(wide);
+        });
+        await page.waitForTimeout(400);
+        const after = await folds(page);
+        const scrolls = await page.evaluate(() =>
+        {
+            const list = document.querySelector("[role=tablist]") as HTMLElement;
+            return list.scrollWidth - list.clientWidth > 1;
+        });
+
+        expect({ before, tenant: after.includes("tenant"), scrolls })
+            .toEqual({ before: [], tenant: true, scrolls: false });
+    });
+
     test("Tab moves through the row in order", async ({ page }) =>
     {
         const order: string[] = [];

@@ -6250,3 +6250,59 @@ describe("More", () =>
         expect({ queued: frames.length > 0, thrown }).toEqual({ queued: true, thrown: [] });
     });
 });
+
+// ============================================================================
+// ROW OBSERVER — the parts beside the tabs that change width on their own (#455)
+// ============================================================================
+
+describe("row observer", () =>
+{
+    /** The elements each ResizeObserver watches now, one set per observer. */
+    let watched: Set<Element>[] = [];
+
+    beforeEach(() =>
+    {
+        watched = [];
+        vi.stubGlobal("ResizeObserver", class
+        {
+            private readonly els = new Set<Element>();
+            constructor() { watched.push(this.els); }
+            observe(el: Element): void { this.els.add(el); }
+            unobserve(el: Element): void { this.els.delete(el); }
+            disconnect(): void { this.els.clear(); }
+        });
+    });
+
+    afterEach(() => { vi.unstubAllGlobals(); });
+
+    /** What the observer that watches the row watches. */
+    function rowWatch(): Set<Element>
+    {
+        const row = container.querySelector(".ribbon-tabbar") as Element;
+        return watched.find((els) => els.has(row)) as Set<Element>;
+    }
+
+    test("it watches the header start and the status area beside the row", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ statusBar: document.createElement("span"),
+            header: { app: { name: "Diagrams" } } }), "test-ribbon");
+        const classes = [...rowWatch()].map((el) => el.className).sort();
+
+        expect(classes).toEqual(["ribbon-header-start", "ribbon-tabbar", "ribbon-tabbar-status"]);
+        ribbon.destroy();
+    });
+
+    test("after setStatusBar and a rebuild of the row it watches the new status area, not the old one", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ statusBar: document.createElement("span") }), "test-ribbon");
+        const first = ribbon.getStatusBarElement() as Element;
+        ribbon.setStatusBar(document.createElement("span"));
+        const second = ribbon.getStatusBarElement() as Element;
+        ribbon.addTab(makeTab({ id: "extra", label: "Extra" }));
+        const third = ribbon.getStatusBarElement() as Element;
+        const now = rowWatch();
+
+        expect([now.has(first), now.has(second), now.has(third), now.size]).toEqual([false, false, true, 2]);
+        ribbon.destroy();
+    });
+});
