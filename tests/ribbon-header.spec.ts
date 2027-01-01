@@ -131,6 +131,22 @@ test.describe("Ribbon header", () =>
         expect(off).toEqual({ off: [], trigger: 28 });
     });
 
+    test("the app icon is 20 px square at the middle of the trigger and stays out of its name", async ({ page }) =>
+    {
+        await page.evaluate(() => (window as unknown as { ribbon: { setHeader(c: object): void } }).ribbon.setHeader(
+            { app: { name: "Diagrams", icon: "bi bi-diagram-3", menu: [{ id: "save", label: "Save" }] } }));
+        const box = await page.evaluate(() =>
+        {
+            const trigger = (document.querySelector(".ribbon-header-app .ribbon-menu-trigger") as Element)
+                .getBoundingClientRect();
+            const icon = (document.querySelector(".ribbon-header-app-icon") as Element).getBoundingClientRect();
+            return { width: icon.width, height: icon.height,
+                centred: Math.abs(icon.top + icon.height / 2 - (trigger.top + trigger.height / 2)) <= 0.5 };
+        });
+        expect(box).toEqual({ width: 20, height: 20, centred: true });
+        await expect(page.getByRole("menuitem", { name: "Diagrams", exact: true })).toBeVisible();
+    });
+
     test("the app menu opens over the panel and its submenu opens beside it", async ({ page }) =>
     {
         await page.getByRole("menuitem", { name: "Diagrams" }).click();

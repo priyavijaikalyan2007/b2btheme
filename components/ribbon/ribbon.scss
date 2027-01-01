@@ -473,6 +473,20 @@ a.ribbon-menu-entry
     flex-shrink: 0;
 }
 
+// A box of the logo's size. Pack icons are 1em square. A font icon's glyph sits on a line box, which its vertical
+// offset makes taller than the font, so the box is fixed and centers the glyph.
+.ribbon-header-app-icon
+{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
 .ribbon-header-app-chevron
 {
     font-size: 10px;

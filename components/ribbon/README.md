@@ -379,6 +379,7 @@ ribbon.on("controlClick", function (click) {
 | `appSwitcher` | An element, or a function that returns one, drawn first. The Ribbon reads it once, so a launcher in it survives a rebuilt row. |
 | `app.name` | Required. The app's name. With `app.menu` it is a menu button with a down arrow, and without it plain text. |
 | `app.logo` | URL of an image drawn 20 px square before the name. |
+| `app.icon` | An icon drawn 20 px square before the name: a whole class of any family, such as `bi bi-diagram-3` or `fluent-ui-lightbulb-20-color`. It is hidden from assistive technology, because the name says what the app is. Give a logo or an icon, not both, or the Ribbon throws. |
 | `app.menu` | `RibbonMenuItem[]`: the app's menus first (items with `children` open submenus), then the site links. It works as the menu bar does, with the same keys. |
 | `app.keyTip` | The key tip that opens the menu. |
 | `document` | `{ id, name, editable }`. With `editable`, a click or Enter on the name turns it into a field. Enter or leaving the field commits, and the `controlClick` event carries `{ controlId: id, value: newName }`. Escape puts the old name back. A name that is empty or only spaces is refused. When the host cannot save the name, it calls `setHeader` with the old one. |
@@ -389,7 +390,7 @@ ribbon.on("controlClick", function (click) {
 
 **Height.** With a header, the row is 36 px, with 8 px at each end, and every part in it must be 30 px tall or less, so each has 2.5 px above and below it (#460). A Ribbon with no header keeps its 32 px row. AppLauncher at `size: "sm"` is 30 px, PresenceIndicator at `"sm"` is 28 px, ThemeToggle is 26 px, and UserMenu at `"xs"` is 30 px. ThemeToggle goes in the status area, before the user menu. On a touch screen the row is 46 px, and these parts are 44 px (see [Pointer and touch](#pointer-and-touch)).
 
-**Narrow windows.** While the tabs do not fit their row, the header gives up parts in this order, and takes them back in reverse as the row widens: the customer's name, then the search button's text and shortcut (it becomes a 28 px icon), then the document's name past 96 px, then the app's name (the logo and the arrow stay). The Ribbon watches its own row, not the window, so it also works in a narrow panel. Each step is a class on the row, such as `ribbon-fold-tenant`.
+**Narrow windows.** While the tabs do not fit their row, the header gives up parts in this order, and takes them back in reverse as the row widens: the customer's name, then the search button's text and shortcut (it becomes a 28 px icon), then the document's name past 96 px, then the app's name (the logo or icon and the arrow stay). The Ribbon watches its own row, not the window, so it also works in a narrow panel. Each step is a class on the row, such as `ribbon-fold-tenant`.
 
 **Landmark.** The Ribbon adds no landmark, because a Ribbon can also sit inside a panel. A page that uses it as its header puts it in a `<header>` element.
 
