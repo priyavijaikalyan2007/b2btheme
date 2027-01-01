@@ -205,6 +205,7 @@ interface FileExplorerOptions
 
     /** Empty state configuration. */
     emptyState?: {
+        /** A whole class of any family the theme serves, or a single bi- class (#462). */
         icon?: string;
         title?: string;
         description?: string;
