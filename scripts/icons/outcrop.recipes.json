@@ -63,6 +63,24 @@
             "variants": ["color"],
             "description": "Pastes from the clipboard. Fluent UI draws clipboard-paste in regular and filled but not in colour.",
             "keywords": ["paste", "clipboard", "insert"]
+        },
+        {
+            "name": "session-add",
+            "category": "objects",
+            "base": "lightbulb",
+            "badge": "add_circle",
+            "variants": ["regular", "filled", "color"],
+            "description": "Creates a brainstorm session: the session's lightbulb with an add badge.",
+            "keywords": ["session", "brainstorm", "idea", "new", "add", "create"]
+        },
+        {
+            "name": "org-unit-add",
+            "category": "maps-places",
+            "base": "building",
+            "badge": "add_circle",
+            "variants": ["regular", "filled", "color"],
+            "description": "Creates an organizational unit: the unit's building with an add badge.",
+            "keywords": ["unit", "organization", "building", "new", "add", "create"]
         }
     ]
 }

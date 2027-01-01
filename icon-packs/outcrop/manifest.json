@@ -11,8 +11,35 @@
     "filled",
     "color"
   ],
-  "fileCount": 26,
+  "fileCount": 44,
   "icons": [
+    {
+      "id": "maps-places/org-unit-add",
+      "name": "org-unit-add",
+      "category": "maps-places",
+      "keywords": [
+        "unit",
+        "organization",
+        "building",
+        "new",
+        "add",
+        "create"
+      ],
+      "description": "Creates an organizational unit: the unit's building with an add badge.",
+      "base": "building",
+      "badge": "add_circle",
+      "files": {
+        "16-regular": "maps-places/org-unit-add-16-regular.svg",
+        "24-regular": "maps-places/org-unit-add-24-regular.svg",
+        "32-regular": "maps-places/org-unit-add-32-regular.svg",
+        "16-filled": "maps-places/org-unit-add-16-filled.svg",
+        "24-filled": "maps-places/org-unit-add-24-filled.svg",
+        "32-filled": "maps-places/org-unit-add-32-filled.svg",
+        "16-color": "maps-places/org-unit-add-16-color.svg",
+        "24-color": "maps-places/org-unit-add-24-color.svg",
+        "32-color": "maps-places/org-unit-add-32-color.svg"
+      }
+    },
     {
       "id": "media/image-add",
       "name": "image-add",
@@ -77,6 +104,33 @@
         "16-filled": "media/image-recolour-16-filled.svg",
         "24-filled": "media/image-recolour-24-filled.svg",
         "32-filled": "media/image-recolour-32-filled.svg"
+      }
+    },
+    {
+      "id": "objects/session-add",
+      "name": "session-add",
+      "category": "objects",
+      "keywords": [
+        "session",
+        "brainstorm",
+        "idea",
+        "new",
+        "add",
+        "create"
+      ],
+      "description": "Creates a brainstorm session: the session's lightbulb with an add badge.",
+      "base": "lightbulb",
+      "badge": "add_circle",
+      "files": {
+        "16-regular": "objects/session-add-16-regular.svg",
+        "24-regular": "objects/session-add-24-regular.svg",
+        "32-regular": "objects/session-add-32-regular.svg",
+        "16-filled": "objects/session-add-16-filled.svg",
+        "24-filled": "objects/session-add-24-filled.svg",
+        "32-filled": "objects/session-add-32-filled.svg",
+        "16-color": "objects/session-add-16-color.svg",
+        "24-color": "objects/session-add-24-color.svg",
+        "32-color": "objects/session-add-32-color.svg"
       }
     },
     {
