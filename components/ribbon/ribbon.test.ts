@@ -5948,6 +5948,41 @@ describe("header", () =>
         ribbon.destroy();
     });
 
+    test("AppIcon_DrawsTheWholeClassBeforeTheName", () =>
+    {
+        const { ribbon } = headerRibbon({ header: { app: { name: "Diagrams", icon: "fluent-ui-diagram-24-regular",
+            menu: [{ id: "save", label: "Save" }] } } });
+        const trigger = container.querySelector(".ribbon-header-app .ribbon-menu-trigger") as HTMLElement;
+        const icon = trigger.firstElementChild as HTMLElement;
+        expect([icon.tagName, icon.className, icon.getAttribute("aria-hidden"), trigger.textContent?.trim()])
+            .toEqual(["I", "ribbon-header-app-icon fluent-ui-diagram-24-regular", "true", "Diagrams"]);
+        ribbon.destroy();
+    });
+
+    test("AppIcon_WithoutAMenu_DrawsBeforeThePlainName", () =>
+    {
+        const ribbon = createRibbon(makeOptions({ header: { app: { name: "Diagrams", icon: "bi bi-diagram-3" } } }),
+            "test-ribbon");
+        const app = container.querySelector(".ribbon-header-app") as HTMLElement;
+        expect(Array.from(app.children).map((el) => el.className))
+            .toEqual(["ribbon-header-app-icon bi bi-diagram-3", "ribbon-header-app-name"]);
+        ribbon.destroy();
+    });
+
+    test("AppIcon_WithALogo_Throws", () =>
+    {
+        expect(() => createRibbon(makeOptions({ header: { app: { name: "Diagrams", logo: "logo.svg",
+            icon: "bi bi-diagram-3" } } }), "test-ribbon")).toThrow(/header.app takes a logo or an icon, not both/);
+    });
+
+    test("AppIcon_SetHeaderWithALogo_Throws", () =>
+    {
+        const { ribbon } = headerRibbon();
+        expect(() => ribbon.setHeader({ app: { name: "Diagrams", logo: "logo.svg", icon: "bi bi-diagram-3" } }))
+            .toThrow(/header.app takes a logo or an icon, not both/);
+        ribbon.destroy();
+    });
+
     test("AppMenu_PressOnTheTrigger_OpensTheMenu", () =>
     {
         const { ribbon } = headerRibbon();

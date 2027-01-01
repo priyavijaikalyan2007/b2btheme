@@ -56,6 +56,8 @@ export interface RibbonHeaderApp
     name: string;
     /** URL of the app's logo, drawn 20 px square before the name. */
     logo?: string;
+    /** The app's icon, drawn 20 px square before the name: a whole class of any family. Not with a logo. */
+    icon?: string;
     /** The menu that opens from the name: the app's menus first, then the site links. */
     menu?: RibbonMenuItem[];
     /** The key tip that opens the menu. */
@@ -122,7 +124,7 @@ The Ribbon does not open a search itself. The host listens for the search button
 From left to right:
 
 1. The app switcher, when given.
-2. The app's logo and name. With `app.menu`, they form one button with a down arrow, which opens the menu. Without it, they are plain text.
+2. The app's logo or icon, and its name. With `app.menu`, they form one button with a down arrow, which opens the menu. Without it, they are plain text. `app.icon` takes a whole class of any family, as the Ribbon's other icons do, and is hidden from assistive technology. A header with both a logo and an icon throws, because only one picture goes before the name (added 1 January 2027, at the apps' request).
 3. The document's name, after a slash.
 4. The customer's name, in smaller, quieter text.
 5. The tabs, which take the remaining width.
@@ -172,7 +174,7 @@ While the row's content is wider than the row, the Ribbon takes the next step. W
 2. Turn the search button into a 28 px icon button. Its `aria-label` is the label.
 3. Fold the last tab into **More**, one tab per step. The active tab and visible contextual tabs never fold. When a person picks a folded tab from **More**, that tab comes back into the row and the last tab still in the row folds in its place.
 4. Shorten the document's name, down to 96 px.
-5. Hide the app's name text, and keep the logo and the arrow. The button's `aria-label` is the app's name.
+5. Hide the app's name text, and keep the logo or icon and the arrow. The button's `aria-label` is the app's name.
 
 Step 3 applies to every Ribbon, with a header or without one, so one Ribbon behaves the same on every page. **More** opens a menu of the folded tabs. Picking one shows that tab.
 
@@ -219,6 +221,7 @@ Unit tests, in `ribbon.test.ts` and `usermenu.test.ts`:
 - `Header_Absent_DrawsTheRowAsBefore`, apart from the tablist markup.
 - `Header_WithoutAppName_Throws`
 - `Header_DrawsThePartsInOrder`
+- `AppIcon_DrawsTheWholeClassBeforeTheName`, `AppIcon_WithoutAMenu_DrawsBeforeThePlainName`, `AppIcon_WithALogo_Throws`, `AppIcon_SetHeaderWithALogo_Throws`
 - `AppMenu_ItemClick_ReportsTheItemId`
 - `AppMenu_ItemWithHref_DrawsALink`
 - `Search_Press_ReportsTheSearchId`
@@ -231,6 +234,7 @@ Browser tests, in a new `tests/ribbon-header.spec.ts`. Each must fail on main fi
 
 - the parts sit in one 36 px row with 8 px at each end, each part is 30 px tall or less, and a Ribbon with no header keeps its 32 px row
 - the app's menu, the document's name and the search button sit at the middle of the row, within 0.5 px
+- the app's icon is 20 px square at the middle of the menu button, and the button's name stays the app's name
 - the app menu opens over the panel and a submenu opens beside it
 - the app switcher and the user menu open over the panel from the row
 - as the row narrows, the steps of section 5 happen in order, and they undo in reverse as it widens

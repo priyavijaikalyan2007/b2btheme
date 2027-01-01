@@ -283,6 +283,11 @@ export interface RibbonHeaderApp
     name: string;
     /** URL of the app's logo, drawn 20 px square before the name. */
     logo?: string;
+    /**
+     * The app's icon, drawn 20 px square before the name: a whole class of any family, such as "bi bi-diagram-3"
+     * or "fluent-ui-lightbulb-20-color". Give a logo or an icon, not both.
+     */
+    icon?: string;
     /** The menu that opens from the name: the app's menus first, then the site links. */
     menu?: RibbonMenuItem[];
     /** The key tip that opens the menu. */
@@ -856,6 +861,10 @@ function checkHeader(header: Partial<RibbonHeader> | undefined, where: string): 
     if (header.app !== undefined && !header.app.name)
     {
         throw new Error(`${LOG_PREFIX} ${where}: header.app needs a name.`);
+    }
+    if (header.app?.logo && header.app.icon)
+    {
+        throw new Error(`${LOG_PREFIX} ${where}: header.app takes a logo or an icon, not both.`);
     }
     if (header.document !== undefined && (!header.document.id || header.document.name === undefined))
     {
@@ -2186,11 +2195,11 @@ export class RibbonImpl implements Ribbon
         }
         this.headerStartEl = start;
         this.headerSearchEl = header.search ? this.buildHeaderSearch(header.search) : null;
-        logInfo("header built:", { menu: !!header.app.menu, document: !!header.document,
+        logInfo("header built:", { menu: !!header.app.menu, icon: !!header.app.icon, document: !!header.document,
             tenant: !!header.tenantName, search: !!header.search, switcher: !!this.headerSwitcherEl });
     }
 
-    /** The app's logo and name: a menu bar of one menu when the app has a menu, and plain text when not. */
+    /** The app's logo or icon and name: a menu bar of one menu when the app has a menu, and plain text when not. */
     private buildHeaderApp(app: RibbonHeaderApp): HTMLElement
     {
         const fill = (target: HTMLElement): void =>
@@ -2202,6 +2211,10 @@ export class RibbonImpl implements Ribbon
                 logo.src = app.logo;
                 logo.alt = "";
                 target.appendChild(logo);
+            }
+            if (app.icon)
+            {
+                target.appendChild(createIcon(app.icon, [`${CLS}-header-app-icon`]));
             }
             target.appendChild(createElement("span", [`${CLS}-header-app-name`], app.name));
         };
