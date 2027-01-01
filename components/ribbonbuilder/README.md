@@ -96,6 +96,10 @@ The editor has three panels:
 - **The hover colors** show only on a device with hover.
 - **A scroll that reaches the end** of the tree, the properties or a menu stays there and does not move the page.
 
+## Accessibility
+
+- **Icons:** every icon RibbonBuilder draws has `aria-hidden="true"`. An icon font draws its glyph as content, so without it the glyph joined the name of the button around it, and the Pick icon button, which has no text, was named by the glyph and not its title (#464).
+
 ## States
 
 | State | What a person sees |

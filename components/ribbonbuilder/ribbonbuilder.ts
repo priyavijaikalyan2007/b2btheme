@@ -293,6 +293,17 @@ function setAttr(
     }
 }
 
+/**
+ * A decorative icon. An icon font draws its glyph as content, which would join the name of the button around it,
+ * so the icon is hidden from assistive technology, as the Ribbon's are (#450, #464).
+ */
+function createIcon(classes: string[]): HTMLElement
+{
+    const el = createElement("i", classes);
+    el.setAttribute("aria-hidden", "true");
+    return el;
+}
+
 // ============================================================================
 // S4: CLASS SHELL & CONSTRUCTOR
 // ============================================================================
@@ -584,7 +595,7 @@ class RibbonBuilderImpl implements RibbonBuilderHandle
         const addControlBtn = this.createToolbarBtn(
             "bi-ui-checks", "Add Control", () => this.showControlTypeMenu(addControlBtn)
         );
-        const chevron = createElement("i", ["bi", "bi-chevron-down", `${CLS}-toolbar-chevron`]);
+        const chevron = createIcon(["bi", "bi-chevron-down", `${CLS}-toolbar-chevron`]);
         addControlBtn.appendChild(chevron);
         group.appendChild(addControlBtn);
 
@@ -615,7 +626,7 @@ class RibbonBuilderImpl implements RibbonBuilderHandle
         const btn = createElement("button", [`${CLS}-toolbar-btn`]);
         setAttr(btn, { type: "button", title: label });
 
-        const iconEl = createElement("i", ["bi", icon]);
+        const iconEl = createIcon(["bi", icon]);
         btn.appendChild(iconEl);
 
         const labelEl = createElement("span", [], label);
@@ -1102,7 +1113,7 @@ class RibbonBuilderImpl implements RibbonBuilderHandle
     {
         if (hasChildren)
         {
-            return createElement("i", [
+            return createIcon([
                 "bi",
                 expanded ? "bi-chevron-down" : "bi-chevron-right",
                 `${CLS}-tree-chevron`,
@@ -1122,7 +1133,7 @@ class RibbonBuilderImpl implements RibbonBuilderHandle
             parts.unshift("bi");
         }
 
-        const icon = createElement("i", parts);
+        const icon = createIcon(parts);
         icon.classList.add(`${CLS}-tree-icon`);
         return icon;
     }
@@ -2218,7 +2229,7 @@ class RibbonBuilderImpl implements RibbonBuilderHandle
 
         const pickerBtn = createElement("button", [`${CLS}-icon-pick-btn`]);
         setAttr(pickerBtn, { type: "button", title: "Pick icon" });
-        const pickerIcon = createElement("i", ["bi", "bi-grid-3x3-gap"]);
+        const pickerIcon = createIcon(["bi", "bi-grid-3x3-gap"]);
         pickerBtn.appendChild(pickerIcon);
 
         pickerBtn.addEventListener("click", () =>
