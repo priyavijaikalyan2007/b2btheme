@@ -209,7 +209,8 @@ interface FileContextMenuItem
     /** Display label. */
     label: string;
 
-    /** Bootstrap Icons class (e.g., "bi-pencil"). */
+    /** The icon's whole class, of any family the theme serves (e.g., "bi bi-pencil", #462), or a single bi- class
+     * such as "bi-pencil". */
     icon?: string;
 
     /** Click handler. Receives the currently selected files. */

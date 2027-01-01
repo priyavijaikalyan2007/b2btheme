@@ -62,6 +62,7 @@ export interface FileContextMenuItem
 {
     id: string;
     label: string;
+    /** The icon's whole class, of any family the theme serves, or a single bi- class (#462). */
     icon?: string;
     action: (files: FileNode[]) => void;
     disabled?: boolean;
@@ -157,7 +158,7 @@ export interface FileExplorerOptions
      */
     groupBy?: "type-first" | "none"
         | ((items: FileNode[]) => Array<{ label: string; items: FileNode[] }>);
-    /** Empty state configuration. */
+    /** Empty state configuration. Its icon is a whole class of any family the theme serves, or a single bi- class. */
     emptyState?: { icon?: string; title?: string; description?: string };
     onNavigate?: (folder: FileNode) => void;
     onSelect?: (files: FileNode[]) => void;
@@ -344,15 +345,19 @@ function getFileIcon(node: FileNode): string
 }
 
 /**
- * The classes of an item's icon. FileNode.icon is a whole class of any family the theme serves, such as
- * "bi bi-building" or "fluent-ui-folder-16-color" (#458). A single bi- class, as pages passed before, gets bi
- * beside it.
+ * The classes of an icon a page passes: a whole class of any family the theme serves, such as "bi bi-building" or
+ * "fluent-ui-folder-16-color" (#458, #462). A single bi- class, as pages passed before, gets bi beside it.
  */
+function iconClassList(icon: string): string[]
+{
+    const parts = icon.trim().split(/\s+/);
+    return parts.length === 1 && parts[0].startsWith("bi-") ? ["bi", parts[0]] : parts;
+}
+
+/** The classes of an item's icon: FileNode.icon, or one that its name or type picks. */
 function fileIconClasses(node: FileNode): string[]
 {
-    const icon = getFileIcon(node).trim();
-    const parts = icon.split(/\s+/);
-    return parts.length === 1 && icon.startsWith("bi-") ? ["bi", icon] : parts;
+    return iconClassList(getFileIcon(node));
 }
 
 /** Extract lowercase extension from filename. */
@@ -1605,9 +1610,7 @@ export class FileExplorer implements FileExplorerHandle
             config || {}
         );
         const empty = createElement("div", ["fileexplorer-empty"]);
-        const iconCls = cfg.icon || "bi-folder2-open";
-        const icon = createElement("i",
-            ["bi", iconCls, "fileexplorer-empty-icon"]);
+        const icon = createElement("i", [...iconClassList(cfg.icon || "bi-folder2-open"), "fileexplorer-empty-icon"]);
         setAttr(icon, "aria-hidden", "true");
         empty.appendChild(icon);
 
@@ -2511,8 +2514,7 @@ export class FileExplorer implements FileExplorerHandle
 
             if (item.icon)
             {
-                const icon = createElement("i",
-                    ["bi", item.icon, "fileexplorer-context-item-icon"]);
+                const icon = createElement("i", [...iconClassList(item.icon), "fileexplorer-context-item-icon"]);
                 setAttr(icon, "aria-hidden", "true");
                 btn.appendChild(icon);
             }

@@ -10105,7 +10105,7 @@
               ]
             },
             "emptyState": {
-              "description": "Empty state configuration.",
+              "description": "Empty state configuration. Its icon is a whole class of any family the theme serves, or a single bi- class.",
               "anyOf": [
                 {
                   "type": "object",
