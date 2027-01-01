@@ -1521,3 +1521,48 @@ describe("FileExplorer icons and the Name column render", () =>
         fe.destroy();
     });
 });
+
+// ============================================================================
+// CONTEXT MENU AND EMPTY STATE ICONS OF ANY FAMILY (#462)
+// ============================================================================
+
+describe("FileExplorer context menu and empty state icons", () =>
+{
+    /** The classes of the first context menu item icon, apart from the class FileExplorer adds for layout. */
+    function menuIconClasses(icon: string): string
+    {
+        const fe = mountExplorer({ showTreePane: false, viewMode: "list",
+            contextMenuItems: [{ id: "delete", label: "Delete", icon, action: () => undefined }] });
+        fe.setItems([{ id: "a1", name: "Item", type: "file" }]);
+        const row = fe.getElement()!.querySelector("[data-id=\"a1\"]") as HTMLElement;
+        row.dispatchEvent(new MouseEvent("contextmenu",
+            { bubbles: true, cancelable: true, clientX: 100, clientY: 100 }));
+        const el = document.querySelector(".fileexplorer-context-item-icon") as Element;
+        const classes = [...el.classList].filter((c) => !c.startsWith("fileexplorer-")).join(" ");
+        fe.destroy();
+        return classes;
+    }
+
+    /** The classes of the empty state icon, apart from the class FileExplorer adds for layout. */
+    function emptyIconClasses(icon: string): string
+    {
+        const fe = mountExplorer({ showTreePane: false });
+        fe.showEmpty({ icon, title: "Nothing here" });
+        const el = fe.getElement()!.querySelector(".fileexplorer-empty-icon") as Element;
+        const classes = [...el.classList].filter((c) => !c.startsWith("fileexplorer-")).join(" ");
+        fe.destroy();
+        return classes;
+    }
+
+    test("a context menu item takes a whole class of any family, and a single bi class as before", () =>
+    {
+        expect([menuIconClasses("bi bi-trash"), menuIconClasses("fluent-ui-delete-16-regular"),
+            menuIconClasses("bi-trash")]).toEqual(["bi bi-trash", "fluent-ui-delete-16-regular", "bi bi-trash"]);
+    });
+
+    test("the empty state takes a whole class of any family, and a single bi class as before", () =>
+    {
+        expect([emptyIconClasses("bi bi-inbox"), emptyIconClasses("outcrop-diagram-16-color"),
+            emptyIconClasses("bi-inbox")]).toEqual(["bi bi-inbox", "outcrop-diagram-16-color", "bi bi-inbox"]);
+    });
+});

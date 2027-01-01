@@ -116,7 +116,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `treePaneWidth` | `number` | `250` | Initial tree pane width (px) |
 | `selectable` | `"single" \| "multi"` | `"multi"` | Selection mode |
 | `multiSelect` | `boolean` | -- | Sugar for `selectable: "multi"` |
-| `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic) |
+| `contextMenuItems` | `FileContextMenuItem[] \| ((node) => FileContextMenuItem[])` | `[]` | Right-click menu items (static or dynamic). An item's `icon` takes a whole class or a single `bi-` class, as `FileNode.icon` does |
 | `longPressMenu` | `boolean` | `false` | A touch long press opens the context menu. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `touchDrag` | `boolean` | `false` | A touch long press lifts an item, with the rest of the selection when it is selected, and a finger that then moves drags it. Needs `gesturerecognizer.js`, and throws at creation without it. |
 | `height` | `string` | `"500px"` | Explorer height |
@@ -124,7 +124,7 @@ See the [FileExplorer Flat Mode Guide](../../docs/fileexplorer-flat-mode-guide.m
 | `sortField` | `string` | `"name"` | Initial sort field |
 | `sortDirection` | `string` | `"asc"` | Initial sort direction |
 | `groupBy` | `"type-first" \| "none" \| function` | -- | Grouping strategy |
-| `emptyState` | `{ icon?, title?, description? }` | -- | Empty state configuration |
+| `emptyState` | `{ icon?, title?, description? }` | -- | Empty state configuration. Its `icon`, and the one `showEmpty()` takes, is a whole class or a single `bi-` class, as `FileNode.icon` is |
 | `onNavigate` | `(folder) => void` | -- | Folder navigation callback |
 | `onSelect` | `(files) => void` | -- | Selection change callback |
 | `onSelectionChange` | `(nodes) => void` | -- | Selection change (multi) |
