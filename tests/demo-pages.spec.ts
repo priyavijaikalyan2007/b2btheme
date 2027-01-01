@@ -178,8 +178,10 @@ test.describe("every demo page loads clean", () =>
 
             expect(response?.status(), `${page} HTTP status`).toBe(200);
             expect(unexpected(page, pageErrors), `${page} uncaught errors`).toEqual([]);
-            expect(unexpected(page, consoleErrors), `${page} console errors`).toEqual([]);
+            // Before the console errors: a failed load also logs a console error, and only this one names the
+            // URL (#478).
             expect(failedRequests, `${page} failed requests`).toEqual([]);
+            expect(unexpected(page, consoleErrors), `${page} console errors`).toEqual([]);
 
             // A page that loads silently and registers nothing is the
             // DEBT-DE-1 shape: it looks fine and demonstrates nothing.
