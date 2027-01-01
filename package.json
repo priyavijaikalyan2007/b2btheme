@@ -4,6 +4,9 @@
   "engines": {
     "node": ">=24"
   },
+  "browserslist": [
+    "baseline widely available"
+  ],
   "description": "Compact, professional Bootstrap theme for enterprise SaaS applications",
   "main": "dist/css/custom.css",
   "scripts": {
