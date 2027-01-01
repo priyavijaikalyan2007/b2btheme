@@ -24,6 +24,8 @@ $ribbon-z-dropdown:         1060;
 $ribbon-z-backstage:        1070;
 $ribbon-panel-height:       96px;
 $ribbon-tab-h:              32px;
+// The tab row with a header: a 30 px part has 2.5 px above and below it (#460).
+$ribbon-tab-h-header:       36px;
 // A Ribbon row under a coarse pointer: 44 px targets with the 1 px to spare the 32 px tab row has (#429).
 $ribbon-row-h-touch:        46px;
 $ribbon-qat-h:              26px;
@@ -313,6 +315,14 @@ a.ribbon-menu-entry
     overflow: hidden;
 }
 
+// The row as the page header (#460). Its ends match the 8 px between its parts. The touch row near the end of this
+// file still sets 46 px, as it is as specific and comes later.
+.ribbon-tabbar-header
+{
+    height: $ribbon-tab-h-header;
+    padding: 0 $sp-8;
+}
+
 // The tabs, in their own tablist (#415). It shrinks and scrolls when the tabs do not fit, so the status area and
 // the collapse button keep their place in the row.
 .ribbon-tabbar-tabs
@@ -437,6 +447,15 @@ a.ribbon-menu-entry
     font-weight: $font-weight-semibold;
     color: var(--ribbon-tab-active-color);
     white-space: nowrap;
+
+    // The menu item fills the 28 px box and centers its trigger. As a block, it put the trigger on a line of text,
+    // at the top of the line and 3.4 px above the middle of the row (#460).
+    .ribbon-menu-item
+    {
+        display: flex;
+        align-items: center;
+        height: 100%;
+    }
 
     .ribbon-menu-trigger
     {

@@ -1995,6 +1995,7 @@ export class RibbonImpl implements Ribbon
     private buildTabBar(): HTMLElement
     {
         const bar = createElement("div", [`${CLS}-tabbar`]);
+        if (this.header) { bar.classList.add(`${CLS}-tabbar-header`); }
         this.populateTabBar(bar);
         return bar;
     }

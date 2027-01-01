@@ -113,6 +113,19 @@ test.describe("Ribbon tabs folding into More", () =>
             .toEqual({ before: false, grown: [true, false], shrunk: [false, 8] });
     });
 
+    test("a Ribbon with no header keeps its 32 px row with 4 px at each end", async ({ page }) =>
+    {
+        const row = await page.evaluate(() =>
+        {
+            const bar = document.querySelector(".ribbon-tabbar") as Element;
+            const style = getComputedStyle(bar);
+            const height = Math.round(bar.getBoundingClientRect().height);
+            return { height, ends: [style.paddingLeft, style.paddingRight] };
+        });
+
+        expect(row).toEqual({ height: 32, ends: ["4px", "4px"] });
+    });
+
     test("tabs fold when setStatusBar puts in wider content", async ({ page }) =>
     {
         await page.waitForTimeout(400);
