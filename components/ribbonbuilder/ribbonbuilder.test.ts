@@ -738,3 +738,25 @@ describe("moves", () =>
         b.destroy();
     });
 });
+
+// ============================================================================
+// DECORATIVE ICONS (#464)
+// ============================================================================
+
+describe("decorative icons", () =>
+{
+    test("every icon in the toolbar, the tree and the properties is hidden from assistive technology", () =>
+    {
+        const b = createRibbonBuilder(makeOptions({ initialConfig: makeConfig() }), "test-ribbonbuilder");
+        // Open the tab and the group, then pick a button, so the tree rows and the Pick icon button show.
+        container.querySelector<HTMLElement>(".ribbonbuilder-tree-row:has(.bi-chevron-right)")?.click();
+        container.querySelector<HTMLElement>(".ribbonbuilder-tree-row:has(.bi-chevron-right)")?.click();
+        container.querySelector<HTMLElement>(".ribbonbuilder-tree-row[data-kind='control']")?.click();
+        const icons = Array.from(container.querySelectorAll("i"));
+        const shown = icons.filter((i) => i.getAttribute("aria-hidden") !== "true").map((i) => i.className);
+
+        expect({ many: icons.length > 8, picker: !!container.querySelector(".ribbonbuilder-icon-pick-btn i"), shown })
+            .toEqual({ many: true, picker: true, shown: [] });
+        b.destroy();
+    });
+});
