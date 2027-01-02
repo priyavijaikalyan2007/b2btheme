@@ -27,7 +27,7 @@
     "build:manifest": "node scripts/build-manifest.js",
     "build:agentui": "node scripts/agentui/generate.mjs",
     "build": "npm run build:css && npm run build:ts && npm run build:components:css && npm run build:icons && npm run build:iconpacks && npm run build:manifest && npm run build:vendor && npm run build:agentui && npm run build:mcp && npm run copy:js && npm run build:sri && npm run copy:cdn && npm run build:docs && npm run build:lib-notices && npm run build:playground && npm run build:info && npm run build:sbom",
-    "copy:cdn": "cp cdn/_headers dist/_headers",
+    "copy:cdn": "cp cdn/_headers dist/_headers && cp cdn/robots.txt dist/robots.txt",
     "copy:js": "mkdir -p dist/js && cp node_modules/bootstrap/dist/js/bootstrap.bundle.min.js* dist/js/ && cp dist/components/themeinit/themeinit.js dist/js/theme-init.js && mkdir -p dist/vendor/chart.js && cp node_modules/chart.js/dist/chart.umd.min.js dist/vendor/chart.js/chart.umd.min.js && cp node_modules/chart.js/dist/chart.umd.js dist/vendor/chart.js/chart.umd.js",
     "watch": "npm run watch:scss",
     "dev": "npm run build && npm run watch",

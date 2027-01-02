@@ -27,6 +27,8 @@ export const NOT_FOUND_HEADERS = Object.freeze({
     "Content-Type": "text/plain; charset=utf-8",
     "Access-Control-Allow-Origin": "*",
     "X-Content-Type-Options": "nosniff",
+    // As cdn/_headers sends on every file until launch (#481).
+    "X-Robots-Tag": "noindex",
 });
 
 export default {
