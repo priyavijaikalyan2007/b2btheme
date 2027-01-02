@@ -9,18 +9,24 @@
  *    use only features within the browser floor, Baseline Widely available
  *    (#347). Stylelint checks the styles and ESLint checks the scripts, with the
  *    rules in stylelint.config.mjs and eslint.config.mjs. Two fixtures above the
- *    floor must fail, so the check cannot pass by checking nothing.
+ *    floor must fail, so the check cannot pass by checking nothing. The build's
+ *    browser targets in package.json name the same floor, so autoprefixer and
+ *    cssnano write CSS for it (#411).
  * 🔗 RELATES: [[BrowserFloor]]
  * ⚡ FLOW: [styles, scripts, fixtures] -> [Stylelint, ESLint] -> [exit code]
  *
  * Usage: node scripts/check-browser-floor.mjs
  */
 
+import { readFileSync } from "node:fs";
 import { ESLint } from "eslint";
 import stylelint from "stylelint";
 
 const STYLES = ["components/**/*.scss", "src/scss/**/*.scss"];
 const SCRIPTS = ["components", "runtime/src"];
+
+/** The browserslist query in package.json, which autoprefixer and cssnano read. */
+const TARGETS = ["baseline widely available"];
 
 /** Each fixture, and the feature above the floor that it uses. */
 const FIXTURES = [
@@ -56,6 +62,13 @@ for (const { file, feature } of FIXTURES)
         problems.push(`${file} uses ${feature}, above the floor, and the check did not report it. `
             + `It reported: ${findings.join(" | ") || "nothing"}.`);
     }
+}
+
+const targets = JSON.parse(readFileSync("package.json", "utf8")).browserslist;
+if (JSON.stringify(targets) !== JSON.stringify(TARGETS))
+{
+    problems.push(`package.json browserslist is ${JSON.stringify(targets)}, not ${JSON.stringify(TARGETS)}, `
+        + "so the build writes CSS for other browsers than the floor.");
 }
 
 for (const problem of problems) { console.error(`[browser-floor] ${problem}`); }
