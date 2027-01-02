@@ -767,6 +767,27 @@ describe("ExpressionBuilder", () =>
         expect(document.activeElement).toBe(control("1", "more"));
     });
 
+    test("a scroll event that leaves the ⋯ button where it was keeps the menu open (#433)", () =>
+    {
+        make(textTree({ kind: "and", children: [tx("a"), tx("b")] }));
+
+        control("0", "more").click();
+        container.querySelector(".expressionbuilder-grid")!.dispatchEvent(new Event("scroll"));
+        expect(container.querySelector("[role=menu]")).not.toBeNull();
+    });
+
+    test("a scroll that moves the ⋯ button closes the menu", () =>
+    {
+        make(textTree({ kind: "and", children: [tx("a"), tx("b")] }));
+
+        control("0", "more").click();
+        const moved = vi.spyOn(control("0", "more"), "getBoundingClientRect")
+            .mockReturnValue(new DOMRect(-30, 0, 44, 44));
+        container.querySelector(".expressionbuilder-grid")!.dispatchEvent(new Event("scroll"));
+        moved.mockRestore();
+        expect(container.querySelector("[role=menu]")).toBeNull();
+    });
+
     test("✕ removes the row, and the focus goes to the next line, or Add condition when none is left", () =>
     {
         const { eb } = make(APPS_TREE);

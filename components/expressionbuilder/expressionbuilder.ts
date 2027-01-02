@@ -3021,15 +3021,21 @@ export class ExpressionBuilder implements ExpressionBuilderHandle
         }
 
         // A press outside the menu closes it. The ⋯ button's own click toggles it. The grid scrolls sideways on a
-        // narrow screen, so the menu is fixed under its button, and a scroll closes it.
+        // narrow screen, so the menu is fixed under its button, and a scroll that moves the button closes it. A
+        // browser fires a scroll event on its next frame, so the event of a scroll made before the menu opened,
+        // such as the one that brought the button into view, comes after it and must leave it open (#433).
         const outside = (e: PointerEvent): void =>
         {
             const target = e.target as Node;
             if (!menu.contains(target) && !button.contains(target)) { this.closeMenu(false); }
         };
-        const scrolled = (): void => this.closeMenu(false);
-        document.addEventListener("pointerdown", outside, true);
         const at = button.getBoundingClientRect();
+        const scrolled = (): void =>
+        {
+            const now = button.getBoundingClientRect();
+            if (now.bottom !== at.bottom || now.right !== at.right) { this.closeMenu(false); }
+        };
+        document.addEventListener("pointerdown", outside, true);
         menu.style.top = at.bottom + "px";
         menu.style.left = at.right + "px";
         button.parentElement!.appendChild(menu);

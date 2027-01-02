@@ -228,4 +228,26 @@ test.describe("on a touch screen", () =>
         expect(sizes.counted.every((n) => n > 0)).toBe(true);
         expect(sizes.small).toEqual([]);
     });
+
+    test("a scroll just before the menu opens does not close it (#433)", async ({ page }) =>
+    {
+        // The 44 px targets make the grid wider than the builder, so it scrolls sideways. A browser fires the
+        // scroll event on its next frame, after a press in the same frame has opened the menu.
+        await open(page, { kind: "and", children: [text("a"), { kind: "or", children: [
+            { kind: "and", children: [text("b"), text("c")] }, text("d")] },
+        { kind: "nested", key: "rel.signed_off_by", link: manual, where: title("e") }, signed({})] });
+        await page.evaluate(() =>
+        {
+            const grid = document.querySelector<HTMLElement>(".expressionbuilder-grid")!;
+            grid.scrollLeft = grid.scrollWidth;
+            document.querySelector<HTMLElement>('[data-item="0"] [data-role=more]')!.click();
+        });
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+
+        const state = await page.evaluate(() => ({
+            scrolled: document.querySelector<HTMLElement>(".expressionbuilder-grid")!.scrollLeft > 0,
+            menus: document.querySelectorAll("[role=menu]").length,
+        }));
+        expect(state).toEqual({ scrolled: true, menus: 1 });
+    });
 });
