@@ -330,6 +330,7 @@ The components support Chrome, Edge, Firefox and Safari back to
 [Baseline Widely available](https://web.dev/baseline): a component uses a CSS or
 JavaScript feature only after it has been in all four browsers for 30 months.
 In December 2026, that means browsers from about mid-2024.
+The build writes its CSS for the same browsers: `package.json` names them as `"browserslist": ["baseline widely available"]`, which autoprefixer and cssnano read.
 
 The browsers run on these operating systems:
 
