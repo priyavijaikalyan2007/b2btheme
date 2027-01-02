@@ -120,10 +120,10 @@
     }
   },
   "devDependencies": {
-    "@a2ui/lit": "0.15.0",
-    "@a2ui/markdown-it": "0.2.2",
-    "@a2ui/react": "0.15.0",
-    "@a2ui/web_core": "0.15.0",
+    "@a2ui/lit": "0.17.3",
+    "@a2ui/markdown-it": "0.2.7",
+    "@a2ui/react": "0.17.3",
+    "@a2ui/web_core": "0.19.1",
     "@codemirror/autocomplete": "6.20.4",
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-css": "6.3.1",
