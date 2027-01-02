@@ -4,6 +4,10 @@ export default defineConfig({
     testDir: "./tests",
     timeout: 60000,
     retries: 0,
+    // The catalog validators are one generated 22 MB module (tests/a2ui/catalog-valid.ts). Playwright's Babel
+    // transform took 8 s to load it in one worker and over 120 s each in 12 at once, so a test that checked a
+    // value could time out in a full run (#425). It is plain JavaScript, so it loads as it is.
+    build: { external: ["**/agentdemo/.out/gen/**"] },
     use: {
         baseURL: "http://localhost:8000",
         headless: true,
