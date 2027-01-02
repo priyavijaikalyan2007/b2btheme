@@ -29,11 +29,14 @@ test.describe("VerticalTimeline scroll mode", () =>
     {
         await page.goto(DEMO);
         const story = page.locator("#vt-story");
-        await story.scrollIntoViewIfNeeded();
-        const before = await firstFill(page);
+        // The story's top at the bottom of the window, below the reading line, so its first segment is empty.
+        // Reading the fill before the component has measured would pass only while the read is stale (#476).
+        await story.evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY
+            - window.innerHeight));
+        await expect.poll(() => firstFill(page)).toBe(0);
         await page.mouse.wheel(0, 900);
 
-        await expect.poll(() => firstFill(page)).toBeGreaterThan(before);
+        await expect.poll(() => firstFill(page)).toBeGreaterThan(0);
         await expect(story.locator(".vtl-entry-active")).toHaveCount(1);
         await expect(page.locator("#vt-story-out")).not.toHaveText("Active: none yet.");
     });
