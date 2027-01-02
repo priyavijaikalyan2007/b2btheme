@@ -246,7 +246,7 @@ For maintainers of this repository:
 1. Move the pin in `scripts/icons/sources.json`.
 2. Run `npm run icons:repack -- <pack>`.
 3. Review the diff of `icon-packs/<pack>/`.
-4. Run `npm test`. Check `[30]` re-validates every file and the file budget: at most 16,500 files in `icon-packs/`, and fewer than 19,500 in `dist/` against Cloudflare's 20,000-file limit.
+4. Run `npm test`. Check `[30]` re-validates every file and the file budget: at most 17,000 files in `icon-packs/`, and fewer than 19,500 in `dist/` against Cloudflare's 20,000-file limit.
 
 The cloud adapter (`scripts/icons/cloud.mjs`) is one-shot migration tooling for
 the old `cloud-icons/` layout. To re-run it, `git worktree add <tmp> 29cae6a1`

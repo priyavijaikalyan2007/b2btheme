@@ -206,11 +206,20 @@ def to_rgb(value):
 def to_rgba(value):
     """Parse a translucent layer as (rgb, alpha).
 
-    Handles both forms the minifier emits: `rgba(15,23,42,.045)` and
-    `hsla(0,0%,100%,.06)`, which is what cssnano rewrites pure white to.
-    Missing either form would silently skip a layer — a false pass.
+    Handles every form the minifier emits: `rgba(15,23,42,.045)`,
+    `hsla(0,0%,100%,.06)`, which is what cssnano rewrites pure white to, and
+    `#0f172a0b` or `#0000`, which it writes since the build targets the
+    browser floor (#411). Missing any form would silently skip a layer — a
+    false pass.
     """
     value = value.strip()
+
+    m = re.fullmatch(r"#([0-9a-fA-F]{4}|[0-9a-fA-F]{8})", value)
+    if m:
+        h = m.group(1)
+        if len(h) == 4:
+            h = "".join(c * 2 for c in h)
+        return tuple(float(int(h[i:i + 2], 16)) for i in (0, 2, 4)), int(h[6:8], 16) / 255
 
     m = re.fullmatch(r"rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)"
                      r"(?:[,/\s]+([\d.]+))?\s*\)", value)
