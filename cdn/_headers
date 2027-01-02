@@ -10,9 +10,18 @@
 # Cloudflare appends headers from every matching rule, which would emit
 # duplicate Cache-Control headers.
 #
+# The one exception is /*, which sets only X-Robots-Tag. No other rule sets
+# that header, so every file gets it once.
+#
 # These rules reach only files that exist. A path with no file is answered by
 # cdn/not-found-worker.mjs, which sends a 404 with Cache-Control: no-store.
 # Before it, a miss took its path's rule, so a 404 under /lib/ was immutable.
+
+# No search engine lists any file until launch (#481), on both hosts this
+# Worker serves. robots.txt asks crawlers not to fetch, and this header asks
+# those that do not to list. Remove both at launch.
+/*
+  X-Robots-Tag: noindex
 
 # Icon fonts: content changes only with the bootstrap-icons package version.
 # CORS header future-proofs cross-origin @font-face (auth.knobby.io) — R4.1.

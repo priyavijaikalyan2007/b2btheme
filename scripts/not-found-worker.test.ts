@@ -35,6 +35,13 @@ describe("not-found Worker", () =>
         expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
     });
 
+    test("says noindex, as every file does until launch (#481)", () =>
+    {
+        const res = worker.fetch(new Request("https://static.outcrop.us/nope.html"));
+
+        expect(res.headers.get("X-Robots-Tag")).toBe("noindex");
+    });
+
     test("a HEAD gets the same headers and no body", async () =>
     {
         const res = worker.fetch(new Request("https://static.knobby.io/css/nope.css", { method: "HEAD" }));

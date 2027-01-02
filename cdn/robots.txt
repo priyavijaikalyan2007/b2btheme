@@ -1,0 +1,5 @@
+# static.knobby.io and static.outcrop.us: no crawling until launch (#481).
+# Pages on other hosts still load these files, since browsers do not read
+# robots.txt. Remove this file and the X-Robots-Tag rule in _headers at launch.
+User-agent: *
+Disallow: /

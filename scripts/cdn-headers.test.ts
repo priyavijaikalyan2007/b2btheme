@@ -11,6 +11,8 @@
  *      item 3).
  *    - /licenses/* sends CORS and text/plain, for the apps' notices build
  *      (item 4).
+ *    - Every file says noindex, and robots.txt blocks every crawler, until
+ *      launch (#481).
  */
 // @vitest-environment node
 
@@ -82,5 +84,28 @@ describe("cdn/_headers", () =>
         expect(licenses?.get("access-control-allow-origin")).toBe("*");
         expect(licenses?.get("content-type")).toBe("text/plain; charset=utf-8");
         expect(licenses?.get("cache-control")).toBe("public, max-age=86400, stale-while-revalidate=604800");
+    });
+});
+
+describe("no crawling before launch (#481)", () =>
+{
+    const rules = parseHeaders(fs.readFileSync("cdn/_headers", "utf8"));
+
+    test("every file says noindex, from one rule that sets nothing else", () =>
+    {
+        const others = [...rules].filter(([pattern, rule]) => pattern !== "/*" && rule.has("x-robots-tag"));
+
+        expect([...(rules.get("/*") ?? [])]).toEqual([["x-robots-tag", "noindex"]]);
+        expect(others).toEqual([]);
+    });
+
+    test("robots.txt disallows every crawler, and the build copies it to dist", () =>
+    {
+        const lines = fs.readFileSync("cdn/robots.txt", "utf8").split("\n")
+            .filter((line) => line.trim() !== "" && !line.startsWith("#"));
+        const scripts = JSON.parse(fs.readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+
+        expect(lines).toEqual(["User-agent: *", "Disallow: /"]);
+        expect(scripts["copy:cdn"]).toContain("cp cdn/robots.txt dist/robots.txt");
     });
 });
